@@ -1,7 +1,7 @@
 import {
   ATRIBUTOS, PERICIAS, MOEDAS, DADOS_VIDA, CLASSES, TIPOS_CONJURACAO,
   modificador, bonusProficiencia, comSinal, fichaNova, nivelTotal,
-  nivelConjurador, espacosPorNivel, espacosPacto, novaClasse, classePorId,
+  nivelConjurador, espacosPorNivel, espacosPacto, novaClasse, classePorId, novoUid,
 } from './regras.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
@@ -35,75 +35,178 @@ function gravarCaminho(obj, caminho, valor) {
 const nomeAtr = (id) => ATRIBUTOS.find((a) => a.id === id)?.sigla ?? '';
 
 // ---------- cálculos ----------
+// Todo número calculado tem um valor automático (AUTO) e pode ser personalizado:
+// o valor personalizado fica em ficha.sobrescritas e vale até o jogador voltar ao automático.
+// Os cálculos leem uns aos outros por get(), então um valor personalizado entra nos demais.
 
-const calc = {
-  nivel: () => nivelTotal(ficha.classes),
-  prof: () => bonusProficiencia(calc.nivel()),
+const ataquePorUid = (uid) => ficha.ataques.find((a) => a.uid === uid);
+const classePorUid = (uid) => ficha.classes.find((c) => c.uid === uid);
+const nomeClasse = (c) => c?.nome || classePorId(c?.classe)?.nome || 'Classe';
+
+function modAtaque(a) {
+  if (a.atr === 'nenhum') return 0;
+  if (a.atr === 'acuidade') return Math.max(get('mod', 'for'), get('mod', 'des'));
+  return get('mod', a.atr);
+}
+
+const nivelBruxo = () => ficha.classes
+  .filter((c) => c.conj === 'pacto')
+  .reduce((s, c) => s + (Number(c.nivel) || 0), 0);
+
+const AUTO = {
+  nivelTotal: () => nivelTotal(ficha.classes),
+  prof: () => bonusProficiencia(get('nivelTotal')),
   mod: (atr) => modificador(ficha.atr[atr]),
-  resist: (atr) => calc.mod(atr) + (ficha.resist[atr] ? calc.prof() : 0),
+  resist: (atr) => get('mod', atr) + (ficha.resist[atr] ? get('prof') : 0),
   pericia(id) {
     const p = PERICIAS.find((x) => x.id === id);
-    return calc.mod(p.atr) + (ficha.pericias[id] || 0) * calc.prof();
+    return get('mod', p.atr) + (ficha.pericias[id] || 0) * get('prof');
   },
-  passiva: () => 10 + calc.pericia('percepcao'),
-  iniciativa: () => calc.mod('des') + (Number(ficha.iniciativaBonus) || 0),
-  modAtaque(a) {
-    if (a.atr === 'nenhum') return 0;
-    if (a.atr === 'acuidade') return Math.max(calc.mod('for'), calc.mod('des'));
-    return calc.mod(a.atr);
+  passiva: () => 10 + get('pericia', 'percepcao'),
+  iniciativa: () => get('mod', 'des') + (Number(ficha.iniciativaBonus) || 0),
+  acerto(uid) {
+    const a = ataquePorUid(uid);
+    return a ? modAtaque(a) + (a.prof ? get('prof') : 0) + (Number(a.bonus) || 0) : 0;
   },
-  acerto: (a) => calc.modAtaque(a) + (a.prof ? calc.prof() : 0) + (Number(a.bonus) || 0),
-  dano(a) {
-    const mod = a.somarMod ? calc.modAtaque(a) + (Number(a.bonusDano) || 0) : Number(a.bonusDano) || 0;
+  dano(uid) {
+    const a = ataquePorUid(uid);
+    if (!a) return '—';
+    const mod = (a.somarMod ? modAtaque(a) : 0) + (Number(a.bonusDano) || 0);
     const dados = (a.dano || '').trim();
     const parte = mod === 0 ? '' : mod > 0 ? `+${mod}` : `−${Math.abs(mod)}`;
     const base = dados ? `${dados}${parte}` : (mod ? String(mod) : '—');
     return `${base}${a.tipoDano ? ` ${a.tipoDano}` : ''}`;
   },
-  classe: (uid) => ficha.classes.find((c) => c.uid === uid),
-  cdMagia: (uid) => 8 + calc.prof() + calc.mod(calc.classe(uid)?.atrConj || 'int'),
-  ataqueMagia: (uid) => calc.prof() + calc.mod(calc.classe(uid)?.atrConj || 'int'),
+  cdMagia: (uid) => 8 + get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int'),
+  ataqueMagia: (uid) => get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int'),
   nivelConjurador: () => nivelConjurador(ficha.classes),
-  /** Totais de espaços do 1º ao 9º círculo (automático ou definidos à mão). */
-  espacosTotais: () => (ficha.magia.espacosAuto
-    ? espacosPorNivel(calc.nivelConjurador())
-    : ficha.magia.espacos.map((e) => Number(e.total) || 0)),
-  pacto: () => espacosPacto(ficha.classes
-    .filter((c) => c.conj === 'pacto')
-    .reduce((s, c) => s + (Number(c.nivel) || 0), 0)),
-  pesoTotal: () => ficha.inventario.reduce(
-    (s, i) => s + (Number(i.qtd) || 0) * (Number(i.peso) || 0), 0),
+  pactoTotal: () => espacosPacto(nivelBruxo()).total,
+  pactoCirculo: () => espacosPacto(nivelBruxo()).circulo,
+  peso: () => ficha.inventario.reduce((s, i) => s + (Number(i.qtd) || 0) * (Number(i.peso) || 0), 0),
   carga: () => (Number(ficha.atr.for) || 0) * 7.5,
 };
 
+const TEXTO = new Set(['dano']);
+const COM_SINAL = new Set(['prof', 'mod', 'resist', 'pericia', 'iniciativa', 'acerto', 'ataqueMagia']);
+const KG = new Set(['peso', 'carga']);
+
+const chaveDe = (tipo, arg) => (arg === undefined || arg === '' ? tipo : `${tipo}:${arg}`);
+
+function personalizado(tipo, arg) {
+  const v = ficha.sobrescritas[chaveDe(tipo, arg)];
+  return v !== undefined && v !== null && v !== '';
+}
+
+function get(tipo, arg) {
+  if (personalizado(tipo, arg)) {
+    const v = ficha.sobrescritas[chaveDe(tipo, arg)];
+    return TEXTO.has(tipo) ? String(v) : Number(v);
+  }
+  return AUTO[tipo](arg);
+}
+
 const fmtKg = (n) => `${(Math.round(n * 10) / 10).toLocaleString('pt-BR')} kg`;
+
+function formatar(tipo, v) {
+  if (COM_SINAL.has(tipo)) return comSinal(v);
+  if (KG.has(tipo)) return fmtKg(v);
+  return String(v);
+}
+
+function rotulo(tipo, arg) {
+  const atr = ATRIBUTOS.find((a) => a.id === arg)?.nome;
+  switch (tipo) {
+    case 'nivelTotal': return 'Nível total';
+    case 'prof': return 'Bônus de proficiência';
+    case 'mod': return `Modificador de ${atr}`;
+    case 'resist': return `Teste de resistência de ${atr}`;
+    case 'pericia': return PERICIAS.find((p) => p.id === arg)?.nome ?? 'Perícia';
+    case 'passiva': return 'Percepção passiva';
+    case 'iniciativa': return 'Iniciativa';
+    case 'acerto': return `Acerto: ${ataquePorUid(arg)?.nome || 'ataque'}`;
+    case 'dano': return `Dano: ${ataquePorUid(arg)?.nome || 'ataque'}`;
+    case 'cdMagia': return `CD de magia: ${nomeClasse(classePorUid(arg))}`;
+    case 'ataqueMagia': return `Ataque mágico: ${nomeClasse(classePorUid(arg))}`;
+    case 'nivelConjurador': return 'Nível de conjurador';
+    case 'pactoTotal': return 'Espaços de pacto';
+    case 'pactoCirculo': return 'Círculo dos espaços de pacto';
+    case 'peso': return 'Peso carregado (kg)';
+    case 'carga': return 'Capacidade de carga (kg)';
+    default: return 'Valor';
+  }
+}
+
+const calc = {
+  nivel: () => get('nivelTotal'),
+  prof: () => get('prof'),
+  nivelConjurador: () => get('nivelConjurador'),
+  /** Totais de espaços do 1º ao 9º círculo (automático ou definidos à mão). */
+  espacosTotais: () => (ficha.magia.espacosAuto
+    ? espacosPorNivel(get('nivelConjurador'))
+    : ficha.magia.espacos.map((e) => Number(e.total) || 0)),
+  pacto: () => ({ total: Math.max(0, get('pactoTotal')), circulo: get('pactoCirculo') }),
+  classe: classePorUid,
+};
 
 /** Atualiza só os números calculados, sem redesenhar os campos (mantém o foco). */
 function atualizarCalculos() {
   for (const el of $$('[data-calc]')) {
     const [tipo, arg] = el.dataset.calc.split(':');
-    let v;
-    switch (tipo) {
-      case 'prof': v = comSinal(calc.prof()); break;
-      case 'mod': v = comSinal(calc.mod(arg)); break;
-      case 'resist': v = comSinal(calc.resist(arg)); break;
-      case 'pericia': v = comSinal(calc.pericia(arg)); break;
-      case 'passiva': v = calc.passiva(); break;
-      case 'iniciativa': v = comSinal(calc.iniciativa()); break;
-      case 'acerto': v = comSinal(calc.acerto(ficha.ataques[arg])); break;
-      case 'dano': v = calc.dano(ficha.ataques[arg]); break;
-      case 'cdMagia': v = calc.cdMagia(arg); break;
-      case 'ataqueMagia': v = comSinal(calc.ataqueMagia(arg)); break;
-      case 'nivelTotal': v = calc.nivel(); break;
-      case 'peso': v = fmtKg(calc.pesoTotal()); break;
-      case 'carga': v = fmtKg(calc.carga()); break;
-      default: continue;
-    }
-    el.textContent = v;
+    if (!AUTO[tipo]) continue;
+    el.textContent = formatar(tipo, get(tipo, arg));
+    el.classList.toggle('personalizado', personalizado(tipo, arg));
   }
   const pesoEl = $('[data-calc="peso"]');
-  if (pesoEl) pesoEl.classList.toggle('alerta', calc.pesoTotal() > calc.carga());
+  if (pesoEl) pesoEl.classList.toggle('alerta', get('peso') > get('carga'));
   atualizarTopo();
+}
+
+// ---------- editor de valores personalizados ----------
+
+function abrirEditor(chave) {
+  const [tipo, arg] = chave.split(':');
+  const dlg = $('#editor');
+  const input = $('#ed-valor');
+  dlg.dataset.chave = chave;
+  $('#ed-titulo').textContent = rotulo(tipo, arg);
+  $('#ed-auto').textContent = formatar(tipo, AUTO[tipo](arg));
+  input.type = TEXTO.has(tipo) ? 'text' : 'number';
+  input.step = KG.has(tipo) ? '0.1' : '1';
+  input.value = personalizado(tipo, arg) ? ficha.sobrescritas[chave] : '';
+  input.placeholder = String(AUTO[tipo](arg));
+  $('#ed-limpar').hidden = !personalizado(tipo, arg);
+  dlg.showModal();
+  setTimeout(() => input.focus(), 50);
+}
+
+function fecharEditor(acao) {
+  const dlg = $('#editor');
+  const chave = dlg.dataset.chave;
+  const [tipo] = chave.split(':');
+  const bruto = $('#ed-valor').value.trim();
+  if (acao === 'auto' || (acao === 'salvar' && bruto === '')) {
+    Reflect.deleteProperty(ficha.sobrescritas, chave);
+  } else if (acao === 'salvar') {
+    if (TEXTO.has(tipo)) ficha.sobrescritas[chave] = bruto;
+    else {
+      const n = Number(bruto.replace(',', '.').replace('−', '-'));
+      if (!Number.isFinite(n)) return;
+      ficha.sobrescritas[chave] = n;
+    }
+  }
+  dlg.close();
+  if (acao !== 'cancelar') {
+    salvarAgora(ficha);
+    render();
+  }
+}
+
+/** Ao tirar um ataque ou classe da ficha, tira também os valores personalizados dele. */
+function limparSobrescritas(uid) {
+  if (!uid) return;
+  for (const k of Object.keys(ficha.sobrescritas)) {
+    if (k.endsWith(`:${uid}`)) Reflect.deleteProperty(ficha.sobrescritas, k);
+  }
 }
 
 function atualizarTopo() {
@@ -196,6 +299,7 @@ function abaFicha() {
     <section class="cartao">
       <h2>Atributos <small>Proficiência <b data-calc="prof"></b></small></h2>
       <div class="atributos">${atributos}</div>
+      <p class="dica abaixo">Toque em qualquer número calculado para colocar um valor seu. Números em dourado estão personalizados.</p>
     </section>
 
     <section class="cartao">
@@ -272,8 +376,8 @@ function abaCombate() {
         <button class="icone perigo" data-acao="remover" data-lista="ataques" data-i="${i}" aria-label="Remover ataque">✕</button>
       </div>
       <div class="resumo-ataque">
-        <span>Acerto <b data-calc="acerto:${i}"></b></span>
-        <span>Dano <b data-calc="dano:${i}"></b></span>
+        <span>Acerto <b data-calc="acerto:${a.uid}"></b></span>
+        <span>Dano <b data-calc="dano:${a.uid}"></b></span>
       </div>
       <details data-chave="ataque-${i}">
         <summary>Editar</summary>
@@ -399,7 +503,7 @@ function abaMagias() {
   const cartaoEspacos = temCompartilhados ? `
     <section class="cartao">
       <h2>Espaços de magia ${ativos.length ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : ''}</h2>
-      ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador ${calc.nivelConjurador()}${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
+      ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador <b data-calc="nivelConjurador"></b>${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
       ${linhasEspacos ? `<ul class="lista-espacos">${linhasEspacos}</ul>` : '<p class="dica">Nenhum espaço de magia neste nível.</p>'}
       <details data-chave="espacos">
         <summary>Ajustar espaços</summary>
@@ -410,9 +514,9 @@ function abaMagias() {
 
   const cartaoPacto = pacto.total > 0 ? `
     <section class="cartao">
-      <h2>Magia de pacto <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
+      <h2>Magia de pacto <small><b data-calc="pactoTotal"></b> espaços</small> <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
       <ul class="lista-espacos"><li>
-        <span class="nivel">${pacto.circulo}º</span>
+        <span class="nivel"><span data-calc="pactoCirculo"></span>º</span>
         <span class="pips">${pipsEspacos(pacto.total, Math.min(ficha.magia.pactoUsados, pacto.total), 'pacto', '', 'Espaço de pacto')}</span>
         <span class="restam">${pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total)} livres</span>
       </li></ul>
@@ -536,6 +640,10 @@ function aoEditar(ev) {
   } else valor = el.value;
   const anterior = lerCaminho(ficha, caminho);
   gravarCaminho(ficha, caminho, valor);
+  if (caminho === 'magia.espacosAuto' && !valor) {
+    // Ao passar para o modo manual, começa dos valores automáticos atuais.
+    espacosPorNivel(get('nivelConjurador')).forEach((t, i) => { ficha.magia.espacos[i].total = t; });
+  }
   const troca = caminho.match(/^classes\.(\d+)\.classe$/);
   if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
   salvar(ficha);
@@ -556,6 +664,7 @@ function aplicarPresetClasse(c, idAnterior) {
 
 function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
+  if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'magia.lista') {
     const classeUid = alvo?.dataset.classe || '';
@@ -585,6 +694,11 @@ function aplicarPV(tipo) {
 let eventoInstalar = null;
 
 async function aoClicar(ev) {
+  const numero = ev.target.closest('[data-calc]');
+  if (numero && AUTO[numero.dataset.calc.split(':')[0]]) {
+    ev.preventDefault();
+    return abrirEditor(numero.dataset.calc);
+  }
   const alvo = ev.target.closest('[data-acao], [data-aba], #chip-pv');
   if (!alvo) return;
   if (alvo.id === 'chip-pv') return irPara('combate');
@@ -615,6 +729,7 @@ async function aoClicar(ev) {
         if (!confirm(`Remover ${nome}?${temMagias ? ' As magias dela vão para “Outras magias”.' : ''}`)) return;
       } else if (item?.nome && !confirm(`Remover “${item.nome}”?`)) return;
       lista.splice(Number(alvo.dataset.i), 1);
+      limparSobrescritas(item?.uid);
       break;
     }
     case 'dano':
@@ -688,6 +803,17 @@ document.addEventListener('change', (ev) => {
   aoEditar(ev);
 });
 document.addEventListener('click', aoClicar);
+$('#editor').addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  fecharEditor(ev.submitter?.value || 'salvar');
+});
+$('#editor').addEventListener('cancel', () => fecharEditor('cancelar'));
+$('#ed-valor').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter') {
+    ev.preventDefault();
+    fecharEditor('salvar');
+  }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') salvarAgora(ficha);
 });

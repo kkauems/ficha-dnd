@@ -178,7 +178,7 @@ export function fichaNova() {
   for (const p of PERICIAS) pericias[p.id] = 0; // 0 nada, 1 proficiente, 2 especialista
 
   return {
-    versao: 2,
+    versao: 3,
     nome: '',
     classes: [novaClasse()],
     raca: '',
@@ -202,6 +202,7 @@ export function fichaNova() {
     },
     inventario: [],
     moedas: { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 },
+    sobrescritas: {}, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
     proficiencias: '',
     tracos: '',
     notas: '',

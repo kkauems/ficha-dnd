@@ -301,3 +301,29 @@ h3 { margin: 14px 0 6px; font-size: 13px; color: var(--suave); font-weight: 600;
 .lista-dv small { color: var(--suave); }
 .dica.fora { margin: 0 4px; }
 .magia .grade-2 { margin-bottom: 10px; }
+
+/* ---------- números personalizáveis ---------- */
+
+[data-calc] { cursor: pointer; border-radius: 6px; }
+[data-calc]:active { background: rgba(224, 184, 79, 0.15); }
+.personalizado { color: var(--destaque) !important; text-decoration: underline dotted; text-underline-offset: 4px; }
+.dica.abaixo { margin: 10px 0 0; }
+
+dialog.folha {
+  width: min(100%, 520px);
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid var(--borda);
+  border-radius: 18px 18px 0 0;
+  background: var(--cartao);
+  color: var(--texto);
+}
+dialog.folha::backdrop { background: rgba(0, 0, 0, 0.55); }
+dialog.folha h2 { text-transform: none; letter-spacing: 0; font-size: 18px; }
+dialog.folha .campo { margin-bottom: 12px; }
+dialog.folha input { font-size: 20px; text-align: center; }
+.botao.destaque { background: var(--destaque); color: #1b1608; border-color: var(--destaque); }
+.botao.fantasma { background: transparent; border-color: transparent; color: var(--suave); }
+dialog.folha .botoes { display: flex; }
+dialog.folha .botoes > * { flex: 1; }

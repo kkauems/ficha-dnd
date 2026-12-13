@@ -39,6 +39,20 @@
     <button class="aba" data-aba="notas"><span aria-hidden="true">📜</span>Notas</button>
   </nav>
 
+  <dialog id="editor" class="folha" aria-labelledby="ed-titulo">
+    <form method="dialog">
+      <h2 id="ed-titulo">Valor</h2>
+      <p class="dica">Automático: <b id="ed-auto"></b></p>
+      <label class="campo"><span>Seu valor (deixe vazio para usar o automático)</span>
+        <input id="ed-valor" autocomplete="off"></label>
+      <div class="botoes">
+        <button class="botao" value="auto" id="ed-limpar">Usar automático</button>
+        <button class="botao destaque" value="salvar">Salvar</button>
+      </div>
+      <button class="botao fantasma largo" value="cancelar" formnovalidate>Cancelar</button>
+    </form>
+  </dialog>
+
   <noscript>Esta ficha precisa de JavaScript ativado.</noscript>
 </body>
 </html>

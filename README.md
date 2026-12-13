@@ -11,6 +11,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Multiclasse: nível total, dados de vida por classe e espaços de magia pela regra de multiclasse (com magia de pacto do Bruxo separada)
 - Magias separadas por classe, cada uma com seu atributo, CD e ataque mágico
 - Moedas, inventário e peso carregado
+- Todo número calculado pode ser personalizado: toque nele, digite seu valor e ele vale até você escolher "Usar automático"
 - Salvamento automático e backup por arquivo JSON
 
 ## Rodar no computador

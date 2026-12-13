@@ -1,5 +1,5 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
-import { fichaNova, novaClasse, CLASSES } from './regras.js';
+import { fichaNova, novaClasse, novoUid, CLASSES } from './regras.js';
 
 const CHAVE = 'ficha-dnd:personagem';
 
@@ -56,6 +56,10 @@ export function normalizar(dadosBrutos) {
   ficha.versao = fichaNova().versao;
   ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
     .map((c) => mesclar(novaClasse(c.classe), c));
+  ficha.ataques = ficha.ataques.map((a) => ({ ...a, uid: a.uid || novoUid() }));
+  if (!ficha.sobrescritas || typeof ficha.sobrescritas !== 'object' || Array.isArray(ficha.sobrescritas)) {
+    ficha.sobrescritas = {};
+  }
   // Garante 9 níveis de espaços de magia.
   const espacos = ficha.magia.espacos;
   ficha.magia.espacos = Array.from({ length: 9 }, (_, i) => ({

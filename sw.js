@@ -1,6 +1,6 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO.
-const VERSAO = 'ficha-v3';
+const VERSAO = 'ficha-v4';
 const ARQUIVOS = [
   './',
   './index.html',
