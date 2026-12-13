@@ -70,6 +70,7 @@ export function normalizar(dadosBrutos) {
     ficha.racaId = r ? r.id : 'outra';
   }
   ficha.ajuda.links = ficha.ajuda.links.map((l) => ({ titulo: String(l?.titulo || ''), url: String(l?.url || '') }));
+  ficha.inventario = ficha.inventario.map((it) => ({ ...it, descricao: String(it?.descricao || '') }));
   ficha.ataques = ficha.ataques.map((a) => ({ descricao: '', ...a, uid: a.uid || novoUid() }));
   ficha.magia.lista = ficha.magia.lista.map((m) => ({
     ...m,
