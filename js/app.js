@@ -225,6 +225,10 @@ function limparSobrescritas(uid) {
 
 function atualizarTopo() {
   $('#topo-nome').textContent = ficha.nome || 'Novo personagem';
+  const foto = /^data:image\//.test(ficha.historia.foto) ? ficha.historia.foto : '';
+  const avatar = $('#topo-foto');
+  avatar.hidden = !foto;
+  if (foto && avatar.getAttribute('src') !== foto) avatar.src = foto;
   const sub = ficha.classes
     .map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`)
     .join(' / ');
@@ -717,6 +721,100 @@ function abaItens() {
     </section>`;
 }
 
+// ---------- história e foto ----------
+
+const TAMANHO_FOTO = 640; // maior lado, em pixels
+
+/** Lê a imagem escolhida, reduz para no máximo 640 px e devolve um JPEG em data URL. */
+async function reduzirImagem(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error('formato de imagem não suportado'));
+      i.src = url;
+    });
+    const escala = Math.min(1, TAMANHO_FOTO / Math.max(img.naturalWidth, img.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.naturalWidth * escala);
+    canvas.height = Math.round(img.naturalHeight * escala);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#17141c';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.82);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function aoEscolherFoto(ev) {
+  const arquivo = ev.target.files?.[0];
+  ev.target.value = '';
+  if (!arquivo) return;
+  if (!arquivo.type.startsWith('image/')) {
+    toast('Escolha um arquivo de imagem.', 'erro');
+    return;
+  }
+  try {
+    ficha.historia.foto = await reduzirImagem(arquivo);
+    salvarAgora(ficha);
+    render();
+    destacar($('.foto-personagem'), 'anim-novo');
+    toast('Foto atualizada', 'sucesso');
+  } catch (e) {
+    toast(`Não consegui usar essa imagem: ${e.message}`, 'erro');
+  }
+}
+
+function abaHistoria() {
+  const h = ficha.historia;
+  const foto = /^data:image\//.test(h.foto) ? h.foto : '';
+  return `
+    <section class="cartao cartao-foto">
+      <button class="foto-personagem ${foto ? '' : 'vazia'}" data-acao="escolher-foto" aria-label="${foto ? 'Trocar foto' : 'Adicionar foto'}">
+        ${foto ? `<img src="${foto}" alt="Foto de ${esc(ficha.nome || 'personagem')}">` : '<span>＋<small>Foto do personagem</small></span>'}
+      </button>
+      <div class="foto-acoes">
+        <button class="botao" data-acao="escolher-foto">${foto ? 'Trocar foto' : 'Escolher foto'}</button>
+        ${foto ? '<button class="botao perigo" data-acao="remover-foto">Remover</button>' : ''}
+      </div>
+      <input id="arquivo-foto" type="file" accept="image/*" hidden>
+    </section>
+
+    <section class="cartao">
+      <h2>Aparência</h2>
+      <div class="grade-3">
+        ${campo('historia.idade', { rotulo: 'Idade' })}
+        ${campo('historia.altura', { rotulo: 'Altura' })}
+        ${campo('historia.peso', { rotulo: 'Peso' })}
+        ${campo('historia.olhos', { rotulo: 'Olhos' })}
+        ${campo('historia.pele', { rotulo: 'Pele' })}
+        ${campo('historia.cabelo', { rotulo: 'Cabelo' })}
+      </div>
+      <div class="espaco">${texto('historia.aparencia', 'Descrição da aparência', 3)}</div>
+    </section>
+
+    <section class="cartao">
+      <h2>Personalidade</h2>
+      ${texto('historia.personalidade', 'Traços de personalidade', 3)}
+      ${texto('historia.ideais', 'Ideais', 2)}
+      ${texto('historia.vinculos', 'Vínculos', 2)}
+      ${texto('historia.defeitos', 'Defeitos', 2)}
+    </section>
+
+    <section class="cartao">
+      <h2>História do personagem</h2>
+      ${texto('historia.historia', 'De onde veio, o que viveu, o que busca', 10)}
+    </section>
+
+    <section class="cartao">
+      ${texto('historia.aliados', 'Aliados e organizações', 4)}
+      ${texto('historia.tesouros', 'Tesouros', 3)}
+    </section>`;
+}
+
 // ---------- lembrete de backup ----------
 const CHAVE_BACKUP = 'ficha-dnd:ultimoBackup';
 const DIAS_LEMBRETE = 7;
@@ -947,7 +1045,7 @@ function abaAjuda() {
 
 /** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
 const GRUPOS = {
-  personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias']],
+  personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['historia', 'História']],
   combate: [['combate', 'Combate']],
   magias: [['magias', 'Magias']],
   itens: [['itens', 'Itens']],
@@ -966,7 +1064,7 @@ function subAbas() {
 }
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, historia: abaHistoria, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
 };
 
 function render() {
@@ -1116,6 +1214,7 @@ async function aoClicar(ev) {
     ev.preventDefault();
     return abrirEditor(numero.dataset.calc);
   }
+  if (ev.target.closest('#topo-foto')) return irPara('historia');
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
   if (alvo.id === 'chip-pv') return irPara('combate');
@@ -1194,6 +1293,20 @@ async function aoClicar(ev) {
       for (const e of ficha.magia.espacos) e.usados = 0;
       toast('Espaços de magia recuperados', 'sucesso');
       break;
+    case 'escolher-foto':
+      return $('#arquivo-foto')?.click();
+    case 'remover-foto': {
+      const ok = await confirmar({ titulo: 'Remover a foto do personagem?' });
+      if (!ok) return;
+      const antiga = ficha.historia.foto;
+      ficha.historia.foto = '';
+      salvarAgora(ficha);
+      render();
+      toast('Foto removida', 'sucesso', {
+        acao: { texto: 'Desfazer', aoClicar: () => { ficha.historia.foto = antiga; salvarAgora(ficha); render(); } },
+      });
+      return;
+    }
     case 'inspiracao': {
       const delta = Number(alvo.dataset.delta);
       const atual = Math.max(0, Number(ficha.inspiracao) || 0);
@@ -1318,6 +1431,7 @@ async function aoEscolherArquivo(ev) {
 document.addEventListener('input', aoEditar);
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'arquivo-importar') return aoEscolherArquivo(ev);
+  if (ev.target.id === 'arquivo-foto') return aoEscolherFoto(ev);
   aoEditar(ev);
 });
 document.addEventListener('click', aoClicar);

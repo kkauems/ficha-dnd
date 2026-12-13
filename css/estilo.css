@@ -592,3 +592,23 @@ details summary::marker { color: var(--destaque); }
 .topo { padding-top: calc(env(safe-area-inset-top) + 28px); }
 .toasts { top: calc(env(safe-area-inset-top) + 94px); }
 #topo-nome { -webkit-font-smoothing: antialiased; transform: translateZ(0); }
+
+/* ---------- história e foto ---------- */
+.cartao-foto { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.foto-personagem {
+  width: 168px; height: 168px; padding: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
+  border: 3px solid var(--destaque); background: var(--cartao-2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.foto-personagem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-personagem.vazia { border-style: dashed; border-color: var(--borda); color: var(--suave); }
+.foto-personagem.vazia span { display: flex; flex-direction: column; align-items: center; font-size: 36px; line-height: 1.1; }
+.foto-personagem.vazia small { font-size: 13px; }
+.foto-acoes { display: flex; gap: 8px; }
+.cartao > .campo + .campo { margin-top: 10px; }
+.espaco { margin-top: 10px; }
+.topo-foto {
+  width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--destaque); cursor: pointer;
+}
+.topo-foto[hidden] { display: none; }
