@@ -1089,10 +1089,129 @@ function exportarComAviso() {
   }
 }
 
+// ---------- impressão / PDF ----------
+
+const paragrafo = (rot, v) => (String(v || '').trim() ? `<div class="im-bloco"><h4>${rot}</h4><p>${esc(String(v).trim())}</p></div>` : '');
+
+function htmlImpressao() {
+  const f = ficha;
+  const foto = /^data:image\//.test(f.historia.foto) ? `<img class="im-foto" src="${f.historia.foto}" alt="">` : '';
+  const classes = f.classes.map((c) => {
+    const sub = subclasseDe(c)?.nome || c.subclasseNome;
+    return `${esc(nomeClasse(c))} ${esc(c.nivel)}${sub ? ` (${esc(sub)})` : ''}`;
+  }).join(' / ');
+  const raca = racaPorId(f.racaId)?.nome || f.raca;
+  const caixa = (rot, v) => `<div class="im-caixa"><b>${esc(v)}</b><small>${rot}</small></div>`;
+
+  const atributos = ATRIBUTOS.map((a) => `
+    <div class="im-atr"><small>${a.sigla}</small><b>${esc(formatar('mod', get('mod', a.id)))}</b><span>${esc(f.atr[a.id])}</span></div>`).join('');
+  const resist = ATRIBUTOS.map((a) => `<li>${f.resist[a.id] ? '●' : '○'} ${esc(formatar('resist', get('resist', a.id)))} ${a.nome}</li>`).join('');
+  const pericias = PERICIAS.map((p) => `<li>${['○', '●', '◆'][f.pericias[p.id] || 0]} ${esc(formatar('pericia', get('pericia', p.id)))} ${p.nome} <small>(${nomeAtr(p.atr)})</small></li>`).join('');
+
+  const ataques = f.ataques.length ? `
+    <table class="im-tabela"><tr><th>Ataque</th><th>Acerto</th><th>Dano</th></tr>
+      ${f.ataques.map((a) => `<tr><td>${esc(a.nome)}${a.descricao?.trim() ? `<br><small>${esc(a.descricao.trim())}</small>` : ''}</td><td>${esc(formatar('acerto', get('acerto', a.uid)))}</td><td>${esc(get('dano', a.uid))}</td></tr>`).join('')}
+    </table>` : '';
+  const recursos = f.recursos.length ? `<ul class="im-lista">${f.recursos.map((r) => `<li>${esc(r.nome)}: ${maxRecurso(r)} usos (${TEXTO_RECARGA[recargaDe(r)]}) ${'☐'.repeat(Math.min(maxRecurso(r), 12))}</li>`).join('')}</ul>` : '';
+  const dv = f.classes.map((c) => `${esc(c.nivel)}${esc(c.dv)}`).join(' + ');
+
+  // características
+  const r = racaPorId(f.racaId);
+  const linhaCarac = (chave, nome, nivel) => {
+    const nota = f.notasCarac[chave];
+    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${nota ? ` — ${esc(nota)}` : ''}</li>`;
+  };
+  let carac = '';
+  if (r) carac += `<h4>${esc(r.nome)}</h4><ul class="im-lista">${r.tracos.map((t) => linhaCarac(chaveCarac('raca', r.id, t), t, null)).join('')}</ul>`;
+  for (const c of f.classes) {
+    const sub = subclasseDe(c);
+    const lista = listaCaracteristicas(c);
+    if (!lista.length) continue;
+    carac += `<h4>${esc(nomeClasse(c))} ${esc(c.nivel)}${sub ? ` · ${esc(sub.nome)}` : ''}</h4><ul class="im-lista">${lista.map(([n, nome, ehSub]) =>
+      linhaCarac(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), nome, n)).join('')}</ul>`;
+  }
+  if (f.caracteristicas.length) {
+    carac += `<h4>Outras</h4><ul class="im-lista">${f.caracteristicas.map((x) => `<li><b>${esc(x.nome)}</b>${x.origem ? ` <small>(${esc(x.origem)})</small>` : ''}${x.descricao ? ` — ${esc(x.descricao)}` : ''}</li>`).join('')}</ul>`;
+  }
+  carac += paragrafo('Anotações', f.tracos);
+
+  // magias
+  let magias = '';
+  const conj = f.classes.filter((c) => c.conj !== 'nenhuma');
+  if (conj.length || f.magia.lista.length) {
+    const espacos = Array.from({ length: 9 }, (_, i) => calc.espaco(i)).map((t, i) => (t ? `${i + 1}º: ${'☐'.repeat(t)}` : '')).filter(Boolean).join(' &nbsp; ');
+    const pacto = calc.pacto();
+    magias += `<p>${conj.map((c) => `<b>${esc(nomeClasse(c))}</b> CD ${get('cdMagia', c.uid)} · ataque ${formatar('ataqueMagia', get('ataqueMagia', c.uid))}`).join(' &nbsp; | &nbsp; ')}</p>`;
+    if (espacos) magias += `<p><b>Espaços:</b> ${espacos}</p>`;
+    if (pacto.total > 0) magias += `<p><b>Pacto (${pacto.circulo}º):</b> ${'☐'.repeat(pacto.total)}</p>`;
+    const visiveis = f.magia.lista.filter((m) => !m.oculta);
+    const niveis = [...new Set(visiveis.map((m) => Number(m.nivel)))].sort((a, b) => a - b);
+    magias += `<div class="im-colunas">${niveis.map((n) => `
+      <div class="im-bloco"><h4>${n === 0 ? 'Truques' : `${n}º nível`}</h4><ul class="im-lista">
+        ${visiveis.filter((m) => Number(m.nivel) === n).map((m) => `<li>${n > 0 ? (m.preparada ? '● ' : '○ ') : ''}${esc(m.nome)}</li>`).join('')}
+      </ul></div>`).join('')}</div>`;
+  }
+
+  const moedas = MOEDAS.map((m) => `${esc(f.moedas[m.id] || 0)} ${m.nome}`).join(' · ');
+  const itens = f.inventario.length ? `<ul class="im-lista im-2col">${f.inventario.map((i) => `<li>${esc(i.qtd)}× ${esc(i.nome)}</li>`).join('')}</ul>` : '';
+  const h = f.historia;
+  const aparencia = [['Idade', h.idade], ['Altura', h.altura], ['Peso', h.peso], ['Olhos', h.olhos], ['Pele', h.pele], ['Cabelo', h.cabelo]]
+    .filter(([, v]) => String(v || '').trim()).map(([k, v]) => `${k}: ${esc(v)}`).join(' · ');
+
+  const historia = (aparencia ? `<p>${aparencia}</p>` : '')
+    + paragrafo('Aparência', h.aparencia) + paragrafo('Traços de personalidade', h.personalidade)
+    + paragrafo('Ideais', h.ideais) + paragrafo('Vínculos', h.vinculos) + paragrafo('Defeitos', h.defeitos)
+    + paragrafo('História', h.historia) + paragrafo('Aliados e organizações', h.aliados) + paragrafo('Tesouros', h.tesouros);
+
+  return `
+    <header class="im-topo">
+      ${foto}
+      <div>
+        <h1>${esc(f.nome || 'Personagem')}</h1>
+        <p>${[raca && esc(raca), classes, f.antecedente && esc(f.antecedente), f.alinhamento && esc(f.alinhamento)].filter(Boolean).join(' · ')}</p>
+        <p class="im-sub">XP ${esc(f.xp)} · Nível ${get('nivelTotal')} · Proficiência ${formatar('prof', get('prof'))}</p>
+      </div>
+    </header>
+    <div class="im-caixas">
+      ${caixa('CA', f.ca)}${caixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${caixa('Deslocamento', f.deslocamento)}
+      ${caixa('PV máximo', f.pv.max)}${caixa('PV atual', '')}${caixa('Dados de vida', dv)}${caixa('Percepção passiva', get('passiva'))}
+    </div>
+    <div class="im-atributos">${atributos}</div>
+    <div class="im-grade">
+      <section><h3>Testes de resistência</h3><ul class="im-lista">${resist}</ul>
+        ${f.proficiencias.trim() ? paragrafo('Outras proficiências e idiomas', f.proficiencias) : ''}</section>
+      <section><h3>Perícias</h3><ul class="im-lista">${pericias}</ul></section>
+    </div>
+    ${ataques ? `<section><h3>Ataques</h3>${ataques}</section>` : ''}
+    ${recursos ? `<section><h3>Recursos</h3>${recursos}</section>` : ''}
+    ${carac ? `<section class="im-quebra"><h3>Características</h3>${carac}</section>` : ''}
+    ${magias ? `<section class="im-quebra"><h3>Magias</h3>${magias}</section>` : ''}
+    <section><h3>Equipamento</h3><p>${moedas}</p>${itens}</section>
+    ${historia ? `<section class="im-quebra"><h3>História</h3>${historia}</section>` : ''}
+    ${paragrafo('Anotações', f.notas)}`;
+}
+
+function imprimir() {
+  salvarAgora(ficha);
+  const area = $('#impressao');
+  area.innerHTML = htmlImpressao();
+  const titulo = document.title;
+  document.title = `Ficha - ${ficha.nome || 'personagem'}`;
+  setTimeout(() => {
+    window.print();
+    document.title = titulo;
+  }, 50);
+}
+
 function abaNotas() {
   return `
     <section class="cartao">
       ${texto('notas', 'Anotações', 8)}
+    </section>
+    <section class="cartao">
+      <h2>Imprimir</h2>
+      <p class="dica">Gera uma versão da ficha para papel. Na tela de impressão dá para salvar como PDF (no iPhone, toque em Compartilhar na tela de impressão).</p>
+      <button class="botao largo" data-acao="imprimir">Imprimir ou salvar PDF</button>
     </section>
     <section class="cartao">
       <h2>Backup <small>${textoUltimoBackup()}</small></h2>
@@ -2006,6 +2125,8 @@ async function aoClicar(ev) {
     }
     case 'personagens':
       return abrirPersonagens();
+    case 'imprimir':
+      return imprimir();
     case 'abrir-personagem': {
       const id = alvo.dataset.id;
       $('#personagens').close();

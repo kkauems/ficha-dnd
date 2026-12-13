@@ -27,6 +27,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Descanso curto (gastar dados de vida) e longo, recuperando PV, espaços de magia e recursos
 - Recursos de classe com usos por descanso (pontos de feitiçaria, ki, fúria, canalizar divindade...) e Fonte de Magia
 - Testes contra a morte, condições, exaustão, concentração (com lembrete do teste) e PV temporários
+- Imprimir ou salvar a ficha em PDF
 - Salvamento automático e backup por arquivo JSON
 
 ## Rodar no computador

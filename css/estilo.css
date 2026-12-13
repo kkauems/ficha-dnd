@@ -730,3 +730,36 @@ button.topo-nome {
 .lista-carac-suas { display: flex; flex-direction: column; gap: 12px; }
 .carac-sua { display: flex; flex-direction: column; gap: 8px; }
 .carac-sua + .carac-sua { border-top: 1px solid var(--borda); padding-top: 12px; }
+
+/* ---------- impressão ---------- */
+.impressao { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; color: #111 !important; min-height: 0 !important; }
+  body > *:not(.impressao) { display: none !important; }
+  .impressao { display: block; font: 10.5pt/1.35 -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
+  .impressao h1 { font-size: 20pt; margin: 0; color: #111; }
+  .impressao h3 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 4px; border-bottom: 1.5px solid #111; color: #111; }
+  .impressao h4 { font-size: 10pt; margin: 6px 0 2px; color: #111; }
+  .impressao p { margin: 2px 0; }
+  .impressao small { color: #555; }
+  .im-topo { display: flex; gap: 12px; align-items: center; }
+  .im-foto { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #999; }
+  .im-sub { color: #444; }
+  .im-caixas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
+  .im-caixa, .im-atr { border: 1px solid #999; border-radius: 6px; padding: 4px; text-align: center; display: flex; flex-direction: column; min-height: 42px; }
+  .im-caixa b { font-size: 12pt; min-height: 16pt; }
+  .im-caixa small, .im-atr small { font-size: 8pt; text-transform: uppercase; }
+  .im-atributos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .im-atr b { font-size: 15pt; }
+  .im-grade { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
+  .im-lista { list-style: none; margin: 0; padding: 0; }
+  .im-lista li { padding: 1px 0; break-inside: avoid; }
+  .im-2col, .im-colunas { columns: 2; column-gap: 16px; }
+  .im-bloco { break-inside: avoid; margin-top: 4px; }
+  .im-bloco p { white-space: pre-line; }
+  .im-tabela { width: 100%; border-collapse: collapse; }
+  .im-tabela th, .im-tabela td { border-bottom: 1px solid #ccc; padding: 3px 4px; text-align: left; vertical-align: top; }
+  section { break-inside: auto; }
+  h3, h4 { break-after: avoid; }
+}
