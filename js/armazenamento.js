@@ -56,7 +56,13 @@ export function normalizar(dadosBrutos) {
   ficha.versao = fichaNova().versao;
   ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
     .map((c) => mesclar(novaClasse(c.classe), c));
-  ficha.ataques = ficha.ataques.map((a) => ({ ...a, uid: a.uid || novoUid() }));
+  ficha.ataques = ficha.ataques.map((a) => ({ descricao: '', ...a, uid: a.uid || novoUid() }));
+  ficha.magia.lista = ficha.magia.lista.map((m) => ({
+    ...m,
+    uid: m.uid || novoUid(),
+    oculta: Boolean(m.oculta),
+    tags: Array.isArray(m.tags) ? m.tags : [],
+  }));
   if (!ficha.sobrescritas || typeof ficha.sobrescritas !== 'object' || Array.isArray(ficha.sobrescritas)) {
     ficha.sobrescritas = {};
   }

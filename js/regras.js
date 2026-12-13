@@ -128,6 +128,15 @@ export function espacosPacto(nivelBruxo) {
   return { total, circulo };
 }
 
+export const ETIQUETAS_PADRAO = [
+  { id: 'combate', nome: 'Combate', cor: '#e5675b' },
+  { id: 'cura', nome: 'Cura', cor: '#5cc28a' },
+  { id: 'controle', nome: 'Controle', cor: '#b78cff' },
+  { id: 'utilidade', nome: 'Utilidade', cor: '#5aa9e6' },
+  { id: 'reacao', nome: 'Reação', cor: '#f0a64a' },
+  { id: 'ritual', nome: 'Ritual', cor: '#c9c3d3' },
+];
+
 export const novoUid = () => Math.random().toString(36).slice(2, 9);
 
 export function novaClasse(id = '') {
@@ -178,7 +187,7 @@ export function fichaNova() {
   for (const p of PERICIAS) pericias[p.id] = 0; // 0 nada, 1 proficiente, 2 especialista
 
   return {
-    versao: 3,
+    versao: 4,
     nome: '',
     classes: [novaClasse()],
     raca: '',
@@ -202,6 +211,7 @@ export function fichaNova() {
     },
     inventario: [],
     moedas: { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 },
+    etiquetas: ETIQUETAS_PADRAO.map((e) => ({ ...e })),
     sobrescritas: {}, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
     proficiencias: '',
     tracos: '',

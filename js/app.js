@@ -379,6 +379,7 @@ function abaCombate() {
         <span>Acerto <b data-calc="acerto:${a.uid}"></b></span>
         <span>Dano <b data-calc="dano:${a.uid}"></b></span>
       </div>
+      ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
       <details data-chave="ataque-${i}">
         <summary>Editar</summary>
         <div class="grade-2">
@@ -392,6 +393,7 @@ function abaCombate() {
           ${marcador(`ataques.${i}.prof`, 'Proficiente')}
           ${marcador(`ataques.${i}.somarMod`, 'Somar modificador ao dano')}
         </div>
+        ${texto(`ataques.${i}.descricao`, 'Descrição (arma mágica, propriedades, efeitos)', 3)}
       </details>
     </li>`).join('');
 
@@ -449,40 +451,113 @@ function pipsEspacos(total, usados, acao, extra, rotulo) {
       aria-label="${rotulo} ${k + 1}: ${k < usados ? 'usado' : 'livre'}"></button>`).join('');
 }
 
-function itemMagia(m, i) {
+// Estado só da tela (não vai para o backup): cartões em modo de organizar e filtro de etiqueta.
+const organizando = new Set();
+let filtroEtiqueta = '';
+
+const corValida = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888');
+const etiquetaPorId = (id) => ficha.etiquetas.find((e) => e.id === id);
+
+function chipEtiqueta(e, extra = '') {
+  return `<span class="tag" style="--cor:${corValida(e.cor)}" ${extra}>${esc(e.nome || 'Etiqueta')}</span>`;
+}
+
+function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
   const opcoesClasse = [
     ...ficha.classes.filter((c) => c.conj !== 'nenhuma' || c.uid === m.classeUid)
-      .map((c) => [c.uid, c.nome || classePorId(c.classe)?.nome || 'Classe']),
+      .map((c) => [c.uid, nomeClasse(c)]),
     ['', 'Sem classe'],
   ];
+  const etiquetas = (m.tags || []).map(etiquetaPorId).filter(Boolean);
+  const controles = modoOrganizar ? `
+      <div class="controles-ordem">
+        <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="-1" ${primeiro ? 'disabled' : ''} aria-label="Subir">↑</button>
+        <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="1" ${ultimo ? 'disabled' : ''} aria-label="Descer">↓</button>
+        <button class="icone ${m.oculta ? 'ativo' : ''}" data-acao="ocultar-magia" data-i="${i}" aria-label="${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}" aria-pressed="${m.oculta}">${m.oculta ? '🙈' : '👁'}</button>
+      </div>` : '';
+  const seletorEtiquetas = ficha.etiquetas.map((e) => chipEtiqueta(e,
+    `role="button" tabindex="0" data-acao="etiqueta-magia" data-i="${i}" data-tag="${e.id}" aria-pressed="${(m.tags || []).includes(e.id)}"`)).join('');
+
   return `
-    <li class="magia">
+    <li class="magia ${m.oculta ? 'oculta' : ''}">
       <div class="ataque-topo">
         ${Number(m.nivel) > 0 ? `<input type="checkbox" class="preparada" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''} aria-label="Preparada">` : '<span class="preparada-vazio"></span>'}
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia', classe: 'largo' })}
-        <button class="icone perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}" aria-label="Remover magia">✕</button>
+        ${controles}
       </div>
-      <details data-chave="magia-${i}">
+      ${etiquetas.length ? `<div class="tags">${etiquetas.map((e) => chipEtiqueta(e)).join('')}</div>` : ''}
+      <details data-chave="magia-${m.uid}">
         <summary>Detalhes</summary>
         <div class="grade-2">
           ${selecao(`magia.lista.${i}.nivel`, NIVEIS_MAGIA, { rotulo: 'Nível', rerender: true })}
           ${selecao(`magia.lista.${i}.classeUid`, opcoesClasse, { rotulo: 'Classe', rerender: true })}
         </div>
+        <div class="campo"><span>Etiquetas</span><div class="tags seletor">${seletorEtiquetas || '<small class="dica">Crie etiquetas no fim da página.</small>'}</div></div>
         ${texto(`magia.lista.${i}.notas`, 'Notas (alcance, duração, efeito)', 3)}
+        <div class="botoes-detalhe">
+          <button class="botao" data-acao="ocultar-magia" data-i="${i}">${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}</button>
+          <button class="botao perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}">Remover</button>
+        </div>
       </details>
     </li>`;
 }
 
-function listaMagias(itens) {
+/** Lista de magias de um cartão, agrupada por nível, na ordem escolhida pelo jogador. */
+function listaMagias(itens, modoOrganizar) {
+  const visiveis = itens
+    .filter(({ m }) => modoOrganizar || !m.oculta)
+    .filter(({ m }) => !filtroEtiqueta || (m.tags || []).includes(filtroEtiqueta))
+    .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel)); // sort estável: mantém a ordem manual
+  const contagem = {};
+  for (const { m } of visiveis) contagem[m.nivel] = (contagem[m.nivel] || 0) + 1;
   let nivelAnterior = null;
-  return itens
-    .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel))
-    .map(({ m, i }) => {
-      const cab = String(m.nivel) !== nivelAnterior
-        ? `<li class="subtitulo">${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º nível`}</li>` : '';
-      nivelAnterior = String(m.nivel);
-      return cab + itemMagia(m, i);
-    }).join('');
+  return visiveis.map(({ m, i }, k) => {
+    const nivel = String(m.nivel);
+    const cab = nivel !== nivelAnterior
+      ? `<li class="subtitulo"><span>${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º nível`}</span><small>${contagem[m.nivel]}</small></li>` : '';
+    nivelAnterior = nivel;
+    const primeiro = k === 0 || String(visiveis[k - 1].m.nivel) !== nivel;
+    const ultimo = k === visiveis.length - 1 || String(visiveis[k + 1].m.nivel) !== nivel;
+    return cab + itemMagia(m, i, modoOrganizar, primeiro, ultimo);
+  }).join('');
+}
+
+function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, botaoAdicionar }) {
+  const modo = organizando.has(chave);
+  const ocultas = itens.filter(({ m }) => m.oculta).length;
+  const lista = listaMagias(itens, modo);
+  const vazio = itens.length
+    ? (filtroEtiqueta ? '<li class="vazio">Nenhuma magia com esta etiqueta.</li>' : '<li class="vazio">Todas as magias estão ocultas.</li>')
+    : '<li class="vazio">Nenhuma magia ainda.</li>';
+  return `
+    <section class="cartao">
+      <h2>${titulo} <small>${subtitulo}</small></h2>
+      ${topo}
+      <div class="barra-lista">
+        <span class="dica">${ocultas && !modo ? `${ocultas} oculta${ocultas > 1 ? 's' : ''}` : ''}</span>
+        ${itens.length ? `<button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>` : ''}
+      </div>
+      ${modo ? '<p class="dica">Use ↑ ↓ para mudar a ordem dentro do nível e 👁 para ocultar ou mostrar.</p>' : ''}
+      <ul class="lista-magias">${lista || vazio}</ul>
+      ${botaoAdicionar}
+    </section>`;
+}
+
+function cartaoEtiquetas() {
+  const linhas = ficha.etiquetas.map((e, i) => `
+    <li class="linha-etiqueta">
+      <input type="color" data-campo="etiquetas.${i}.cor" value="${corValida(e.cor)}" data-rerender aria-label="Cor">
+      ${campo(`etiquetas.${i}.nome`, { placeholder: 'Nome da etiqueta', rerender: true })}
+      <button class="icone perigo" data-acao="remover" data-lista="etiquetas" data-i="${i}" aria-label="Remover etiqueta">✕</button>
+    </li>`).join('');
+  return `
+    <section class="cartao">
+      <details data-chave="etiquetas">
+        <summary>Editar etiquetas</summary>
+        <ul class="lista-etiquetas">${linhas}</ul>
+        <button class="botao largo" data-acao="adicionar" data-lista="etiquetas">+ Nova etiqueta</button>
+      </details>
+    </section>`;
 }
 
 function abaMagias() {
@@ -522,37 +597,58 @@ function abaMagias() {
       </li></ul>
     </section>` : '';
 
+  if (filtroEtiqueta && !etiquetaPorId(filtroEtiqueta)) filtroEtiqueta = '';
+  const filtro = ficha.etiquetas.length && ficha.magia.lista.length ? `
+    <div class="tags filtro" role="group" aria-label="Filtrar por etiqueta">
+      <span class="tag todas" role="button" tabindex="0" data-acao="filtrar" data-tag="" aria-pressed="${!filtroEtiqueta}">Todas</span>
+      ${ficha.etiquetas.map((e) => chipEtiqueta(e, `role="button" tabindex="0" data-acao="filtrar" data-tag="${e.id}" aria-pressed="${filtroEtiqueta === e.id}"`)).join('')}
+    </div>` : '';
+
   const todas = ficha.magia.lista.map((m, i) => ({ m, i }));
   const cartoesClasse = conjuradoras.map((c) => {
-    const nome = c.nome || classePorId(c.classe)?.nome || 'Classe';
+    const nome = nomeClasse(c);
     const atr = ATRIBUTOS.find((a) => a.id === c.atrConj);
-    const minhas = todas.filter(({ m }) => m.classeUid === c.uid);
-    return `
-      <section class="cartao">
-        <h2>${esc(nome)} <small>${esc(atr?.nome || '')}</small></h2>
+    return cartaoMagias({
+      chave: c.uid,
+      titulo: esc(nome),
+      subtitulo: esc(atr?.nome || ''),
+      topo: `
         <div class="destaque-linha">
           <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>CD de resistência</small></div>
           <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>Ataque mágico</small></div>
-        </div>
-        <ul class="lista-magias">${listaMagias(minhas) || '<li class="vazio">Nenhuma magia ainda.</li>'}</ul>
-        <button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Magia de ${esc(nome)}</button>
-      </section>`;
+        </div>`,
+      itens: todas.filter(({ m }) => m.classeUid === c.uid),
+      botaoAdicionar: `<button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Magia de ${esc(nome)}</button>`,
+    });
   }).join('');
 
   const uidsConj = new Set(conjuradoras.map((c) => c.uid));
   const soltas = todas.filter(({ m }) => !uidsConj.has(m.classeUid));
-  const cartaoSoltas = soltas.length || !conjuradoras.length ? `
-    <section class="cartao">
-      <h2>${conjuradoras.length ? 'Outras magias' : 'Magias'}</h2>
-      ${conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em Detalhes.</p>'
-        : '<p class="dica">Nenhuma classe conjura. Para conjurar por classe, ajuste a conjuração da classe na aba Ficha.</p>'}
-      <ul class="lista-magias">${listaMagias(soltas)}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Adicionar magia</button>
-    </section>` : '';
+  const cartaoSoltas = soltas.length || !conjuradoras.length ? cartaoMagias({
+    chave: 'soltas',
+    titulo: conjuradoras.length ? 'Outras magias' : 'Magias',
+    topo: conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em Detalhes.</p>'
+      : '<p class="dica">Nenhuma classe conjura. Para conjurar por classe, ajuste a conjuração da classe na aba Ficha.</p>',
+    itens: soltas,
+    botaoAdicionar: '<button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Adicionar magia</button>',
+  }) : '';
 
   return `
     <p class="dica fora">Marque a caixa ao lado da magia para indicar que ela está preparada.</p>
-    ${cartaoEspacos}${cartaoPacto}${cartoesClasse}${cartaoSoltas}`;
+    ${cartaoEspacos}${cartaoPacto}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
+}
+
+/** Troca a magia de lugar com a vizinha da mesma classe e do mesmo nível. */
+function moverMagia(i, dir) {
+  const lista = ficha.magia.lista;
+  const m = lista[i];
+  const grupo = lista
+    .map((x, j) => ({ x, j }))
+    .filter(({ x }) => x.classeUid === m.classeUid && String(x.nivel) === String(m.nivel));
+  const pos = grupo.findIndex(({ j }) => j === i);
+  const vizinho = grupo[pos + dir];
+  if (!vizinho) return;
+  [lista[i], lista[vizinho.j]] = [lista[vizinho.j], lista[i]];
 }
 
 function abaItens() {
@@ -664,13 +760,14 @@ function aplicarPresetClasse(c, idAnterior) {
 
 function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
-  if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
+  if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
+  if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'magia.lista') {
     const classeUid = alvo?.dataset.classe || '';
     // Paladino e Patrulheiro não têm truques: a magia nova já começa no 1º nível.
     const nivel = calc.classe(classeUid)?.conj === 'meia' ? 1 : 0;
-    return { nome: '', nivel, preparada: false, notas: '', classeUid };
+    return { uid: novoUid(), nome: '', nivel, preparada: false, notas: '', classeUid, oculta: false, tags: [] };
   }
   return { nome: '', qtd: 1, peso: 0 };
 }
@@ -730,6 +827,9 @@ async function aoClicar(ev) {
       } else if (item?.nome && !confirm(`Remover “${item.nome}”?`)) return;
       lista.splice(Number(alvo.dataset.i), 1);
       limparSobrescritas(item?.uid);
+      if (alvo.dataset.lista === 'etiquetas') {
+        for (const m of ficha.magia.lista) m.tags = (m.tags || []).filter((t) => t !== item.id);
+      }
       break;
     }
     case 'dano':
@@ -752,6 +852,29 @@ async function aoClicar(ev) {
     case 'recuperar-espacos':
       for (const e of ficha.magia.espacos) e.usados = 0;
       break;
+    case 'organizar': {
+      const chave = alvo.dataset.chave;
+      if (organizando.has(chave)) organizando.delete(chave);
+      else organizando.add(chave);
+      return render();
+    }
+    case 'mover-magia':
+      moverMagia(Number(alvo.dataset.i), Number(alvo.dataset.dir));
+      break;
+    case 'ocultar-magia': {
+      const m = ficha.magia.lista[Number(alvo.dataset.i)];
+      m.oculta = !m.oculta;
+      break;
+    }
+    case 'etiqueta-magia': {
+      const m = ficha.magia.lista[Number(alvo.dataset.i)];
+      const tag = alvo.dataset.tag;
+      m.tags = (m.tags || []).includes(tag) ? m.tags.filter((t) => t !== tag) : [...(m.tags || []), tag];
+      break;
+    }
+    case 'filtrar':
+      filtroEtiqueta = filtroEtiqueta === alvo.dataset.tag ? '' : alvo.dataset.tag;
+      return render();
     case 'recuperar-pacto':
       ficha.magia.pactoUsados = 0;
       break;
@@ -803,6 +926,12 @@ document.addEventListener('change', (ev) => {
   aoEditar(ev);
 });
 document.addEventListener('click', aoClicar);
+document.addEventListener('keydown', (ev) => {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('span[role="button"]')) {
+    ev.preventDefault();
+    ev.target.click();
+  }
+});
 $('#editor').addEventListener('submit', (ev) => {
   ev.preventDefault();
   fecharEditor(ev.submitter?.value || 'salvar');

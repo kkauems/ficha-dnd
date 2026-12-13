@@ -9,7 +9,9 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - PV com botões de dano e cura (o dano gasta primeiro os PV temporários), CA, iniciativa, deslocamento, dados de vida e inspiração
 - Ataques com acerto e dano calculados
 - Multiclasse: nível total, dados de vida por classe e espaços de magia pela regra de multiclasse (com magia de pacto do Bruxo separada)
-- Magias separadas por classe, cada uma com seu atributo, CD e ataque mágico
+- Magias separadas por classe e por nível (truques, 1º nível...), cada classe com seu atributo, CD e ataque mágico
+- Organizar magias: reordenar dentro do nível, ocultar e mostrar, etiquetas coloridas com filtro
+- Descrição livre em armas e ataques (armas mágicas, propriedades)
 - Moedas, inventário e peso carregado
 - Todo número calculado pode ser personalizado: toque nele, digite seu valor e ele vale até você escolher "Usar automático"
 - Salvamento automático e backup por arquivo JSON
