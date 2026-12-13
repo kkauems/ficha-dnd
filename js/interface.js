@@ -1,0 +1,98 @@
+// Avisos (toasts), confirmações e pequenas animações da interface.
+
+const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const ICONES = { sucesso: '✓', aviso: '!', erro: '✕', info: 'i' };
+
+function pilha() {
+  let el = document.getElementById('toasts');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toasts';
+    el.className = 'toasts';
+    el.setAttribute('aria-live', 'polite');
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+/**
+ * Mostra um aviso curto.
+ * tipo: 'sucesso' | 'aviso' | 'erro' | 'info'
+ * acao: { texto, aoClicar } para um botão como "Desfazer".
+ */
+export function toast(mensagem, tipo = 'sucesso', { acao, duracao } = {}) {
+  const el = document.createElement('div');
+  el.className = `toast toast-${tipo}`;
+  el.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
+  el.innerHTML = `<span class="toast-icone" aria-hidden="true">${ICONES[tipo] || ''}</span><span class="toast-texto"></span>`;
+  el.querySelector('.toast-texto').textContent = mensagem;
+  if (acao) {
+    const b = document.createElement('button');
+    b.className = 'toast-acao';
+    b.textContent = acao.texto;
+    b.addEventListener('click', () => {
+      fechar();
+      acao.aoClicar();
+    });
+    el.appendChild(b);
+  }
+  el.addEventListener('click', (ev) => {
+    if (!ev.target.closest('.toast-acao')) fechar();
+  });
+
+  const caixa = pilha();
+  caixa.appendChild(el);
+  // No máximo 2 avisos ao mesmo tempo.
+  while (caixa.children.length > 2) caixa.firstElementChild.remove();
+
+  let fechado = false;
+  function fechar() {
+    if (fechado) return;
+    fechado = true;
+    el.classList.add('saindo');
+    setTimeout(() => el.remove(), reduzirMovimento() ? 0 : 200);
+  }
+  const tempo = duracao ?? (acao ? 5000 : tipo === 'erro' ? 4500 : 2600);
+  setTimeout(fechar, tempo);
+  if (tipo === 'erro' || tipo === 'aviso') navigator.vibrate?.(tipo === 'erro' ? [30, 40, 30] : 20);
+  return fechar;
+}
+
+/** Pergunta antes de uma ação. Devolve uma Promise com true (confirmou) ou false. */
+export function confirmar({ titulo, texto = '', botao = 'Excluir', perigo = true }) {
+  const dlg = document.getElementById('confirmar');
+  dlg.querySelector('#cf-titulo').textContent = titulo;
+  dlg.querySelector('#cf-texto').textContent = texto;
+  dlg.querySelector('#cf-texto').hidden = !texto;
+  const sim = dlg.querySelector('#cf-sim');
+  sim.textContent = botao;
+  sim.classList.toggle('perigo-cheio', perigo);
+  sim.classList.toggle('destaque', !perigo);
+  dlg.returnValue = '';
+  dlg.showModal();
+  setTimeout(() => dlg.querySelector('button[value="nao"]').focus(), 30);
+  return new Promise((resolve) => {
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'sim'), { once: true });
+  });
+}
+
+/** Anima um elemento saindo (some e encolhe) e depois chama "depois". */
+export function animarSaida(el, depois) {
+  if (!el || reduzirMovimento()) return depois();
+  el.style.height = `${el.offsetHeight}px`;
+  el.classList.add('anim-saindo');
+  // força o navegador a aplicar a altura antes de animar
+  void el.offsetHeight;
+  el.style.height = '0px';
+  setTimeout(depois, 220);
+}
+
+/** Destaca um elemento recém-criado. */
+export function destacar(el, classe = 'anim-novo') {
+  if (!el || reduzirMovimento()) return;
+  el.classList.remove(classe);
+  void el.offsetWidth;
+  el.classList.add(classe);
+  el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
+}

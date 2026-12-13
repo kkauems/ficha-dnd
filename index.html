@@ -26,6 +26,7 @@
       <small>PV</small><b id="topo-pv">10/10</b>
     </button>
     <div class="chip"><small>CA</small><b id="topo-ca">10</b></div>
+    <div class="chip chip-insp" id="topo-insp" hidden title="Pontos de inspiração"><small>INSP</small><b>0</b></div>
   </header>
 
   <main id="conteudo"></main>
@@ -66,6 +67,17 @@
       <input id="sel-busca" type="search" placeholder="Buscar magia (português ou inglês)" autocomplete="off">
       <div class="tags" id="sel-niveis"></div>
       <ul class="lista-magias" id="sel-lista"></ul>
+    </form>
+  </dialog>
+
+  <dialog id="confirmar" class="folha" aria-labelledby="cf-titulo">
+    <form method="dialog">
+      <h2 id="cf-titulo">Tem certeza?</h2>
+      <p class="dica" id="cf-texto"></p>
+      <div class="botoes">
+        <button class="botao" value="nao">Cancelar</button>
+        <button class="botao perigo-cheio" value="sim" id="cf-sim">Excluir</button>
+      </div>
     </form>
   </dialog>
 

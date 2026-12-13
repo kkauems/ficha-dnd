@@ -5,6 +5,7 @@ import {
   RACAS, racaPorId, RESISTENCIAS_CLASSE, circuloMaximo, listaDaClasse,
 } from './regras.js';
 import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
+import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
 } from './armazenamento.js';
@@ -150,6 +151,8 @@ const calc = {
   classe: classePorUid,
 };
 
+let estavaAcimaDaCarga = null;
+
 /** Atualiza só os números calculados, sem redesenhar os campos (mantém o foco). */
 function atualizarCalculos() {
   for (const el of $$('[data-calc]')) {
@@ -159,7 +162,10 @@ function atualizarCalculos() {
     el.classList.toggle('personalizado', personalizado(tipo, arg));
   }
   const pesoEl = $('[data-calc="peso"]');
-  if (pesoEl) pesoEl.classList.toggle('alerta', get('peso') > get('carga'));
+  const acima = get('peso') > get('carga');
+  if (pesoEl) pesoEl.classList.toggle('alerta', acima);
+  if (acima && !estavaAcimaDaCarga && pesoEl) toast('Peso acima da capacidade de carga', 'aviso');
+  estavaAcimaDaCarga = acima;
   atualizarTopo();
 }
 
@@ -192,7 +198,10 @@ function fecharEditor(acao) {
     if (TEXTO.has(tipo)) ficha.sobrescritas[chave] = bruto;
     else {
       const n = Number(bruto.replace(',', '.').replace('−', '-'));
-      if (!Number.isFinite(n)) return;
+      if (!Number.isFinite(n)) {
+        toast('Digite um número.', 'erro');
+        return;
+      }
       ficha.sobrescritas[chave] = n;
     }
   }
@@ -200,6 +209,9 @@ function fecharEditor(acao) {
   if (acao !== 'cancelar') {
     salvarAgora(ficha);
     render();
+    const voltou = acao === 'auto' || bruto === '';
+    toast(voltou ? 'Voltou ao valor automático' : 'Valor personalizado salvo', voltou ? 'info' : 'sucesso');
+    for (const el of $$(`[data-calc="${chave}"]`)) destacar(el, 'anim-pop');
   }
 }
 
@@ -220,6 +232,9 @@ function atualizarTopo() {
   const pv = ficha.pv;
   $('#topo-pv').textContent = `${pv.atual}${pv.temp > 0 ? `+${pv.temp}` : ''}/${pv.max}`;
   $('#topo-ca').textContent = ficha.ca;
+  const insp = Number(ficha.inspiracao) || 0;
+  $('#topo-insp').hidden = insp <= 0;
+  $('#topo-insp b').textContent = insp;
   const pct = pv.max > 0 ? pv.atual / pv.max : 1;
   const chip = $('#chip-pv');
   chip.classList.toggle('baixo', pct <= 0.5 && pct > 0.25);
@@ -430,7 +445,13 @@ function abaCombate() {
       </div>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
-        <div class="campo"><span>Inspiração</span>${marcador('inspiracao', 'Tenho inspiração')}</div>
+        <div class="campo"><span>Pontos de inspiração</span>
+          <div class="contador">
+            <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
+            ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric' })}
+            <button class="icone" data-acao="inspiracao" data-delta="1" aria-label="Ganhar inspiração">+</button>
+          </div>
+        </div>
       </div>
       <h3>Dados de vida usados</h3>
       <ul class="lista-dv">${ficha.classes.map((c, i) => `
@@ -842,6 +863,7 @@ function adicionarDoSRD(id) {
   });
   salvarAgora(ficha);
   desenharSeletor();
+  toast(`${s.nome} adicionada`, 'sucesso');
 }
 
 function abaAjuda() {
@@ -900,10 +922,12 @@ function render() {
 }
 
 function irPara(aba) {
+  const mudou = aba !== abaAtual;
   abaAtual = aba;
   sessionStorage.setItem('ficha-dnd:aba', aba);
   render();
   window.scrollTo(0, 0);
+  if (mudou) destacar($('#conteudo'), 'anim-aba');
 }
 
 // ---------- eventos ----------
@@ -932,6 +956,25 @@ function aoEditar(ev) {
   const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
   if (ev.type === 'change' && redesenhar) render();
   else atualizarCalculos();
+}
+
+/** Textos da confirmação de exclusão para cada tipo de item. */
+function textoExclusao(lista, item) {
+  const nome = (item.nome || item.titulo || '').trim();
+  const aspas = nome ? ` “${nome}”` : '';
+  switch (lista) {
+    case 'classes': {
+      const n = nomeClasse(item);
+      const temMagias = ficha.magia.lista.some((m) => m.classeUid === item.uid);
+      return { titulo: `Remover a classe ${n}?`, texto: temMagias ? 'As magias dela vão para “Outras magias”.' : 'O nível dela sai do nível total.', botao: 'Remover', feito: `${n} removida` };
+    }
+    case 'ataques': return { titulo: `Excluir o ataque${aspas}?`, feito: 'Ataque excluído' };
+    case 'magia.lista': return { titulo: `Excluir a magia${aspas}?`, texto: 'Se quiser só tirar da lista, use “Ocultar magia”.', feito: 'Magia excluída' };
+    case 'inventario': return { titulo: `Excluir${aspas || ' o item'} do inventário?`, feito: 'Item excluído' };
+    case 'etiquetas': return { titulo: `Excluir a etiqueta${aspas}?`, texto: 'Ela sai de todas as magias.', feito: 'Etiqueta excluída' };
+    case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
+    default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
+  }
 }
 
 /** Ao escolher a raça, preenche nome e deslocamento (se você não tinha mudado o deslocamento). */
@@ -975,17 +1018,30 @@ function novoItem(lista, alvo) {
 
 function aplicarPV(tipo) {
   const qtd = Math.max(0, Math.floor(Number($('#pv-qtd').value) || 0));
-  if (!qtd) { $('#pv-qtd').focus(); return; }
+  if (!qtd) {
+    toast(`Digite quanto de ${tipo === 'dano' ? 'dano' : 'cura'} aplicar.`, 'aviso');
+    $('#pv-qtd').focus();
+    return;
+  }
   const pv = ficha.pv;
+  const antes = pv.atual;
   if (tipo === 'dano') {
     const absorvido = Math.min(pv.temp, qtd);
     pv.temp -= absorvido;
     pv.atual = Math.max(0, pv.atual - (qtd - absorvido));
+    salvarAgora(ficha);
+    render();
+    destacar($('.pv-atual'), 'pulso-dano');
+    if (pv.atual === 0 && antes > 0) toast('0 PV: hora dos testes contra a morte.', 'erro');
+    else toast(`−${qtd} PV${absorvido ? ` (${absorvido} nos temporários)` : ''}`, 'info');
   } else {
     pv.atual = Math.min(pv.max, pv.atual + qtd);
+    salvarAgora(ficha);
+    render();
+    destacar($('.pv-atual'), 'pulso-cura');
+    const curado = pv.atual - antes;
+    toast(curado ? `+${curado} PV` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso');
   }
-  salvarAgora(ficha);
-  render();
   navigator.vibrate?.(15);
 }
 
@@ -1014,24 +1070,41 @@ async function aoClicar(ev) {
       lista.push(novoItem(alvo.dataset.lista, alvo));
       salvarAgora(ficha);
       render();
-      const campos = $$(`[data-campo^="${alvo.dataset.lista}.${lista.length - 1}.nome"]`);
-      campos[0]?.focus();
+      const novo = $(`[data-campo="${alvo.dataset.lista}.${lista.length - 1}.nome"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.classe"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.titulo"]`);
+      destacar(novo?.closest('li'));
+      novo?.focus();
       return;
     }
     case 'remover': {
-      const lista = lerCaminho(ficha, alvo.dataset.lista);
-      const item = lista[Number(alvo.dataset.i)];
-      if (alvo.dataset.lista === 'classes') {
-        const nome = item.nome || classePorId(item.classe)?.nome || 'esta classe';
-        const temMagias = ficha.magia.lista.some((m) => m.classeUid === item.uid);
-        if (!confirm(`Remover ${nome}?${temMagias ? ' As magias dela vão para “Outras magias”.' : ''}`)) return;
-      } else if (item?.nome && !confirm(`Remover “${item.nome}”?`)) return;
-      lista.splice(Number(alvo.dataset.i), 1);
-      limparSobrescritas(item?.uid);
-      if (alvo.dataset.lista === 'etiquetas') {
-        for (const m of ficha.magia.lista) m.tags = (m.tags || []).filter((t) => t !== item.id);
-      }
-      break;
+      const nomeLista = alvo.dataset.lista;
+      const idx = Number(alvo.dataset.i);
+      const lista = lerCaminho(ficha, nomeLista);
+      const item = lista[idx];
+      if (!item) return;
+      const pergunta = textoExclusao(nomeLista, item);
+      if (!(await confirmar(pergunta))) return;
+      const copia = structuredClone(ficha);
+      animarSaida(alvo.closest('li') || alvo, () => {
+        lista.splice(idx, 1);
+        limparSobrescritas(item.uid);
+        if (nomeLista === 'etiquetas') {
+          for (const m of ficha.magia.lista) m.tags = (m.tags || []).filter((t) => t !== item.id);
+        }
+        salvarAgora(ficha);
+        render();
+        toast(pergunta.feito, 'sucesso', {
+          acao: {
+            texto: 'Desfazer',
+            aoClicar: () => {
+              ficha = copia;
+              salvarAgora(ficha);
+              render();
+              toast('Exclusão desfeita', 'info');
+            },
+          },
+        });
+      });
+      return;
     }
     case 'dano':
     case 'cura':
@@ -1052,12 +1125,28 @@ async function aoClicar(ev) {
     }
     case 'recuperar-espacos':
       for (const e of ficha.magia.espacos) e.usados = 0;
+      toast('Espaços de magia recuperados', 'sucesso');
       break;
+    case 'inspiracao': {
+      const delta = Number(alvo.dataset.delta);
+      const atual = Math.max(0, Number(ficha.inspiracao) || 0);
+      if (delta < 0 && atual === 0) {
+        toast('Sem pontos de inspiração', 'aviso');
+        return;
+      }
+      ficha.inspiracao = atual + delta;
+      salvarAgora(ficha);
+      render();
+      destacar($('[data-campo="inspiracao"]'), 'anim-pop');
+      toast(delta > 0 ? `Inspiração: ${ficha.inspiracao}` : `Inspiração usada (restam ${ficha.inspiracao})`, delta > 0 ? 'sucesso' : 'info');
+      return;
+    }
     case 'bonus-raca': {
       const r = racaPorId(ficha.racaId);
       if (!r || ficha.racaBonusAplicado === r.id) return;
       for (const [a, v] of Object.entries(r.bonus)) ficha.atr[a] = (Number(ficha.atr[a]) || 0) + v;
       ficha.racaBonusAplicado = r.id;
+      toast(`Bônus de ${r.nome} somados aos atributos`, 'sucesso');
       break;
     }
     case 'abrir-seletor':
@@ -1098,9 +1187,16 @@ async function aoClicar(ev) {
       return render();
     case 'recuperar-pacto':
       ficha.magia.pactoUsados = 0;
+      toast('Espaços de pacto recuperados', 'sucesso');
       break;
     case 'exportar':
-      return exportarJSON(ficha);
+      try {
+        exportarJSON(ficha);
+        toast('Backup baixado', 'sucesso');
+      } catch (e) {
+        toast(`Não consegui exportar: ${e.message}`, 'erro');
+      }
+      return;
     case 'importar':
       return $('#arquivo-importar').click();
     case 'instalar':
@@ -1111,11 +1207,22 @@ async function aoClicar(ev) {
         alvo.hidden = true;
       }
       return;
-    case 'nova-ficha':
-      if (!confirm('Apagar esta ficha e começar outra? Exporte um backup antes se quiser guardar.')) return;
+    case 'nova-ficha': {
+      const ok = await confirmar({
+        titulo: 'Começar uma ficha nova?',
+        texto: 'A ficha atual será apagada deste aparelho. Exporte um backup antes se quiser guardar.',
+        botao: 'Apagar e começar',
+      });
+      if (!ok) return;
+      const copia = structuredClone(ficha);
       ficha = fichaNova();
       salvarAgora(ficha);
-      return irPara('ficha');
+      irPara('ficha');
+      toast('Ficha nova criada', 'sucesso', {
+        acao: { texto: 'Desfazer', aoClicar: () => { ficha = copia; salvarAgora(ficha); render(); toast('Ficha anterior restaurada', 'info'); } },
+      });
+      return;
+    }
     default:
       return;
   }
@@ -1128,12 +1235,18 @@ async function aoEscolherArquivo(ev) {
   if (!arquivo) return;
   try {
     const nova = await importarJSON(arquivo);
-    if (!confirm(`Substituir a ficha atual por “${nova.nome || 'sem nome'}”?`)) return;
+    const ok = await confirmar({
+      titulo: 'Substituir a ficha atual?',
+      texto: `A ficha “${nova.nome || 'sem nome'}” do arquivo vai ocupar o lugar da atual.`,
+      botao: 'Substituir',
+    });
+    if (!ok) return;
     ficha = nova;
     salvarAgora(ficha);
     irPara('ficha');
+    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');
   } catch (e) {
-    alert(`Não consegui importar: ${e.message}`);
+    toast(`Não consegui importar: ${e.message}`, 'erro');
   } finally {
     ev.target.value = '';
   }
@@ -1147,6 +1260,7 @@ document.addEventListener('change', (ev) => {
   aoEditar(ev);
 });
 document.addEventListener('click', aoClicar);
+window.addEventListener('ficha-erro', (ev) => toast(ev.detail, 'erro', { duracao: 6000 }));
 document.addEventListener('keydown', (ev) => {
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('span[role="button"]')) {
     ev.preventDefault();

@@ -199,7 +199,7 @@ export function fichaNova() {
     atr,
     resist,
     pericias,
-    inspiracao: false,
+    inspiracao: 0, // pontos de inspiração
     pv: { atual: 10, max: 10, temp: 0 },
     ca: 10,
     iniciativaBonus: 0,

@@ -18,6 +18,8 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Raças do SRD (deslocamento, bônus e traços) e características de classe por nível
 - Aba Ajuda com links seus e o modelo de link das magias
 - Aviso de nova versão quando o app é atualizado
+- Confirmação antes de excluir (com Desfazer), avisos de sucesso, alerta e erro, e animações
+- Pontos de inspiração
 - Salvamento automático e backup por arquivo JSON
 
 ## Rodar no computador

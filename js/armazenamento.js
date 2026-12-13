@@ -101,7 +101,9 @@ export function salvarAgora(ficha) {
   try {
     localStorage.setItem(CHAVE, JSON.stringify(ficha));
   } catch (e) {
-    alert('Não foi possível salvar a ficha neste aparelho. Exporte um backup.');
+    window.dispatchEvent(new CustomEvent('ficha-erro', {
+      detail: 'Não foi possível salvar neste aparelho. Exporte um backup.',
+    }));
   }
 }
 
