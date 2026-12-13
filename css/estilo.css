@@ -612,3 +612,22 @@ details summary::marker { color: var(--destaque); }
   border: 2px solid var(--destaque); cursor: pointer;
 }
 .topo-foto[hidden] { display: none; }
+
+/* ---------- recorte da foto ---------- */
+.recorte-area {
+  position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 4px auto 12px;
+  overflow: hidden; border-radius: 16px; background: #000;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.recorte-area:active { cursor: grabbing; }
+.recorte-img {
+  position: absolute; left: 50%; top: 50%; max-width: none;
+  transform-origin: center; pointer-events: none; will-change: transform;
+}
+.recorte-mascara {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 999px rgba(10, 8, 14, 0.62);
+  outline: 2px solid var(--destaque); outline-offset: -2px;
+}
+.recorte-zoom { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--suave); font-size: 20px; }
+.recorte-zoom input { flex: 1; accent-color: var(--destaque); min-height: 32px; }

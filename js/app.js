@@ -6,6 +6,7 @@ import {
 } from './regras.js';
 import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
+import { recortarFoto } from './recorte.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
 } from './armazenamento.js';
@@ -723,9 +724,9 @@ function abaItens() {
 
 // ---------- história e foto ----------
 
-const TAMANHO_FOTO = 640; // maior lado, em pixels
+const TAMANHO_FOTO = 1600; // maior lado da imagem usada no recorte, em pixels
 
-/** Lê a imagem escolhida, reduz para no máximo 640 px e devolve um JPEG em data URL. */
+/** Lê a imagem escolhida, reduz para no máximo 1600 px e devolve um JPEG em data URL. */
 async function reduzirImagem(arquivo) {
   const url = URL.createObjectURL(arquivo);
   try {
@@ -743,7 +744,7 @@ async function reduzirImagem(arquivo) {
     ctx.fillStyle = '#17141c';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.82);
+    return canvas.toDataURL('image/jpeg', 0.9);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -758,14 +759,21 @@ async function aoEscolherFoto(ev) {
     return;
   }
   try {
-    ficha.historia.foto = await reduzirImagem(arquivo);
-    salvarAgora(ficha);
-    render();
-    destacar($('.foto-personagem'), 'anim-novo');
-    toast('Foto atualizada', 'sucesso');
+    await enquadrarFoto(await reduzirImagem(arquivo));
   } catch (e) {
     toast(`Não consegui usar essa imagem: ${e.message}`, 'erro');
   }
+}
+
+/** Abre o recorte e, se o jogador salvar, guarda a foto recortada. */
+async function enquadrarFoto(src) {
+  const recortada = await recortarFoto(src);
+  if (!recortada) return;
+  ficha.historia.foto = recortada;
+  salvarAgora(ficha);
+  render();
+  destacar($('.foto-personagem'), 'anim-novo');
+  toast('Foto atualizada', 'sucesso');
 }
 
 function abaHistoria() {
@@ -777,7 +785,8 @@ function abaHistoria() {
         ${foto ? `<img src="${foto}" alt="Foto de ${esc(ficha.nome || 'personagem')}">` : '<span>＋<small>Foto do personagem</small></span>'}
       </button>
       <div class="foto-acoes">
-        <button class="botao" data-acao="escolher-foto">${foto ? 'Trocar foto' : 'Escolher foto'}</button>
+        <button class="botao" data-acao="escolher-foto">${foto ? 'Trocar' : 'Escolher foto'}</button>
+        ${foto ? '<button class="botao" data-acao="ajustar-foto">Ajustar</button>' : ''}
         ${foto ? '<button class="botao perigo" data-acao="remover-foto">Remover</button>' : ''}
       </div>
       <input id="arquivo-foto" type="file" accept="image/*" hidden>
@@ -1295,6 +1304,13 @@ async function aoClicar(ev) {
       break;
     case 'escolher-foto':
       return $('#arquivo-foto')?.click();
+    case 'ajustar-foto':
+      try {
+        await enquadrarFoto(ficha.historia.foto);
+      } catch (e) {
+        toast(`Não consegui abrir a foto: ${e.message}`, 'erro');
+      }
+      return;
     case 'remover-foto': {
       const ok = await confirmar({ titulo: 'Remover a foto do personagem?' });
       if (!ok) return;

@@ -80,6 +80,24 @@
     </form>
   </dialog>
 
+  <dialog id="recorte" class="folha" aria-labelledby="rc-titulo">
+    <form method="dialog">
+      <h2 id="rc-titulo">Enquadrar retrato</h2>
+      <p class="dica">Arraste para posicionar. Use dois dedos ou o controle para dar zoom.</p>
+      <div class="recorte-area">
+        <img class="recorte-img" alt="" draggable="false">
+        <div class="recorte-mascara" aria-hidden="true"></div>
+      </div>
+      <label class="recorte-zoom"><span aria-hidden="true">−</span>
+        <input id="recorte-zoom" type="range" min="0" max="100" value="0" aria-label="Zoom">
+        <span aria-hidden="true">+</span></label>
+      <div class="botoes">
+        <button class="botao" value="cancelar">Cancelar</button>
+        <button class="botao destaque" value="salvar">Salvar foto</button>
+      </div>
+    </form>
+  </dialog>
+
   <noscript>Esta ficha precisa de JavaScript ativado.</noscript>
 </body>
 </html>
