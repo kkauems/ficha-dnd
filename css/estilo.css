@@ -701,3 +701,9 @@ button.topo-nome {
 .descanso-dados li { grid-template-columns: 1fr 150px; }
 .descanso-dados .contador { grid-template-columns: 44px 1fr 44px; }
 .descanso-dados { margin-bottom: 14px; }
+
+.sel-separador { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px dashed var(--aviso); }
+.sel-separador b { color: var(--aviso); }
+.sel-separador small { color: var(--suave); font-size: 12.5px; }
+.sel-item.fora-lista { border-left: 3px solid var(--aviso); }
+.aviso-lista { color: var(--aviso) !important; }

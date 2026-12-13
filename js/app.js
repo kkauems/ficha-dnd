@@ -1145,9 +1145,39 @@ function abrirSeletor(classeUid) {
       : `Sem lista própria no SRD: mostrando todas as magias até ${max}º nível.`)
     : 'Todas as magias do SRD.';
   $('#sel-busca').value = '';
+  $('#sel-busca').placeholder = c && listaDaClasse(c)
+    ? 'Buscar (também acha magias de outras listas)'
+    : 'Buscar magia (português ou inglês)';
   desenharSeletor();
   $('#seletor').showModal();
 }
+
+function itemSeletor(m, jaTem, fora) {
+  const tem = jaTem.has(m.id);
+  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : ''].filter(Boolean).join(' · ');
+  return `
+      <li class="sel-item ${fora ? 'fora-lista' : ''}">
+        <div class="sel-texto">
+          <b>${esc(m.nome)}</b>
+          ${fora ? `<small class="aviso-lista">Não é da lista base: ${esc(fora)}</small>` : ''}
+          <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
+          <a href="${esc(linkMagia(m.nome, m.en))}" target="_blank" rel="noopener">Ver descrição ↗</a>
+        </div>
+        <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''}>${tem ? '✓' : '+'}</button>
+      </li>`;
+}
+
+/** Itens agrupados por nível, com um cabeçalho para cada nível. */
+function listaPorNivel(magias, jaTem, fora) {
+  let nivelAnterior = null;
+  return magias.map((m) => {
+    const cab = m.nivel !== nivelAnterior ? `<li class="subtitulo"><span>${m.nivel === 0 ? 'Truques' : `${m.nivel}º nível`}</span></li>` : '';
+    nivelAnterior = m.nivel;
+    return cab + itemSeletor(m, jaTem, fora ? fora(m) : '');
+  }).join('');
+}
+
+const NOMES_LISTA = Object.fromEntries(CLASSES.map((c) => [c.id, c.nome]));
 
 function desenharSeletor() {
   const c = calc.classe(seletor.classeUid);
@@ -1155,29 +1185,29 @@ function desenharSeletor() {
   const niveis = [...new Set(disponiveis.map((m) => m.nivel))];
   const busca = seletor.busca.trim().toLowerCase();
   const jaTem = new Set(ficha.magia.lista.filter((m) => m.classeUid === seletor.classeUid && m.srd).map((m) => m.srd));
-  const filtradas = disponiveis.filter((m) =>
-    (seletor.nivel === 'todos' || String(m.nivel) === seletor.nivel)
-    && (!busca || m.nome.toLowerCase().includes(busca) || m.en.toLowerCase().includes(busca)));
+  const confere = (m) => (seletor.nivel === 'todos' || String(m.nivel) === seletor.nivel)
+    && (!busca || m.nome.toLowerCase().includes(busca) || m.en.toLowerCase().includes(busca));
+  const filtradas = disponiveis.filter(confere);
+
+  // Ao pesquisar, mostra também magias de outras listas (patronos, domínios, talentos...), até o círculo que a classe conjura.
+  const lista = c ? listaDaClasse(c) : null;
+  let outras = [];
+  if (busca && lista) {
+    const max = circuloMaximo(c);
+    outras = MAGIAS_SRD.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m));
+  }
 
   $('#sel-niveis').innerHTML = [['todos', 'Todos'], ...niveis.map((n) => [String(n), n === 0 ? 'Truques' : `${n}º`])]
     .map(([v, t]) => `<span class="tag todas" role="button" tabindex="0" data-acao="sel-nivel" data-nivel="${v}" aria-pressed="${seletor.nivel === v}">${t}</span>`).join('');
 
-  let nivelAnterior = null;
-  $('#sel-lista').innerHTML = filtradas.map((m) => {
-    const cab = m.nivel !== nivelAnterior ? `<li class="subtitulo"><span>${m.nivel === 0 ? 'Truques' : `${m.nivel}º nível`}</span></li>` : '';
-    nivelAnterior = m.nivel;
-    const tem = jaTem.has(m.id);
-    const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : ''].filter(Boolean).join(' · ');
-    return `${cab}
-      <li class="sel-item">
-        <div class="sel-texto">
-          <b>${esc(m.nome)}</b>
-          <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
-          <a href="${esc(linkMagia(m.nome, m.en))}" target="_blank" rel="noopener">Ver descrição ↗</a>
-        </div>
-        <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''}>${tem ? '✓' : '+'}</button>
-      </li>`;
-  }).join('') || '<li class="vazio">Nenhuma magia encontrada.</li>';
+  const daClasse = listaPorNivel(filtradas, jaTem);
+  const deFora = outras.length ? `
+      <li class="sel-separador">
+        <b>De outras listas</b>
+        <small>Não fazem parte da lista base de ${esc(NOMES_LISTA[lista] || 'sua classe')}. Use se sua subclasse, raça ou talento der acesso a elas.</small>
+      </li>
+      ${listaPorNivel(outras, jaTem, (m) => m.classes.map((x) => NOMES_LISTA[x] || x).join(', ') || 'sem classe')}` : '';
+  $('#sel-lista').innerHTML = (daClasse + deFora) || '<li class="vazio">Nenhuma magia encontrada.</li>';
 }
 
 function adicionarDoSRD(id) {
