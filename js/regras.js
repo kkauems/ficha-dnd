@@ -187,7 +187,8 @@ export function fichaNova() {
   for (const p of PERICIAS) pericias[p.id] = 0; // 0 nada, 1 proficiente, 2 especialista
 
   return {
-    versao: 6,
+    versao: 7,
+    id: '',
     nome: '',
     classes: [novaClasse()],
     racaId: '',
@@ -201,6 +202,11 @@ export function fichaNova() {
     pericias,
     inspiracao: 0, // pontos de inspiração
     pv: { atual: 10, max: 10, temp: 0 },
+    morte: { sucessos: 0, falhas: 0 }, // testes contra a morte
+    condicoes: [], // ids de CONDICOES
+    exaustao: 0,
+    concentracao: '', // magia em que está concentrado
+    recursos: [], // { uid, nome, preset, classeUid, max, usados, recarga: auto|curto|longo|nenhum }
     ca: 10,
     iniciativaBonus: 0,
     deslocamento: '9 m',
@@ -209,6 +215,7 @@ export function fichaNova() {
       espacosAuto: true,
       espacos: Array.from({ length: 9 }, () => ({ total: 0, usados: 0 })),
       pactoUsados: 0,
+      extras: Array(9).fill(0), // espaços criados com Fonte de Magia (somem no descanso longo)
       lista: [], // { nome, nivel, preparada, notas, classeUid }
     },
     inventario: [],
@@ -299,3 +306,66 @@ export function listaDaClasse(classe) {
   if (classe.conj === 'terco') return 'mago';
   return null; // todas as magias
 }
+
+// ---------- recursos de classe, condições e Fonte de Magia (SRD 5.1) ----------
+
+const nv = (c) => nivelValido(c.nivel);
+
+/**
+ * Recursos com usos por descanso que cada classe ganha.
+ * min: nível da classe a partir do qual existe; max(classe, mod): usos; recarga(classe): curto ou longo.
+ */
+export const RECURSOS_CLASSE = [
+  { id: 'pontos-feiticaria', classe: 'feiticeiro', nome: 'Pontos de feitiçaria', min: 2, max: (c) => nv(c), recarga: () => 'longo' },
+  { id: 'inspiracao-bardo', classe: 'bardo', nome: 'Inspiração de bardo', min: 1, max: (c, mod) => Math.max(1, mod('car')), recarga: (c) => (nv(c) >= 5 ? 'curto' : 'longo') },
+  { id: 'furia', classe: 'barbaro', nome: 'Fúria', min: 1, max: (c) => { const n = nv(c); return n < 3 ? 2 : n < 6 ? 3 : n < 12 ? 4 : n < 17 ? 5 : 6; }, recarga: () => 'longo' },
+  { id: 'canalizar-clerigo', classe: 'clerigo', nome: 'Canalizar Divindade', min: 2, max: (c) => (nv(c) >= 18 ? 3 : nv(c) >= 6 ? 2 : 1), recarga: () => 'curto' },
+  { id: 'forma-selvagem', classe: 'druida', nome: 'Forma Selvagem', min: 2, max: () => 2, recarga: () => 'curto' },
+  { id: 'retomar-folego', classe: 'guerreiro', nome: 'Retomar o Fôlego', min: 1, max: () => 1, recarga: () => 'curto' },
+  { id: 'surto-acao', classe: 'guerreiro', nome: 'Surto de Ação', min: 2, max: (c) => (nv(c) >= 17 ? 2 : 1), recarga: () => 'curto' },
+  { id: 'indomavel', classe: 'guerreiro', nome: 'Indomável', min: 9, max: (c) => (nv(c) >= 17 ? 3 : nv(c) >= 13 ? 2 : 1), recarga: () => 'longo' },
+  { id: 'ki', classe: 'monge', nome: 'Pontos de ki', min: 2, max: (c) => nv(c), recarga: () => 'curto' },
+  { id: 'recuperacao-arcana', classe: 'mago', nome: 'Recuperação Arcana', min: 1, max: () => 1, recarga: () => 'longo' },
+  { id: 'cura-maos', classe: 'paladino', nome: 'Cura pelas Mãos (PV)', min: 1, max: (c) => 5 * nv(c), recarga: () => 'longo' },
+  { id: 'sentido-divino', classe: 'paladino', nome: 'Sentido Divino', min: 1, max: (c, mod) => Math.max(1, 1 + mod('car')), recarga: () => 'longo' },
+  { id: 'canalizar-paladino', classe: 'paladino', nome: 'Canalizar Divindade', min: 3, max: () => 1, recarga: () => 'curto' },
+];
+
+export const recursoPreset = (id) => RECURSOS_CLASSE.find((r) => r.id === id);
+
+/** Fonte de Magia: custo em pontos para criar um espaço e nível mínimo de feiticeiro. */
+export const FONTE_CRIAR = [
+  { circulo: 1, custo: 2, nivelMin: 2 },
+  { circulo: 2, custo: 3, nivelMin: 3 },
+  { circulo: 3, custo: 5, nivelMin: 5 },
+  { circulo: 4, custo: 6, nivelMin: 7 },
+  { circulo: 5, custo: 7, nivelMin: 9 },
+];
+
+export const CONDICOES = [
+  { id: 'agarrado', nome: 'Agarrado', efeito: 'Deslocamento 0.' },
+  { id: 'amedrontado', nome: 'Amedrontado', efeito: 'Desvantagem em testes e ataques com a fonte do medo à vista; não pode se aproximar dela.' },
+  { id: 'atordoado', nome: 'Atordoado', efeito: 'Incapacitado, não se move, fala com dificuldade. Falha em resistências de FOR e DES; ataques contra você têm vantagem.' },
+  { id: 'caido', nome: 'Caído', efeito: 'Só rasteja. Desvantagem nos seus ataques. Ataques a até 1,5 m têm vantagem contra você; de longe, desvantagem.' },
+  { id: 'cego', nome: 'Cego', efeito: 'Falha em testes que dependem de visão. Seus ataques têm desvantagem; ataques contra você têm vantagem.' },
+  { id: 'contido', nome: 'Contido', efeito: 'Deslocamento 0. Seus ataques e resistências de DES têm desvantagem; ataques contra você têm vantagem.' },
+  { id: 'enfeiticado', nome: 'Enfeitiçado', efeito: 'Não ataca quem o enfeitiçou; essa criatura tem vantagem em testes sociais com você.' },
+  { id: 'envenenado', nome: 'Envenenado', efeito: 'Desvantagem em jogadas de ataque e testes de atributo.' },
+  { id: 'incapacitado', nome: 'Incapacitado', efeito: 'Não pode fazer ações nem reações.' },
+  { id: 'inconsciente', nome: 'Inconsciente', efeito: 'Incapacitado, cai e larga o que segura. Falha em resistências de FOR e DES; ataques a até 1,5 m que acertam são críticos.' },
+  { id: 'invisivel', nome: 'Invisível', efeito: 'Seus ataques têm vantagem; ataques contra você têm desvantagem.' },
+  { id: 'paralisado', nome: 'Paralisado', efeito: 'Incapacitado, não se move nem fala. Falha em resistências de FOR e DES; ataques a até 1,5 m que acertam são críticos.' },
+  { id: 'petrificado', nome: 'Petrificado', efeito: 'Vira pedra: incapacitado, resistência a todo dano, imune a veneno e doença.' },
+  { id: 'surdo', nome: 'Surdo', efeito: 'Falha em testes que dependem de audição.' },
+];
+
+/** Efeitos acumulados da exaustão, do nível 1 ao 6. */
+export const EXAUSTAO = [
+  'Sem exaustão.',
+  'Desvantagem em testes de atributo.',
+  'Deslocamento reduzido à metade.',
+  'Desvantagem em ataques e testes de resistência.',
+  'PV máximo reduzido à metade.',
+  'Deslocamento 0.',
+  'Morte.',
+];

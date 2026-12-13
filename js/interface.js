@@ -11,8 +11,11 @@ function pilha() {
     el.id = 'toasts';
     el.className = 'toasts';
     el.setAttribute('aria-live', 'polite');
-    document.body.appendChild(el);
   }
+  // Com uma janela aberta, o resto da tela não recebe toques: o aviso vai para dentro dela.
+  const janelas = [...document.querySelectorAll('dialog[open]')];
+  const destino = janelas.at(-1) || document.body;
+  if (el.parentElement !== destino) destino.appendChild(el);
   return el;
 }
 

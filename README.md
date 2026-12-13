@@ -21,6 +21,10 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Confirmação antes de excluir (com Desfazer), avisos de sucesso, alerta e erro, e animações
 - Pontos de inspiração
 - História do personagem (aparência, personalidade, ideais, vínculos, defeitos, aliados, tesouros) e foto com recorte (arrastar e pinça)
+- Vários personagens no mesmo aparelho: trocar, criar, duplicar e excluir (toque no nome no topo)
+- Descanso curto (gastar dados de vida) e longo, recuperando PV, espaços de magia e recursos
+- Recursos de classe com usos por descanso (pontos de feitiçaria, ki, fúria, canalizar divindade...) e Fonte de Magia
+- Testes contra a morte, condições, exaustão, concentração (com lembrete do teste) e PV temporários
 - Salvamento automático e backup por arquivo JSON
 
 ## Rodar no computador

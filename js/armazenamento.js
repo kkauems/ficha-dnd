@@ -1,7 +1,15 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
 import { fichaNova, novaClasse, novoUid, CLASSES, RACAS } from './regras.js';
 
-const CHAVE = 'ficha-dnd:personagem';
+// Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
+const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
+const CHAVE_INDICE = 'ficha-dnd:personagens';
+const CHAVE_ATUAL = 'ficha-dnd:atual';
+const CHAVE_BACKUP_ANTIGA = 'ficha-dnd:ultimoBackup';
+const chavePersonagem = (id) => `ficha-dnd:p:${id}`;
+const chaveBackup = (id) => `ficha-dnd:backup:${id}`;
+
+export const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 /** Junta dados salvos com os padrões, para fichas antigas ganharem campos novos. */
 function mesclar(padrao, salvo) {
@@ -54,6 +62,7 @@ export function normalizar(dadosBrutos) {
   const dados = migrarV1(dadosBrutos);
   const ficha = mesclar(fichaNova(), dados);
   ficha.versao = fichaNova().versao;
+  if (!ficha.id || typeof ficha.id !== 'string') ficha.id = novoId();
   ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
     .map((c) => mesclar(novaClasse(c.classe), c));
   if (!ficha.racaId && ficha.raca) {
@@ -77,17 +86,103 @@ export function normalizar(dadosBrutos) {
     total: Number(espacos[i]?.total) || 0,
     usados: Number(espacos[i]?.usados) || 0,
   }));
+  const extras = ficha.magia.extras;
+  ficha.magia.extras = Array.from({ length: 9 }, (_, i) => Math.max(0, Number(extras[i]) || 0));
+  ficha.recursos = ficha.recursos
+    .filter((r) => r && typeof r === 'object')
+    .map((r) => ({
+      uid: r.uid || novoUid(), nome: String(r.nome || ''), preset: String(r.preset || ''),
+      classeUid: String(r.classeUid || ''), max: Number(r.max) || 0, usados: Number(r.usados) || 0,
+      recarga: ['auto', 'curto', 'longo', 'nenhum'].includes(r.recarga) ? r.recarga : 'longo',
+    }));
+  ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
+  ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
+  ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));
+  ficha.morte.falhas = Math.min(3, Math.max(0, ficha.morte.falhas || 0));
   return ficha;
 }
 
-export function carregar() {
+function lerJSON(chave) {
   try {
-    const bruto = localStorage.getItem(CHAVE);
-    if (bruto) return normalizar(JSON.parse(bruto));
+    const bruto = localStorage.getItem(chave);
+    return bruto ? JSON.parse(bruto) : null;
   } catch (e) {
-    console.warn('Não consegui ler a ficha salva', e);
+    console.warn('Não consegui ler', chave, e);
+    return null;
   }
-  return fichaNova();
+}
+
+function gravar(chave, valor) {
+  try {
+    localStorage.setItem(chave, typeof valor === 'string' ? valor : JSON.stringify(valor));
+    return true;
+  } catch (e) {
+    window.dispatchEvent(new CustomEvent('ficha-erro', {
+      detail: 'Não foi possível salvar neste aparelho. Exporte um backup.',
+    }));
+    return false;
+  }
+}
+
+/** Passa a ficha única das versões antigas para a lista de personagens. */
+function migrarParaLista() {
+  const antiga = lerJSON(CHAVE_ANTIGA);
+  const ids = [];
+  if (antiga && typeof antiga === 'object') {
+    const ficha = normalizar(antiga);
+    if (gravar(chavePersonagem(ficha.id), ficha)) {
+      ids.push(ficha.id);
+      localStorage.setItem(CHAVE_ATUAL, ficha.id);
+      const backup = localStorage.getItem(CHAVE_BACKUP_ANTIGA);
+      if (backup) localStorage.setItem(chaveBackup(ficha.id), backup);
+    }
+  }
+  gravar(CHAVE_INDICE, ids);
+  if (ids.length) {
+    localStorage.removeItem(CHAVE_ANTIGA);
+    localStorage.removeItem(CHAVE_BACKUP_ANTIGA);
+  }
+  return ids;
+}
+
+function idsSalvos() {
+  const ids = lerJSON(CHAVE_INDICE);
+  if (!Array.isArray(ids)) return migrarParaLista();
+  return ids.filter((id) => typeof id === 'string' && localStorage.getItem(chavePersonagem(id)) !== null);
+}
+
+/** Lê um personagem pelo id (ou null se não existir). */
+export function lerPersonagem(id) {
+  const dados = lerJSON(chavePersonagem(id));
+  if (!dados || typeof dados !== 'object') return null;
+  const ficha = normalizar(dados);
+  ficha.id = id;
+  return ficha;
+}
+
+/** Todos os personagens salvos, na ordem da lista. */
+export function listarPersonagens() {
+  return idsSalvos().map(lerPersonagem).filter(Boolean);
+}
+
+/** Abre o último personagem usado (ou cria o primeiro). */
+export function carregar() {
+  const ids = idsSalvos();
+  const atual = localStorage.getItem(CHAVE_ATUAL);
+  for (const id of [atual, ...ids]) {
+    if (!id || !ids.includes(id)) continue;
+    const ficha = lerPersonagem(id);
+    if (ficha) return ficha;
+  }
+  const ficha = fichaNova();
+  ficha.id = novoId();
+  salvarAgora(ficha);
+  definirAtual(ficha.id);
+  return ficha;
+}
+
+export function definirAtual(id) {
+  localStorage.setItem(CHAVE_ATUAL, id);
 }
 
 let timer = null;
@@ -98,13 +193,49 @@ export function salvar(ficha) {
 
 export function salvarAgora(ficha) {
   clearTimeout(timer);
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(ficha));
-  } catch (e) {
-    window.dispatchEvent(new CustomEvent('ficha-erro', {
-      detail: 'Não foi possível salvar neste aparelho. Exporte um backup.',
-    }));
+  if (!ficha.id) ficha.id = novoId();
+  if (!gravar(chavePersonagem(ficha.id), ficha)) return;
+  const ids = lerJSON(CHAVE_INDICE);
+  const lista = Array.isArray(ids) ? ids : [];
+  if (!lista.includes(ficha.id)) {
+    lista.push(ficha.id);
+    gravar(CHAVE_INDICE, lista);
   }
+}
+
+/** Guarda um personagem novo (com id novo) no fim da lista. */
+export function adicionarPersonagem(ficha) {
+  ficha.id = novoId();
+  salvarAgora(ficha);
+  return ficha;
+}
+
+/** Tira o personagem da lista. Devolve a posição dele, para poder desfazer. */
+export function excluirPersonagem(id) {
+  clearTimeout(timer);
+  const ids = lerJSON(CHAVE_INDICE) || [];
+  const pos = ids.indexOf(id);
+  gravar(CHAVE_INDICE, ids.filter((x) => x !== id));
+  localStorage.removeItem(chavePersonagem(id));
+  localStorage.removeItem(chaveBackup(id));
+  return pos;
+}
+
+/** Devolve um personagem excluído para a lista, na posição antiga. */
+export function restaurarPersonagem(ficha, pos, backup) {
+  gravar(chavePersonagem(ficha.id), ficha);
+  const ids = (lerJSON(CHAVE_INDICE) || []).filter((x) => x !== ficha.id);
+  ids.splice(pos < 0 ? ids.length : pos, 0, ficha.id);
+  gravar(CHAVE_INDICE, ids);
+  if (backup) localStorage.setItem(chaveBackup(ficha.id), backup);
+}
+
+export function lerBackup(id) {
+  return localStorage.getItem(chaveBackup(id));
+}
+
+export function marcarBackup(id) {
+  localStorage.setItem(chaveBackup(id), String(Date.now()));
 }
 
 /** Pede ao navegador para não apagar os dados sozinho (quando suportado). */
@@ -138,5 +269,7 @@ export async function importarJSON(arquivo) {
   if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !dados.atr) {
     throw new Error('Este arquivo não parece ser uma ficha.');
   }
-  return normalizar(dados);
+  const ficha = normalizar(dados);
+  ficha.id = novoId(); // entra como personagem novo, sem sobrescrever nenhum
+  return ficha;
 }

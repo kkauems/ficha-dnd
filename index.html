@@ -19,10 +19,10 @@
 <body>
   <header class="topo">
     <img id="topo-foto" class="topo-foto" alt="" hidden>
-    <div class="topo-nome">
-      <strong id="topo-nome">Novo personagem</strong>
+    <button class="topo-nome" id="topo-trocar" aria-label="Trocar de personagem">
+      <strong><span id="topo-nome">Novo personagem</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
       <span id="topo-sub"></span>
-    </div>
+    </button>
     <button class="chip" id="chip-pv" aria-label="Pontos de vida, ir para combate">
       <small>PV</small><b id="topo-pv">10/10</b>
     </button>
@@ -97,6 +97,40 @@
       </div>
     </form>
   </dialog>
+
+  <dialog id="personagens" class="folha alta" aria-labelledby="pers-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="pers-titulo">Personagens</h2>
+          <p class="dica">Todos ficam salvos neste aparelho.</p>
+        </div>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <ul class="lista-personagens" id="pers-lista"></ul>
+      <div class="botoes">
+        <button type="button" class="botao" data-acao="importar">Importar ficha</button>
+        <button type="button" class="botao destaque" data-acao="novo-personagem">+ Novo personagem</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="descanso" class="folha" aria-labelledby="dc-titulo">
+    <form method="dialog">
+      <h2 id="dc-titulo">Descanso curto</h2>
+      <p class="dica">Escolha quantos dados de vida gastar, role e digite quanto curou.</p>
+      <ul class="lista-dv descanso-dados" id="dc-dados"></ul>
+      <label class="campo"><span>PV recuperados</span>
+        <input id="dc-pv" type="number" inputmode="numeric" min="0" placeholder="0" autocomplete="off"></label>
+      <p class="dica" id="dc-volta"></p>
+      <div class="botoes">
+        <button class="botao" value="cancelar">Cancelar</button>
+        <button class="botao destaque" value="ok">Descansar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input id="arquivo-importar" type="file" accept="application/json,.json" hidden>
 
   <noscript>Esta ficha precisa de JavaScript ativado.</noscript>
 </body>

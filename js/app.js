@@ -3,12 +3,15 @@ import {
   modificador, bonusProficiencia, comSinal, fichaNova, nivelTotal,
   nivelConjurador, espacosPorNivel, espacosPacto, novaClasse, classePorId, novoUid,
   RACAS, racaPorId, RESISTENCIAS_CLASSE, circuloMaximo, listaDaClasse,
+  RECURSOS_CLASSE, recursoPreset, FONTE_CRIAR, CONDICOES, EXAUSTAO,
 } from './regras.js';
 import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { recortarFoto } from './recorte.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
+  listarPersonagens, lerPersonagem, definirAtual, adicionarPersonagem, excluirPersonagem,
+  restaurarPersonagem, lerBackup, marcarBackup,
 } from './armazenamento.js';
 
 let ficha = carregar();
@@ -53,6 +56,26 @@ function modAtaque(a) {
   return get('mod', a.atr);
 }
 
+const recursoPorUid = (uid) => ficha.recursos.find((r) => r.uid === uid);
+
+/** Máximo automático de um recurso de classe (ou o valor digitado, se for um recurso seu). */
+function maxAutoRecurso(r) {
+  const p = recursoPreset(r.preset);
+  const c = classePorUid(r.classeUid);
+  if (p && c) return p.max(c, (atr) => get('mod', atr));
+  return Number(r.max) || 0;
+}
+
+const maxRecurso = (r) => Math.max(0, Math.floor(get('recursoMax', r.uid)) || 0);
+
+/** Em qual descanso o recurso volta: curto, longo ou nenhum. */
+function recargaDe(r) {
+  if (r.recarga !== 'auto') return r.recarga;
+  const p = recursoPreset(r.preset);
+  const c = classePorUid(r.classeUid);
+  return p && c ? p.recarga(c) : 'longo';
+}
+
 const nivelBruxo = () => ficha.classes
   .filter((c) => c.conj === 'pacto')
   .reduce((s, c) => s + (Number(c.nivel) || 0), 0);
@@ -88,6 +111,7 @@ const AUTO = {
   pactoCirculo: () => espacosPacto(nivelBruxo()).circulo,
   peso: () => ficha.inventario.reduce((s, i) => s + (Number(i.qtd) || 0) * (Number(i.peso) || 0), 0),
   carga: () => (Number(ficha.atr.for) || 0) * 7.5,
+  recursoMax: (uid) => { const r = recursoPorUid(uid); return r ? maxAutoRecurso(r) : 0; },
 };
 
 const TEXTO = new Set(['dano']);
@@ -136,6 +160,7 @@ function rotulo(tipo, arg) {
     case 'pactoCirculo': return 'Círculo dos espaços de pacto';
     case 'peso': return 'Peso carregado (kg)';
     case 'carga': return 'Capacidade de carga (kg)';
+    case 'recursoMax': return `Usos de ${recursoPorUid(arg)?.nome || 'recurso'}`;
     default: return 'Valor';
   }
 }
@@ -150,6 +175,8 @@ const calc = {
     : ficha.magia.espacos.map((e) => Number(e.total) || 0)),
   pacto: () => ({ total: Math.max(0, get('pactoTotal')), circulo: get('pactoCirculo') }),
   classe: classePorUid,
+  /** Espaços do círculo i+1, somando os criados com Fonte de Magia. */
+  espaco: (i) => calc.espacosTotais()[i] + (ficha.magia.extras[i] || 0),
 };
 
 let estavaAcimaDaCarga = null;
@@ -435,6 +462,8 @@ function abaCombate() {
         <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Quantidade">
         <button class="botao sucesso" data-acao="cura">+ Cura</button>
       </div>
+      <button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>
+      ${secaoMorte()}
       <div class="grade-3">
         ${campo('pv.atual', { rotulo: 'Atual', tipo: 'number', rerender: true })}
         ${campo('pv.max', { rotulo: 'Máximo', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
@@ -469,9 +498,174 @@ function abaCombate() {
     </section>
 
     <section class="cartao">
+      <h2>Descanso</h2>
+      <div class="botoes">
+        <button class="botao" data-acao="descanso-curto">Descanso curto</button>
+        <button class="botao destaque" data-acao="descanso-longo">Descanso longo</button>
+      </div>
+    </section>
+
+    ${cartaoEstado()}
+    ${cartaoRecursos()}
+
+    <section class="cartao">
       <h2>Ataques</h2>
       <ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>
       <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Adicionar ataque</button>
+    </section>`;
+}
+
+// ---------- combate: morte, condições, concentração, recursos e descansos ----------
+
+function pipsMorte(tipo, marcados) {
+  return Array.from({ length: 3 }, (_, k) => `
+    <button class="pip pip-morte ${tipo} ${k < marcados ? 'marcado' : ''}" data-acao="morte" data-tipo="${tipo}" data-k="${k}"
+      aria-label="${tipo === 'sucessos' ? 'Sucesso' : 'Falha'} ${k + 1}: ${k < marcados ? 'marcado' : 'vazio'}"></button>`).join('');
+}
+
+/** Testes contra a morte: aparecem com 0 PV (ou enquanto houver marcas). */
+function secaoMorte() {
+  const { sucessos, falhas } = ficha.morte;
+  if (ficha.pv.atual > 0 && !sucessos && !falhas) return '';
+  return `
+    <div class="morte">
+      <h3>Testes contra a morte ${sucessos || falhas ? '<button class="link" data-acao="morte-limpar">Limpar</button>' : ''}</h3>
+      <div class="linha-morte"><span>Sucessos</span><span class="pips">${pipsMorte('sucessos', sucessos)}</span></div>
+      <div class="linha-morte"><span>Falhas</span><span class="pips">${pipsMorte('falhas', falhas)}</span></div>
+      <p class="dica">Role 1d20 no início do turno: 10 ou mais é sucesso, 1 conta duas falhas, 20 volta com 1 PV.</p>
+    </div>`;
+}
+
+function cartaoEstado() {
+  const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
+  const nomesMagias = [...new Set(ficha.magia.lista.map((m) => (m.nome || '').trim()).filter(Boolean))];
+  const ex = ficha.exaustao;
+  return `
+    <section class="cartao">
+      <h2>Concentração</h2>
+      <div class="concentracao ${ficha.concentracao ? 'ativa' : ''}">
+        <input data-campo="concentracao" data-rerender list="lista-concentracao" value="${esc(ficha.concentracao)}"
+          placeholder="Nenhuma magia" autocomplete="off" aria-label="Magia em concentração">
+        ${ficha.concentracao ? '<button class="botao" data-acao="encerrar-concentracao">Encerrar</button>' : ''}
+      </div>
+      <datalist id="lista-concentracao">${nomesMagias.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      <p class="dica abaixo">Ao levar dano concentrado, o app lembra do teste de Constituição (CD 10 ou metade do dano).</p>
+
+      <h3>Condições</h3>
+      <div class="tags condicoes">
+        ${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</span>`).join('')}
+      </div>
+      ${ativas.length ? `<ul class="efeitos">${ativas.map((c) => `<li><b>${c.nome}:</b> ${c.efeito}</li>`).join('')}</ul>` : ''}
+
+      <h3>Exaustão</h3>
+      <div class="linha-exaustao">
+        <div class="contador">
+          <button class="icone" data-acao="exaustao" data-delta="-1" aria-label="Diminuir exaustão">−</button>
+          <b class="valor-exaustao ${ex ? 'alerta' : ''}">${ex}</b>
+          <button class="icone" data-acao="exaustao" data-delta="1" aria-label="Aumentar exaustão">+</button>
+        </div>
+        <p class="dica">${ex ? EXAUSTAO.slice(1, ex + 1).join(' ') : EXAUSTAO[0]}</p>
+      </div>
+    </section>`;
+}
+
+const TEXTO_RECARGA = { curto: 'descanso curto', longo: 'descanso longo', nenhum: 'sem recarga' };
+
+function controleRecurso(r, i) {
+  const max = maxRecurso(r);
+  const usados = Math.min(Math.max(0, r.usados), max);
+  if (max <= 12) {
+    return `<span class="pips">${max ? pipsEspacos(max, usados, 'recurso', `data-i="${i}"`, esc(r.nome || 'Uso')) : '<small class="dica">Sem usos</small>'}</span>`;
+  }
+  return `
+    <div class="contador">
+      <button class="icone" data-acao="recurso-delta" data-i="${i}" data-delta="-1" aria-label="Gastar 1">−</button>
+      <input type="number" inputmode="numeric" min="0" max="${max}" value="${max - usados}" data-restam="${i}" aria-label="Restam">
+      <button class="icone" data-acao="recurso-delta" data-i="${i}" data-delta="1" aria-label="Recuperar 1">+</button>
+    </div>`;
+}
+
+function cartaoRecursos() {
+  const itens = ficha.recursos.map((r, i) => {
+    const max = maxRecurso(r);
+    const livres = max - Math.min(Math.max(0, r.usados), max);
+    const temPreset = Boolean(recursoPreset(r.preset) && classePorUid(r.classeUid));
+    const recargaPreset = temPreset ? recursoPreset(r.preset).recarga(classePorUid(r.classeUid)) : '';
+    const opcoes = [
+      ...(temPreset ? [['auto', `Automática (${TEXTO_RECARGA[recargaPreset]})`]] : []),
+      ['curto', 'Descanso curto'], ['longo', 'Descanso longo'], ['nenhum', 'Sem recarga'],
+    ];
+    return `
+      <li class="recurso">
+        <div class="ataque-topo">
+          ${campo(`recursos.${i}.nome`, { placeholder: 'Nome do recurso', classe: 'largo' })}
+          <button class="icone perigo" data-acao="remover" data-lista="recursos" data-i="${i}" aria-label="Remover recurso">✕</button>
+        </div>
+        <div class="recurso-uso">
+          ${controleRecurso(r, i)}
+          <small class="restam">${livres} de ${temPreset ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}</small>
+        </div>
+        <details data-chave="recurso-${r.uid}">
+          <summary>Editar</summary>
+          <div class="grade-2">
+            ${temPreset ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
+            ${selecao(`recursos.${i}.recarga`, opcoes, { rotulo: 'Recupera no', rerender: true })}
+          </div>
+          ${temPreset ? '<p class="dica">O máximo segue o nível da classe. Toque no número para colocar um valor seu.</p>' : ''}
+        </details>
+      </li>`;
+  }).join('');
+
+  const sugestoes = [];
+  for (const c of ficha.classes) {
+    for (const p of RECURSOS_CLASSE) {
+      if (p.classe !== c.classe || (Number(c.nivel) || 0) < p.min) continue;
+      if (ficha.recursos.some((r) => r.preset === p.id && r.classeUid === c.uid)) continue;
+      sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="${c.uid}">+ ${p.nome}</button>`);
+    }
+  }
+
+  return `
+    <section class="cartao">
+      <h2>Recursos de classe</h2>
+      <ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>
+      ${sugestoes.length ? `<p class="dica abaixo">Da sua classe:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
+      <button class="botao largo" data-acao="adicionar" data-lista="recursos">+ Recurso personalizado</button>
+    </section>`;
+}
+
+/** Fonte de Magia do feiticeiro: troca espaços de magia por pontos de feitiçaria e vice-versa. */
+function cartaoFonteMagia() {
+  const feiticeiro = ficha.classes.find((c) => c.classe === 'feiticeiro' && (Number(c.nivel) || 0) >= 2);
+  if (!feiticeiro) return '';
+  const r = ficha.recursos.find((x) => x.preset === 'pontos-feiticaria');
+  if (!r) {
+    return `
+      <section class="cartao">
+        <h2>Fonte de Magia</h2>
+        <p class="dica">Adicione o contador de pontos de feitiçaria para trocar pontos e espaços de magia.</p>
+        <button class="botao largo" data-acao="adicionar-recurso" data-preset="pontos-feiticaria" data-classe="${feiticeiro.uid}">+ Pontos de feitiçaria</button>
+      </section>`;
+  }
+  const i = ficha.recursos.indexOf(r);
+  const max = maxRecurso(r);
+  const pontos = max - Math.min(Math.max(0, r.usados), max);
+  const converter = Array.from({ length: 9 }, (_, n) => n)
+    .filter((n) => calc.espaco(n) - Math.min(ficha.magia.espacos[n].usados, calc.espaco(n)) > 0)
+    .map((n) => `<button class="botao pequeno" data-acao="fonte-converter" data-nivel="${n}" ${pontos >= max ? 'disabled' : ''}>${n + 1}º → +${n + 1}</button>`)
+    .join('');
+  const criar = FONTE_CRIAR.filter((f) => (Number(feiticeiro.nivel) || 0) >= f.nivelMin)
+    .map((f) => `<button class="botao pequeno" data-acao="fonte-criar" data-nivel="${f.circulo - 1}" ${pontos < f.custo ? 'disabled' : ''}>${f.custo} → ${f.circulo}º</button>`)
+    .join('');
+  return `
+    <section class="cartao">
+      <h2>Fonte de Magia <small><b>${pontos}</b> de ${max} pontos</small></h2>
+      <div class="recurso-uso">${controleRecurso(r, i)}</div>
+      <h3>Gastar espaço e ganhar pontos</h3>
+      <div class="botoes-fonte">${converter || '<small class="dica">Sem espaços livres.</small>'}</div>
+      <h3>Gastar pontos e criar espaço</h3>
+      <div class="botoes-fonte">${criar}</div>
+      <p class="dica abaixo">Espaços criados somem no descanso longo.</p>
     </section>`;
 }
 
@@ -601,13 +795,13 @@ function cartaoEtiquetas() {
 
 function abaMagias() {
   const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
-  const totais = calc.espacosTotais();
-  const ativos = totais.map((total, i) => ({ total, i })).filter((e) => e.total > 0);
+  const ativos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0);
   const pacto = calc.pacto();
 
   const linhasEspacos = ativos.map(({ total, i }) => {
     const usados = Math.min(ficha.magia.espacos[i].usados, total);
-    return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados} livres</span></li>`;
+    const extras = ficha.magia.extras[i] || 0;
+    return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados} livre${total - usados === 1 ? '' : 's'}${extras ? `<br><small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''}</span></li>`;
   }).join('');
 
   const manual = ficha.magia.espacos.map((_, i) =>
@@ -682,7 +876,7 @@ function abaMagias() {
 
   return `
     <p class="dica fora">Marque “Prep.” nas magias preparadas.</p>
-    ${cartaoEspacos}${cartaoPacto}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
+    ${cartaoEspacos}${cartaoPacto}${cartaoFonteMagia()}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
 }
 
 /** Troca a magia de lugar com a vizinha da mesma classe e do mesmo nível. */
@@ -825,11 +1019,10 @@ function abaHistoria() {
 }
 
 // ---------- lembrete de backup ----------
-const CHAVE_BACKUP = 'ficha-dnd:ultimoBackup';
 const DIAS_LEMBRETE = 7;
 
-function diasDesdeBackup() {
-  const t = Number(localStorage.getItem(CHAVE_BACKUP));
+function diasDesdeBackup(id = ficha.id) {
+  const t = Number(lerBackup(id));
   return t ? Math.floor((Date.now() - t) / 86400000) : null;
 }
 
@@ -856,7 +1049,7 @@ function lembrarBackup() {
 function exportarComAviso() {
   try {
     exportarJSON(ficha);
-    localStorage.setItem(CHAVE_BACKUP, String(Date.now()));
+    marcarBackup(ficha.id);
     toast('Backup baixado', 'sucesso');
     if (abaAtual === 'notas') render();
   } catch (e) {
@@ -877,7 +1070,7 @@ function abaNotas() {
         <button class="botao" data-acao="exportar">Exportar ficha</button>
         <button class="botao" data-acao="importar">Importar ficha</button>
       </div>
-      <input id="arquivo-importar" type="file" accept="application/json,.json" hidden>
+      <p class="dica abaixo">A ficha importada entra como um personagem novo, sem apagar nenhum.</p>
     </section>
     <section class="cartao">
       <h2>Instalar no celular</h2>
@@ -885,7 +1078,9 @@ function abaNotas() {
       <button class="botao largo" data-acao="instalar" id="botao-instalar" hidden>Instalar app</button>
     </section>
     <section class="cartao">
-      <button class="botao perigo largo" data-acao="nova-ficha">Começar ficha nova</button>
+      <h2>Personagens</h2>
+      <p class="dica">Você pode ter vários personagens neste aparelho. Toque no nome lá em cima para trocar.</p>
+      <button class="botao largo" data-acao="personagens">Trocar ou criar personagem</button>
     </section>`;
 }
 
@@ -1104,6 +1299,15 @@ function irPara(aba) {
 
 function aoEditar(ev) {
   const el = ev.target;
+  if (el.dataset?.restam !== undefined) {
+    // Contador de recurso grande: o campo mostra quanto resta.
+    if (ev.type !== 'change' || el.value === '') return;
+    const r = ficha.recursos[Number(el.dataset.restam)];
+    const max = maxRecurso(r);
+    r.usados = max - Math.min(max, Math.max(0, Math.floor(Number(el.value) || 0)));
+    salvarAgora(ficha);
+    return render();
+  }
   const caminho = el.dataset?.campo;
   if (!caminho) return;
   let valor;
@@ -1143,6 +1347,7 @@ function textoExclusao(lista, item) {
     case 'inventario': return { titulo: `Excluir${aspas || ' o item'} do inventário?`, feito: 'Item excluído' };
     case 'etiquetas': return { titulo: `Excluir a etiqueta${aspas}?`, texto: 'Ela sai de todas as magias.', feito: 'Etiqueta excluída' };
     case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
+    case 'recursos': return { titulo: `Excluir o recurso${aspas}?`, feito: 'Recurso excluído' };
     default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
   }
 }
@@ -1175,6 +1380,7 @@ function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
   if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
   if (lista === 'ajuda.links') return { titulo: '', url: '' };
+  if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'magia.lista') {
@@ -1189,30 +1395,265 @@ function novoItem(lista, alvo) {
 function aplicarPV(tipo) {
   const qtd = Math.max(0, Math.floor(Number($('#pv-qtd').value) || 0));
   if (!qtd) {
-    toast(`Digite quanto de ${tipo === 'dano' ? 'dano' : 'cura'} aplicar.`, 'aviso');
+    const nome = { dano: 'dano', cura: 'cura', temp: 'PV temporários' }[tipo];
+    toast(`Digite quanto de ${nome} aplicar.`, 'aviso');
     $('#pv-qtd').focus();
     return;
   }
   const pv = ficha.pv;
   const antes = pv.atual;
+  if (tipo === 'temp') {
+    // PV temporários não se somam: fica o maior.
+    const anterior = pv.temp;
+    pv.temp = Math.max(pv.temp, qtd);
+    salvarAgora(ficha);
+    render();
+    toast(pv.temp > anterior ? `${pv.temp} PV temporários` : `Já tem ${anterior} temporários (não somam)`, pv.temp > anterior ? 'sucesso' : 'aviso');
+    return;
+  }
   if (tipo === 'dano') {
     const absorvido = Math.min(pv.temp, qtd);
+    const resto = qtd - absorvido;
     pv.temp -= absorvido;
-    pv.atual = Math.max(0, pv.atual - (qtd - absorvido));
+    pv.atual = Math.max(0, pv.atual - resto);
+    const avisos = [];
+    let tipoToast = 'info';
+    let acao;
+    if (antes === 0 && resto > 0) {
+      ficha.morte.falhas = Math.min(3, ficha.morte.falhas + 1);
+      avisos.push('Dano com 0 PV: +1 falha (crítico conta 2)');
+      tipoToast = 'erro';
+    } else if (pv.atual === 0 && antes > 0) {
+      const massivo = resto - antes >= pv.max;
+      avisos.push(massivo ? 'Dano massivo: morte instantânea.' : '0 PV: hora dos testes contra a morte.');
+      tipoToast = 'erro';
+    } else {
+      avisos.push(`−${qtd} PV${absorvido ? ` (${absorvido} nos temporários)` : ''}`);
+    }
+    if (ficha.concentracao) {
+      if (pv.atual === 0) {
+        avisos.push(`Concentração em ${ficha.concentracao} perdida.`);
+        ficha.concentracao = '';
+      } else {
+        const cd = Math.max(10, Math.floor(qtd / 2));
+        avisos.push(`Teste de CON para manter ${ficha.concentracao}: CD ${cd} (${comSinal(get('resist', 'con'))}).`);
+        if (tipoToast === 'info') tipoToast = 'aviso';
+        acao = {
+          texto: 'Perdi',
+          aoClicar: () => {
+            ficha.concentracao = '';
+            salvarAgora(ficha);
+            render();
+            toast('Concentração encerrada', 'info');
+          },
+        };
+      }
+    }
     salvarAgora(ficha);
     render();
     destacar($('.pv-atual'), 'pulso-dano');
-    if (pv.atual === 0 && antes > 0) toast('0 PV: hora dos testes contra a morte.', 'erro');
-    else toast(`−${qtd} PV${absorvido ? ` (${absorvido} nos temporários)` : ''}`, 'info');
+    toast(avisos.join(' '), tipoToast, { acao, duracao: acao ? 9000 : undefined });
   } else {
     pv.atual = Math.min(pv.max, pv.atual + qtd);
+    const voltou = antes === 0 && pv.atual > 0;
+    if (voltou) ficha.morte = { sucessos: 0, falhas: 0 };
     salvarAgora(ficha);
     render();
     destacar($('.pv-atual'), 'pulso-cura');
     const curado = pv.atual - antes;
-    toast(curado ? `+${curado} PV` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso');
+    toast(curado ? `+${curado} PV${voltou ? ' (de pé de novo)' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso');
   }
   navigator.vibrate?.(15);
+}
+
+// ---------- descansos ----------
+
+const tamanhoDado = (dv) => Number(String(dv).replace(/\D/g, '')) || 8;
+let gastoDescanso = {}; // dados de vida marcados para gastar no descanso curto (por classe)
+
+function desenharDescanso() {
+  const con = get('mod', 'con');
+  $('#dc-dados').innerHTML = ficha.classes.map((c) => {
+    const livres = Math.max(0, (Number(c.nivel) || 0) - (Number(c.dvUsados) || 0));
+    const k = gastoDescanso[c.uid] || 0;
+    const bonus = k * con;
+    const rolagem = k ? `Role ${k}${esc(c.dv)}${bonus ? (bonus > 0 ? ` + ${bonus}` : ` − ${Math.abs(bonus)}`) : ''}` : `${livres} disponíve${livres === 1 ? 'l' : 'is'}`;
+    return `
+      <li>
+        <span>${esc(nomeClasse(c))} <small>${esc(c.dv)}</small><br><small class="dica">${rolagem}</small></span>
+        <div class="contador">
+          <button type="button" class="icone" data-acao="dc-dado" data-classe="${c.uid}" data-delta="-1" aria-label="Gastar menos">−</button>
+          <b>${k}</b>
+          <button type="button" class="icone" data-acao="dc-dado" data-classe="${c.uid}" data-delta="1" aria-label="Gastar mais" ${k >= livres ? 'disabled' : ''}>+</button>
+        </div>
+      </li>`;
+  }).join('');
+  const volta = [];
+  if (calc.pacto().total > 0) volta.push('espaços de pacto');
+  for (const r of ficha.recursos) if (recargaDe(r) === 'curto') volta.push(r.nome || 'recurso');
+  $('#dc-volta').textContent = volta.length ? `Também recupera: ${volta.join(', ')}.` : '';
+}
+
+function abrirDescansoCurto() {
+  gastoDescanso = {};
+  $('#dc-pv').value = '';
+  desenharDescanso();
+  $('#descanso').showModal();
+}
+
+/** Guarda a ficha antes do descanso para o botão Desfazer. */
+function toastDescanso(texto, copia) {
+  toast(texto, 'sucesso', {
+    duracao: 6000,
+    acao: { texto: 'Desfazer', aoClicar: () => { ficha = copia; salvarAgora(ficha); render(); toast('Descanso desfeito', 'info'); } },
+  });
+}
+
+function concluirDescansoCurto() {
+  const copia = structuredClone(ficha);
+  let dados = 0;
+  for (const c of ficha.classes) {
+    const k = gastoDescanso[c.uid] || 0;
+    c.dvUsados = Math.min(Number(c.nivel) || 0, (Number(c.dvUsados) || 0) + k);
+    dados += k;
+  }
+  const pv = ficha.pv;
+  const antes = pv.atual;
+  const cura = Math.max(0, Math.floor(Number($('#dc-pv').value) || 0));
+  pv.atual = Math.min(pv.max, pv.atual + cura);
+  if (antes === 0 && pv.atual > 0) ficha.morte = { sucessos: 0, falhas: 0 };
+  ficha.magia.pactoUsados = 0;
+  for (const r of ficha.recursos) if (recargaDe(r) === 'curto') r.usados = 0;
+  salvarAgora(ficha);
+  render();
+  const partes = ['Descanso curto feito'];
+  if (pv.atual > antes) partes.push(`+${pv.atual - antes} PV`);
+  if (dados) partes.push(`${dados} dado${dados > 1 ? 's' : ''} de vida gasto${dados > 1 ? 's' : ''}`);
+  toastDescanso(partes.join(' · '), copia);
+}
+
+async function descansoLongo() {
+  const ok = await confirmar({
+    titulo: 'Fazer um descanso longo?',
+    texto: 'Recupera PV, espaços de magia, recursos e metade dos dados de vida. Tira 1 de exaustão.',
+    botao: 'Descansar',
+    perigo: false,
+  });
+  if (!ok) return;
+  const copia = structuredClone(ficha);
+  ficha.pv.atual = ficha.pv.max;
+  ficha.pv.temp = 0;
+  ficha.morte = { sucessos: 0, falhas: 0 };
+  ficha.concentracao = '';
+  for (const e of ficha.magia.espacos) e.usados = 0;
+  ficha.magia.extras = Array(9).fill(0);
+  ficha.magia.pactoUsados = 0;
+  for (const r of ficha.recursos) if (recargaDe(r) !== 'nenhum') r.usados = 0;
+  // Recupera metade do nível total em dados de vida (mínimo 1), começando pelos dados maiores.
+  let recuperar = Math.max(1, Math.floor(get('nivelTotal') / 2));
+  let dados = 0;
+  for (const c of [...ficha.classes].sort((a, b) => tamanhoDado(b.dv) - tamanhoDado(a.dv))) {
+    const volta = Math.min(recuperar, Math.max(0, Number(c.dvUsados) || 0));
+    c.dvUsados -= volta;
+    recuperar -= volta;
+    dados += volta;
+  }
+  if (ficha.exaustao > 0) ficha.exaustao -= 1;
+  salvarAgora(ficha);
+  render();
+  toastDescanso(`Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}`, copia);
+}
+
+// ---------- vários personagens ----------
+
+function resumoPersonagem(f) {
+  const classes = f.classes.map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`).join(' / ');
+  return [f.raca, classes].filter(Boolean).join(' · ');
+}
+
+function desenharPersonagens() {
+  const lista = listarPersonagens();
+  $('#pers-lista').innerHTML = lista.map((f) => {
+    const foto = /^data:image\//.test(f.historia.foto) ? f.historia.foto : '';
+    const inicial = esc((f.nome || '?').trim().charAt(0).toUpperCase() || '?');
+    const atual = f.id === ficha.id;
+    const d = diasDesdeBackup(f.id);
+    return `
+      <li class="personagem ${atual ? 'atual' : ''}">
+        <button type="button" class="pers-abrir" data-acao="abrir-personagem" data-id="${f.id}" ${atual ? 'aria-current="true"' : ''}>
+          ${foto ? `<img src="${foto}" alt="">` : `<span class="pers-inicial">${inicial}</span>`}
+          <span class="pers-texto">
+            <strong>${esc(f.nome || 'Sem nome')}</strong>
+            <small>${esc(resumoPersonagem(f))}</small>
+            <small>${atual ? 'Aberto agora · ' : ''}PV ${f.pv.atual}/${f.pv.max} · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
+          </span>
+        </button>
+        <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${esc(f.nome || 'personagem')}">⧉</button>
+        <button type="button" class="icone perigo" data-acao="excluir-personagem" data-id="${f.id}" aria-label="Excluir ${esc(f.nome || 'personagem')}">✕</button>
+      </li>`;
+  }).join('');
+}
+
+function abrirPersonagens() {
+  salvarAgora(ficha);
+  desenharPersonagens();
+  $('#personagens').showModal();
+}
+
+/** Troca a ficha aberta. */
+function trocarPara(nova) {
+  salvarAgora(ficha);
+  ficha = nova;
+  definirAtual(ficha.id);
+  organizando.clear();
+  filtroEtiqueta = '';
+  estavaAcimaDaCarga = null;
+  render();
+  window.scrollTo(0, 0);
+  destacar($('#conteudo'), 'anim-aba');
+}
+
+async function excluirDaLista(id) {
+  salvarAgora(ficha);
+  const alvo = lerPersonagem(id);
+  if (!alvo) return;
+  const nome = alvo.nome || 'sem nome';
+  const ok = await confirmar({
+    titulo: `Excluir ${nome}?`,
+    texto: 'A ficha será apagada deste aparelho. Exporte um backup antes se quiser guardar.',
+  });
+  if (!ok) return;
+  const backup = lerBackup(id);
+  const eraAtual = id === ficha.id;
+  const pos = excluirPersonagem(id);
+  let criada = '';
+  if (id === ficha.id) {
+    const outro = listarPersonagens()[0];
+    if (outro) ficha = outro;
+    else {
+      ficha = adicionarPersonagem(fichaNova());
+      criada = ficha.id;
+    }
+    definirAtual(ficha.id);
+    render();
+  }
+  if ($('#personagens').open) desenharPersonagens();
+  toast(`${nome} excluído`, 'sucesso', {
+    acao: {
+      texto: 'Desfazer',
+      aoClicar: () => {
+        restaurarPersonagem(alvo, pos, backup);
+        if (criada) excluirPersonagem(criada);
+        if (eraAtual) {
+          ficha = alvo;
+          definirAtual(ficha.id);
+        }
+        render();
+        if ($('#personagens').open) desenharPersonagens();
+        toast('Exclusão desfeita', 'info');
+      },
+    },
+  });
 }
 
 let eventoInstalar = null;
@@ -1224,6 +1665,7 @@ async function aoClicar(ev) {
     return abrirEditor(numero.dataset.calc);
   }
   if (ev.target.closest('#topo-foto')) return irPara('historia');
+  if (ev.target.closest('#topo-trocar')) return abrirPersonagens();
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
   if (alvo.id === 'chip-pv') return irPara('combate');
@@ -1283,12 +1725,146 @@ async function aoClicar(ev) {
     }
     case 'dano':
     case 'cura':
+    case 'temp':
       return aplicarPV(acao);
+    case 'morte': {
+      const tipo = alvo.dataset.tipo;
+      const k = Number(alvo.dataset.k);
+      const n = ficha.morte[tipo];
+      ficha.morte[tipo] = k < n ? k : k + 1;
+      if (ficha.morte[tipo] === 3 && n < 3) {
+        if (tipo === 'sucessos') toast('Estabilizado: fica com 0 PV, inconsciente, mas não morre.', 'sucesso', { duracao: 5000 });
+        else toast('Três falhas: o personagem morreu.', 'erro', { duracao: 5000 });
+      }
+      break;
+    }
+    case 'morte-limpar':
+      ficha.morte = { sucessos: 0, falhas: 0 };
+      break;
+    case 'condicao': {
+      const id = alvo.dataset.id;
+      const tinha = ficha.condicoes.includes(id);
+      ficha.condicoes = tinha ? ficha.condicoes.filter((c) => c !== id) : [...ficha.condicoes, id];
+      break;
+    }
+    case 'exaustao': {
+      const antes = ficha.exaustao;
+      ficha.exaustao = Math.min(6, Math.max(0, antes + Number(alvo.dataset.delta)));
+      if (ficha.exaustao === antes) return;
+      if (ficha.exaustao > antes) toast(`Exaustão ${ficha.exaustao}: ${EXAUSTAO[ficha.exaustao]}`, ficha.exaustao >= 6 ? 'erro' : 'aviso');
+      break;
+    }
+    case 'encerrar-concentracao':
+      toast(`Concentração em ${ficha.concentracao} encerrada`, 'info');
+      ficha.concentracao = '';
+      break;
+    case 'recurso': {
+      const r = ficha.recursos[Number(alvo.dataset.i)];
+      const k = Number(alvo.dataset.k);
+      const usados = Math.min(Math.max(0, r.usados), maxRecurso(r));
+      r.usados = k < usados ? k : k + 1;
+      break;
+    }
+    case 'recurso-delta': {
+      const r = ficha.recursos[Number(alvo.dataset.i)];
+      const max = maxRecurso(r);
+      const usados = Math.min(Math.max(0, r.usados), max);
+      r.usados = Math.min(max, Math.max(0, usados - Number(alvo.dataset.delta)));
+      break;
+    }
+    case 'adicionar-recurso': {
+      const p = recursoPreset(alvo.dataset.preset);
+      const c = classePorUid(alvo.dataset.classe);
+      if (!p || !c) return;
+      ficha.recursos.push({
+        uid: novoUid(), nome: p.nome, preset: p.id, classeUid: c.uid,
+        max: p.max(c, (atr) => get('mod', atr)), usados: 0, recarga: 'auto',
+      });
+      salvarAgora(ficha);
+      render();
+      destacar($$('.recurso').at(-1));
+      toast(`${p.nome} adicionado`, 'sucesso');
+      return;
+    }
+    case 'fonte-converter': {
+      const n = Number(alvo.dataset.nivel);
+      const r = ficha.recursos.find((x) => x.preset === 'pontos-feiticaria');
+      const e = ficha.magia.espacos[n];
+      if (!r || Math.min(e.usados, calc.espaco(n)) >= calc.espaco(n)) return;
+      const max = maxRecurso(r);
+      const usados = Math.min(Math.max(0, r.usados), max);
+      const ganho = Math.min(n + 1, usados);
+      if (!ganho) return toast('Pontos de feitiçaria já estão no máximo', 'aviso');
+      e.usados = Math.min(e.usados, calc.espaco(n)) + 1;
+      r.usados = usados - ganho;
+      toast(`Espaço de ${n + 1}º gasto: +${ganho} ponto${ganho > 1 ? 's' : ''}${ganho < n + 1 ? ' (chegou ao máximo)' : ''}`, 'sucesso');
+      break;
+    }
+    case 'fonte-criar': {
+      const n = Number(alvo.dataset.nivel);
+      const f = FONTE_CRIAR.find((x) => x.circulo === n + 1);
+      const r = ficha.recursos.find((x) => x.preset === 'pontos-feiticaria');
+      if (!f || !r) return;
+      const max = maxRecurso(r);
+      const usados = Math.min(Math.max(0, r.usados), max);
+      if (max - usados < f.custo) return toast(`Precisa de ${f.custo} pontos`, 'aviso');
+      r.usados = usados + f.custo;
+      const e = ficha.magia.espacos[n];
+      const gastos = Math.min(e.usados, calc.espaco(n));
+      if (gastos > 0) e.usados = gastos - 1;
+      else ficha.magia.extras[n] += 1;
+      toast(`Espaço de ${n + 1}º criado (−${f.custo} pontos)`, 'sucesso');
+      break;
+    }
+    case 'descanso-curto':
+      return abrirDescansoCurto();
+    case 'descanso-longo':
+      return descansoLongo();
+    case 'dc-dado': {
+      const c = classePorUid(alvo.dataset.classe);
+      if (!c) return;
+      const livres = Math.max(0, (Number(c.nivel) || 0) - (Number(c.dvUsados) || 0));
+      gastoDescanso[c.uid] = Math.min(livres, Math.max(0, (gastoDescanso[c.uid] || 0) + Number(alvo.dataset.delta)));
+      return desenharDescanso();
+    }
+    case 'personagens':
+      return abrirPersonagens();
+    case 'abrir-personagem': {
+      const id = alvo.dataset.id;
+      $('#personagens').close();
+      if (id === ficha.id) return;
+      const f = lerPersonagem(id);
+      if (!f) return toast('Não encontrei esse personagem', 'erro');
+      trocarPara(f);
+      toast(`${f.nome || 'Personagem'} aberto`, 'info');
+      return;
+    }
+    case 'novo-personagem': {
+      salvarAgora(ficha);
+      $('#personagens').close();
+      trocarPara(adicionarPersonagem(fichaNova()));
+      irPara('ficha');
+      toast('Personagem novo criado', 'sucesso');
+      return;
+    }
+    case 'duplicar-personagem': {
+      salvarAgora(ficha);
+      const f = lerPersonagem(alvo.dataset.id);
+      if (!f) return;
+      f.nome = `${f.nome || 'Sem nome'} (cópia)`;
+      adicionarPersonagem(f);
+      desenharPersonagens();
+      destacar($$('#pers-lista li').at(-1));
+      toast(`${f.nome} criado`, 'sucesso');
+      return;
+    }
+    case 'excluir-personagem':
+      return excluirDaLista(alvo.dataset.id);
     case 'espaco': {
       const n = Number(alvo.dataset.nivel);
       const e = ficha.magia.espacos[n];
       const k = Number(alvo.dataset.k);
-      const usados = Math.min(e.usados, calc.espacosTotais()[n]);
+      const usados = Math.min(e.usados, calc.espaco(n));
       e.usados = k < usados ? k : k + 1;
       break;
     }
@@ -1397,22 +1973,6 @@ async function aoClicar(ev) {
         alvo.hidden = true;
       }
       return;
-    case 'nova-ficha': {
-      const ok = await confirmar({
-        titulo: 'Começar uma ficha nova?',
-        texto: 'A ficha atual será apagada deste aparelho. Exporte um backup antes se quiser guardar.',
-        botao: 'Apagar e começar',
-      });
-      if (!ok) return;
-      const copia = structuredClone(ficha);
-      ficha = fichaNova();
-      salvarAgora(ficha);
-      irPara('ficha');
-      toast('Ficha nova criada', 'sucesso', {
-        acao: { texto: 'Desfazer', aoClicar: () => { ficha = copia; salvarAgora(ficha); render(); toast('Ficha anterior restaurada', 'info'); } },
-      });
-      return;
-    }
     default:
       return;
   }
@@ -1425,16 +1985,12 @@ async function aoEscolherArquivo(ev) {
   if (!arquivo) return;
   try {
     const nova = await importarJSON(arquivo);
-    const ok = await confirmar({
-      titulo: 'Substituir a ficha atual?',
-      texto: `A ficha “${nova.nome || 'sem nome'}” do arquivo vai ocupar o lugar da atual.`,
-      botao: 'Substituir',
-    });
-    if (!ok) return;
-    ficha = nova;
     salvarAgora(ficha);
+    salvarAgora(nova);
+    if ($('#personagens').open) $('#personagens').close();
+    trocarPara(nova);
     irPara('ficha');
-    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');
+    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada como personagem novo`, 'sucesso');
   } catch (e) {
     toast(`Não consegui importar: ${e.message}`, 'erro');
   } finally {
@@ -1464,6 +2020,9 @@ $('#editor').addEventListener('submit', (ev) => {
 });
 $('#editor').addEventListener('cancel', () => fecharEditor('cancelar'));
 $('#seletor').addEventListener('close', () => render());
+$('#descanso').addEventListener('submit', (ev) => {
+  if (ev.submitter?.value === 'ok') concluirDescansoCurto();
+});
 $('#sel-busca').addEventListener('input', (ev) => {
   seletor.busca = ev.target.value;
   desenharSeletor();

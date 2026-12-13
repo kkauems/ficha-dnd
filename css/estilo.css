@@ -631,3 +631,73 @@ details summary::marker { color: var(--destaque); }
 }
 .recorte-zoom { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--suave); font-size: 20px; }
 .recorte-zoom input { flex: 1; accent-color: var(--destaque); min-height: 32px; }
+
+/* ---------- vários personagens ---------- */
+
+button.topo-nome {
+  background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer;
+}
+.topo-nome strong { display: flex; align-items: center; gap: 4px; }
+#topo-nome { overflow: hidden; text-overflow: ellipsis; }
+.topo-nome .seta {
+  width: 16px; height: 16px; flex: none; fill: none; stroke: var(--suave); stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.lista-personagens { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.personagem { display: flex; align-items: center; gap: 6px; background: var(--cartao-2); border-radius: 14px; padding: 6px; border: 1px solid transparent; }
+.personagem.atual { border-color: var(--destaque); }
+.pers-abrir {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left;
+  background: none; border: 0; padding: 4px; cursor: pointer;
+}
+.pers-abrir img, .pers-inicial {
+  width: 48px; height: 48px; border-radius: 50%; flex: none; object-fit: cover;
+}
+.pers-inicial {
+  display: grid; place-items: center; background: var(--cartao); border: 1px solid var(--borda);
+  font-weight: 700; font-size: 20px; color: var(--destaque);
+}
+.pers-texto { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pers-texto strong, .pers-texto small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pers-texto small { color: var(--suave); font-size: 12.5px; }
+
+/* ---------- combate: morte, condições, recursos ---------- */
+
+.botao-temp { margin-top: 6px !important; }
+.morte { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--borda); }
+.morte h3 { display: flex; justify-content: space-between; align-items: center; margin-top: 0; }
+.linha-morte { display: flex; align-items: center; gap: 12px; min-height: 42px; }
+.linha-morte > span:first-child { width: 72px; color: var(--suave); font-size: 14px; }
+.pip-morte { background: transparent; border-color: var(--borda); }
+.pip-morte.sucessos.marcado { background: var(--sucesso); border-color: var(--sucesso); }
+.pip-morte.falhas.marcado { background: var(--perigo); border-color: var(--perigo); }
+
+.concentracao { display: flex; gap: 8px; align-items: center; }
+.concentracao input { flex: 1; min-width: 0; }
+.concentracao.ativa input { border-color: var(--destaque); color: var(--destaque); font-weight: 600; }
+.tags.condicoes .tag::before { display: none; }
+.tags.condicoes .tag[aria-pressed="true"] { border-color: var(--aviso); color: var(--aviso); background: rgba(240, 166, 74, 0.12); }
+.efeitos { margin: 10px 0 0; padding-left: 18px; list-style: disc; font-size: 13.5px; color: var(--suave); }
+.efeitos li { margin: 3px 0; }
+.efeitos b { color: var(--texto); }
+.linha-exaustao { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; }
+.linha-exaustao .dica { margin: 0; }
+.valor-exaustao { text-align: center; font-size: 20px; }
+.contador > b { text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
+.icone:disabled, .botao:disabled { opacity: 0.4; cursor: default; }
+
+.lista-recursos { display: flex; flex-direction: column; gap: 12px; }
+.recurso + .recurso { border-top: 1px solid var(--borda); padding-top: 12px; }
+.recurso-uso { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.recurso-uso .contador { width: 170px; }
+.recurso-uso .restam { margin-left: auto; color: var(--suave); font-size: 13px; }
+.recurso-uso .restam b { color: var(--texto); }
+.tag.sugestao { background: transparent; border: 1px dashed var(--destaque); color: var(--destaque); cursor: pointer; min-height: 34px; padding: 4px 12px; font: inherit; font-size: 13px; }
+.tag.sugestao::before { display: none; }
+
+.botoes-fonte { display: flex; flex-wrap: wrap; gap: 8px; }
+.botao.pequeno { padding: 8px 12px; font-size: 14px; }
+
+.descanso-dados li { grid-template-columns: 1fr 150px; }
+.descanso-dados .contador { grid-template-columns: 44px 1fr 44px; }
+.descanso-dados { margin-bottom: 14px; }
