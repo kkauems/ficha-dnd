@@ -480,9 +480,9 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
 
   return `
     <li class="magia ${m.oculta ? 'oculta' : ''}">
-      <div class="ataque-topo">
-        ${Number(m.nivel) > 0 ? `<input type="checkbox" class="preparada" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''} aria-label="Preparada">` : '<span class="preparada-vazio"></span>'}
-        ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia', classe: 'largo' })}
+      <div class="magia-topo">
+        ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
+        ${Number(m.nivel) > 0 && !modoOrganizar ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}
       </div>
       ${etiquetas.length ? `<div class="tags">${etiquetas.map((e) => chipEtiqueta(e)).join('')}</div>` : ''}
@@ -504,21 +504,27 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
 
 /** Lista de magias de um cartão, agrupada por nível, na ordem escolhida pelo jogador. */
 function listaMagias(itens, modoOrganizar) {
-  const visiveis = itens
-    .filter(({ m }) => modoOrganizar || !m.oculta)
+  const filtrados = itens
     .filter(({ m }) => !filtroEtiqueta || (m.tags || []).includes(filtroEtiqueta))
     .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel)); // sort estável: mantém a ordem manual
-  const contagem = {};
-  for (const { m } of visiveis) contagem[m.nivel] = (contagem[m.nivel] || 0) + 1;
-  let nivelAnterior = null;
-  return visiveis.map(({ m, i }, k) => {
-    const nivel = String(m.nivel);
-    const cab = nivel !== nivelAnterior
-      ? `<li class="subtitulo"><span>${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º nível`}</span><small>${contagem[m.nivel]}</small></li>` : '';
-    nivelAnterior = nivel;
-    const primeiro = k === 0 || String(visiveis[k - 1].m.nivel) !== nivel;
-    const ultimo = k === visiveis.length - 1 || String(visiveis[k + 1].m.nivel) !== nivel;
-    return cab + itemMagia(m, i, modoOrganizar, primeiro, ultimo);
+  const niveis = [...new Set(filtrados.map(({ m }) => Number(m.nivel)))];
+
+  return niveis.map((nivel) => {
+    const doNivel = filtrados.filter(({ m }) => Number(m.nivel) === nivel);
+    const visiveis = doNivel.filter(({ m }) => modoOrganizar || !m.oculta);
+    const ocultas = doNivel.filter(({ m }) => m.oculta).length;
+    const algumaVisivel = doNivel.some(({ m }) => !m.oculta);
+    const contagem = ocultas ? `${doNivel.length - ocultas}/${doNivel.length}` : String(doNivel.length);
+    const cab = `
+      <li class="subtitulo">
+        <span>${nivel === 0 ? 'Truques' : `${nivel}º nível`}</span>
+        <small title="visíveis / total">${contagem}</small>
+        <button class="olho" data-acao="ocultar-nivel" data-is="${doNivel.map(({ i }) => i).join(',')}"
+          aria-label="${algumaVisivel ? 'Ocultar' : 'Mostrar'} magias deste nível" aria-pressed="${!algumaVisivel}">
+          ${algumaVisivel ? 'Ocultar' : 'Mostrar'}</button>
+      </li>`;
+    return cab + visiveis.map(({ m, i }, k) =>
+      itemMagia(m, i, modoOrganizar, k === 0, k === visiveis.length - 1)).join('');
   }).join('');
 }
 
@@ -634,7 +640,7 @@ function abaMagias() {
   }) : '';
 
   return `
-    <p class="dica fora">Marque a caixa ao lado da magia para indicar que ela está preparada.</p>
+    <p class="dica fora">Marque “Prep.” nas magias preparadas.</p>
     ${cartaoEspacos}${cartaoPacto}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
 }
 
@@ -861,6 +867,12 @@ async function aoClicar(ev) {
     case 'mover-magia':
       moverMagia(Number(alvo.dataset.i), Number(alvo.dataset.dir));
       break;
+    case 'ocultar-nivel': {
+      const magias = alvo.dataset.is.split(',').map((j) => ficha.magia.lista[Number(j)]).filter(Boolean);
+      const ocultar = magias.some((m) => !m.oculta);
+      for (const m of magias) m.oculta = ocultar;
+      break;
+    }
     case 'ocultar-magia': {
       const m = ficha.magia.lista[Number(alvo.dataset.i)];
       m.oculta = !m.oculta;
