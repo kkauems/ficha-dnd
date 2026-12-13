@@ -32,13 +32,11 @@
   <main id="conteudo"></main>
 
   <nav class="abas" aria-label="Seções da ficha">
-    <button class="aba" data-aba="ficha"><span aria-hidden="true">🛡</span>Ficha</button>
-    <button class="aba" data-aba="pericias"><span aria-hidden="true">🎯</span>Perícias</button>
-    <button class="aba" data-aba="combate"><span aria-hidden="true">⚔</span>Combate</button>
-    <button class="aba" data-aba="magias"><span aria-hidden="true">✨</span>Magias</button>
-    <button class="aba" data-aba="itens"><span aria-hidden="true">🎒</span>Itens</button>
-    <button class="aba" data-aba="notas"><span aria-hidden="true">📜</span>Notas</button>
-    <button class="aba" data-aba="ajuda"><span aria-hidden="true">❓</span>Ajuda</button>
+    <button class="aba" data-grupo="personagem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Personagem</span></button>
+    <button class="aba" data-grupo="combate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg><span>Combate</span></button>
+    <button class="aba" data-grupo="magias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Magias</span></button>
+    <button class="aba" data-grupo="itens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 5V4a3 3 0 0 1 6 0v1"/><path d="M8 13h8v4H8z"/></svg><span>Itens</span></button>
+    <button class="aba" data-grupo="mais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button>
   </nav>
 
   <dialog id="editor" class="folha" aria-labelledby="ed-titulo">

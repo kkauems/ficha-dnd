@@ -905,6 +905,26 @@ function abaAjuda() {
     </section>`;
 }
 
+/** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
+const GRUPOS = {
+  personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias']],
+  combate: [['combate', 'Combate']],
+  magias: [['magias', 'Magias']],
+  itens: [['itens', 'Itens']],
+  mais: [['notas', 'Notas e backup'], ['ajuda', 'Ajuda']],
+};
+const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
+const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
+
+function subAbas() {
+  const abas = GRUPOS[grupoDaAba(abaAtual)];
+  if (!abas || abas.length < 2) return '';
+  return `
+    <div class="sub-abas" role="tablist">
+      ${abas.map(([id, nome]) => `<button role="tab" data-aba="${id}" aria-selected="${id === abaAtual}">${nome}</button>`).join('')}
+    </div>`;
+}
+
 const ABAS = {
   ficha: abaFicha, pericias: abaPericias, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
 };
@@ -913,9 +933,10 @@ function render() {
   const main = $('#conteudo');
   const rolagem = window.scrollY;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
-  main.innerHTML = ABAS[abaAtual]();
+  main.innerHTML = subAbas() + ABAS[abaAtual]();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
-  for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.aba === abaAtual ? 'page' : 'false');
+  const grupo = grupoDaAba(abaAtual);
+  for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
   atualizarCalculos();
   window.scrollTo(0, rolagem);
   if (abaAtual === 'notas' && eventoInstalar) $('#botao-instalar').hidden = false;
@@ -925,6 +946,8 @@ function irPara(aba) {
   const mudou = aba !== abaAtual;
   abaAtual = aba;
   sessionStorage.setItem('ficha-dnd:aba', aba);
+  ultimaAbaDoGrupo[grupoDaAba(aba)] = aba;
+  sessionStorage.setItem('ficha-dnd:ultimas', JSON.stringify(ultimaAbaDoGrupo));
   render();
   window.scrollTo(0, 0);
   if (mudou) destacar($('#conteudo'), 'anim-aba');
@@ -1053,10 +1076,14 @@ async function aoClicar(ev) {
     ev.preventDefault();
     return abrirEditor(numero.dataset.calc);
   }
-  const alvo = ev.target.closest('[data-acao], [data-aba], #chip-pv');
+  const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
   if (alvo.id === 'chip-pv') return irPara('combate');
   if (alvo.dataset.aba) return irPara(alvo.dataset.aba);
+  if (alvo.dataset.grupo) {
+    const g = alvo.dataset.grupo;
+    return irPara(grupoDaAba(abaAtual) === g ? abaAtual : (ultimaAbaDoGrupo[g] || GRUPOS[g][0][0]));
+  }
 
   const { acao } = alvo.dataset;
   switch (acao) {
