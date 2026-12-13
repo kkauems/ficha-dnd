@@ -745,13 +745,12 @@ function listaMagias(itens, modoOrganizar) {
   return niveis.map((nivel) => {
     const doNivel = filtrados.filter(({ m }) => Number(m.nivel) === nivel);
     const visiveis = doNivel.filter(({ m }) => modoOrganizar || !m.oculta);
-    const ocultas = doNivel.filter(({ m }) => m.oculta).length;
     const algumaVisivel = doNivel.some(({ m }) => !m.oculta);
-    const contagem = ocultas ? `${doNivel.length - ocultas}/${doNivel.length}` : String(doNivel.length);
+    const contagem = String(doNivel.length);
     const cab = `
       <li class="subtitulo">
         <span>${nivel === 0 ? 'Truques' : `${nivel}º nível`}</span>
-        <small title="visíveis / total">${contagem}</small>
+        <small>${contagem}</small>
         <button class="olho" data-acao="ocultar-nivel" data-is="${doNivel.map(({ i }) => i).join(',')}"
           aria-label="${algumaVisivel ? 'Ocultar' : 'Mostrar'} magias deste nível" aria-pressed="${!algumaVisivel}">
           ${algumaVisivel ? 'Ocultar' : 'Mostrar'}</button>
