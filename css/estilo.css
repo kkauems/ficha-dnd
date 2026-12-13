@@ -282,3 +282,22 @@ details[open] summary { margin-bottom: 6px; }
 }
 
 .magia details .campo + .campo { margin-top: 10px; }
+
+/* ---------- classes ---------- */
+
+.lista-classes { display: flex; flex-direction: column; gap: 10px; }
+.classe { background: var(--cartao-2); border-radius: 12px; padding: 10px; }
+.classe-topo { display: grid; grid-template-columns: 1fr 72px auto; gap: 8px; align-items: end; }
+.classe-topo .mini, .lista-dv .mini { display: flex; flex-direction: column; gap: 2px; }
+.classe-topo .mini small { font-size: 11px; color: var(--suave); text-align: center; }
+.classe-topo .mini input { text-align: center; }
+.classe .grade-2 .largo { grid-column: 1 / -1; }
+.classe .marcador { min-height: 36px; }
+
+h3 { margin: 14px 0 6px; font-size: 13px; color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.lista-dv li { display: grid; grid-template-columns: 1fr 72px 52px; gap: 8px; align-items: center; min-height: 48px; }
+.lista-dv li + li { border-top: 1px solid var(--borda); }
+.lista-dv input { text-align: center; }
+.lista-dv small { color: var(--suave); }
+.dica.fora { margin: 0 4px; }
+.magia .grade-2 { margin-bottom: 10px; }

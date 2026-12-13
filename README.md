@@ -2,13 +2,14 @@
 
 Ficha de personagem de D&D 5ª edição feita para celular. É um app web instalável (PWA): funciona offline e guarda a ficha no próprio aparelho.
 
-## O que tem (Fase 1)
+## O que tem
 
 - Atributos com modificador automático e bônus de proficiência pelo nível
 - Testes de resistência e as 18 perícias, com proficiência e especialidade
 - PV com botões de dano e cura (o dano gasta primeiro os PV temporários), CA, iniciativa, deslocamento, dados de vida e inspiração
 - Ataques com acerto e dano calculados
-- Atributo de conjuração, CD e ataque mágico, espaços de magia por nível e lista de magias
+- Multiclasse: nível total, dados de vida por classe e espaços de magia pela regra de multiclasse (com magia de pacto do Bruxo separada)
+- Magias separadas por classe, cada uma com seu atributo, CD e ataque mágico
 - Moedas, inventário e peso carregado
 - Salvamento automático e backup por arquivo JSON
 

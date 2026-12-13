@@ -1,5 +1,5 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
-import { fichaNova } from './regras.js';
+import { fichaNova, novaClasse, CLASSES } from './regras.js';
 
 const CHAVE = 'ficha-dnd:personagem';
 
@@ -25,8 +25,37 @@ function mesclar(padrao, salvo) {
   return salvo;
 }
 
-export function normalizar(dados) {
+/** Converte fichas da versão 1 (uma classe só) para o formato com várias classes. */
+function migrarV1(dados) {
+  if (Array.isArray(dados.classes)) return dados;
+  const nomeAntigo = String(dados.classe || '').trim();
+  const preset = CLASSES.find((c) => c.nome.toLowerCase() === nomeAntigo.toLowerCase());
+  const classe = novaClasse(preset ? preset.id : '');
+  classe.nome = nomeAntigo;
+  classe.nivel = Number(dados.nivel) || 1;
+  if (dados.dadosVida?.tipo) classe.dv = dados.dadosVida.tipo;
+  classe.dvUsados = Number(dados.dadosVida?.usados) || 0;
+  if (dados.magia?.atr) classe.atrConj = dados.magia.atr;
+  // Ficha antiga com espaços preenchidos à mão: mantém o modo manual.
+  const temEspacos = (dados.magia?.espacos || []).some((e) => Number(e?.total) > 0);
+  const temMagias = (dados.magia?.lista || []).length > 0;
+  if (!preset && (temEspacos || temMagias)) classe.conj = 'completa';
+  const novo = { ...dados, classes: [classe] };
+  novo.magia = { ...(dados.magia || {}), espacosAuto: !temEspacos };
+  novo.magia.lista = (dados.magia?.lista || []).map((m) => ({ ...m, classeUid: classe.uid }));
+  delete novo.classe;
+  delete novo.nivel;
+  delete novo.dadosVida;
+  delete novo.magia.atr;
+  return novo;
+}
+
+export function normalizar(dadosBrutos) {
+  const dados = migrarV1(dadosBrutos);
   const ficha = mesclar(fichaNova(), dados);
+  ficha.versao = fichaNova().versao;
+  ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
+    .map((c) => mesclar(novaClasse(c.classe), c));
   // Garante 9 níveis de espaços de magia.
   const espacos = ficha.magia.espacos;
   ficha.magia.espacos = Array.from({ length: 9 }, (_, i) => ({
@@ -89,7 +118,7 @@ export function exportarJSON(ficha) {
 export async function importarJSON(arquivo) {
   const texto = await arquivo.text();
   const dados = JSON.parse(texto);
-  if (!dados || typeof dados !== 'object' || !dados.atr) {
+  if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !dados.atr) {
     throw new Error('Este arquivo não parece ser uma ficha.');
   }
   return normalizar(dados);

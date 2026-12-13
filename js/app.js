@@ -1,6 +1,7 @@
 import {
-  ATRIBUTOS, PERICIAS, MOEDAS, DADOS_VIDA,
-  modificador, bonusProficiencia, comSinal, fichaNova,
+  ATRIBUTOS, PERICIAS, MOEDAS, DADOS_VIDA, CLASSES, TIPOS_CONJURACAO,
+  modificador, bonusProficiencia, comSinal, fichaNova, nivelTotal,
+  nivelConjurador, espacosPorNivel, espacosPacto, novaClasse, classePorId,
 } from './regras.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
@@ -36,7 +37,8 @@ const nomeAtr = (id) => ATRIBUTOS.find((a) => a.id === id)?.sigla ?? '';
 // ---------- cálculos ----------
 
 const calc = {
-  prof: () => bonusProficiencia(ficha.nivel),
+  nivel: () => nivelTotal(ficha.classes),
+  prof: () => bonusProficiencia(calc.nivel()),
   mod: (atr) => modificador(ficha.atr[atr]),
   resist: (atr) => calc.mod(atr) + (ficha.resist[atr] ? calc.prof() : 0),
   pericia(id) {
@@ -58,8 +60,17 @@ const calc = {
     const base = dados ? `${dados}${parte}` : (mod ? String(mod) : '—');
     return `${base}${a.tipoDano ? ` ${a.tipoDano}` : ''}`;
   },
-  cdMagia: () => 8 + calc.prof() + calc.mod(ficha.magia.atr),
-  ataqueMagia: () => calc.prof() + calc.mod(ficha.magia.atr),
+  classe: (uid) => ficha.classes.find((c) => c.uid === uid),
+  cdMagia: (uid) => 8 + calc.prof() + calc.mod(calc.classe(uid)?.atrConj || 'int'),
+  ataqueMagia: (uid) => calc.prof() + calc.mod(calc.classe(uid)?.atrConj || 'int'),
+  nivelConjurador: () => nivelConjurador(ficha.classes),
+  /** Totais de espaços do 1º ao 9º círculo (automático ou definidos à mão). */
+  espacosTotais: () => (ficha.magia.espacosAuto
+    ? espacosPorNivel(calc.nivelConjurador())
+    : ficha.magia.espacos.map((e) => Number(e.total) || 0)),
+  pacto: () => espacosPacto(ficha.classes
+    .filter((c) => c.conj === 'pacto')
+    .reduce((s, c) => s + (Number(c.nivel) || 0), 0)),
   pesoTotal: () => ficha.inventario.reduce(
     (s, i) => s + (Number(i.qtd) || 0) * (Number(i.peso) || 0), 0),
   carga: () => (Number(ficha.atr.for) || 0) * 7.5,
@@ -81,11 +92,11 @@ function atualizarCalculos() {
       case 'iniciativa': v = comSinal(calc.iniciativa()); break;
       case 'acerto': v = comSinal(calc.acerto(ficha.ataques[arg])); break;
       case 'dano': v = calc.dano(ficha.ataques[arg]); break;
-      case 'cdMagia': v = calc.cdMagia(); break;
-      case 'ataqueMagia': v = comSinal(calc.ataqueMagia()); break;
+      case 'cdMagia': v = calc.cdMagia(arg); break;
+      case 'ataqueMagia': v = comSinal(calc.ataqueMagia(arg)); break;
+      case 'nivelTotal': v = calc.nivel(); break;
       case 'peso': v = fmtKg(calc.pesoTotal()); break;
       case 'carga': v = fmtKg(calc.carga()); break;
-      case 'nivelDV': v = ficha.nivel; break;
       default: continue;
     }
     el.textContent = v;
@@ -97,7 +108,9 @@ function atualizarCalculos() {
 
 function atualizarTopo() {
   $('#topo-nome').textContent = ficha.nome || 'Novo personagem';
-  const sub = [ficha.classe, ficha.nivel ? `nível ${ficha.nivel}` : ''].filter(Boolean).join(' · ');
+  const sub = ficha.classes
+    .map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`)
+    .join(' / ');
   $('#topo-sub').textContent = sub;
   const pv = ficha.pv;
   $('#topo-pv').textContent = `${pv.atual}${pv.temp > 0 ? `+${pv.temp}` : ''}/${pv.max}`;
@@ -167,13 +180,17 @@ function abaFicha() {
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${campo('classe', { rotulo: 'Classe' })}
-        ${campo('nivel', { rotulo: 'Nível', tipo: 'number', min: 1, max: 20, modo: 'numeric' })}
         ${campo('raca', { rotulo: 'Raça' })}
         ${campo('antecedente', { rotulo: 'Antecedente' })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
         ${campo('xp', { rotulo: 'Experiência (XP)', tipo: 'number', min: 0, modo: 'numeric' })}
       </div>
+    </section>
+
+    <section class="cartao">
+      <h2>Classes <small>Nível total <b data-calc="nivelTotal"></b></small></h2>
+      <ul class="lista-classes">${ficha.classes.map(cartaoClasse).join('')}</ul>
+      <button class="botao largo" data-acao="adicionar" data-lista="classes">+ Adicionar classe (multiclasse)</button>
     </section>
 
     <section class="cartao">
@@ -185,6 +202,30 @@ function abaFicha() {
       <h2>Testes de resistência</h2>
       <ul class="lista-prof">${resist}</ul>
     </section>`;
+}
+
+const OPCOES_CLASSE = [['', 'Escolha a classe'], ...CLASSES.map((c) => [c.id, c.nome])];
+const OPCOES_ATR_CONJ = ATRIBUTOS.map((a) => [a.id, a.nome]);
+
+function cartaoClasse(c, i) {
+  const podeRemover = ficha.classes.length > 1;
+  return `
+    <li class="classe">
+      <div class="classe-topo">
+        ${selecao(`classes.${i}.classe`, OPCOES_CLASSE, { rerender: true })}
+        <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
+        ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
+      </div>
+      <details data-chave="classe-${c.uid}">
+        <summary>Subclasse, dado de vida e conjuração</summary>
+        <div class="grade-2">
+          ${campo(`classes.${i}.nome`, { rotulo: 'Nome exibido (ex.: Mago Evocador)', classe: 'largo' })}
+          ${selecao(`classes.${i}.dv`, DADOS_VIDA.map((d) => [d, d]), { rotulo: 'Dado de vida' })}
+          ${selecao(`classes.${i}.atrConj`, OPCOES_ATR_CONJ, { rotulo: 'Atributo de conjuração' })}
+          <div class="largo">${selecao(`classes.${i}.conj`, TIPOS_CONJURACAO, { rotulo: 'Conjuração', rerender: true })}</div>
+        </div>
+      </details>
+    </li>`;
 }
 
 const SIMBOLO_PROF = ['○', '●', '◆'];
@@ -277,11 +318,16 @@ function abaCombate() {
       </div>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
-        ${selecao('dadosVida.tipo', DADOS_VIDA.map((d) => [d, d]), { rotulo: 'Dado de vida' })}
-        <label class="campo"><span>Dados de vida usados (de <b data-calc="nivelDV"></b>)</span>
-          <input data-campo="dadosVida.usados" type="number" min="0" inputmode="numeric" data-tipo="num" value="${ficha.dadosVida.usados}"></label>
         <div class="campo"><span>Inspiração</span>${marcador('inspiracao', 'Tenho inspiração')}</div>
       </div>
+      <h3>Dados de vida usados</h3>
+      <ul class="lista-dv">${ficha.classes.map((c, i) => `
+        <li>
+          <span>${esc(c.nome || classePorId(c.classe)?.nome || 'Classe')} <small>${esc(c.dv)}</small></span>
+          ${campo(`classes.${i}.dvUsados`, { tipo: 'number', min: 0, max: c.nivel, modo: 'numeric' })}
+          <small>de ${esc(c.nivel)}</small>
+        </li>`).join('')}
+      </ul>
     </section>
 
     <section class="cartao">
@@ -293,69 +339,116 @@ function abaCombate() {
 
 const NIVEIS_MAGIA = [['0', 'Truque'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1}º nível`])];
 
-function abaMagias() {
-  const espacosAtivos = ficha.magia.espacos
-    .map((e, i) => ({ ...e, nivel: i + 1 }))
-    .filter((e) => e.total > 0);
+function pipsEspacos(total, usados, acao, extra, rotulo) {
+  return Array.from({ length: total }, (_, k) => `
+    <button class="pip ${k < usados ? 'usado' : ''}" data-acao="${acao}" ${extra} data-k="${k}"
+      aria-label="${rotulo} ${k + 1}: ${k < usados ? 'usado' : 'livre'}"></button>`).join('');
+}
 
-  const pips = espacosAtivos.map((e) => {
-    const bolinhas = Array.from({ length: e.total }, (_, k) => `
-      <button class="pip ${k < e.usados ? 'usado' : ''}" data-acao="espaco" data-nivel="${e.nivel - 1}" data-k="${k}"
-        aria-label="Espaço ${k + 1} de ${e.nivel}º nível ${k < e.usados ? 'usado' : 'livre'}"></button>`).join('');
-    return `<li><span class="nivel">${e.nivel}º</span><span class="pips">${bolinhas}</span><span class="restam">${e.total - e.usados} livres</span></li>`;
+function itemMagia(m, i) {
+  const opcoesClasse = [
+    ...ficha.classes.filter((c) => c.conj !== 'nenhuma' || c.uid === m.classeUid)
+      .map((c) => [c.uid, c.nome || classePorId(c.classe)?.nome || 'Classe']),
+    ['', 'Sem classe'],
+  ];
+  return `
+    <li class="magia">
+      <div class="ataque-topo">
+        ${Number(m.nivel) > 0 ? `<input type="checkbox" class="preparada" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''} aria-label="Preparada">` : '<span class="preparada-vazio"></span>'}
+        ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia', classe: 'largo' })}
+        <button class="icone perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}" aria-label="Remover magia">✕</button>
+      </div>
+      <details data-chave="magia-${i}">
+        <summary>Detalhes</summary>
+        <div class="grade-2">
+          ${selecao(`magia.lista.${i}.nivel`, NIVEIS_MAGIA, { rotulo: 'Nível', rerender: true })}
+          ${selecao(`magia.lista.${i}.classeUid`, opcoesClasse, { rotulo: 'Classe', rerender: true })}
+        </div>
+        ${texto(`magia.lista.${i}.notas`, 'Notas (alcance, duração, efeito)', 3)}
+      </details>
+    </li>`;
+}
+
+function listaMagias(itens) {
+  let nivelAnterior = null;
+  return itens
+    .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel))
+    .map(({ m, i }) => {
+      const cab = String(m.nivel) !== nivelAnterior
+        ? `<li class="subtitulo">${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º nível`}</li>` : '';
+      nivelAnterior = String(m.nivel);
+      return cab + itemMagia(m, i);
+    }).join('');
+}
+
+function abaMagias() {
+  const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
+  const totais = calc.espacosTotais();
+  const ativos = totais.map((total, i) => ({ total, i })).filter((e) => e.total > 0);
+  const pacto = calc.pacto();
+
+  const linhasEspacos = ativos.map(({ total, i }) => {
+    const usados = Math.min(ficha.magia.espacos[i].usados, total);
+    return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados} livres</span></li>`;
   }).join('');
 
-  const totais = ficha.magia.espacos.map((_, i) =>
+  const manual = ficha.magia.espacos.map((_, i) =>
     campo(`magia.espacos.${i}.total`, { rotulo: `${i + 1}º`, tipo: 'number', min: 0, max: 9, modo: 'numeric', rerender: true })).join('');
 
-  const ordenadas = ficha.magia.lista
-    .map((m, i) => ({ m, i }))
-    .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel));
+  const temCompartilhados = conjuradoras.some((c) => c.conj !== 'pacto') || !ficha.magia.espacosAuto;
+  const cartaoEspacos = temCompartilhados ? `
+    <section class="cartao">
+      <h2>Espaços de magia ${ativos.length ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : ''}</h2>
+      ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador ${calc.nivelConjurador()}${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
+      ${linhasEspacos ? `<ul class="lista-espacos">${linhasEspacos}</ul>` : '<p class="dica">Nenhum espaço de magia neste nível.</p>'}
+      <details data-chave="espacos">
+        <summary>Ajustar espaços</summary>
+        ${marcador('magia.espacosAuto', 'Calcular automaticamente pelas classes')}
+        ${ficha.magia.espacosAuto ? '' : `<div class="grade-espacos">${manual}</div>`}
+      </details>
+    </section>` : '';
 
-  let nivelAnterior = null;
-  const lista = ordenadas.map(({ m, i }) => {
-    const cabecalho = String(m.nivel) !== nivelAnterior
-      ? `<li class="subtitulo">${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º nível`}</li>` : '';
-    nivelAnterior = String(m.nivel);
-    return `${cabecalho}
-      <li class="magia">
-        <div class="ataque-topo">
-          ${Number(m.nivel) > 0 ? `<input type="checkbox" class="preparada" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''} aria-label="Preparada">` : '<span class="preparada-vazio"></span>'}
-          ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia', classe: 'largo' })}
-          <button class="icone perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}" aria-label="Remover magia">✕</button>
+  const cartaoPacto = pacto.total > 0 ? `
+    <section class="cartao">
+      <h2>Magia de pacto <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
+      <ul class="lista-espacos"><li>
+        <span class="nivel">${pacto.circulo}º</span>
+        <span class="pips">${pipsEspacos(pacto.total, Math.min(ficha.magia.pactoUsados, pacto.total), 'pacto', '', 'Espaço de pacto')}</span>
+        <span class="restam">${pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total)} livres</span>
+      </li></ul>
+    </section>` : '';
+
+  const todas = ficha.magia.lista.map((m, i) => ({ m, i }));
+  const cartoesClasse = conjuradoras.map((c) => {
+    const nome = c.nome || classePorId(c.classe)?.nome || 'Classe';
+    const atr = ATRIBUTOS.find((a) => a.id === c.atrConj);
+    const minhas = todas.filter(({ m }) => m.classeUid === c.uid);
+    return `
+      <section class="cartao">
+        <h2>${esc(nome)} <small>${esc(atr?.nome || '')}</small></h2>
+        <div class="destaque-linha">
+          <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>CD de resistência</small></div>
+          <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>Ataque mágico</small></div>
         </div>
-        <details data-chave="magia-${i}">
-          <summary>Detalhes</summary>
-          ${selecao(`magia.lista.${i}.nivel`, NIVEIS_MAGIA, { rotulo: 'Nível', rerender: true })}
-          ${texto(`magia.lista.${i}.notas`, 'Notas (alcance, duração, efeito)', 3)}
-        </details>
-      </li>`;
+        <ul class="lista-magias">${listaMagias(minhas) || '<li class="vazio">Nenhuma magia ainda.</li>'}</ul>
+        <button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Magia de ${esc(nome)}</button>
+      </section>`;
   }).join('');
 
+  const uidsConj = new Set(conjuradoras.map((c) => c.uid));
+  const soltas = todas.filter(({ m }) => !uidsConj.has(m.classeUid));
+  const cartaoSoltas = soltas.length || !conjuradoras.length ? `
+    <section class="cartao">
+      <h2>${conjuradoras.length ? 'Outras magias' : 'Magias'}</h2>
+      ${conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em Detalhes.</p>'
+        : '<p class="dica">Nenhuma classe conjura. Para conjurar por classe, ajuste a conjuração da classe na aba Ficha.</p>'}
+      <ul class="lista-magias">${listaMagias(soltas)}</ul>
+      <button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Adicionar magia</button>
+    </section>` : '';
+
   return `
-    <section class="cartao">
-      ${selecao('magia.atr', ATRIBUTOS.filter((a) => ['int', 'sab', 'car'].includes(a.id)).map((a) => [a.id, a.nome]), { rotulo: 'Atributo de conjuração' })}
-      <div class="destaque-linha">
-        <div class="numero-grande"><span data-calc="cdMagia"></span><small>CD de resistência</small></div>
-        <div class="numero-grande"><span data-calc="ataqueMagia"></span><small>Ataque mágico</small></div>
-      </div>
-    </section>
-
-    <section class="cartao">
-      <h2>Espaços de magia ${espacosAtivos.length ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : ''}</h2>
-      ${pips ? `<ul class="lista-espacos">${pips}</ul>` : '<p class="dica">Defina quantos espaços você tem por nível abaixo.</p>'}
-      <details data-chave="espacos" ${pips ? '' : 'open'}>
-        <summary>Quantidade de espaços por nível</summary>
-        <div class="grade-espacos">${totais}</div>
-      </details>
-    </section>
-
-    <section class="cartao">
-      <h2>Magias</h2>
-      <p class="dica">Marque a caixa para magias preparadas.</p>
-      <ul class="lista-magias">${lista || '<li class="vazio">Nenhuma magia ainda.</li>'}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="magia.lista">+ Adicionar magia</button>
-    </section>`;
+    <p class="dica fora">Marque a caixa ao lado da magia para indicar que ela está preparada.</p>
+    ${cartaoEspacos}${cartaoPacto}${cartoesClasse}${cartaoSoltas}`;
 }
 
 function abaItens() {
@@ -441,20 +534,35 @@ function aoEditar(ev) {
     valor = Number(el.value);
     if (!Number.isFinite(valor)) return;
   } else valor = el.value;
+  const anterior = lerCaminho(ficha, caminho);
   gravarCaminho(ficha, caminho, valor);
-  if (caminho.startsWith('magia.espacos.')) {
-    const i = Number(caminho.split('.')[2]);
-    const e = ficha.magia.espacos[i];
-    e.usados = Math.min(e.usados, e.total);
-  }
+  const troca = caminho.match(/^classes\.(\d+)\.classe$/);
+  if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
   salvar(ficha);
-  if (ev.type === 'change' && el.hasAttribute('data-rerender')) render();
+  const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
+  if (ev.type === 'change' && redesenhar) render();
   else atualizarCalculos();
 }
 
-function novoItem(lista) {
+/** Ao escolher uma classe, preenche dado de vida e conjuração com os valores do livro. */
+function aplicarPresetClasse(c, idAnterior) {
+  const preset = classePorId(c.classe) || classePorId('outra');
+  const nomeAnterior = classePorId(idAnterior)?.nome;
+  if (!c.nome || c.nome === nomeAnterior) c.nome = c.classe ? preset.nome : '';
+  c.dv = preset.dv;
+  c.conj = preset.conj;
+  c.atrConj = preset.atrConj;
+}
+
+function novoItem(lista, alvo) {
+  if (lista === 'classes') return novaClasse('');
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
-  if (lista === 'magia.lista') return { nome: '', nivel: 0, preparada: false, notas: '' };
+  if (lista === 'magia.lista') {
+    const classeUid = alvo?.dataset.classe || '';
+    // Paladino e Patrulheiro não têm truques: a magia nova já começa no 1º nível.
+    const nivel = calc.classe(classeUid)?.conj === 'meia' ? 1 : 0;
+    return { nome: '', nivel, preparada: false, notas: '', classeUid };
+  }
   return { nome: '', qtd: 1, peso: 0 };
 }
 
@@ -491,7 +599,7 @@ async function aoClicar(ev) {
     }
     case 'adicionar': {
       const lista = lerCaminho(ficha, alvo.dataset.lista);
-      lista.push(novoItem(alvo.dataset.lista));
+      lista.push(novoItem(alvo.dataset.lista, alvo));
       salvarAgora(ficha);
       render();
       const campos = $$(`[data-campo^="${alvo.dataset.lista}.${lista.length - 1}.nome"]`);
@@ -501,7 +609,11 @@ async function aoClicar(ev) {
     case 'remover': {
       const lista = lerCaminho(ficha, alvo.dataset.lista);
       const item = lista[Number(alvo.dataset.i)];
-      if (item?.nome && !confirm(`Remover “${item.nome}”?`)) return;
+      if (alvo.dataset.lista === 'classes') {
+        const nome = item.nome || classePorId(item.classe)?.nome || 'esta classe';
+        const temMagias = ficha.magia.lista.some((m) => m.classeUid === item.uid);
+        if (!confirm(`Remover ${nome}?${temMagias ? ' As magias dela vão para “Outras magias”.' : ''}`)) return;
+      } else if (item?.nome && !confirm(`Remover “${item.nome}”?`)) return;
       lista.splice(Number(alvo.dataset.i), 1);
       break;
     }
@@ -509,13 +621,24 @@ async function aoClicar(ev) {
     case 'cura':
       return aplicarPV(acao);
     case 'espaco': {
-      const e = ficha.magia.espacos[Number(alvo.dataset.nivel)];
+      const n = Number(alvo.dataset.nivel);
+      const e = ficha.magia.espacos[n];
       const k = Number(alvo.dataset.k);
-      e.usados = k < e.usados ? k : k + 1;
+      const usados = Math.min(e.usados, calc.espacosTotais()[n]);
+      e.usados = k < usados ? k : k + 1;
+      break;
+    }
+    case 'pacto': {
+      const k = Number(alvo.dataset.k);
+      const usados = Math.min(ficha.magia.pactoUsados, calc.pacto().total);
+      ficha.magia.pactoUsados = k < usados ? k : k + 1;
       break;
     }
     case 'recuperar-espacos':
       for (const e of ficha.magia.espacos) e.usados = 0;
+      break;
+    case 'recuperar-pacto':
+      ficha.magia.pactoUsados = 0;
       break;
     case 'exportar':
       return exportarJSON(ficha);
