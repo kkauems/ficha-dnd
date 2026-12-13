@@ -717,6 +717,46 @@ function abaItens() {
     </section>`;
 }
 
+// ---------- lembrete de backup ----------
+const CHAVE_BACKUP = 'ficha-dnd:ultimoBackup';
+const DIAS_LEMBRETE = 7;
+
+function diasDesdeBackup() {
+  const t = Number(localStorage.getItem(CHAVE_BACKUP));
+  return t ? Math.floor((Date.now() - t) / 86400000) : null;
+}
+
+function textoUltimoBackup() {
+  const d = diasDesdeBackup();
+  if (d === null) return 'nenhum ainda';
+  if (d === 0) return 'último: hoje';
+  return `último: há ${d} dia${d > 1 ? 's' : ''}`;
+}
+
+/** Ao abrir o app, lembra de exportar se a ficha tem conteúdo e o último backup é antigo. */
+function lembrarBackup() {
+  const d = diasDesdeBackup();
+  const temConteudo = ficha.nome || ficha.magia.lista.length || ficha.ataques.length || ficha.inventario.length;
+  if (!temConteudo || (d !== null && d < DIAS_LEMBRETE)) return;
+  if (sessionStorage.getItem('ficha-dnd:lembrouBackup')) return;
+  sessionStorage.setItem('ficha-dnd:lembrouBackup', '1');
+  toast(d === null ? 'Você ainda não fez backup desta ficha.' : `Último backup há ${d} dias.`, 'aviso', {
+    duracao: 7000,
+    acao: { texto: 'Exportar', aoClicar: () => exportarComAviso() },
+  });
+}
+
+function exportarComAviso() {
+  try {
+    exportarJSON(ficha);
+    localStorage.setItem(CHAVE_BACKUP, String(Date.now()));
+    toast('Backup baixado', 'sucesso');
+    if (abaAtual === 'notas') render();
+  } catch (e) {
+    toast(`Não consegui exportar: ${e.message}`, 'erro');
+  }
+}
+
 function abaNotas() {
   return `
     <section class="cartao">
@@ -724,8 +764,8 @@ function abaNotas() {
       ${texto('notas', 'Anotações', 8)}
     </section>
     <section class="cartao">
-      <h2>Backup</h2>
-      <p class="dica">A ficha fica salva só neste aparelho. Exporte um arquivo de vez em quando para não perder nada ou para levar a ficha a outro aparelho.</p>
+      <h2>Backup <small>${textoUltimoBackup()}</small></h2>
+      <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app.</p>
       <div class="botoes">
         <button class="botao" data-acao="exportar">Exportar ficha</button>
         <button class="botao" data-acao="importar">Importar ficha</button>
@@ -1217,13 +1257,7 @@ async function aoClicar(ev) {
       toast('Espaços de pacto recuperados', 'sucesso');
       break;
     case 'exportar':
-      try {
-        exportarJSON(ficha);
-        toast('Backup baixado', 'sucesso');
-      } catch (e) {
-        toast(`Não consegui exportar: ${e.message}`, 'erro');
-      }
-      return;
+      return exportarComAviso();
     case 'importar':
       return $('#arquivo-importar').click();
     case 'instalar':
@@ -1364,3 +1398,4 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual]) abaAtual = 'ficha';
 render();
+setTimeout(lembrarBackup, 1500);
