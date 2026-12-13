@@ -232,7 +232,9 @@ export function fichaNova() {
     sobrescritas: {},
     ajuda: { links: [], linkMagia: '' }, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
     proficiencias: '',
-    tracos: '',
+    caracteristicas: [], // suas: { uid, nome, origem, descricao }
+    notasCarac: {}, // anotações nas características automáticas, por chave
+    tracos: '', // texto livre de características e talentos
     notas: '',
   };
 }

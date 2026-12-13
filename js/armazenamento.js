@@ -95,6 +95,10 @@ export function normalizar(dadosBrutos) {
       classeUid: String(r.classeUid || ''), max: Number(r.max) || 0, usados: Number(r.usados) || 0,
       recarga: ['auto', 'curto', 'longo', 'nenhum'].includes(r.recarga) ? r.recarga : 'longo',
     }));
+  ficha.caracteristicas = ficha.caracteristicas
+    .filter((c) => c && typeof c === 'object')
+    .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), descricao: String(c.descricao || '') }));
+  if (!ficha.notasCarac || typeof ficha.notasCarac !== 'object' || Array.isArray(ficha.notasCarac)) ficha.notasCarac = {};
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));

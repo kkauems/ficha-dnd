@@ -1092,7 +1092,6 @@ function exportarComAviso() {
 function abaNotas() {
   return `
     <section class="cartao">
-      ${texto('tracos', 'Características e talentos', 6)}
       ${texto('notas', 'Anotações', 8)}
     </section>
     <section class="cartao">
@@ -1148,7 +1147,8 @@ function cartaoRaca() {
     </section>`;
 }
 
-function caracteristicasClasse(c) {
+/** Características da classe (SRD) e da subclasse até o nível: [nível, nome, éDaSubclasse]. */
+function listaCaracteristicas(c) {
   const sub = subclasseDe(c);
   const nivel = Number(c.nivel) || 0;
   // Com a subclasse escolhida, os itens genéricos "Característica do ..." dão lugar às dela.
@@ -1156,12 +1156,85 @@ function caracteristicasClasse(c) {
     .filter(([n, nome]) => n <= nivel && !(sub && /^Característica d/.test(nome)))
     .map(([n, nome]) => [n, nome, false]);
   const daSub = (sub?.caracteristicas || []).filter(([n]) => n <= nivel).map(([n, nome]) => [n, nome, true]);
-  const lista = [...base, ...daSub].sort((a, b) => a[0] - b[0]);
+  return [...base, ...daSub].sort((a, b) => a[0] - b[0]);
+}
+
+function caracteristicasClasse(c) {
+  const sub = subclasseDe(c);
+  const lista = listaCaracteristicas(c);
   if (!lista.length) return '';
   return `
     <div class="campo"><span>Características até o nível ${esc(c.nivel)}${sub ? ` (em dourado: ${esc(sub.nome)})` : ''}</span>
       <ul class="lista-caracteristicas">${lista.map(([n, nome, ehSub]) => `<li class="${ehSub ? 'da-sub' : ''}"><small>${n}</small>${esc(nome)}</li>`).join('')}</ul>
     </div>`;
+}
+
+// ---------- aba Características: raça, classe, subclasse e as suas ----------
+
+const chaveCarac = (...partes) => partes.join('|').toLowerCase().replace(/"/g, '');
+const linkCaracteristica = (nome, contexto) =>
+  `https://www.google.com/search?q=${encodeURIComponent(`${nome.replace(/\s*\(.*\)$/, '')} ${contexto} D&D 5e`)}`;
+
+function itemAuto(chave, nivel, nome, contexto, ehSub) {
+  const nota = ficha.notasCarac[chave] || '';
+  return `
+    <li class="carac ${ehSub ? 'da-sub' : ''}">
+      <details data-chave="carac-${esc(chave)}">
+        <summary>${nivel !== null ? `<small class="carac-nivel">${nivel}</small>` : ''}<span class="carac-nome">${esc(nome)}</span>${nota ? '<span class="carac-tem-nota" aria-label="tem anotação">✎</span>' : ''}</summary>
+        <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
+          <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
+        <a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição ↗</a>
+      </details>
+      ${nota ? `<p class="carac-nota">${esc(nota)}</p>` : ''}
+    </li>`;
+}
+
+function abaCaracteristicas() {
+  const blocos = [];
+  const r = racaPorId(ficha.racaId);
+  if (r && r.tracos.length) {
+    blocos.push(`
+      <section class="cartao">
+        <h2>${esc(r.nome)} <small>Raça</small></h2>
+        <ul class="lista-carac">${r.tracos.map((t) => itemAuto(chaveCarac('raca', r.id, t), null, t, r.nome, false)).join('')}</ul>
+      </section>`);
+  }
+  for (const c of ficha.classes) {
+    const lista = listaCaracteristicas(c);
+    if (!lista.length) continue;
+    const base = classePorId(c.classe);
+    const sub = subclasseDe(c);
+    const nomeSub = sub?.nome || (c.subclasse === 'outra' || !SUBCLASSES[c.classe] ? c.subclasseNome : '');
+    blocos.push(`
+      <section class="cartao">
+        <h2>${esc(nomeClasse(c))} ${esc(c.nivel)} <small>${esc(nomeSub || 'Classe')}</small></h2>
+        <ul class="lista-carac">${lista.map(([n, nome, ehSub]) =>
+          itemAuto(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)).join('')}</ul>
+        ${sub ? '' : (SUBCLASSES[c.classe] ? '<p class="dica abaixo">Escolha a subclasse na aba Ficha para ver as características dela.</p>' : '')}
+      </section>`);
+  }
+
+  const suas = ficha.caracteristicas.map((x, i) => `
+    <li class="carac-sua">
+      <div class="ataque-topo">
+        ${campo(`caracteristicas.${i}.nome`, { placeholder: 'Nome (ex.: Talento Sortudo)', classe: 'largo' })}
+        <button class="icone perigo" data-acao="remover" data-lista="caracteristicas" data-i="${i}" aria-label="Remover">✕</button>
+      </div>
+      ${campo(`caracteristicas.${i}.origem`, { placeholder: 'Origem (talento, item, antecedente...)' })}
+      <textarea data-campo="caracteristicas.${i}.descricao" rows="2" placeholder="O que faz">${esc(x.descricao)}</textarea>
+    </li>`).join('');
+
+  return `
+    ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
+    <section class="cartao">
+      <h2>Suas características e talentos</h2>
+      <ul class="lista-carac-suas">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>
+      <button class="botao largo" data-acao="adicionar" data-lista="caracteristicas">+ Adicionar característica</button>
+    </section>
+    <section class="cartao">
+      ${texto('tracos', 'Outras anotações de características', 5)}
+    </section>
+    <p class="dica fora">Toque numa característica automática para escrever o que ela faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
 }
 
 // Seletor de magias do SRD
@@ -1342,7 +1415,7 @@ function abaAjuda() {
 
 /** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
 const GRUPOS = {
-  personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['historia', 'História']],
+  personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['caracteristicas', 'Características'], ['historia', 'História']],
   combate: [['combate', 'Combate']],
   magias: [['magias', 'Magias']],
   itens: [['itens', 'Itens']],
@@ -1361,7 +1434,7 @@ function subAbas() {
 }
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, historia: abaHistoria, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
 };
 
 function render() {
@@ -1392,6 +1465,14 @@ function irPara(aba) {
 
 function aoEditar(ev) {
   const el = ev.target;
+  if (el.dataset?.notaCarac !== undefined) {
+    const chave = el.dataset.notaCarac;
+    const v = el.value;
+    if (v.trim()) ficha.notasCarac[chave] = v;
+    else Reflect.deleteProperty(ficha.notasCarac, chave);
+    salvar(ficha);
+    return;
+  }
   if (el.dataset?.restam !== undefined) {
     // Contador de recurso grande: o campo mostra quanto resta.
     if (ev.type !== 'change' || el.value === '') return;
@@ -1441,6 +1522,7 @@ function textoExclusao(lista, item) {
     case 'etiquetas': return { titulo: `Excluir a etiqueta${aspas}?`, texto: 'Ela sai de todas as magias.', feito: 'Etiqueta excluída' };
     case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
     case 'recursos': return { titulo: `Excluir o recurso${aspas}?`, feito: 'Recurso excluído' };
+    case 'caracteristicas': return { titulo: `Excluir${aspas || ' a característica'}?`, feito: 'Característica excluída' };
     default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
   }
 }
@@ -1474,6 +1556,7 @@ function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
   if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
   if (lista === 'ajuda.links') return { titulo: '', url: '' };
+  if (lista === 'caracteristicas') return { uid: novoUid(), nome: '', origem: '', descricao: '' };
   if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };

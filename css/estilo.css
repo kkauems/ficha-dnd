@@ -713,3 +713,20 @@ button.topo-nome {
 .classe-sub .campo + .campo { margin-top: 8px; }
 .lista-caracteristicas li.da-sub { color: var(--destaque); }
 .selo-sub { color: var(--destaque) !important; font-weight: 600; }
+
+/* ---------- aba Características ---------- */
+.lista-carac { display: flex; flex-direction: column; }
+.carac { border-bottom: 1px solid var(--borda); }
+.carac:last-child { border-bottom: 0; }
+.carac summary { display: flex; align-items: baseline; gap: 10px; color: var(--texto); font-size: 15px; padding: 10px 0; list-style: none; }
+.carac summary::-webkit-details-marker { display: none; }
+.carac-nivel { min-width: 22px; text-align: right; color: var(--destaque); font-weight: 700; font-size: 13px; }
+.carac-nome { flex: 1; }
+.carac.da-sub .carac-nome { color: var(--destaque); }
+.carac-tem-nota { color: var(--suave); font-size: 13px; }
+.carac details[open] { padding-bottom: 10px; }
+.carac details[open] + .carac-nota { display: none; }
+.carac-nota { margin: -4px 0 10px 32px; color: var(--suave); font-size: 13.5px; white-space: pre-line; }
+.lista-carac-suas { display: flex; flex-direction: column; gap: 12px; }
+.carac-sua { display: flex; flex-direction: column; gap: 8px; }
+.carac-sua + .carac-sua { border-top: 1px solid var(--borda); padding-top: 12px; }
