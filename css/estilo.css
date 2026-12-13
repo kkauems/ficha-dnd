@@ -586,3 +586,9 @@ details summary::marker { color: var(--destaque); }
 .sub-abas button[aria-selected="true"] { background: var(--cartao-2); color: var(--destaque); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset; }
 .abas { background: var(--fundo); }
 .topo { background: var(--fundo); backdrop-filter: none; }
+
+/* iPhone: o sistema desfoca a faixa logo abaixo da barra de status.
+   Mais espaço no topo mantém o nome do personagem fora dessa faixa. */
+.topo { padding-top: calc(env(safe-area-inset-top) + 28px); }
+.toasts { top: calc(env(safe-area-inset-top) + 94px); }
+#topo-nome { -webkit-font-smoothing: antialiased; transform: translateZ(0); }
