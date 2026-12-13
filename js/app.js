@@ -2,7 +2,9 @@ import {
   ATRIBUTOS, PERICIAS, MOEDAS, DADOS_VIDA, CLASSES, TIPOS_CONJURACAO,
   modificador, bonusProficiencia, comSinal, fichaNova, nivelTotal,
   nivelConjurador, espacosPorNivel, espacosPacto, novaClasse, classePorId, novoUid,
+  RACAS, racaPorId, RESISTENCIAS_CLASSE, circuloMaximo, listaDaClasse,
 } from './regras.js';
+import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
 } from './armazenamento.js';
@@ -283,12 +285,15 @@ function abaFicha() {
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${campo('raca', { rotulo: 'Raça' })}
+        ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
+        ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
         ${campo('antecedente', { rotulo: 'Antecedente' })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
         ${campo('xp', { rotulo: 'Experiência (XP)', tipo: 'number', min: 0, modo: 'numeric' })}
       </div>
     </section>
+
+    ${cartaoRaca()}
 
     <section class="cartao">
       <h2>Classes <small>Nível total <b data-calc="nivelTotal"></b></small></h2>
@@ -328,6 +333,7 @@ function cartaoClasse(c, i) {
           ${selecao(`classes.${i}.atrConj`, OPCOES_ATR_CONJ, { rotulo: 'Atributo de conjuração' })}
           <div class="largo">${selecao(`classes.${i}.conj`, TIPOS_CONJURACAO, { rotulo: 'Conjuração', rerender: true })}</div>
         </div>
+        ${caracteristicasClasse(c)}
       </details>
     </li>`;
 }
@@ -494,6 +500,7 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
         </div>
         <div class="campo"><span>Etiquetas</span><div class="tags seletor">${seletorEtiquetas || '<small class="dica">Crie etiquetas no fim da página.</small>'}</div></div>
         ${texto(`magia.lista.${i}.notas`, 'Notas (alcance, duração, efeito)', 3)}
+        ${m.nome ? `<p class="dica abaixo"><a href="${esc(linkMagia(m.nome, m.nomeEn))}" target="_blank" rel="noopener">Ver descrição de ${esc(m.nome)} ↗</a></p>` : ''}
         <div class="botoes-detalhe">
           <button class="botao" data-acao="ocultar-magia" data-i="${i}">${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}</button>
           <button class="botao perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}">Remover</button>
@@ -624,7 +631,11 @@ function abaMagias() {
           <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>Ataque mágico</small></div>
         </div>`,
       itens: todas.filter(({ m }) => m.classeUid === c.uid),
-      botaoAdicionar: `<button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Magia de ${esc(nome)}</button>`,
+      botaoAdicionar: `
+        <div class="botoes">
+          <button class="botao destaque" data-acao="abrir-seletor" data-classe="${c.uid}">Escolher da lista</button>
+          <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Digitar magia</button>
+        </div>`,
     });
   }).join('');
 
@@ -636,7 +647,11 @@ function abaMagias() {
     topo: conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em Detalhes.</p>'
       : '<p class="dica">Nenhuma classe conjura. Para conjurar por classe, ajuste a conjuração da classe na aba Ficha.</p>',
     itens: soltas,
-    botaoAdicionar: '<button class="botao largo" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Adicionar magia</button>',
+    botaoAdicionar: `
+      <div class="botoes">
+        <button class="botao" data-acao="abrir-seletor" data-classe="">Escolher da lista</button>
+        <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Digitar magia</button>
+      </div>`,
   }) : '';
 
   return `
@@ -706,7 +721,171 @@ function abaNotas() {
     </section>`;
 }
 
-const ABAS = { ficha: abaFicha, pericias: abaPericias, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas };
+// ---------- SRD: raça, características de classe, seletor de magias e ajuda ----------
+
+const LINK_MAGIA_PADRAO = 'https://www.google.com/search?q={nome}+magia+D%26D+5e';
+
+/** Link para a descrição de uma magia: o modelo da aba Ajuda, com {nome} e {en} trocados. */
+function linkMagia(nome, nomeEn = '') {
+  const modelo = (ficha.ajuda.linkMagia || '').trim() || LINK_MAGIA_PADRAO;
+  return modelo
+    .replaceAll('{nome}', encodeURIComponent(nome))
+    .replaceAll('{en}', encodeURIComponent(nomeEn || nome));
+}
+
+const urlSegura = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
+
+function cartaoRaca() {
+  const r = racaPorId(ficha.racaId);
+  if (!r) return '';
+  const bonus = Object.entries(r.bonus)
+    .map(([a, v]) => `${comSinal(v)} ${nomeAtr(a)}`).join(', ')
+    + (r.escolha ? `, e +1 em ${r.escolha} outros à sua escolha` : '');
+  const aplicado = ficha.racaBonusAplicado === r.id;
+  return `
+    <section class="cartao">
+      <h2>${esc(r.nome)} <small>${esc(r.desloc)}</small></h2>
+      <p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>
+      ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>
+      <button class="botao largo" data-acao="bonus-raca" ${aplicado ? 'disabled' : ''}>
+        ${aplicado ? 'Bônus já somados aos atributos' : 'Somar bônus aos atributos'}</button>
+    </section>`;
+}
+
+function caracteristicasClasse(c) {
+  const lista = (CARACTERISTICAS_SRD[c.classe] || []).filter(([n]) => n <= Number(c.nivel));
+  if (!lista.length) return '';
+  return `
+    <div class="campo"><span>Características de classe até o nível ${esc(c.nivel)} (SRD)</span>
+      <ul class="lista-caracteristicas">${lista.map(([n, nome]) => `<li><small>${n}</small>${esc(nome)}</li>`).join('')}</ul>
+    </div>`;
+}
+
+// Seletor de magias do SRD
+let seletor = { classeUid: '', busca: '', nivel: 'todos' };
+
+function magiasDisponiveis(c) {
+  const lista = listaDaClasse(c);
+  const max = c ? circuloMaximo(c) : 9;
+  return MAGIAS_SRD.filter((m) => (!lista || m.classes.includes(lista)) && m.nivel <= max);
+}
+
+function abrirSeletor(classeUid) {
+  seletor = { classeUid, busca: '', nivel: 'todos' };
+  const c = calc.classe(classeUid);
+  const max = c ? circuloMaximo(c) : 9;
+  $('#sel-titulo').textContent = c ? `Magias de ${nomeClasse(c)}` : 'Magias do SRD';
+  $('#sel-sub').textContent = c
+    ? (listaDaClasse(c)
+      ? `Lista de ${nomeClasse({ classe: listaDaClasse(c) })}, até ${max === 0 ? 'truques' : `${max}º nível`}.`
+      : `Sem lista própria no SRD: mostrando todas as magias até ${max}º nível.`)
+    : 'Todas as magias do SRD.';
+  $('#sel-busca').value = '';
+  desenharSeletor();
+  $('#seletor').showModal();
+}
+
+function desenharSeletor() {
+  const c = calc.classe(seletor.classeUid);
+  const disponiveis = magiasDisponiveis(c);
+  const niveis = [...new Set(disponiveis.map((m) => m.nivel))];
+  const busca = seletor.busca.trim().toLowerCase();
+  const jaTem = new Set(ficha.magia.lista.filter((m) => m.classeUid === seletor.classeUid && m.srd).map((m) => m.srd));
+  const filtradas = disponiveis.filter((m) =>
+    (seletor.nivel === 'todos' || String(m.nivel) === seletor.nivel)
+    && (!busca || m.nome.toLowerCase().includes(busca) || m.en.toLowerCase().includes(busca)));
+
+  $('#sel-niveis').innerHTML = [['todos', 'Todos'], ...niveis.map((n) => [String(n), n === 0 ? 'Truques' : `${n}º`])]
+    .map(([v, t]) => `<span class="tag todas" role="button" tabindex="0" data-acao="sel-nivel" data-nivel="${v}" aria-pressed="${seletor.nivel === v}">${t}</span>`).join('');
+
+  let nivelAnterior = null;
+  $('#sel-lista').innerHTML = filtradas.map((m) => {
+    const cab = m.nivel !== nivelAnterior ? `<li class="subtitulo"><span>${m.nivel === 0 ? 'Truques' : `${m.nivel}º nível`}</span></li>` : '';
+    nivelAnterior = m.nivel;
+    const tem = jaTem.has(m.id);
+    const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : ''].filter(Boolean).join(' · ');
+    return `${cab}
+      <li class="sel-item">
+        <div class="sel-texto">
+          <b>${esc(m.nome)}</b>
+          <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
+          <a href="${esc(linkMagia(m.nome, m.en))}" target="_blank" rel="noopener">Ver descrição ↗</a>
+        </div>
+        <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''}>${tem ? '✓' : '+'}</button>
+      </li>`;
+  }).join('') || '<li class="vazio">Nenhuma magia encontrada.</li>';
+}
+
+function adicionarDoSRD(id) {
+  const s = MAGIAS_SRD.find((m) => m.id === id);
+  if (!s) return;
+  const tags = [];
+  if (s.ritual && etiquetaPorId('ritual')) tags.push('ritual');
+  ficha.magia.lista.push({
+    uid: novoUid(),
+    srd: s.id,
+    nomeEn: s.en,
+    nome: s.nome,
+    nivel: s.nivel,
+    preparada: false,
+    classeUid: seletor.classeUid,
+    oculta: false,
+    tags,
+    notas: [
+      s.escola,
+      `Tempo: ${s.tempo}`,
+      `Alcance: ${s.alcance}`,
+      `Componentes: ${s.comp}`,
+      `Duração: ${s.duracao}`,
+    ].join('\n'),
+  });
+  salvarAgora(ficha);
+  desenharSeletor();
+}
+
+function abaAjuda() {
+  const links = ficha.ajuda.links.map((l, i) => {
+    const url = urlSegura(l.url);
+    return `
+      <li class="link-ajuda">
+        <div class="link-campos">
+          ${campo(`ajuda.links.${i}.titulo`, { placeholder: 'Nome do link', rerender: true })}
+          ${campo(`ajuda.links.${i}.url`, { tipo: 'url', placeholder: 'https://...', rerender: true })}
+        </div>
+        <div class="link-acoes">
+          ${url ? `<a class="botao" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir">↗</a>` : ''}
+          <button class="icone perigo" data-acao="remover" data-lista="ajuda.links" data-i="${i}" aria-label="Remover link">✕</button>
+        </div>
+      </li>`;
+  }).join('');
+
+  return `
+    <section class="cartao">
+      <h2>Links importantes</h2>
+      <ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda. Adicione regras, mapas, grupos da mesa…</li>'}</ul>
+      <button class="botao largo" data-acao="adicionar" data-lista="ajuda.links">+ Adicionar link</button>
+    </section>
+
+    <section class="cartao">
+      <h2>Descrição das magias</h2>
+      <p class="dica">Endereço aberto em “Ver descrição”. Use {nome} para o nome em português e {en} para o nome em inglês. Deixe vazio para usar uma busca no Google.</p>
+      ${campo('ajuda.linkMagia', { tipo: 'url', placeholder: LINK_MAGIA_PADRAO })}
+      <p class="dica abaixo">Teste: <a href="${esc(linkMagia('Bola de Fogo', 'Fireball'))}" target="_blank" rel="noopener">Bola de Fogo ↗</a></p>
+    </section>
+
+    <section class="cartao">
+      <h2>Créditos</h2>
+      <p class="dica">Esta ficha usa material do System Reference Document 5.1 (“SRD 5.1”) da Wizards of the Coast LLC, disponível em
+        <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a>,
+        sob a licença <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC-BY-4.0</a>.
+        Dados obtidos via 5e-bits/5e-database. Nomes traduzidos para o português por esta ficha; podem diferir da tradução oficial.</p>
+    </section>`;
+}
+
+const ABAS = {
+  ficha: abaFicha, pericias: abaPericias, combate: abaCombate, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
+};
 
 function render() {
   const main = $('#conteudo');
@@ -746,12 +925,22 @@ function aoEditar(ev) {
     // Ao passar para o modo manual, começa dos valores automáticos atuais.
     espacosPorNivel(get('nivelConjurador')).forEach((t, i) => { ficha.magia.espacos[i].total = t; });
   }
+  if (caminho === 'racaId') aplicarRaca(anterior);
   const troca = caminho.match(/^classes\.(\d+)\.classe$/);
   if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
   salvar(ficha);
   const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
   if (ev.type === 'change' && redesenhar) render();
   else atualizarCalculos();
+}
+
+/** Ao escolher a raça, preenche nome e deslocamento (se você não tinha mudado o deslocamento). */
+function aplicarRaca(idAnterior) {
+  const r = racaPorId(ficha.racaId);
+  const antes = racaPorId(idAnterior);
+  ficha.raca = r ? r.nome : (ficha.racaId === 'outra' && antes ? '' : ficha.raca);
+  const deslocPadrao = !ficha.deslocamento || ficha.deslocamento === '9 m' || ficha.deslocamento === antes?.desloc;
+  if (r && deslocPadrao) ficha.deslocamento = r.desloc;
 }
 
 /** Ao escolher uma classe, preenche dado de vida e conjuração com os valores do livro. */
@@ -762,11 +951,17 @@ function aplicarPresetClasse(c, idAnterior) {
   c.dv = preset.dv;
   c.conj = preset.conj;
   c.atrConj = preset.atrConj;
+  // A primeira classe dá proficiência em dois testes de resistência (se nenhum foi marcado ainda).
+  const nenhumMarcado = Object.values(ficha.resist).every((v) => !v);
+  if (c === ficha.classes[0] && nenhumMarcado && RESISTENCIAS_CLASSE[c.classe]) {
+    for (const a of RESISTENCIAS_CLASSE[c.classe]) ficha.resist[a] = true;
+  }
 }
 
 function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
   if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
+  if (lista === 'ajuda.links') return { titulo: '', url: '' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'magia.lista') {
@@ -858,6 +1053,20 @@ async function aoClicar(ev) {
     case 'recuperar-espacos':
       for (const e of ficha.magia.espacos) e.usados = 0;
       break;
+    case 'bonus-raca': {
+      const r = racaPorId(ficha.racaId);
+      if (!r || ficha.racaBonusAplicado === r.id) return;
+      for (const [a, v] of Object.entries(r.bonus)) ficha.atr[a] = (Number(ficha.atr[a]) || 0) + v;
+      ficha.racaBonusAplicado = r.id;
+      break;
+    }
+    case 'abrir-seletor':
+      return abrirSeletor(alvo.dataset.classe || '');
+    case 'sel-nivel':
+      seletor.nivel = alvo.dataset.nivel;
+      return desenharSeletor();
+    case 'sel-adicionar':
+      return adicionarDoSRD(alvo.dataset.id);
     case 'organizar': {
       const chave = alvo.dataset.chave;
       if (organizando.has(chave)) organizando.delete(chave);
@@ -949,6 +1158,11 @@ $('#editor').addEventListener('submit', (ev) => {
   fecharEditor(ev.submitter?.value || 'salvar');
 });
 $('#editor').addEventListener('cancel', () => fecharEditor('cancelar'));
+$('#seletor').addEventListener('close', () => render());
+$('#sel-busca').addEventListener('input', (ev) => {
+  seletor.busca = ev.target.value;
+  desenharSeletor();
+});
 $('#ed-valor').addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter') {
     ev.preventDefault();
@@ -965,8 +1179,46 @@ window.addEventListener('beforeinstallprompt', (e) => {
   if (botao) botao.hidden = false;
 });
 
+// iPhone: depois que o teclado fecha, o Safari às vezes deixa a tela deslocada e a barra inferior
+// ganha um espaço extra embaixo. Rolar para a mesma posição força o Safari a recalcular a tela.
+document.addEventListener('focusout', () => {
+  setTimeout(() => {
+    const el = document.activeElement;
+    if (el && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return;
+    window.scrollTo(window.scrollX, window.scrollY);
+  }, 100);
+});
+
+// ---------- atualização do app ----------
+// O service worker busca os arquivos sempre na rede (sem o cache do navegador) quando há internet.
+// Quando uma versão nova é instalada, aparece um aviso para recarregar.
+function avisarNovaVersao() {
+  if ($('#aviso-versao')) return;
+  const aviso = document.createElement('button');
+  aviso.id = 'aviso-versao';
+  aviso.className = 'aviso-versao';
+  aviso.textContent = 'Nova versão disponível. Toque para atualizar.';
+  aviso.addEventListener('click', () => {
+    salvarAgora(ficha);
+    location.reload();
+  });
+  document.body.appendChild(aviso);
+}
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('./sw.js').catch((e) => console.warn('SW falhou', e));
+  const tinhaControlador = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      // Procura atualização ao voltar para o app (no celular ele fica aberto em segundo plano).
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
+    })
+    .catch((e) => console.warn('SW falhou', e));
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (tinhaControlador) avisarNovaVersao();
+  });
 }
 pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual]) abaAtual = 'ficha';

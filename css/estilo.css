@@ -395,3 +395,54 @@ dialog.folha .botoes > * { flex: 1; }
   color: var(--destaque); font-size: 13px; font-weight: 600; cursor: pointer;
 }
 .olho[aria-pressed="true"] { background: var(--destaque); color: #1b1608; }
+
+/* ---------- SRD, seletor e ajuda ---------- */
+
+input[type="url"], input[type="search"] {
+  width: 100%; min-height: 44px; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--borda); background: var(--fundo); font-size: 16px;
+}
+.abas { grid-template-columns: repeat(7, 1fr); }
+.aba { font-size: 10.5px; }
+.aba span { font-size: 19px; }
+
+.lista-simples { list-style: disc; padding-left: 20px; margin: 0 0 10px; font-size: 14px; }
+.lista-simples li { margin: 2px 0; }
+.lista-caracteristicas { display: flex; flex-direction: column; gap: 2px; font-size: 14px; margin-top: 4px; }
+.lista-caracteristicas li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--borda); }
+.lista-caracteristicas small { min-width: 22px; text-align: right; color: var(--destaque); font-weight: 700; }
+.classe .campo { margin-top: 10px; }
+
+dialog.folha.alta { height: 88vh; height: 88dvh; display: none; }
+dialog.folha.alta[open] { display: block; }
+dialog.folha.alta form { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.sel-cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sel-cabecalho h2 { margin-bottom: 4px; }
+.sel-cabecalho .dica { margin: 0; }
+#sel-niveis { margin-top: 0; }
+#sel-lista { overflow-y: auto; flex: 1; gap: 6px; padding-bottom: 8px; }
+.sel-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--cartao-2); border-radius: 12px; }
+.sel-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sel-texto small { color: var(--suave); font-size: 12.5px; }
+.sel-texto a, .cartao a { color: #8fb8ff; font-size: 13px; }
+.sel-item .botao { min-width: 48px; font-size: 20px; padding: 6px 12px; }
+
+.lista-links { display: flex; flex-direction: column; gap: 10px; }
+.link-ajuda { display: flex; gap: 8px; align-items: center; background: var(--cartao-2); border-radius: 12px; padding: 10px; }
+.link-campos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.link-campos input:first-child { font-weight: 600; }
+.link-acoes { display: flex; flex-direction: column; gap: 6px; }
+.link-acoes .botao { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; text-decoration: none; color: var(--texto); font-size: 18px; }
+.cartao > .botoes { margin-top: 10px; }
+
+.aviso-versao {
+  position: fixed; left: 12px; right: 12px; z-index: 30;
+  bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 12px);
+  min-height: 48px; padding: 12px 16px; border-radius: 14px; border: 0;
+  background: var(--destaque); color: #1b1608; font-weight: 700; font-size: 15px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); cursor: pointer;
+}
+
+/* iPhone: página curta (ex.: Itens) ocupa a tela toda, para a barra inferior não "flutuar" */
+html, body { min-height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }

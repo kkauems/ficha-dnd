@@ -14,6 +14,10 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Descrição livre em armas e ataques (armas mágicas, propriedades)
 - Moedas, inventário e peso carregado
 - Todo número calculado pode ser personalizado: toque nele, digite seu valor e ele vale até você escolher "Usar automático"
+- Lista de magias do SRD por classe, até o círculo que o personagem conjura, com link para a descrição
+- Raças do SRD (deslocamento, bônus e traços) e características de classe por nível
+- Aba Ajuda com links seus e o modelo de link das magias
+- Aviso de nova versão quando o app é atualizado
 - Salvamento automático e backup por arquivo JSON
 
 ## Rodar no computador
@@ -34,3 +38,17 @@ Depois abra http://localhost:8000.
 ## Atualizar
 
 Ao mudar qualquer arquivo, aumente `VERSAO` em `sw.js` para os celulares baixarem a versão nova.
+
+## Dados do SRD
+
+As magias (com tempo, alcance, componentes e duração), as características de classe e as raças vêm do SRD 5.1. Os nomes foram traduzidos para o português pela ficha e podem ser diferentes da tradução oficial. Para gerar `js/dados/srd.js` de novo:
+
+```sh
+mkdir -p /tmp/srd && cd /tmp/srd
+for f in Spells Levels; do curl -sO https://raw.githubusercontent.com/5e-bits/5e-database/main/src/2014/en/5e-SRD-$f.json; done
+python3 ferramentas/gerar_srd.py /tmp/srd js/dados/srd.js
+```
+
+## Créditos
+
+This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode. Dados obtidos via [5e-bits/5e-database](https://github.com/5e-bits/5e-database) (MIT).

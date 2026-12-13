@@ -37,6 +37,7 @@
     <button class="aba" data-aba="magias"><span aria-hidden="true">✨</span>Magias</button>
     <button class="aba" data-aba="itens"><span aria-hidden="true">🎒</span>Itens</button>
     <button class="aba" data-aba="notas"><span aria-hidden="true">📜</span>Notas</button>
+    <button class="aba" data-aba="ajuda"><span aria-hidden="true">❓</span>Ajuda</button>
   </nav>
 
   <dialog id="editor" class="folha" aria-labelledby="ed-titulo">
@@ -50,6 +51,21 @@
         <button class="botao destaque" value="salvar">Salvar</button>
       </div>
       <button class="botao fantasma largo" value="cancelar" formnovalidate>Cancelar</button>
+    </form>
+  </dialog>
+
+  <dialog id="seletor" class="folha alta" aria-labelledby="sel-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="sel-titulo">Magias</h2>
+          <p class="dica" id="sel-sub"></p>
+        </div>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <input id="sel-busca" type="search" placeholder="Buscar magia (português ou inglês)" autocomplete="off">
+      <div class="tags" id="sel-niveis"></div>
+      <ul class="lista-magias" id="sel-lista"></ul>
     </form>
   </dialog>
 

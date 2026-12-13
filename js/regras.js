@@ -187,10 +187,12 @@ export function fichaNova() {
   for (const p of PERICIAS) pericias[p.id] = 0; // 0 nada, 1 proficiente, 2 especialista
 
   return {
-    versao: 4,
+    versao: 5,
     nome: '',
     classes: [novaClasse()],
+    racaId: '',
     raca: '',
+    racaBonusAplicado: '',
     antecedente: '',
     alinhamento: '',
     xp: 0,
@@ -212,9 +214,82 @@ export function fichaNova() {
     inventario: [],
     moedas: { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 },
     etiquetas: ETIQUETAS_PADRAO.map((e) => ({ ...e })),
-    sobrescritas: {}, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
+    sobrescritas: {},
+    ajuda: { links: [], linkMagia: '' }, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
     proficiencias: '',
     tracos: '',
     notas: '',
   };
+}
+
+// ---------- dados do SRD 5.1: raças e classes ----------
+
+/** Raças do SRD 5.1. bonus: aumentos de atributo; escolha: quantos +1 livres. */
+export const RACAS = [
+  { id: 'anao-colina', nome: 'Anão da Colina', desloc: '7,5 m', bonus: { con: 2, sab: 1 },
+    idiomas: 'Comum, Anão',
+    tracos: ['Visão no Escuro (18 m)', 'Resiliência Anã', 'Treinamento Anão em Combate', 'Proficiência com Ferramentas',
+      'Especialização em Rochas', 'Tenacidade Anã (+1 PV por nível)'] },
+  { id: 'alto-elfo', nome: 'Alto Elfo', desloc: '9 m', bonus: { des: 2, int: 1 },
+    idiomas: 'Comum, Élfico e mais um',
+    tracos: ['Visão no Escuro (18 m)', 'Sentidos Aguçados (proficiência em Percepção)', 'Ancestralidade Feérica', 'Transe',
+      'Treinamento Élfico com Armas', 'Truque (um truque de mago, usa INT)'] },
+  { id: 'halfling-pes-leves', nome: 'Halfling Pés-Leves', desloc: '7,5 m', bonus: { des: 2, car: 1 },
+    idiomas: 'Comum, Halfling',
+    tracos: ['Sortudo', 'Bravura', 'Agilidade Halfling', 'Furtividade Natural'] },
+  { id: 'humano', nome: 'Humano', desloc: '9 m', bonus: { for: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 },
+    idiomas: 'Comum e mais um', tracos: [] },
+  { id: 'draconato', nome: 'Draconato', desloc: '9 m', bonus: { for: 2, car: 1 },
+    idiomas: 'Comum, Dracônico',
+    tracos: ['Ancestralidade Dracônica', 'Arma de Sopro', 'Resistência a Dano'] },
+  { id: 'gnomo-rochas', nome: 'Gnomo das Rochas', desloc: '7,5 m', bonus: { int: 2, con: 1 },
+    idiomas: 'Comum, Gnômico',
+    tracos: ['Visão no Escuro (18 m)', 'Esperteza Gnômica', 'Conhecimento de Artífice', 'Engenhoqueiro'] },
+  { id: 'meio-elfo', nome: 'Meio-Elfo', desloc: '9 m', bonus: { car: 2 }, escolha: 2,
+    idiomas: 'Comum, Élfico e mais um',
+    tracos: ['Visão no Escuro (18 m)', 'Ancestralidade Feérica', 'Versatilidade em Perícias (2 perícias)'] },
+  { id: 'meio-orc', nome: 'Meio-Orc', desloc: '9 m', bonus: { for: 2, con: 1 },
+    idiomas: 'Comum, Orc',
+    tracos: ['Visão no Escuro (18 m)', 'Ameaçador (proficiência em Intimidação)', 'Resistência Implacável', 'Ataques Selvagens'] },
+  { id: 'tiefling', nome: 'Tiefling', desloc: '9 m', bonus: { int: 1, car: 2 },
+    idiomas: 'Comum, Infernal',
+    tracos: ['Visão no Escuro (18 m)', 'Resistência Infernal (fogo)', 'Legado Infernal'] },
+];
+
+export const racaPorId = (id) => RACAS.find((r) => r.id === id);
+
+/** Testes de resistência em que a classe dá proficiência (só a primeira classe do personagem). */
+export const RESISTENCIAS_CLASSE = {
+  artifice: ['con', 'int'], barbaro: ['for', 'con'], bardo: ['des', 'car'], bruxo: ['sab', 'car'],
+  clerigo: ['sab', 'car'], druida: ['int', 'sab'], feiticeiro: ['con', 'car'], guerreiro: ['for', 'con'],
+  ladino: ['des', 'int'], mago: ['int', 'sab'], monge: ['for', 'des'], paladino: ['sab', 'car'], patrulheiro: ['for', 'des'],
+};
+
+/** Maior círculo de magia que uma classe conjura no nível dela (regras de 2014). */
+export function circuloMaximo(classe) {
+  const n = nivelValido(classe.nivel);
+  switch (classe.conj) {
+    case 'completa': return Math.min(9, Math.ceil(n / 2));
+    case 'meia': return n < 2 ? 0 : Math.min(5, Math.ceil(n / 4));
+    case 'meia-cima': return Math.min(5, Math.ceil(n / 4));
+    case 'terco': return n < 3 ? 0 : n < 7 ? 1 : n < 13 ? 2 : n < 19 ? 3 : 4;
+    case 'pacto':
+      if (n >= 17) return 9;
+      if (n >= 15) return 8;
+      if (n >= 13) return 7;
+      if (n >= 11) return 6;
+      return Math.min(5, Math.ceil(n / 2));
+    default: return 0;
+  }
+}
+
+/**
+ * De qual lista de magias do SRD a classe tira as magias.
+ * Cavaleiro Arcano e Trapaceiro Arcano usam a lista de mago. Artífice e "Outra" não têm lista no SRD.
+ */
+export function listaDaClasse(classe) {
+  const comLista = ['bardo', 'bruxo', 'clerigo', 'druida', 'feiticeiro', 'mago', 'paladino', 'patrulheiro'];
+  if (comLista.includes(classe.classe)) return classe.classe;
+  if (classe.conj === 'terco') return 'mago';
+  return null; // todas as magias
 }

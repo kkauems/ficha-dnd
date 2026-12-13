@@ -1,5 +1,5 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
-import { fichaNova, novaClasse, novoUid, CLASSES } from './regras.js';
+import { fichaNova, novaClasse, novoUid, CLASSES, RACAS } from './regras.js';
 
 const CHAVE = 'ficha-dnd:personagem';
 
@@ -56,6 +56,11 @@ export function normalizar(dadosBrutos) {
   ficha.versao = fichaNova().versao;
   ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
     .map((c) => mesclar(novaClasse(c.classe), c));
+  if (!ficha.racaId && ficha.raca) {
+    const r = RACAS.find((x) => x.nome.toLowerCase() === ficha.raca.trim().toLowerCase());
+    ficha.racaId = r ? r.id : 'outra';
+  }
+  ficha.ajuda.links = ficha.ajuda.links.map((l) => ({ titulo: String(l?.titulo || ''), url: String(l?.url || '') }));
   ficha.ataques = ficha.ataques.map((a) => ({ descricao: '', ...a, uid: a.uid || novoUid() }));
   ficha.magia.lista = ficha.magia.lista.map((m) => ({
     ...m,

@@ -1,6 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
-// Ao mudar qualquer arquivo do app, aumente a VERSAO.
-const VERSAO = 'ficha-v6';
+// Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
+// e mostra o aviso de nova versão para quem está com o app aberto.
+const VERSAO = 'ficha-v7';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -8,6 +9,7 @@ const ARQUIVOS = [
   './js/app.js',
   './js/regras.js',
   './js/armazenamento.js',
+  './js/dados/srd.js',
   './manifest.webmanifest',
   './icons/icone.svg',
   './icons/icon-192.png',
@@ -32,7 +34,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' }) // revalida com o servidor, ignorando o cache do navegador
       .then((resp) => {
         if (resp.ok) {
           const copia = resp.clone();
