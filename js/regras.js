@@ -145,6 +145,8 @@ export function novaClasse(id = '') {
     uid: novoUid(),
     classe: id,
     nome: id ? base.nome : '',
+    subclasse: '', // id em SUBCLASSES, 'outra' ou vazio
+    subclasseNome: '', // nome digitado quando é 'outra'
     nivel: 1,
     dv: base.dv,
     dvUsados: 0,

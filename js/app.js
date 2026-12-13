@@ -7,11 +7,23 @@ import {
 } from './regras.js';
 import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import { MAGIAS_LIVRO } from './dados/livro.js';
+import { SUBCLASSES, TERMO_SUBCLASSE, subclassePorId } from './dados/subclasses.js';
 
 // Lista de magias do seletor: SRD mais as do Livro do Jogador que faltam, por nível e nome.
 const enSRD = new Set(MAGIAS_SRD.map((m) => m.en.toLowerCase()));
 const MAGIAS = [...MAGIAS_SRD, ...MAGIAS_LIVRO.filter((m) => !enSRD.has(m.en.toLowerCase()))]
   .sort((a, b) => a.nivel - b.nivel || a.nome.localeCompare(b.nome, 'pt-BR'));
+const magiaPorEn = new Map(MAGIAS.map((m) => [m.en.toLowerCase(), m]));
+
+const subclasseDe = (c) => (c ? subclassePorId(c.classe, c.subclasse) : null);
+
+/** Magias extras da subclasse (patrono, domínio, juramento) até o círculo que a classe conjura. */
+function magiasDaSubclasse(c) {
+  const sub = subclasseDe(c);
+  if (!sub?.magias) return [];
+  const max = circuloMaximo(c);
+  return sub.magias.map((n) => magiaPorEn.get(n.toLowerCase())).filter((m) => m && m.nivel <= max);
+}
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { recortarFoto } from './recorte.js';
 import {
@@ -378,8 +390,9 @@ function cartaoClasse(c, i) {
         <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
         ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
       </div>
+      ${campoSubclasse(c, i)}
       <details data-chave="classe-${c.uid}">
-        <summary>Subclasse, dado de vida e conjuração</summary>
+        <summary>Dado de vida, conjuração e características</summary>
         <div class="grade-2">
           ${campo(`classes.${i}.nome`, { rotulo: 'Nome exibido (ex.: Mago Evocador)', classe: 'largo' })}
           ${selecao(`classes.${i}.dv`, DADOS_VIDA.map((d) => [d, d]), { rotulo: 'Dado de vida' })}
@@ -389,6 +402,19 @@ function cartaoClasse(c, i) {
         ${caracteristicasClasse(c)}
       </details>
     </li>`;
+}
+
+function campoSubclasse(c, i) {
+  const opcoes = SUBCLASSES[c.classe];
+  if (!opcoes) {
+    return c.classe ? `<div class="classe-sub">${campo(`classes.${i}.subclasseNome`, { rotulo: 'Subclasse', placeholder: 'Nome da subclasse' })}</div>` : '';
+  }
+  const lista = [['', 'Ainda não escolhida'], ...opcoes.map((s) => [s.id, s.fonte ? `${s.nome} (${s.fonte})` : s.nome]), ['outra', 'Outra (digitar)']];
+  return `
+    <div class="classe-sub">
+      ${selecao(`classes.${i}.subclasse`, lista, { rotulo: TERMO_SUBCLASSE[c.classe] || 'Subclasse', rerender: true })}
+      ${c.subclasse === 'outra' ? campo(`classes.${i}.subclasseNome`, { rotulo: 'Nome da subclasse' }) : ''}
+    </div>`;
 }
 
 const SIMBOLO_PROF = ['○', '●', '◆'];
@@ -860,7 +886,8 @@ function abaMagias() {
         <div class="botoes">
           <button class="botao destaque" data-acao="abrir-seletor" data-classe="${c.uid}">Escolher da lista</button>
           <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Digitar magia</button>
-        </div>`,
+        </div>
+        ${magiasSempreFaltando(c).length ? `<button class="botao largo" data-acao="magias-subclasse" data-classe="${c.uid}">+ Magias de ${esc(subclasseDe(c).nome)} (${magiasSempreFaltando(c).length})</button>` : ''}`,
     });
   }).join('');
 
@@ -1122,11 +1149,18 @@ function cartaoRaca() {
 }
 
 function caracteristicasClasse(c) {
-  const lista = (CARACTERISTICAS_SRD[c.classe] || []).filter(([n]) => n <= Number(c.nivel));
+  const sub = subclasseDe(c);
+  const nivel = Number(c.nivel) || 0;
+  // Com a subclasse escolhida, os itens genéricos "Característica do ..." dão lugar às dela.
+  const base = (CARACTERISTICAS_SRD[c.classe] || [])
+    .filter(([n, nome]) => n <= nivel && !(sub && /^Característica d/.test(nome)))
+    .map(([n, nome]) => [n, nome, false]);
+  const daSub = (sub?.caracteristicas || []).filter(([n]) => n <= nivel).map(([n, nome]) => [n, nome, true]);
+  const lista = [...base, ...daSub].sort((a, b) => a[0] - b[0]);
   if (!lista.length) return '';
   return `
-    <div class="campo"><span>Características de classe até o nível ${esc(c.nivel)} (SRD)</span>
-      <ul class="lista-caracteristicas">${lista.map(([n, nome]) => `<li><small>${n}</small>${esc(nome)}</li>`).join('')}</ul>
+    <div class="campo"><span>Características até o nível ${esc(c.nivel)}${sub ? ` (em dourado: ${esc(sub.nome)})` : ''}</span>
+      <ul class="lista-caracteristicas">${lista.map(([n, nome, ehSub]) => `<li class="${ehSub ? 'da-sub' : ''}"><small>${n}</small>${esc(nome)}</li>`).join('')}</ul>
     </div>`;
 }
 
@@ -1136,7 +1170,8 @@ let seletor = { classeUid: '', busca: '', nivel: 'todos' };
 function magiasDisponiveis(c) {
   const lista = listaDaClasse(c);
   const max = c ? circuloMaximo(c) : 9;
-  return MAGIAS.filter((m) => (!lista || m.classes.includes(lista)) && m.nivel <= max);
+  const daSub = new Set(magiasDaSubclasse(c).map((m) => m.id));
+  return MAGIAS.filter((m) => ((!lista || m.classes.includes(lista)) && m.nivel <= max) || daSub.has(m.id));
 }
 
 function abrirSeletor(classeUid) {
@@ -1157,13 +1192,15 @@ function abrirSeletor(classeUid) {
   $('#seletor').showModal();
 }
 
-function itemSeletor(m, jaTem, fora) {
+function itemSeletor(m, jaTem, fora, daSub) {
   const tem = jaTem.has(m.id);
   const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? 'Livro do Jogador' : ''].filter(Boolean).join(' · ');
+  const selo = daSub ? `<small class="selo-sub">${esc(daSub)}</small>` : '';
   return `
       <li class="sel-item ${fora ? 'fora-lista' : ''}">
         <div class="sel-texto">
           <b>${esc(m.nome)}</b>
+          ${selo}
           ${fora ? `<small class="aviso-lista">Não é da lista base: ${esc(fora)}</small>` : ''}
           <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
           <a href="${esc(linkMagia(m.nome, m.en))}" target="_blank" rel="noopener">Ver descrição ↗</a>
@@ -1173,12 +1210,12 @@ function itemSeletor(m, jaTem, fora) {
 }
 
 /** Itens agrupados por nível, com um cabeçalho para cada nível. */
-function listaPorNivel(magias, jaTem, fora) {
+function listaPorNivel(magias, jaTem, fora, subs) {
   let nivelAnterior = null;
   return magias.map((m) => {
     const cab = m.nivel !== nivelAnterior ? `<li class="subtitulo"><span>${m.nivel === 0 ? 'Truques' : `${m.nivel}º nível`}</span></li>` : '';
     nivelAnterior = m.nivel;
-    return cab + itemSeletor(m, jaTem, fora ? fora(m) : '');
+    return cab + itemSeletor(m, jaTem, fora ? fora(m) : '', subs?.get(m.id));
   }).join('');
 }
 
@@ -1199,13 +1236,15 @@ function desenharSeletor() {
   let outras = [];
   if (busca && lista) {
     const max = circuloMaximo(c);
-    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m));
+    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m) && !disponiveis.includes(m));
   }
+  const sub = subclasseDe(c);
+  const subs = new Map(magiasDaSubclasse(c).map((m) => [m.id, sub.tipoMagias === 'sempre' ? `${sub.nome} · sempre preparada` : `Lista expandida: ${sub.nome}`]));
 
   $('#sel-niveis').innerHTML = [['todos', 'Todos'], ...niveis.map((n) => [String(n), n === 0 ? 'Truques' : `${n}º`])]
     .map(([v, t]) => `<span class="tag todas" role="button" tabindex="0" data-acao="sel-nivel" data-nivel="${v}" aria-pressed="${seletor.nivel === v}">${t}</span>`).join('');
 
-  const daClasse = listaPorNivel(filtradas, jaTem);
+  const daClasse = listaPorNivel(filtradas, jaTem, null, subs);
   const deFora = outras.length ? `
       <li class="sel-separador">
         <b>De outras listas</b>
@@ -1215,9 +1254,12 @@ function desenharSeletor() {
   $('#sel-lista').innerHTML = (daClasse + deFora) || '<li class="vazio">Nenhuma magia encontrada.</li>';
 }
 
-function adicionarDoSRD(id) {
-  const s = MAGIAS.find((m) => m.id === id);
-  if (!s) return;
+/** Põe uma magia da lista na ficha, ligada à classe. */
+function incluirMagia(s, classeUid) {
+  const c = calc.classe(classeUid);
+  const sub = subclasseDe(c);
+  const daSub = magiasDaSubclasse(c).some((m) => m.id === s.id);
+  const sempre = daSub && sub.tipoMagias === 'sempre';
   const tags = [];
   if (s.ritual && etiquetaPorId('ritual')) tags.push('ritual');
   ficha.magia.lista.push({
@@ -1226,8 +1268,8 @@ function adicionarDoSRD(id) {
     nomeEn: s.en,
     nome: s.nome,
     nivel: s.nivel,
-    preparada: false,
-    classeUid: seletor.classeUid,
+    preparada: sempre,
+    classeUid,
     oculta: false,
     tags,
     notas: [
@@ -1236,12 +1278,27 @@ function adicionarDoSRD(id) {
       `Alcance: ${s.alcance}`,
       s.comp ? `Componentes: ${s.comp}` : '',
       `Duração: ${s.duracao}`,
+      daSub ? (sempre ? `${sub.nome}: sempre preparada, não conta no limite` : `Lista expandida: ${sub.nome}`) : '',
       s.livro ? 'Fonte: Livro do Jogador' : '',
     ].filter(Boolean).join('\n'),
   });
+}
+
+function adicionarDoSRD(id) {
+  const s = MAGIAS.find((m) => m.id === id);
+  if (!s) return;
+  incluirMagia(s, seletor.classeUid);
   salvarAgora(ficha);
   desenharSeletor();
   toast(`${s.nome} adicionada`, 'sucesso');
+}
+
+/** Magias de domínio/juramento que ainda faltam na ficha. */
+function magiasSempreFaltando(c) {
+  const sub = subclasseDe(c);
+  if (sub?.tipoMagias !== 'sempre') return [];
+  const tem = new Set(ficha.magia.lista.filter((m) => m.classeUid === c.uid).map((m) => m.srd));
+  return magiasDaSubclasse(c).filter((m) => !tem.has(m.id));
 }
 
 function abaAjuda() {
@@ -1402,6 +1459,7 @@ function aplicarPresetClasse(c, idAnterior) {
   const preset = classePorId(c.classe) || classePorId('outra');
   const nomeAnterior = classePorId(idAnterior)?.nome;
   if (!c.nome || c.nome === nomeAnterior) c.nome = c.classe ? preset.nome : '';
+  if (c.classe !== idAnterior && c.subclasse !== 'outra') c.subclasse = '';
   c.dv = preset.dv;
   c.conj = preset.conj;
   c.atrConj = preset.atrConj;
@@ -1955,6 +2013,13 @@ async function aoClicar(ev) {
       for (const [a, v] of Object.entries(r.bonus)) ficha.atr[a] = (Number(ficha.atr[a]) || 0) + v;
       ficha.racaBonusAplicado = r.id;
       toast(`Bônus de ${r.nome} somados aos atributos`, 'sucesso');
+      break;
+    }
+    case 'magias-subclasse': {
+      const c = calc.classe(alvo.dataset.classe);
+      const faltam = c ? magiasSempreFaltando(c) : [];
+      for (const m of faltam) incluirMagia(m, c.uid);
+      toast(`${faltam.length} magia${faltam.length > 1 ? 's' : ''} de ${subclasseDe(c)?.nome} adicionada${faltam.length > 1 ? 's' : ''}, já preparadas`, 'sucesso');
       break;
     }
     case 'abrir-seletor':

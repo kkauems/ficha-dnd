@@ -707,3 +707,9 @@ button.topo-nome {
 .sel-separador small { color: var(--suave); font-size: 12.5px; }
 .sel-item.fora-lista { border-left: 3px solid var(--aviso); }
 .aviso-lista { color: var(--aviso) !important; }
+
+/* ---------- subclasses ---------- */
+.classe-sub { margin-top: 10px; }
+.classe-sub .campo + .campo { margin-top: 8px; }
+.lista-caracteristicas li.da-sub { color: var(--destaque); }
+.selo-sub { color: var(--destaque) !important; font-weight: 600; }
