@@ -1,0 +1,32 @@
+# Ficha de D&D 5e
+
+Ficha de personagem de D&D 5ª edição feita para celular. É um app web instalável (PWA): funciona offline e guarda a ficha no próprio aparelho.
+
+## O que tem (Fase 1)
+
+- Atributos com modificador automático e bônus de proficiência pelo nível
+- Testes de resistência e as 18 perícias, com proficiência e especialidade
+- PV com botões de dano e cura (o dano gasta primeiro os PV temporários), CA, iniciativa, deslocamento, dados de vida e inspiração
+- Ataques com acerto e dano calculados
+- Atributo de conjuração, CD e ataque mágico, espaços de magia por nível e lista de magias
+- Moedas, inventário e peso carregado
+- Salvamento automático e backup por arquivo JSON
+
+## Rodar no computador
+
+```sh
+python3 -m http.server 8000
+```
+
+Depois abra http://localhost:8000.
+
+## Publicar de graça no GitHub Pages
+
+1. Deixe o repositório público (Settings → General → Danger Zone → Change visibility).
+2. Settings → Pages → Source: "Deploy from a branch", branch `main`, pasta `/ (root)`.
+3. Em alguns minutos a ficha fica em `https://<seu-usuario>.github.io/<nome-do-repo>/`.
+4. No celular, abra o link e instale: Android (Chrome) menu ⋮ → "Instalar app"; iPhone (Safari) Compartilhar → "Adicionar à Tela de Início".
+
+## Atualizar
+
+Ao mudar qualquer arquivo, aumente `VERSAO` em `sw.js` para os celulares baixarem a versão nova.
