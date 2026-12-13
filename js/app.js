@@ -1191,16 +1191,115 @@ function htmlImpressao() {
     ${paragrafo('Anotações', f.notas)}`;
 }
 
-function imprimir() {
-  salvarAgora(ficha);
+function carregarScript(src) {
+  return new Promise((ok, falha) => {
+    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = () => ok();
+    el.onerror = () => falha(new Error('sem internet para baixar o gerador de PDF'));
+    document.head.appendChild(el);
+  });
+}
+
+/** Desenha a versão de impressão e monta um PDF A4, cortando as páginas entre linhas de texto. */
+async function gerarPDF() {
+  await carregarScript('js/vendor/html2canvas.min.js');
+  await carregarScript('js/vendor/jspdf.umd.min.js');
   const area = $('#impressao');
   area.innerHTML = htmlImpressao();
-  const titulo = document.title;
-  document.title = `Ficha - ${ficha.nome || 'personagem'}`;
-  setTimeout(() => {
-    window.print();
-    document.title = titulo;
-  }, 50);
+  area.classList.add('renderizando');
+  try {
+    await Promise.all($$('img', area).map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
+    const larguraPx = area.offsetWidth;
+    const topoArea = area.getBoundingClientRect().top;
+    // Pontos onde dá para cortar a página sem partir uma linha ao meio.
+    const cortes = [...new Set($$('h1, h3, h4, li, p, tr, .im-caixas, .im-atributos, .im-bloco, section, header', area)
+      // Linhas valem pelo fim; títulos e blocos pelo começo (o título não fica sozinho no fim da página).
+      .flatMap((el) => {
+        const r = el.getBoundingClientRect();
+        if (['LI', 'P', 'TR'].includes(el.tagName)) return [r.bottom - topoArea];
+        return [r.top - topoArea];
+      })
+      .map((y) => Math.round(y)))].sort((a, b) => a - b);
+    const escala = 2;
+    const canvas = await window.html2canvas(area, { scale: escala, backgroundColor: '#ffffff', logging: false });
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
+    const margem = 10;
+    const larguraMm = 210 - 2 * margem;
+    const mmPorPx = larguraMm / larguraPx;
+    const alturaPaginaPx = Math.floor((297 - 2 * margem) / mmPorPx);
+    const total = area.scrollHeight;
+    let inicio = 0;
+    let primeira = true;
+    while (inicio < total - 2) {
+      let fim = Math.min(total, inicio + alturaPaginaPx);
+      if (fim < total) {
+        const melhor = cortes.filter((y) => y > inicio + alturaPaginaPx * 0.5 && y <= fim).pop();
+        if (melhor) fim = melhor;
+      }
+      const fatia = document.createElement('canvas');
+      fatia.width = canvas.width;
+      fatia.height = Math.ceil((fim - inicio) * escala);
+      const ctx = fatia.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, fatia.width, fatia.height);
+      ctx.drawImage(canvas, 0, Math.floor(inicio * escala), canvas.width, fatia.height, 0, 0, fatia.width, fatia.height);
+      if (!primeira) pdf.addPage();
+      pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', margem, margem, larguraMm, (fim - inicio) * mmPorPx);
+      primeira = false;
+      inicio = fim;
+    }
+    return pdf.output('blob');
+  } finally {
+    area.classList.remove('renderizando');
+  }
+}
+
+function baixarArquivo(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = arquivo.name;
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/** Compartilha (celular) ou baixa o PDF. Precisa ser chamado direto de um toque. */
+async function entregarPDF(arquivo) {
+  if (navigator.canShare?.({ files: [arquivo] })) {
+    try {
+      await navigator.share({ files: [arquivo], title: arquivo.name });
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  }
+  baixarArquivo(arquivo);
+}
+
+let gerandoPDF = false;
+async function imprimir() {
+  if (gerandoPDF) return;
+  gerandoPDF = true;
+  salvarAgora(ficha);
+  const botao = $('[data-acao="imprimir"]');
+  if (botao) { botao.disabled = true; botao.textContent = 'Gerando PDF...'; }
+  try {
+    const blob = await gerarPDF();
+    const nome = `ficha-${(ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.pdf`;
+    const arquivo = new File([blob], nome, { type: 'application/pdf' });
+    // O compartilhamento do iPhone só abre a partir de um toque, então o PDF pronto vira um botão.
+    toast('PDF pronto', 'sucesso', { duracao: 15000, acao: { texto: 'Abrir', aoClicar: () => entregarPDF(arquivo) } });
+  } catch (e) {
+    toast(`Não consegui gerar o PDF: ${e.message}`, 'erro');
+  } finally {
+    gerandoPDF = false;
+    if (botao) { botao.disabled = false; botao.textContent = 'Gerar PDF'; }
+  }
 }
 
 function abaNotas() {
@@ -1210,8 +1309,8 @@ function abaNotas() {
     </section>
     <section class="cartao">
       <h2>Imprimir</h2>
-      <p class="dica">Gera uma versão da ficha para papel. Na tela de impressão dá para salvar como PDF (no iPhone, toque em Compartilhar na tela de impressão).</p>
-      <button class="botao largo" data-acao="imprimir">Imprimir ou salvar PDF</button>
+      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém.</p>
+      <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
     </section>
     <section class="cartao">
       <h2>Backup <small>${textoUltimoBackup()}</small></h2>

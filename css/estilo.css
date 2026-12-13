@@ -731,35 +731,40 @@ button.topo-nome {
 .carac-sua { display: flex; flex-direction: column; gap: 8px; }
 .carac-sua + .carac-sua { border-top: 1px solid var(--borda); padding-top: 12px; }
 
-/* ---------- impressão ---------- */
+/* ---------- impressão / PDF ---------- */
 .impressao { display: none; }
+.impressao.renderizando {
+  display: block; position: absolute; left: -10000px; top: 0; width: 760px; padding: 0;
+  background: #fff;
+}
 @media print {
   @page { size: A4; margin: 12mm; }
   html, body { background: #fff !important; color: #111 !important; min-height: 0 !important; }
   body > *:not(.impressao) { display: none !important; }
-  .impressao { display: block; font: 10.5pt/1.35 -apple-system, "Segoe UI", Roboto, sans-serif; color: #111; }
-  .impressao h1 { font-size: 20pt; margin: 0; color: #111; }
-  .impressao h3 { font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; margin: 12px 0 4px; border-bottom: 1.5px solid #111; color: #111; }
-  .impressao h4 { font-size: 10pt; margin: 6px 0 2px; color: #111; }
-  .impressao p { margin: 2px 0; }
-  .impressao small { color: #555; }
-  .im-topo { display: flex; gap: 12px; align-items: center; }
-  .im-foto { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #999; }
-  .im-sub { color: #444; }
-  .im-caixas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
-  .im-caixa, .im-atr { border: 1px solid #999; border-radius: 6px; padding: 4px; text-align: center; display: flex; flex-direction: column; min-height: 42px; }
-  .im-caixa b { font-size: 12pt; min-height: 16pt; }
-  .im-caixa small, .im-atr small { font-size: 8pt; text-transform: uppercase; }
-  .im-atributos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-  .im-atr b { font-size: 15pt; }
-  .im-grade { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; }
-  .im-lista { list-style: none; margin: 0; padding: 0; }
-  .im-lista li { padding: 1px 0; break-inside: avoid; }
-  .im-2col, .im-colunas { columns: 2; column-gap: 16px; }
-  .im-bloco { break-inside: avoid; margin-top: 4px; }
-  .im-bloco p { white-space: pre-line; }
-  .im-tabela { width: 100%; border-collapse: collapse; }
-  .im-tabela th, .im-tabela td { border-bottom: 1px solid #ccc; padding: 3px 4px; text-align: left; vertical-align: top; }
-  section { break-inside: auto; }
-  h3, h4 { break-after: avoid; }
+  .impressao { display: block; }
 }
+.impressao { font: 13px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #111; }
+.impressao h1 { font-size: 26px; margin: 0; color: #111; letter-spacing: 0; text-transform: none; }
+.impressao h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; margin: 14px 0 6px; padding-bottom: 2px; border-bottom: 2px solid #111; color: #111; }
+.impressao h4 { font-size: 13px; margin: 8px 0 2px; color: #111; text-transform: none; letter-spacing: 0; }
+.impressao p { margin: 2px 0; color: #111; }
+.impressao small { color: #555; }
+.impressao section { margin: 0; }
+.im-topo { display: flex; gap: 14px; align-items: center; }
+.im-foto { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 1px solid #999; }
+.impressao .im-sub { color: #444; }
+.im-caixas { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 12px 0 6px; }
+.im-caixa, .im-atr { border: 1px solid #999; border-radius: 6px; padding: 5px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 50px; }
+.im-caixa b { font-size: 16px; min-height: 20px; }
+.im-caixa small, .im-atr small { font-size: 10px; text-transform: uppercase; }
+.im-atributos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.im-atr b { font-size: 20px; }
+.im-grade { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; }
+.im-lista { list-style: none; margin: 0; padding: 0; }
+.im-lista li { padding: 1px 0; break-inside: avoid; color: #111; }
+.im-2col, .im-colunas { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; }
+.im-bloco { break-inside: avoid; margin-top: 4px; }
+.im-bloco p { white-space: pre-line; }
+.im-tabela { width: 100%; border-collapse: collapse; }
+.im-tabela th, .im-tabela td { border-bottom: 1px solid #ccc; padding: 3px 4px; text-align: left; vertical-align: top; color: #111; }
+.impressao h3, .impressao h4 { break-after: avoid; }
