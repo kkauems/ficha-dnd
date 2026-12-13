@@ -6,6 +6,12 @@ import {
   RECURSOS_CLASSE, recursoPreset, FONTE_CRIAR, CONDICOES, EXAUSTAO,
 } from './regras.js';
 import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
+import { MAGIAS_LIVRO } from './dados/livro.js';
+
+// Lista de magias do seletor: SRD mais as do Livro do Jogador que faltam, por nível e nome.
+const enSRD = new Set(MAGIAS_SRD.map((m) => m.en.toLowerCase()));
+const MAGIAS = [...MAGIAS_SRD, ...MAGIAS_LIVRO.filter((m) => !enSRD.has(m.en.toLowerCase()))]
+  .sort((a, b) => a.nivel - b.nivel || a.nome.localeCompare(b.nome, 'pt-BR'));
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { recortarFoto } from './recorte.js';
 import {
@@ -1131,7 +1137,7 @@ let seletor = { classeUid: '', busca: '', nivel: 'todos' };
 function magiasDisponiveis(c) {
   const lista = listaDaClasse(c);
   const max = c ? circuloMaximo(c) : 9;
-  return MAGIAS_SRD.filter((m) => (!lista || m.classes.includes(lista)) && m.nivel <= max);
+  return MAGIAS.filter((m) => (!lista || m.classes.includes(lista)) && m.nivel <= max);
 }
 
 function abrirSeletor(classeUid) {
@@ -1143,7 +1149,7 @@ function abrirSeletor(classeUid) {
     ? (listaDaClasse(c)
       ? `Lista de ${nomeClasse({ classe: listaDaClasse(c) })}, até ${max === 0 ? 'truques' : `${max}º nível`}.`
       : `Sem lista própria no SRD: mostrando todas as magias até ${max}º nível.`)
-    : 'Todas as magias do SRD.';
+    : 'Todas as magias.';
   $('#sel-busca').value = '';
   $('#sel-busca').placeholder = c && listaDaClasse(c)
     ? 'Buscar (também acha magias de outras listas)'
@@ -1154,7 +1160,7 @@ function abrirSeletor(classeUid) {
 
 function itemSeletor(m, jaTem, fora) {
   const tem = jaTem.has(m.id);
-  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : ''].filter(Boolean).join(' · ');
+  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? 'Livro do Jogador' : ''].filter(Boolean).join(' · ');
   return `
       <li class="sel-item ${fora ? 'fora-lista' : ''}">
         <div class="sel-texto">
@@ -1194,7 +1200,7 @@ function desenharSeletor() {
   let outras = [];
   if (busca && lista) {
     const max = circuloMaximo(c);
-    outras = MAGIAS_SRD.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m));
+    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m));
   }
 
   $('#sel-niveis').innerHTML = [['todos', 'Todos'], ...niveis.map((n) => [String(n), n === 0 ? 'Truques' : `${n}º`])]
@@ -1211,7 +1217,7 @@ function desenharSeletor() {
 }
 
 function adicionarDoSRD(id) {
-  const s = MAGIAS_SRD.find((m) => m.id === id);
+  const s = MAGIAS.find((m) => m.id === id);
   if (!s) return;
   const tags = [];
   if (s.ritual && etiquetaPorId('ritual')) tags.push('ritual');
@@ -1229,9 +1235,10 @@ function adicionarDoSRD(id) {
       s.escola,
       `Tempo: ${s.tempo}`,
       `Alcance: ${s.alcance}`,
-      `Componentes: ${s.comp}`,
+      s.comp ? `Componentes: ${s.comp}` : '',
       `Duração: ${s.duracao}`,
-    ].join('\n'),
+      s.livro ? 'Fonte: Livro do Jogador' : '',
+    ].filter(Boolean).join('\n'),
   });
   salvarAgora(ficha);
   desenharSeletor();

@@ -14,7 +14,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Descrição livre em armas e ataques (armas mágicas, propriedades)
 - Moedas, inventário e peso carregado
 - Todo número calculado pode ser personalizado: toque nele, digite seu valor e ele vale até você escolher "Usar automático"
-- Lista de magias do SRD por classe, até o círculo que o personagem conjura, com link para a descrição (a busca também acha magias de outras listas, com aviso)
+- Lista de magias do SRD por classe, até o círculo que o personagem conjura, com link para a descrição (a busca também acha magias de outras listas, com aviso), mais as 42 magias do Livro do Jogador que não estão no SRD (só nome, nível, classes e dados básicos)
 - Raças do SRD (deslocamento, bônus e traços) e características de classe por nível
 - Aba Ajuda com links seus e o modelo de link das magias
 - Aviso de nova versão quando o app é atualizado
