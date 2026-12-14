@@ -2,7 +2,7 @@
 // A ficha vai comprimida dentro do próprio link, depois do "#": não passa por nenhum servidor.
 
 import qrcode from './lib/qrcode.js';
-import { fichaNova } from './regras.js';
+import { fichaNova, novaClasse } from './regras.js';
 
 const PREFIXO = '#ficha=';
 const VERSAO_LINK = '1';
@@ -34,7 +34,8 @@ export function fichaParaEnviar(ficha, { diario = false } = {}) {
   if (!diario) delete copia.diario;
   const enxuta = enxugar(copia, fichaNova());
   // O importador reconhece a ficha por estes campos; eles vão sempre.
-  return { ...enxuta, versao: ficha.versao, atr: ficha.atr, classes: ficha.classes };
+  const classes = ficha.classes.map((c) => ({ ...enxugar(structuredClone(c), novaClasse(c.classe)), uid: c.uid, classe: c.classe }));
+  return { ...enxuta, versao: ficha.versao, atr: ficha.atr, classes };
 }
 
 /** Tira o que é igual ao padrão de uma ficha nova: ao importar, o padrão volta. Deixa o link menor. */

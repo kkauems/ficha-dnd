@@ -1844,6 +1844,17 @@ function desenharSeletor() {
   $('#sel-lista').innerHTML = (daClasse + deFora) || '<li class="vazio">Nenhuma magia encontrada.</li>';
 }
 
+/** Primeiras linhas das notas de uma magia do SRD: escola, tempo, alcance, componentes e duração. */
+function notasBaseMagia(s) {
+  return [
+    s.escola,
+    `Tempo: ${s.tempo}`,
+    `Alcance: ${s.alcance}`,
+    s.comp ? `Componentes: ${s.comp}` : '',
+    `Duração: ${s.duracao}`,
+  ].filter(Boolean).join('\n');
+}
+
 /** Põe uma magia da lista na ficha, ligada à classe. */
 function incluirMagia(s, classeUid) {
   const c = calc.classe(classeUid);
@@ -1863,11 +1874,7 @@ function incluirMagia(s, classeUid) {
     oculta: false,
     tags,
     notas: [
-      s.escola,
-      `Tempo: ${s.tempo}`,
-      `Alcance: ${s.alcance}`,
-      s.comp ? `Componentes: ${s.comp}` : '',
-      `Duração: ${s.duracao}`,
+      notasBaseMagia(s),
       daSub ? (sempre ? `${sub.nome}: sempre preparada, não conta no limite` : `Lista expandida: ${sub.nome}`) : '',
       s.livro ? 'Fonte: Livro do Jogador' : '',
     ].filter(Boolean).join('\n'),
@@ -1936,7 +1943,8 @@ const GRUPOS = {
   combate: [['combate', 'Combate'], ['mesa', 'Modo mesa']],
   magias: [['magias', 'Magias']],
   itens: [['itens', 'Itens']],
-  mais: [['notas', 'Notas e backup'], ['diario', 'Diário'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
+  diario: [['diario', 'Diário']],
+  mais: [['notas', 'Notas e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 };
 const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
@@ -2814,9 +2822,47 @@ async function aoEscolherArquivo(ev) {
 
 let linkAtual = '';
 
+// No link, as magias da lista só levam o que mudou em relação aos dados do app; ao abrir, o resto volta.
+const MARCA_NOTAS = '\u0001';
+
+function compactarMagias(f) {
+  const c = structuredClone(f);
+  c.magia.lista = c.magia.lista.map((m) => {
+    const s = m.srd && magiaPorId.get(m.srd);
+    if (!s) return m;
+    const x = { ...m };
+    if (x.nome === s.nome) delete x.nome;
+    if (x.nomeEn === s.en) delete x.nomeEn;
+    if (x.nivel === s.nivel) delete x.nivel;
+    if (!x.preparada) delete x.preparada;
+    if (!x.oculta) delete x.oculta;
+    if (!x.tags?.length) delete x.tags;
+    const base = notasBaseMagia(s);
+    if (x.notas === base) delete x.notas;
+    else if (x.notas?.startsWith(base)) x.notas = MARCA_NOTAS + x.notas.slice(base.length);
+    return x;
+  });
+  return c;
+}
+
+function expandirMagias(dados) {
+  for (const m of dados?.magia?.lista || []) {
+    const s = m.srd && magiaPorId.get(m.srd);
+    if (!s) continue;
+    m.nome ??= s.nome;
+    m.nomeEn ??= s.en;
+    m.nivel ??= s.nivel;
+    m.preparada ??= false;
+    const base = notasBaseMagia(s);
+    if (m.notas == null) m.notas = base;
+    else if (m.notas.startsWith(MARCA_NOTAS)) m.notas = base + m.notas.slice(1);
+  }
+  return dados;
+}
+
 async function gerarCompartilhamento() {
   const { criarLink, qrSVG } = await import('./compartilhar.js');
-  linkAtual = await criarLink(ficha, { diario: $('#cp-diario').checked });
+  linkAtual = await criarLink(compactarMagias(ficha), { diario: $('#cp-diario').checked });
   const svg = qrSVG(linkAtual);
   $('#cp-qr').innerHTML = svg
     ? `${svg}<p class="dica">Aponte a câmera do outro celular para o código.</p>`
@@ -2862,7 +2908,7 @@ async function receberFichaDoLink() {
   history.replaceState(null, '', location.pathname + location.search);
   try {
     const { lerLink } = await import('./compartilhar.js');
-    const dados = await lerLink(hash);
+    const dados = expandirMagias(await lerLink(hash));
     const nome = String(dados?.nome || '').trim();
     const ok = await confirmar({
       titulo: `Importar a ficha${nome ? ` de ${nome}` : ''}?`,
