@@ -4825,8 +4825,11 @@ async function abrirBusca() {
   buscaAberta = { termo: '', mais: new Set() };
   $('#bs-texto').value = '';
   desenharBusca();
+  ajustarBuscaAoTeclado();
   if (!dlg.open) dlg.showModal();
-  $('#bs-texto').focus();
+  // No iPhone, focar durante a animação de entrada faz o Safari rolar a tela para o lugar
+  // onde o campo estava no meio do caminho, e a busca some. Foca só depois que ela parou.
+  setTimeout(() => { if (dlg.open) $('#bs-texto').focus({ preventScroll: true }); }, 300);
   if (!descricoesSRD) {
     try {
       descricoesSRD = (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
@@ -4834,6 +4837,17 @@ async function abrirBusca() {
     } catch { /* sem as descrições, procura só nos nomes */ }
   }
 }
+
+/** A busca fica presa ao topo e encolhe para a parte da tela que o teclado deixa livre. */
+function ajustarBuscaAoTeclado() {
+  const vv = window.visualViewport;
+  const dlg = $('#busca');
+  if (!vv || !dlg) return;
+  dlg.style.setProperty('--vv-altura', `${Math.round(vv.height)}px`);
+  dlg.style.setProperty('--vv-topo', `${Math.round(vv.offsetTop)}px`);
+}
+window.visualViewport?.addEventListener('resize', ajustarBuscaAoTeclado);
+window.visualViewport?.addEventListener('scroll', ajustarBuscaAoTeclado);
 
 function guardarBusca(termo) {
   try {
