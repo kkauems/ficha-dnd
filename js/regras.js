@@ -314,6 +314,7 @@ export function circuloMaximo(classe) {
  */
 export function listaDaClasse(classe) {
   const comLista = ['bardo', 'bruxo', 'clerigo', 'druida', 'feiticeiro', 'mago', 'paladino', 'patrulheiro'];
+  if (!classe) return null;
   if (comLista.includes(classe.classe)) return classe.classe;
   if (classe.conj === 'terco') return 'mago';
   return null; // todas as magias

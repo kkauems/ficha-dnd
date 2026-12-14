@@ -396,6 +396,8 @@ dialog.folha .botoes > * { flex: 1; }
 .tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); }
 .tag.todas::before { display: none; }
 .tag[role="button"] { cursor: pointer; min-height: 34px; padding: 4px 12px; }
+/* Etiqueta que é botão: sem o fundo cinza padrão do navegador (parecia desativada). */
+button.tag { background: transparent; color: var(--texto); cursor: pointer; font-family: inherit; }
 .tag[aria-pressed="false"] { border-color: var(--borda); color: var(--suave); }
 .tag[aria-pressed="true"] { background: var(--cartao-2); color: var(--texto); font-weight: 600; }
 .tag.todas[aria-pressed="true"] { border-color: var(--destaque); }
@@ -542,11 +544,13 @@ body { min-height: 100vh; min-height: 100dvh; }
 }
 @keyframes curar { 0% { transform: scale(1); } 40% { transform: scale(1.15); color: var(--sucesso); } 100% { transform: scale(1); } }
 
-.anim-aba > * { animation: entrar 0.24s ease-out both; }
-.anim-aba > *:nth-child(2) { animation-delay: 0.03s; }
-.anim-aba > *:nth-child(3) { animation-delay: 0.06s; }
-.anim-aba > *:nth-child(4) { animation-delay: 0.09s; }
-.anim-aba > *:nth-child(n + 5) { animation-delay: 0.12s; }
+/* Troca de aba: o painel inteiro entra numa camada só (mais leve que animar cada cartão).
+   Entre sub-abas ele desliza do lado da aba escolhida; entre grupos, sobe e aparece. */
+.anim-aba { animation: entrar 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-vem-dir { animation: vem-dir 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-vem-esq { animation: vem-esq 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes vem-dir { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes vem-esq { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 .anim-novo { animation: novo 0.6s ease-out; }
 .anim-pop { display: inline-block; animation: pop 0.35s ease-out; }
 .pulso-dano { display: inline-block; animation: tremer 0.45s ease-out; }
@@ -559,7 +563,9 @@ body { min-height: 100vh; min-height: 100dvh; }
 
 dialog.folha[open] { animation: subir 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
 dialog.folha[open]::backdrop { animation: surgir 0.2s ease-out; }
-details[open] > :not(summary) { animation: entrar 0.2s ease-out; }
+/* Só quando a pessoa abre (não a cada redesenho da tela). */
+details.abrindo[open] > :not(summary) { animation: entrar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+summary::marker, summary::-webkit-details-marker { transition: transform 0.2s ease; }
 details summary::marker { color: var(--destaque); }
 
 .pip { transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
@@ -1436,3 +1442,19 @@ dialog#busca #bs-texto { text-align: left; font-size: 17px; }
 .lista-ordem { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .lista-ordem li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao-2); }
 .lista-ordem li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+
+/* Painel da aba e barra de sub-abas que fica entre as trocas */
+#barra-sub { display: contents; }
+#painel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+main { overflow-x: clip; }
+.sub-abas { position: relative; }
+.sub-abas button { position: relative; z-index: 1; }
+.sub-abas button[aria-selected="true"] { background: transparent; box-shadow: none; }
+.sub-ind {
+  position: absolute; left: 0; top: 4px; bottom: 4px; width: 0; border-radius: 9px;
+  background: var(--cartao-2); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  opacity: 0; transition: transform 0.3s cubic-bezier(0.3, 0.8, 0.2, 1), width 0.3s cubic-bezier(0.3, 0.8, 0.2, 1);
+  will-change: transform;
+}
+.sub-ind.pronto { opacity: 1; }
+.sub-ind.sem-anim { transition: none; }

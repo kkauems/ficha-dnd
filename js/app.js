@@ -732,7 +732,13 @@ const srdDaMagia = (m) => (m?.srd ? magiaPorId.get(m.srd) : null)
   || MAGIAS.find((x) => x.nome.toLowerCase() === (m?.nome || '').trim().toLowerCase()) || null;
 
 /** Truques só têm botão de conjurar se exigirem concentração. */
-const podeConjurar = (m) => Boolean((m?.nome || '').trim()) && (Number(m.nivel) > 0 || srdDaMagia(m)?.conc);
+// Truque ganha o ✦ quando tem algo a fazer: concentração, duração para contar ou um ataque para rolar.
+const podeConjurar = (m) => {
+  if (!(m?.nome || '').trim()) return false;
+  if (Number(m.nivel) > 0) return true;
+  const s = srdDaMagia(m);
+  return Boolean(s && (s.conc || !ehInstantanea(s.duracao) || ficha.ataques.some((a) => a.origem === `magia:${s.id}`)));
+};
 
 /** Abre a escolha de espaço para conjurar a magia i da lista. */
 function abrirConjurar(i) {
@@ -2929,10 +2935,37 @@ function subAbas() {
   return `
     <div class="sub-abas-fixas">
       <div class="sub-abas" role="tablist">
+        <span class="sub-ind" aria-hidden="true"></span>
         ${abas.map(([id, nome]) => `<button role="tab" data-aba="${id}" aria-selected="${id === abaAtual}">${nome}</button>`).join('')}
       </div>
     </div>`;
 }
+
+/**
+ * A barra de sub-abas fica na tela entre as trocas: só é refeita quando muda o grupo.
+ * Dentro do grupo, só a marcação desliza até a aba escolhida.
+ */
+function atualizarSubAbas(barra) {
+  const grupo = grupoDaAba(abaAtual);
+  const nova = barra.dataset.grupo !== grupo;
+  if (nova) {
+    barra.innerHTML = subAbas();
+    barra.dataset.grupo = grupo;
+  }
+  for (const b of $$('[role="tab"]', barra)) b.setAttribute('aria-selected', String(b.dataset.aba === abaAtual));
+  moverIndicador(barra, !nova);
+}
+function moverIndicador(barra, animar) {
+  const ind = $('.sub-ind', barra);
+  const ativa = $('[aria-selected="true"]', barra);
+  if (!ind || !ativa) return;
+  if (!ativa.offsetWidth) { requestAnimationFrame(() => moverIndicador(barra, false)); return; }
+  ind.classList.toggle('sem-anim', !animar);
+  ind.style.width = `${ativa.offsetWidth}px`;
+  ind.style.transform = `translateX(${ativa.offsetLeft}px)`;
+  ind.classList.add('pronto');
+}
+window.addEventListener('resize', () => { const barra = $('#barra-sub'); if (barra) moverIndicador(barra, false); });
 
 const ABAS = {
   ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, notas: abaNotas, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
@@ -2953,7 +2986,9 @@ function render() {
   const main = $('#conteudo');
   const rolagem = window.scrollY;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
-  main.innerHTML = subAbas() + ABAS[abaAtual]();
+  if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
+  atualizarSubAbas($('#barra-sub', main));
+  $('#painel', main).innerHTML = ABAS[abaAtual]();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
   const grupo = grupoDaAba(abaAtual);
   for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
@@ -2964,15 +2999,26 @@ function render() {
   if (abaAtual === 'ajustes' && eventoInstalar) $('#botao-instalar').hidden = false;
 }
 
+// Onde cada aba estava rolada, para voltar ao mesmo ponto (só nesta sessão).
+const rolagemDasAbas = {};
+
 function irPara(aba) {
-  const mudou = aba !== abaAtual;
+  const antes = abaAtual;
+  const mudou = aba !== antes;
+  if (mudou) rolagemDasAbas[antes] = window.scrollY;
   abaAtual = aba;
   sessionStorage.setItem('ficha-dnd:aba', aba);
   ultimaAbaDoGrupo[grupoDaAba(aba)] = aba;
   sessionStorage.setItem('ficha-dnd:ultimas', JSON.stringify(ultimaAbaDoGrupo));
   render();
-  window.scrollTo(0, 0);
-  if (mudou) destacar($('#conteudo'), 'anim-aba');
+  if (!mudou) return window.scrollTo(0, 0);
+  // Sem pular para o topo se a barra de sub-abas já está grudada: volta onde a aba estava.
+  window.scrollTo(0, rolagemDasAbas[aba] || 0);
+  const g = grupoDaAba(aba);
+  const ordem = (GRUPOS[g] || []).map(([id]) => id);
+  const mesmoGrupo = g === grupoDaAba(antes);
+  const classe = !mesmoGrupo ? 'anim-aba' : ordem.indexOf(aba) > ordem.indexOf(antes) ? 'anim-vem-dir' : 'anim-vem-esq';
+  destacar($('#painel'), classe);
 }
 
 // ---------- eventos ----------
@@ -3249,7 +3295,7 @@ function concluirDescansoCurto() {
 async function descansoLongo() {
   const ok = await confirmar({
     titulo: 'Fazer um descanso longo?',
-    texto: 'Recupera PV, espaços de magia, recursos e metade dos dados de vida. Tira 1 de exaustão.',
+    texto: 'Recupera PV (seus e dos companheiros), espaços de magia, recursos e metade dos dados de vida. Tira 1 de exaustão.',
     botao: 'Descansar',
     perigo: false,
   });
@@ -3262,6 +3308,8 @@ async function descansoLongo() {
   ajustarQueda(pvAntes);
   ficha.morte = { sucessos: 0, falhas: 0 };
   ficha.concentracao = '';
+  // Companheiros também descansam.
+  for (const cp of ficha.companheiros) cp.pv = Number(cp.pvMax) || cp.pv;
   for (const e of ficha.magia.espacos) e.usados = 0;
   ficha.magia.extras = Array(9).fill(0);
   ficha.magia.pactoUsados = 0;
@@ -3327,7 +3375,7 @@ function trocarPara(nova) {
   estavaAcimaDaCarga = null;
   render();
   window.scrollTo(0, 0);
-  destacar($('#conteudo'), 'anim-aba');
+  destacar($('#painel'), 'anim-aba');
 }
 
 async function excluirDaLista(id) {
@@ -5408,6 +5456,14 @@ const fabNoFim = () => {
   $('#chip-busca')?.classList.toggle('no-fim', fim && rola);
 };
 window.addEventListener('scroll', fabNoFim, { passive: true });
+// Anima o conteúdo de um <details> só quando a pessoa o abre.
+document.addEventListener('click', (ev) => {
+  const sum = ev.target.closest('summary');
+  const d = sum?.parentElement;
+  if (!d || d.tagName !== 'DETAILS' || d.open) return;
+  d.classList.add('abrindo');
+  setTimeout(() => d.classList.remove('abrindo'), 260);
+}, true);
 window.addEventListener('resize', fabNoFim);
 new MutationObserver(fabNoFim).observe($('main') || document.body, { childList: true, subtree: true });
 render();
