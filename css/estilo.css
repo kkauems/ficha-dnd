@@ -1523,3 +1523,5 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
 }
 .pd-ca-alt { margin: -4px 2px 0 !important; font-size: 9.5px; }
 .pd-itens .pd-magico { color: #1a1a1a; font-style: italic; }
+/* PDF: as quebras de linha (Enter) dos textos digitados vão para a ficha */
+.impressao .pd-itens li, .impressao .pd-carac li, .impressao .pd-tabela td, .impressao .pd-desc-notas, .impressao .pd-sub-linha td { white-space: pre-line; }
