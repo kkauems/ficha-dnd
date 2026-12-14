@@ -1329,3 +1329,62 @@ dialog.folha.fechando::backdrop { animation: sumir 0.2s ease-in forwards; }
 .cj-alvos .dica { margin: 0; }
 .cj-alvo-fixo { margin: 0; }
 .rl-extras { justify-content: center; margin: -4px 0 10px; }
+
+/* PDF: texto longo quebra dentro da caixa; o que não cabe segue em páginas extras. */
+.impressao .pd-texto, .impressao .pd-carac li, .impressao .pd-itens li, .impressao .pd-tabela td { overflow-wrap: anywhere; word-break: break-word; }
+.im-pagina.medindo .pd-colunas { align-items: start; }
+.im-pagina.medindo .pd-crescer { flex: none; }
+.pd-continua { font-size: 9px; font-style: italic; color: #555; text-align: right; margin-top: 2px !important; }
+.im-pagina.pd-extra { gap: 8px; }
+.pd-extra-cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; }
+.pd-extra-cab b { font: 700 18px/1.1 Georgia, "Times New Roman", serif; }
+.pd-extra-cab span { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.pd-extra-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.pd-extra-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pd-desc { font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
+.pd-desc h4 { margin: 0 0 2px; font: 700 13px/1.2 Georgia, "Times New Roman", serif; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; }
+.pd-desc h4 small { font: 400 9px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #555; margin-left: 4px; }
+.pd-desc h5 { margin: 6px 0 2px; font-size: 10px; }
+.pd-desc p, .pd-desc ul { margin: 0 0 4px; }
+.pd-desc ul { padding-left: 14px; }
+.pd-desc.pd-segue { margin-top: -6px; }
+.pd-desc-meta { font-size: 9px; color: #333; }
+.pd-desc-mat { font-size: 9px; font-style: italic; color: #555; }
+.pd-desc-notas { border-left: 2px solid #1a1a1a; padding-left: 6px; }
+.pd-desc .im-tabela table { border-collapse: collapse; width: 100%; font-size: 9px; margin: 2px 0 4px; }
+.pd-desc .im-tabela th, .pd-desc .im-tabela td { border: 1px solid #999; padding: 1px 4px; text-align: left; }
+.pd-desc .pd-vazio { height: 6px; margin: 0; }
+.pd-cont-livre ul { list-style: none; padding: 0; margin: 0; }
+
+/* Caixas de texto: crescem com o texto, letra um pouco menor e rótulo mais claro. */
+textarea { min-height: 76px; font-size: 15px; line-height: 1.5; padding: 10px 12px; overflow-y: hidden; overflow-wrap: anywhere; }
+textarea.rolando { overflow-y: auto; }
+textarea::placeholder { color: var(--suave); opacity: 0.7; }
+.campo > span { font-weight: 600; }
+
+/* Itens mágicos e sintonização. */
+.item.magico > input[data-campo$=".nome"] { border-color: color-mix(in srgb, var(--destaque) 60%, transparent); }
+.item-magico { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; }
+.item-magico small { color: var(--destaque); }
+.item-magico small.inativo { color: var(--suave); }
+.item-bonus { margin-top: 8px; }
+.sintonia-conta { margin: -4px 0 8px; }
+.ef-itens { margin: 10px 0 0; }
+.efeitos-cartao > .botao.largo { margin-top: 12px; }
+
+/* Receber bônus. */
+.bn-corpo { display: flex; flex-direction: column; gap: 10px; }
+.bn-corpo .dica { margin: 0; }
+.bn-grade { gap: 8px 10px; }
+.bn-auto { padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--destaque) 12%, transparent); }
+.bn-corpo input, .bn-corpo select { text-align: left; font-size: 16px; }
+
+/* CA alternativa */
+.ca-alt { margin-top: 10px; }
+.ca-alt .tag b { margin-left: 4px; }
+.lista-ca-alt { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.lista-ca-alt li { display: flex; align-items: flex-end; gap: 8px; }
+.lista-ca-alt li > input { flex: 1; min-width: 0; }
+.lista-ca-alt li > .mini { flex: 0 0 84px; }
+.lista-ca-alt li > input[data-campo$=".nome"] { flex: 1 1 auto; width: auto; }
+details[data-chave="ca-alt"] { margin: 8px 0 14px; }

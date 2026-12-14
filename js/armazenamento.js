@@ -70,7 +70,17 @@ export function normalizar(dadosBrutos) {
     ficha.racaId = r ? r.id : 'outra';
   }
   ficha.ajuda.links = ficha.ajuda.links.map((l) => ({ titulo: String(l?.titulo || ''), url: String(l?.url || '') }));
-  ficha.inventario = ficha.inventario.map((it) => ({ ...it, descricao: String(it?.descricao || '') }));
+  ficha.inventario = ficha.inventario.map((it) => ({
+    ...it,
+    uid: it?.uid || novoUid(),
+    descricao: String(it?.descricao || ''),
+    magico: Boolean(it?.magico), sintonia: Boolean(it?.sintonia), sintonizado: Boolean(it?.sintonizado),
+    bonus: {
+      ca: Number(it?.bonus?.ca) || 0, desloc: Number(it?.bonus?.desloc) || 0,
+      ataque: String(it?.bonus?.ataque ?? ''), dano: String(it?.bonus?.dano ?? ''), resist: String(it?.bonus?.resist ?? ''),
+      ataqueUid: String(it?.bonus?.ataqueUid ?? ''),
+    },
+  }));
   ficha.ataques = ficha.ataques.map((a) => ({ descricao: '', ...a, uid: a.uid || novoUid() }));
   ficha.magia.lista = ficha.magia.lista.map((m) => ({
     ...m,
@@ -118,9 +128,12 @@ export function normalizar(dadosBrutos) {
     sentidos: txt(x.sentidos), notas: txt(x.notas),
     acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo) })),
   }));
+  ficha.caAlt = lista(ficha.caAlt).filter((x) => x && typeof x === 'object').map((x) => ({ uid: x.uid || novoUid(), nome: txt(x.nome), valor: num(x.valor, 10) }));
+  ficha.caAtiva = ficha.caAlt.some((x) => x.uid === ficha.caAtiva) ? ficha.caAtiva : '';
   ficha.efeitos = lista(ficha.efeitos).filter((e) => e && typeof e === 'object').map((e) => ({
     uid: e.uid || novoUid(), nome: txt(e.nome) || 'Efeito', srd: txt(e.srd), nivel: num(e.nivel),
     alvos: lista(e.alvos).filter((a) => ['eu', 'comp', 'outro'].includes(a?.tipo)).map((a) => ({ tipo: a.tipo, uid: txt(a.uid), nome: txt(a.nome) })),
+    ...(e.custom && typeof e.custom === 'object' ? { custom: e.custom } : {}),
     conc: Boolean(e.conc), proprio: e.proprio !== false, total: Math.max(0, num(e.total)), restam: Math.max(0, num(e.restam)),
     aplicado: { pvMax: num(e.aplicado?.pvMax), comp: { ...(e.aplicado?.comp || {}) }, cond: txt(e.aplicado?.cond), temp: num(e.aplicado?.temp) },
   }));

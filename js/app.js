@@ -333,7 +333,7 @@ function atualizarTopo() {
   $('#topo-pv').textContent = `${pv.atual}${pv.temp > 0 ? `+${pv.temp}` : ''}/${pv.max}`;
   const caAgora = caEfetiva();
   $('#topo-ca').textContent = caAgora;
-  $('#chip-ca').classList.toggle('com-efeito', caAgora !== (Number(ficha.ca) || 0));
+  $('#chip-ca').classList.toggle('com-efeito', caAgora !== caBase());
   const insp = Number(ficha.inspiracao) || 0;
   $('#topo-insp').hidden = insp <= 0;
   $('#topo-insp').textContent = insp > 1 ? `★${insp}` : '★';
@@ -365,6 +365,16 @@ function campo(caminho, { rotulo, tipo = 'text', min, max, classe = '', placehol
   ].filter(Boolean).join(' ');
   const input = `<input ${attrs}>`;
   return rotulo ? `<label class="campo ${classe}"><span>${rotulo}</span>${input}</label>` : input;
+}
+
+/** A caixa cresce com o texto (até 60% da tela; depois rola por dentro). */
+function ajustarAltura(t) {
+  if (!t.offsetParent) return;
+  t.style.height = 'auto';
+  const max = Math.round(window.innerHeight * 0.6);
+  const alvo = t.scrollHeight + 2;
+  t.style.height = `${Math.min(alvo, max)}px`;
+  t.classList.toggle('rolando', alvo > max);
 }
 
 function texto(caminho, rotulo, linhas = 5) {
@@ -578,10 +588,22 @@ function abaCombate() {
 
     <section class="cartao">
       <div class="grade-3 estatisticas">
-        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>CA${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
+        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
         <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">🎲</button></small></div>
         <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
       </div>
+      ${chipsCA()}
+      <details data-chave="ca-alt">
+        <summary>${ficha.caAlt?.length ? 'Editar CAs alternativas' : 'CA alternativa (com escudo, sem armadura...)'}</summary>
+        <ul class="lista-ca-alt">${(ficha.caAlt || []).map((x, i) => `
+          <li>
+            ${campo(`caAlt.${i}.nome`, { placeholder: 'Com escudo', classe: 'largo', rerender: true })}
+            <label class="mini"><small>CA</small>${campo(`caAlt.${i}.valor`, { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}</label>
+            <button class="icone perigo" data-acao="remover" data-lista="caAlt" data-i="${i}" aria-label="Remover CA alternativa">✕</button>
+          </li>`).join('')}</ul>
+        <button class="botao largo" data-acao="adicionar" data-lista="caAlt">+ Adicionar CA alternativa</button>
+        <p class="dica abaixo">Toque numa CA para usá-la. Efeitos de magias e itens somam por cima da que estiver escolhida.</p>
+      </details>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
         <div class="campo"><span>Pontos de inspiração</span>
@@ -817,20 +839,56 @@ function conjurar(i, fonte) {
 
 let conjAlvo = null; // alvos marcados no diálogo de conjurar: { eu, comps: Set, outro }
 
-const catEfeito = (ef) => EFEITOS_MAGIA[ef?.srd] || null;
+/** O que o efeito faz: do item, da magia do catálogo e/ou do que foi digitado ao receber. */
+const catEfeito = (ef) => ef?.cat || (ef?.custom ? { ...(EFEITOS_MAGIA[ef.srd] || {}), ...ef.custom } : EFEITOS_MAGIA[ef?.srd] || null);
+
+// Itens mágicos: viram efeitos permanentes enquanto estiverem ativos.
+const itemAtivo = (it) => Boolean(it?.magico) && (!it.sintonia || Boolean(it.sintonizado));
+function catDoItem(it) {
+  const b = it.bonus || {};
+  const cat = {};
+  if (Number(b.ca)) cat.ca = Number(b.ca);
+  if (Number(b.desloc)) cat.desloc = Number(b.desloc);
+  for (const k of ['ataque', 'dano', 'resist']) {
+    const v = String(b[k] ?? '').trim().replace(/^\+/, '');
+    if (v && v !== '0') cat[k] = v;
+  }
+  return cat;
+}
+const efeitosItens = () => ficha.inventario.filter(itemAtivo)
+  .map((it) => ({ uid: `item:${it.uid}`, nome: it.nome || 'Item mágico', alvos: [{ tipo: 'eu' }], proprio: true, item: true, ataqueUid: it.bonus?.ataqueUid || '', cat: catDoItem(it) }))
+  .filter((ef) => Object.keys(ef.cat).length);
 const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? (companheiroPorUid(a.uid)?.nome || 'companheiro') : (a.nome || 'outra criatura'));
 /** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
 const valeParaMim = (ef) => ef.alvos.some((a) => a.tipo === 'eu') || (ef.proprio && Boolean(catEfeito(ef)?.paraConjurador));
 const valeParaComp = (ef, uid) => ef.alvos.some((a) => a.tipo === 'comp' && a.uid === uid);
-const efeitosDe = (compUid) => (ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef)));
+const efeitosDe = (compUid) => [
+  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef))),
+  ...(compUid ? [] : efeitosItens()),
+];
 /** Efeitos no corpo do alvo (CA, deslocamento): só quem foi alvo de verdade. */
-const catsCorpo = (compUid) => (ficha.efeitos || [])
-  .filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu')))
-  .map(catEfeito).filter(Boolean);
+const catsCorpo = (compUid) => [
+  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu'))),
+  ...(compUid ? [] : efeitosItens()),
+].map(catEfeito).filter(Boolean);
+
+/** CA escolhida agora: a base (campo CA) ou uma alternativa, como "Com escudo". */
+function caBase() {
+  const alt = (ficha.caAlt || []).find((x) => x.uid === ficha.caAtiva);
+  return alt ? Number(alt.valor) || 0 : Number(ficha.ca) || 0;
+}
+
+/** Botões para trocar de CA com um toque. */
+function chipsCA() {
+  if (!ficha.caAlt?.length) return '';
+  const ativa = (ficha.caAlt || []).some((x) => x.uid === ficha.caAtiva) ? ficha.caAtiva : '';
+  const chip = (uid, nome, v) => `<button type="button" class="tag todas" data-acao="ca-alt" data-uid="${uid}" aria-pressed="${ativa === uid}">${esc(nome)} <b>${esc(v)}</b></button>`;
+  return `<div class="tags ca-alt" role="group" aria-label="Escolher a CA">${chip('', 'Base', ficha.ca)}${ficha.caAlt.map((x) => chip(x.uid, x.nome || 'Alternativa', x.valor)).join('')}</div>`;
+}
 
 function caEfetiva(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
-  return caComEfeitos(cp ? cp.ca : ficha.ca, catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
+  return caComEfeitos(cp ? cp.ca : caBase(), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
 }
 function deslocEfetivo(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
@@ -838,12 +896,13 @@ function deslocEfetivo(compUid) {
 }
 
 /** Cria o efeito e aplica o que muda a ficha na hora (PV máximo, PV temporários, condição). */
-function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio = true, duracao = '' }) {
+function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio = true, duracao = '', rodadas = null, custom = null }) {
   ficha.efeitos ||= [];
   for (const velho of ficha.efeitos.filter((e) => e.proprio === proprio && e.nome.toLowerCase() === nome.toLowerCase())) encerrarEfeito(velho, { manterConc: true });
-  const cat = EFEITOS_MAGIA[srd];
-  const total = rodadasDe(duracao);
+  const cat = catEfeito({ srd, custom });
+  const total = rodadas ?? rodadasDe(duracao);
   const ef = { uid: novoUid(), nome, srd, alvos, nivel, conc: Boolean(conc), proprio, total, restam: total, aplicado: { pvMax: 0, comp: {}, cond: '', temp: 0 } };
+  if (custom) ef.custom = custom;
   const euAlvo = alvos.some((a) => a.tipo === 'eu');
   if (cat?.pvMax) {
     const n = cat.pvMax(nivel);
@@ -854,7 +913,7 @@ function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio =
     }
   }
   if (cat?.pvTemp && euAlvo) {
-    const t = rolarExpressao(cat.pvTemp(nivel)).total;
+    const t = typeof cat.pvTemp === 'function' ? rolarExpressao(cat.pvTemp(nivel)).total : Number(cat.pvTemp) || 0;
     if (t > (Number(ficha.pv.temp) || 0)) ficha.pv.temp = t;
     ef.aplicado.temp = t;
   }
@@ -923,6 +982,7 @@ function extrasDaRolagem(r) {
   if (!campo) return [];
   return efeitosDe(r.compUid).flatMap((ef) => {
     const cat = catEfeito(ef);
+    if (ef.ataqueUid && (campo === 'ataque' || campo === 'dano') && r.uid !== ef.ataqueUid) return [];
     return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
   });
 }
@@ -966,22 +1026,92 @@ function consumirUmaVez(r) {
   if (fim.length) toast(fim.join(' '), 'info');
 }
 
-function efeitoRecebido() {
-  const campo = $('#ef-recebido');
-  const nome = (campo?.value || '').trim();
-  if (!nome) return toast('Digite o nome da magia', 'aviso');
-  const baixo = nome.toLowerCase();
-  const s = MAGIAS.find((x) => x.nome.toLowerCase() === baixo || (x.alt || []).some?.((a) => String(a).toLowerCase() === baixo) || (x.en || '').toLowerCase() === baixo);
-  const ef = criarEfeito({ nome: s?.nome || nome, srd: s?.id || '', alvos: [{ tipo: 'eu' }], nivel: s?.nivel || 0, conc: false, proprio: false, duracao: s && !ehInstantanea(s.duracao) ? s.duracao : '' });
+// ---------- receber bônus de outro jogador ----------
+
+// Bônus comuns que não são magia (o jogador ajusta os números).
+const BONUS_COMUNS = {
+  'Inspiração de Bardo': { custom: { ataque: '1d6', resist: '1d6', teste: '1d6', umaVez: true }, rodadas: 100, dica: 'Um uso: some o dado num ataque, teste ou resistência. O dado cresce com o nível do bardo (d8, d10, d12).' },
+  'Aura de Proteção (paladino)': { custom: { resist: '' }, rodadas: 0, dica: 'Escreva em Resistências o modificador de Carisma do paladino. Vale enquanto você estiver a até 3 m dele.' },
+  'Ação Ajudar': { custom: { vant: { ataque: true, teste: true }, umaVez: true }, rodadas: 1, dica: 'Vantagem no próximo ataque ou teste.' },
+  'Inspiração Heroica / do mestre': { custom: { vant: { ataque: true, teste: true, resist: 'todas' }, umaVez: true }, rodadas: 0, dica: 'Vantagem numa rolagem à sua escolha.' },
+};
+const DURACOES_BONUS = [[1, '1 rodada'], [10, '1 minuto'], [100, '10 minutos'], [600, '1 hora (acaba no descanso curto)'], [4800, '8 horas (acaba no descanso longo)'], [0, 'Sem limite (tire à mão)']];
+
+function abrirBonus() {
+  const nomesMagias = [...new Set(Object.keys(EFEITOS_MAGIA).map((id) => magiaPorId.get(id)?.nome).filter(Boolean))];
+  const opcoes = [...Object.keys(BONUS_COMUNS), ...nomesMagias.sort((a, b) => a.localeCompare(b))];
+  const chip = (acao, id, rot, on = false) => `<button type="button" class="tag todas" data-acao="${acao}" data-id="${esc(id)}" aria-pressed="${on}">${esc(rot)}</button>`;
+  $('#bn-corpo').innerHTML = `
+    <p class="dica">De uma magia, traço de raça, característica de classe ou item de outro jogador. Os números entram na sua ficha e nas rolagens enquanto o bônus durar.</p>
+    <label class="campo"><span>Nome do bônus</span><input id="bn-nome" list="bn-lista" placeholder="Ex.: Bênção, Inspiração de Bardo" autocomplete="off"></label>
+    <datalist id="bn-lista">${opcoes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <p class="dica bn-auto" id="bn-auto" hidden></p>
+    <div class="grade-2 bn-grade">
+      <label class="campo"><span>CA</span><input id="bn-ca" type="number" inputmode="numeric" placeholder="0"></label>
+      <label class="campo"><span>Deslocamento (m)</span><input id="bn-desloc" type="number" inputmode="decimal" placeholder="0"></label>
+      <label class="campo"><span>Ataques</span><input id="bn-ataque" placeholder="1 ou 1d4"></label>
+      <label class="campo"><span>Dano</span><input id="bn-dano" placeholder="1d6"></label>
+      <label class="campo"><span>Resistências</span><input id="bn-resist" placeholder="1 ou 1d4"></label>
+      <label class="campo"><span>Testes de atributo</span><input id="bn-teste" placeholder="1d4"></label>
+      <label class="campo"><span>PV temporários</span><input id="bn-temp" type="number" inputmode="numeric" placeholder="0"></label>
+      <label class="campo"><span>Duração</span><select id="bn-duracao">${DURACOES_BONUS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
+    </div>
+    <div class="campo"><span>Vantagem em</span><div class="tags">${chip('bn-van', 'ataque', 'Ataques')}${chip('bn-van', 'resist', 'Resistências')}${chip('bn-van', 'teste', 'Testes')}</div></div>
+    <label class="marcador"><input type="checkbox" id="bn-umavez"><span>Vale uma vez só (acaba depois da rolagem em que for usado)</span></label>
+    <div class="campo"><span>Em quem</span><div class="tags">${chip('bn-alvo', 'eu', 'Você', true)}${ficha.companheiros.map((cp) => chip('bn-alvo', cp.uid, cp.nome || 'Companheiro')).join('')}</div></div>
+    <button type="button" class="botao destaque largo" data-acao="bn-receber">Receber bônus</button>`;
+  $('#bn-nome').addEventListener('input', preencherBonus);
+  const dlg = $('#bonus');
+  if (!dlg.open) dlg.showModal();
+}
+
+/** Ao escolher um nome conhecido, preenche os campos com o que ele faz. */
+function preencherBonus() {
+  const nome = $('#bn-nome').value.trim().toLowerCase();
+  const comum = Object.entries(BONUS_COMUNS).find(([n]) => n.toLowerCase() === nome);
+  const s = !comum && MAGIAS.find((x) => x.nome.toLowerCase() === nome && EFEITOS_MAGIA[x.id]);
+  if (!comum && !s) { $('#bn-auto').hidden = true; return; }
+  const cat = comum ? comum[1].custom : EFEITOS_MAGIA[s.id];
+  const pvTemp = typeof cat.pvTemp === 'function' ? '' : cat.pvTemp || '';
+  const campos = { ca: cat.ca || '', desloc: cat.desloc || '', ataque: cat.ataque || '', dano: cat.dano || '', resist: cat.resist || '', teste: cat.teste || '', temp: pvTemp };
+  for (const [k, v] of Object.entries(campos)) $(`#bn-${k}`).value = v;
+  const v = cat.vant || {};
+  for (const b of $$('[data-acao="bn-van"]')) b.setAttribute('aria-pressed', String(Boolean(v[b.dataset.id])));
+  $('#bn-umavez').checked = Boolean(cat.umaVez);
+  let rodadas = comum ? comum[1].rodadas : rodadasDe(s.duracao);
+  const sel = $('#bn-duracao');
+  if (![...sel.options].some((o) => Number(o.value) === rodadas)) sel.insertAdjacentHTML('beforeend', `<option value="${rodadas}">${esc(s?.duracao || tempoRestante(rodadas))}</option>`);
+  sel.value = String(rodadas);
+  const extra = s ? resumoEfeito(cat).filter((x) => /CA mínima|13 \+ DES|PV máximo|invisível/.test(x)) : [];
+  const dica = comum ? comum[1].dica : [s.duracao, extra.join(', '), cat.nota].filter(Boolean).join('. ');
+  $('#bn-auto').textContent = dica;
+  $('#bn-auto').hidden = !dica;
+}
+
+function receberBonus() {
+  const nome = $('#bn-nome').value.trim();
+  if (!nome) return toast('Dê um nome ao bônus', 'aviso');
+  const val = (id) => $(`#bn-${id}`).value.trim().replace(/^\+/, '');
+  const vant = {};
+  for (const b of $$('[data-acao="bn-van"][aria-pressed="true"]')) vant[b.dataset.id] = b.dataset.id === 'resist' ? 'todas' : true;
+  const custom = {
+    ca: Number(val('ca')) || 0, desloc: Number(val('desloc')) || 0,
+    ataque: val('ataque'), dano: val('dano'), resist: val('resist'), teste: val('teste'),
+    vant, umaVez: $('#bn-umavez').checked, pvTemp: Number(val('temp')) || 0,
+  };
+  const alvos = $$('[data-acao="bn-alvo"][aria-pressed="true"]').map((b) => (b.dataset.id === 'eu' ? { tipo: 'eu' } : { tipo: 'comp', uid: b.dataset.id }));
+  if (!alvos.length) return toast('Escolha quem recebe o bônus', 'aviso');
+  const s = MAGIAS.find((x) => x.nome.toLowerCase() === nome.toLowerCase());
+  const ef = criarEfeito({ nome: s?.nome || nome, srd: s && EFEITOS_MAGIA[s.id] ? s.id : '', alvos, nivel: s?.nivel || 0, proprio: false, rodadas: Number($('#bn-duracao').value) || 0, custom });
+  $('#bonus').close();
   salvarAgora(ficha);
   render();
   const partes = resumoEfeito(catEfeito(ef), ef.aplicado.pvMax);
-  toast(`${ef.nome} em você${partes.length ? `: ${partes.join(', ')}` : ''}.`, 'sucesso');
+  toast(`${ef.nome} em ${alvos.map(nomeAlvo).join(', ')}${partes.length ? `: ${partes.join(', ')}` : ''}${ef.aplicado.temp ? `. +${ef.aplicado.temp} PV temporários` : ''}.`, 'sucesso', { duracao: 6000 });
 }
 
 function cartaoEfeitos(mesa = false) {
   const efs = ficha.efeitos || [];
-  if (mesa && !efs.length) return '';
   const linhas = efs.map((ef) => {
     const cat = catEfeito(ef);
     const partes = resumoEfeito(cat, ef.aplicado?.pvMax || 0);
@@ -994,26 +1124,18 @@ function cartaoEfeitos(mesa = false) {
           <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
           <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">✕</button>
         </div>
-        <small class="ef-alvos">${ef.proprio ? 'Em' : 'Lançada em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
+        <small class="ef-alvos">${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
         ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
         ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
       </li>`;
   }).join('');
-  const nomes = [...new Set(Object.keys(EFEITOS_MAGIA).map((id) => magiaPorId.get(id)?.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const itensAtivos = efeitosItens();
   return `
     <section class="cartao efeitos-cartao">
       <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada ›</button>' : ''}</h2>
-      ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora. Ao conjurar uma magia com duração, ela aparece aqui e os bônus entram na ficha.</p>'}
-      ${mesa ? '' : `
-      <details data-chave="ef-recebido">
-        <summary>Lançaram uma magia em você?</summary>
-        <div class="ef-recebido">
-          <input id="ef-recebido" list="lista-ef-recebido" placeholder="Nome da magia" autocomplete="off" aria-label="Magia que lançaram em você">
-          <button type="button" class="botao" data-acao="efeito-recebido">Adicionar</button>
-        </div>
-        <datalist id="lista-ef-recebido">${nomes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-        <p class="dica">Bênção do clérigo, Velocidade do mago... Os bônus entram na sua ficha até a magia acabar.</p>
-      </details>`}
+      ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora. Magias que você conjura com duração e bônus que você recebe aparecem aqui, e os números já entram na ficha.</p>'}
+      ${itensAtivos.length ? `<p class="dica ef-itens">De itens: ${itensAtivos.map((ef) => `<b>${esc(ef.nome)}</b> (${esc(resumoEfeito(ef.cat).join(', '))})`).join(' · ')}</p>` : ''}
+      <button type="button" class="botao largo" data-acao="abrir-bonus">+ Receber bônus de outro jogador</button>
     </section>`;
 }
 
@@ -1465,20 +1587,43 @@ function abaItens() {
   const moedas = MOEDAS.map((m) =>
     `<label class="moeda" title="${m.titulo}"><small>${m.nome}</small>${campo(`moedas.${m.id}`, { tipo: 'number', min: 0, modo: 'numeric' })}</label>`).join('');
 
-  const itens = ficha.inventario.map((it, i) => `
-    <li class="item">
+  const sintonizados = ficha.inventario.filter((x) => x.magico && x.sintonia && x.sintonizado).length;
+  const opcoesAtaque = [['', 'Todos os ataques'], ...ficha.ataques.map((a) => [a.uid, a.nome || 'Ataque sem nome'])];
+  const itens = ficha.inventario.map((it, i) => {
+    const bon = resumoEfeito(catDoItem(it));
+    const ativo = itemAtivo(it);
+    return `
+    <li class="item ${it.magico ? 'magico' : ''}">
       ${campo(`inventario.${i}.nome`, { placeholder: 'Item', classe: 'largo' })}
       <label class="mini"><small>Qtd</small>${campo(`inventario.${i}.qtd`, { tipo: 'number', min: 0, modo: 'numeric' })}</label>
       <label class="mini"><small>kg</small>${campo(`inventario.${i}.peso`, { tipo: 'number', min: 0, modo: 'decimal' })}</label>
       <button class="icone perigo" data-acao="remover" data-lista="inventario" data-i="${i}" aria-label="Remover item">✕</button>
       <div class="item-desc">
+        ${it.magico ? `<div class="item-magico">
+          <span class="tag todas">✦ Mágico</span>
+          ${it.sintonia ? `<button type="button" class="tag todas" data-acao="sintonizar" data-i="${i}" aria-pressed="${Boolean(it.sintonizado)}">${it.sintonizado ? '✓ Sintonizado' : 'Sintonizar'}</button>` : ''}
+          ${bon.length ? `<small class="${ativo ? '' : 'inativo'}">${esc(bon.join(' · '))}${ativo ? '' : ' (sem efeito até sintonizar)'}</small>` : ''}
+        </div>` : ''}
         ${it.descricao?.trim() ? `<p class="desc-ataque">${esc(it.descricao.trim())}</p>` : ''}
         <details data-chave="item-${i}">
-          <summary>${it.descricao?.trim() ? 'Editar descrição' : 'Adicionar descrição'}</summary>
+          <summary>${it.descricao?.trim() || it.magico ? 'Editar detalhes' : 'Descrição e bônus mágicos'}</summary>
           ${texto(`inventario.${i}.descricao`, 'Descrição (propriedades, efeitos, cargas, valor)', 3)}
+          ${marcador(`inventario.${i}.magico`, 'Item mágico ou especial (dá bônus)').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender')}
+          ${it.magico ? `
+          ${marcador(`inventario.${i}.sintonia`, 'Exige sintonização (máximo de 3)').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender')}
+          <p class="dica">Bônus que somam sozinhos enquanto o item ${it.sintonia ? 'estiver sintonizado' : 'estiver com você'}. Ataque, dano e resistências aceitam número ou dado (1, 2, 1d4).</p>
+          <div class="grade-2 item-bonus">
+            ${campo(`inventario.${i}.bonus.ca`, { rotulo: 'CA', tipo: 'number', modo: 'numeric', rerender: true })}
+            ${campo(`inventario.${i}.bonus.desloc`, { rotulo: 'Deslocamento (m)', tipo: 'number', modo: 'decimal', rerender: true })}
+            ${campo(`inventario.${i}.bonus.ataque`, { rotulo: 'Ataque', placeholder: '1', rerender: true })}
+            ${campo(`inventario.${i}.bonus.dano`, { rotulo: 'Dano', placeholder: '1', rerender: true })}
+            ${campo(`inventario.${i}.bonus.resist`, { rotulo: 'Resistências', placeholder: '1', rerender: true })}
+            ${selecao(`inventario.${i}.bonus.ataqueUid`, opcoesAtaque, { rotulo: 'Ataque e dano valem em', rerender: true })}
+          </div>` : ''}
         </details>
       </div>
-    </li>`).join('');
+    </li>`;
+  }).join('');
 
   return `
     <section class="cartao">
@@ -1487,6 +1632,7 @@ function abaItens() {
     </section>
     <section class="cartao">
       <h2>Inventário <small><span data-calc="peso"></span> de <span data-calc="carga"></span></small></h2>
+      ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de 3</b></p>` : ''}
       <ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
     </section>`;
@@ -1636,9 +1782,11 @@ function exportarComAviso() {
 // ---------- impressão / PDF (no estilo da ficha oficial) ----------
 
 // Texto sobre linhas pautadas (o fundo do bloco tem as linhas para escrever à mão).
-const pdTexto = (v, linhas = 3) => `<div class="pd-texto" style="min-height:${linhas * 15}px">${esc(String(v || '').trim())}</div>`;
+// Espaço duro (comum em texto colado) não quebra linha e faz o texto vazar da caixa.
+const pdTexto = (v, linhas = 3) => `<div class="pd-texto" style="min-height:${linhas * 15}px">${esc(String(v || '').replace(/[\u00a0\u2007\u202f]/g, ' ').trim())}</div>`;
 const pdCampo = (rot, v) => `<div class="pd-campo"><div class="pd-campo-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
-const pdBloco = (rot, conteudo, cls = 'pautado') => `<section class="pd-bloco ${cls}"><div class="pd-bloco-c">${conteudo}</div><div class="pd-rot">${rot}</div></section>`;
+/** Caixa da ficha. Se o texto não couber na página, ela é cortada e o resto vai para a página de continuação. */
+const pdBloco = (rot, conteudo, cls = 'pautado', cortavel = true) => `<section class="pd-bloco ${cls}" ${cortavel ? `data-cortavel="${esc(rot)}"` : ''}><div class="pd-bloco-c">${conteudo}</div><div class="pd-rot">${rot}</div></section>`;
 const pdCaixa = (rot, v, cls = '') => `<div class="pd-caixa ${cls}"><div class="pd-caixa-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
 const pdCirculos = (n, marcados = 0) => Array.from({ length: n }, (_, k) => `<span class="pd-bola ${k < marcados ? 'cheia' : ''}"></span>`).join('');
 const pdQuadrados = (n) => '<span class="pd-quad"></span>'.repeat(n);
@@ -1711,8 +1859,8 @@ function htmlImpressao() {
             <div class="pd-col-estreita">
               <div class="pd-linha-caixa"><span class="pd-mini"></span><span class="pd-rot">Inspiração</span></div>
               <div class="pd-linha-caixa"><span class="pd-mini">${esc(formatar('prof', get('prof')))}</span><span class="pd-rot">Bônus de proficiência</span></div>
-              ${pdBloco('Testes de resistência', `<ul class="pd-prof">${resist}</ul>`, 'pd-simples')}
-              ${pdBloco('Perícias', `<ul class="pd-prof">${pericias}</ul>`, 'pd-simples pd-crescer')}
+              ${pdBloco('Testes de resistência', `<ul class="pd-prof">${resist}</ul>`, 'pd-simples', false)}
+              ${pdBloco('Perícias', `<ul class="pd-prof">${pericias}</ul>`, 'pd-simples pd-crescer', false)}
             </div>
           </div>
           <div class="pd-linha-caixa"><span class="pd-mini">${esc(get('passiva'))}</span><span class="pd-rot">Sabedoria passiva (percepção)</span></div>
@@ -1727,10 +1875,10 @@ function htmlImpressao() {
             <div class="pd-pv-atual"></div>
             <div class="pd-rot">Pontos de vida atuais</div>
           </section>
-          ${pdBloco('Pontos de vida temporários', '<div class="pd-pv-temp"></div>', 'pd-simples')}
+          ${pdBloco('Pontos de vida temporários', '<div class="pd-pv-temp"></div>', 'pd-simples', false)}
           <div class="pd-caixas-2">
-            ${pdBloco('Dados de vida', `<p class="pd-peq">Total: <b>${dv}</b></p><div class="pd-dv-usados"></div><small>usados</small>`, 'pd-simples')}
-            ${pdBloco('Testes contra a morte', `<div class="pd-morte"><span>Sucessos</span><span>${pdCirculos(3)}</span><span>Falhas</span><span>${pdCirculos(3)}</span></div>`, 'pd-simples')}
+            ${pdBloco('Dados de vida', `<p class="pd-peq">Total: <b>${dv}</b></p><div class="pd-dv-usados"></div><small>usados</small>`, 'pd-simples', false)}
+            ${pdBloco('Testes contra a morte', `<div class="pd-morte"><span>Sucessos</span><span>${pdCirculos(3)}</span><span>Falhas</span><span>${pdCirculos(3)}</span></div>`, 'pd-simples', false)}
           </div>
           ${pdBloco('Ataques e conjuração', ataques, 'pd-simples pd-crescer')}
           ${pdBloco('Equipamento', `<div class="pd-equip"><div class="pd-moedas">${moedas}</div><div class="pd-pauta">${itens}</div></div>`, 'pd-simples pd-crescer')}
@@ -1816,6 +1964,132 @@ function htmlImpressao() {
   return pagina1 + pagina2 + pagina3;
 }
 
+const ALTURA_A4 = 1103; // 780 px de largura na proporção do A4
+
+/**
+ * Faz cada página caber no A4: corta a caixa de texto mais alta da coluna mais alta
+ * e guarda o texto inteiro para a página de continuação. Devolve [{ k, titulo, html }].
+ */
+function ajustarPaginas(area) {
+  const continuacao = [];
+  for (const pagina of $$('.im-pagina', area)) {
+    pagina.classList.add('medindo');
+    for (let guarda = 0; guarda < 30 && pagina.scrollHeight > ALTURA_A4 + 1; guarda++) {
+      const excesso = pagina.scrollHeight - ALTURA_A4;
+      const colunas = $$('.pd-col', pagina);
+      if (!colunas.length) break;
+      const alta = colunas.reduce((a, b) => (b.offsetHeight > a.offsetHeight ? b : a));
+      const blocos = $$('[data-cortavel]', alta)
+        .map((b) => ({ b, c: $('.pd-bloco-c', b) }))
+        .filter(({ c }) => c && c.offsetHeight > 60 && c.textContent.trim());
+      if (!blocos.length) break;
+      const { b, c } = blocos.reduce((x, y) => (y.c.offsetHeight > x.c.offsetHeight ? y : x));
+      const atual = c.offsetHeight;
+      const alvo = Math.max(45, Math.floor((atual - excesso - 16) / 15) * 15);
+      if (alvo >= atual) break;
+      if (!b.dataset.cortado) {
+        const k = String(continuacao.length);
+        b.dataset.cortado = k;
+        continuacao.push({ k, titulo: b.dataset.cortavel, html: htmlContinuacao(c) });
+        c.insertAdjacentHTML('afterend', `<p class="pd-continua">↪ <span data-cont-ref="${k}">continua no fim</span></p>`);
+      }
+      c.style.maxHeight = `${alvo}px`;
+      c.style.overflow = 'hidden';
+      c.style.flex = 'none';
+    }
+    pagina.classList.remove('medindo');
+  }
+  return continuacao;
+}
+
+/** O texto inteiro de uma caixa, em parágrafos que podem ser divididos entre colunas. */
+function htmlContinuacao(c) {
+  const so = c.children.length === 1 && c.firstElementChild.classList.contains('pd-texto') ? c.firstElementChild : null;
+  if (so) return so.textContent.split('\n').map((l) => (l.trim() ? `<p>${esc(l)}</p>` : '<p class="pd-vazio">&nbsp;</p>')).join('');
+  const copia = c.cloneNode(true);
+  for (const x of $$('.pd-texto', copia)) x.style.minHeight = '0';
+  return `<div class="pd-cont-livre">${copia.innerHTML}</div>`;
+}
+
+/**
+ * Cria páginas A4 de duas colunas com os itens (HTML). Item que não cabe vai para a
+ * próxima coluna; item maior que uma coluna é dividido pelos filhos (parágrafos, tabelas).
+ */
+function paginar(area, titulo, itens) {
+  let pagina;
+  let cols;
+  let c;
+  const nova = () => {
+    pagina = document.createElement('div');
+    pagina.className = 'im-pagina pd-extra';
+    pagina.innerHTML = `<header class="pd-extra-cab"><b>${esc(ficha.nome || '')}</b><span>${esc(titulo)}</span></header><div class="pd-extra-cols"><div class="pd-extra-col"></div><div class="pd-extra-col"></div></div>`;
+    area.appendChild(pagina);
+    cols = $$('.pd-extra-col', pagina);
+    c = 0;
+  };
+  const cabe = () => pagina.scrollHeight <= ALTURA_A4 + 1;
+  const avancar = () => { if (c === 0) c = 1; else nova(); };
+  nova();
+  for (const html of itens) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html.trim();
+    let el = tpl.content.firstElementChild;
+    for (let guarda = 0; el && guarda < 200; guarda++) {
+      cols[c].appendChild(el);
+      if (cabe()) break;
+      el.remove();
+      if (cols[c].children.length) { avancar(); continue; }
+      // Coluna vazia e o item ainda não cabe: divide pelos filhos.
+      const filhos = [...el.children];
+      const parte = el.cloneNode(false);
+      cols[c].appendChild(parte);
+      for (const f of filhos) {
+        parte.appendChild(f);
+        if (!cabe()) { f.remove(); break; }
+      }
+      if (!parte.children.length) { parte.appendChild(filhos[0]); } // nem um filho cabe: vai assim mesmo
+      const resto = el.cloneNode(false);
+      resto.classList.add('pd-segue');
+      for (const f of filhos) if (!parte.contains(f)) resto.appendChild(f);
+      if (!resto.children.length) break;
+      el = resto;
+      avancar();
+    }
+  }
+  if (!cols[0].children.length) pagina.remove();
+}
+
+/** Uma seção por magia da lista, na ordem de nível e nome. */
+function itensDescricaoMagias() {
+  const lista = ficha.magia.lista
+    .filter((m) => (m.nome || '').trim())
+    .map((m) => ({ m, s: srdDaMagia(m) }))
+    .sort((a, b) => (Number(a.m.nivel) - Number(b.m.nivel)) || a.m.nome.localeCompare(b.m.nome));
+  const vistos = new Set();
+  return lista.filter(({ m }) => {
+    const k = m.nome.trim().toLowerCase();
+    if (vistos.has(k)) return false;
+    vistos.add(k);
+    return true;
+  }).map(({ m, s }) => {
+    const nivel = Number(m.nivel) || 0;
+    const tipo = s ? (s.nivel === 0 ? `Truque de ${s.escola.toLowerCase()}` : `${s.nivel}º nível, ${s.escola.toLowerCase()}`) : (nivel ? `${nivel}º nível` : 'Truque');
+    const tags = s ? [s.conc ? 'concentração' : '', s.ritual ? 'ritual' : ''].filter(Boolean).join(', ') : '';
+    const meta = s ? [['Tempo', s.tempo], ['Alcance', s.alcance], ['Componentes', s.comp], ['Duração', s.duracao]].filter(([, v]) => v) : [];
+    const info = s && !s.livro ? descricoesSRD?.[s.id] : null;
+    const texto = info
+      ? `${textoRico(info.d)}${info.h?.length ? `<h5>Em níveis superiores</h5>${textoRico(info.h)}` : ''}${info.m ? `<p class="pd-desc-mat">Material: ${esc(info.m)}</p>` : ''}`
+      : `<p class="pd-desc-mat">${s?.livro ? 'Magia do Livro do Jogador: o texto não vem no app.' : 'Magia digitada por você.'}</p>`;
+    const notas = (m.notas || '').trim() && !(s && m.notas.trim() === notasBaseMagia(s).trim()) ? `<p class="pd-desc-notas"><b>Suas notas:</b> ${esc(m.notas.trim())}</p>` : '';
+    return `
+      <section class="pd-desc">
+        <h4>${esc(m.nome.trim())} <small>${esc(tipo)}${tags ? ` · ${tags}` : ''}</small></h4>
+        ${meta.length ? `<p class="pd-desc-meta">${meta.map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join(' · ')}</p>` : ''}
+        ${texto}${notas}
+      </section>`;
+  });
+}
+
 function pdMagiaTags(m) {
   const s = MAGIAS.find((x) => x.id === m.srd);
   const t = [s?.conc ? 'C' : '', s?.ritual ? 'R' : ''].filter(Boolean).join(' ');
@@ -1834,7 +2108,7 @@ function carregarScript(src) {
 }
 
 /** Desenha cada página da ficha e monta um PDF A4 (uma imagem por página). */
-async function gerarPDF() {
+async function gerarPDF({ descricoes = true } = {}) {
   await carregarScript('js/vendor/html2canvas.min.js');
   await carregarScript('js/vendor/jspdf.umd.min.js');
   const area = $('#impressao');
@@ -1842,6 +2116,20 @@ async function gerarPDF() {
   area.classList.add('renderizando');
   try {
     await Promise.all($$('img', area).map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
+    const continuacao = ajustarPaginas(area);
+    if (continuacao.length) {
+      paginar(area, 'Continuação', continuacao.map((c) => `<section class="pd-desc" data-cont="${c.k}"><h4>${esc(c.titulo)}</h4>${c.html}</section>`));
+      const paginas = $$('.im-pagina', area);
+      for (const ref of $$('[data-cont-ref]', area)) {
+        const alvo = $(`[data-cont="${ref.dataset.contRef}"]`, area);
+        const n = paginas.findIndex((pg) => pg.contains(alvo));
+        ref.textContent = n >= 0 ? `continua na pág. ${n + 1}` : 'continua no fim';
+      }
+    }
+    if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
+      descricoesSRD ||= (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
+      paginar(area, 'Descrição das magias', itensDescricaoMagias());
+    }
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const margem = 8;
@@ -1849,7 +2137,7 @@ async function gerarPDF() {
     const alturaMax = 297 - 2 * margem;
     const paginas = $$('.im-pagina', area);
     for (const [k, pagina] of paginas.entries()) {
-      const canvas = await window.html2canvas(pagina, { scale: 2, backgroundColor: '#ffffff', logging: false });
+      const canvas = await window.html2canvas(pagina, { scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: 820 });
       // Se a página cresceu além do A4 (muito texto), ela é reduzida para caber.
       const proporcao = canvas.height / canvas.width;
       let largura = larguraMax;
@@ -1899,7 +2187,7 @@ async function imprimir() {
   const botao = $('[data-acao="imprimir"]');
   if (botao) { botao.disabled = true; botao.textContent = 'Gerando PDF...'; }
   try {
-    const blob = await gerarPDF();
+    const blob = await gerarPDF({ descricoes: $('#pdf-descricoes')?.checked ?? true });
     const nome = `ficha-${(ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.pdf`;
     const arquivo = new File([blob], nome, { type: 'application/pdf' });
     // O compartilhamento do iPhone só abre a partir de um toque, então o PDF pronto vira um botão.
@@ -1956,7 +2244,8 @@ function abaNotas() {
     </section>
     <section class="cartao">
       <h2>Imprimir</h2>
-      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém.</p>
+      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém. Texto que não couber numa caixa continua numa página no fim.</p>
+      <label class="marcador"><input type="checkbox" id="pdf-descricoes" checked><span>Incluir páginas com a descrição das magias</span></label>
       <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
     </section>`;
 }
@@ -2607,6 +2896,7 @@ function render() {
   for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
   $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
   atualizarCalculos();
+  for (const t of $$('textarea', main)) ajustarAltura(t);
   window.scrollTo(0, rolagem);
   if (abaAtual === 'ajustes' && eventoInstalar) $('#botao-instalar').hidden = false;
 }
@@ -2681,6 +2971,7 @@ function textoExclusao(lista, item) {
     }
     case 'ataques': return { titulo: `Excluir o ataque${aspas}?`, feito: 'Ataque excluído' };
     case 'magia.lista': return { titulo: `Excluir a magia${aspas}?`, texto: 'Se quiser só tirar da lista, use “Ocultar magia”.', feito: 'Magia excluída' };
+    case 'caAlt': return { titulo: `Excluir a CA${aspas}?`, feito: 'CA excluída' };
     case 'inventario': return { titulo: `Excluir${aspas || ' o item'} do inventário?`, feito: 'Item excluído' };
     case 'etiquetas': return { titulo: `Excluir a etiqueta${aspas}?`, texto: 'Ela sai de todas as magias.', feito: 'Etiqueta excluída' };
     case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
@@ -2730,6 +3021,7 @@ function novoItem(lista, alvo) {
   if (lista === 'caracteristicas') return { uid: novoUid(), nome: '', origem: '', descricao: '' };
   if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo', descricao: '' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
+  if (lista === 'caAlt') return { uid: novoUid(), nome: '', valor: (Number(ficha.ca) || 10) + 2 };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'magia.lista') {
     const classeUid = alvo?.dataset.classe || '';
@@ -2737,7 +3029,7 @@ function novoItem(lista, alvo) {
     const nivel = calc.classe(classeUid)?.conj === 'meia' ? 1 : 0;
     return { uid: novoUid(), nome: '', nivel, preparada: false, notas: '', classeUid, oculta: false, tags: [] };
   }
-  return { nome: '', qtd: 1, peso: 0, descricao: '' };
+  return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, ataqueUid: '' } };
 }
 
 function aplicarPV(tipo) {
@@ -3081,6 +3373,30 @@ async function aoClicar(ev) {
       return rolarAgora();
     case 'rl-de-novo':
       return rolarAgora();
+    case 'sintonizar': {
+      const it = ficha.inventario[Number(alvo.dataset.i)];
+      if (!it) return;
+      if (!it.sintonizado && ficha.inventario.filter((x) => x.magico && x.sintonia && x.sintonizado).length >= 3) {
+        return toast('Você já tem 3 itens sintonizados. Desfaça a sintonia de um deles antes (leva um descanso curto).', 'aviso', { duracao: 6000 });
+      }
+      it.sintonizado = !it.sintonizado;
+      toast(it.sintonizado ? `${it.nome || 'Item'} sintonizado: os bônus já valem` : `Sintonia com ${it.nome || 'o item'} desfeita`, it.sintonizado ? 'sucesso' : 'info');
+      break;
+    }
+    case 'ca-alt': {
+      ficha.caAtiva = alvo.dataset.uid;
+      const alt = ficha.caAlt.find((x) => x.uid === ficha.caAtiva);
+      toast(`CA ${alt ? `${alt.nome || 'alternativa'} (${alt.valor})` : `base (${ficha.ca})`}${caEfetiva() !== caBase() ? `, ${caEfetiva()} com efeitos` : ''}`, 'info');
+      break;
+    }
+    case 'abrir-bonus':
+      return abrirBonus();
+    case 'bn-van':
+    case 'bn-alvo':
+      alvo.setAttribute('aria-pressed', String(alvo.getAttribute('aria-pressed') !== 'true'));
+      return;
+    case 'bn-receber':
+      return receberBonus();
     case 'rl-extra': {
       const u = alvo.dataset.uid;
       if (rolagem.extrasOff.has(u)) rolagem.extrasOff.delete(u); else rolagem.extrasOff.add(u);
@@ -3106,8 +3422,7 @@ async function aoClicar(ev) {
       toast(msg, 'info', { duracao: 6000 });
       return;
     }
-    case 'efeito-recebido':
-      return efeitoRecebido();
+
     case 'rl-dano': {
       const critico = rolagem.naturais?.includes(20);
       if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
@@ -4380,7 +4695,7 @@ function abaMesa() {
 
     <section class="cartao">
       <div class="mesa-nums">
-        <div class="mesa-num ${caEfetiva() !== (Number(ficha.ca) || 0) ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
+        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
         <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa 🎲</small></button>
         <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
         <div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
@@ -4388,6 +4703,7 @@ function abaMesa() {
         <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>
         ${cds}
       </div>
+      ${chipsCA()}
       ${estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}
     </section>
 
@@ -4600,7 +4916,21 @@ $('#nivel').addEventListener('close', () => {
 });
 document.addEventListener('input', (ev) => {
   if (ev.target.id === 'busca-npc') filtrarNPCs(ev.target.value);
+  if (ev.target.tagName === 'TEXTAREA') ajustarAltura(ev.target);
 });
+// Texto colado com espaço duro (comum ao copiar de sites e notas) vira espaço normal.
+document.addEventListener('paste', (ev) => {
+  const el = ev.target;
+  if (!(el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) return;
+  const t = ev.clipboardData?.getData('text/plain');
+  if (!t || !/[\u00a0\u2007\u202f]/.test(t)) return;
+  ev.preventDefault();
+  document.execCommand('insertText', false, t.replace(/[\u00a0\u2007\u202f]/g, ' '));
+});
+// Ao abrir um <details>, as caixas de dentro ganham a altura certa.
+document.addEventListener('toggle', (ev) => {
+  if (ev.target.open) for (const t of $$('textarea', ev.target)) ajustarAltura(t);
+}, true);
 $('#es-busca').addEventListener('input', (ev) => {
   escolha.busca = ev.target.value;
   desenharEscolha();
