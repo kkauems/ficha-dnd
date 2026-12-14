@@ -1000,6 +1000,12 @@ function chipEtiqueta(e, extra = '') {
   return `<span class="tag" style="--cor:${corValida(e.cor)}" ${extra}>${esc(e.nome || 'Etiqueta')}</span>`;
 }
 
+// Classes de magias conhecidas: tudo o que sabem está sempre pronto, sem preparo.
+const CLASSES_SEM_PREPARO = new Set(['bruxo', 'feiticeiro', 'bardo', 'patrulheiro']);
+const classeSemPreparo = (m) => CLASSES_SEM_PREPARO.has(classePorUid(m.classeUid)?.classe);
+/** Pronta para usar na mesa: truque, preparada, de classe sem preparo ou sem classe ligada. */
+const magiaPronta = (m) => Number(m.nivel) === 0 || m.preparada || classeSemPreparo(m) || !classePorUid(m.classeUid);
+
 function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
   const opcoesClasse = [
     ...ficha.classes.filter((c) => c.conj !== 'nenhuma' || c.uid === m.classeUid)
@@ -1022,7 +1028,7 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
         ${!modoOrganizar && podeConjurar(m) ? `<button class="icone conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}" title="Conjurar">✦</button>` : ''}
         ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">📖</button>` : ''}
-        ${Number(m.nivel) > 0 && !modoOrganizar ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
+        ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}
       </div>
       ${etiquetas.length ? `<div class="tags">${etiquetas.map((e) => chipEtiqueta(e)).join('')}</div>` : ''}
@@ -1189,7 +1195,7 @@ function abaMagias() {
   }) : '';
 
   return `
-    <p class="dica fora">Marque “Prep.” nas magias preparadas.</p>
+    ${conjuradoras.some((c) => !CLASSES_SEM_PREPARO.has(c.classe)) ? `<p class="dica fora">Marque “Prep.” nas magias preparadas.${conjuradoras.some((c) => CLASSES_SEM_PREPARO.has(c.classe)) ? ' Magias de feiticeiro, bruxo, bardo e patrulheiro estão sempre prontas.' : ''}</p>` : ''}
     ${cartaoEspacos}${cartaoPacto}${cartaoFonteMagia()}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
 }
 
@@ -1526,7 +1532,7 @@ function htmlImpressao() {
       const magias = visiveis.filter((m) => Number(m.nivel) === n);
       const total = n ? calc.espaco(n - 1) : 0;
       const minimo = n === 0 ? 12 : n <= 2 ? 19 : n <= 5 ? 17 : 11; // linhas em branco para preencher à mão
-      const linhas = magias.map((m) => `<li>${n ? `<span class="pd-bola ${m.preparada ? 'cheia' : ''}"></span>` : ''}${esc(m.nome)}${pdMagiaTags(m)}</li>`);
+      const linhas = magias.map((m) => `<li>${n ? `<span class="pd-bola ${m.preparada || classeSemPreparo(m) ? 'cheia' : ''}"></span>` : ''}${esc(m.nome)}${pdMagiaTags(m)}</li>`);
       while (linhas.length < minimo) linhas.push(`<li>${n ? '<span class="pd-bola"></span>' : ''}&nbsp;</li>`);
       return `
         <section class="pd-nivel">
@@ -3997,7 +4003,6 @@ async function abrirInfoMagia(s, minha) {
 
 // ---------- modo mesa: o essencial da sessão numa tela ----------
 
-const CLASSES_SEM_PREPARO = new Set(['bruxo', 'feiticeiro', 'bardo', 'patrulheiro']);
 
 function abaMesa() {
   const pv = ficha.pv;
@@ -4041,8 +4046,7 @@ function abaMesa() {
 
   const magias = ficha.magia.lista.map((m, i) => ({ m, i })).filter(({ m }) => {
     if (m.oculta) return false;
-    if (Number(m.nivel) === 0 || m.preparada) return true;
-    return CLASSES_SEM_PREPARO.has(classePorUid(m.classeUid)?.classe);
+    return magiaPronta(m);
   }).sort((x, y) => Number(x.m.nivel) - Number(y.m.nivel));
   let nivelAnt = null;
   const listaMagias = magias.map(({ m, i }) => {
