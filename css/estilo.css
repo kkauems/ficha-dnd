@@ -1161,9 +1161,6 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .topo-retrato img[hidden], .topo-retrato span[hidden] { display: none; }
 .topo-retrato span { font-weight: 700; font-size: 18px; }
 .topo-retrato.ativo { border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 25%, transparent); }
-button.chip { font: inherit; color: inherit; cursor: pointer; }
-.chip-dados { min-width: 44px; padding: 4px 8px; justify-content: center; }
-.chip-dados svg { width: 24px; height: 24px; fill: none; stroke: var(--destaque); stroke-width: 1.8; stroke-linejoin: round; }
 .dd-dados { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
 .dd-dado {
   position: relative; min-height: 58px; border-radius: 14px; cursor: pointer;
@@ -1181,3 +1178,60 @@ button.chip { font: inherit; color: inherit; cursor: pointer; }
 
 /* Sub-abas grudadas logo abaixo do topo ao rolar a página. */
 .sub-abas { position: sticky; top: calc(var(--topo-h, 64px) + 6px); z-index: 5; box-shadow: 0 -7px 0 var(--fundo), 0 6px 14px rgba(0, 0, 0, 0.18); }
+
+/* ---------- topo enxuto: retrato, nome e um bloco só para PV e CA ---------- */
+.topo { gap: 10px; }
+.topo-retrato { position: relative; overflow: visible; }
+.topo-retrato img { border-radius: 50%; }
+.topo-insp {
+  position: absolute; right: -6px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 4px;
+  border-radius: 10px; background: var(--destaque); color: var(--sobre-destaque);
+  font-size: 11px; line-height: 20px; text-align: center; font-weight: 800;
+}
+.topo-insp[hidden] { display: none; }
+.topo-status {
+  display: flex; flex: none; align-items: stretch;
+  border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao-2); overflow: hidden;
+}
+.topo-status button {
+  display: flex; align-items: center; gap: 5px; padding: 6px 10px; min-height: 40px;
+  background: none; border: 0; color: var(--texto); font: inherit; cursor: pointer;
+}
+.topo-status button + button { border-left: 1px solid var(--borda); }
+.topo-status svg { width: 16px; height: 16px; flex: none; }
+.status-pv svg { fill: var(--sucesso); }
+.status-ca svg { fill: none; stroke: var(--suave); stroke-width: 2; }
+.topo-status b { font-size: 16px; font-variant-numeric: tabular-nums; }
+#chip-pv.baixo svg { fill: var(--aviso); }
+#chip-pv.baixo b { color: var(--aviso); }
+#chip-pv.critico svg, #chip-pv.caido svg { fill: var(--perigo); }
+#chip-pv.critico b, #chip-pv.caido b { color: var(--perigo); }
+#chip-pv.caido { background: color-mix(in srgb, var(--perigo) 16%, transparent); animation: pulso-caido 1.6s ease-in-out infinite; }
+#topo-pv-icone { font-size: 13px; }
+@keyframes pulso-caido { 50% { background: color-mix(in srgb, var(--perigo) 30%, transparent); } }
+@media (prefers-reduced-motion: reduce) { #chip-pv.caido { animation: none; } }
+
+/* Botão flutuante de dados, acima do menu inferior. */
+.fab-dados {
+  position: fixed; right: 14px; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 14px); z-index: 9;
+  width: 54px; height: 54px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--destaque); color: var(--sobre-destaque);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  display: grid; place-items: center;
+}
+.fab-dados svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.fab-dados:active { transform: scale(0.94); }
+body { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 84px); }
+
+/* ---------- caído a 0 PV ---------- */
+.cartao.morte { border: 1px solid var(--borda); margin-top: 0; padding-top: 14px; }
+.cartao.morte.estado-caido { border-color: var(--perigo); background: color-mix(in srgb, var(--perigo) 10%, var(--cartao)); }
+.cartao.morte.estado-estavel { border-color: var(--sucesso); }
+.cartao.morte.estado-morto { border-color: var(--suave); filter: grayscale(0.4); }
+.morte-topo { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.morte-topo h2 { margin: 0 0 2px; }
+.morte-topo .dica { margin: 0; }
+.morte-icone { font-size: 30px; line-height: 1; }
+.estado-caido .morte-topo h2 { color: var(--perigo); }
+.morte-rolar { margin: 10px 0 6px; min-height: 52px; font-size: 17px; }
+.cartao.morte .botoes { margin-top: 6px; }

@@ -333,11 +333,15 @@ function atualizarTopo() {
   $('#topo-ca').textContent = ficha.ca;
   const insp = Number(ficha.inspiracao) || 0;
   $('#topo-insp').hidden = insp <= 0;
-  $('#topo-insp b').textContent = insp;
+  $('#topo-insp').textContent = insp > 1 ? `★${insp}` : '★';
   const pct = pv.max > 0 ? pv.atual / pv.max : 1;
   const chip = $('#chip-pv');
+  const vida = estadoVida();
   chip.classList.toggle('baixo', pct <= 0.5 && pct > 0.25);
   chip.classList.toggle('critico', pct <= 0.25);
+  chip.classList.toggle('caido', vida !== 'ok');
+  $('#topo-pv-icone').textContent = vida === 'morto' ? '💀' : vida === 'ok' ? '' : '⚠';
+  $('#topo-pv-icone').hidden = vida === 'ok';
 }
 
 // ---------- campos ----------
@@ -548,6 +552,7 @@ function abaCombate() {
     </li>`).join('');
 
   return `
+    ${secaoMorte()}
     <section class="cartao pv">
       <h2>Pontos de vida</h2>
       <div class="pv-placar">
@@ -560,7 +565,6 @@ function abaCombate() {
         <button class="botao sucesso" data-acao="cura">+ Cura</button>
       </div>
       <button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>
-      ${secaoMorte()}
       <div class="grade-3">
         ${campo('pv.atual', { rotulo: 'Atual', tipo: 'number', rerender: true })}
         ${campo('pv.max', { rotulo: 'Máximo', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
@@ -624,18 +628,67 @@ function pipsMorte(tipo, marcados) {
       aria-label="${tipo === 'sucessos' ? 'Sucesso' : 'Falha'} ${k + 1}: ${k < marcados ? 'marcado' : 'vazio'}"></button>`).join('');
 }
 
-/** Testes contra a morte: aparecem com 0 PV (ou enquanto houver marcas). */
+/** Situação do personagem: de pé, caído a 0 PV, estável ou morto. */
+function estadoVida() {
+  const { sucessos, falhas } = ficha.morte;
+  if (falhas >= 3) return 'morto';
+  if ((Number(ficha.pv.atual) || 0) > 0) return 'ok';
+  return sucessos >= 3 ? 'estavel' : 'caido';
+}
+
+const tirarCondicao = (id) => { ficha.condicoes = ficha.condicoes.filter((c) => c !== id); };
+const porCondicao = (id) => { if (!ficha.condicoes.includes(id)) ficha.condicoes = [...ficha.condicoes, id]; };
+
+/** Chame depois de mudar os PV: cair a 0 deixa inconsciente e caído; voltar acima de 0 acorda. */
+function ajustarQueda(antes, { massivo = false } = {}) {
+  const agora = Number(ficha.pv.atual) || 0;
+  if (antes > 0 && agora <= 0) {
+    ficha.morte = { sucessos: 0, falhas: massivo ? 3 : 0 };
+    porCondicao('inconsciente');
+    porCondicao('caido');
+    ficha.concentracao = '';
+    vibrar([80, 60, 200]);
+    return 'caiu';
+  }
+  if (antes <= 0 && agora > 0) {
+    ficha.morte = { sucessos: 0, falhas: 0 };
+    tirarCondicao('inconsciente');
+    return 'acordou';
+  }
+  return '';
+}
+
+/** Cartão dos testes contra a morte: aparece no topo do Combate e do Modo mesa com 0 PV. */
 function secaoMorte() {
   const { sucessos, falhas } = ficha.morte;
-  if (ficha.pv.atual > 0 && !sucessos && !falhas) return '';
+  const estado = estadoVida();
+  if (estado === 'ok' && !sucessos && !falhas) return '';
+  const titulos = {
+    caido: ['Você caiu!', 'Inconsciente com 0 PV. No início de cada turno seu, role um teste contra a morte.'],
+    estavel: ['Estável', 'Três sucessos: você não morre, mas segue inconsciente com 0 PV. Recupera 1 PV em 1d4 horas, ou antes com cura.'],
+    morto: ['Morto', 'Três falhas. Só magia como Revivificar traz o personagem de volta.'],
+    ok: ['Testes contra a morte', 'Marcas que sobraram de quando você caiu.'],
+  };
+  const [titulo, texto] = titulos[estado];
   return `
-    <div class="morte">
-      <h3>Testes contra a morte ${sucessos || falhas ? '<button class="link" data-acao="morte-limpar">Limpar</button>' : ''}</h3>
+    <section class="cartao morte estado-${estado}">
+      <div class="morte-topo">
+        <span class="morte-icone" aria-hidden="true">${estado === 'morto' ? '💀' : estado === 'estavel' ? '🛡️' : estado === 'ok' ? '❤️' : '⚠️'}</span>
+        <div><h2>${titulo}</h2><p class="dica">${texto}</p></div>
+      </div>
       <div class="linha-morte"><span>Sucessos</span><span class="pips">${pipsMorte('sucessos', sucessos)}</span></div>
       <div class="linha-morte"><span>Falhas</span><span class="pips">${pipsMorte('falhas', falhas)}</span></div>
-      <button class="botao largo" data-acao="rolar-morte">🎲 Rolar teste contra a morte</button>
-      <p class="dica">10 ou mais é sucesso, 1 conta duas falhas, 20 volta com 1 PV.</p>
-    </div>`;
+      ${estado === 'caido' ? `
+        <button class="botao destaque largo morte-rolar" data-acao="rolar-morte">🎲 Rolar teste contra a morte</button>
+        <p class="dica">10 ou mais é sucesso, 1 conta duas falhas e 20 faz você voltar com 1 PV. Dano enquanto caído conta uma falha (duas se for crítico). Cura de qualquer valor acorda você.</p>
+        <div class="botoes">
+          <button class="botao" data-acao="morte-dano" data-n="1">Levei dano (+1)</button>
+          <button class="botao" data-acao="morte-dano" data-n="2">Crítico (+2)</button>
+        </div>
+        <button class="botao fantasma largo" data-acao="estabilizar">Fui estabilizado</button>
+        <p class="dica">Alguém passou em Medicina CD 10 ou usou Poupar os Moribundos? Toque em “Fui estabilizado”.</p>` : ''}
+      ${estado === 'morto' || estado === 'estavel' || estado === 'ok' ? '<button class="botao fantasma largo" data-acao="morte-limpar">Limpar marcas</button>' : ''}
+    </section>`;
 }
 
 function cartaoEstado() {
@@ -2194,6 +2247,7 @@ function aoEditar(ev) {
     espacosPorNivel(get('nivelConjurador')).forEach((t, i) => { ficha.magia.espacos[i].total = t; });
   }
   if (caminho === 'racaId') aplicarRaca(anterior);
+  if (caminho === 'pv.atual' && ev.type === 'change') ajustarQueda(Number(anterior) || 0);
   const troca = caminho.match(/^classes\.(\d+)\.classe$/);
   if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
   salvar(ficha);
@@ -2283,6 +2337,7 @@ function aplicarPV(tipo) {
   }
   const pv = ficha.pv;
   const antes = pv.atual;
+  const concAntes = ficha.concentracao;
   if (tipo === 'temp') {
     // PV temporários não se somam: fica o maior.
     const anterior = pv.temp;
@@ -2301,19 +2356,23 @@ function aplicarPV(tipo) {
     let tipoToast = 'info';
     let acao;
     if (antes === 0 && resto > 0) {
-      ficha.morte.falhas = Math.min(3, ficha.morte.falhas + 1);
-      avisos.push('Dano com 0 PV: +1 falha (crítico conta 2)');
+      ficha.morte.falhas = Math.min(3, ficha.morte.falhas + (resto >= pv.max ? 3 : 1));
+      avisos.push(resto >= pv.max ? 'Dano massivo com 0 PV: morte instantânea.' : 'Dano com 0 PV: +1 falha. Se foi crítico, toque em “Crítico”.');
+      if (resto < pv.max) {
+        acao = { texto: 'Crítico', aoClicar: () => { ficha.morte.falhas = Math.min(3, ficha.morte.falhas + 1); salvarAgora(ficha); render(); } };
+      }
       tipoToast = 'erro';
     } else if (pv.atual === 0 && antes > 0) {
       const massivo = resto - antes >= pv.max;
-      avisos.push(massivo ? 'Dano massivo: morte instantânea.' : '0 PV: hora dos testes contra a morte.');
+      ajustarQueda(antes, { massivo });
+      avisos.push(massivo ? 'Dano massivo: morte instantânea.' : 'Você caiu: inconsciente com 0 PV. Role os testes contra a morte.');
       tipoToast = 'erro';
     } else {
       avisos.push(`−${qtd} PV${absorvido ? ` (${absorvido} nos temporários)` : ''}`);
     }
-    if (ficha.concentracao) {
+    if (concAntes) {
       if (pv.atual === 0) {
-        avisos.push(`Concentração em ${ficha.concentracao} perdida.`);
+        avisos.push(`Concentração em ${concAntes} perdida.`);
         ficha.concentracao = '';
       } else {
         const cd = Math.max(10, Math.floor(qtd / 2));
@@ -2335,14 +2394,17 @@ function aplicarPV(tipo) {
     destacar($('.pv-atual'), 'pulso-dano');
     toast(avisos.join(' '), tipoToast, { acao, duracao: acao ? 9000 : undefined });
   } else {
+    if (estadoVida() === 'morto') {
+      toast('O personagem está morto: cura comum não traz de volta. Limpe as marcas se foi revivido.', 'erro', { duracao: 6000 });
+      return;
+    }
     pv.atual = Math.min(pv.max, pv.atual + qtd);
-    const voltou = antes === 0 && pv.atual > 0;
-    if (voltou) ficha.morte = { sucessos: 0, falhas: 0 };
+    const voltou = ajustarQueda(antes) === 'acordou';
     salvarAgora(ficha);
     render();
     destacar($('.pv-atual'), 'pulso-cura');
     const curado = pv.atual - antes;
-    toast(curado ? `+${curado} PV${voltou ? ' (de pé de novo)' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso');
+    toast(curado ? `+${curado} PV${voltou ? '. Você acorda, ainda caído: levantar gasta metade do deslocamento.' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso', voltou ? { duracao: 6000 } : undefined);
   }
   navigator.vibrate?.(15);
 }
@@ -2402,7 +2464,7 @@ function concluirDescansoCurto() {
   const antes = pv.atual;
   const cura = Math.max(0, Math.floor(Number($('#dc-pv').value) || 0));
   pv.atual = Math.min(pv.max, pv.atual + cura);
-  if (antes === 0 && pv.atual > 0) ficha.morte = { sucessos: 0, falhas: 0 };
+  ajustarQueda(antes);
   ficha.magia.pactoUsados = 0;
   for (const r of ficha.recursos) if (recargaDe(r) === 'curto') r.usados = 0;
   salvarAgora(ficha);
@@ -2422,8 +2484,10 @@ async function descansoLongo() {
   });
   if (!ok) return;
   const copia = structuredClone(ficha);
+  const pvAntes = ficha.pv.atual;
   ficha.pv.atual = ficha.pv.max;
   ficha.pv.temp = 0;
+  ajustarQueda(pvAntes);
   ficha.morte = { sucessos: 0, falhas: 0 };
   ficha.concentracao = '';
   for (const e of ficha.magia.espacos) e.usados = 0;
@@ -2749,6 +2813,15 @@ async function aoClicar(ev) {
     }
     case 'morte-limpar':
       ficha.morte = { sucessos: 0, falhas: 0 };
+      break;
+    case 'morte-dano':
+      ficha.morte.falhas = Math.min(3, ficha.morte.falhas + Number(alvo.dataset.n));
+      if (ficha.morte.falhas >= 3) toast('Três falhas: o personagem morreu.', 'erro', { duracao: 5000 });
+      vibrar(120);
+      break;
+    case 'estabilizar':
+      ficha.morte = { sucessos: 3, falhas: 0 };
+      toast('Estável: inconsciente com 0 PV, mas fora de perigo.', 'sucesso');
       break;
     case 'condicao': {
       const id = alvo.dataset.id;
@@ -3365,21 +3438,22 @@ function rolarMorte() {
   const m = ficha.morte;
   let texto;
   if (n === 20) {
-    ficha.pv.atual = Math.max(1, Number(ficha.pv.atual) || 0);
-    m.sucessos = 0;
-    m.falhas = 0;
-    texto = '20 natural! Você recupera 1 PV e acorda.';
+    const antes = Number(ficha.pv.atual) || 0;
+    ficha.pv.atual = Math.max(1, antes);
+    ajustarQueda(antes);
+    texto = '20 natural! Você recupera 1 PV e acorda (ainda caído).';
   } else if (n === 1) {
     m.falhas = Math.min(3, m.falhas + 2);
     texto = '1 natural: contam duas falhas.';
   } else if (n >= 10) {
     m.sucessos = Math.min(3, m.sucessos + 1);
-    texto = m.sucessos >= 3 ? 'Sucesso. Três sucessos: você está estável.' : 'Sucesso.';
+    texto = m.sucessos >= 3 ? 'Sucesso. Três sucessos: você está estável.' : `Sucesso (${m.sucessos} de 3).`;
   } else {
     m.falhas = Math.min(3, m.falhas + 1);
-    texto = 'Falha.';
+    texto = `Falha (${m.falhas} de 3).`;
   }
   if (n !== 20 && m.falhas >= 3) texto += ' Três falhas: o personagem morreu.';
+  if (n === 20) vibrar([40, 60, 40, 60, 160]);
   salvarAgora(ficha);
   render();
   abrirRolagem({ tipo: 'morte', titulo: 'Teste contra a morte', resultado: n, texto });
@@ -3802,6 +3876,7 @@ function abaMesa() {
   }).join('');
 
   return `
+    ${secaoMorte()}
     <section class="cartao mesa-pv ${estadoPV}">
       <div class="mesa-pv-topo">
         <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
@@ -3813,7 +3888,6 @@ function abaMesa() {
         <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Quantidade">
         <button class="botao sucesso" data-acao="cura">+ Cura</button>
       </div>
-      ${secaoMorte()}
     </section>
 
     <section class="cartao">
@@ -3977,7 +4051,9 @@ function confirmarSubida() {
   const copia = structuredClone(ficha);
   c.nivel = (Number(c.nivel) || 0) + 1;
   ficha.pv.max = (Number(ficha.pv.max) || 0) + ganho;
-  ficha.pv.atual = (Number(ficha.pv.atual) || 0) + ganho;
+  const pvAntesNivel = Number(ficha.pv.atual) || 0;
+  ficha.pv.atual = pvAntesNivel + ganho;
+  ajustarQueda(pvAntesNivel);
   salvarAgora(ficha);
   render();
   $('#nivel').close();

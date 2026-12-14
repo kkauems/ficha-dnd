@@ -22,20 +22,27 @@
     <button class="topo-retrato" id="topo-retrato" aria-label="Abrir a ficha do personagem">
       <img id="topo-foto" alt="" hidden>
       <span id="topo-inicial" aria-hidden="true">?</span>
+      <b class="topo-insp" id="topo-insp" hidden title="Inspiração">★</b>
     </button>
     <button class="topo-nome" id="topo-trocar" aria-label="Trocar de personagem">
       <strong><span id="topo-nome">Novo personagem</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
       <span id="topo-sub"></span>
     </button>
-    <button class="chip" id="chip-pv" aria-label="Pontos de vida, ir para combate">
-      <small>PV</small><b id="topo-pv">10/10</b>
-    </button>
-    <button class="chip" id="chip-ca" aria-label="Classe de armadura, abrir a ficha"><small>CA</small><b id="topo-ca">10</b></button>
-    <div class="chip chip-insp" id="topo-insp" hidden title="Pontos de inspiração"><small>INSP</small><b>0</b></div>
-    <button class="chip chip-dados" id="chip-dados" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg></button>
+    <div class="topo-status">
+      <button id="chip-pv" class="status-pv" aria-label="Pontos de vida, ir para o combate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.4C1.3 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.7 3.4 4.3 7.1C19.5 16.4 12 21 12 21z"/></svg>
+        <span id="topo-pv-icone" hidden></span><b id="topo-pv">10/10</b>
+      </button>
+      <button id="chip-ca" class="status-ca" aria-label="Classe de armadura, abrir a ficha">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg>
+        <b id="topo-ca">10</b>
+      </button>
+    </div>
   </header>
 
   <main id="conteudo"></main>
+
+  <button class="fab-dados" id="chip-dados" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg></button>
 
   <nav class="abas" aria-label="Seções da ficha">
     <button class="aba" data-grupo="acoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg><span>Ações</span></button>
