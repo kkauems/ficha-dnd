@@ -1468,6 +1468,9 @@ function cartaoAparencia() {
           <span aria-hidden="true">+</span>
         </label>
       </div>
+      <p class="dica abaixo">Dados</p>
+      <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
+      <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
     </section>`;
 }
 
@@ -2986,11 +2989,7 @@ function rolarAgora() {
   }
 
   const classeNat = (k) => (r.tipo !== 'dano' && r.tipo !== 'morte' ? (r.naturais[k] === 20 ? 'nat20' : r.naturais[k] === 1 ? 'nat1' : '') : '');
-  const caixa = $('#rl-total');
-  caixa.innerHTML = totais.map((t, k) => `<b class="${classeNat(k)}">${t}</b>`).join('<span class="rl-sep">·</span>');
-  caixa.classList.remove('rolando');
-  void caixa.offsetWidth; // reinicia a animação
-  caixa.classList.add('rolando');
+  animarDados(totais, totais.map((_, k) => classeNat(k)), r);
   $('#rl-detalhe').innerHTML = linhas.map(esc).join('<br>');
   $('#rl-nota').textContent = nota;
   $('#rl-nota').hidden = !nota;
@@ -3008,6 +3007,69 @@ function rolarAgora() {
   historicoRolagens.length = Math.min(historicoRolagens.length, 12);
   $('#rl-historico').innerHTML = historicoRolagens.slice(1).map((h) => `<li><span>${esc(h.titulo)}</span><b>${esc(h.texto)}</b></li>`).join('')
     || '<li class="vazio">As rolagens anteriores aparecem aqui.</li>';
+}
+
+// ---------- dados animados e vibração ----------
+
+const CHAVE_PREF_DADOS = 'ficha-dnd:dados';
+function prefDados() {
+  try { return { anim: true, vibrar: true, ...JSON.parse(localStorage.getItem(CHAVE_PREF_DADOS) || '{}') }; } catch { return { anim: true, vibrar: true }; }
+}
+function salvarPrefDados(p) {
+  try { localStorage.setItem(CHAVE_PREF_DADOS, JSON.stringify(p)); } catch { /* sem espaço: segue com o padrão */ }
+}
+
+function vibrar(padrao) {
+  if (prefDados().vibrar && navigator.vibrate) {
+    try { navigator.vibrate(padrao); } catch { /* aparelho sem vibração */ }
+  }
+}
+
+let animacaoDados = 0;
+
+/** Mostra os resultados com dados girando, números trocando e uma vibração curta. */
+function animarDados(totais, classes, r) {
+  const caixa = $('#rl-total');
+  const resultado = caixa.closest('.rl-resultado');
+  const forma = r.tipo === 'dano' ? 'dano' : 'd20';
+  const pequeno = totais.length > 2 ? ' pequeno' : '';
+  caixa.innerHTML = totais.map((t, k) => `<b class="dado-anim ${forma}${pequeno} ${classes[k]}"><span>${t}</span></b>`).join('');
+  const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const nat20 = classes.includes('nat20');
+  const nat1 = classes.includes('nat1');
+  const id = ++animacaoDados;
+  const final = () => {
+    resultado.classList.remove('rolando');
+    caixa.classList.add('pousou');
+    if (nat20) vibrar([40, 60, 40, 60, 160]);
+    else if (nat1) vibrar(300);
+    else vibrar(25);
+  };
+  caixa.classList.remove('pousou');
+  if (!prefDados().anim || reduzir) return final();
+
+  resultado.classList.add('rolando');
+  const numeros = $$('.dado-anim span', caixa);
+  const teto = (t) => (r.tipo === 'dano' ? Math.max(4, Math.round(t * 1.6)) : 20 + Math.max(0, r.bonus || 0));
+  const inicio = performance.now();
+  const duracao = 650;
+  let ultimoTique = 0;
+  vibrar([12, 50, 12, 50, 12]);
+  const passo = (agora) => {
+    if (id !== animacaoDados) return;
+    const fim = agora - inicio >= duracao;
+    // Os números trocam rápido no começo e vão desacelerando.
+    if (!fim && agora - ultimoTique > 40 + ((agora - inicio) / duracao) * 90) {
+      ultimoTique = agora;
+      numeros.forEach((n, k) => { n.textContent = String(1 + Math.floor(Math.random() * teto(totais[k]))); });
+    }
+    if (fim) {
+      numeros.forEach((n, k) => { n.textContent = String(totais[k]); });
+      return final();
+    }
+    requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
 }
 
 /** Teste contra a morte: rola e já marca na ficha. */
@@ -3641,6 +3703,11 @@ document.addEventListener('change', (ev) => {
   if (ev.target.id === 'arquivo-importar') return aoEscolherArquivo(ev);
   if (ev.target.id === 'arquivo-foto') return aoEscolherFoto(ev);
   if (ev.target.id === 'cp-diario') return gerarCompartilhamento();
+  if (ev.target.id === 'pref-anim' || ev.target.id === 'pref-vibrar') {
+    salvarPrefDados({ ...prefDados(), [ev.target.id === 'pref-anim' ? 'anim' : 'vibrar']: ev.target.checked });
+    if (ev.target.id === 'pref-vibrar' && ev.target.checked) vibrar(30);
+    return;
+  }
   if (ev.target.id === 'tema-cor-livre') {
     window.FichaTema.salvar({ ...window.FichaTema.ler(), cor: ev.target.value });
     return render();
