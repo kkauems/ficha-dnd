@@ -118,6 +118,12 @@ export function normalizar(dadosBrutos) {
     sentidos: txt(x.sentidos), notas: txt(x.notas),
     acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo) })),
   }));
+  ficha.efeitos = lista(ficha.efeitos).filter((e) => e && typeof e === 'object').map((e) => ({
+    uid: e.uid || novoUid(), nome: txt(e.nome) || 'Efeito', srd: txt(e.srd), nivel: num(e.nivel),
+    alvos: lista(e.alvos).filter((a) => ['eu', 'comp', 'outro'].includes(a?.tipo)).map((a) => ({ tipo: a.tipo, uid: txt(a.uid), nome: txt(a.nome) })),
+    conc: Boolean(e.conc), proprio: e.proprio !== false, total: Math.max(0, num(e.total)), restam: Math.max(0, num(e.restam)),
+    aplicado: { pvMax: num(e.aplicado?.pvMax), comp: { ...(e.aplicado?.comp || {}) }, cond: txt(e.aplicado?.cond), temp: num(e.aplicado?.temp) },
+  }));
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));

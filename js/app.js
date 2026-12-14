@@ -13,6 +13,7 @@ import { guiaHTML } from './guia.js';
 import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
 import { ATAQUES_MAGIA_SRD } from './dados/ataques-magia.js';
 import { CRIATURAS } from './dados/criaturas.js';
+import { EFEITOS_MAGIA, rodadasDe, ehInstantanea, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
 
 // Lista de magias do seletor: SRD mais as do Livro do Jogador que faltam, por nível e nome.
 const enSRD = new Set(MAGIAS_SRD.map((m) => m.en.toLowerCase()));
@@ -330,7 +331,9 @@ function atualizarTopo() {
   $('#topo-sub').textContent = sub;
   const pv = ficha.pv;
   $('#topo-pv').textContent = `${pv.atual}${pv.temp > 0 ? `+${pv.temp}` : ''}/${pv.max}`;
-  $('#topo-ca').textContent = ficha.ca;
+  const caAgora = caEfetiva();
+  $('#topo-ca').textContent = caAgora;
+  $('#chip-ca').classList.toggle('com-efeito', caAgora !== (Number(ficha.ca) || 0));
   const insp = Number(ficha.inspiracao) || 0;
   $('#topo-insp').hidden = insp <= 0;
   $('#topo-insp').textContent = insp > 1 ? `★${insp}` : '★';
@@ -575,9 +578,9 @@ function abaCombate() {
 
     <section class="cartao">
       <div class="grade-3 estatisticas">
-        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric' })}<small>CA</small></label>
+        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>CA${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
         <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">🎲</button></small></div>
-        <label class="estat">${campo('deslocamento', {})}<small>Deslocamento</small></label>
+        <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
       </div>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
@@ -608,6 +611,7 @@ function abaCombate() {
     </section>
 
     ${cartaoEstado()}
+    ${cartaoEfeitos()}
     ${cartaoRecursos()}
 
     <section class="cartao">
@@ -705,16 +709,33 @@ function abrirConjurar(i) {
   if (!m) return;
   const s = srdDaMagia(m);
   const nivel = Number(m.nivel) || 0;
-  if (nivel === 0) return conjurar(i, 'livre');
+  const durar = s && !ehInstantanea(s.duracao);
+  const cat = s && EFEITOS_MAGIA[s.id];
+  const pessoal = /pessoal/i.test(s?.alcance || '');
+  const outroPadrao = cat?.padrao === 'outro' && !pessoal;
+  conjAlvo = { eu: !outroPadrao, comps: new Set(), outro: outroPadrao };
+  if (nivel === 0 && (!durar || pessoal)) return conjurar(i, 'livre');
+  const chipAlvo = (id, rotulo, ligado) => `<button type="button" class="tag todas" data-acao="cj-alvo" data-alvo="${esc(id)}" aria-pressed="${ligado}">${esc(rotulo)}</button>`;
+  const blocoAlvo = !durar ? '' : pessoal ? '<p class="dica cj-alvo-fixo">Alvo: você (alcance pessoal).</p>' : `
+    <div class="cj-alvos">
+      <b>Em quem?</b>
+      <div class="tags">
+        ${chipAlvo('eu', 'Você', conjAlvo.eu)}
+        ${ficha.companheiros.map((cp) => chipAlvo(cp.uid, cp.nome || 'Companheiro', false)).join('')}
+        ${chipAlvo('outro', 'Outra criatura', conjAlvo.outro)}
+      </div>
+      <input id="cj-outro" placeholder="Quem? (opcional)" autocomplete="off" ${conjAlvo.outro ? '' : 'hidden'}>
+      <p class="dica">${cat?.paraConjurador ? 'O dano extra entra nos seus ataques; marque em quem você lançou.' : cat ? 'Os bônus entram na sua ficha e na dos companheiros marcados. Em outra criatura, o app só conta a duração.' : 'O app conta a duração para você acompanhar.'}</p>
+    </div>`;
   const opcoes = [];
-  for (let n = nivel - 1; n < 9; n++) {
+  for (let n = nivel - 1; nivel > 0 && n < 9; n++) {
     const total = calc.espaco(n);
     if (!total) continue;
     const livres = total - Math.min(ficha.magia.espacos[n].usados, total);
     opcoes.push({ fonte: `e${n}`, rotulo: `Espaço de ${n + 1}º nível`, livres, sobe: n + 1 > nivel });
   }
   const pacto = calc.pacto();
-  if (pacto.total > 0 && pacto.circulo >= nivel) {
+  if (nivel > 0 && pacto.total > 0 && pacto.circulo >= nivel) {
     const livres = pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total);
     opcoes.push({ fonte: 'pacto', rotulo: `Espaço de pacto (${pacto.circulo}º)`, livres, sobe: pacto.circulo > nivel });
   }
@@ -724,10 +745,11 @@ function abrirConjurar(i) {
     </button>`).join('');
   $('#cj-titulo').textContent = `Conjurar ${m.nome.trim()}`;
   $('#cj-corpo').innerHTML = `
-    <p class="dica">${nivel}º nível${s?.conc ? ' · <b>Concentração</b>: começa a contar ao conjurar' : ''}${s?.ritual ? ' · Ritual' : ''}</p>
-    ${botoes || '<p class="dica">Você não tem espaços deste nível ou maiores.</p>'}
-    <button type="button" class="cj-opcao fantasma" data-acao="conjurar-com" data-i="${i}" data-fonte="livre">
-      <b>${s?.ritual ? 'Como ritual, sem gastar espaço' : 'Sem gastar espaço'}</b><small>${s?.ritual ? '+10 minutos de conjuração' : 'por um item, talento ou característica'}</small>
+    <p class="dica">${nivel ? `${nivel}º nível` : 'Truque'}${s?.conc ? ' · <b>Concentração</b>: começa a contar ao conjurar' : ''}${s?.ritual ? ' · Ritual' : ''}</p>
+    ${blocoAlvo}
+    ${nivel === 0 ? '' : botoes || '<p class="dica">Você não tem espaços deste nível ou maiores.</p>'}
+    <button type="button" class="cj-opcao ${nivel === 0 ? '' : 'fantasma'}" data-acao="conjurar-com" data-i="${i}" data-fonte="livre">
+      <b>${nivel === 0 ? 'Conjurar' : s?.ritual ? 'Como ritual, sem gastar espaço' : 'Sem gastar espaço'}</b><small>${nivel === 0 ? 'truque, sem espaço' : s?.ritual ? '+10 minutos de conjuração' : 'por um item, talento ou característica'}</small>
     </button>`;
   const dlg = $('#conjurar');
   if (!dlg.open) dlg.showModal();
@@ -740,11 +762,13 @@ function conjurar(i, fonte) {
   const s = srdDaMagia(m);
   const nome = m.nome.trim();
   let espaco = '';
+  let nivelUsado = Number(m.nivel) || 0;
   if (fonte === 'pacto') {
     const pacto = calc.pacto();
     const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
     if (usados >= pacto.total) return toast('Sem espaços de pacto livres', 'aviso');
     ficha.magia.pactoUsados = usados + 1;
+    nivelUsado = pacto.circulo;
     espaco = ` com espaço de pacto (${pacto.circulo}º)`;
   } else if (fonte.startsWith('e')) {
     const n = Number(fonte.slice(1));
@@ -753,22 +777,244 @@ function conjurar(i, fonte) {
     const usados = Math.min(e.usados, total);
     if (usados >= total) return toast(`Sem espaços de ${n + 1}º livres`, 'aviso');
     e.usados = usados + 1;
+    nivelUsado = n + 1;
     espaco = ` com espaço de ${n + 1}º`;
   }
   let extra = '';
   if (s?.conc) {
     const antes = ficha.concentracao.trim();
+    for (const ef of ficha.efeitos.filter((e) => e.conc && e.proprio && e.nome.toLowerCase() !== nome.toLowerCase())) encerrarEfeito(ef, { manterConc: true });
     ficha.concentracao = nome;
     ficha.concRodada = 1;
     extra = antes && antes.toLowerCase() !== nome.toLowerCase()
       ? ` ${antes} encerrada; concentração agora em ${nome}.`
       : ' Concentração iniciada.';
   }
+  if (s && !ehInstantanea(s.duracao)) {
+    const pessoal = /pessoal/i.test(s.alcance || '');
+    const sel = conjAlvo || { eu: true, comps: new Set(), outro: false };
+    const alvos = [];
+    if (pessoal || sel.eu) alvos.push({ tipo: 'eu' });
+    if (!pessoal) {
+      for (const uid of sel.comps) if (companheiroPorUid(uid)) alvos.push({ tipo: 'comp', uid });
+      if (sel.outro || !alvos.length) alvos.push({ tipo: 'outro', nome: ($('#cj-outro')?.value || '').trim() });
+    }
+    const ef = criarEfeito({ nome, srd: s.id, alvos, nivel: nivelUsado, conc: s.conc, proprio: true, duracao: s.duracao });
+    const partes = resumoEfeito(catEfeito(ef), ef.aplicado.pvMax);
+    const aplica = valeParaMim(ef) || alvos.some((a) => a.tipo === 'comp');
+    extra += ` Em ${alvos.map(nomeAlvo).join(', ')}${partes.length && aplica ? `: ${partes.join(', ')}` : ''}.`;
+    if (ef.aplicado.temp) extra += ` +${ef.aplicado.temp} PV temporários.`;
+  }
+  conjAlvo = null;
   $('#conjurar')?.open && $('#conjurar').close();
   $('#info-magia')?.open && $('#info-magia').close();
   salvarAgora(ficha);
   render();
   toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso');
+}
+
+// ---------- efeitos ativos de magias ----------
+
+let conjAlvo = null; // alvos marcados no diálogo de conjurar: { eu, comps: Set, outro }
+
+const catEfeito = (ef) => EFEITOS_MAGIA[ef?.srd] || null;
+const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? (companheiroPorUid(a.uid)?.nome || 'companheiro') : (a.nome || 'outra criatura'));
+/** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
+const valeParaMim = (ef) => ef.alvos.some((a) => a.tipo === 'eu') || (ef.proprio && Boolean(catEfeito(ef)?.paraConjurador));
+const valeParaComp = (ef, uid) => ef.alvos.some((a) => a.tipo === 'comp' && a.uid === uid);
+const efeitosDe = (compUid) => (ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef)));
+/** Efeitos no corpo do alvo (CA, deslocamento): só quem foi alvo de verdade. */
+const catsCorpo = (compUid) => (ficha.efeitos || [])
+  .filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu')))
+  .map(catEfeito).filter(Boolean);
+
+function caEfetiva(compUid) {
+  const cp = compUid && companheiroPorUid(compUid);
+  return caComEfeitos(cp ? cp.ca : ficha.ca, catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
+}
+function deslocEfetivo(compUid) {
+  const cp = compUid && companheiroPorUid(compUid);
+  return deslocComEfeitos(cp ? cp.desloc : ficha.deslocamento, catsCorpo(compUid));
+}
+
+/** Cria o efeito e aplica o que muda a ficha na hora (PV máximo, PV temporários, condição). */
+function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio = true, duracao = '' }) {
+  ficha.efeitos ||= [];
+  for (const velho of ficha.efeitos.filter((e) => e.proprio === proprio && e.nome.toLowerCase() === nome.toLowerCase())) encerrarEfeito(velho, { manterConc: true });
+  const cat = EFEITOS_MAGIA[srd];
+  const total = rodadasDe(duracao);
+  const ef = { uid: novoUid(), nome, srd, alvos, nivel, conc: Boolean(conc), proprio, total, restam: total, aplicado: { pvMax: 0, comp: {}, cond: '', temp: 0 } };
+  const euAlvo = alvos.some((a) => a.tipo === 'eu');
+  if (cat?.pvMax) {
+    const n = cat.pvMax(nivel);
+    if (euAlvo) { ficha.pv.max += n; ficha.pv.atual += n; ef.aplicado.pvMax = n; }
+    for (const a of alvos) {
+      const cp = a.tipo === 'comp' && companheiroPorUid(a.uid);
+      if (cp) { cp.pvMax += n; cp.pv += n; ef.aplicado.comp[cp.uid] = n; }
+    }
+  }
+  if (cat?.pvTemp && euAlvo) {
+    const t = rolarExpressao(cat.pvTemp(nivel)).total;
+    if (t > (Number(ficha.pv.temp) || 0)) ficha.pv.temp = t;
+    ef.aplicado.temp = t;
+  }
+  if (cat?.cond && euAlvo && !ficha.condicoes.includes(cat.cond)) {
+    ficha.condicoes.push(cat.cond);
+    ef.aplicado.cond = cat.cond;
+  }
+  ficha.efeitos.push(ef);
+  return ef;
+}
+
+/** Tira o efeito, desfaz o que ele mudou e devolve o aviso. */
+function encerrarEfeito(ef, { manterConc = false } = {}) {
+  const i = ficha.efeitos.indexOf(ef);
+  if (i < 0) return '';
+  ficha.efeitos.splice(i, 1);
+  const ap = ef.aplicado || {};
+  if (ap.pvMax) {
+    ficha.pv.max = Math.max(1, ficha.pv.max - ap.pvMax);
+    ficha.pv.atual = Math.min(ficha.pv.atual, ficha.pv.max);
+  }
+  for (const [uid, n] of Object.entries(ap.comp || {})) {
+    const cp = companheiroPorUid(uid);
+    if (cp) { cp.pvMax = Math.max(1, cp.pvMax - n); cp.pv = Math.min(cp.pv, cp.pvMax); }
+  }
+  if (ap.cond && !ficha.efeitos.some((e) => e.aplicado?.cond === ap.cond)) {
+    ficha.condicoes = ficha.condicoes.filter((c) => c !== ap.cond);
+  }
+  if (!manterConc && ef.conc && ef.proprio && ficha.concentracao.trim().toLowerCase() === ef.nome.toLowerCase()) {
+    ficha.concentracao = '';
+  }
+  const cat = catEfeito(ef);
+  const sentido = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
+  return `${ef.nome} terminou.${cat?.aoAcabar && sentido ? ` ${cat.aoAcabar}` : ''}`;
+}
+
+/** Concentração mudou ou acabou: os efeitos que dependiam dela terminam. */
+function sincronizarEfeitos() {
+  ficha.efeitos ||= [];
+  const conc = ficha.concentracao.trim().toLowerCase();
+  const fim = ficha.efeitos.filter((ef) => ef.conc && ef.proprio && ef.nome.toLowerCase() !== conc).map((ef) => encerrarEfeito(ef));
+  if (fim.length) {
+    salvarAgora(ficha);
+    toast(fim.join(' '), 'info', { duracao: 7000 });
+  }
+}
+
+/** Passa (ou volta) rodadas: 10 = 1 minuto, 600 = 1 hora. Devolve os avisos do que terminou. */
+function avancarTempo(rodadas) {
+  const fim = [];
+  for (const ef of [...(ficha.efeitos || [])]) {
+    if (!ef.total) continue;
+    ef.restam = Math.min(ef.total, ef.restam - rodadas);
+    if (ef.restam <= 0) fim.push(encerrarEfeito(ef));
+  }
+  return fim;
+}
+
+const sinalExpr = (e) => (String(e).trim().startsWith('-') ? `−${String(e).trim().slice(1)}` : `+${String(e).trim()}`);
+
+/** Dados e bônus que os efeitos somam nesta rolagem. */
+function extrasDaRolagem(r) {
+  if (r.tipo === 'livre' || r.tipo === 'morte') return [];
+  if (r.tipo === 'dano' && !r.uid && !r.expr) return [];
+  const campo = r.tipo === 'dano' ? 'dano' : r.categoria;
+  if (!campo) return [];
+  return efeitosDe(r.compUid).flatMap((ef) => {
+    const cat = catEfeito(ef);
+    return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
+  });
+}
+
+/** Vantagem que algum efeito dá nesta rolagem. */
+function vantagemPorEfeito(r) {
+  for (const ef of efeitosDe(r.compUid)) {
+    const v = catEfeito(ef)?.vant;
+    if (!v) continue;
+    const ok = (r.categoria === 'ataque' && v.ataque) || (r.categoria === 'teste' && v.teste)
+      || (r.categoria === 'resist' && (v.resist === 'todas' || (Array.isArray(v.resist) && v.resist.includes(r.atr))));
+    if (ok) return { uid: ef.uid, texto: `${ef.nome}: vantagem.` };
+  }
+  return null;
+}
+
+/** Rola os extras ligados. Devolve o total e o texto para a linha da rolagem. */
+function rolarExtras(r, critico) {
+  let total = 0;
+  let texto = '';
+  for (const x of r.extras || []) {
+    if (r.extrasOff?.has(x.uid)) continue;
+    const neg = String(x.expr).trim().startsWith('-');
+    const res = rolarExpressao(String(x.expr).trim().replace(/^-/, ''), critico);
+    total += neg ? -res.total : res.total;
+    texto += ` ${neg ? '−' : '+'} ${res.detalhe} (${x.nome})`;
+  }
+  return { total, texto };
+}
+
+/** Orientação, Resistência e Ataque Certeiro valem uma vez: acabam depois da rolagem. */
+function consumirUmaVez(r) {
+  if (r.consumido) return;
+  const usados = (r.extras || []).filter((x) => x.umaVez && !r.extrasOff.has(x.uid)).map((x) => x.uid);
+  if (r.vantEf && r.modo === 'van' && catEfeito(ficha.efeitos.find((e) => e.uid === r.vantEf))?.umaVez) usados.push(r.vantEf);
+  if (!usados.length) return;
+  r.consumido = true;
+  const fim = [...new Set(usados)].map((u) => ficha.efeitos.find((e) => e.uid === u)).filter(Boolean).map((ef) => encerrarEfeito(ef));
+  salvarAgora(ficha);
+  render();
+  if (fim.length) toast(fim.join(' '), 'info');
+}
+
+function efeitoRecebido() {
+  const campo = $('#ef-recebido');
+  const nome = (campo?.value || '').trim();
+  if (!nome) return toast('Digite o nome da magia', 'aviso');
+  const baixo = nome.toLowerCase();
+  const s = MAGIAS.find((x) => x.nome.toLowerCase() === baixo || (x.alt || []).some?.((a) => String(a).toLowerCase() === baixo) || (x.en || '').toLowerCase() === baixo);
+  const ef = criarEfeito({ nome: s?.nome || nome, srd: s?.id || '', alvos: [{ tipo: 'eu' }], nivel: s?.nivel || 0, conc: false, proprio: false, duracao: s && !ehInstantanea(s.duracao) ? s.duracao : '' });
+  salvarAgora(ficha);
+  render();
+  const partes = resumoEfeito(catEfeito(ef), ef.aplicado.pvMax);
+  toast(`${ef.nome} em você${partes.length ? `: ${partes.join(', ')}` : ''}.`, 'sucesso');
+}
+
+function cartaoEfeitos(mesa = false) {
+  const efs = ficha.efeitos || [];
+  if (mesa && !efs.length) return '';
+  const linhas = efs.map((ef) => {
+    const cat = catEfeito(ef);
+    const partes = resumoEfeito(cat, ef.aplicado?.pvMax || 0);
+    const aplica = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
+    const soOutro = !aplica;
+    return `
+      <li class="efeito">
+        <div class="ef-topo">
+          <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="ef-c" title="Concentração">C</span>' : ''}
+          <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
+          <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">✕</button>
+        </div>
+        <small class="ef-alvos">${ef.proprio ? 'Em' : 'Lançada em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
+        ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+        ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
+      </li>`;
+  }).join('');
+  const nomes = [...new Set(Object.keys(EFEITOS_MAGIA).map((id) => magiaPorId.get(id)?.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  return `
+    <section class="cartao efeitos-cartao">
+      <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada ›</button>' : ''}</h2>
+      ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora. Ao conjurar uma magia com duração, ela aparece aqui e os bônus entram na ficha.</p>'}
+      ${mesa ? '' : `
+      <details data-chave="ef-recebido">
+        <summary>Lançaram uma magia em você?</summary>
+        <div class="ef-recebido">
+          <input id="ef-recebido" list="lista-ef-recebido" placeholder="Nome da magia" autocomplete="off" aria-label="Magia que lançaram em você">
+          <button type="button" class="botao" data-acao="efeito-recebido">Adicionar</button>
+        </div>
+        <datalist id="lista-ef-recebido">${nomes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+        <p class="dica">Bênção do clérigo, Velocidade do mago... Os bônus entram na sua ficha até a magia acabar.</p>
+      </details>`}
+    </section>`;
 }
 
 /** Magia em concentração: a da lista da ficha com esse nome, se houver. */
@@ -780,14 +1026,7 @@ function magiaConcentrada() {
 }
 
 /** Quantas rodadas (6 s) cabem na duração: "até 1 minuto" = 10. */
-function rodadasDaDuracao(texto) {
-  const t = String(texto || '').toLowerCase();
-  const n = Number((t.match(/(\d+)/) || [])[1]) || 1;
-  if (/rodada/.test(t)) return n;
-  if (/minuto/.test(t)) return n * 10;
-  if (/hora/.test(t)) return n * 600;
-  return 0;
-}
+const rodadasDaDuracao = rodadasDe;
 
 function cartaoConcentracao() {
   const ativa = ficha.concentracao.trim();
@@ -844,7 +1083,7 @@ function avisoCaido() {
     <section class="cartao aviso-caido">
       <div>
         <b>Você está caído</b>
-        <small>Levantar gasta metade do seu deslocamento (${esc(ficha.deslocamento)}). Até lá, ataques corpo a corpo contra você têm vantagem.</small>
+        <small>Levantar gasta metade do seu deslocamento (${esc(deslocEfetivo())}). Até lá, ataques corpo a corpo contra você têm vantagem.</small>
       </div>
       <button class="botao destaque" data-acao="levantar">Levantar</button>
     </section>`;
@@ -1915,7 +2154,7 @@ function abaCompanheiros() {
           ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', rerender: true })}
           <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}</small>
         </div>
-        <div class="comp-ca"><small>CA</small><b>${esc(cp.ca)}</b></div>
+        <div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
       </div>
       <div class="comp-pv">
         <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="-1" aria-label="Tirar 1 PV">−</button>
@@ -1923,7 +2162,8 @@ function abaCompanheiros() {
         <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="1" aria-label="Dar 1 PV">+</button>
         <div class="comp-barra"><i style="width:${pct}%"></i></div>
       </div>
-      <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(cp.desloc || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
+      ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="tag todas" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">✦ ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
+      <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(deslocEfetivo(cp.uid) || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
       <div class="comp-atrs">${atrs}</div>
       ${ataques ? `<ul class="comp-ataques">${ataques}</ul>` : ''}
       ${cr ? `
@@ -2004,14 +2244,14 @@ function rolarCompanheiro(tipo, uid, arg) {
   const nome = cp.nome || 'Companheiro';
   if (tipo === 'teste') {
     const a = ATRIBUTOS.find((x) => x.id === arg);
-    return abrirRolagem({ tipo: 'd20', titulo: `${nome}: teste de ${a.nome}`, bonus: modificador(Number(cp.atr[arg]) || 10), modo: 'normal' });
+    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${nome}: teste de ${a.nome}`, bonus: modificador(Number(cp.atr[arg]) || 10), compUid: uid });
   }
   const at = cp.acoes[Number(arg)];
   if (!at) return;
   if (tipo === 'acerto') {
-    return abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `${nome}: ${at.n || 'ataque'}`, bonus: Number(at.acerto) || 0, modo: 'normal', danoExpr: at.dano ? `${at.dano} ${at.tipo || ''}`.trim() : '', danoTitulo: `Dano: ${at.n || 'ataque'} (${nome})` });
+    return abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `${nome}: ${at.n || 'ataque'}`, bonus: Number(at.acerto) || 0, compUid: uid, danoExpr: at.dano ? `${at.dano} ${at.tipo || ''}`.trim() : '', danoTitulo: `Dano: ${at.n || 'ataque'} (${nome})` });
   }
-  return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.n || 'ataque'} (${nome})`, expr: `${at.dano} ${at.tipo || ''}`.trim(), modo: 'normal' });
+  return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.n || 'ataque'} (${nome})`, expr: `${at.dano} ${at.tipo || ''}`.trim(), modo: 'normal', compUid: uid });
 }
 
 // ---------- SRD: raça, características de classe, seletor de magias e ajuda ----------
@@ -2357,6 +2597,7 @@ function atualizarNomesMagias() {
 
 function render() {
   atualizarNomesMagias();
+  sincronizarEfeitos();
   const main = $('#conteudo');
   const rolagem = window.scrollY;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
@@ -2640,9 +2881,11 @@ function concluirDescansoCurto() {
   ajustarQueda(antes);
   ficha.magia.pactoUsados = 0;
   for (const r of ficha.recursos) if (recargaDe(r) === 'curto') r.usados = 0;
+  const fimEfeitos = avancarTempo(600);
   salvarAgora(ficha);
   render();
   const partes = ['Descanso curto feito'];
+  if (fimEfeitos.length) partes.push(fimEfeitos.join(' '));
   if (pv.atual > antes) partes.push(`+${pv.atual - antes} PV`);
   if (dados) partes.push(`${dados} dado${dados > 1 ? 's' : ''} de vida gasto${dados > 1 ? 's' : ''}`);
   toastDescanso(partes.join(' · '), copia);
@@ -2657,6 +2900,7 @@ async function descansoLongo() {
   });
   if (!ok) return;
   const copia = structuredClone(ficha);
+  const fimEfeitos = avancarTempo(4800);
   const pvAntes = ficha.pv.atual;
   ficha.pv.atual = ficha.pv.max;
   ficha.pv.temp = 0;
@@ -2679,7 +2923,7 @@ async function descansoLongo() {
   if (ficha.exaustao > 0) ficha.exaustao -= 1;
   salvarAgora(ficha);
   render();
-  toastDescanso(`Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}`, copia);
+  toastDescanso(`Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}${fimEfeitos.length ? ` · ${fimEfeitos.length} efeito${fimEfeitos.length > 1 ? 's' : ''} terminou${fimEfeitos.length > 1 ? 'ram' : ''}` : ''}`, copia);
 }
 
 // ---------- vários personagens ----------
@@ -2837,9 +3081,36 @@ async function aoClicar(ev) {
       return rolarAgora();
     case 'rl-de-novo':
       return rolarAgora();
+    case 'rl-extra': {
+      const u = alvo.dataset.uid;
+      if (rolagem.extrasOff.has(u)) rolagem.extrasOff.delete(u); else rolagem.extrasOff.add(u);
+      return rolarAgora();
+    }
+    case 'cj-alvo': {
+      if (!conjAlvo) return;
+      const a = alvo.dataset.alvo;
+      if (a === 'eu') conjAlvo.eu = !conjAlvo.eu;
+      else if (a === 'outro') conjAlvo.outro = !conjAlvo.outro;
+      else if (conjAlvo.comps.has(a)) conjAlvo.comps.delete(a); else conjAlvo.comps.add(a);
+      const ligado = a === 'eu' ? conjAlvo.eu : a === 'outro' ? conjAlvo.outro : conjAlvo.comps.has(a);
+      alvo.setAttribute('aria-pressed', String(ligado));
+      if (a === 'outro') { $('#cj-outro').hidden = !ligado; if (ligado) $('#cj-outro').focus(); }
+      return;
+    }
+    case 'encerrar-efeito': {
+      const ef = ficha.efeitos.find((x) => x.uid === alvo.dataset.uid);
+      if (!ef) return;
+      const msg = encerrarEfeito(ef);
+      salvarAgora(ficha);
+      render();
+      toast(msg, 'info', { duracao: 6000 });
+      return;
+    }
+    case 'efeito-recebido':
+      return efeitoRecebido();
     case 'rl-dano': {
       const critico = rolagem.naturais?.includes(20);
-      if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, modo: critico ? 'critico' : 'normal' });
+      if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
       const a = ataquePorUid(rolagem.uid);
       return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });
     }
@@ -3024,9 +3295,13 @@ async function aoClicar(ev) {
       if (antes && antes !== ficha.concentracao) toast(`${antes} encerrada: só dá para manter uma concentração.`, 'aviso');
       break;
     }
-    case 'conc-rodada':
-      ficha.concRodada = Math.max(1, (Number(ficha.concRodada) || 1) + Number(alvo.dataset.d));
+    case 'conc-rodada': {
+      const d = Number(alvo.dataset.d);
+      ficha.concRodada = Math.max(1, (Number(ficha.concRodada) || 1) + d);
+      const fim = avancarTempo(d);
+      if (fim.length) toast(fim.join(' '), 'info', { duracao: 7000 });
       break;
+    }
     case 'encerrar-concentracao':
       toast(`Concentração em ${ficha.concentracao} encerrada`, 'info');
       ficha.concentracao = '';
@@ -3457,9 +3732,15 @@ function desvantagemPadrao(r) {
 function abrirRolagem(r) {
   rolagem = { modo: 'normal', vezes: 1, ...r };
   if (rolagem.tipo === 'd20' && !r.modo) {
-    const motivo = desvantagemPadrao(rolagem);
-    if (motivo) { rolagem.modo = 'des'; rolagem.motivo = motivo; }
+    const motivo = r.compUid ? '' : desvantagemPadrao(rolagem);
+    const van = vantagemPorEfeito(rolagem);
+    if (motivo && van) rolagem.motivo = `${motivo} ${van.texto} Vantagem e desvantagem se anulam.`;
+    else if (motivo) { rolagem.modo = 'des'; rolagem.motivo = motivo; }
+    else if (van) { rolagem.modo = 'van'; rolagem.motivo = van.texto; rolagem.vantEf = van.uid; }
   }
+  rolagem.extras = extrasDaRolagem(rolagem);
+  rolagem.extrasOff = new Set();
+  rolagem.consumido = false;
   $('#rl-titulo').textContent = rolagem.titulo;
   rolarAgora();
   const dlg = $('#rolagem');
@@ -3481,9 +3762,11 @@ function rolarAgora() {
     let soma = 0;
     for (let k = 0; k < vezes; k++) {
       const res = rolarExpressao(texto, r.modo === 'critico');
-      soma += res.total;
-      linhas.push(`${vezes > 1 ? `Raio ${k + 1}: ` : ''}${res.detalhe} = ${res.total}`);
-      if (vezes > 1) totais.push(res.total);
+      const ex = rolarExtras(r, r.modo === 'critico');
+      const total = Math.max(0, res.total + ex.total);
+      soma += total;
+      linhas.push(`${vezes > 1 ? `Raio ${k + 1}: ` : ''}${res.detalhe}${ex.texto} = ${total}`);
+      if (vezes > 1) totais.push(total);
     }
     if (vezes > 1) linhas.push(`Se todos acertarem: ${soma}`);
     else totais.push(soma);
@@ -3501,9 +3784,10 @@ function rolarAgora() {
       const b = dado(20);
       const usa = r.modo === 'van' ? Math.max(a, b) : r.modo === 'des' ? Math.min(a, b) : a;
       r.naturais.push(usa);
-      totais.push(usa + r.bonus);
+      const ex = rolarExtras(r, false);
+      totais.push(usa + r.bonus + ex.total);
       const sinal = r.bonus < 0 ? `− ${-r.bonus}` : `+ ${r.bonus}`;
-      linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal} = ${usa + r.bonus}`);
+      linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal}${ex.texto} = ${usa + r.bonus + ex.total}`);
     }
     if (r.naturais.includes(20)) nota = r.categoria === 'ataque' ? 'Acerto crítico! O dano rola com os dados dobrados.' : '20 natural!';
     else if (r.naturais.includes(1) && r.vezes === 1) nota = r.categoria === 'ataque' ? 'Falha crítica: o ataque erra.' : '1 natural.';
@@ -3521,6 +3805,10 @@ function rolarAgora() {
     : r.tipo === 'dano' ? [['normal', 'Normal'], ['critico', 'Crítico']] : [];
   $('#rl-modos').innerHTML = modos.map(([id, nome]) =>
     `<button type="button" class="tag todas" data-acao="rl-modo" data-modo="${id}" aria-pressed="${r.modo === id}">${nome}</button>`).join('');
+  $('#rl-extras').innerHTML = (r.extras || []).map((x) =>
+    `<button type="button" class="tag todas" data-acao="rl-extra" data-uid="${x.uid}" aria-pressed="${!r.extrasOff.has(x.uid)}">${esc(sinalExpr(x.expr))} ${esc(x.nome)}</button>`).join('');
+  $('#rl-extras').hidden = !(r.extras || []).length;
+  consumirUmaVez(r);
   $('#rl-de-novo').hidden = r.tipo === 'morte';
   $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
   $('#rl-dano').textContent = r.naturais.includes(20) ? '🎲 Dano crítico' : '🎲 Dano';
@@ -4092,9 +4380,9 @@ function abaMesa() {
 
     <section class="cartao">
       <div class="mesa-nums">
-        <div class="mesa-num"><b>${esc(ficha.ca)}</b><small>CA</small></div>
+        <div class="mesa-num ${caEfetiva() !== (Number(ficha.ca) || 0) ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
         <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa 🎲</small></button>
-        <div class="mesa-num"><b>${esc(ficha.deslocamento)}</b><small>Deslocamento</small></div>
+        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
         <div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
         <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>
         <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>
@@ -4102,6 +4390,8 @@ function abaMesa() {
       </div>
       ${estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}
     </section>
+
+    ${cartaoEfeitos(true)}
 
     ${ataques ? `<section class="cartao"><h2>Ataques</h2><ul class="mesa-ataques">${ataques}</ul></section>` : ''}
 

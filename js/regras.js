@@ -240,6 +240,7 @@ export function fichaNova() {
     tracos: '', // texto livre de características e talentos
     notas: '',
     diario: { campanha: '', mestre: '', sessoes: [], missoes: [], npcs: [] },
+    efeitos: [], // efeitos ativos de magias: { uid, nome, srd, alvos, nivel, conc, proprio, total, restam, aplicado }
     companheiros: [], // familiares, montarias e companheiros: { uid, criatura, nome, papel, ca, pvMax, pv, desloc, atr, sentidos, acoes, notas }
   };
 }

@@ -1307,3 +1307,25 @@ dialog.folha.fechando::backdrop { animation: sumir 0.2s ease-in forwards; }
   padding: 0 11px; border: 1px solid var(--borda); border-left: 0; border-radius: 0 10px 10px 0;
   background: var(--cartao-2); color: var(--destaque); font: inherit; cursor: pointer;
 }
+
+/* Efeitos ativos de magias. */
+.lista-efeitos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.efeito { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--borda); background: var(--cartao-2); }
+.ef-topo { display: flex; align-items: center; gap: 8px; }
+.ef-topo b { flex: 1; min-width: 0; }
+.ef-topo .icone { width: 32px; height: 32px; font-size: 14px; }
+.ef-c { font-size: 11px; font-weight: 700; color: var(--destaque); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; }
+.ef-tempo { font-size: 13px; color: var(--suave); white-space: nowrap; }
+.ef-alvos { display: block; color: var(--suave); margin-top: 2px; }
+.ef-partes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ef-partes span { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--destaque) 18%, transparent); color: var(--texto); }
+.efeito .dica { margin: 8px 0 0; }
+.ef-recebido { display: flex; gap: 8px; margin-top: 10px; }
+.ef-recebido input { flex: 1; min-width: 0; }
+.ef-mod { color: var(--destaque); }
+.com-efeito b, #chip-ca.com-efeito #topo-ca { color: var(--destaque); }
+.comp-efeitos { margin: 6px 0 2px; }
+.cj-alvos { display: flex; flex-direction: column; gap: 8px; padding: 10px 0 6px; }
+.cj-alvos .dica { margin: 0; }
+.cj-alvo-fixo { margin: 0; }
+.rl-extras { justify-content: center; margin: -4px 0 10px; }
