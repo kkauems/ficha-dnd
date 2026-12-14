@@ -42,6 +42,7 @@
 
   <main id="conteudo"></main>
 
+  <button class="fab-dados fab-busca" id="chip-busca" data-acao="abrir-busca" aria-label="Buscar na ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <button class="fab-dados" id="chip-dados" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg></button>
 
   <nav class="abas" aria-label="Seções da ficha">
@@ -183,6 +184,17 @@
       <div id="im-meta"></div>
       <div class="botoes" id="im-acoes"></div>
       <div class="im-texto" id="im-texto"></div>
+    </form>
+  </dialog>
+
+  <dialog id="busca" class="folha alta" aria-labelledby="bs-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="bs-titulo">Buscar na ficha</h2>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <input id="bs-texto" type="search" placeholder="NPC, magia, item, anotação..." autocomplete="off" enterkeyhint="search" aria-label="Buscar">
+      <div id="bs-resultados" class="bs-resultados"></div>
     </form>
   </dialog>
 

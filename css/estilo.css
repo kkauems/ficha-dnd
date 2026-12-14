@@ -1388,3 +1388,17 @@ textarea::placeholder { color: var(--suave); opacity: 0.7; }
 .lista-ca-alt li > .mini { flex: 0 0 84px; }
 .lista-ca-alt li > input[data-campo$=".nome"] { flex: 1 1 auto; width: auto; }
 details[data-chave="ca-alt"] { margin: 8px 0 14px; }
+
+/* Busca na ficha inteira */
+.fab-busca { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); width: 46px; height: 46px; right: 18px; background: var(--cartao-2); color: var(--destaque); border: 1px solid var(--borda); }
+.fab-busca svg { width: 22px; height: 22px; }
+#bs-texto { width: 100%; font-size: 17px; margin: 4px 0 12px; }
+.bs-resultados { display: flex; flex-direction: column; gap: 14px; }
+.bs-grupo h3 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); display: flex; gap: 6px; align-items: baseline; }
+.bs-grupo ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.bs-item { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--borda); background: var(--cartao-2); color: var(--texto); font: inherit; cursor: pointer; }
+.bs-item span { font-size: 13.5px; color: var(--suave); }
+.bs-item mark { background: color-mix(in srgb, var(--destaque) 35%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.bs-fora { border-top: 1px dashed var(--borda); padding-top: 12px; }
+.anim-busca { animation: piscar-busca 1.4s ease; }
+@keyframes piscar-busca { 0%, 60% { box-shadow: 0 0 0 3px var(--destaque); } 100% { box-shadow: 0 0 0 0 transparent; } }

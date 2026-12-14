@@ -1,6 +1,6 @@
 // Guia rápido de D&D 5e para quem está começando. Texto próprio, resumindo as regras básicas.
 
-const SECOES = [
+export const SECOES = [
   ['comeco', 'Como o jogo funciona', `
     <p>Um jogador é o <b>Mestre</b>: ele descreve o mundo, interpreta os outros personagens e decide o que acontece. Os outros jogadores controlam um personagem cada.</p>
     <p>O jogo é uma conversa em três passos:</p>

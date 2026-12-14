@@ -128,6 +128,11 @@ export function normalizar(dadosBrutos) {
     sentidos: txt(x.sentidos), notas: txt(x.notas),
     acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo) })),
   }));
+  // O antigo campo de texto livre de características vira um item da lista (um lugar só).
+  if (String(ficha.tracos || '').trim()) {
+    ficha.caracteristicas.push({ uid: novoUid(), nome: 'Outras anotações', origem: '', descricao: String(ficha.tracos).trim() });
+    ficha.tracos = '';
+  }
   ficha.caAlt = lista(ficha.caAlt).filter((x) => x && typeof x === 'object').map((x) => ({ uid: x.uid || novoUid(), nome: txt(x.nome), valor: num(x.valor, 10) }));
   ficha.caAtiva = ficha.caAlt.some((x) => x.uid === ficha.caAtiva) ? ficha.caAtiva : '';
   ficha.efeitos = lista(ficha.efeitos).filter((e) => e && typeof e === 'object').map((e) => ({

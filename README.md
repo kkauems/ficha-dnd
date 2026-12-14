@@ -14,6 +14,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Conjurar e efeitos ativos (Ações → Magias, botão ✦): escolhe o espaço e o alvo (você, companheiro ou outra criatura); magias como Velocidade, Escudo, Bênção e Bruxaria aplicam CA, deslocamento, dados extras e vantagem enquanto duram (catálogo em `js/efeitos.js`), e acabam por tempo, rodada ou fim da concentração
 - Itens mágicos (Aventura → Itens): marque o item como mágico, com ou sem sintonização (até 3), e os bônus de CA, deslocamento, ataque, dano e resistências somam sozinhos; CA alternativa (Combate) troca entre "base" e "com escudo"; receber bônus de outro jogador (Combate/Mesa → Efeitos ativos)
 - PDF: texto que não cabe numa caixa continua numa página no fim, e há páginas opcionais com a descrição de cada magia
+- Busca (lupa acima do botão de dados, ou tecla /): procura no personagem aberto, inclusive nos seus textos (diário, NPCs, história, notas), e leva direto ao lugar; magias que você ainda não tem aparecem num grupo à parte
 - Compartilhar a ficha por link ou QR code (Mais → Backup): a ficha vai comprimida no próprio link, sem servidor; QR code gerado com [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
 - Diário de campanha por personagem (Aventura → Diário, com as anotações gerais): sessões, missões abertas e concluídas, NPCs com atitude e busca
 - Descrição das magias do SRD em português com um toque, sem sair do app (tradução livre do SRD 5.1, com tabelas e listas)

@@ -9,7 +9,7 @@ import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import { MAGIAS_LIVRO } from './dados/livro.js';
 import { SUBCLASSES, TERMO_SUBCLASSE, subclassePorId } from './dados/subclasses.js';
 import { ARMAS } from './dados/armas.js';
-import { guiaHTML } from './guia.js';
+import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
 import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
 import { ATAQUES_MAGIA_SRD } from './dados/ataques-magia.js';
 import { CRIATURAS } from './dados/criaturas.js';
@@ -115,7 +115,7 @@ const AUTO = {
   nivelTotal: () => nivelTotal(ficha.classes),
   prof: () => bonusProficiencia(get('nivelTotal')),
   mod: (atr) => modificador(ficha.atr[atr]),
-  resist: (atr) => get('mod', atr) + (ficha.resist[atr] ? get('prof') : 0),
+  resist: (atr) => get('mod', atr) + (ficha.resist[atr] ? get('prof') : 0) + bonusFixoItens('resist'),
   pericia(id) {
     const p = PERICIAS.find((x) => x.id === id);
     return get('mod', p.atr) + (ficha.pericias[id] || 0) * get('prof');
@@ -125,9 +125,9 @@ const AUTO = {
   acerto(uid) {
     const a = ataquePorUid(uid);
     if (!a) return 0;
-    if (a.origem?.startsWith('magia:')) return get('ataqueMagia', a.classeUid) + (Number(a.bonus) || 0);
+    if (a.origem?.startsWith('magia:')) return get('ataqueMagia', a.classeUid) + (Number(a.bonus) || 0) + bonusFixoItens('ataque', uid);
     const arquearia = a.distancia && ['estilo-guerreiro', 'estilo-paladino', 'estilo-patrulheiro'].some((g) => temEscolha(g, 'arquearia')) ? 2 : 0;
-    return modAtaque(a) + (a.prof ? get('prof') : 0) + (Number(a.bonus) || 0) + arquearia;
+    return modAtaque(a) + (a.prof ? get('prof') : 0) + (Number(a.bonus) || 0) + arquearia + bonusFixoItens('ataque', uid);
   },
   cdAtaque(uid) {
     const a = ataquePorUid(uid);
@@ -172,6 +172,7 @@ function expressaoDano(a) {
   }
   if (a.origem === 'magia:eldritch-blast' && !a.somarMod && temEscolha('invocacoes', 'agonizante')) mod += get('mod', 'car');
   mod += bonusDanoCaracteristicas(a);
+  mod += bonusFixoItens('dano', a.uid);
   return { vezes, dados, mod, tipo: a.tipoDano || '' };
 }
 
@@ -539,6 +540,10 @@ function abaCombate() {
       <div class="botoes-rolar">
         ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">🎲 Ataque</button>`}
         <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">🎲 Dano</button>
+        ${(() => {
+          const k = a.origem?.startsWith('magia:') ? ficha.magia.lista.findIndex((m) => m.srd === a.origem.slice(6) && Number(m.nivel) > 0) : -1;
+          return k >= 0 ? `<button class="botao pequeno conjurar-ataque" data-acao="conjurar" data-i="${k}">✦ Conjurar</button>` : '';
+        })()}
       </div>
       ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
       <details data-chave="ataque-${i}">
@@ -832,7 +837,11 @@ function conjurar(i, fonte) {
   $('#info-magia')?.open && $('#info-magia').close();
   salvarAgora(ficha);
   render();
-  toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso');
+  const at = s && ficha.ataques.find((a) => a.origem === `magia:${s.id}`);
+  const rolar = at && { texto: at.modo === 'resist' || at.modo === 'auto' ? 'Rolar dano' : 'Rolar ataque', aoClicar: () => (at.modo === 'resist' || at.modo === 'auto'
+    ? abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.nome}`, uid: at.uid })
+    : abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${at.nome}`, bonus: get('acerto', at.uid), uid: at.uid, vezes: expressaoDano(at).vezes })) };
+  toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso', rolar ? { acao: rolar, duracao: 9000 } : undefined);
 }
 
 // ---------- efeitos ativos de magias ----------
@@ -854,6 +863,15 @@ function catDoItem(it) {
     if (v && v !== '0') cat[k] = v;
   }
   return cat;
+}
+const ehNumero = (v) => /^[+-]?\d+$/.test(String(v ?? '').trim());
+/** Bônus fixos (números) dos itens ativos: já entram no acerto, no dano e nas resistências mostrados. */
+function bonusFixoItens(campo, ataqueUid) {
+  return efeitosItens().reduce((soma, ef) => {
+    if (!ehNumero(ef.cat[campo])) return soma;
+    if (ef.ataqueUid && (campo === 'ataque' || campo === 'dano') && ataqueUid !== ef.ataqueUid) return soma;
+    return soma + Number(ef.cat[campo]);
+  }, 0);
 }
 const efeitosItens = () => ficha.inventario.filter(itemAtivo)
   .map((it) => ({ uid: `item:${it.uid}`, nome: it.nome || 'Item mágico', alvos: [{ tipo: 'eu' }], proprio: true, item: true, ataqueUid: it.bonus?.ataqueUid || '', cat: catDoItem(it) }))
@@ -983,6 +1001,7 @@ function extrasDaRolagem(r) {
   return efeitosDe(r.compUid).flatMap((ef) => {
     const cat = catEfeito(ef);
     if (ef.ataqueUid && (campo === 'ataque' || campo === 'dano') && r.uid !== ef.ataqueUid) return [];
+    if (ef.item && ehNumero(cat?.[campo]) && (campo === 'resist' || r.uid)) return []; // já está no número
     return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
   });
 }
@@ -1912,7 +1931,7 @@ function htmlImpressao() {
         </div>
         <div class="pd-col">
           ${pdBloco('Aliados e organizações', pdTexto(h.aliados, 7))}
-          ${pdBloco('Características e talentos adicionais', `${suas ? `<ul class="pd-carac">${suas}</ul>` : ''}${pdTexto(f.tracos, suas ? 3 : 8)}`)}
+          ${pdBloco('Características e talentos adicionais', `${suas ? `<ul class="pd-carac">${suas}</ul>` : ''}${suas ? '' : pdTexto('', 8)}`)}
           ${pdBloco('Recursos de classe', `<ul class="pd-carac" style="min-height:60px">${recursos}</ul>`)}
           ${pdBloco('Tesouros', pdTexto(h.tesouros, 6))}
           ${pdBloco('Anotações', pdTexto(f.notas, 6), 'pautado pd-crescer')}
@@ -2661,9 +2680,6 @@ function abaCaracteristicas() {
       <ul class="lista-carac-suas">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>
       <button class="botao largo" data-acao="adicionar" data-lista="caracteristicas">+ Adicionar característica</button>
     </section>
-    <section class="cartao">
-      ${texto('tracos', 'Outras anotações de características', 5)}
-    </section>
     <p class="dica fora">Toque numa característica automática para escrever o que ela faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
 }
 
@@ -3319,7 +3335,7 @@ async function aoClicar(ev) {
     return abrirEditor(numero.dataset.calc);
   }
   if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
-  if (ev.target.closest('#chip-ca')) return irPara('ficha');
+  if (ev.target.closest('#chip-ca')) return irPara('combate');
   if (ev.target.closest('#chip-dados')) return abrirDados();
   if (ev.target.closest('#topo-trocar')) return abrirPersonagens();
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
@@ -3389,6 +3405,19 @@ async function aoClicar(ev) {
       toast(`CA ${alt ? `${alt.nome || 'alternativa'} (${alt.valor})` : `base (${ficha.ca})`}${caEfetiva() !== caBase() ? `, ${caEfetiva()} com efeitos` : ''}`, 'info');
       break;
     }
+    case 'abrir-busca':
+      return abrirBusca();
+    case 'bs-ir': {
+      const r = resultadosBusca[Number(alvo.dataset.k)];
+      return r && irParaResultado(r);
+    }
+    case 'bs-mais':
+      buscaAberta.mais.add(alvo.dataset.g);
+      return desenharBusca();
+    case 'bs-recente':
+      $('#bs-texto').value = alvo.dataset.termo;
+      buscaAberta.termo = alvo.dataset.termo;
+      return desenharBusca();
     case 'abrir-bonus':
       return abrirBonus();
     case 'bn-van':
@@ -4621,6 +4650,206 @@ async function abrirInfoMagia(s, minha) {
   }
 }
 
+
+// ---------- busca na ficha inteira ----------
+
+const CHAVE_BUSCAS = 'ficha-dnd:buscas';
+const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Guia rápido', 'Magias que você pode aprender'];
+let buscaAberta = { termo: '', mais: new Set() };
+
+/** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
+const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
+const textoPuro = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
+
+/**
+ * Tudo o que dá para procurar no personagem aberto. Cada entrada:
+ * { grupo, titulo, campos: [[seletor, texto]], aba, depois? } — o seletor diz aonde ir quando o texto bate ali.
+ */
+function indiceBusca() {
+  const L = [];
+  const add = (grupo, titulo, aba, campos, extra = {}) => L.push({ grupo, titulo: String(titulo || ''), aba, campos: campos.filter(([, t]) => String(t ?? '').trim()), ...extra });
+  const c = (caminho) => `[data-campo="${caminho}"]`;
+
+  for (const a of ATRIBUTOS) add('Ficha', `Resistência de ${a.nome}`, 'ficha', [[`[data-tipo="resist"][data-arg="${a.id}"]`, comSinal(get('resist', a.id))]]);
+  for (const p of PERICIAS) add('Ficha', p.nome, 'pericias', [[`.linha-pericia[data-id="${p.id}"]`, `${comSinal(get('pericia', p.id))} ${nomeAtr(p.atr)}`]]);
+  add('Ficha', 'Outras proficiências e idiomas', 'ficha', [[c('proficiencias'), ficha.proficiencias]]);
+
+  const r = racaPorId(ficha.racaId);
+  if (r) for (const t of r.tracos) { const k = chaveCarac('raca', r.id, t); add('Características', t, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || r.nome]]); }
+  for (const cl of ficha.classes) {
+    const sub = subclasseDe(cl);
+    for (const [, nome, ehSub] of listaCaracteristicas(cl)) {
+      const k = chaveCarac(ehSub ? 'sub' : 'classe', cl.classe, ehSub ? sub.id : '', nome);
+      add('Características', nome, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || nomeClasse(cl)]]);
+    }
+  }
+  ficha.caracteristicas.forEach((x, i) => add('Características', x.nome || 'Característica', 'caracteristicas', [[c(`caracteristicas.${i}.nome`), x.nome], [c(`caracteristicas.${i}.descricao`), x.descricao]]));
+
+  ficha.magia.lista.forEach((m, i) => {
+    if (!(m.nome || '').trim()) return;
+    const sv = srdDaMagia(m);
+    const desc = sv && descricoesSRD?.[sv.id];
+    add('Magias', m.nome, 'magias', [[c(`magia.lista.${i}.nome`), m.nome], [c(`magia.lista.${i}.notas`), m.notas], [c(`magia.lista.${i}.nome`), desc ? textoPuro(textoRico([...desc.d, ...(desc.h || [])])) : '']],
+      { depois: () => abrirInfoMagia(sv, m) });
+  });
+
+  ficha.ataques.forEach((a, i) => add('Combate', a.nome || 'Ataque', 'combate', [[c(`ataques.${i}.nome`), `${a.nome} ${get('dano', a.uid)}`], [c(`ataques.${i}.descricao`), a.descricao]]));
+  ficha.recursos.forEach((x, i) => add('Combate', x.nome || 'Recurso', 'combate', [[c(`recursos.${i}.nome`), x.nome], [c(`recursos.${i}.descricao`), x.descricao]]));
+  for (const ef of ficha.efeitos || []) add('Combate', `Efeito: ${ef.nome}`, 'combate', [['.efeitos-cartao', resumoEfeito(catEfeito(ef)).join(', ') || ef.nome]]);
+  ficha.inventario.forEach((it, i) => add('Itens', it.nome || 'Item', 'itens', [[c(`inventario.${i}.nome`), it.nome], [c(`inventario.${i}.descricao`), it.descricao]]));
+
+  const d = ficha.diario;
+  add('Diário', 'Campanha', 'diario', [[c('diario.campanha'), d.campanha], [c('diario.mestre'), d.mestre]]);
+  add('Diário', 'Anotações gerais', 'diario', [[c('notas'), ficha.notas]]);
+  d.sessoes.forEach((x, i) => add('Diário', x.titulo || `Sessão ${dataCurta(x.data) || i + 1}`, 'diario', [[c(`diario.sessoes.${i}.titulo`), x.titulo], [c(`diario.sessoes.${i}.resumo`), x.resumo], [c(`diario.sessoes.${i}.loot`), x.loot]]));
+  d.missoes.forEach((x, i) => add('Diário', x.titulo || 'Missão', 'diario', [[c(`diario.missoes.${i}.titulo`), x.titulo], [c(`diario.missoes.${i}.quem`), x.quem], [c(`diario.missoes.${i}.notas`), x.notas]]));
+  d.npcs.forEach((x, i) => add('Diário', x.nome || 'NPC', 'diario', [[c(`diario.npcs.${i}.nome`), x.nome], [c(`diario.npcs.${i}.papel`), x.papel], [c(`diario.npcs.${i}.local`), x.local], [c(`diario.npcs.${i}.notas`), x.notas]]));
+
+  const h = ficha.historia;
+  for (const [k, rot] of [['aparencia', 'Aparência'], ['personalidade', 'Traços de personalidade'], ['ideais', 'Ideais'], ['vinculos', 'Vínculos'], ['defeitos', 'Defeitos'], ['historia', 'História do personagem'], ['aliados', 'Aliados e organizações'], ['tesouros', 'Tesouros']]) {
+    add('História', rot, 'historia', [[c(`historia.${k}`), h[k]]]);
+  }
+  add('História', 'Antecedente e alinhamento', 'ficha', [[c('antecedente'), ficha.antecedente], [c('alinhamento'), ficha.alinhamento]]);
+
+  ficha.companheiros.forEach((x, i) => add('Companheiros', x.nome || 'Companheiro', 'companheiros', [[c(`companheiros.${i}.nome`), `${x.nome} ${x.acoes.map((a) => a.n).join(' ')}`], [c(`companheiros.${i}.notas`), x.notas]]));
+
+  for (const [id, titulo, html] of SECOES_GUIA) add('Guia rápido', titulo, 'guia', [[`details[data-chave="guia-${id}"]`, textoPuro(html)]]);
+
+  const minhas = new Set(ficha.magia.lista.map((m) => m.srd).filter(Boolean));
+  for (const sv of MAGIAS) {
+    if (minhas.has(sv.id)) continue;
+    const desc = descricoesSRD?.[sv.id];
+    add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
+  }
+  return L;
+}
+
+/** Procura todos os termos; título vale mais que o texto. Devolve os resultados com o trecho para mostrar. */
+function procurar(termo) {
+  const termos = semAcento(termo.trim()).join('').split(/\s+/).filter((t) => t.length > 0);
+  if (!termos.length) return [];
+  const res = [];
+  for (const e of indiceBusca()) {
+    const tit = semAcento(`${e.titulo} ${e.alt || ''}`).join('');
+    const textos = e.campos.map(([, t]) => semAcento(t).join(''));
+    const tudo = `${tit} ${textos.join(' ')}`;
+    if (!termos.every((t) => tudo.includes(t))) continue;
+    let pontos = termos.filter((t) => tit.includes(t)).length * 10;
+    if (tit.startsWith(termos[0])) pontos += 5;
+    const k = textos.findIndex((t) => termos.some((x) => t.includes(x)));
+    res.push({ e, pontos, campo: k >= 0 ? k : 0, trecho: k >= 0 ? trechoBusca(e.campos[k][1], termos) : '' });
+  }
+  return res.sort((a, b) => b.pontos - a.pontos);
+}
+
+/** Até ~110 caracteres em volta do primeiro termo achado, com os termos marcados. */
+function trechoBusca(texto, termos) {
+  const chars = [...String(texto).replace(/\s+/g, ' ')];
+  const norm = semAcento(chars.join(''));
+  const n = norm.join('');
+  const pos = Math.min(...termos.map((t) => { const p = n.indexOf(t); return p < 0 ? Infinity : p; }));
+  if (!Number.isFinite(pos)) return esc(chars.slice(0, 110).join(''));
+  const ini = Math.max(0, pos - 40);
+  const fim = Math.min(chars.length, ini + 110);
+  const marcado = new Array(chars.length).fill(false);
+  for (const t of termos) {
+    let p = n.indexOf(t);
+    while (p >= 0) { for (let j = p; j < p + t.length; j++) marcado[j] = true; p = n.indexOf(t, p + t.length); }
+  }
+  let html = ini > 0 ? '…' : '';
+  let dentro = false;
+  for (let j = ini; j < fim; j++) {
+    if (marcado[j] && !dentro) { html += '<mark>'; dentro = true; }
+    if (!marcado[j] && dentro) { html += '</mark>'; dentro = false; }
+    html += esc(chars[j]);
+  }
+  if (dentro) html += '</mark>';
+  return html + (fim < chars.length ? '…' : '');
+}
+
+let resultadosBusca = [];
+function desenharBusca() {
+  const termo = buscaAberta.termo;
+  const caixa = $('#bs-resultados');
+  if (!termo.trim()) {
+    const recentes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_BUSCAS)) || []; } catch { return []; } })();
+    caixa.innerHTML = recentes.length
+      ? `<p class="dica">Buscas recentes</p><div class="tags">${recentes.map((t) => `<button type="button" class="tag todas" data-acao="bs-recente" data-termo="${esc(t)}">${esc(t)}</button>`).join('')}</div>`
+      : '<p class="dica">Procure em tudo o que está no personagem: perícias, magias, itens, diário, NPCs, história e suas anotações. Sem acento também acha.</p>';
+    return;
+  }
+  resultadosBusca = procurar(termo);
+  if (!resultadosBusca.length) {
+    caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” neste personagem.</p>`;
+    return;
+  }
+  caixa.innerHTML = GRUPOS_BUSCA.map((g) => {
+    const doGrupo = resultadosBusca.map((r, k) => ({ r, k })).filter(({ r }) => r.e.grupo === g);
+    if (!doGrupo.length) return '';
+    const todos = buscaAberta.mais.has(g);
+    const mostra = todos ? doGrupo : doGrupo.slice(0, 5);
+    return `
+      <section class="bs-grupo ${g === 'Magias que você pode aprender' ? 'bs-fora' : ''}">
+        <h3>${esc(g)} <small>${doGrupo.length}</small></h3>
+        <ul>${mostra.map(({ r, k }) => `
+          <li><button type="button" class="bs-item" data-acao="bs-ir" data-k="${k}">
+            <b>${trechoBusca(r.e.titulo, semAcento(termo).join('').split(/\s+/).filter(Boolean))}</b>
+            ${r.trecho && semAcento(r.e.campos[r.campo]?.[1]).join('') !== semAcento(r.e.titulo).join('') ? `<span>${r.trecho}</span>` : ''}
+          </button></li>`).join('')}</ul>
+        ${doGrupo.length > 5 && !todos ? `<button type="button" class="link" data-acao="bs-mais" data-g="${esc(g)}">Ver mais ${doGrupo.length - 5}</button>` : ''}
+      </section>`;
+  }).join('');
+}
+
+async function abrirBusca() {
+  const dlg = $('#busca');
+  buscaAberta = { termo: '', mais: new Set() };
+  $('#bs-texto').value = '';
+  desenharBusca();
+  if (!dlg.open) dlg.showModal();
+  $('#bs-texto').focus();
+  if (!descricoesSRD) {
+    try {
+      descricoesSRD = (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
+      if (buscaAberta.termo) desenharBusca();
+    } catch { /* sem as descrições, procura só nos nomes */ }
+  }
+}
+
+function guardarBusca(termo) {
+  try {
+    const lista = [termo, ...(JSON.parse(localStorage.getItem(CHAVE_BUSCAS)) || []).filter((t) => t !== termo)].slice(0, 5);
+    localStorage.setItem(CHAVE_BUSCAS, JSON.stringify(lista));
+  } catch { /* sem espaço */ }
+}
+
+/** Vai até o resultado: troca de aba, abre a caixa onde ele está, rola até lá e pisca. */
+function irParaResultado(r) {
+  guardarBusca(buscaAberta.termo.trim());
+  const dlg = $('#busca');
+  // Espera a folha fechar de vez: com ela aberta a página não rola.
+  if (dlg.open) { dlg.addEventListener('close', () => irParaResultado2(r), { once: true }); dlg.close(); return; }
+  irParaResultado2(r);
+}
+function irParaResultado2(r) {
+  const { e } = r;
+  if (!e.aba) return e.depois?.();
+  irPara(e.aba);
+  const sel = e.campos[r.campo]?.[0] || e.campos[0]?.[0];
+  const el = sel && $(sel, $('#conteudo'));
+  if (el) {
+    for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+    if (el.tagName === 'DETAILS') el.open = true;
+    if (el.tagName === 'TEXTAREA') ajustarAltura(el);
+    // Depois do fechamento da folha e da troca de aba, que voltam a página para o topo.
+    setTimeout(() => {
+      el.scrollIntoView({ block: 'center' });
+      destacar(el.closest('li, .carac, .cartao') || el, 'anim-busca');
+    }, 80);
+  }
+  if (e.depois) setTimeout(e.depois, el ? 450 : 0);
+}
+
 // ---------- modo mesa: o essencial da sessão numa tela ----------
 
 
@@ -4914,7 +5143,21 @@ $('#nivel').addEventListener('input', (ev) => {
 $('#nivel').addEventListener('close', () => {
   if ($('#nivel').returnValue === 'ok') confirmarSubida();
 });
+let tempoBusca = 0;
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== '/' || ev.ctrlKey || ev.metaKey) return;
+  const t = ev.target;
+  if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || document.querySelector('dialog[open]')) return;
+  ev.preventDefault();
+  abrirBusca();
+});
 document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'bs-texto') {
+    buscaAberta.termo = ev.target.value;
+    buscaAberta.mais.clear();
+    clearTimeout(tempoBusca);
+    tempoBusca = setTimeout(desenharBusca, 120);
+  }
   if (ev.target.id === 'busca-npc') filtrarNPCs(ev.target.value);
   if (ev.target.tagName === 'TEXTAREA') ajustarAltura(ev.target);
 });
@@ -5050,6 +5293,7 @@ const fabNoFim = () => {
   const fim = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
   const rola = document.documentElement.scrollHeight > window.innerHeight + 4;
   $('#chip-dados')?.classList.toggle('no-fim', fim && rola);
+  $('#chip-busca')?.classList.toggle('no-fim', fim && rola);
 };
 window.addEventListener('scroll', fabNoFim, { passive: true });
 window.addEventListener('resize', fabNoFim);
