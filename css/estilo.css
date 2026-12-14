@@ -1431,3 +1431,8 @@ dialog#busca[open] { display: flex; flex-direction: column; }
 dialog#busca form { height: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; }
 dialog#busca .bs-resultados { overflow-y: auto; min-height: 0; flex: 1; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
 dialog#busca #bs-texto { text-align: left; font-size: 17px; }
+
+/* Modo organizar das listas (ataques, itens, recursos...) */
+.lista-ordem { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.lista-ordem li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 6px 6px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao-2); }
+.lista-ordem li > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }

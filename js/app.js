@@ -604,12 +604,12 @@ function abaCombate() {
       ${temEstilo('defesa') ? `<label class="marcador"><input type="checkbox" data-campo="semArmadura" data-tipo="bool" data-rerender ${ficha.semArmadura ? 'checked' : ''}><span>Estou sem armadura agora (o +1 de Defesa não soma)</span></label>` : ''}
       <details data-chave="ca-alt">
         <summary>${ficha.caAlt?.length ? 'Editar CAs alternativas' : 'CA alternativa (com escudo, sem armadura...)'}</summary>
-        <ul class="lista-ca-alt">${(ficha.caAlt || []).map((x, i) => `
+        ${ordenavel('caAlt', `<ul class="lista-ca-alt">${(ficha.caAlt || []).map((x, i) => `
           <li>
             ${campo(`caAlt.${i}.nome`, { placeholder: 'Com escudo', classe: 'largo', rerender: true })}
             <label class="mini"><small>CA</small>${campo(`caAlt.${i}.valor`, { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}</label>
             <button class="icone perigo" data-acao="remover" data-lista="caAlt" data-i="${i}" aria-label="Remover CA alternativa">✕</button>
-          </li>`).join('')}</ul>
+          </li>`).join('')}</ul>`)}
         <button class="botao largo" data-acao="adicionar" data-lista="caAlt">+ Adicionar CA alternativa</button>
         <p class="dica abaixo">Toque numa CA para usá-la. Efeitos de magias e itens somam por cima da que estiver escolhida.</p>
       </details>
@@ -647,7 +647,7 @@ function abaCombate() {
 
     <section class="cartao">
       <h2>Ataques</h2>
-      <ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>
+      ${ordenavel('ataques', `<ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>`)}
       <div class="botoes">
         <button class="botao destaque" data-acao="escolher-arma">Arma da lista</button>
         <button class="botao destaque" data-acao="escolher-ataque-magia">Magia ou sopro</button>
@@ -1342,7 +1342,7 @@ function cartaoRecursos() {
   return `
     <section class="cartao">
       <h2>Recursos de classe e raça</h2>
-      <ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>
+      ${ordenavel('recursos', `<ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>`)}
       ${sugestoes.length ? `<p class="dica abaixo">Sugestões da sua classe e raça:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
       <button class="botao largo" data-acao="adicionar" data-lista="recursos">+ Recurso personalizado</button>
     </section>`;
@@ -1393,6 +1393,25 @@ function pipsEspacos(total, usados, acao, extra, rotulo) {
 
 // Estado só da tela (não vai para o backup): cartões em modo de organizar e filtro de etiqueta.
 const organizando = new Set();
+
+/**
+ * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
+ * versão compacta (só o nome, com ↑ ↓). A ordem é a mesma em todo o app e no PDF.
+ */
+function ordenavel(lista, html) {
+  const itens = lerCaminho(ficha, lista) || [];
+  if (itens.length < 2) { organizando.delete(lista); return html; }
+  const modo = organizando.has(lista);
+  const nome = (x) => x.nome || x.titulo || x.url || 'Sem nome';
+  const barra = `<div class="barra-lista"><span class="dica">${modo ? 'Use ↑ ↓ para mudar a ordem.' : ''}</span><button class="link" data-acao="organizar" data-chave="${esc(lista)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
+  if (!modo) return barra + html;
+  return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
+    <li><span>${esc(nome(x))}</span>
+      <div class="controles-ordem">
+        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
+        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
+      </div></li>`).join('')}</ul>`;
+}
 let filtroEtiqueta = '';
 
 const corValida = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888');
@@ -1678,7 +1697,7 @@ function abaItens() {
     <section class="cartao">
       <h2>Inventário <small><span data-calc="peso"></span> de <span data-calc="carga"></span></small></h2>
       ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de 3</b></p>` : ''}
-      <ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>
+      ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
     </section>`;
 }
@@ -2537,7 +2556,7 @@ function abaCompanheiros() {
     <section class="cartao">
       <h2>Familiares e companheiros</h2>
       <p class="dica">Familiar, montaria, companheiro animal ou invocação, cada um com CA, PV e ataques para rolar.</p>
-      <ul class="lista-comp">${lista || '<li class="vazio">Nenhum companheiro ainda.</li>'}</ul>
+      ${ordenavel('companheiros', `<ul class="lista-comp">${lista || '<li class="vazio">Nenhum companheiro ainda.</li>'}</ul>`)}
       <div class="botoes">
         <button class="botao destaque" data-acao="escolher-criatura">+ Da lista</button>
         <button class="botao" data-acao="adicionar" data-lista="companheiros">+ Personalizado</button>
@@ -2705,7 +2724,7 @@ function abaCaracteristicas() {
     ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
     <section class="cartao">
       <h2>Suas características e talentos</h2>
-      <ul class="lista-carac-suas">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>
+      ${ordenavel('caracteristicas', `<ul class="lista-carac-suas">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="caracteristicas">+ Adicionar característica</button>
     </section>
     <p class="dica fora">Toque numa característica automática para escrever o que ela faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
@@ -2874,7 +2893,7 @@ function abaAjuda() {
   return `
     <section class="cartao">
       <h2>Links importantes</h2>
-      <ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda. Adicione regras, mapas, grupos da mesa…</li>'}</ul>
+      ${ordenavel('ajuda.links', `<ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda. Adicione regras, mapas, grupos da mesa…</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="ajuda.links">+ Adicionar link</button>
     </section>
 
@@ -3883,6 +3902,14 @@ async function aoClicar(ev) {
       if (organizando.has(chave)) organizando.delete(chave);
       else organizando.add(chave);
       return render();
+    }
+    case 'mover': {
+      const arr = lerCaminho(ficha, alvo.dataset.lista);
+      const i = Number(alvo.dataset.i);
+      const j = i + Number(alvo.dataset.dir);
+      if (!Array.isArray(arr) || j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      break;
     }
     case 'mover-magia':
       moverMagia(Number(alvo.dataset.i), Number(alvo.dataset.dir));
