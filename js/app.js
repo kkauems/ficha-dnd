@@ -3615,7 +3615,14 @@ async function aoClicar(ev) {
     }
     case 'adicionar': {
       const lista = lerCaminho(ficha, alvo.dataset.lista);
-      lista.push(novoItem(alvo.dataset.lista, alvo));
+      const item = novoItem(alvo.dataset.lista, alvo);
+      lista.push(item);
+      if (alvo.dataset.lista === 'magia.lista') {
+        // A magia nova (em branco) precisa aparecer: abre o nível dela se estiver recolhido
+        // e, com um filtro de etiqueta ligado, já nasce com essa etiqueta.
+        for (const k of [...recolhidos]) if (k.startsWith(`${ficha.id}:`) && k.endsWith(`:${item.nivel}`)) alternarRecolhido(k);
+        if (filtroEtiqueta) item.tags = [filtroEtiqueta];
+      }
       salvarAgora(ficha);
       render();
       const novo = $(`[data-campo="${alvo.dataset.lista}.${lista.length - 1}.nome"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.classe"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.titulo"]`);
