@@ -987,3 +987,21 @@ button.mesa-num { cursor: pointer; border-color: var(--destaque); }
 .nv-pv { font-size: 16px; margin: 10px 0 0; }
 .nv-pv b { color: var(--destaque); }
 .nv-novidades { margin: 10px 0 0; padding-left: 18px; line-height: 1.5; }
+
+/* ---------- guia rápido ---------- */
+
+.guia-secao { border-top: 1px solid var(--borda); padding: 4px 0; }
+.guia-secao summary { padding: 10px 2px; font-weight: 600; cursor: pointer; }
+.guia-corpo { line-height: 1.55; padding: 0 2px 8px; }
+.guia-corpo p { margin: 0 0 10px; }
+.guia-corpo ul, .guia-corpo ol { margin: 0 0 10px; padding-left: 20px; }
+.guia-corpo li { margin-bottom: 4px; }
+.guia-tabela { border-collapse: collapse; width: 100%; max-width: 320px; margin: 4px 0 10px; font-size: 14px; }
+.guia-tabela th, .guia-tabela td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--borda); }
+.guia-tabela th { color: var(--suave); font-weight: 600; }
+.guia-glossario { margin: 0; }
+.guia-glossario dt { font-weight: 700; color: var(--destaque); margin-top: 8px; }
+.guia-glossario dd { margin: 2px 0 0; }
+.guia-corpo ul { list-style: disc; }
+.guia-corpo ol { list-style: decimal; }
+.guia-corpo ul ul { list-style: circle; margin-top: 4px; }

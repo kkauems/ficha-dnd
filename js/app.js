@@ -9,6 +9,7 @@ import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import { MAGIAS_LIVRO } from './dados/livro.js';
 import { SUBCLASSES, TERMO_SUBCLASSE, subclassePorId } from './dados/subclasses.js';
 import { ARMAS } from './dados/armas.js';
+import { guiaHTML } from './guia.js';
 import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
 import { ATAQUES_MAGIA_SRD } from './dados/ataques-magia.js';
 
@@ -1784,7 +1785,7 @@ const GRUPOS = {
   combate: [['combate', 'Combate'], ['mesa', 'Modo mesa']],
   magias: [['magias', 'Magias']],
   itens: [['itens', 'Itens']],
-  mais: [['notas', 'Notas e backup'], ['ajuda', 'Ajuda']],
+  mais: [['notas', 'Notas e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 };
 const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
@@ -1799,7 +1800,7 @@ function subAbas() {
 }
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, magias: abaMagias, itens: abaItens, notas: abaNotas, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, magias: abaMagias, itens: abaItens, notas: abaNotas, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 function render() {

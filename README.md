@@ -34,6 +34,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Gerar a ficha em PDF (A4, 3 páginas no estilo da ficha oficial: frente, detalhes e magias) para imprimir ou compartilhar, com jsPDF e html2canvas (MIT, em js/vendor)
 - Modo mesa (em Combate): PV com barra, CA, iniciativa, CD, ataques com dados, espaços de magia, recursos e magias prontas numa tela só
 - Assistente para subir de nível: PV pela média, rolando ou digitado (com CON, Tenacidade Anã e Resiliência Dracônica) e o que a classe ganha no nível (características, espaços, proficiência, escolhas novas)
+- Guia rápido de regras para novatos (aba Mais)
 - Salvamento automático e backup por arquivo JSON
 
 ## Rodar no computador
