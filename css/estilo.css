@@ -1458,3 +1458,9 @@ main { overflow-x: clip; }
 }
 .sub-ind.pronto { opacity: 1; }
 .sub-ind.sem-anim { transition: none; }
+
+/* Descrição longa: 3 linhas e "ver mais" */
+.desc-ataque:not(.aberta) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ver-mais { display: block; margin: 2px 0 0 15px; font-size: 13px; }
+.mesa-ataque-botoes { display: flex; gap: 6px; flex: none; }
+.mesa-ataque-botoes .botao { min-height: 38px; padding: 6px 10px; }

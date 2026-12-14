@@ -1399,6 +1399,8 @@ function pipsEspacos(total, usados, acao, extra, rotulo) {
 
 // Estado só da tela (não vai para o backup): cartões em modo de organizar e filtro de etiqueta.
 const organizando = new Set();
+// Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
+const descAbertas = new Set();
 
 /**
  * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
@@ -1830,12 +1832,15 @@ function lembrarBackup() {
   const d = diasDesdeBackup();
   const temConteudo = ficha.nome || ficha.magia.lista.length || ficha.ataques.length || ficha.inventario.length;
   if (!temConteudo || (d !== null && d < DIAS_LEMBRETE)) return;
-  if (sessionStorage.getItem('ficha-dnd:lembrouBackup')) return;
-  sessionStorage.setItem('ficha-dnd:lembrouBackup', '1');
-  toast(d === null ? 'Você ainda não fez backup desta ficha.' : `Último backup há ${d} dias.`, 'aviso', {
-    duracao: 7000,
+  // No iPhone o app instalado zera a sessão a cada abertura: guarda quando lembrou e
+  // só lembra de novo depois de 3 dias.
+  const chave = `ficha-dnd:lembrouBackup:${ficha.id}`;
+  if (Date.now() - (Number(localStorage.getItem(chave)) || 0) < 3 * 864e5) return;
+  try { localStorage.setItem(chave, String(Date.now())); } catch { /* sem espaço */ }
+  setTimeout(() => toast(d === null ? 'Esta ficha ainda não tem backup.' : `Último backup há ${d} dias.`, 'info', {
+    duracao: 6000,
     acao: { texto: 'Exportar', aoClicar: () => exportarComAviso() },
-  });
+  }), 1500);
 }
 
 function exportarComAviso() {
@@ -2995,6 +3000,12 @@ function render() {
   $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
   atualizarCalculos();
   for (const t of $$('textarea', main)) ajustarAltura(t);
+  // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
+  for (const p of $$('.desc-ataque', main)) {
+    const aberta = descAbertas.has(p.textContent);
+    if (aberta) p.classList.add('aberta');
+    if (aberta || p.scrollHeight > p.clientHeight + 2) p.insertAdjacentHTML('afterend', `<button type="button" class="link ver-mais">${aberta ? 'ver menos' : 'ver mais'}</button>`);
+  }
   window.scrollTo(0, rolagem);
   if (abaAtual === 'ajustes' && eventoInstalar) $('#botao-instalar').hidden = false;
 }
@@ -5019,9 +5030,20 @@ function abaMesa() {
   const estadoPV = pv.atual <= 0 ? 'critico' : pct <= 25 ? 'critico' : pct <= 50 ? 'baixo' : '';
 
   const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
-  const cds = conjuradoras.map((c) => `
-    <div class="mesa-num"><b data-calc="cdMagia:${c.uid}"></b><small>CD${conjuradoras.length > 1 ? ` ${esc(nomeClasse(c))}` : ' de magia'}</small></div>
-    <div class="mesa-num"><b data-calc="ataqueMagia:${c.uid}"></b><small>Ataque mágico</small></div>`).join('');
+  // Classes com a mesma CD e o mesmo ataque mágico aparecem juntas, sem repetir os números.
+  const gruposConj = [];
+  for (const c of conjuradoras) {
+    const chave = `${get('cdMagia', c.uid)}|${get('ataqueMagia', c.uid)}`;
+    const g = gruposConj.find((x) => x.chave === chave);
+    if (g) g.classes.push(c); else gruposConj.push({ chave, classes: [c] });
+  }
+  const cds = gruposConj.map(({ classes }) => {
+    const c = classes[0];
+    const nomes = gruposConj.length > 1 ? ` ${esc(classes.map(nomeClasse).join(' e '))}` : ' de magia';
+    return `
+    <div class="mesa-num"><b data-calc="cdMagia:${c.uid}"></b><small>CD${nomes}</small></div>
+    <div class="mesa-num"><b data-calc="ataqueMagia:${c.uid}"></b><small>Ataque mágico${gruposConj.length > 1 ? nomes : ''}</small></div>`;
+  }).join('');
 
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
   const estado = [
@@ -5049,8 +5071,10 @@ function abaMesa() {
     <li class="mesa-ataque">
       <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
         <small>${a.modo === 'resist' ? `CD <span data-calc="cdAtaque:${a.uid}"></span> ${esc(nomeAtr(a.resistAtr))}` : a.modo === 'auto' ? 'Acerta sempre' : `<span data-calc="acerto:${a.uid}"></span>`} · <span data-calc="dano:${a.uid}"></span></small></div>
-      ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="dado" data-acao="rolar-ataque" data-uid="${a.uid}" aria-label="Rolar ataque">🎲</button>`}
-      <button class="dado dado-dano" data-acao="rolar-dano" data-uid="${a.uid}" aria-label="Rolar dano">💥</button>
+      <div class="mesa-ataque-botoes">
+        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">🎲 Ataque</button>`}
+        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">🎲 Dano</button>
+      </div>
     </li>`).join('');
 
   const magias = ficha.magia.lista.map((m, i) => ({ m, i })).filter(({ m }) => {
@@ -5449,13 +5473,31 @@ window.addEventListener('resize', medirTopo);
 medirTopo();
 
 // No fim da página o botão de dados some, para não cobrir o último card.
+// Os botões flutuantes saem do caminho: somem ao rolar para baixo e no fim da página,
+// e voltam assim que a pessoa rola para cima.
+let rolagemAnterior = window.scrollY;
+let fabsEscondidos = false;
 const fabNoFim = () => {
-  const fim = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
+  const y = window.scrollY;
+  const fim = window.innerHeight + y >= document.documentElement.scrollHeight - 48;
   const rola = document.documentElement.scrollHeight > window.innerHeight + 4;
-  $('#chip-dados')?.classList.toggle('no-fim', fim && rola);
-  $('#chip-busca')?.classList.toggle('no-fim', fim && rola);
+  if (y > rolagemAnterior + 6 && y > 80) fabsEscondidos = true;
+  else if (y < rolagemAnterior - 6 || y <= 80) fabsEscondidos = false;
+  if (Math.abs(y - rolagemAnterior) > 6) rolagemAnterior = y;
+  const esconder = (fim && rola) || fabsEscondidos;
+  $('#chip-dados')?.classList.toggle('no-fim', esconder);
+  $('#chip-busca')?.classList.toggle('no-fim', esconder);
 };
 window.addEventListener('scroll', fabNoFim, { passive: true });
+document.addEventListener('click', (ev) => {
+  const bt = ev.target.closest('.ver-mais');
+  const p = bt?.previousElementSibling;
+  if (!p?.classList.contains('desc-ataque')) return;
+  const abrir = !p.classList.contains('aberta');
+  p.classList.toggle('aberta', abrir);
+  bt.textContent = abrir ? 'ver menos' : 'ver mais';
+  if (abrir) descAbertas.add(p.textContent); else descAbertas.delete(p.textContent);
+});
 // Anima o conteúdo de um <details> só quando a pessoa o abre.
 document.addEventListener('click', (ev) => {
   const sum = ev.target.closest('summary');
