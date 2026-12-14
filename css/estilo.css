@@ -1108,3 +1108,43 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 /* ---------- compartilhar ---------- */
 .cp-qr { text-align: center; margin: 12px 0; }
 .cp-qr svg { width: 100%; max-width: 300px; height: auto; background: #fff; border-radius: 12px; }
+
+/* ---------- familiares e companheiros ---------- */
+.lista-comp { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.comp { background: var(--cartao-2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.comp.caido { outline: 1px solid var(--perigo); }
+.comp-topo { display: flex; gap: 10px; align-items: flex-start; }
+.comp-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.comp-nome input { font-weight: 700; }
+.comp-nome small { color: var(--suave); font-size: 12px; }
+.comp-ca { display: grid; place-items: center; min-width: 56px; height: 56px; border: 2px solid var(--destaque); border-radius: 12px 12px 22px 22px; }
+.comp-ca small { font-size: 10px; color: var(--suave); line-height: 1; }
+.comp-ca b { font-size: 20px; line-height: 1; }
+.comp-pv { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
+.comp-pv .botao { min-height: 44px; padding: 0; font-size: 20px; }
+.comp-pv-num { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.comp-pv-num small { color: var(--suave); font-size: 12px; }
+.comp-pv-num input { width: 64px; text-align: center; font-weight: 700; }
+.comp-pv-num span { color: var(--suave); white-space: nowrap; }
+.comp-barra { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--borda); overflow: hidden; }
+.comp-barra i { display: block; height: 100%; background: var(--sucesso); }
+.comp.caido .comp-barra i { background: var(--perigo); }
+.comp-linha { margin: 0; }
+.comp-atrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.comp-atr { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; background: var(--cartao); border: 1px solid var(--borda); border-radius: 10px; cursor: pointer; }
+.comp-atr small { font-size: 10px; color: var(--suave); }
+.comp-atr b { font-size: 15px; }
+.comp-atr span { font-size: 12px; color: var(--destaque); }
+.comp-ataques { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.comp-ataque { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.comp-ataque-nome { flex: 1 1 100px; font-weight: 600; }
+.comp-ataque .botao.pequeno { min-height: 38px; padding: 4px 12px; font-size: 14px; }
+.comp-ataque .botao small { color: var(--suave); font-size: 11px; }
+.comp details summary { cursor: pointer; color: var(--destaque); font-size: 14px; padding: 6px 0; }
+.comp-editar { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+.comp-ed-atrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.comp-ed-atrs input { text-align: center; padding-left: 2px; padding-right: 2px; }
+.comp-ed-ataque { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px; border: 1px dashed var(--borda); border-radius: 10px; }
+.comp-ed-ataque .largo { grid-column: 1 / -1; }
+.comp-ed-ataque .link { grid-column: 1 / -1; justify-self: start; color: var(--perigo); }
+.comp-editar > .link.perigo { align-self: flex-start; color: var(--perigo); }

@@ -12,6 +12,7 @@ import { ARMAS } from './dados/armas.js';
 import { guiaHTML } from './guia.js';
 import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
 import { ATAQUES_MAGIA_SRD } from './dados/ataques-magia.js';
+import { CRIATURAS } from './dados/criaturas.js';
 
 // Lista de magias do seletor: SRD mais as do Livro do Jogador que faltam, por nível e nome.
 const enSRD = new Set(MAGIAS_SRD.map((m) => m.en.toLowerCase()));
@@ -1630,6 +1631,161 @@ function filtrarNPCs(termo) {
   for (const li of $$('#lista-npcs .npc')) li.hidden = Boolean(t) && !li.dataset.busca.includes(t);
 }
 
+// ---------- familiares e companheiros ----------
+
+const PAPEIS = [['familiar', 'Familiar'], ['montaria', 'Montaria'], ['companheiro', 'Companheiro animal'], ['invocacao', 'Invocação'], ['outro', 'Outro']];
+const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro' };
+const criaturaPorId = (id) => CRIATURAS.find((c) => c.id === id);
+const companheiroPorUid = (uid) => ficha.companheiros.find((c) => c.uid === uid);
+const temPactoCorrente = () => ficha.classes.some((c) => Object.values(c.escolhas || {}).flat().includes('corrente'));
+
+function nomeND(nd) {
+  return { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[nd] || String(nd);
+}
+
+function novoCompanheiro(cr) {
+  const base = {
+    uid: novoUid(), criatura: '', nome: '', papel: 'companheiro', ca: 10, pvMax: 4, pv: 4, desloc: '9 m',
+    atr: { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, sentidos: '', acoes: [], notas: '',
+  };
+  if (!cr) return base;
+  return {
+    ...base, criatura: cr.id, nome: cr.nome, papel: PAPEL_DO_GRUPO[cr.grupo] || 'companheiro',
+    ca: cr.ca, pvMax: cr.pv, pv: cr.pv, desloc: cr.desloc, atr: { ...cr.atr },
+    sentidos: [cr.sentidos, cr.pericias].filter(Boolean).join(' · '),
+    acoes: cr.acoes.filter((a) => a.acerto !== undefined).map((a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo })),
+  };
+}
+
+function abaCompanheiros() {
+  const lista = ficha.companheiros.map((cp, i) => {
+    const cr = criaturaPorId(cp.criatura);
+    const papel = PAPEIS.find(([v]) => v === cp.papel)?.[1] || '';
+    const pct = cp.pvMax > 0 ? Math.max(0, Math.min(100, Math.round((cp.pv / cp.pvMax) * 100))) : 0;
+    const atrs = ATRIBUTOS.map((a) => {
+      const v = Number(cp.atr[a.id]) || 10;
+      return `<button type="button" class="comp-atr" data-acao="comp-teste" data-uid="${cp.uid}" data-atr="${a.id}" aria-label="Teste de ${a.nome}"><small>${a.sigla}</small><b>${v}</b><span>${comSinal(modificador(v))}</span></button>`;
+    }).join('');
+    const ataques = cp.acoes.map((a, k) => `
+      <li class="comp-ataque">
+        <span class="comp-ataque-nome">${esc(a.n || 'Ataque')}</span>
+        <button type="button" class="botao pequeno" data-acao="comp-acerto" data-uid="${cp.uid}" data-k="${k}">🎲 ${comSinal(Number(a.acerto) || 0)}</button>
+        ${a.dano ? `<button type="button" class="botao pequeno" data-acao="comp-dano" data-uid="${cp.uid}" data-k="${k}">${esc(a.dano)}${a.tipo ? ` <small>${esc(a.tipo)}</small>` : ''}</button>` : ''}
+      </li>`).join('');
+    const editarAtaques = cp.acoes.map((a, k) => `
+      <div class="comp-ed-ataque">
+        ${campo(`companheiros.${i}.acoes.${k}.n`, { rotulo: 'Ataque', classe: 'largo', rerender: true })}
+        ${campo(`companheiros.${i}.acoes.${k}.acerto`, { rotulo: 'Acerto', tipo: 'number', modo: 'numeric', rerender: true })}
+        ${campo(`companheiros.${i}.acoes.${k}.dano`, { rotulo: 'Dano', placeholder: '1d6+2', rerender: true })}
+        ${campo(`companheiros.${i}.acoes.${k}.tipo`, { rotulo: 'Tipo', placeholder: 'perfurante', rerender: true })}
+        <button type="button" class="link perigo" data-acao="comp-tirar-ataque" data-uid="${cp.uid}" data-k="${k}">Tirar ataque</button>
+      </div>`).join('');
+    return `
+    <li class="comp ${cp.pv <= 0 ? 'caido' : ''}">
+      <div class="comp-topo">
+        <div class="comp-nome">
+          ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', rerender: true })}
+          <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}</small>
+        </div>
+        <div class="comp-ca"><small>CA</small><b>${esc(cp.ca)}</b></div>
+      </div>
+      <div class="comp-pv">
+        <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="-1" aria-label="Tirar 1 PV">−</button>
+        <label class="comp-pv-num"><small>PV</small>${campo(`companheiros.${i}.pv`, { tipo: 'number', modo: 'numeric', rerender: true })}<span>/ ${esc(cp.pvMax)}</span></label>
+        <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="1" aria-label="Dar 1 PV">+</button>
+        <div class="comp-barra"><i style="width:${pct}%"></i></div>
+      </div>
+      <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(cp.desloc || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
+      <div class="comp-atrs">${atrs}</div>
+      ${ataques ? `<ul class="comp-ataques">${ataques}</ul>` : ''}
+      ${cr ? `
+      <details data-chave="comp-texto-${cp.uid}">
+        <summary>Traços e ações de ${esc(cr.nome)}</summary>
+        <div class="im-texto">
+          ${cr.tracos.map((t) => `<p><b>${esc(t.n)}.</b> ${esc(t.d)}</p>`).join('')}
+          ${cr.acoes.length ? '<h4>Ações</h4>' : ''}
+          ${cr.acoes.map((a) => `<p><b>${esc(a.n)}.</b> ${esc(a.d)}</p>`).join('')}
+          <p class="dica">Nível de desafio ${nomeND(cr.nd)} · Dados de Vida ${esc(cr.dv)}</p>
+        </div>
+      </details>` : ''}
+      ${cp.notas.trim() ? `<p class="desc-ataque">${esc(cp.notas.trim())}</p>` : ''}
+      <details data-chave="comp-editar-${cp.uid}">
+        <summary>Editar ficha</summary>
+        <div class="comp-editar">
+          <div class="grade-2">
+            ${selecao(`companheiros.${i}.papel`, PAPEIS, { rotulo: 'Papel', rerender: true })}
+            ${campo(`companheiros.${i}.ca`, { rotulo: 'CA', tipo: 'number', modo: 'numeric', rerender: true })}
+            ${campo(`companheiros.${i}.pvMax`, { rotulo: 'PV máximo', tipo: 'number', modo: 'numeric', rerender: true })}
+            ${campo(`companheiros.${i}.desloc`, { rotulo: 'Deslocamento', rerender: true })}
+          </div>
+          <div class="comp-ed-atrs">${ATRIBUTOS.map((a) => campo(`companheiros.${i}.atr.${a.id}`, { rotulo: a.sigla, tipo: 'number', modo: 'numeric', rerender: true })).join('')}</div>
+          ${campo(`companheiros.${i}.sentidos`, { rotulo: 'Sentidos e perícias', rerender: true })}
+          ${editarAtaques}
+          <button type="button" class="botao" data-acao="comp-novo-ataque" data-uid="${cp.uid}">+ Ataque</button>
+          ${texto(`companheiros.${i}.notas`, 'Notas (truques, comandos, de onde veio)', 3)}
+          <button type="button" class="link perigo" data-acao="remover" data-lista="companheiros" data-i="${i}">Excluir companheiro</button>
+        </div>
+      </details>
+    </li>`;
+  }).join('');
+
+  return `
+    <section class="cartao">
+      <h2>Familiares e companheiros</h2>
+      <p class="dica">Familiar, montaria, companheiro animal ou invocação, cada um com CA, PV e ataques para rolar.</p>
+      <ul class="lista-comp">${lista || '<li class="vazio">Nenhum companheiro ainda.</li>'}</ul>
+      <div class="botoes">
+        <button class="botao destaque" data-acao="escolher-criatura">+ Da lista</button>
+        <button class="botao" data-acao="adicionar" data-lista="companheiros">+ Personalizado</button>
+      </div>
+    </section>`;
+}
+
+function linhasCriaturas(confere) {
+  const grupos = [
+    ['familiar', 'Encontrar Familiar', ''],
+    ['pacto', 'Pacto da Corrente', temPactoCorrente() ? '' : 'Só bruxos com o Pacto da Corrente.'],
+    ['montaria', 'Encontrar Montaria', ''],
+    ['besta', 'Bestas (companheiro animal, montaria comum, Metamorfose)', ''],
+  ];
+  let html = '';
+  for (const [g, titulo, aviso] of grupos) {
+    const itens = CRIATURAS.filter((c) => c.grupo === g && confere(c.nome, c.en));
+    if (!itens.length) continue;
+    html += `<li class="subtitulo"><span>${titulo}</span></li>`;
+    if (aviso) html += `<li class="vazio">${aviso}</li>`;
+    html += itens.map((c) => itemEscolha('es-criatura', c.id, c.nome,
+      `${c.tamanho} ${c.tipo} · ND ${nomeND(c.nd)} · CA ${c.ca} · ${c.pv} PV · ${c.desloc}`)).join('');
+  }
+  return html;
+}
+
+function adicionarCriatura(id) {
+  const cr = criaturaPorId(id);
+  if (!cr) return;
+  ficha.companheiros.push(novoCompanheiro(cr));
+  salvarAgora(ficha);
+  $('#escolha').close();
+  render();
+  toast(`${cr.nome} adicionado`, 'sucesso');
+}
+
+function rolarCompanheiro(tipo, uid, arg) {
+  const cp = companheiroPorUid(uid);
+  if (!cp) return;
+  const nome = cp.nome || 'Companheiro';
+  if (tipo === 'teste') {
+    const a = ATRIBUTOS.find((x) => x.id === arg);
+    return abrirRolagem({ tipo: 'd20', titulo: `${nome}: teste de ${a.nome}`, bonus: modificador(Number(cp.atr[arg]) || 10), modo: 'normal' });
+  }
+  const at = cp.acoes[Number(arg)];
+  if (!at) return;
+  if (tipo === 'acerto') {
+    return abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `${nome}: ${at.n || 'ataque'}`, bonus: Number(at.acerto) || 0, modo: 'normal', danoExpr: at.dano ? `${at.dano} ${at.tipo || ''}`.trim() : '', danoTitulo: `Dano: ${at.n || 'ataque'} (${nome})` });
+  }
+  return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.n || 'ataque'} (${nome})`, expr: `${at.dano} ${at.tipo || ''}`.trim(), modo: 'normal' });
+}
+
 // ---------- SRD: raça, características de classe, seletor de magias e ajuda ----------
 
 const LINK_MAGIA_PADRAO = 'https://www.google.com/search?q={nome}+magia+D%26D+5e';
@@ -1940,7 +2096,7 @@ function abaAjuda() {
 /** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
 const GRUPOS = {
   personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['caracteristicas', 'Características'], ['historia', 'História']],
-  combate: [['combate', 'Combate'], ['mesa', 'Modo mesa']],
+  combate: [['combate', 'Combate'], ['mesa', 'Modo mesa'], ['companheiros', 'Companheiros']],
   magias: [['magias', 'Magias']],
   itens: [['itens', 'Itens']],
   diario: [['diario', 'Diário']],
@@ -1959,7 +2115,7 @@ function subAbas() {
 }
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, magias: abaMagias, itens: abaItens, notas: abaNotas, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, notas: abaNotas, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 /** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
@@ -2060,6 +2216,7 @@ function textoExclusao(lista, item) {
     case 'caracteristicas': return { titulo: `Excluir${aspas || ' a característica'}?`, feito: 'Característica excluída' };
     case 'diario.sessoes': return { titulo: `Excluir a sessão${aspas}?`, texto: 'O resumo dela será apagado.', feito: 'Sessão excluída' };
     case 'diario.missoes': return { titulo: `Excluir a missão${aspas}?`, texto: 'Se ela terminou, você pode só marcar como concluída.', feito: 'Missão excluída' };
+    case 'companheiros': return { titulo: `Excluir${aspas || ' o companheiro'}?`, feito: 'Companheiro excluído' };
     case 'diario.npcs': return { titulo: `Excluir${aspas || ' o NPC'}?`, feito: 'NPC excluído' };
     default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
   }
@@ -2094,6 +2251,7 @@ function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
   if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
   if (lista === 'ajuda.links') return { titulo: '', url: '' };
+  if (lista === 'companheiros') return novoCompanheiro(null);
   if (lista === 'diario.sessoes') return { uid: novoUid(), titulo: '', data: hojeISO(), resumo: '', loot: '' };
   if (lista === 'diario.missoes') return { uid: novoUid(), titulo: '', quem: '', notas: '', feita: false };
   if (lista === 'diario.npcs') return { uid: novoUid(), nome: '', papel: '', local: '', atitude: '', notas: '' };
@@ -2437,6 +2595,7 @@ async function aoClicar(ev) {
       return rolarAgora();
     case 'rl-dano': {
       const critico = rolagem.naturais?.includes(20);
+      if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, modo: critico ? 'critico' : 'normal' });
       const a = ataquePorUid(rolagem.uid);
       return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });
     }
@@ -2446,6 +2605,33 @@ async function aoClicar(ev) {
       return abrirEscolha('arma');
     case 'escolher-ataque-magia':
       return abrirEscolha('magia');
+    case 'escolher-criatura':
+      return abrirEscolha('criatura');
+    case 'es-criatura':
+      return adicionarCriatura(alvo.dataset.id);
+    case 'comp-teste':
+      return rolarCompanheiro('teste', alvo.dataset.uid, alvo.dataset.atr);
+    case 'comp-acerto':
+      return rolarCompanheiro('acerto', alvo.dataset.uid, alvo.dataset.k);
+    case 'comp-dano':
+      return rolarCompanheiro('dano', alvo.dataset.uid, alvo.dataset.k);
+    case 'comp-pv': {
+      const cp = companheiroPorUid(alvo.dataset.uid);
+      if (!cp) return;
+      cp.pv = Math.max(0, Math.min(Number(cp.pvMax) || 0, (Number(cp.pv) || 0) + Number(alvo.dataset.d)));
+      if (cp.pv === 0) toast(`${cp.nome || 'O companheiro'} caiu a 0 PV`, 'aviso');
+      break;
+    }
+    case 'comp-novo-ataque': {
+      const cp = companheiroPorUid(alvo.dataset.uid);
+      cp?.acoes.push({ n: '', acerto: 0, dano: '', tipo: '' });
+      break;
+    }
+    case 'comp-tirar-ataque': {
+      const cp = companheiroPorUid(alvo.dataset.uid);
+      cp?.acoes.splice(Number(alvo.dataset.k), 1);
+      break;
+    }
     case 'es-arma':
       return adicionarArma(alvo.dataset.id);
     case 'es-magia':
@@ -2999,7 +3185,7 @@ function rolarAgora() {
   r.naturais = [];
   if (r.tipo === 'dano') {
     // Usa o texto do dano (já com a escala e o valor que a pessoa digitou por cima, se houver).
-    let texto = String(get('dano', r.uid));
+    let texto = r.expr != null ? String(r.expr) : String(get('dano', r.uid));
     let vezes = 1;
     const mv = texto.match(/^(\d+)×\s*/);
     if (mv) { vezes = Number(mv[1]); texto = texto.slice(mv[0].length); }
@@ -3046,7 +3232,7 @@ function rolarAgora() {
   $('#rl-modos').innerHTML = modos.map(([id, nome]) =>
     `<button type="button" class="tag todas" data-acao="rl-modo" data-modo="${id}" aria-pressed="${r.modo === id}">${nome}</button>`).join('');
   $('#rl-de-novo').hidden = r.tipo === 'morte';
-  $('#rl-dano').hidden = !(r.tipo === 'd20' && r.uid);
+  $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
   $('#rl-dano').textContent = r.naturais.includes(20) ? '🎲 Dano crítico' : '🎲 Dano';
 
   historicoRolagens.unshift({ titulo: r.titulo, texto: totais.join(' · ') + (r.modo === 'van' ? ' (vantagem)' : r.modo === 'des' ? ' (desvantagem)' : r.modo === 'critico' ? ' (crítico)' : '') });
@@ -3199,6 +3385,7 @@ function abrirEscolha(tipo, extra = {}) {
   const titulos = {
     arma: ['Arma da lista', 'Acerto e dano calculados com seus atributos e proficiência.'],
     magia: ['Magia ou sopro', 'Magias que causam dano. As suas aparecem primeiro.'],
+    criatura: ['Familiar ou companheiro', 'Criaturas do SRD com CA, PV e ataques prontos. Você pode editar tudo depois.'],
   };
   const [t, s] = titulos[tipo] || [extra.titulo, extra.sub];
   $('#es-titulo').textContent = t;
@@ -3257,6 +3444,8 @@ function desenharEscolha() {
     const outras = busca ? MAGIAS.filter((s) => !idsMinhas.has(s.id) && ataqueDeMagia(s.id) && confere(s.nome, s.en, s.alt)) : [];
     if (outras.length) html += `<li class="subtitulo"><span>Outras magias</span></li>${outras.map(linha).join('')}`;
     if (!busca) html += '<li class="vazio">Busque para ver outras magias de dano.</li>';
+  } else if (escolha.tipo === 'criatura') {
+    html = linhasCriaturas(confere);
   } else if (escolha.tipo === 'opcao') {
     const { grupo, classeUid } = escolha;
     const c = classePorUid(classeUid);

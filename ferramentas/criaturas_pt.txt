@@ -1,0 +1,181 @@
+## bat | Morcego
+T| Ecolocalização | O morcego não pode usar sua percepção às cegas enquanto estiver surdo.
+T| Audição Aguçada | O morcego tem vantagem em testes de Sabedoria (Percepção) que dependem da audição.
+A| Mordida | Ataque corpo a corpo com arma: +0 para acertar, alcance 1,5 m, uma criatura. Acerto: 1 de dano perfurante.
+## cat | Gato
+T| Olfato Aguçado | O gato tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+A| Garras | Ataque corpo a corpo com arma: +0 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano cortante.
+## crab | Caranguejo
+T| Anfíbio | O caranguejo respira ar e água.
+A| Pinça | Ataque corpo a corpo com arma: +0 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano de concussão.
+## frog | Sapo
+T| Anfíbio | O sapo respira ar e água.
+T| Salto Parado | O sapo salta até 3 m em distância e até 1,5 m em altura, com ou sem corrida.
+## hawk | Falcão
+T| Visão Aguçada | O falcão tem vantagem em testes de Sabedoria (Percepção) que dependem da visão.
+A| Garras | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano cortante.
+## lizard | Lagarto
+A| Mordida | Ataque corpo a corpo com arma: +0 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano perfurante.
+## octopus | Polvo
+T| Prender a Respiração | Fora d'água, o polvo consegue prender a respiração por 30 minutos.
+T| Camuflagem Subaquática | O polvo tem vantagem em testes de Destreza (Furtividade) feitos debaixo d'água.
+T| Respirar na Água | O polvo só respira debaixo d'água.
+A| Tentáculos | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano de concussão, e o alvo fica agarrado (CD 10 para escapar). Enquanto isso durar, o polvo não pode usar os tentáculos em outro alvo.
+A| Nuvem de Tinta | Se estiver debaixo d'água, uma nuvem de tinta de 1,5 m de raio se espalha ao redor do polvo. A área fica densamente obscurecida por 1 minuto, mas uma corrente forte pode dispersar a tinta. Depois de soltar a tinta, o polvo pode usar a ação Disparada como ação bônus.
+## owl | Coruja
+T| Voo Rasante | A coruja não provoca ataques de oportunidade quando voa para fora do alcance de um inimigo.
+T| Audição e Visão Aguçadas | A coruja tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou da visão.
+A| Garras | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano cortante.
+## poisonous-snake | Cobra Venenosa
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano perfurante, e o alvo deve fazer um teste de resistência de Constituição CD 10, sofrendo 5 (2d4) de dano de veneno se falhar, ou metade se passar.
+## quipper | Piranha
+T| Frenesi de Sangue | A piranha tem vantagem em jogadas de ataque corpo a corpo contra qualquer criatura que não esteja com todos os pontos de vida.
+T| Respirar na Água | A piranha só respira debaixo d'água.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano perfurante.
+## rat | Rato
+T| Olfato Aguçado | O rato tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+A| Mordida | Ataque corpo a corpo com arma: +0 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano perfurante.
+## raven | Corvo
+T| Imitação | O corvo imita sons simples que já ouviu, como alguém sussurrando, um bebê chorando ou um animal guinchando. Quem ouve percebe a imitação passando num teste de Sabedoria (Intuição) CD 10.
+A| Bico | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano perfurante.
+## sea-horse | Cavalo-Marinho
+T| Respirar na Água | O cavalo-marinho só respira debaixo d'água.
+## spider | Aranha
+T| Escalada de Aranha | A aranha escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem precisar de teste.
+T| Sentido de Teia | Em contato com uma teia, a aranha sabe a posição exata de qualquer outra criatura em contato com a mesma teia.
+T| Andar na Teia | A aranha ignora restrições de movimento causadas por teias.
+A| Mordida | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, uma criatura. Acerto: 1 de dano perfurante, e o alvo deve passar num teste de resistência de Constituição CD 9 ou sofrer 2 (1d4) de dano de veneno.
+## weasel | Doninha
+T| Audição e Olfato Aguçados | A doninha tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou do olfato.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, uma criatura. Acerto: 1 de dano perfurante.
+## imp | Diabrete
+T| Metamorfo | O diabrete pode usar sua ação para se transformar numa besta parecida com um rato (deslocamento 6 m), um corvo (6 m, voo 18 m) ou uma aranha (6 m, escalada 6 m), ou voltar à forma verdadeira. As estatísticas são as mesmas em cada forma, exceto o deslocamento. O equipamento não se transforma. Ele volta à forma verdadeira se morrer.
+T| Visão do Diabo | Escuridão mágica não atrapalha a visão no escuro do diabrete.
+T| Resistência à Magia | O diabrete tem vantagem em testes de resistência contra magias e outros efeitos mágicos.
+A| Ferrão (Mordida na forma de besta) | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 5 (1d4 + 3) de dano perfurante, e o alvo deve fazer um teste de resistência de Constituição CD 11, sofrendo 10 (3d6) de dano de veneno se falhar, ou metade se passar.
+A| Invisibilidade | O diabrete fica invisível por magia até atacar ou até a concentração acabar (como se estivesse concentrado numa magia). O equipamento que ele veste ou carrega fica invisível junto.
+## pseudodragon | Pseudodragão
+T| Sentidos Aguçados | O pseudodragão tem vantagem em testes de Sabedoria (Percepção) que dependem da visão, audição ou olfato.
+T| Resistência à Magia | O pseudodragão tem vantagem em testes de resistência contra magias e outros efeitos mágicos.
+T| Telepatia Limitada | O pseudodragão transmite por telepatia ideias simples, emoções e imagens a qualquer criatura a até 30 m que entenda um idioma.
+A| Mordida | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d4 + 2) de dano perfurante.
+A| Ferrão | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, uma criatura. Acerto: 4 (1d4 + 2) de dano perfurante, e o alvo deve passar num teste de resistência de Constituição CD 11 ou ficar envenenado por 1 hora. Se falhar por 5 ou mais, fica inconsciente pelo mesmo tempo, ou até sofrer dano ou alguém usar uma ação para acordá-lo.
+## quasit | Quasit
+T| Metamorfo | O quasit pode usar sua ação para se transformar numa besta parecida com um morcego (deslocamento 3 m, voo 12 m), uma centopeia (12 m, escalada 12 m) ou um sapo (12 m, natação 12 m), ou voltar à forma verdadeira. As estatísticas são as mesmas em cada forma, exceto o deslocamento. O equipamento não se transforma. Ele volta à forma verdadeira se morrer.
+T| Resistência à Magia | O quasit tem vantagem em testes de resistência contra magias e outros efeitos mágicos.
+A| Garra (Mordida na forma de besta) | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 5 (1d4 + 3) de dano perfurante, e o alvo deve passar num teste de resistência de Constituição CD 10 ou sofrer 5 (2d4) de dano de veneno e ficar envenenado por 1 minuto. O alvo repete o teste no fim de cada turno dele, encerrando o efeito se passar.
+A| Assustar | Uma criatura à escolha do quasit a até 6 m deve passar num teste de resistência de Sabedoria CD 10 ou ficar amedrontada por 1 minuto. O alvo repete o teste no fim de cada turno dele (com desvantagem se o quasit estiver à vista), encerrando o efeito se passar.
+A| Invisibilidade | O quasit fica invisível por magia até atacar, usar Assustar ou a concentração acabar (como se estivesse concentrado numa magia). O equipamento que ele veste ou carrega fica invisível junto.
+## sprite | Duende
+A| Espada Longa | Ataque corpo a corpo com arma: +2 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano cortante.
+A| Arco Curto | Ataque à distância com arma: +6 para acertar, distância 12/48 m, um alvo. Acerto: 1 de dano perfurante, e o alvo deve passar num teste de resistência de Constituição CD 10 ou ficar envenenado por 1 minuto. Se o resultado do teste for 5 ou menos, fica inconsciente pelo mesmo tempo, ou até sofrer dano ou alguém usar uma ação para acordá-lo.
+A| Ver o Coração | O duende toca uma criatura e sabe por magia o estado emocional dela. Se o alvo falhar num teste de resistência de Carisma CD 10, o duende também sabe a tendência dele. Celestiais, corruptores e mortos-vivos falham automaticamente.
+A| Invisibilidade | O duende fica invisível por magia até atacar, conjurar uma magia ou a concentração acabar (como se estivesse concentrado numa magia). O equipamento que ele veste ou carrega fica invisível junto.
+## warhorse | Cavalo de Guerra
+T| Investida Atropelante | Se o cavalo se mover pelo menos 6 m em linha reta até uma criatura e acertá-la com os cascos no mesmo turno, o alvo deve passar num teste de resistência de Força CD 14 ou cair. Se o alvo estiver caído, o cavalo pode fazer outro ataque com os cascos contra ele como ação bônus.
+A| Cascos | Ataque corpo a corpo com arma: +6 para acertar, alcance 1,5 m, um alvo. Acerto: 11 (2d6 + 4) de dano de concussão.
+## pony | Pônei
+A| Cascos | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 7 (2d4 + 2) de dano de concussão.
+## camel | Camelo
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 2 (1d4) de dano de concussão.
+## elk | Alce
+T| Investida | Se o alce se mover pelo menos 6 m em linha reta até um alvo e acertá-lo com uma chifrada no mesmo turno, o alvo sofre 7 (2d6) de dano extra. Se for uma criatura, deve passar num teste de resistência de Força CD 13 ou cair.
+A| Chifrada | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano de concussão.
+A| Cascos | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, uma criatura caída. Acerto: 8 (2d4 + 3) de dano de concussão.
+## mastiff | Mastim
+T| Audição e Olfato Aguçados | O mastim tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou do olfato.
+A| Mordida | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano perfurante. Se o alvo for uma criatura, deve passar num teste de resistência de Força CD 11 ou cair.
+## riding-horse | Cavalo de Montaria
+A| Cascos | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 8 (2d4 + 3) de dano de concussão.
+## mule | Mula
+T| Animal de Carga | A mula conta como animal Grande para calcular a capacidade de carga.
+T| Passo Firme | A mula tem vantagem em testes de resistência de Força e Destreza contra efeitos que a derrubariam.
+A| Cascos | Ataque corpo a corpo com arma: +2 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d4 + 2) de dano de concussão.
+## draft-horse | Cavalo de Tração
+A| Cascos | Ataque corpo a corpo com arma: +6 para acertar, alcance 1,5 m, um alvo. Acerto: 9 (2d4 + 4) de dano de concussão.
+## wolf | Lobo
+T| Audição e Olfato Aguçados | O lobo tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou do olfato.
+T| Táticas de Matilha | O lobo tem vantagem na jogada de ataque contra uma criatura se pelo menos um aliado dele estiver a até 1,5 m dela e não estiver incapacitado.
+A| Mordida | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 7 (2d4 + 2) de dano perfurante. Se o alvo for uma criatura, deve passar num teste de resistência de Força CD 11 ou cair.
+## panther | Pantera
+T| Olfato Aguçado | A pantera tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+T| Bote | Se a pantera se mover pelo menos 6 m em linha reta até uma criatura e acertá-la com uma garra no mesmo turno, o alvo deve passar num teste de resistência de Força CD 12 ou cair. Se o alvo estiver caído, a pantera pode fazer um ataque de mordida contra ele como ação bônus.
+A| Mordida | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano perfurante.
+A| Garra | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d4 + 2) de dano cortante.
+## boar | Javali
+T| Investida | Se o javali se mover pelo menos 6 m em linha reta até um alvo e acertá-lo com a presa no mesmo turno, o alvo sofre 3 (1d6) de dano cortante extra. Se for uma criatura, deve passar num teste de resistência de Força CD 11 ou cair.
+T| Implacável | Se o javali sofrer 7 de dano ou menos que o reduziria a 0 pontos de vida, ele fica com 1 ponto de vida.
+A| Presa | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano cortante.
+## black-bear | Urso-Negro
+T| Olfato Aguçado | O urso tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+A| Ataques Múltiplos | O urso faz dois ataques: um de mordida e um com as garras.
+A| Mordida | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 5 (1d6 + 2) de dano perfurante.
+A| Garras | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 7 (2d4 + 2) de dano cortante.
+## brown-bear | Urso-Pardo
+T| Olfato Aguçado | O urso tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+A| Ataques Múltiplos | O urso faz dois ataques: um de mordida e um com as garras.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 8 (1d8 + 4) de dano perfurante.
+A| Garras | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 11 (2d6 + 4) de dano cortante.
+## giant-badger | Texugo Gigante
+T| Olfato Aguçado | O texugo tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+A| Ataques Múltiplos | O texugo faz dois ataques: um de mordida e um com as garras.
+A| Mordida | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano perfurante.
+A| Garras | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 6 (2d4 + 1) de dano cortante.
+## giant-eagle | Águia Gigante
+T| Visão Aguçada | A águia tem vantagem em testes de Sabedoria (Percepção) que dependem da visão.
+A| Ataques Múltiplos | A águia faz dois ataques: um com o bico e um com as garras.
+A| Bico | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano perfurante.
+A| Garras | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano cortante.
+## giant-owl | Coruja Gigante
+T| Voo Rasante | A coruja não provoca ataques de oportunidade quando voa para fora do alcance de um inimigo.
+T| Audição e Visão Aguçadas | A coruja tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou da visão.
+A| Garras | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 8 (2d6 + 1) de dano cortante.
+## dire-wolf | Lobo Atroz
+T| Audição e Olfato Aguçados | O lobo tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou do olfato.
+T| Táticas de Matilha | O lobo tem vantagem na jogada de ataque contra uma criatura se pelo menos um aliado dele estiver a até 1,5 m dela e não estiver incapacitado.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 10 (2d6 + 3) de dano perfurante. Se o alvo for uma criatura, deve passar num teste de resistência de Força CD 13 ou cair.
+## giant-spider | Aranha Gigante
+T| Escalada de Aranha | A aranha escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem precisar de teste.
+T| Sentido de Teia | Em contato com uma teia, a aranha sabe a posição exata de qualquer outra criatura em contato com a mesma teia.
+T| Andar na Teia | A aranha ignora restrições de movimento causadas por teias.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, uma criatura. Acerto: 7 (1d8 + 3) de dano perfurante, e o alvo deve fazer um teste de resistência de Constituição CD 11, sofrendo 9 (2d8) de dano de veneno se falhar, ou metade se passar. Se o veneno reduzir o alvo a 0 pontos de vida, ele fica estável, mas envenenado por 1 hora, mesmo recuperando pontos de vida, e paralisado enquanto estiver envenenado assim.
+A| Teia | Ataque à distância com arma: +5 para acertar, distância 9/18 m, uma criatura. Acerto: o alvo fica impedido pela teia. Com uma ação, o alvo pode fazer um teste de Força CD 12 e rompe a teia se passar. A teia também pode ser atacada e destruída (CA 10; 5 PV; vulnerável a fogo; imune a dano de concussão, veneno e psíquico).
+## ape | Macaco
+A| Ataques Múltiplos | O macaco faz dois ataques de soco.
+A| Soco | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano de concussão.
+A| Pedra | Ataque à distância com arma: +5 para acertar, distância 7,5/15 m, um alvo. Acerto: 6 (1d6 + 3) de dano de concussão.
+## tiger | Tigre
+T| Olfato Aguçado | O tigre tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+T| Bote | Se o tigre se mover pelo menos 6 m em linha reta até uma criatura e acertá-la com uma garra no mesmo turno, o alvo deve passar num teste de resistência de Força CD 13 ou cair. Se o alvo estiver caído, o tigre pode fazer um ataque de mordida contra ele como ação bônus.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 8 (1d10 + 3) de dano perfurante.
+A| Garra | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 7 (1d8 + 3) de dano cortante.
+## lion | Leão
+T| Olfato Aguçado | O leão tem vantagem em testes de Sabedoria (Percepção) que dependem do olfato.
+T| Táticas de Matilha | O leão tem vantagem na jogada de ataque contra uma criatura se pelo menos um aliado dele estiver a até 1,5 m dela e não estiver incapacitado.
+T| Bote | Se o leão se mover pelo menos 6 m em linha reta até uma criatura e acertá-la com uma garra no mesmo turno, o alvo deve passar num teste de resistência de Força CD 13 ou cair. Se o alvo estiver caído, o leão pode fazer um ataque de mordida contra ele como ação bônus.
+T| Salto com Corrida | Com 3 m de corrida, o leão salta até 7,5 m em distância.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 7 (1d8 + 3) de dano perfurante.
+A| Garra | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 6 (1d6 + 3) de dano cortante.
+## giant-poisonous-snake | Cobra Venenosa Gigante
+A| Mordida | Ataque corpo a corpo com arma: +6 para acertar, alcance 3 m, um alvo. Acerto: 6 (1d4 + 4) de dano perfurante, e o alvo deve fazer um teste de resistência de Constituição CD 11, sofrendo 10 (3d6) de dano de veneno se falhar, ou metade se passar.
+## constrictor-snake | Cobra Constritora
+A| Mordida | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, uma criatura. Acerto: 5 (1d6 + 2) de dano perfurante.
+A| Constrição | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, uma criatura. Acerto: 6 (1d8 + 2) de dano de concussão, e o alvo fica agarrado (CD 14 para escapar). Enquanto isso durar, a criatura fica impedida, e a cobra não pode constringir outro alvo.
+## flying-snake | Cobra Voadora
+T| Voo Rasante | A cobra não provoca ataques de oportunidade quando voa para fora do alcance de um inimigo.
+A| Mordida | Ataque corpo a corpo com arma: +6 para acertar, alcance 1,5 m, um alvo. Acerto: 1 de dano perfurante mais 7 (3d4) de dano de veneno.
+## blood-hawk | Falcão Sangrento
+T| Visão Aguçada | O falcão tem vantagem em testes de Sabedoria (Percepção) que dependem da visão.
+T| Táticas de Matilha | O falcão tem vantagem na jogada de ataque contra uma criatura se pelo menos um aliado dele estiver a até 1,5 m dela e não estiver incapacitado.
+A| Bico | Ataque corpo a corpo com arma: +4 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d4 + 2) de dano perfurante.
+## giant-wolf-spider | Aranha-Lobo Gigante
+T| Escalada de Aranha | A aranha escala superfícies difíceis, inclusive de cabeça para baixo no teto, sem precisar de teste.
+T| Sentido de Teia | Em contato com uma teia, a aranha sabe a posição exata de qualquer outra criatura em contato com a mesma teia.
+T| Andar na Teia | A aranha ignora restrições de movimento causadas por teias.
+A| Mordida | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, uma criatura. Acerto: 4 (1d6 + 1) de dano perfurante, e o alvo deve fazer um teste de resistência de Constituição CD 11, sofrendo 7 (2d6) de dano de veneno se falhar, ou metade se passar. Se o veneno reduzir o alvo a 0 pontos de vida, ele fica estável, mas envenenado por 1 hora, mesmo recuperando pontos de vida, e paralisado enquanto estiver envenenado assim.
+## giant-weasel | Doninha Gigante
+T| Audição e Olfato Aguçados | A doninha tem vantagem em testes de Sabedoria (Percepção) que dependem da audição ou do olfato.
+A| Mordida | Ataque corpo a corpo com arma: +5 para acertar, alcance 1,5 m, um alvo. Acerto: 5 (1d4 + 3) de dano perfurante.
+## giant-crab | Caranguejo Gigante
+T| Anfíbio | O caranguejo respira ar e água.
+A| Pinça | Ataque corpo a corpo com arma: +3 para acertar, alcance 1,5 m, um alvo. Acerto: 4 (1d6 + 1) de dano de concussão, e o alvo fica agarrado (CD 11 para escapar). O caranguejo tem duas pinças, e cada uma agarra só um alvo.

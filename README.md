@@ -10,6 +10,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Ataques com acerto e dano calculados
 - Rolar dados com um toque: perícias, testes de atributo, resistências, iniciativa, ataque e dano (com vantagem, desvantagem e crítico) e teste contra a morte, com histórico; exaustão e condições já sugerem desvantagem
 - Ataques prontos: armas do SRD, magias de dano (truques sobem de dano nos níveis 5, 11 e 17, Rajada Mística em raios com Rajada Agonizante) e Arma de Sopro do draconato
+- Familiares e companheiros (Combate → Companheiros): 47 criaturas do SRD (Encontrar Familiar, Pacto da Corrente, Encontrar Montaria e bestas) com CA, PV, atributos e ataques para rolar, ou um companheiro personalizado; traços traduzidos em `ferramentas/criaturas_pt.txt`, gerados por `python3 ferramentas/gerar_criaturas.py /tmp/srd/5e-SRD-Monsters.json ferramentas/criaturas_pt.txt js/dados/criaturas.js`
 - Compartilhar a ficha por link ou QR code (Mais → Notas e backup): a ficha vai comprimida no próprio link, sem servidor; QR code gerado com [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
 - Diário de campanha por personagem (aba Diário no menu inferior): sessões, missões abertas e concluídas, NPCs com atitude e busca
 - Descrição das magias do SRD em português com um toque, sem sair do app (tradução livre do SRD 5.1, com tabelas e listas)

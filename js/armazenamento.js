@@ -109,6 +109,14 @@ export function normalizar(dadosBrutos) {
     missoes: lista(dia.missoes).map((x) => ({ uid: x.uid || novoUid(), titulo: txt(x.titulo), quem: txt(x.quem), notas: txt(x.notas), feita: Boolean(x.feita) })),
     npcs: lista(dia.npcs).map((x) => ({ uid: x.uid || novoUid(), nome: txt(x.nome), papel: txt(x.papel), local: txt(x.local), atitude: ['aliado', 'neutro', 'hostil'].includes(x.atitude) ? x.atitude : '', notas: txt(x.notas) })),
   };
+  const num = (v, padrao = 0) => (Number.isFinite(Number(v)) ? Number(v) : padrao);
+  ficha.companheiros = lista(ficha.companheiros).map((x) => ({
+    uid: x.uid || novoUid(), criatura: txt(x.criatura), nome: txt(x.nome), papel: txt(x.papel) || 'companheiro',
+    ca: num(x.ca, 10), pvMax: num(x.pvMax, 1), pv: num(x.pv, num(x.pvMax, 1)), desloc: txt(x.desloc),
+    atr: Object.fromEntries(['for', 'des', 'con', 'int', 'sab', 'car'].map((a) => [a, num(x.atr?.[a], 10)])),
+    sentidos: txt(x.sentidos), notas: txt(x.notas),
+    acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo) })),
+  }));
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));

@@ -239,6 +239,7 @@ export function fichaNova() {
     tracos: '', // texto livre de características e talentos
     notas: '',
     diario: { campanha: '', mestre: '', sessoes: [], missoes: [], npcs: [] },
+    companheiros: [], // familiares, montarias e companheiros: { uid, criatura, nome, papel, ca, pvMax, pv, desloc, atr, sentidos, acoes, notas }
   };
 }
 
