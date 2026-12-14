@@ -31,6 +31,7 @@ function magiasDaSubclasse(c) {
   return sub.magias.map((n) => magiaPorEn.get(n.toLowerCase())).filter((m) => m && m.nivel <= max);
 }
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
+import { ic } from './icones.js';
 import { recortarFoto } from './recorte.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
@@ -279,7 +280,7 @@ function abrirEditor(chave) {
   input.placeholder = String(AUTO[tipo](arg));
   $('#ed-limpar').hidden = !personalizado(tipo, arg);
   dlg.showModal();
-  setTimeout(() => input.focus(), 50);
+  setTimeout(() => input.focus({ preventScroll: true }), 50);
 }
 
 function fecharEditor(acao) {
@@ -337,14 +338,14 @@ function atualizarTopo() {
   $('#chip-ca').classList.toggle('com-efeito', caAgora !== caBase());
   const insp = Number(ficha.inspiracao) || 0;
   $('#topo-insp').hidden = insp <= 0;
-  $('#topo-insp').textContent = insp > 1 ? `★${insp}` : '★';
+  $('#topo-insp').innerHTML = `${ic('estrela')}${insp > 1 ? insp : ''}`;
   const pct = pv.max > 0 ? pv.atual / pv.max : 1;
   const chip = $('#chip-pv');
   const vida = estadoVida();
   chip.classList.toggle('baixo', pct <= 0.5 && pct > 0.25);
   chip.classList.toggle('critico', pct <= 0.25);
   chip.classList.toggle('caido', vida !== 'ok');
-  $('#topo-pv-icone').textContent = vida === 'morto' ? '💀' : vida === 'ok' ? '' : '⚠';
+  $('#topo-pv-icone').innerHTML = vida === 'morto' ? ic('caveira') : vida === 'ok' ? '' : ic('alerta');
   $('#topo-pv-icone').hidden = vida === 'ok';
 }
 
@@ -400,7 +401,7 @@ function abaFicha() {
   const atributos = ATRIBUTOS.map((a) => `
     <div class="atributo">
       <span class="sigla" title="${a.nome}">${a.sigla}</span>
-      <button class="dado dado-atr" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" aria-label="Rolar teste de ${a.nome}">🎲</button>
+      <button class="dado dado-atr" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" aria-label="Rolar teste de ${a.nome}">${ic('dado')}</button>
       <span class="mod" data-calc="mod:${a.id}"></span>
       ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor' })}
     </div>`).join('');
@@ -412,7 +413,7 @@ function abaFicha() {
         <span class="nome">${a.nome}</span>
         <span class="bonus" data-calc="resist:${a.id}"></span>
       </label>
-      <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">🎲</button>
+      <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">${ic('dado')}</button>
     </li>`).join('');
 
   return `
@@ -432,7 +433,7 @@ function abaFicha() {
     <section class="cartao">
       <h2>Classes <small>Nível total <b data-calc="nivelTotal"></b></small></h2>
       <ul class="lista-classes">${ficha.classes.map(cartaoClasse).join('')}</ul>
-      <button class="botao destaque largo" data-acao="subir-nivel">⬆ Subir de nível</button>
+      <button class="botao destaque largo" data-acao="subir-nivel">${ic('subir')} Subir de nível</button>
       <button class="botao largo" data-acao="adicionar" data-lista="classes">+ Adicionar classe (multiclasse)</button>
     </section>
 
@@ -500,7 +501,7 @@ function abaPericias() {
           <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small></span>
           <span class="bonus" data-calc="pericia:${p.id}"></span>
         </button>
-        <button class="dado" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" aria-label="Rolar ${p.nome}">🎲</button>
+        <button class="dado" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" aria-label="Rolar ${p.nome}">${ic('dado')}</button>
       </li>`;
   }).join('');
 
@@ -539,11 +540,11 @@ function abaCombate() {
         ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
       </div>
       <div class="botoes-rolar">
-        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">🎲 Ataque</button>`}
-        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">🎲 Dano</button>
+        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
+        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
         ${(() => {
           const k = a.origem?.startsWith('magia:') ? ficha.magia.lista.findIndex((m) => m.srd === a.origem.slice(6) && Number(m.nivel) > 0) : -1;
-          return k >= 0 ? `<button class="botao pequeno conjurar-ataque" data-acao="conjurar" data-i="${k}">✦ Conjurar</button>` : '';
+          return k >= 0 ? `<button class="botao pequeno conjurar-ataque" data-acao="conjurar" data-i="${k}">${ic('brilho')} Conjurar</button>` : '';
         })()}
       </div>
       ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
@@ -597,7 +598,7 @@ function abaCombate() {
     <section class="cartao">
       <div class="grade-3 estatisticas">
         <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
-        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">🎲</button></small></div>
+        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">${ic('dado')}</button></small></div>
         <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
       </div>
       ${chipsCA()}
@@ -709,13 +710,13 @@ function secaoMorte() {
   return `
     <section class="cartao morte estado-${estado}">
       <div class="morte-topo">
-        <span class="morte-icone" aria-hidden="true">${estado === 'morto' ? '💀' : estado === 'estavel' ? '🛡️' : estado === 'ok' ? '❤️' : '⚠️'}</span>
+        <span class="morte-icone" aria-hidden="true">${ic(estado === 'morto' ? 'caveira' : estado === 'estavel' ? 'escudo' : estado === 'ok' ? 'coracao' : 'alerta')}</span>
         <div><h2>${titulo}</h2><p class="dica">${texto}</p></div>
       </div>
       <div class="linha-morte"><span>Sucessos</span><span class="pips">${pipsMorte('sucessos', sucessos)}</span></div>
       <div class="linha-morte"><span>Falhas</span><span class="pips">${pipsMorte('falhas', falhas)}</span></div>
       ${estado === 'caido' ? `
-        <button class="botao destaque largo morte-rolar" data-acao="rolar-morte">🎲 Rolar teste contra a morte</button>
+        <button class="botao destaque largo morte-rolar" data-acao="rolar-morte">${ic('dado')} Rolar teste contra a morte</button>
         <p class="dica">10 ou mais é sucesso, 1 conta duas falhas e 20 faz você voltar com 1 PV. Dano enquanto caído conta uma falha (duas se for crítico). Cura de qualquer valor acorda você.</p>
         <div class="botoes">
           <button class="botao" data-acao="morte-dano" data-n="1">Levei dano (+1)</button>
@@ -1212,7 +1213,7 @@ function cartaoConcentracao() {
     <section class="cartao conc-cartao ativa">
       <h2>Concentração</h2>
       <div class="conc-ativa">
-        <span class="conc-icone" aria-hidden="true">✦</span>
+        <span class="conc-icone" aria-hidden="true">${ic('brilho')}</span>
         <div class="conc-nome">
           <b>${esc(ativa)}</b>
           <small>${esc(s?.duracao || 'Duração não informada')}</small>
@@ -1224,7 +1225,7 @@ function cartaoConcentracao() {
         <button class="botao pequeno" data-acao="conc-rodada" data-d="1">+1 rodada</button>
       </div>
       <div class="botoes">
-        <button class="botao" data-acao="rolar" data-tipo="resist" data-arg="con">🎲 Teste CON <small data-calc="resist:con"></small></button>
+        <button class="botao" data-acao="rolar" data-tipo="resist" data-arg="con">${ic('dado')} Teste CON <small data-calc="resist:con"></small></button>
         <button class="botao perigo" data-acao="encerrar-concentracao">Encerrar</button>
       </div>
       <p class="dica abaixo">Levou dano? A CD é 10 ou metade do dano, o que for maior. Cair a 0 PV ou ficar incapacitado encerra a concentração.</p>
@@ -1233,8 +1234,8 @@ function cartaoConcentracao() {
   return `
     <section class="cartao conc-cartao">
       <h2>Concentração</h2>
-      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ' Conjure pela aba Magias (botão ✦ Conjurar) ou marque aqui sem gastar espaço:' : ''}</p>
-      ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">✦ ${esc(n)}</button>`).join('')}</div>` : ''}
+      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ` Conjure pela aba Magias (botão ${ic('brilho')} Conjurar) ou marque aqui sem gastar espaço:` : ''}</p>
+      ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">${ic('brilho')} ${esc(n)}</button>`).join('')}</div>` : ''}
       <details class="conc-outra" data-chave="conc-outra">
         <summary>Outra magia</summary>
         <div class="concentracao">
@@ -1402,6 +1403,57 @@ const organizando = new Set();
 // Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
 const descAbertas = new Set();
 
+// ---------- cartões recolhíveis: toque no título mostra ou esconde o conteúdo ----------
+const CHAVE_CARTOES = 'ficha-dnd:cartoes';
+const estadoCartoes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_CARTOES)) || {}; } catch { return {}; } })();
+const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+
+/** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
+function comecaRecolhido(aba, titulo, sec) {
+  if (aba === 'caracteristicas') return titulo !== 'Suas características e talentos' && !/faltam/i.test(sec.textContent);
+  if (aba === 'ficha') return Boolean(sec.querySelector('h2 small')) && /\d+\s*m$/.test(sec.querySelector('h2 small').textContent.trim()); // raça
+  if (aba === 'combate' && titulo === 'Condições') return !sec.querySelector('[aria-pressed="true"]');
+  if (aba === 'diario' && (titulo === 'Sessões' || titulo === 'NPCs conhecidos')) return Number(sec.querySelector('h2 small')?.textContent) > 3;
+  if (aba === 'ajustes' && titulo === 'Instalar no celular') return true;
+  return false;
+}
+
+function prepararCartoes(painel) {
+  if (!painel) return;
+  for (const sec of $$(':scope > section.cartao, :scope > .grade-cartoes > section.cartao', painel)) {
+    const h2 = $(':scope > h2', sec);
+    const titulo = h2 && tituloCartao(h2);
+    if (!titulo) continue;
+    const chave = `${abaAtual}:${titulo}`;
+    const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(abaAtual, titulo, sec);
+    sec.classList.add('recolhivel');
+    sec.classList.toggle('recolhido', fechado);
+    sec.dataset.cartao = chave;
+    h2.setAttribute('role', 'button');
+    h2.setAttribute('tabindex', '0');
+    h2.setAttribute('aria-expanded', String(!fechado));
+  }
+}
+
+function alternarCartao(sec, abrir = sec.classList.contains('recolhido')) {
+  sec.classList.toggle('recolhido', !abrir);
+  $(':scope > h2', sec)?.setAttribute('aria-expanded', String(abrir));
+  if (abrir) destacar(sec, 'anim-cartao');
+  estadoCartoes[sec.dataset.cartao] = !abrir;
+  try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
+  for (const t of $$('textarea', sec)) ajustarAltura(t);
+}
+
+document.addEventListener('click', (ev) => {
+  const h2 = ev.target.closest('section.recolhivel > h2');
+  if (!h2 || ev.target.closest('button, a, input, select, label, [data-calc]')) return;
+  alternarCartao(h2.parentElement);
+});
+document.addEventListener('keydown', (ev) => {
+  const h2 = ev.target.closest?.('section.recolhivel > h2');
+  if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
+});
+
 /**
  * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
  * versão compacta (só o nome, com ↑ ↓). A ordem é a mesma em todo o app e no PDF.
@@ -1446,7 +1498,7 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
       <div class="controles-ordem">
         <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="-1" ${primeiro ? 'disabled' : ''} aria-label="Subir">↑</button>
         <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="1" ${ultimo ? 'disabled' : ''} aria-label="Descer">↓</button>
-        <button class="icone ${m.oculta ? 'ativo' : ''}" data-acao="ocultar-magia" data-i="${i}" aria-label="${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}" aria-pressed="${m.oculta}">${m.oculta ? '🙈' : '👁'}</button>
+        <button class="icone ${m.oculta ? 'ativo' : ''}" data-acao="ocultar-magia" data-i="${i}" aria-label="${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}" aria-pressed="${m.oculta}">${ic(m.oculta ? 'olho-fechado' : 'olho')}</button>
       </div>` : '';
   const seletorEtiquetas = ficha.etiquetas.map((e) => chipEtiqueta(e,
     `role="button" tabindex="0" data-acao="etiqueta-magia" data-i="${i}" data-tag="${e.id}" aria-pressed="${(m.tags || []).includes(e.id)}"`)).join('');
@@ -1455,8 +1507,8 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
     <li class="magia ${m.oculta ? 'oculta' : ''}">
       <div class="magia-topo">
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
-        ${!modoOrganizar && podeConjurar(m) ? `<button class="icone conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}" title="Conjurar">✦</button>` : ''}
-        ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">📖</button>` : ''}
+        ${!modoOrganizar && podeConjurar(m) ? `<button class="icone conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}" title="Conjurar">${ic('brilho')}</button>` : ''}
+        ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">${ic('livro')}</button>` : ''}
         ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}
       </div>
@@ -1528,7 +1580,7 @@ function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, botaoAd
         <span class="dica">${ocultas && !modo ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">mostrar</button>` : ''}</span>
         ${itens.length ? `<button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>` : ''}
       </div>
-      ${modo ? '<p class="dica">Use ↑ ↓ para mudar a ordem dentro do nível e 👁 para ocultar ou mostrar.</p>' : ''}
+      ${modo ? `<p class="dica">Use ↑ ↓ para mudar a ordem dentro do nível e ${ic('olho')} para ocultar ou mostrar.</p>` : ''}
       <ul class="lista-magias">${lista || vazio}</ul>
       ${botaoAdicionar}
     </section>`;
@@ -1671,7 +1723,7 @@ function abaItens() {
       <button class="icone perigo" data-acao="remover" data-lista="inventario" data-i="${i}" aria-label="Remover item">✕</button>
       <div class="item-desc">
         ${it.magico ? `<div class="item-magico">
-          <span class="tag todas">✦ Mágico</span>
+          <span class="tag todas">${ic('brilho')} Mágico</span>
           ${it.sintonia ? `<button type="button" class="tag todas" data-acao="sintonizar" data-i="${i}" aria-pressed="${Boolean(it.sintonizado)}">${it.sintonizado ? '✓ Sintonizado' : 'Sintonizar'}</button>` : ''}
           ${bon.length ? `<small class="${ativo ? '' : 'inativo'}">${esc(bon.join(' · '))}${ativo ? '' : ' (sem efeito até sintonizar)'}</small>` : ''}
         </div>` : ''}
@@ -2502,7 +2554,7 @@ function abaCompanheiros() {
     const ataques = cp.acoes.map((a, k) => `
       <li class="comp-ataque">
         <span class="comp-ataque-nome">${esc(a.n || 'Ataque')}</span>
-        <button type="button" class="botao pequeno" data-acao="comp-acerto" data-uid="${cp.uid}" data-k="${k}">🎲 ${comSinal(Number(a.acerto) || 0)}</button>
+        <button type="button" class="botao pequeno" data-acao="comp-acerto" data-uid="${cp.uid}" data-k="${k}">${ic('dado')} ${comSinal(Number(a.acerto) || 0)}</button>
         ${a.dano ? `<button type="button" class="botao pequeno" data-acao="comp-dano" data-uid="${cp.uid}" data-k="${k}">${esc(a.dano)}${a.tipo ? ` <small>${esc(a.tipo)}</small>` : ''}</button>` : ''}
       </li>`).join('');
     const editarAtaques = cp.acoes.map((a, k) => `
@@ -2528,7 +2580,7 @@ function abaCompanheiros() {
         <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="1" aria-label="Dar 1 PV">+</button>
         <div class="comp-barra"><i style="width:${pct}%"></i></div>
       </div>
-      ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="tag todas" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">✦ ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
+      ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="tag todas" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">${ic('brilho')} ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
       <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(deslocEfetivo(cp.uid) || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
       <div class="comp-atrs">${atrs}</div>
       ${ataques ? `<ul class="comp-ataques">${ataques}</ul>` : ''}
@@ -3000,6 +3052,7 @@ function render() {
   $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
   atualizarCalculos();
   for (const t of $$('textarea', main)) ajustarAltura(t);
+  prepararCartoes($('#painel', main));
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
   for (const p of $$('.desc-ataque', main)) {
     const aberta = descAbertas.has(p.textContent);
@@ -3017,6 +3070,7 @@ function irPara(aba) {
   const antes = abaAtual;
   const mudou = aba !== antes;
   if (mudou) rolagemDasAbas[antes] = window.scrollY;
+  rolagemAntesDaJanela = null; // mudou de lugar: não volta para a rolagem de antes da janela
   abaAtual = aba;
   sessionStorage.setItem('ficha-dnd:aba', aba);
   ultimaAbaDoGrupo[grupoDaAba(aba)] = aba;
@@ -3384,6 +3438,7 @@ function trocarPara(nova) {
   organizando.clear();
   filtroEtiqueta = '';
   estavaAcimaDaCarga = null;
+  rolagemAntesDaJanela = null;
   render();
   window.scrollTo(0, 0);
   destacar($('#painel'), 'anim-aba');
@@ -4299,7 +4354,7 @@ function rolarAgora() {
   consumirUmaVez(r);
   $('#rl-de-novo').hidden = r.tipo === 'morte';
   $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
-  $('#rl-dano').textContent = r.naturais.includes(20) ? '🎲 Dano crítico' : '🎲 Dano';
+  $('#rl-dano').innerHTML = `${ic('dado')} ${r.naturais.includes(20) ? 'Dano crítico' : 'Dano'}`;
 
   historicoRolagens.unshift({ titulo: r.titulo, texto: totais.join(' · ') + (r.modo === 'van' ? ' (vantagem)' : r.modo === 'des' ? ' (desvantagem)' : r.modo === 'critico' ? ' (crítico)' : '') });
   historicoRolagens.length = Math.min(historicoRolagens.length, 12);
@@ -4781,7 +4836,7 @@ async function abrirInfoMagia(s, minha) {
     ${minha?.notas?.trim() ? `<p class="im-notas"><b>Suas notas:</b> ${esc(minha.notas.trim())}</p>` : ''}`;
   const iMinha = minha ? ficha.magia.lista.indexOf(minha) : -1;
   $('#im-acoes').innerHTML = `
-    ${iMinha >= 0 && podeConjurar(minha) ? `<button type="button" class="botao destaque" data-acao="conjurar" data-i="${iMinha}">✦ Conjurar</button>` : ''}
+    ${iMinha >= 0 && podeConjurar(minha) ? `<button type="button" class="botao destaque" data-acao="conjurar" data-i="${iMinha}">${ic('brilho')} Conjurar</button>` : ''}
     ${d ? `<button type="button" class="botao destaque" data-acao="es-magia-info" data-id="${s.id}" ${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? 'disabled' : ''}>${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? '✓ Já está nos ataques' : '+ Pôr nos ataques'}</button>` : ''}
     <a class="botao" href="${esc(linkMagia(nome, s?.en || minha?.nomeEn || ''))}" target="_blank" rel="noopener">Buscar em português ↗</a>`;
   const texto = $('#im-texto');
@@ -5009,6 +5064,8 @@ function irParaResultado2(r) {
   const sel = e.campos[r.campo]?.[0] || e.campos[0]?.[0];
   const el = sel && $(sel, $('#conteudo'));
   if (el) {
+    const cartao = el.closest('section.recolhido');
+    if (cartao) alternarCartao(cartao, true);
     for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
     if (el.tagName === 'DETAILS') el.open = true;
     if (el.tagName === 'TEXTAREA') ajustarAltura(el);
@@ -5072,8 +5129,8 @@ function abaMesa() {
       <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
         <small>${a.modo === 'resist' ? `CD <span data-calc="cdAtaque:${a.uid}"></span> ${esc(nomeAtr(a.resistAtr))}` : a.modo === 'auto' ? 'Acerta sempre' : `<span data-calc="acerto:${a.uid}"></span>`} · <span data-calc="dano:${a.uid}"></span></small></div>
       <div class="mesa-ataque-botoes">
-        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">🎲 Ataque</button>`}
-        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">🎲 Dano</button>
+        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
+        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
       </div>
     </li>`).join('');
 
@@ -5087,7 +5144,7 @@ function abaMesa() {
     const cab = Number(m.nivel) !== nivelAnt ? `<li class="subtitulo"><span>${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º`}</span></li>` : '';
     nivelAnt = Number(m.nivel);
     const s = MAGIAS.find((x) => x.id === m.srd);
-    return `${cab}<li class="mesa-magia-item"><button class="mesa-magia" data-acao="info-magia" data-i="${i}">${esc(m.nome || 'Magia')}${s?.conc ? ' <small>C</small>' : ''}</button>${podeConjurar(m) ? `<button class="mesa-conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}">✦</button>` : ''}</li>`;
+    return `${cab}<li class="mesa-magia-item"><button class="mesa-magia" data-acao="info-magia" data-i="${i}">${esc(m.nome || 'Magia')}${s?.conc ? ' <small>C</small>' : ''}</button>${podeConjurar(m) ? `<button class="mesa-conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}">${ic('brilho')}</button>` : ''}</li>`;
   }).join('');
 
   return `
@@ -5109,7 +5166,7 @@ function abaMesa() {
     <section class="cartao">
       <div class="mesa-nums">
         <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
-        <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa 🎲</small></button>
+        <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
         <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
         <div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
         <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>
@@ -5128,7 +5185,7 @@ function abaMesa() {
 
     ${recursos ? `<section class="cartao"><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
 
-    ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ✦ para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
+    ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 
     <section class="cartao">
       <div class="botoes">
@@ -5251,7 +5308,7 @@ function desenharSubida() {
       <button type="button" class="tag todas" data-acao="nv-modo" data-modo="rolar" aria-pressed="${subida.modo === 'rolar'}">Rolar 1d${faces}</button>
       <button type="button" class="tag todas" data-acao="nv-modo" data-modo="manual" aria-pressed="${subida.modo === 'manual'}">Digitar</button>
     </div>
-    ${subida.modo === 'rolar' ? `<button type="button" class="botao largo" data-acao="nv-rolar">${subida.rolado ? `🎲 Saiu ${subida.rolado}. Rolar de novo` : `🎲 Rolar 1d${faces}`}</button>` : ''}
+    ${subida.modo === 'rolar' ? `<button type="button" class="botao largo" data-acao="nv-rolar">${subida.rolado ? `${ic('dado')} Saiu ${subida.rolado}. Rolar de novo` : `${ic('dado')} Rolar 1d${faces}`}</button>` : ''}
     ${subida.modo === 'manual' ? `<label class="campo"><span>PV ganhos neste nível (total, já com CON)</span><input id="nv-manual" type="number" inputmode="numeric" min="0" value="${esc(subida.manual)}"></label>` : ''}
     <p class="nv-pv">${ganho === null ? 'Role ou digite os PV.' : subida.modo === 'manual'
       ? `+<b>${ganho}</b> PV → máximo <b>${ficha.pv.max + ganho}</b>`
@@ -5450,8 +5507,19 @@ HTMLDialogElement.prototype.showModal = function abrirAnimado() {
     this.classList.remove('fechando');
     return;
   }
+  // Guarda onde a página estava: no iPhone o teclado de um campo da janela rola a página por baixo.
+  if (!document.querySelector('dialog[open]')) rolagemAntesDaJanela = window.scrollY;
   return abrirNativo.call(this);
 };
+// Ao fechar a última janela, a página volta para onde estava antes de abrir.
+let rolagemAntesDaJanela = null;
+document.addEventListener('close', (ev) => {
+  if (!(ev.target instanceof HTMLDialogElement) || rolagemAntesDaJanela === null) return;
+  if (document.querySelector('dialog[open]')) return;
+  const y = rolagemAntesDaJanela;
+  rolagemAntesDaJanela = null;
+  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}, true);
 // Botões de formulário method="dialog" e a tecla Esc também passam pela animação.
 document.addEventListener('submit', (ev) => {
   const form = ev.target;

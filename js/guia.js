@@ -1,5 +1,7 @@
 // Guia rápido de D&D 5e para quem está começando. Texto próprio, resumindo as regras básicas.
 
+import { ic } from './icones.js';
+
 export const SECOES = [
   ['comeco', 'Como o jogo funciona', `
     <p>Um jogador é o <b>Mestre</b>: ele descreve o mundo, interpreta os outros personagens e decide o que acontece. Os outros jogadores controlam um personagem cada.</p>
@@ -15,7 +17,7 @@ export const SECOES = [
     <p>O jogo usa sete dados: d4, d6, d8, d10, d12, d20 e o d100 (dois d10, um para dezenas e outro para unidades). O número diz quantas faces o dado tem.</p>
     <p><b>2d6+3</b> quer dizer: role dois dados de 6 faces, some os resultados e some 3.</p>
     <p>O <b>d20</b> é o dado principal: ele decide se você acerta ataques e se passa nos testes. Os outros servem quase sempre para dano e cura.</p>
-    <p class="dica">No app, toque em 🎲 ao lado de perícias, resistências, iniciativa e ataques para rolar.</p>`],
+    <p class="dica">No app, toque no ${ic('dado')} ao lado de perícias, resistências, iniciativa e ataques para rolar.</p>`],
 
   ['testes', 'Testes: d20 + modificador', `
     <p>Quase tudo se resolve assim: role <b>1d20</b>, some o modificador e compare com um número alvo.</p>

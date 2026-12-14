@@ -22,7 +22,7 @@
     <button class="topo-retrato" id="topo-retrato" aria-label="Abrir a ficha do personagem">
       <img id="topo-foto" alt="" hidden>
       <span id="topo-inicial" aria-hidden="true">?</span>
-      <b class="topo-insp" id="topo-insp" hidden title="Inspiração">★</b>
+      <b class="topo-insp" id="topo-insp" hidden title="Inspiração"></b>
     </button>
     <button class="topo-nome" id="topo-trocar" aria-label="Trocar de personagem">
       <strong><span id="topo-nome">Novo personagem</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
@@ -72,7 +72,7 @@
           <h2 id="sel-titulo">Magias</h2>
           <p class="dica" id="sel-sub"></p>
         </div>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <input id="sel-busca" type="search" placeholder="Buscar magia (português ou inglês)" autocomplete="off">
       <div class="tags" id="sel-niveis"></div>
@@ -116,7 +116,7 @@
           <h2 id="pers-titulo">Personagens</h2>
           <p class="dica">Todos ficam salvos neste aparelho.</p>
         </div>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <ul class="lista-personagens" id="pers-lista"></ul>
       <div class="botoes">
@@ -143,7 +143,10 @@
 
   <dialog id="rolagem" class="folha" aria-labelledby="rl-titulo">
     <form method="dialog">
-      <h2 id="rl-titulo">Rolagem</h2>
+      <div class="sel-cabecalho">
+        <h2 id="rl-titulo">Rolagem</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
       <div class="tags rl-modos" id="rl-modos"></div>
       <div class="tags rl-extras" id="rl-extras" hidden></div>
       <div class="rl-resultado">
@@ -153,11 +156,10 @@
       </div>
       <div class="botoes">
         <button type="button" class="botao" data-acao="rl-de-novo" id="rl-de-novo">Rolar de novo</button>
-        <button type="button" class="botao destaque" data-acao="rl-dano" id="rl-dano" hidden>🎲 Dano</button>
+        <button type="button" class="botao destaque" data-acao="rl-dano" id="rl-dano" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg> Dano</button>
       </div>
       <h3>Anteriores</h3>
       <ul class="rl-historico" id="rl-historico"></ul>
-      <button class="botao fantasma largo" value="fechar">Fechar</button>
     </form>
   </dialog>
 
@@ -168,7 +170,7 @@
           <h2 id="es-titulo">Escolher</h2>
           <p class="dica" id="es-sub"></p>
         </div>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <input id="es-busca" type="search" placeholder="Buscar" autocomplete="off">
       <ul class="lista-magias" id="es-lista"></ul>
@@ -179,7 +181,7 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <h2 id="im-titulo">Magia</h2>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="im-meta"></div>
       <div class="botoes" id="im-acoes"></div>
@@ -191,7 +193,7 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <h2 id="bs-titulo">Buscar na ficha</h2>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <input id="bs-texto" type="search" placeholder="NPC, magia, item, anotação..." autocomplete="off" enterkeyhint="search" aria-label="Buscar">
       <div id="bs-resultados" class="bs-resultados"></div>
@@ -202,7 +204,7 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <h2 id="bn-titulo">Receber bônus</h2>
-        <button class="botao" value="fechar">Cancelar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="bn-corpo" class="bn-corpo"></div>
     </form>
@@ -212,7 +214,7 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <h2 id="cj-titulo">Conjurar</h2>
-        <button class="botao" value="fechar">Cancelar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="cj-corpo" class="cj-corpo"></div>
     </form>
@@ -233,7 +235,7 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <h2 id="cp-titulo">Compartilhar ficha</h2>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <p class="dica">Quem abrir o link ou ler o QR code recebe uma cópia desta ficha como personagem novo. A ficha vai dentro do próprio link, sem passar por servidor. A foto não vai junto, e mudanças feitas depois não sincronizam.</p>
       <label class="marcador"><input type="checkbox" id="cp-diario"><span>Incluir o diário de campanha</span></label>
@@ -249,7 +251,7 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <h2 id="dd-titulo">Rolar dados</h2>
-        <button class="botao" value="fechar">Fechar</button>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <p class="dica">Toque nos dados para montar a rolagem. Toque de novo para somar mais um.</p>
       <div class="dd-dados" id="dd-dados"></div>
@@ -260,7 +262,7 @@
       </div>
       <div class="botoes">
         <button type="button" class="botao" data-acao="dd-limpar">Limpar</button>
-        <button type="button" class="botao destaque" data-acao="dd-rolar">🎲 Rolar</button>
+        <button type="button" class="botao destaque" data-acao="dd-rolar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg> Rolar</button>
       </div>
     </form>
   </dialog>

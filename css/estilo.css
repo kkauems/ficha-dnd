@@ -1464,3 +1464,41 @@ main { overflow-x: clip; }
 .ver-mais { display: block; margin: 2px 0 0 15px; font-size: 13px; }
 .mesa-ataque-botoes { display: flex; gap: 6px; flex: none; }
 .mesa-ataque-botoes .botao { min-height: 38px; padding: 6px 10px; }
+
+/* Ícones desenhados (no lugar dos emojis) */
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ic.ic-cheio { fill: currentColor; stroke: none; }
+.dado .ic { width: 20px; height: 20px; color: var(--destaque); }
+.dado-atr .ic { width: 16px; height: 16px; }
+.botao .ic { margin-right: 2px; }
+.icone .ic { width: 20px; height: 20px; }
+.icone.conjurar .ic, .mesa-conjurar .ic { width: 18px; height: 18px; }
+.morte-icone .ic { width: 32px; height: 32px; }
+.conc-icone .ic { width: 22px; height: 22px; }
+.topo-insp { display: inline-flex; align-items: center; justify-content: center; gap: 1px; }
+.topo-insp .ic { width: 12px; height: 12px; vertical-align: 0; }
+#topo-pv-icone .ic { width: 15px; height: 15px; }
+.mesa-num small .ic { width: 13px; height: 13px; }
+
+/* Fechar das janelas: só um X */
+.fechar-x {
+  flex: none; width: 40px; height: 40px; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--borda); background: var(--cartao-2); color: var(--texto); cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.fechar-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.fechar-x:active { transform: scale(0.9); }
+.sel-cabecalho { align-items: center; }
+
+/* Cartões recolhíveis */
+section.recolhivel > h2 { cursor: pointer; user-select: none; -webkit-user-select: none; position: relative; padding-right: 26px; }
+section.recolhivel > h2::after {
+  content: ""; position: absolute; right: 2px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
+  transform: rotate(45deg); transition: transform 0.25s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+section.recolhivel.recolhido > h2::after { transform: rotate(-45deg); margin-top: -4px; }
+section.recolhivel.recolhido > :not(h2) { display: none !important; }
+section.recolhivel.recolhido > h2 { margin-bottom: 0; }
+section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 6px; }
+.anim-cartao > :not(h2) { animation: entrar 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
