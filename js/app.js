@@ -1049,8 +1049,17 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
     </li>`;
 }
 
+// Níveis recolhidos na aba Magias: só muda a tela, a magia continua pronta na Mesa.
+const CHAVE_RECOLHIDOS = 'ficha-dnd:recolhidos';
+const recolhidos = new Set((() => { try { return JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS)) || []; } catch { return []; } })());
+const chaveRecolhido = (chave, nivel) => `${ficha.id}:${chave}:${nivel}`;
+function alternarRecolhido(k) {
+  if (recolhidos.has(k)) recolhidos.delete(k); else recolhidos.add(k);
+  try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify([...recolhidos])); } catch { /* sem espaço */ }
+}
+
 /** Lista de magias de um cartão, agrupada por nível, na ordem escolhida pelo jogador. */
-function listaMagias(itens, modoOrganizar) {
+function listaMagias(itens, modoOrganizar, chave = '') {
   const filtrados = itens
     .filter(({ m }) => !filtroEtiqueta || (m.tags || []).includes(filtroEtiqueta))
     .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel)); // sort estável: mantém a ordem manual
@@ -1058,16 +1067,17 @@ function listaMagias(itens, modoOrganizar) {
 
   return niveis.map((nivel) => {
     const doNivel = filtrados.filter(({ m }) => Number(m.nivel) === nivel);
-    const visiveis = doNivel.filter(({ m }) => modoOrganizar || !m.oculta);
-    const algumaVisivel = doNivel.some(({ m }) => !m.oculta);
+    const kRec = chaveRecolhido(chave, nivel);
+    const recolhido = !modoOrganizar && recolhidos.has(kRec);
+    const visiveis = recolhido ? [] : doNivel.filter(({ m }) => modoOrganizar || !m.oculta);
     const contagem = String(doNivel.length);
     const cab = `
       <li class="subtitulo">
         <span>${nivel === 0 ? 'Truques' : `${nivel}º nível`}</span>
         <small>${contagem}</small>
-        <button class="olho" data-acao="ocultar-nivel" data-is="${doNivel.map(({ i }) => i).join(',')}"
-          aria-label="${algumaVisivel ? 'Ocultar' : 'Mostrar'} magias deste nível" aria-pressed="${!algumaVisivel}">
-          ${algumaVisivel ? 'Ocultar' : 'Mostrar'}</button>
+        ${modoOrganizar ? '' : `<button class="olho" data-acao="recolher-nivel" data-k="${esc(kRec)}"
+          aria-label="${recolhido ? 'Mostrar' : 'Recolher'} magias deste nível" aria-expanded="${!recolhido}">
+          ${recolhido ? 'Mostrar' : 'Recolher'}</button>`}
       </li>`;
     return cab + visiveis.map(({ m, i }, k) =>
       itemMagia(m, i, modoOrganizar, k === 0, k === visiveis.length - 1)).join('');
@@ -1077,7 +1087,7 @@ function listaMagias(itens, modoOrganizar) {
 function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, botaoAdicionar }) {
   const modo = organizando.has(chave);
   const ocultas = itens.filter(({ m }) => m.oculta).length;
-  const lista = listaMagias(itens, modo);
+  const lista = listaMagias(itens, modo, chave);
   const vazio = itens.length
     ? (filtroEtiqueta ? '<li class="vazio">Nenhuma magia com esta etiqueta.</li>' : '<li class="vazio">Todas as magias estão ocultas.</li>')
     : '<li class="vazio">Nenhuma magia ainda.</li>';
@@ -1086,7 +1096,7 @@ function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, botaoAd
       <h2>${titulo} <small>${subtitulo}</small></h2>
       ${topo}
       <div class="barra-lista">
-        <span class="dica">${ocultas && !modo ? `${ocultas} oculta${ocultas > 1 ? 's' : ''}` : ''}</span>
+        <span class="dica">${ocultas && !modo ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">mostrar</button>` : ''}</span>
         ${itens.length ? `<button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>` : ''}
       </div>
       ${modo ? '<p class="dica">Use ↑ ↓ para mudar a ordem dentro do nível e 👁 para ocultar ou mostrar.</p>' : ''}
@@ -3209,6 +3219,13 @@ async function aoClicar(ev) {
     case 'mover-magia':
       moverMagia(Number(alvo.dataset.i), Number(alvo.dataset.dir));
       break;
+    case 'recolher-nivel':
+      alternarRecolhido(alvo.dataset.k);
+      return render();
+    case 'mostrar-ocultas':
+      for (const m of ficha.magia.lista) m.oculta = false;
+      toast('Magias ocultas voltaram a aparecer', 'sucesso');
+      break;
     case 'ocultar-nivel': {
       const magias = alvo.dataset.is.split(',').map((j) => ficha.magia.lista[Number(j)]).filter(Boolean);
       const ocultar = magias.some((m) => !m.oculta);
@@ -4048,6 +4065,7 @@ function abaMesa() {
     if (m.oculta) return false;
     return magiaPronta(m);
   }).sort((x, y) => Number(x.m.nivel) - Number(y.m.nivel));
+  const ocultasProntas = ficha.magia.lista.filter((m) => m.oculta && (m.nome || '').trim() && magiaPronta(m)).length;
   let nivelAnt = null;
   const listaMagias = magias.map(({ m, i }) => {
     const cab = Number(m.nivel) !== nivelAnt ? `<li class="subtitulo"><span>${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º`}</span></li>` : '';
@@ -4091,7 +4109,7 @@ function abaMesa() {
 
     ${recursos ? `<section class="cartao"><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
 
-    ${listaMagias ? `<section class="cartao"><h2>Magias prontas</h2><ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ✦ para conjurar.</p></section>` : ''}
+    ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ✦ para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 
     <section class="cartao">
       <div class="botoes">
