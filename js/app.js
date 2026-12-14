@@ -1691,7 +1691,7 @@ function desenharSeletor() {
   const busca = seletor.busca.trim().toLowerCase();
   const jaTem = new Set(ficha.magia.lista.filter((m) => m.classeUid === seletor.classeUid && m.srd).map((m) => m.srd));
   const confere = (m) => (seletor.nivel === 'todos' || String(m.nivel) === seletor.nivel)
-    && (!busca || m.nome.toLowerCase().includes(busca) || m.en.toLowerCase().includes(busca));
+    && (!busca || m.nome.toLowerCase().includes(busca) || m.en.toLowerCase().includes(busca) || (m.alt || '').toLowerCase().includes(busca));
   const filtradas = disponiveis.filter(confere);
 
   // Ao pesquisar, mostra também magias de outras listas (patronos, domínios, talentos...), até o círculo que a classe conjura.
@@ -1827,7 +1827,17 @@ const ABAS = {
   ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, magias: abaMagias, itens: abaItens, notas: abaNotas, guia: guiaHTML, ajuda: abaAjuda,
 };
 
+/** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
+const magiaPorId = new Map(MAGIAS.map((m) => [m.id, m]));
+function atualizarNomesMagias() {
+  for (const m of ficha.magia.lista) {
+    const s = magiaPorId.get(m.srd);
+    if (s?.alt && m.nome === s.alt) m.nome = s.nome;
+  }
+}
+
 function render() {
+  atualizarNomesMagias();
   const main = $('#conteudo');
   const rolagem = window.scrollY;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
@@ -2924,9 +2934,9 @@ function desenharEscolha() {
       const dano = d.porNivel ? d.porNivel[1] : d.dano;
       return itemEscolha('es-magia', s.id, s.nome, `${s.nivel === 0 ? 'Truque' : `${s.nivel}º nível`} · ${dano} ${d.tipo} · ${modo}`, { feito: jaTem.has(`magia:${s.id}`) });
     };
-    const suas = MAGIAS.filter((s) => idsMinhas.has(s.id) && confere(s.nome, s.en));
+    const suas = MAGIAS.filter((s) => idsMinhas.has(s.id) && confere(s.nome, s.en, s.alt));
     if (suas.length) html += `<li class="subtitulo"><span>Suas magias</span></li>${suas.map(linha).join('')}`;
-    const outras = busca ? MAGIAS.filter((s) => !idsMinhas.has(s.id) && ataqueDeMagia(s.id) && confere(s.nome, s.en)) : [];
+    const outras = busca ? MAGIAS.filter((s) => !idsMinhas.has(s.id) && ataqueDeMagia(s.id) && confere(s.nome, s.en, s.alt)) : [];
     if (outras.length) html += `<li class="subtitulo"><span>Outras magias</span></li>${outras.map(linha).join('')}`;
     if (!busca) html += '<li class="vazio">Busque para ver outras magias de dano.</li>';
   } else if (escolha.tipo === 'opcao') {
@@ -3102,6 +3112,37 @@ function bonusDanoCaracteristicas(a) {
 
 let descricoesSRD = null;
 
+// Formatação simples das descrições: **negrito**, listas (- ), tabelas (| a | b |) e títulos (#####).
+function realcar(t) {
+  return esc(t).replace(/\*\*\*(.+?)\*\*\*/g, '<b>$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
+
+function textoRico(linhas) {
+  const html = [];
+  let i = 0;
+  while (i < linhas.length) {
+    const l = linhas[i];
+    if (l.startsWith('|')) {
+      const linhasTab = [];
+      while (i < linhas.length && linhas[i].startsWith('|')) linhasTab.push(linhas[i++]);
+      const celulas = (x) => x.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+      const [cab, ...resto] = linhasTab;
+      const corpo = resto.filter((x) => !/^\|[\s|:-]+\|$/.test(x));
+      html.push(`<div class="im-tabela"><table><thead><tr>${celulas(cab).map((c) => `<th>${realcar(c)}</th>`).join('')}</tr></thead><tbody>${corpo.map((x) => `<tr>${celulas(x).map((c) => `<td>${realcar(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    } else if (l.startsWith('- ')) {
+      const itens = [];
+      while (i < linhas.length && linhas[i].startsWith('- ')) itens.push(linhas[i++].slice(2));
+      html.push(`<ul>${itens.map((x) => `<li>${realcar(x)}</li>`).join('')}</ul>`);
+    } else {
+      i++;
+      if (!l.trim()) continue;
+      const tit = l.match(/^#+\s*(.+)$/);
+      html.push(tit ? `<h4>${realcar(tit[1])}</h4>` : `<p>${realcar(l)}</p>`);
+    }
+  }
+  return html.join('');
+}
+
 async function abrirInfoMagia(s, minha) {
   const dlg = $('#info-magia');
   const nome = s?.nome || minha?.nome || 'Magia';
@@ -3128,14 +3169,14 @@ async function abrirInfoMagia(s, minha) {
   if (!dlg.open) dlg.showModal();
   if (!s || s.livro) return;
   try {
-    descricoesSRD ||= (await import('./dados/descricoes.js')).DESCRICOES;
+    descricoesSRD ||= (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
     const info = descricoesSRD[s.id];
     if (!info) throw new Error('sem texto');
     texto.innerHTML = `
-      <p class="dica">Texto oficial do SRD 5.1, em inglês.</p>
-      ${info.d.map((p) => `<p>${esc(p)}</p>`).join('')}
-      ${info.h?.length ? `<h3>At Higher Levels</h3>${info.h.map((p) => `<p>${esc(p)}</p>`).join('')}` : ''}
-      ${info.m ? `<p class="dica">Material: ${esc(info.m)}</p>` : ''}`;
+      ${textoRico(info.d)}
+      ${info.h?.length ? `<h3>Em níveis superiores</h3>${textoRico(info.h)}` : ''}
+      ${info.m ? `<p class="dica">Material: ${esc(info.m)}</p>` : ''}
+      <p class="dica im-fonte">Tradução livre do SRD 5.1 (licença CC-BY-4.0). Os nomes seguem a tradução oficial; o texto pode diferir do livro.</p>`;
   } catch {
     texto.innerHTML = '<p class="dica">Não consegui carregar a descrição. Use o botão de busca.</p>';
   }

@@ -3,7 +3,7 @@ Uso: python3 -I gerar_srd.py <pasta_dos_json> <arquivo_saida>
 """
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nomes_pt import NOMES
+from nomes_pt import NOMES, NOMES_ANTIGOS
 from caracteristicas_pt import traduzir
 
 pasta, saida = sys.argv[1], sys.argv[2]
@@ -51,6 +51,7 @@ for sp in ler('5e-SRD-Spells.json'):
     magias.append({
         'id': sp['index'],
         'nome': NOMES[sp['name']],
+        **({'alt': NOMES_ANTIGOS[sp['name']]} if sp['name'] in NOMES_ANTIGOS else {}),
         'en': sp['name'],
         'nivel': sp['level'],
         'escola': ESCOLAS[sp['school']['index']],

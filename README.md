@@ -10,7 +10,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Ataques com acerto e dano calculados
 - Rolar dados com um toque: perícias, testes de atributo, resistências, iniciativa, ataque e dano (com vantagem, desvantagem e crítico) e teste contra a morte, com histórico; exaustão e condições já sugerem desvantagem
 - Ataques prontos: armas do SRD, magias de dano (truques sobem de dano nos níveis 5, 11 e 17, Rajada Mística em raios com Rajada Agonizante) e Arma de Sopro do draconato
-- Descrição das magias do SRD (texto em inglês) com um toque, sem sair do app
+- Descrição das magias do SRD em português com um toque, sem sair do app (tradução livre do SRD 5.1, com tabelas e listas)
 - Escolhas de classe e raça com pré-requisitos: invocações, Dádiva do Pacto, metamagia, estilos de luta, manobras, inimigo favorito, totens, disciplinas, infusões, ancestralidade dracônica...
 - Multiclasse: nível total, dados de vida por classe e espaços de magia pela regra de multiclasse (com magia de pacto do Bruxo separada)
 - Magias separadas por classe e por nível (truques, 1º nível...), cada classe com seu atributo, CD e ataque mágico
@@ -59,7 +59,7 @@ Ao mudar qualquer arquivo, aumente `VERSAO` em `sw.js` para os celulares baixare
 
 ## Dados do SRD
 
-As magias (com tempo, alcance, componentes e duração), as características de classe e as raças vêm do SRD 5.1. Os nomes foram traduzidos para o português pela ficha e podem ser diferentes da tradução oficial. Para gerar `js/dados/srd.js` de novo:
+As magias (com tempo, alcance, componentes e duração), as características de classe e as raças vêm do SRD 5.1. Os nomes seguem a tradução oficial em português (o nome antigo usado pela ficha continua funcionando na busca). As descrições em `js/dados/descricoes-pt.js` são uma tradução livre feita para esta ficha a partir do texto em inglês do SRD; não são o texto do livro em português. O gerador abaixo recria só o `descricoes.js` em inglês, que fica como referência. Para gerar `js/dados/srd.js` de novo:
 
 ```sh
 mkdir -p /tmp/srd && cd /tmp/srd

@@ -1044,3 +1044,13 @@ button.mesa-num { cursor: pointer; border-color: var(--destaque); }
 .cor-livre[aria-pressed="true"] { background-image: none; }
 .cor-livre input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .cor-livre span { font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); pointer-events: none; }
+
+/* ---------- descrição das magias: listas e tabelas ---------- */
+.im-texto ul { margin: 0 0 10px; padding-left: 20px; line-height: 1.5; }
+.im-texto li { margin-bottom: 4px; }
+.im-texto h4 { font-size: 14px; margin: 12px 0 6px; }
+.im-tabela { overflow-x: auto; margin: 0 0 10px; }
+.im-tabela table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.im-tabela th, .im-tabela td { border: 1px solid var(--borda, rgba(127,127,127,.35)); padding: 4px 8px; text-align: left; vertical-align: top; }
+.im-tabela th { background: color-mix(in srgb, var(--destaque) 15%, transparent); }
+.im-fonte { margin-top: 14px; font-size: 12px; }
