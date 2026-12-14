@@ -4316,6 +4316,16 @@ document.addEventListener('cancel', (ev) => {
 const medirTopo = () => document.documentElement.style.setProperty('--topo-h', `${$('.topo').offsetHeight}px`);
 window.addEventListener('resize', medirTopo);
 medirTopo();
+
+// No fim da página o botão de dados some, para não cobrir o último card.
+const fabNoFim = () => {
+  const fim = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
+  const rola = document.documentElement.scrollHeight > window.innerHeight + 4;
+  $('#chip-dados')?.classList.toggle('no-fim', fim && rola);
+};
+window.addEventListener('scroll', fabNoFim, { passive: true });
+window.addEventListener('resize', fabNoFim);
+new MutationObserver(fabNoFim).observe($('main') || document.body, { childList: true, subtree: true });
 render();
 setTimeout(lembrarBackup, 1500);
 receberFichaDoLink();

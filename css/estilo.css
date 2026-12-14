@@ -1226,7 +1226,9 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 }
 .fab-dados svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
 .fab-dados:active { transform: scale(0.94); }
-body { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 84px); }
+body { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 20px); }
+.fab-dados { transition: opacity 0.2s, transform 0.2s; }
+.fab-dados.no-fim { opacity: 0; transform: translateY(16px) scale(0.8); pointer-events: none; }
 
 /* ---------- caído a 0 PV ---------- */
 .cartao.morte { border: 1px solid var(--borda); margin-top: 0; padding-top: 14px; }
