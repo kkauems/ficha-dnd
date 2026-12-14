@@ -78,7 +78,9 @@ export function normalizar(dadosBrutos) {
     bonus: {
       ca: Number(it?.bonus?.ca) || 0, desloc: Number(it?.bonus?.desloc) || 0,
       ataque: String(it?.bonus?.ataque ?? ''), dano: String(it?.bonus?.dano ?? ''), resist: String(it?.bonus?.resist ?? ''),
-      ataqueUid: String(it?.bonus?.ataqueUid ?? ''),
+      // Antes era um ataque só (ataqueUid); agora: todos, nenhum ou os marcados.
+      alcance: ['todos', 'alguns', 'nenhum'].includes(it?.bonus?.alcance) ? it.bonus.alcance : (it?.bonus?.ataqueUid ? 'alguns' : 'todos'),
+      ataques: Array.isArray(it?.bonus?.ataques) ? it.bonus.ataques.map(String) : (it?.bonus?.ataqueUid ? [String(it.bonus.ataqueUid)] : []),
     },
   }));
   ficha.ataques = ficha.ataques.map((a) => ({ descricao: '', ...a, uid: a.uid || novoUid() }));

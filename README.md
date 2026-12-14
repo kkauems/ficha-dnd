@@ -15,6 +15,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Itens mágicos (Aventura → Itens): marque o item como mágico, com ou sem sintonização (até 3), e os bônus de CA, deslocamento, ataque, dano e resistências somam sozinhos; CA alternativa (Combate) troca entre "base" e "com escudo"; receber bônus de outro jogador (Combate/Mesa → Efeitos ativos)
 - PDF: texto que não cabe numa caixa vai inteiro para uma página de continuação (a caixa mostra "Texto completo na pág. X"), texto justificado, páginas numeradas e páginas opcionais com a descrição de cada magia
 - Estilos de luta automáticos: Duelismo (+2 de dano), Arquearia (+2 no acerto), Defesa (+1 na CA com armadura) e Combate com Armas Grandes (rola de novo 1 e 2 no dano)
+- Itens mágicos: o bônus de ataque e dano vale em todos os ataques, em nenhum ou só nos marcados (dá para marcar no item ou no próprio ataque)
 - Busca (lupa acima do botão de dados, ou tecla /): procura no personagem aberto, inclusive nos seus textos (diário, NPCs, história, notas), e leva direto ao lugar; magias que você ainda não tem aparecem num grupo à parte
 - Compartilhar a ficha por link ou QR code (Mais → Backup): a ficha vai comprimida no próprio link, sem servidor; QR code gerado com [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
 - Diário de campanha por personagem (Aventura → Diário, com as anotações gerais): sessões, missões abertas e concluídas, NPCs com atitude e busca

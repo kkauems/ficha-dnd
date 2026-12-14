@@ -1412,18 +1412,15 @@ details[data-chave="ca-alt"] { margin: 8px 0 14px; }
 .im-pagina { position: relative; }
 .pd-rodape { position: absolute; right: 18px; bottom: 4px; font-size: 8px; color: #777; }
 
-/* Busca: presa ao topo, para o teclado do celular não cobrir nem empurrar o campo */
+/* Busca: sobe de baixo como a janela dos dados, encaixada acima do teclado do celular.
+   Cresce com os resultados até perto do topo, sem encostar nele. */
 dialog#busca {
-  margin: 0 auto auto; top: var(--vv-topo, 0px);
-  height: auto; max-height: calc(var(--vv-altura, 100dvh) - 8px); min-height: 0;
-  border-radius: 0 0 18px 18px;
-  padding-top: calc(14px + env(safe-area-inset-top));
+  margin: auto auto var(--vv-baixo, 0px);
+  height: auto; min-height: 0;
+  max-height: calc(var(--vv-altura, 100dvh) - 56px - env(safe-area-inset-top));
   overflow: hidden;
 }
-dialog#busca[open] { display: flex; flex-direction: column; animation: descer-topo 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
-dialog#busca.fechando { animation: subir-topo 0.18s ease-in forwards; }
+dialog#busca[open] { display: flex; flex-direction: column; }
 dialog#busca form { height: auto; min-height: 0; flex: 1; display: flex; flex-direction: column; }
-dialog#busca .bs-resultados { overflow-y: auto; min-height: 0; flex: 1; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+dialog#busca .bs-resultados { overflow-y: auto; min-height: 0; flex: 1; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
 dialog#busca #bs-texto { text-align: left; font-size: 17px; }
-@keyframes descer-topo { from { transform: translateY(-100%); } to { transform: none; } }
-@keyframes subir-topo { to { transform: translateY(-100%); } }

@@ -567,6 +567,7 @@ function abaCombate() {
           ${(temEstilo('duelismo') || temEstilo('armas-grandes')) && ataqueDeArmaCorpo(a) ? marcador(`ataques.${i}.semEstilo`, 'Não usar o estilo de luta neste ataque').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
           ${marcador(`ataques.${i}.somarMod`, 'Somar modificador ao dano')}
         </div>
+        ${itensNoAtaque(a)}
         ${texto(`ataques.${i}.descricao`, 'Descrição (arma mágica, propriedades, efeitos)', 3)}
       </details>
     </li>`).join('');
@@ -869,15 +870,33 @@ function catDoItem(it) {
 }
 const ehNumero = (v) => /^[+-]?\d+$/.test(String(v ?? '').trim());
 /** Bônus fixos (números) dos itens ativos: já entram no acerto, no dano e nas resistências mostrados. */
+/** Itens mágicos com bônus de ataque/dano: marcar ou desmarcar aqui muda a mesma escolha do item. */
+function itensNoAtaque(a) {
+  const itens = ficha.inventario.map((it, k) => ({ it, k })).filter(({ it }) => it.magico && (String(it.bonus.ataque).trim() || String(it.bonus.dano).trim()));
+  if (!itens.length) return '';
+  return `<div class="marcadores item-ataques"><small>Bônus de itens mágicos neste ataque</small>${itens.map(({ it, k }) => {
+    const vale = valeNoAtaque({ item: true, alcance: it.bonus.alcance, ataques: it.bonus.ataques }, a.uid);
+    const det = [it.bonus.ataque && `${it.bonus.ataque} no acerto`, it.bonus.dano && `${it.bonus.dano} no dano`].filter(Boolean).join(', ');
+    return `<label class="marcador"><input type="checkbox" data-acao="ataque-item" data-item="${k}" data-uid="${esc(a.uid)}" ${vale ? 'checked' : ''}><span>${esc(it.nome || 'Item mágico')} <small>(${esc(det)}${itemAtivo(it) ? '' : ', sem efeito até sintonizar'})</small></span></label>`;
+  }).join('')}</div>`;
+}
+
+/** Se o bônus de ataque/dano de um item vale neste ataque: em todos, em nenhum ou só nos marcados. */
+function valeNoAtaque(ef, ataqueUid) {
+  if (!ef.item) return !ef.ataqueUid || ef.ataqueUid === ataqueUid;
+  if (ef.alcance === 'nenhum') return false;
+  if (ef.alcance === 'alguns') return Boolean(ataqueUid) && ef.ataques.includes(ataqueUid);
+  return true;
+}
 function bonusFixoItens(campo, ataqueUid) {
   return efeitosItens().reduce((soma, ef) => {
     if (!ehNumero(ef.cat[campo])) return soma;
-    if (ef.ataqueUid && (campo === 'ataque' || campo === 'dano') && ataqueUid !== ef.ataqueUid) return soma;
+    if ((campo === 'ataque' || campo === 'dano') && !valeNoAtaque(ef, ataqueUid)) return soma;
     return soma + Number(ef.cat[campo]);
   }, 0);
 }
 const efeitosItens = () => ficha.inventario.filter(itemAtivo)
-  .map((it) => ({ uid: `item:${it.uid}`, nome: it.nome || 'Item mágico', alvos: [{ tipo: 'eu' }], proprio: true, item: true, ataqueUid: it.bonus?.ataqueUid || '', cat: catDoItem(it) }))
+  .map((it) => ({ uid: `item:${it.uid}`, nome: it.nome || 'Item mágico', alvos: [{ tipo: 'eu' }], proprio: true, item: true, alcance: it.bonus?.alcance || 'todos', ataques: it.bonus?.ataques || [], cat: catDoItem(it) }))
   .filter((ef) => Object.keys(ef.cat).length);
 const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? (companheiroPorUid(a.uid)?.nome || 'companheiro') : (a.nome || 'outra criatura'));
 /** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
@@ -1003,7 +1022,7 @@ function extrasDaRolagem(r) {
   if (!campo) return [];
   return efeitosDe(r.compUid).flatMap((ef) => {
     const cat = catEfeito(ef);
-    if (ef.ataqueUid && (campo === 'ataque' || campo === 'dano') && r.uid !== ef.ataqueUid) return [];
+    if ((campo === 'ataque' || campo === 'dano') && !valeNoAtaque(ef, r.uid)) return [];
     if (ef.item && ehNumero(cat?.[campo]) && (campo === 'resist' || r.uid)) return []; // já está no número
     return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
   });
@@ -1610,7 +1629,10 @@ function abaItens() {
     `<label class="moeda" title="${m.titulo}"><small>${m.nome}</small>${campo(`moedas.${m.id}`, { tipo: 'number', min: 0, modo: 'numeric' })}</label>`).join('');
 
   const sintonizados = ficha.inventario.filter((x) => x.magico && x.sintonia && x.sintonizado).length;
-  const opcoesAtaque = [['', 'Todos os ataques'], ...ficha.ataques.map((a) => [a.uid, a.nome || 'Ataque sem nome'])];
+  const opcoesAlcance = [['todos', 'Todos os ataques'], ['alguns', 'Só nos ataques que eu marcar'], ['nenhum', 'Nenhum ataque']];
+  const escolhaAtaques = (it, i) => (it.bonus.alcance !== 'alguns' ? '' : ficha.ataques.length
+    ? `<div class="item-ataques">${ficha.ataques.map((a) => `<label class="marcador"><input type="checkbox" data-acao="item-ataque" data-i="${i}" data-uid="${esc(a.uid)}" ${it.bonus.ataques.includes(a.uid) ? 'checked' : ''}><span>${esc(a.nome || 'Ataque sem nome')}</span></label>`).join('')}</div>`
+    : '<p class="dica">Você ainda não tem ataques em Combate.</p>');
   const itens = ficha.inventario.map((it, i) => {
     const bon = resumoEfeito(catDoItem(it));
     const ativo = itemAtivo(it);
@@ -1640,8 +1662,9 @@ function abaItens() {
             ${campo(`inventario.${i}.bonus.ataque`, { rotulo: 'Ataque', placeholder: '1', rerender: true })}
             ${campo(`inventario.${i}.bonus.dano`, { rotulo: 'Dano', placeholder: '1', rerender: true })}
             ${campo(`inventario.${i}.bonus.resist`, { rotulo: 'Resistências', placeholder: '1', rerender: true })}
-            ${selecao(`inventario.${i}.bonus.ataqueUid`, opcoesAtaque, { rotulo: 'Ataque e dano valem em', rerender: true })}
-          </div>` : ''}
+            ${selecao(`inventario.${i}.bonus.alcance`, opcoesAlcance, { rotulo: 'Ataque e dano valem em', rerender: true })}
+          </div>
+          ${escolhaAtaques(it, i)}` : ''}
         </details>
       </div>
     </li>`;
@@ -3050,7 +3073,7 @@ function novoItem(lista, alvo) {
     const nivel = calc.classe(classeUid)?.conj === 'meia' ? 1 : 0;
     return { uid: novoUid(), nome: '', nivel, preparada: false, notas: '', classeUid, oculta: false, tags: [] };
   }
-  return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, ataqueUid: '' } };
+  return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } };
 }
 
 function aplicarPV(tipo) {
@@ -3394,6 +3417,27 @@ async function aoClicar(ev) {
       return rolarAgora();
     case 'rl-de-novo':
       return rolarAgora();
+    case 'ataque-item': {
+      const it = ficha.inventario[Number(alvo.dataset.item)];
+      if (!it) return;
+      const b = it.bonus;
+      const uid = alvo.dataset.uid;
+      if (b.alcance === 'todos') b.ataques = ficha.ataques.map((x) => x.uid);
+      if (b.alcance === 'nenhum') b.ataques = [];
+      const lista = new Set(b.ataques);
+      if (alvo.checked) lista.add(uid); else lista.delete(uid);
+      b.ataques = [...lista];
+      b.alcance = ficha.ataques.every((x) => lista.has(x.uid)) ? 'todos' : lista.size ? 'alguns' : 'nenhum';
+      break;
+    }
+    case 'item-ataque': {
+      const it = ficha.inventario[Number(alvo.dataset.i)];
+      if (!it) return;
+      const lista = new Set(it.bonus.ataques);
+      if (alvo.checked) lista.add(alvo.dataset.uid); else lista.delete(alvo.dataset.uid);
+      it.bonus.ataques = [...lista];
+      break;
+    }
     case 'sintonizar': {
       const it = ficha.inventario[Number(alvo.dataset.i)];
       if (!it) return;
@@ -4838,13 +4882,14 @@ async function abrirBusca() {
   }
 }
 
-/** A busca fica presa ao topo e encolhe para a parte da tela que o teclado deixa livre. */
+/** A busca fica logo acima do teclado e encolhe para a parte da tela que ele deixa livre. */
 function ajustarBuscaAoTeclado() {
   const vv = window.visualViewport;
   const dlg = $('#busca');
   if (!vv || !dlg) return;
   dlg.style.setProperty('--vv-altura', `${Math.round(vv.height)}px`);
-  dlg.style.setProperty('--vv-topo', `${Math.round(vv.offsetTop)}px`);
+  // Parte de baixo da tela coberta pelo teclado (no iPhone a página não encolhe sozinha).
+  dlg.style.setProperty('--vv-baixo', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
 }
 window.visualViewport?.addEventListener('resize', ajustarBuscaAoTeclado);
 window.visualViewport?.addEventListener('scroll', ajustarBuscaAoTeclado);
