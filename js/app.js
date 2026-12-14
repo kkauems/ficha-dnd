@@ -1478,6 +1478,11 @@ function abaNotas() {
       ${texto('notas', 'Anotações', 8)}
     </section>
     <section class="cartao">
+      <h2>Compartilhar</h2>
+      <p class="dica">Mande a ficha para o mestre ou para outro aparelho por link ou QR code.</p>
+      <button class="botao largo" data-acao="compartilhar">Compartilhar ficha</button>
+    </section>
+    <section class="cartao">
       <h2>Imprimir</h2>
       <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém.</p>
       <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
@@ -2759,6 +2764,12 @@ async function aoClicar(ev) {
       ficha.magia.pactoUsados = 0;
       toast('Espaços de pacto recuperados', 'sucesso');
       break;
+    case 'compartilhar':
+      return abrirCompartilhar();
+    case 'cp-copiar':
+      return copiarLink();
+    case 'cp-enviar':
+      return enviarLink();
     case 'exportar':
       return exportarComAviso();
     case 'importar':
@@ -2793,6 +2804,78 @@ async function aoEscolherArquivo(ev) {
     toast(`Não consegui importar: ${e.message}`, 'erro');
   } finally {
     ev.target.value = '';
+  }
+}
+
+// ---------- compartilhar por link ou QR code ----------
+
+let linkAtual = '';
+
+async function gerarCompartilhamento() {
+  const { criarLink, qrSVG } = await import('./compartilhar.js');
+  linkAtual = await criarLink(ficha, { diario: $('#cp-diario').checked });
+  const svg = qrSVG(linkAtual);
+  $('#cp-qr').innerHTML = svg
+    ? `${svg}<p class="dica">Aponte a câmera do outro celular para o código.</p>`
+    : '<p class="dica">Esta ficha é grande demais para caber num QR code. Use “Copiar link” ou “Enviar…”.' + ($('#cp-diario').checked ? ' Sem o diário ela pode caber.' : '') + '</p>';
+}
+
+async function abrirCompartilhar() {
+  if (!('CompressionStream' in window)) {
+    toast('Este navegador não consegue compartilhar por link. Use “Exportar ficha”.', 'erro');
+    return;
+  }
+  $('#cp-qr').innerHTML = '<p class="dica">Gerando…</p>';
+  $('#cp-enviar').hidden = !navigator.share;
+  $('#compartilhar').showModal();
+  try {
+    await gerarCompartilhamento();
+  } catch (e) {
+    $('#cp-qr').innerHTML = `<p class="dica">Não consegui gerar o link: ${esc(e.message)}</p>`;
+  }
+}
+
+async function copiarLink() {
+  try {
+    await navigator.clipboard.writeText(linkAtual);
+    toast('Link copiado', 'sucesso');
+  } catch {
+    toast('Não consegui copiar. Use “Enviar…”.', 'erro');
+  }
+}
+
+async function enviarLink() {
+  try {
+    await navigator.share({ title: `Ficha de ${ficha.nome || 'personagem'}`, url: linkAtual });
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento.', 'erro');
+  }
+}
+
+/** Se o app foi aberto por um link de ficha, oferece importar como personagem novo. */
+async function receberFichaDoLink() {
+  if (!location.hash.startsWith('#ficha=')) return;
+  const hash = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const { lerLink } = await import('./compartilhar.js');
+    const dados = await lerLink(hash);
+    const nome = String(dados?.nome || '').trim();
+    const ok = await confirmar({
+      titulo: `Importar a ficha${nome ? ` de ${nome}` : ''}?`,
+      texto: 'Ela entra como um personagem novo neste aparelho, sem apagar nenhum.',
+      botao: 'Importar',
+      perigo: false,
+    });
+    if (!ok) return;
+    const nova = await importarJSON(new Blob([JSON.stringify(dados)]));
+    salvarAgora(ficha);
+    salvarAgora(nova);
+    trocarPara(nova);
+    irPara('ficha');
+    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');
+  } catch (e) {
+    toast(`Não consegui abrir a ficha do link: ${e.message}`, 'erro', { duracao: 6000 });
   }
 }
 
@@ -3557,6 +3640,7 @@ document.addEventListener('input', aoEditar);
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'arquivo-importar') return aoEscolherArquivo(ev);
   if (ev.target.id === 'arquivo-foto') return aoEscolherFoto(ev);
+  if (ev.target.id === 'cp-diario') return gerarCompartilhamento();
   if (ev.target.id === 'tema-cor-livre') {
     window.FichaTema.salvar({ ...window.FichaTema.ler(), cor: ev.target.value });
     return render();
@@ -3663,3 +3747,5 @@ pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual]) abaAtual = 'ficha';
 render();
 setTimeout(lembrarBackup, 1500);
+receberFichaDoLink();
+window.addEventListener('hashchange', receberFichaDoLink);

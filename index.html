@@ -187,6 +187,22 @@
     </form>
   </dialog>
 
+  <dialog id="compartilhar" class="folha alta" aria-labelledby="cp-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="cp-titulo">Compartilhar ficha</h2>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <p class="dica">Quem abrir o link ou ler o QR code recebe uma cópia desta ficha como personagem novo. A ficha vai dentro do próprio link, sem passar por servidor. A foto não vai junto, e mudanças feitas depois não sincronizam.</p>
+      <label class="marcador"><input type="checkbox" id="cp-diario"><span>Incluir o diário de campanha</span></label>
+      <div id="cp-qr" class="cp-qr"></div>
+      <div class="botoes">
+        <button type="button" class="botao" data-acao="cp-copiar">Copiar link</button>
+        <button type="button" class="botao destaque" data-acao="cp-enviar" id="cp-enviar">Enviar…</button>
+      </div>
+    </form>
+  </dialog>
+
   <input id="arquivo-importar" type="file" accept="application/json,.json" hidden>
 
   <div id="impressao" class="impressao" aria-hidden="true"></div>

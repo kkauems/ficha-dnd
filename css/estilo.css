@@ -1074,3 +1074,7 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .tag.atitude.neutro { --cor: var(--suave); }
 .tag.atitude.hostil { --cor: var(--perigo); }
 #busca-npc { margin-top: 6px; }
+
+/* ---------- compartilhar ---------- */
+.cp-qr { text-align: center; margin: 12px 0; }
+.cp-qr svg { width: 100%; max-width: 300px; height: auto; background: #fff; border-radius: 12px; }
