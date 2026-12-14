@@ -95,6 +95,7 @@ export function normalizar(dadosBrutos) {
       uid: r.uid || novoUid(), nome: String(r.nome || ''), preset: String(r.preset || ''),
       classeUid: String(r.classeUid || ''), max: Number(r.max) || 0, usados: Number(r.usados) || 0,
       recarga: ['auto', 'curto', 'longo', 'nenhum'].includes(r.recarga) ? r.recarga : 'longo',
+      descricao: String(r.descricao || ''),
     }));
   ficha.caracteristicas = ficha.caracteristicas
     .filter((c) => c && typeof c === 'object')

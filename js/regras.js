@@ -210,6 +210,7 @@ export function fichaNova() {
     exaustao: 0,
     escolhasRaca: {}, // { idDoGrupo: [idsDosItens] } — ancestralidade dracônica...
     concentracao: '', // magia em que está concentrado
+    concRodada: 1, // rodada da concentração atual
     recursos: [], // { uid, nome, preset, classeUid, max, usados, recarga: auto|curto|longo|nenhum }
     ca: 10,
     iniciativaBonus: 0,

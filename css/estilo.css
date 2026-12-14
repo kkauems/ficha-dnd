@@ -320,7 +320,7 @@ details[open] summary { margin-bottom: 6px; }
 .classe .marcador { min-height: 36px; }
 
 h3 { margin: 14px 0 6px; font-size: 13px; color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
-.lista-dv li { display: grid; grid-template-columns: 1fr 72px 52px; gap: 8px; align-items: center; min-height: 48px; }
+.lista-dv li { display: grid; grid-template-columns: 1fr 72px 52px; gap: 8px; align-items: center; min-height: 48px; padding: 8px 0; }
 .lista-dv li + li { border-top: 1px solid var(--borda); }
 .lista-dv input { text-align: center; }
 .lista-dv small { color: var(--suave); }
@@ -1177,7 +1177,12 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .dd-linha input { text-align: center; font-size: 18px; font-weight: 600; }
 
 /* Sub-abas grudadas logo abaixo do topo ao rolar a página. */
-.sub-abas { position: sticky; top: calc(var(--topo-h, 64px) + 6px); z-index: 5; box-shadow: 0 -7px 0 var(--fundo), 0 6px 14px rgba(0, 0, 0, 0.18); }
+/* A faixa inteira (com fundo) gruda, para os cards de baixo não aparecerem nas bordas. */
+.sub-abas-fixas {
+  position: sticky; top: var(--topo-h, 64px); z-index: 5;
+  margin: -12px -12px 0; padding: 12px 12px 8px;
+  background: var(--fundo);
+}
 
 /* ---------- topo enxuto: retrato, nome e um bloco só para PV e CA ---------- */
 .topo { gap: 10px; }
@@ -1235,3 +1240,49 @@ body { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 84px); }
 .estado-caido .morte-topo h2 { color: var(--perigo); }
 .morte-rolar { margin: 10px 0 6px; min-height: 52px; font-size: 17px; }
 .cartao.morte .botoes { margin-top: 6px; }
+
+/* ---------- fechar janelas com animação e espaço na rolagem ---------- */
+dialog.folha.fechando { animation: descer 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
+dialog.folha.fechando::backdrop { animation: sumir 0.2s ease-in forwards; }
+@keyframes descer { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes sumir { from { opacity: 1; } to { opacity: 0; } }
+.rl-resultado { margin-bottom: 14px; }
+
+/* Seções que abrem e fecham (detalhes) deslizam, onde o navegador permite. */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    height: 0; overflow: clip;
+    transition: height 0.22s ease, content-visibility 0.22s allow-discrete;
+  }
+  details[open]::details-content { height: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  details::details-content { transition: none; }
+}
+
+/* ---------- concentração e aviso de caído ---------- */
+.conc-cartao.ativa { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 7%, var(--cartao)); }
+.conc-ativa { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; }
+.conc-icone {
+  width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px;
+  background: color-mix(in srgb, var(--destaque) 18%, transparent); color: var(--destaque);
+  animation: conc-brilho 2.4s ease-in-out infinite;
+}
+@keyframes conc-brilho { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--destaque) 12%, transparent); } }
+.conc-nome { display: flex; flex-direction: column; min-width: 0; }
+.conc-nome b { font-size: 19px; color: var(--destaque); overflow-wrap: anywhere; }
+.conc-nome small { color: var(--suave); font-size: 13px; }
+.conc-rodadas { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.conc-rodadas > span { flex: 1; color: var(--suave); font-size: 14px; }
+.conc-rodadas b { color: var(--texto); font-size: 16px; }
+.conc-rodadas em { color: var(--aviso); font-style: normal; }
+.conc-cartao .botoes small { color: var(--suave); font-size: 12px; margin-left: 4px; }
+.conc-opcoes { margin: 6px 0 4px; }
+.conc-opcoes .tag { cursor: pointer; min-height: 36px; padding: 4px 12px; background: var(--cartao-2); font: inherit; color: var(--texto); }
+.conc-outra summary { cursor: pointer; color: var(--suave); font-size: 14px; padding: 8px 0; }
+.aviso-caido { display: flex; align-items: center; gap: 12px; border-color: var(--aviso); background: color-mix(in srgb, var(--aviso) 10%, var(--cartao)); }
+.aviso-caido > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.aviso-caido small { color: var(--suave); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .conc-icone { animation: none; } }
+.conc-cartao .botoes .botao { white-space: nowrap; }

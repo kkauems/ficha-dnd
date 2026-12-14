@@ -553,6 +553,7 @@ function abaCombate() {
 
   return `
     ${secaoMorte()}
+    ${avisoCaido()}
     <section class="cartao pv">
       <h2>Pontos de vida</h2>
       <div class="pv-placar">
@@ -691,22 +692,92 @@ function secaoMorte() {
     </section>`;
 }
 
+/** Magia em concentração: a da lista da ficha com esse nome, se houver. */
+function magiaConcentrada() {
+  const nome = ficha.concentracao.trim().toLowerCase();
+  if (!nome) return null;
+  const m = ficha.magia.lista.find((x) => (x.nome || '').trim().toLowerCase() === nome);
+  return m?.srd ? magiaPorId.get(m.srd) : MAGIAS.find((x) => x.nome.toLowerCase() === nome) || null;
+}
+
+/** Quantas rodadas (6 s) cabem na duração: "até 1 minuto" = 10. */
+function rodadasDaDuracao(texto) {
+  const t = String(texto || '').toLowerCase();
+  const n = Number((t.match(/(\d+)/) || [])[1]) || 1;
+  if (/rodada/.test(t)) return n;
+  if (/minuto/.test(t)) return n * 10;
+  if (/hora/.test(t)) return n * 600;
+  return 0;
+}
+
+function cartaoConcentracao() {
+  const ativa = ficha.concentracao.trim();
+  const s = magiaConcentrada();
+  const total = rodadasDaDuracao(s?.duracao);
+  const rodada = Number(ficha.concRodada) || 1;
+  const nomes = [...new Set(ficha.magia.lista.map((m) => (m.nome || '').trim()).filter(Boolean))];
+  const deConc = ficha.magia.lista
+    .filter((m) => !m.oculta && m.srd && magiaPorId.get(m.srd)?.conc)
+    .map((m) => m.nome.trim()).filter((n, i, a) => n && a.indexOf(n) === i);
+  if (ativa) {
+    const passou = total && rodada > total;
+    return `
+    <section class="cartao conc-cartao ativa">
+      <h2>Concentração</h2>
+      <div class="conc-ativa">
+        <span class="conc-icone" aria-hidden="true">✦</span>
+        <div class="conc-nome">
+          <b>${esc(ativa)}</b>
+          <small>${esc(s?.duracao || 'Duração não informada')}</small>
+        </div>
+      </div>
+      <div class="conc-rodadas">
+        <span>Rodada <b>${rodada}</b>${total && total <= 100 ? ` de ${total}` : ''}${passou ? ' · <em>a duração acabou</em>' : ''}</span>
+        <button class="botao pequeno" data-acao="conc-rodada" data-d="-1" aria-label="Voltar uma rodada" ${rodada <= 1 ? 'disabled' : ''}>−</button>
+        <button class="botao pequeno" data-acao="conc-rodada" data-d="1">+1 rodada</button>
+      </div>
+      <div class="botoes">
+        <button class="botao" data-acao="rolar" data-tipo="resist" data-arg="con">🎲 Teste CON <small data-calc="resist:con"></small></button>
+        <button class="botao perigo" data-acao="encerrar-concentracao">Encerrar</button>
+      </div>
+      <p class="dica abaixo">Levou dano? A CD é 10 ou metade do dano, o que for maior. Cair a 0 PV ou ficar incapacitado encerra a concentração.</p>
+    </section>`;
+  }
+  return `
+    <section class="cartao conc-cartao">
+      <h2>Concentração</h2>
+      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ' Toque numa magia ao conjurá-la:' : ''}</p>
+      ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">✦ ${esc(n)}</button>`).join('')}</div>` : ''}
+      <details class="conc-outra" data-chave="conc-outra">
+        <summary>Outra magia</summary>
+        <div class="concentracao">
+          <input data-campo="concentracao" data-rerender list="lista-concentracao" value="" placeholder="Nome da magia" autocomplete="off" aria-label="Magia em concentração">
+        </div>
+        <datalist id="lista-concentracao">${nomes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      </details>
+    </section>`;
+}
+
+/** Acordou caído: um aviso com o botão de levantar. */
+function avisoCaido() {
+  if (!ficha.condicoes.includes('caido') || estadoVida() !== 'ok') return '';
+  return `
+    <section class="cartao aviso-caido">
+      <div>
+        <b>Você está caído</b>
+        <small>Levantar gasta metade do seu deslocamento (${esc(ficha.deslocamento)}). Até lá, ataques corpo a corpo contra você têm vantagem.</small>
+      </div>
+      <button class="botao destaque" data-acao="levantar">Levantar</button>
+    </section>`;
+}
+
 function cartaoEstado() {
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
-  const nomesMagias = [...new Set(ficha.magia.lista.map((m) => (m.nome || '').trim()).filter(Boolean))];
   const ex = ficha.exaustao;
   return `
+    ${cartaoConcentracao()}
     <section class="cartao">
-      <h2>Concentração</h2>
-      <div class="concentracao ${ficha.concentracao ? 'ativa' : ''}">
-        <input data-campo="concentracao" data-rerender list="lista-concentracao" value="${esc(ficha.concentracao)}"
-          placeholder="Nenhuma magia" autocomplete="off" aria-label="Magia em concentração">
-        ${ficha.concentracao ? '<button class="botao" data-acao="encerrar-concentracao">Encerrar</button>' : ''}
-      </div>
-      <datalist id="lista-concentracao">${nomesMagias.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-      <p class="dica abaixo">Ao levar dano concentrado, o app lembra do teste de Constituição (CD 10 ou metade do dano).</p>
-
-      <h3>Condições</h3>
+      <h2>Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''}</h2>
       <div class="tags condicoes">
         ${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</span>`).join('')}
       </div>
@@ -760,8 +831,10 @@ function cartaoRecursos() {
           ${controleRecurso(r, i)}
           <small class="restam">${livres} de ${temPreset ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}</small>
         </div>
+        ${r.descricao?.trim() ? `<p class="desc-ataque">${esc(r.descricao.trim())}</p>` : ''}
         <details data-chave="recurso-${r.uid}">
-          <summary>Editar</summary>
+          <summary>${r.descricao?.trim() ? 'Editar' : 'Editar ou adicionar descrição'}</summary>
+          ${texto(`recursos.${i}.descricao`, 'Descrição (o que faz, como usar, custo)', 3)}
           <div class="grade-2">
             ${temPreset ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
             ${selecao(`recursos.${i}.recarga`, opcoes, { rotulo: 'Recupera no', rerender: true })}
@@ -2166,8 +2239,10 @@ function subAbas() {
   const abas = GRUPOS[grupoDaAba(abaAtual)];
   if (!abas || abas.length < 2) return '';
   return `
-    <div class="sub-abas" role="tablist">
-      ${abas.map(([id, nome]) => `<button role="tab" data-aba="${id}" aria-selected="${id === abaAtual}">${nome}</button>`).join('')}
+    <div class="sub-abas-fixas">
+      <div class="sub-abas" role="tablist">
+        ${abas.map(([id, nome]) => `<button role="tab" data-aba="${id}" aria-selected="${id === abaAtual}">${nome}</button>`).join('')}
+      </div>
     </div>`;
 }
 
@@ -2248,6 +2323,7 @@ function aoEditar(ev) {
   }
   if (caminho === 'racaId') aplicarRaca(anterior);
   if (caminho === 'pv.atual' && ev.type === 'change') ajustarQueda(Number(anterior) || 0);
+  if (caminho === 'concentracao' && valor !== anterior) ficha.concRodada = 1;
   const troca = caminho.match(/^classes\.(\d+)\.classe$/);
   if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
   salvar(ficha);
@@ -2315,7 +2391,7 @@ function novoItem(lista, alvo) {
   if (lista === 'diario.missoes') return { uid: novoUid(), titulo: '', quem: '', notas: '', feita: false };
   if (lista === 'diario.npcs') return { uid: novoUid(), nome: '', papel: '', local: '', atitude: '', notas: '' };
   if (lista === 'caracteristicas') return { uid: novoUid(), nome: '', origem: '', descricao: '' };
-  if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo' };
+  if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo', descricao: '' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
   if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
   if (lista === 'magia.lista') {
@@ -2404,7 +2480,8 @@ function aplicarPV(tipo) {
     render();
     destacar($('.pv-atual'), 'pulso-cura');
     const curado = pv.atual - antes;
-    toast(curado ? `+${curado} PV${voltou ? '. Você acorda, ainda caído: levantar gasta metade do deslocamento.' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso', voltou ? { duracao: 6000 } : undefined);
+    toast(curado ? `+${curado} PV${voltou ? '. Você acorda, ainda caído.' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso',
+      voltou ? { duracao: 7000, acao: { texto: 'Levantar', aoClicar: () => { tirarCondicao('caido'); salvarAgora(ficha); render(); } } } : undefined);
   }
   navigator.vibrate?.(15);
 }
@@ -2836,6 +2913,20 @@ async function aoClicar(ev) {
       if (ficha.exaustao > antes) toast(`Exaustão ${ficha.exaustao}: ${EXAUSTAO[ficha.exaustao]}`, ficha.exaustao >= 6 ? 'erro' : 'aviso');
       break;
     }
+    case 'levantar':
+      tirarCondicao('caido');
+      toast('De pé!', 'sucesso');
+      break;
+    case 'concentrar': {
+      const antes = ficha.concentracao.trim();
+      ficha.concentracao = alvo.dataset.nome;
+      ficha.concRodada = 1;
+      if (antes && antes !== ficha.concentracao) toast(`${antes} encerrada: só dá para manter uma concentração.`, 'aviso');
+      break;
+    }
+    case 'conc-rodada':
+      ficha.concRodada = Math.max(1, (Number(ficha.concRodada) || 1) + Number(alvo.dataset.d));
+      break;
     case 'encerrar-concentracao':
       toast(`Concentração em ${ficha.concentracao} encerrada`, 'info');
       ficha.concentracao = '';
@@ -2860,7 +2951,7 @@ async function aoClicar(ev) {
       if (!p || (!c && !p.raca)) return;
       ficha.recursos.push({
         uid: novoUid(), nome: p.nome, preset: p.id, classeUid: c?.uid || '',
-        max: p.max(c, (atr) => get('mod', atr)), usados: 0, recarga: 'auto',
+        max: p.max(c, (atr) => get('mod', atr)), usados: 0, recarga: 'auto', descricao: p.descricao || '',
       });
       salvarAgora(ficha);
       render();
@@ -3877,6 +3968,7 @@ function abaMesa() {
 
   return `
     ${secaoMorte()}
+    ${avisoCaido()}
     <section class="cartao mesa-pv ${estadoPV}">
       <div class="mesa-pv-topo">
         <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
@@ -4178,6 +4270,48 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) abaAtual = 'ficha';
+// ---------- janelas (folhas) descem ao fechar ----------
+// O navegador fecha o <dialog> na hora; aqui ele desce animado e só então fecha de verdade.
+const fecharNativo = HTMLDialogElement.prototype.close;
+const abrirNativo = HTMLDialogElement.prototype.showModal;
+const DURACAO_FECHAR = 200;
+HTMLDialogElement.prototype.close = function fecharAnimado(valor) {
+  if (!this.open) return;
+  const semAnimacao = !this.classList.contains('folha') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (semAnimacao) return fecharNativo.call(this, valor);
+  if (this._fechando) return;
+  this.classList.add('fechando');
+  this._fechando = setTimeout(() => {
+    this._fechando = null;
+    this.classList.remove('fechando');
+    fecharNativo.call(this, valor);
+  }, DURACAO_FECHAR);
+};
+HTMLDialogElement.prototype.showModal = function abrirAnimado() {
+  if (this._fechando) {
+    // Reaberta enquanto descia: cancela o fechamento e sobe de novo.
+    clearTimeout(this._fechando);
+    this._fechando = null;
+    this.classList.remove('fechando');
+    return;
+  }
+  return abrirNativo.call(this);
+};
+// Botões de formulário method="dialog" e a tecla Esc também passam pela animação.
+document.addEventListener('submit', (ev) => {
+  const form = ev.target;
+  const dlg = form.closest?.('dialog.folha');
+  if (ev.defaultPrevented || !dlg || form.getAttribute('method') !== 'dialog') return;
+  ev.preventDefault();
+  dlg.close(ev.submitter?.value ?? '');
+});
+document.addEventListener('cancel', (ev) => {
+  const dlg = ev.target;
+  if (ev.defaultPrevented || !dlg.matches?.('dialog.folha')) return;
+  ev.preventDefault();
+  dlg.close('');
+}, true);
+
 // As sub-abas grudam logo abaixo do topo; a altura do topo muda com a área segura do aparelho.
 const medirTopo = () => document.documentElement.style.setProperty('--topo-h', `${$('.topo').offsetHeight}px`);
 window.addEventListener('resize', medirTopo);
