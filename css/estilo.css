@@ -145,6 +145,13 @@ input[type="text"], input[type="number"], input:not([type]), select, textarea {
   font-size: 16px; /* evita zoom automático no iPhone */
 }
 textarea { resize: vertical; line-height: 1.45; }
+/* No iPhone o Safari ignora min-height em select e o deixa mais baixo que os campos ao lado:
+   altura fixa, igual à dos campos de texto. */
+select { height: 44px; line-height: normal; }
+input[type="date"], input[type="time"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 44px; padding: 9px 11px;
+  border-radius: 10px; border: 1px solid var(--borda); background: var(--fundo); font-size: 16px; text-align: left;
+}
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--destaque); outline-offset: 0; border-color: transparent; }
 input[type="number"] { -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
 input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
