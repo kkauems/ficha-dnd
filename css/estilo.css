@@ -1521,3 +1521,5 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
   .cartao { padding-left: 12px; padding-right: 12px; }
   .topo-status b { font-size: 15px; }
 }
+.pd-ca-alt { margin: -4px 2px 0 !important; font-size: 9.5px; }
+.pd-itens .pd-magico { color: #1a1a1a; font-style: italic; }

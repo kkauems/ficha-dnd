@@ -1959,9 +1959,21 @@ function htmlImpressao() {
     <table class="pd-tabela"><tr><th>Nome</th><th>Bônus</th><th>Dano/Tipo</th></tr>${linhasAtaque.join('')}</table>
     <div class="pd-pauta">${resumoConj ? `<p class="pd-peq">${resumoConj}</p>` : ''}</div>`;
 
+  // CA e deslocamento permanentes: itens mágicos ativos e estilo Defesa entram; magias não (passam).
+  const catsItens = efeitosItens().map((e) => e.cat);
+  const caPDF = (valor) => caComEfeitos(Number(valor) + (temEstilo('defesa') ? 1 : 0), catsItens, get('mod', 'des'));
+  const caPrincipal = caPDF(f.ca);
+  const casAlt = (f.caAlt || []).filter((x) => (x.nome || '').trim() || Number(x.valor));
+  const linhaCAs = casAlt.length
+    ? `<p class="pd-peq pd-ca-alt">CA ${esc(caPrincipal)} normal · ${casAlt.map((x) => `${esc(x.nome || 'Alternativa')}: <b>${esc(caPDF(x.valor))}</b>`).join(' · ')}</p>`
+    : '';
   const moedas = MOEDAS.map((m) => `<div class="pd-moeda"><small>${m.nome}</small><b>${Number(f.moedas?.[m.id]) ? esc(f.moedas[m.id]) : ''}</b></div>`).join('');
   const itens = f.inventario.length
-    ? `<ul class="pd-itens">${f.inventario.map((i) => `<li>${Number(i.qtd) !== 1 ? `${esc(i.qtd)}× ` : ''}${esc(i.nome)}${i.descricao?.trim() ? ` <small>— ${esc(i.descricao.trim())}</small>` : ''}</li>`).join('')}</ul>`
+    ? `<ul class="pd-itens">${f.inventario.map((i) => {
+      const bon = i.magico ? resumoEfeito(catDoItem(i)) : [];
+      const marca = i.magico ? ` <small class="pd-magico">(${i.sintonia ? (i.sintonizado ? 'mágico, sintonizado' : 'mágico, exige sintonia') : 'mágico'}${bon.length ? `: ${esc(bon.join(', '))}` : ''})</small>` : '';
+      return `<li>${Number(i.qtd) !== 1 ? `${esc(i.qtd)}× ` : ''}${esc(i.nome)}${marca}${i.descricao?.trim() ? ` <small>— ${esc(i.descricao.trim())}</small>` : ''}</li>`;
+    }).join('')}</ul>`
     : '';
 
   const r = racaPorId(f.racaId);
@@ -2003,8 +2015,9 @@ function htmlImpressao() {
         </div>
         <div class="pd-col">
           <div class="pd-caixas-3">
-            ${pdCaixa('Classe de armadura', f.ca, 'escudo')}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', f.deslocamento)}
+            ${pdCaixa('Classe de armadura', caPrincipal, 'escudo')}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', deslocComEfeitos(f.deslocamento, catsItens))}
           </div>
+          ${linhaCAs}
           <section class="pd-bloco pd-pv">
             <p class="pd-peq">Pontos de vida máximos: <b>${esc(f.pv.max)}</b></p>
             <div class="pd-pv-atual"></div>
