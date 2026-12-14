@@ -322,6 +322,8 @@ function atualizarTopo() {
   const avatar = $('#topo-foto');
   avatar.hidden = !foto;
   if (foto && avatar.getAttribute('src') !== foto) avatar.src = foto;
+  $('#topo-inicial').hidden = Boolean(foto);
+  $('#topo-inicial').textContent = (ficha.nome.trim()[0] || '?').toUpperCase();
   const sub = ficha.classes
     .map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`)
     .join(' / ');
@@ -1164,7 +1166,7 @@ function exportarComAviso() {
     exportarJSON(ficha);
     marcarBackup(ficha.id);
     toast('Backup baixado', 'sucesso');
-    if (abaAtual === 'notas') render();
+    if (abaAtual === 'ajustes') render();
   } catch (e) {
     toast(`Não consegui exportar: ${e.message}`, 'erro');
   }
@@ -1477,20 +1479,6 @@ function cartaoAparencia() {
 
 function abaNotas() {
   return `
-    ${cartaoAparencia()}
-    <section class="cartao">
-      ${texto('notas', 'Anotações', 8)}
-    </section>
-    <section class="cartao">
-      <h2>Compartilhar</h2>
-      <p class="dica">Mande a ficha para o mestre ou para outro aparelho por link ou QR code.</p>
-      <button class="botao largo" data-acao="compartilhar">Compartilhar ficha</button>
-    </section>
-    <section class="cartao">
-      <h2>Imprimir</h2>
-      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém.</p>
-      <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
-    </section>
     <section class="cartao">
       <h2>Backup <small>${textoUltimoBackup()}</small></h2>
       <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app.</p>
@@ -1501,14 +1489,29 @@ function abaNotas() {
       <p class="dica abaixo">A ficha importada entra como um personagem novo, sem apagar nenhum.</p>
     </section>
     <section class="cartao">
+      <h2>Compartilhar</h2>
+      <p class="dica">Mande a ficha para o mestre ou para outro aparelho por link ou QR code.</p>
+      <button class="botao largo" data-acao="compartilhar">Compartilhar ficha</button>
+    </section>
+    <section class="cartao">
+      <h2>Imprimir</h2>
+      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém.</p>
+      <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
+    </section>`;
+}
+
+function abaAjustes() {
+  return `
+    ${cartaoAparencia()}
+    <section class="cartao">
+      <h2>Personagens</h2>
+      <p class="dica">Você pode ter vários personagens neste aparelho. Toque no nome lá em cima para trocar, e no retrato para abrir a ficha.</p>
+      <button class="botao largo" data-acao="personagens">Trocar ou criar personagem</button>
+    </section>
+    <section class="cartao">
       <h2>Instalar no celular</h2>
       <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
       <button class="botao largo" data-acao="instalar" id="botao-instalar" hidden>Instalar app</button>
-    </section>
-    <section class="cartao">
-      <h2>Personagens</h2>
-      <p class="dica">Você pode ter vários personagens neste aparelho. Toque no nome lá em cima para trocar.</p>
-      <button class="botao largo" data-acao="personagens">Trocar ou criar personagem</button>
     </section>`;
 }
 
@@ -1606,6 +1609,9 @@ function abaDiario() {
         ${campo('diario.campanha', { rotulo: 'Nome da campanha', placeholder: 'Ex.: A Mina Perdida', classe: 'largo' })}
         ${campo('diario.mestre', { rotulo: 'Mestre', placeholder: 'Quem mestra' })}
       </div>
+    </section>
+    <section class="cartao">
+      ${texto('notas', 'Anotações gerais', 6)}
     </section>
     <section class="cartao">
       <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small></h2>
@@ -2096,12 +2102,10 @@ function abaAjuda() {
 /** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
 const GRUPOS = {
   personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['caracteristicas', 'Características'], ['historia', 'História']],
-  combate: [['combate', 'Combate'], ['mesa', 'Modo mesa'], ['companheiros', 'Companheiros']],
-  magias: [['magias', 'Magias']],
-  itens: [['itens', 'Itens']],
-  diario: [['diario', 'Diário']],
-  mais: [['notas', 'Notas e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
-};
+  acoes: [['combate', 'Combate'], ['magias', 'Magias'], ['companheiros', 'Companheiros'], ['mesa', 'Mesa']],
+  aventura: [['diario', 'Diário'], ['itens', 'Itens']],
+  mais: [['notas', 'Backup'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
+}
 const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
 
@@ -2115,7 +2119,7 @@ function subAbas() {
 }
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, notas: abaNotas, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, notas: abaNotas, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 /** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
@@ -2136,9 +2140,10 @@ function render() {
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
   const grupo = grupoDaAba(abaAtual);
   for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
+  $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
   atualizarCalculos();
   window.scrollTo(0, rolagem);
-  if (abaAtual === 'notas' && eventoInstalar) $('#botao-instalar').hidden = false;
+  if (abaAtual === 'ajustes' && eventoInstalar) $('#botao-instalar').hidden = false;
 }
 
 function irPara(aba) {
@@ -2540,7 +2545,9 @@ async function aoClicar(ev) {
     ev.preventDefault();
     return abrirEditor(numero.dataset.calc);
   }
-  if (ev.target.closest('#topo-foto')) return irPara('historia');
+  if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
+  if (ev.target.closest('#chip-ca')) return irPara('ficha');
+  if (ev.target.closest('#chip-dados')) return abrirDados();
   if (ev.target.closest('#topo-trocar')) return abrirPersonagens();
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
@@ -2605,6 +2612,17 @@ async function aoClicar(ev) {
       return abrirEscolha('arma');
     case 'escolher-ataque-magia':
       return abrirEscolha('magia');
+    case 'dd-add':
+      bandeja.dados[alvo.dataset.f] = (bandeja.dados[alvo.dataset.f] || 0) + 1;
+      return desenharBandeja();
+    case 'dd-mod':
+      bandeja.mod += Number(alvo.dataset.d);
+      return desenharBandeja();
+    case 'dd-limpar':
+      bandeja = { dados: {}, mod: 0 };
+      return desenharBandeja();
+    case 'dd-rolar':
+      return rolarBandeja();
     case 'escolher-criatura':
       return abrirEscolha('criatura');
     case 'es-criatura':
@@ -3183,7 +3201,7 @@ function rolarAgora() {
   const linhas = [];
   let nota = r.motivo || '';
   r.naturais = [];
-  if (r.tipo === 'dano') {
+  if (r.tipo === 'dano' || r.tipo === 'livre') {
     // Usa o texto do dano (já com a escala e o valor que a pessoa digitou por cima, se houver).
     let texto = r.expr != null ? String(r.expr) : String(get('dano', r.uid));
     let vezes = 1;
@@ -3199,7 +3217,8 @@ function rolarAgora() {
     if (vezes > 1) linhas.push(`Se todos acertarem: ${soma}`);
     else totais.push(soma);
     const tipo = texto.replace(/[\d+\-−dD×\s]+/g, ' ').trim();
-    if (tipo) nota = `Dano ${tipo}${r.modo === 'critico' ? ', crítico (dados dobrados)' : ''}.`;
+    if (r.tipo === 'livre') nota = '';
+    else if (tipo) nota = `Dano ${tipo}${r.modo === 'critico' ? ', crítico (dados dobrados)' : ''}.`;
     else if (r.modo === 'critico') nota = 'Crítico: dados dobrados.';
   } else if (r.tipo === 'morte') {
     totais.push(r.resultado);
@@ -3302,6 +3321,42 @@ function animarDados(totais, classes, r) {
     requestAnimationFrame(passo);
   };
   requestAnimationFrame(passo);
+}
+
+// ---------- bandeja de dados livre ----------
+
+const FACES = [4, 6, 8, 10, 12, 20, 100];
+let bandeja = { dados: {}, mod: 0 };
+
+function textoBandeja() {
+  const partes = FACES.filter((f) => bandeja.dados[f]).map((f) => `${bandeja.dados[f]}d${f}`);
+  if (bandeja.mod) partes.push(String(Math.abs(bandeja.mod)));
+  let t = partes.join('+');
+  if (bandeja.mod < 0) t = t.replace(/\+(\d+)$/, '-$1');
+  return t;
+}
+
+function desenharBandeja() {
+  $('#dd-dados').innerHTML = FACES.map((f) => `
+    <button type="button" class="dd-dado ${f === 20 ? 'd20' : ''}" data-acao="dd-add" data-f="${f}">
+      <b>d${f}</b>${bandeja.dados[f] ? `<span class="dd-qtd">${bandeja.dados[f]}</span>` : ''}
+    </button>`).join('');
+  $('#dd-expr').value = textoBandeja();
+}
+
+function abrirDados() {
+  desenharBandeja();
+  $('#dados').showModal();
+}
+
+function rolarBandeja() {
+  const expr = $('#dd-expr').value.trim() || 'd20';
+  if (!/\d*d\d+/i.test(expr) && !/^\s*[+-]?\d+/.test(expr)) {
+    toast('Escreva algo como 2d6+3.', 'aviso');
+    return;
+  }
+  $('#dados').close();
+  abrirRolagem({ tipo: 'livre', titulo: `Rolagem: ${expr}`, expr, modo: 'normal' });
 }
 
 /** Teste contra a morte: rola e já marca na ficha. */
@@ -4046,7 +4101,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 pedirArmazenamentoPersistente();
-if (!ABAS[abaAtual]) abaAtual = 'ficha';
+if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) abaAtual = 'ficha';
+// As sub-abas grudam logo abaixo do topo; a altura do topo muda com a área segura do aparelho.
+const medirTopo = () => document.documentElement.style.setProperty('--topo-h', `${$('.topo').offsetHeight}px`);
+window.addEventListener('resize', medirTopo);
+medirTopo();
 render();
 setTimeout(lembrarBackup, 1500);
 receberFichaDoLink();

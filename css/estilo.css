@@ -583,12 +583,12 @@ details summary::marker { color: var(--destaque); }
 .topo { padding-top: calc(env(safe-area-inset-top) + 18px); padding-bottom: 12px; }
 .toasts { top: calc(env(safe-area-inset-top) + 84px); }
 
-.abas { grid-template-columns: repeat(6, 1fr); padding: 0 2px env(safe-area-inset-bottom); }
+.abas { grid-template-columns: repeat(3, 1fr); padding: 0 6px env(safe-area-inset-bottom); }
 .aba {
   gap: 4px; height: var(--nav); padding: 0;
-  font-size: 10.5px; color: var(--suave);
+  font-size: 12px; color: var(--suave);
 }
-.aba span { font-size: 10.5px; filter: none; line-height: 1; white-space: nowrap; }
+.aba span { font-size: 12px; filter: none; line-height: 1; white-space: nowrap; }
 .aba svg {
   width: 24px; height: 24px;
   fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
@@ -599,11 +599,12 @@ details summary::marker { color: var(--destaque); }
 .aba[aria-current="page"] svg { animation: pop 0.3s ease-out; }
 
 .sub-abas {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  display: flex; gap: 4px;
   padding: 4px; border-radius: 12px;
   background: var(--cartao); border: 1px solid var(--borda);
 }
 .sub-abas button {
+  flex: 1 1 auto; padding: 0 8px; white-space: nowrap;
   min-height: 40px; border: 0; border-radius: 9px; background: transparent;
   color: var(--suave); font-weight: 600; font-size: 14px; cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease;
@@ -1148,3 +1149,35 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-ed-ataque .largo { grid-column: 1 / -1; }
 .comp-ed-ataque .link { grid-column: 1 / -1; justify-self: start; color: var(--perigo); }
 .comp-editar > .link.perigo { align-self: flex-start; color: var(--perigo); }
+
+/* ---------- retrato no topo, CA e bandeja de dados ---------- */
+.topo-retrato {
+  position: relative; width: 44px; height: 44px; flex: none; padding: 0; border-radius: 50%;
+  border: 2px solid var(--borda); background: var(--cartao-2); color: var(--texto);
+  display: grid; place-items: center; overflow: hidden; cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.topo-retrato img { width: 100%; height: 100%; object-fit: cover; }
+.topo-retrato img[hidden], .topo-retrato span[hidden] { display: none; }
+.topo-retrato span { font-weight: 700; font-size: 18px; }
+.topo-retrato.ativo { border-color: var(--destaque); box-shadow: 0 0 0 3px color-mix(in srgb, var(--destaque) 25%, transparent); }
+button.chip { font: inherit; color: inherit; cursor: pointer; }
+.chip-dados { min-width: 44px; padding: 4px 8px; justify-content: center; }
+.chip-dados svg { width: 24px; height: 24px; fill: none; stroke: var(--destaque); stroke-width: 1.8; stroke-linejoin: round; }
+.dd-dados { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0; }
+.dd-dado {
+  position: relative; min-height: 58px; border-radius: 14px; cursor: pointer;
+  background: var(--cartao-2); border: 1px solid var(--borda); color: var(--texto); font-size: 17px;
+}
+.dd-dado.d20 { border-color: var(--destaque); }
+.dd-qtd {
+  position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px;
+  border-radius: 11px; background: var(--destaque); color: var(--sobre-destaque); font-size: 13px; font-weight: 700;
+  display: grid; place-items: center;
+}
+.dd-linha { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; margin-bottom: 12px; }
+.dd-linha .botao { padding: 0; font-size: 20px; }
+.dd-linha input { text-align: center; font-size: 18px; font-weight: 600; }
+
+/* Sub-abas grudadas logo abaixo do topo ao rolar a página. */
+.sub-abas { position: sticky; top: calc(var(--topo-h, 64px) + 6px); z-index: 5; box-shadow: 0 -7px 0 var(--fundo), 0 6px 14px rgba(0, 0, 0, 0.18); }

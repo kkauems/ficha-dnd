@@ -19,7 +19,10 @@
 </head>
 <body>
   <header class="topo">
-    <img id="topo-foto" class="topo-foto" alt="" hidden>
+    <button class="topo-retrato" id="topo-retrato" aria-label="Abrir a ficha do personagem">
+      <img id="topo-foto" alt="" hidden>
+      <span id="topo-inicial" aria-hidden="true">?</span>
+    </button>
     <button class="topo-nome" id="topo-trocar" aria-label="Trocar de personagem">
       <strong><span id="topo-nome">Novo personagem</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
       <span id="topo-sub"></span>
@@ -27,18 +30,16 @@
     <button class="chip" id="chip-pv" aria-label="Pontos de vida, ir para combate">
       <small>PV</small><b id="topo-pv">10/10</b>
     </button>
-    <div class="chip"><small>CA</small><b id="topo-ca">10</b></div>
+    <button class="chip" id="chip-ca" aria-label="Classe de armadura, abrir a ficha"><small>CA</small><b id="topo-ca">10</b></button>
     <div class="chip chip-insp" id="topo-insp" hidden title="Pontos de inspiração"><small>INSP</small><b>0</b></div>
+    <button class="chip chip-dados" id="chip-dados" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg></button>
   </header>
 
   <main id="conteudo"></main>
 
   <nav class="abas" aria-label="Seções da ficha">
-    <button class="aba" data-grupo="personagem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Personagem</span></button>
-    <button class="aba" data-grupo="combate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg><span>Combate</span></button>
-    <button class="aba" data-grupo="magias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Magias</span></button>
-    <button class="aba" data-grupo="itens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M9 5V4a3 3 0 0 1 6 0v1"/><path d="M8 13h8v4H8z"/></svg><span>Itens</span></button>
-    <button class="aba" data-grupo="diario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 22V4"/><path d="M9 7h6"/><path d="M9 11h6"/></svg><span>Diário</span></button>
+    <button class="aba" data-grupo="acoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg><span>Ações</span></button>
+    <button class="aba" data-grupo="aventura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg><span>Aventura</span></button>
     <button class="aba" data-grupo="mais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button>
   </nav>
 
@@ -200,6 +201,26 @@
       <div class="botoes">
         <button type="button" class="botao" data-acao="cp-copiar">Copiar link</button>
         <button type="button" class="botao destaque" data-acao="cp-enviar" id="cp-enviar">Enviar…</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dados" class="folha" aria-labelledby="dd-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="dd-titulo">Rolar dados</h2>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <p class="dica">Toque nos dados para montar a rolagem. Toque de novo para somar mais um.</p>
+      <div class="dd-dados" id="dd-dados"></div>
+      <div class="dd-linha">
+        <button type="button" class="botao" data-acao="dd-mod" data-d="-1" aria-label="Diminuir modificador">−</button>
+        <input id="dd-expr" type="text" inputmode="text" autocomplete="off" placeholder="Ex.: 2d6+3" aria-label="Expressão dos dados">
+        <button type="button" class="botao" data-acao="dd-mod" data-d="1" aria-label="Aumentar modificador">+</button>
+      </div>
+      <div class="botoes">
+        <button type="button" class="botao" data-acao="dd-limpar">Limpar</button>
+        <button type="button" class="botao destaque" data-acao="dd-rolar">🎲 Rolar</button>
       </div>
     </form>
   </dialog>

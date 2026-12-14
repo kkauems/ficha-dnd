@@ -100,7 +100,7 @@ export const GRUPOS_OPCOES = [
   {
     id: 'pacto', nome: 'Dádiva do Pacto', classe: 'bruxo', qtd: porNivel([[3, 1]]),
     itens: [
-      { id: 'corrente', nome: 'Pacto da Corrente', efeito: 'Familiar especial (diabrete, pseudodragão, quasit ou duende). Adicione em Combate → Companheiros.' },
+      { id: 'corrente', nome: 'Pacto da Corrente', efeito: 'Familiar especial (diabrete, pseudodragão, quasit ou duende). Adicione em Ações → Companheiros.' },
       { id: 'lamina', nome: 'Pacto da Lâmina', efeito: 'Cria uma arma de pacto na mão.' },
       { id: 'tomo', nome: 'Pacto do Tomo', efeito: 'Livro das Sombras com três truques de qualquer classe.' },
     ],
