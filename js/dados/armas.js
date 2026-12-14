@@ -51,6 +51,7 @@ export const ARMAS = LISTA.map(([id, nome, cat, dano, tipo, props, versatil]) =>
     simples: cat[0] === 's',
     distancia: cat[1] === 'd',
     acuidade: p.includes('a'),
+    props: p,
     propriedades: p.map((x) => NOMES_PROP[x]).join(', '),
   };
 });

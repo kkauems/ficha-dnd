@@ -536,6 +536,7 @@ function abaCombate() {
       <div class="resumo-ataque">
         ${resumoAcerto(a)}
         <span>Dano <b data-calc="dano:${a.uid}"></b></span>
+        ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
       </div>
       <div class="botoes-rolar">
         ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">🎲 Ataque</button>`}
@@ -563,6 +564,7 @@ function abaCombate() {
         </div>
         <div class="marcadores">
           ${marcador(`ataques.${i}.prof`, 'Proficiente')}
+          ${(temEstilo('duelismo') || temEstilo('armas-grandes')) && ataqueDeArmaCorpo(a) ? marcador(`ataques.${i}.semEstilo`, 'Não usar o estilo de luta neste ataque').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
           ${marcador(`ataques.${i}.somarMod`, 'Somar modificador ao dano')}
         </div>
         ${texto(`ataques.${i}.descricao`, 'Descrição (arma mágica, propriedades, efeitos)', 3)}
@@ -598,6 +600,7 @@ function abaCombate() {
         <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
       </div>
       ${chipsCA()}
+      ${temEstilo('defesa') ? `<label class="marcador"><input type="checkbox" data-campo="semArmadura" data-tipo="bool" data-rerender ${ficha.semArmadura ? 'checked' : ''}><span>Estou sem armadura agora (o +1 de Defesa não soma)</span></label>` : ''}
       <details data-chave="ca-alt">
         <summary>${ficha.caAlt?.length ? 'Editar CAs alternativas' : 'CA alternativa (com escudo, sem armadura...)'}</summary>
         <ul class="lista-ca-alt">${(ficha.caAlt || []).map((x, i) => `
@@ -906,7 +909,7 @@ function chipsCA() {
 
 function caEfetiva(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
-  return caComEfeitos(cp ? cp.ca : caBase(), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
+  return caComEfeitos(cp ? cp.ca : caBase() + (defesaAtiva() ? 1 : 0), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
 }
 function deslocEfetivo(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
@@ -1804,7 +1807,7 @@ function exportarComAviso() {
 // Espaço duro (comum em texto colado) não quebra linha e faz o texto vazar da caixa.
 const pdTexto = (v, linhas = 3) => `<div class="pd-texto" style="min-height:${linhas * 15}px">${esc(String(v || '').replace(/[\u00a0\u2007\u202f]/g, ' ').trim())}</div>`;
 const pdCampo = (rot, v) => `<div class="pd-campo"><div class="pd-campo-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
-/** Caixa da ficha. Se o texto não couber na página, ela é cortada e o resto vai para a página de continuação. */
+/** Caixa da ficha. Se o texto não couber na página, ele vai inteiro para a página de continuação. */
 const pdBloco = (rot, conteudo, cls = 'pautado', cortavel = true) => `<section class="pd-bloco ${cls}" ${cortavel ? `data-cortavel="${esc(rot)}"` : ''}><div class="pd-bloco-c">${conteudo}</div><div class="pd-rot">${rot}</div></section>`;
 const pdCaixa = (rot, v, cls = '') => `<div class="pd-caixa ${cls}"><div class="pd-caixa-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
 const pdCirculos = (n, marcados = 0) => Array.from({ length: n }, (_, k) => `<span class="pd-bola ${k < marcados ? 'cheia' : ''}"></span>`).join('');
@@ -1843,7 +1846,7 @@ function htmlImpressao() {
     <table class="pd-tabela"><tr><th>Nome</th><th>Bônus</th><th>Dano/Tipo</th></tr>${linhasAtaque.join('')}</table>
     <div class="pd-pauta">${resumoConj ? `<p class="pd-peq">${resumoConj}</p>` : ''}</div>`;
 
-  const moedas = MOEDAS.map((m) => `<div class="pd-moeda"><small>${m.nome}</small><b></b></div>`).join('');
+  const moedas = MOEDAS.map((m) => `<div class="pd-moeda"><small>${m.nome}</small><b>${Number(f.moedas?.[m.id]) ? esc(f.moedas[m.id]) : ''}</b></div>`).join('');
   const itens = f.inventario.length
     ? `<ul class="pd-itens">${f.inventario.map((i) => `<li>${Number(i.qtd) !== 1 ? `${esc(i.qtd)}× ` : ''}${esc(i.nome)}${i.descricao?.trim() ? ` <small>— ${esc(i.descricao.trim())}</small>` : ''}</li>`).join('')}</ul>`
     : '';
@@ -1899,8 +1902,8 @@ function htmlImpressao() {
             ${pdBloco('Dados de vida', `<p class="pd-peq">Total: <b>${dv}</b></p><div class="pd-dv-usados"></div><small>usados</small>`, 'pd-simples', false)}
             ${pdBloco('Testes contra a morte', `<div class="pd-morte"><span>Sucessos</span><span>${pdCirculos(3)}</span><span>Falhas</span><span>${pdCirculos(3)}</span></div>`, 'pd-simples', false)}
           </div>
-          ${pdBloco('Ataques e conjuração', ataques, 'pd-simples pd-crescer')}
-          ${pdBloco('Equipamento', `<div class="pd-equip"><div class="pd-moedas">${moedas}</div><div class="pd-pauta">${itens}</div></div>`, 'pd-simples pd-crescer')}
+          ${pdBloco('Ataques e conjuração', ataques, 'pd-simples pd-crescer pd-fica')}
+          ${pdBloco('Equipamento', `<div class="pd-equip"><div class="pd-moedas">${moedas}</div><div class="pd-pauta pd-movel">${itens}</div></div>`, 'pd-simples pd-crescer')}
         </div>
         <div class="pd-col">
           <div class="pd-grupo">
@@ -1986,8 +1989,9 @@ function htmlImpressao() {
 const ALTURA_A4 = 1103; // 780 px de largura na proporção do A4
 
 /**
- * Faz cada página caber no A4: corta a caixa de texto mais alta da coluna mais alta
- * e guarda o texto inteiro para a página de continuação. Devolve [{ k, titulo, html }].
+ * Faz cada página caber no A4: tira da coluna mais alta o texto de uma caixa e o leva
+ * inteiro para a página de continuação; na caixa fica só "Texto completo na pág. X".
+ * Prefere a menor caixa que resolve sozinha, para mexer no mínimo. Devolve [{ k, titulo, html }].
  */
 function ajustarPaginas(area) {
   const continuacao = [];
@@ -1998,23 +2002,22 @@ function ajustarPaginas(area) {
       const colunas = $$('.pd-col', pagina);
       if (!colunas.length) break;
       const alta = colunas.reduce((a, b) => (b.offsetHeight > a.offsetHeight ? b : a));
-      const blocos = $$('[data-cortavel]', alta)
-        .map((b) => ({ b, c: $('.pd-bloco-c', b) }))
-        .filter(({ c }) => c && c.offsetHeight > 60 && c.textContent.trim());
+      const blocos = $$('[data-cortavel]:not([data-movido])', alta)
+        // .pd-movel marca a parte que sai (no Equipamento, as moedas ficam na caixa).
+        .map((b) => ({ b, c: $('.pd-movel', b) || $('.pd-bloco-c', b) }))
+        .filter(({ c }) => c && c.offsetHeight > 45 && c.textContent.trim());
       if (!blocos.length) break;
-      const { b, c } = blocos.reduce((x, y) => (y.c.offsetHeight > x.c.offsetHeight ? y : x));
-      const atual = c.offsetHeight;
-      const alvo = Math.max(45, Math.floor((atual - excesso - 16) / 15) * 15);
-      if (alvo >= atual) break;
-      if (!b.dataset.cortado) {
-        const k = String(continuacao.length);
-        b.dataset.cortado = k;
-        continuacao.push({ k, titulo: b.dataset.cortavel, html: htmlContinuacao(c) });
-        c.insertAdjacentHTML('afterend', `<p class="pd-continua">↪ <span data-cont-ref="${k}">continua no fim</span></p>`);
-      }
-      c.style.maxHeight = `${alvo}px`;
-      c.style.overflow = 'hidden';
-      c.style.flex = 'none';
+      // Caixas .pd-fica (a tabela de ataques) só saem se tirar as outras não bastar.
+      const outras = blocos.filter(({ b }) => !b.classList.contains('pd-fica'));
+      if (outras.length) blocos.splice(0, blocos.length, ...outras);
+      const resolve = blocos.filter(({ c }) => c.offsetHeight - 30 >= excesso);
+      const { b, c } = resolve.length
+        ? resolve.reduce((x, y) => (y.c.offsetHeight < x.c.offsetHeight ? y : x))
+        : blocos.reduce((x, y) => (y.c.offsetHeight > x.c.offsetHeight ? y : x));
+      const k = String(continuacao.length);
+      b.dataset.movido = k;
+      continuacao.push({ k, titulo: b.dataset.cortavel, html: htmlContinuacao(c) });
+      c.innerHTML = `<p class="pd-continua">Texto completo na <b data-cont-ref="${k}">continuação</b></p>`;
     }
     pagina.classList.remove('medindo');
   }
@@ -2142,13 +2145,15 @@ async function gerarPDF({ descricoes = true } = {}) {
       for (const ref of $$('[data-cont-ref]', area)) {
         const alvo = $(`[data-cont="${ref.dataset.contRef}"]`, area);
         const n = paginas.findIndex((pg) => pg.contains(alvo));
-        ref.textContent = n >= 0 ? `continua na pág. ${n + 1}` : 'continua no fim';
+        ref.textContent = n >= 0 ? `pág. ${n + 1}` : 'continuação';
       }
     }
     if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
       descricoesSRD ||= (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
       paginar(area, 'Descrição das magias', itensDescricaoMagias());
     }
+    const todas = $$('.im-pagina', area);
+    for (const [k, pg] of todas.entries()) pg.insertAdjacentHTML('beforeend', `<footer class="pd-rodape">${esc(ficha.nome || '')} · pág. ${k + 1} de ${todas.length}</footer>`);
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const margem = 8;
@@ -4032,7 +4037,7 @@ function dado(faces) {
 }
 
 /** Rola uma expressão como "2d6+3" ou "1d8 + 1d6 − 1". No crítico, os dados dobram. */
-function rolarExpressao(expr, critico = false) {
+function rolarExpressao(expr, critico = false, rerrolar12 = false) {
   const partes = [];
   let total = 0;
   const limpa = String(expr).replace(/−/g, '-').replace(/\s+/g, '');
@@ -4044,8 +4049,10 @@ function rolarExpressao(expr, critico = false) {
       const qtd = Math.min(100, (Number(m[2]) || 1) * (critico ? 2 : 1));
       const faces = Number(m[3]);
       const rolados = Array.from({ length: qtd }, () => dado(faces));
+      const trocas = [];
+      if (rerrolar12) rolados.forEach((v, k) => { if (v <= 2) { rolados[k] = dado(faces); trocas.push(`${v}→${rolados[k]}`); } });
       total += sinal * rolados.reduce((s, x) => s + x, 0);
-      partes.push(`${sinal < 0 ? '− ' : partes.length ? '+ ' : ''}${qtd}d${faces} [${rolados.join(', ')}]`);
+      partes.push(`${sinal < 0 ? '− ' : partes.length ? '+ ' : ''}${qtd}d${faces} [${rolados.join(', ')}]${trocas.length ? ` (rolou de novo ${trocas.join(', ')})` : ''}`);
     } else if (m[5]) {
       const v = (m[4] === '-' ? -1 : 1) * Number(m[5]);
       total += v;
@@ -4105,7 +4112,7 @@ function rolarAgora() {
     if (mv) { vezes = Number(mv[1]); texto = texto.slice(mv[0].length); }
     let soma = 0;
     for (let k = 0; k < vezes; k++) {
-      const res = rolarExpressao(texto, r.modo === 'critico');
+      const res = rolarExpressao(texto, r.modo === 'critico', r.tipo === 'dano' && r.uid && usaArmasGrandes(ataquePorUid(r.uid)));
       const ex = rolarExtras(r, r.modo === 'critico');
       const total = Math.max(0, res.total + ex.total);
       soma += total;
@@ -4556,7 +4563,19 @@ function textoEscolhas(grupos, c) {
 }
 
 /** Bônus de dano que vem de características (ex.: Alma Radiante, Afinidade Elemental). */
+// ---------- estilos de luta (guerreiro, paladino, patrulheiro) ----------
+
+const temEstilo = (id) => ['estilo-guerreiro', 'estilo-paladino', 'estilo-patrulheiro'].some((g) => temEscolha(g, id));
+const armaDoAtaque = (a) => (a?.origem?.startsWith('arma:') ? ARMAS.find((w) => w.id === a.origem.slice(5)) : null);
+const ataqueDeArmaCorpo = (a) => a && !a.distancia && !a.origem?.startsWith('magia:') && a.origem !== 'sopro';
+/** Duelismo: +2 de dano com arma corpo a corpo de uma mão (não vale em armas de duas mãos). */
+const usaDuelismo = (a) => temEstilo('duelismo') && !a.semEstilo && ataqueDeArmaCorpo(a) && !armaDoAtaque(a)?.props.includes('2');
+/** Armas Grandes: rerrola 1 e 2 no dano de armas de duas mãos ou versáteis. */
+const usaArmasGrandes = (a) => temEstilo('armas-grandes') && !a.semEstilo && ataqueDeArmaCorpo(a) && ['2', 'v'].some((x) => armaDoAtaque(a)?.props.includes(x));
+const defesaAtiva = () => temEstilo('defesa') && !ficha.semArmadura;
+
 function bonusDanoCaracteristicas(a) {
+  if (usaDuelismo(a)) return 2;
   if (!a.origem?.startsWith('magia:')) return 0;
   const c = classePorUid(a.classeUid);
   if (!c) return 0;
