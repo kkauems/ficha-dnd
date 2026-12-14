@@ -1448,8 +1448,32 @@ async function imprimir() {
   }
 }
 
+function cartaoAparencia() {
+  const t = window.FichaTema.ler();
+  const p = window.FichaTema.PALETA;
+  const livre = !p.some((x) => x.id === t.cor);
+  const claro = document.documentElement.dataset.tema === 'claro';
+  return `
+    <section class="cartao">
+      <h2>Aparência</h2>
+      <div class="tags">
+        ${[['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) =>
+          `<button class="tag todas" data-acao="tema-modo" data-modo="${id}" aria-pressed="${t.modo === id}">${nome}</button>`).join('')}
+      </div>
+      <p class="dica abaixo">Cor de destaque</p>
+      <div class="cores">
+        ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-cor="${x.id}" aria-pressed="${t.cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
+        <label class="cor cor-livre" aria-pressed="${livre}" title="Outra cor" style="--c:${livre ? esc(t.cor) : 'transparent'}">
+          <input type="color" id="tema-cor-livre" value="${livre ? esc(t.cor) : '#e0b84f'}" aria-label="Escolher outra cor">
+          <span aria-hidden="true">+</span>
+        </label>
+      </div>
+    </section>`;
+}
+
 function abaNotas() {
   return `
+    ${cartaoAparencia()}
     <section class="cartao">
       ${texto('notas', 'Anotações', 8)}
     </section>
@@ -2222,6 +2246,12 @@ async function aoClicar(ev) {
   switch (acao) {
     case 'rolar':
       return rolarTeste(alvo.dataset.tipo, alvo.dataset.arg);
+    case 'tema-modo':
+      window.FichaTema.salvar({ ...window.FichaTema.ler(), modo: alvo.dataset.modo });
+      return render();
+    case 'tema-cor':
+      window.FichaTema.salvar({ ...window.FichaTema.ler(), cor: alvo.dataset.cor });
+      return render();
     case 'fim-concentracao':
       ficha.concentracao = '';
       toast('Concentração encerrada', 'info');
@@ -3359,6 +3389,10 @@ document.addEventListener('input', aoEditar);
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'arquivo-importar') return aoEscolherArquivo(ev);
   if (ev.target.id === 'arquivo-foto') return aoEscolherFoto(ev);
+  if (ev.target.id === 'tema-cor-livre') {
+    window.FichaTema.salvar({ ...window.FichaTema.ler(), cor: ev.target.value });
+    return render();
+  }
   aoEditar(ev);
 });
 document.addEventListener('click', aoClicar);
