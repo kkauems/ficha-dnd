@@ -1424,6 +1424,14 @@ function prepararCartoes(painel) {
     const h2 = $(':scope > h2', sec);
     const titulo = h2 && tituloCartao(h2);
     if (!titulo) continue;
+    // O título vira um elemento próprio, para os números e links ao lado quebrarem
+    // para a linha de baixo inteiros, em vez de empilhar palavra por palavra.
+    if (!$(':scope > .h2-titulo', h2)) {
+      const span = document.createElement('span');
+      span.className = 'h2-titulo';
+      for (const n of [...h2.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.matches('small, button, a'))) span.appendChild(n); else break; }
+      h2.prepend(span);
+    }
     const chave = `${abaAtual}:${titulo}`;
     const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(abaAtual, titulo, sec);
     sec.classList.add('recolhivel');
@@ -1632,11 +1640,11 @@ function abaMagias() {
 
   const cartaoPacto = pacto.total > 0 ? `
     <section class="cartao">
-      <h2>Magia de pacto <small><b data-calc="pactoTotal"></b> espaços</small> <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
+      <h2>Magia de pacto <small><b data-calc="pactoTotal"></b> espaço${pacto.total === 1 ? '' : 's'}</small> <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
       <ul class="lista-espacos"><li>
         <span class="nivel"><span data-calc="pactoCirculo"></span>º</span>
         <span class="pips">${pipsEspacos(pacto.total, Math.min(ficha.magia.pactoUsados, pacto.total), 'pacto', '', 'Espaço de pacto')}</span>
-        <span class="restam">${pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total)} livres</span>
+        <span class="restam">${(() => { const n = pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total); return `${n} livre${n === 1 ? '' : 's'}`; })()}</span>
       </li></ul>
     </section>` : '';
 
@@ -3021,6 +3029,12 @@ function moverIndicador(barra, animar) {
   ind.style.width = `${ativa.offsetWidth}px`;
   ind.style.transform = `translateX(${ativa.offsetLeft}px)`;
   ind.classList.add('pronto');
+  // Em tela estreita a barra rola de lado: mantém a aba escolhida à vista.
+  const sa = ativa.parentElement;
+  if (sa.scrollWidth > sa.clientWidth) {
+    const alvo = Math.max(0, Math.min(ativa.offsetLeft - (sa.clientWidth - ativa.offsetWidth) / 2, sa.scrollWidth - sa.clientWidth));
+    sa.scrollTo({ left: alvo, behavior: animar ? 'smooth' : 'auto' });
+  }
 }
 window.addEventListener('resize', () => { const barra = $('#barra-sub'); if (barra) moverIndicador(barra, false); });
 

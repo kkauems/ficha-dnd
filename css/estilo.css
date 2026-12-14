@@ -1502,3 +1502,22 @@ section.recolhivel.recolhido > :not(h2) { display: none !important; }
 section.recolhivel.recolhido > h2 { margin-bottom: 0; }
 section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 6px; }
 .anim-cartao > :not(h2) { animation: entrar 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Títulos de cartão: título à esquerda; números e links juntos à direita, sem quebrar no meio */
+.cartao > h2 { flex-wrap: wrap; row-gap: 2px; justify-content: flex-start; }
+.cartao > h2 > .h2-titulo { flex: 1 1 130px; min-width: 0; }
+.cartao > h2 > small, .cartao > h2 > .link { flex: none; white-space: nowrap; margin-left: auto; }
+
+/* Responsividade: telas estreitas (iPhone SE e Androids pequenos) */
+.grade-2 { align-items: end; }
+.pv-acoes .botao { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+.sub-abas { overflow-x: auto; scrollbar-width: none; }
+.sub-abas::-webkit-scrollbar { display: none; }
+@media (max-width: 374px) {
+  main { padding-left: 8px; padding-right: 8px; }
+  .sub-abas-fixas { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; }
+  .sub-abas button { font-size: 13px; padding: 0 6px; }
+  .pv-acoes { grid-template-columns: 1fr 64px 1fr; gap: 6px; }
+  .cartao { padding-left: 12px; padding-right: 12px; }
+  .topo-status b { font-size: 15px; }
+}

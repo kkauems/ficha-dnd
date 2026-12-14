@@ -58,6 +58,17 @@ function migrarV1(dados) {
   return novo;
 }
 
+/**
+ * Texto colado de outros apps costuma vir com espaço duro (NBSP) no lugar do espaço comum.
+ * Com ele o navegador não quebra a linha entre as palavras e acaba cortando no meio delas.
+ */
+function trocarEspacoDuro(v) {
+  if (typeof v === 'string') return v.startsWith('data:') ? v : v.replace(/[\u00a0\u2007\u202f]/g, ' ');
+  if (Array.isArray(v)) return v.map(trocarEspacoDuro);
+  if (v && typeof v === 'object') { for (const k of Object.keys(v)) v[k] = trocarEspacoDuro(v[k]); }
+  return v;
+}
+
 export function normalizar(dadosBrutos) {
   const dados = migrarV1(dadosBrutos);
   const ficha = mesclar(fichaNova(), dados);
@@ -148,7 +159,7 @@ export function normalizar(dadosBrutos) {
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));
   ficha.morte.falhas = Math.min(3, Math.max(0, ficha.morte.falhas || 0));
-  return ficha;
+  return trocarEspacoDuro(ficha);
 }
 
 function lerJSON(chave) {
