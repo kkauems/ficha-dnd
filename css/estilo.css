@@ -943,3 +943,47 @@ button.topo-nome {
 #im-acoes a.botao { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--texto); }
 .im-texto p { line-height: 1.5; margin: 0 0 10px; }
 .im-texto h3 { font-size: 15px; margin: 14px 0 6px; color: var(--destaque); }
+
+/* ---------- modo mesa ---------- */
+
+.mesa-pv .pv-placar { justify-content: center; }
+.mesa-pv .pv-atual { font-size: 64px; }
+.mesa-barra { height: 8px; border-radius: 4px; background: var(--cartao-2); overflow: hidden; margin: 4px 0 12px; }
+.mesa-barra span { display: block; height: 100%; background: var(--sucesso); transition: width 0.3s; }
+.mesa-pv.baixo .mesa-barra span { background: var(--aviso); }
+.mesa-pv.critico .mesa-barra span { background: var(--perigo); }
+.mesa-pv.critico .pv-atual { color: var(--perigo); }
+.mesa-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mesa-num {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 10px 4px; border-radius: 12px; background: var(--cartao-2); border: 1px solid var(--borda);
+  color: var(--texto); font: inherit; min-height: 66px;
+}
+button.mesa-num { cursor: pointer; border-color: var(--destaque); }
+.mesa-num b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.mesa-num small { font-size: 11px; color: var(--suave); text-align: center; }
+.mesa-estado { margin-top: 12px; }
+.mesa-conc { border-color: var(--destaque); }
+.mesa-conc .link { margin-left: 4px; }
+.mesa-ataques, .mesa-recursos, .mesa-magias { list-style: none; padding: 0; margin: 0; }
+.mesa-ataque { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.mesa-ataque + .mesa-ataque, .mesa-recurso + .mesa-recurso { border-top: 1px solid var(--borda); }
+.mesa-ataque-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mesa-ataque-nome small { color: var(--suave); font-size: 13px; }
+.mesa-ataque .dado { width: 42px; height: 42px; font-size: 18px; }
+.mesa-recurso { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
+.mesa-magias { display: flex; flex-wrap: wrap; gap: 6px; }
+.mesa-magias .subtitulo { width: 100%; font-size: 12px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
+.mesa-magia { padding: 8px 12px; border-radius: 10px; border: 1px solid var(--borda); background: var(--cartao-2); color: var(--texto); font: inherit; font-size: 14px; cursor: pointer; }
+.mesa-magia small { color: var(--destaque); font-weight: 700; }
+
+/* ---------- subir de nível ---------- */
+
+.nv-titulo { font-size: 20px; margin: 8px 0 4px; }
+.nv-titulo b { color: var(--destaque); }
+.nv-titulo small { color: var(--suave); font-size: 13px; }
+#nivel h3 { margin: 16px 0 6px; font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+.nv-modos .tag, .nv-classes .tag { min-height: 36px; padding: 4px 14px; }
+.nv-pv { font-size: 16px; margin: 10px 0 0; }
+.nv-pv b { color: var(--destaque); }
+.nv-novidades { margin: 10px 0 0; padding-left: 18px; line-height: 1.5; }
