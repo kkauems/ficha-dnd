@@ -8,6 +8,9 @@ import {
 import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
 import { MAGIAS_LIVRO } from './dados/livro.js';
 import { SUBCLASSES, TERMO_SUBCLASSE, subclassePorId } from './dados/subclasses.js';
+import { ARMAS } from './dados/armas.js';
+import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
+import { ATAQUES_MAGIA_SRD } from './dados/ataques-magia.js';
 
 // Lista de magias do seletor: SRD mais as do Livro do Jogador que faltam, por nível e nome.
 const enSRD = new Set(MAGIAS_SRD.map((m) => m.en.toLowerCase()));
@@ -70,6 +73,7 @@ const nomeClasse = (c) => c?.nome || classePorId(c?.classe)?.nome || 'Classe';
 
 function modAtaque(a) {
   if (a.atr === 'nenhum') return 0;
+  if (a.atr === 'conj') return get('mod', classePorUid(a.classeUid)?.atrConj || 'int');
   if (a.atr === 'acuidade') return Math.max(get('mod', 'for'), get('mod', 'des'));
   return get('mod', a.atr);
 }
@@ -77,10 +81,17 @@ function modAtaque(a) {
 const recursoPorUid = (uid) => ficha.recursos.find((r) => r.uid === uid);
 
 /** Máximo automático de um recurso de classe (ou o valor digitado, se for um recurso seu). */
+const presetDe = (id) => recursoPreset(id) || RECURSOS_RACA.find((x) => x.id === id);
+/** Preset do recurso, se a classe (ou a raça) dele ainda existe na ficha. */
+function presetAtivo(r) {
+  const p = presetDe(r.preset);
+  if (!p) return null;
+  return p.raca ? (ficha.racaId === p.raca ? p : null) : (classePorUid(r.classeUid) ? p : null);
+}
+
 function maxAutoRecurso(r) {
-  const p = recursoPreset(r.preset);
-  const c = classePorUid(r.classeUid);
-  if (p && c) return p.max(c, (atr) => get('mod', atr));
+  const p = presetAtivo(r);
+  if (p) return p.max(classePorUid(r.classeUid), (atr) => get('mod', atr));
   return Number(r.max) || 0;
 }
 
@@ -89,9 +100,8 @@ const maxRecurso = (r) => Math.max(0, Math.floor(get('recursoMax', r.uid)) || 0)
 /** Em qual descanso o recurso volta: curto, longo ou nenhum. */
 function recargaDe(r) {
   if (r.recarga !== 'auto') return r.recarga;
-  const p = recursoPreset(r.preset);
-  const c = classePorUid(r.classeUid);
-  return p && c ? p.recarga(c) : 'longo';
+  const p = presetAtivo(r);
+  return p ? p.recarga(classePorUid(r.classeUid)) : 'longo';
 }
 
 const nivelBruxo = () => ficha.classes
@@ -111,16 +121,21 @@ const AUTO = {
   iniciativa: () => get('mod', 'des') + (Number(ficha.iniciativaBonus) || 0),
   acerto(uid) {
     const a = ataquePorUid(uid);
-    return a ? modAtaque(a) + (a.prof ? get('prof') : 0) + (Number(a.bonus) || 0) : 0;
+    if (!a) return 0;
+    if (a.origem?.startsWith('magia:')) return get('ataqueMagia', a.classeUid) + (Number(a.bonus) || 0);
+    const arquearia = a.distancia && ['estilo-guerreiro', 'estilo-paladino', 'estilo-patrulheiro'].some((g) => temEscolha(g, 'arquearia')) ? 2 : 0;
+    return modAtaque(a) + (a.prof ? get('prof') : 0) + (Number(a.bonus) || 0) + arquearia;
+  },
+  cdAtaque(uid) {
+    const a = ataquePorUid(uid);
+    if (!a) return 0;
+    if (a.origem === 'sopro') return 8 + get('mod', 'con') + get('prof');
+    return get('cdMagia', a.classeUid) + (Number(a.bonus) || 0);
   },
   dano(uid) {
     const a = ataquePorUid(uid);
     if (!a) return '—';
-    const mod = (a.somarMod ? modAtaque(a) : 0) + (Number(a.bonusDano) || 0);
-    const dados = (a.dano || '').trim();
-    const parte = mod === 0 ? '' : mod > 0 ? `+${mod}` : `−${Math.abs(mod)}`;
-    const base = dados ? `${dados}${parte}` : (mod ? String(mod) : '—');
-    return `${base}${a.tipoDano ? ` ${a.tipoDano}` : ''}`;
+    return textoDano(expressaoDano(a));
   },
   cdMagia: (uid) => 8 + get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int'),
   ataqueMagia: (uid) => get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int'),
@@ -133,6 +148,35 @@ const AUTO = {
 };
 
 const TEXTO = new Set(['dano']);
+
+/** Quantos degraus de truque o personagem tem (níveis 5, 11 e 17 aumentam). */
+const degrauTruque = () => { const n = get('nivelTotal'); return 1 + (n >= 5) + (n >= 11) + (n >= 17); };
+const temEscolha = (grupo, item) => ficha.classes.some((c) => (c.escolhas?.[grupo] || []).includes(item))
+  || (ficha.escolhasRaca?.[grupo] || []).includes(item);
+
+/** Dados de dano de um ataque, já com a escala por nível: { vezes, dados, mod, tipo }. */
+function expressaoDano(a) {
+  let dados = String(a.dano || '').trim();
+  let vezes = Math.max(1, Number(a.vezes) || 1);
+  const n = get('nivelTotal');
+  if (a.escala === 'truque') dados = dados.replace(/^(\d*)d(\d+)/, (_, q, f) => `${(Number(q) || 1) * degrauTruque()}d${f}`);
+  if (a.escala === 'raios') vezes = degrauTruque();
+  if (a.escala === 'sopro') dados = `${2 + (n >= 6) + (n >= 11) + (n >= 16)}d6`;
+  let mod = (a.somarMod ? modAtaque(a) : 0) + (Number(a.bonusDano) || 0);
+  if (/\bMOD\b/.test(dados)) {
+    dados = dados.replace(/\s*\+\s*MOD\b/, '').trim();
+    mod += get('mod', classePorUid(a.classeUid)?.atrConj || 'int');
+  }
+  if (a.origem === 'magia:eldritch-blast' && !a.somarMod && temEscolha('invocacoes', 'agonizante')) mod += get('mod', 'car');
+  mod += bonusDanoCaracteristicas(a);
+  return { vezes, dados, mod, tipo: a.tipoDano || '' };
+}
+
+function textoDano({ vezes, dados, mod, tipo }) {
+  const parte = mod === 0 ? '' : mod > 0 ? `+${mod}` : `−${Math.abs(mod)}`;
+  const base = dados ? `${dados}${parte}` : (mod ? String(mod) : '—');
+  return `${vezes > 1 ? `${vezes}× ` : ''}${base}${tipo ? ` ${tipo}` : ''}`;
+}
 const COM_SINAL = new Set(['prof', 'mod', 'resist', 'pericia', 'iniciativa', 'acerto', 'ataqueMagia']);
 const KG = new Set(['peso', 'carga']);
 
@@ -171,6 +215,7 @@ function rotulo(tipo, arg) {
     case 'iniciativa': return 'Iniciativa';
     case 'acerto': return `Acerto: ${ataquePorUid(arg)?.nome || 'ataque'}`;
     case 'dano': return `Dano: ${ataquePorUid(arg)?.nome || 'ataque'}`;
+    case 'cdAtaque': return `CD: ${ataquePorUid(arg)?.nome || 'ataque'}`;
     case 'cdMagia': return `CD de magia: ${nomeClasse(classePorUid(arg))}`;
     case 'ataqueMagia': return `Ataque mágico: ${nomeClasse(classePorUid(arg))}`;
     case 'nivelConjurador': return 'Nível de conjurador';
@@ -333,6 +378,7 @@ function abaFicha() {
   const atributos = ATRIBUTOS.map((a) => `
     <div class="atributo">
       <span class="sigla" title="${a.nome}">${a.sigla}</span>
+      <button class="dado dado-atr" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" aria-label="Rolar teste de ${a.nome}">🎲</button>
       <span class="mod" data-calc="mod:${a.id}"></span>
       ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor' })}
     </div>`).join('');
@@ -344,6 +390,7 @@ function abaFicha() {
         <span class="nome">${a.nome}</span>
         <span class="bonus" data-calc="resist:${a.id}"></span>
       </label>
+      <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">🎲</button>
     </li>`).join('');
 
   return `
@@ -430,6 +477,7 @@ function abaPericias() {
           <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small></span>
           <span class="bonus" data-calc="pericia:${p.id}"></span>
         </button>
+        <button class="dado" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" aria-label="Rolar ${p.nome}">🎲</button>
       </li>`;
   }).join('');
 
@@ -450,8 +498,10 @@ function abaPericias() {
 
 const OPCOES_ATR_ATAQUE = [
   ['for', 'FOR'], ['des', 'DES'], ['acuidade', 'FOR ou DES (acuidade)'],
-  ['int', 'INT'], ['sab', 'SAB'], ['car', 'CAR'], ['nenhum', 'Nenhum'],
+  ['int', 'INT'], ['sab', 'SAB'], ['car', 'CAR'], ['conj', 'Atributo de conjuração'], ['nenhum', 'Nenhum'],
 ];
+const OPCOES_MODO_ATAQUE = [['ataque', 'Jogada de ataque'], ['resist', 'Teste de resistência do alvo'], ['auto', 'Acerta sempre']];
+const OPCOES_ESCALA = [['', 'Fixo'], ['truque', 'Truque (mais dados nos níveis 5, 11 e 17)'], ['raios', 'Raios (Rajada Mística)'], ['sopro', 'Arma de Sopro']];
 
 function abaCombate() {
   const ataques = ficha.ataques.map((a, i) => `
@@ -461,12 +511,22 @@ function abaCombate() {
         <button class="icone perigo" data-acao="remover" data-lista="ataques" data-i="${i}" aria-label="Remover ataque">✕</button>
       </div>
       <div class="resumo-ataque">
-        <span>Acerto <b data-calc="acerto:${a.uid}"></b></span>
+        ${resumoAcerto(a)}
         <span>Dano <b data-calc="dano:${a.uid}"></b></span>
+      </div>
+      <div class="botoes-rolar">
+        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">🎲 Ataque</button>`}
+        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">🎲 Dano</button>
       </div>
       ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
       <details data-chave="ataque-${i}">
         <summary>Editar</summary>
+        ${a.origem?.startsWith('magia:') || a.origem === 'sopro' ? `<div class="grade-2">
+          ${a.origem === 'sopro' ? '' : selecao(`ataques.${i}.classeUid`, ficha.classes.map((c) => [c.uid, nomeClasse(c)]), { rotulo: 'Classe que conjura', rerender: true })}
+          ${selecao(`ataques.${i}.modo`, OPCOES_MODO_ATAQUE, { rotulo: 'Como acerta', rerender: true })}
+          ${a.modo === 'resist' ? selecao(`ataques.${i}.resistAtr`, ATRIBUTOS.map((x) => [x.id, x.nome]), { rotulo: 'Resistência do alvo', rerender: true }) : ''}
+          ${selecao(`ataques.${i}.escala`, OPCOES_ESCALA, { rotulo: 'Dano por nível', rerender: true })}
+        </div>` : ''}
         <div class="grade-2">
           ${selecao(`ataques.${i}.atr`, OPCOES_ATR_ATAQUE, { rotulo: 'Atributo' })}
           ${campo(`ataques.${i}.bonus`, { rotulo: 'Bônus extra no acerto', tipo: 'number' })}
@@ -506,7 +566,7 @@ function abaCombate() {
     <section class="cartao">
       <div class="grade-3 estatisticas">
         <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric' })}<small>CA</small></label>
-        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa</small></div>
+        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">🎲</button></small></div>
         <label class="estat">${campo('deslocamento', {})}<small>Deslocamento</small></label>
       </div>
       <div class="grade-2">
@@ -543,7 +603,11 @@ function abaCombate() {
     <section class="cartao">
       <h2>Ataques</h2>
       <ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Adicionar ataque</button>
+      <div class="botoes">
+        <button class="botao destaque" data-acao="escolher-arma">Arma da lista</button>
+        <button class="botao destaque" data-acao="escolher-ataque-magia">Magia ou sopro</button>
+      </div>
+      <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Ataque personalizado</button>
     </section>`;
 }
 
@@ -564,7 +628,8 @@ function secaoMorte() {
       <h3>Testes contra a morte ${sucessos || falhas ? '<button class="link" data-acao="morte-limpar">Limpar</button>' : ''}</h3>
       <div class="linha-morte"><span>Sucessos</span><span class="pips">${pipsMorte('sucessos', sucessos)}</span></div>
       <div class="linha-morte"><span>Falhas</span><span class="pips">${pipsMorte('falhas', falhas)}</span></div>
-      <p class="dica">Role 1d20 no início do turno: 10 ou mais é sucesso, 1 conta duas falhas, 20 volta com 1 PV.</p>
+      <button class="botao largo" data-acao="rolar-morte">🎲 Rolar teste contra a morte</button>
+      <p class="dica">10 ou mais é sucesso, 1 conta duas falhas, 20 volta com 1 PV.</p>
     </div>`;
 }
 
@@ -621,8 +686,8 @@ function cartaoRecursos() {
   const itens = ficha.recursos.map((r, i) => {
     const max = maxRecurso(r);
     const livres = max - Math.min(Math.max(0, r.usados), max);
-    const temPreset = Boolean(recursoPreset(r.preset) && classePorUid(r.classeUid));
-    const recargaPreset = temPreset ? recursoPreset(r.preset).recarga(classePorUid(r.classeUid)) : '';
+    const temPreset = Boolean(presetAtivo(r));
+    const recargaPreset = temPreset ? presetAtivo(r).recarga(classePorUid(r.classeUid)) : '';
     const opcoes = [
       ...(temPreset ? [['auto', `Automática (${TEXTO_RECARGA[recargaPreset]})`]] : []),
       ['curto', 'Descanso curto'], ['longo', 'Descanso longo'], ['nenhum', 'Sem recarga'],
@@ -656,12 +721,17 @@ function cartaoRecursos() {
       sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="${c.uid}">+ ${p.nome}</button>`);
     }
   }
+  for (const p of RECURSOS_RACA) {
+    if (p.raca !== ficha.racaId || get('nivelTotal') < p.min) continue;
+    if (ficha.recursos.some((r) => r.preset === p.id)) continue;
+    sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="">+ ${p.nome}</button>`);
+  }
 
   return `
     <section class="cartao">
-      <h2>Recursos de classe</h2>
+      <h2>Recursos de classe e raça</h2>
       <ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>
-      ${sugestoes.length ? `<p class="dica abaixo">Da sua classe:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
+      ${sugestoes.length ? `<p class="dica abaixo">Sugestões da sua classe e raça:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
       <button class="botao largo" data-acao="adicionar" data-lista="recursos">+ Recurso personalizado</button>
     </section>`;
 }
@@ -740,6 +810,7 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
     <li class="magia ${m.oculta ? 'oculta' : ''}">
       <div class="magia-topo">
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
+        ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">📖</button>` : ''}
         ${Number(m.nivel) > 0 && !modoOrganizar ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}
       </div>
@@ -1129,7 +1200,8 @@ function htmlImpressao() {
   const resist = ATRIBUTOS.map((a) => linhaProf(f.resist[a.id] ? 1 : 0, formatar('resist', get('resist', a.id)), a.nome)).join('');
   const pericias = PERICIAS.map((p) => linhaProf(f.pericias[p.id] || 0, formatar('pericia', get('pericia', p.id)), p.nome, ` <small>(${nomeAtr(p.atr)})</small>`)).join('');
 
-  const linhasAtaque = f.ataques.map((a) => `<tr><td>${esc(a.nome)}</td><td>${esc(formatar('acerto', get('acerto', a.uid)))}</td><td>${esc(get('dano', a.uid))}</td></tr>`
+  const bonusPDF = (a) => (a.modo === 'resist' ? `CD ${get('cdAtaque', a.uid)} ${nomeAtr(a.resistAtr)}` : a.modo === 'auto' ? '—' : formatar('acerto', get('acerto', a.uid)));
+  const linhasAtaque = f.ataques.map((a) => `<tr><td>${esc(a.nome)}</td><td>${esc(bonusPDF(a))}</td><td>${esc(get('dano', a.uid))}</td></tr>`
     + (a.descricao?.trim() ? `<tr class="pd-sub-linha"><td colspan="3">${esc(a.descricao.trim())}</td></tr>` : ''));
   while (linhasAtaque.length < 5) linhasAtaque.push('<tr><td>&nbsp;</td><td></td><td></td></tr>');
   const conj = f.classes.filter((c) => c.conj !== 'nenhuma');
@@ -1149,12 +1221,12 @@ function htmlImpressao() {
     return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${nota ? `<span> — ${esc(nota)}</span>` : ''}</li>`;
   };
   let carac = '';
-  if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null)).join('')}</ul>`;
+  if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null)).join('')}</ul>`;
   for (const c of f.classes) {
     const sub = subclasseDe(c);
     const lista = listaCaracteristicas(c);
     if (!lista.length) continue;
-    carac += `<h5>${esc(nomeClasse(c))} ${esc(c.nivel)}${sub ? ` · ${esc(sub.nome)}` : ''}</h5><ul class="pd-carac">${lista.map(([n, nome, ehSub]) =>
+    carac += `<h5>${esc(nomeClasse(c))} ${esc(c.nivel)}${sub ? ` · ${esc(sub.nome)}` : ''}</h5><ul class="pd-carac">${textoEscolhas(gruposDaClasse(c), c)}${lista.map(([n, nome, ehSub]) =>
       itemCarac(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), nome, n)).join('')}</ul>`;
   }
   const h = f.historia;
@@ -1482,10 +1554,11 @@ function itemAuto(chave, nivel, nome, contexto, ehSub) {
 function abaCaracteristicas() {
   const blocos = [];
   const r = racaPorId(ficha.racaId);
-  if (r && r.tracos.length) {
+  if (r && (r.tracos.length || gruposDaRaca().length)) {
     blocos.push(`
       <section class="cartao">
         <h2>${esc(r.nome)} <small>Raça</small></h2>
+        ${blocoEscolhas(gruposDaRaca(), null)}
         <ul class="lista-carac">${r.tracos.map((t) => itemAuto(chaveCarac('raca', r.id, t), null, t, r.nome, false)).join('')}</ul>
       </section>`);
   }
@@ -1498,6 +1571,7 @@ function abaCaracteristicas() {
     blocos.push(`
       <section class="cartao">
         <h2>${esc(nomeClasse(c))} ${esc(c.nivel)} <small>${esc(nomeSub || 'Classe')}</small></h2>
+        ${blocoEscolhas(gruposDaClasse(c), c)}
         <ul class="lista-carac">${lista.map(([n, nome, ehSub]) =>
           itemAuto(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)).join('')}</ul>
         ${sub ? '' : (SUBCLASSES[c.classe] ? '<p class="dica abaixo">Escolha a subclasse na aba Ficha para ver as características dela.</p>' : '')}
@@ -1566,7 +1640,7 @@ function itemSeletor(m, jaTem, fora, daSub) {
           ${selo}
           ${fora ? `<small class="aviso-lista">Não é da lista base: ${esc(fora)}</small>` : ''}
           <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
-          <a href="${esc(linkMagia(m.nome, m.en))}" target="_blank" rel="noopener">Ver descrição ↗</a>
+          <button type="button" class="link" data-acao="info-srd" data-id="${m.id}">Ver descrição</button>
         </div>
         <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''}>${tem ? '✓' : '+'}</button>
       </li>`;
@@ -2144,6 +2218,69 @@ async function aoClicar(ev) {
 
   const { acao } = alvo.dataset;
   switch (acao) {
+    case 'rolar':
+      return rolarTeste(alvo.dataset.tipo, alvo.dataset.arg);
+    case 'rolar-ataque': {
+      const a = ataquePorUid(alvo.dataset.uid);
+      if (!a) return;
+      return abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${a.nome || 'ataque'}`, bonus: get('acerto', a.uid), uid: a.uid, vezes: expressaoDano(a).vezes });
+    }
+    case 'rolar-dano': {
+      const a = ataquePorUid(alvo.dataset.uid);
+      if (!a) return;
+      return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a.nome || 'ataque'}`, uid: a.uid });
+    }
+    case 'rl-modo':
+      rolagem.modo = alvo.dataset.modo;
+      rolagem.motivo = '';
+      return rolarAgora();
+    case 'rl-de-novo':
+      return rolarAgora();
+    case 'rl-dano': {
+      const critico = rolagem.naturais?.includes(20);
+      const a = ataquePorUid(rolagem.uid);
+      return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });
+    }
+    case 'rolar-morte':
+      return rolarMorte();
+    case 'escolher-arma':
+      return abrirEscolha('arma');
+    case 'escolher-ataque-magia':
+      return abrirEscolha('magia');
+    case 'es-arma':
+      return adicionarArma(alvo.dataset.id);
+    case 'es-magia':
+      return adicionarAtaqueMagia(alvo.dataset.id);
+    case 'es-magia-info':
+      adicionarAtaqueMagia(alvo.dataset.id);
+      return $('#info-magia').close();
+    case 'info-magia': {
+      const m = ficha.magia.lista[Number(alvo.dataset.i)];
+      if (!m) return;
+      return abrirInfoMagia(MAGIAS.find((x) => x.id === m.srd), m);
+    }
+    case 'info-srd':
+      return abrirInfoMagia(MAGIAS.find((x) => x.id === alvo.dataset.id), null);
+    case 'abrir-opcoes': {
+      const g = grupoPorId(alvo.dataset.g);
+      if (!g) return;
+      const c = classePorUid(alvo.dataset.classe);
+      const qtd = c ? g.qtd(Number(c.nivel) || 0, c) : g.qtd(get('nivelTotal'));
+      return abrirEscolha('opcao', {
+        grupo: g, classeUid: alvo.dataset.classe || '', titulo: g.nome,
+        sub: `${c ? `${nomeClasse(c)} nível ${c.nivel}` : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
+      });
+    }
+    case 'es-opcao':
+      return escolherOpcao(alvo.dataset.id);
+    case 'tirar-opcao': {
+      const c = classePorUid(alvo.dataset.classe);
+      const dono = c ? c.escolhas : ficha.escolhasRaca;
+      const lista = dono?.[alvo.dataset.g];
+      if (!lista) return;
+      dono[alvo.dataset.g] = lista.filter((x) => x !== alvo.dataset.id);
+      break;
+    }
     case 'ciclar-pericia': {
       const id = alvo.dataset.id;
       ficha.pericias[id] = ((ficha.pericias[id] || 0) + 1) % 3;
@@ -2240,11 +2377,11 @@ async function aoClicar(ev) {
       break;
     }
     case 'adicionar-recurso': {
-      const p = recursoPreset(alvo.dataset.preset);
+      const p = presetDe(alvo.dataset.preset);
       const c = classePorUid(alvo.dataset.classe);
-      if (!p || !c) return;
+      if (!p || (!c && !p.raca)) return;
       ficha.recursos.push({
-        uid: novoUid(), nome: p.nome, preset: p.id, classeUid: c.uid,
+        uid: novoUid(), nome: p.nome, preset: p.id, classeUid: c?.uid || '',
         max: p.max(c, (atr) => get('mod', atr)), usados: 0, recarga: 'auto',
       });
       salvarAgora(ficha);
@@ -2474,6 +2611,488 @@ async function aoEscolherArquivo(ev) {
   }
 }
 
+// ---------- rolagem de dados ----------
+
+/** Um dado justo de N faces. */
+function dado(faces) {
+  const b = new Uint32Array(1);
+  crypto.getRandomValues(b);
+  return 1 + (b[0] % faces);
+}
+
+/** Rola uma expressão como "2d6+3" ou "1d8 + 1d6 − 1". No crítico, os dados dobram. */
+function rolarExpressao(expr, critico = false) {
+  const partes = [];
+  let total = 0;
+  const limpa = String(expr).replace(/−/g, '-').replace(/\s+/g, '');
+  const re = /([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/gi;
+  let m;
+  while ((m = re.exec(limpa))) {
+    if (m[3]) {
+      const sinal = m[1] === '-' ? -1 : 1;
+      const qtd = Math.min(100, (Number(m[2]) || 1) * (critico ? 2 : 1));
+      const faces = Number(m[3]);
+      const rolados = Array.from({ length: qtd }, () => dado(faces));
+      total += sinal * rolados.reduce((s, x) => s + x, 0);
+      partes.push(`${sinal < 0 ? '− ' : partes.length ? '+ ' : ''}${qtd}d${faces} [${rolados.join(', ')}]`);
+    } else if (m[5]) {
+      const v = (m[4] === '-' ? -1 : 1) * Number(m[5]);
+      total += v;
+      partes.push(v < 0 ? `− ${-v}` : `${partes.length ? '+ ' : ''}${v}`);
+    }
+  }
+  return { total: Math.max(0, total), detalhe: partes.join(' ') };
+}
+
+let rolagem = null; // { tipo: 'd20' | 'dano' | 'morte', titulo, bonus, uid, vezes, modo, nota }
+const historicoRolagens = [];
+
+/** Desvantagem automática por exaustão e condições. */
+function desvantagemPadrao(r) {
+  const cond = new Set(ficha.condicoes || []);
+  const exaustao = Number(ficha.exaustao) || 0;
+  const teste = r.categoria === 'teste';
+  const ataque = r.categoria === 'ataque';
+  const resist = r.categoria === 'resist';
+  if (teste && exaustao >= 1) return `Exaustão ${exaustao}: desvantagem em testes de atributo.`;
+  if ((ataque || resist) && exaustao >= 3) return `Exaustão ${exaustao}: desvantagem em ataques e resistências.`;
+  if ((ataque || teste) && cond.has('envenenado')) return 'Envenenado: desvantagem em ataques e testes de atributo.';
+  if (ataque && (cond.has('cego') || cond.has('caido') || cond.has('contido'))) return 'Sua condição dá desvantagem nos ataques.';
+  if (resist && r.atr === 'des' && cond.has('contido')) return 'Contido: desvantagem em resistências de Destreza.';
+  return '';
+}
+
+function abrirRolagem(r) {
+  rolagem = { modo: 'normal', vezes: 1, ...r };
+  if (rolagem.tipo === 'd20' && !r.modo) {
+    const motivo = desvantagemPadrao(rolagem);
+    if (motivo) { rolagem.modo = 'des'; rolagem.motivo = motivo; }
+  }
+  $('#rl-titulo').textContent = rolagem.titulo;
+  rolarAgora();
+  const dlg = $('#rolagem');
+  if (!dlg.open) dlg.showModal();
+}
+
+function rolarAgora() {
+  const r = rolagem;
+  const totais = [];
+  const linhas = [];
+  let nota = r.motivo || '';
+  r.naturais = [];
+  if (r.tipo === 'dano') {
+    // Usa o texto do dano (já com a escala e o valor que a pessoa digitou por cima, se houver).
+    let texto = String(get('dano', r.uid));
+    let vezes = 1;
+    const mv = texto.match(/^(\d+)×\s*/);
+    if (mv) { vezes = Number(mv[1]); texto = texto.slice(mv[0].length); }
+    let soma = 0;
+    for (let k = 0; k < vezes; k++) {
+      const res = rolarExpressao(texto, r.modo === 'critico');
+      soma += res.total;
+      linhas.push(`${vezes > 1 ? `Raio ${k + 1}: ` : ''}${res.detalhe} = ${res.total}`);
+      if (vezes > 1) totais.push(res.total);
+    }
+    if (vezes > 1) linhas.push(`Se todos acertarem: ${soma}`);
+    else totais.push(soma);
+    const tipo = texto.replace(/[\d+\-−dD×\s]+/g, ' ').trim();
+    if (tipo) nota = `Dano ${tipo}${r.modo === 'critico' ? ', crítico (dados dobrados)' : ''}.`;
+    else if (r.modo === 'critico') nota = 'Crítico: dados dobrados.';
+  } else if (r.tipo === 'morte') {
+    totais.push(r.resultado);
+    linhas.push(`d20 [${r.resultado}]`);
+    nota = r.texto;
+  } else {
+    for (let k = 0; k < r.vezes; k++) {
+      const a = dado(20);
+      const b = dado(20);
+      const usa = r.modo === 'van' ? Math.max(a, b) : r.modo === 'des' ? Math.min(a, b) : a;
+      r.naturais.push(usa);
+      totais.push(usa + r.bonus);
+      const sinal = r.bonus < 0 ? `− ${-r.bonus}` : `+ ${r.bonus}`;
+      linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal} = ${usa + r.bonus}`);
+    }
+    if (r.naturais.includes(20)) nota = r.categoria === 'ataque' ? 'Acerto crítico! O dano rola com os dados dobrados.' : '20 natural!';
+    else if (r.naturais.includes(1) && r.vezes === 1) nota = r.categoria === 'ataque' ? 'Falha crítica: o ataque erra.' : '1 natural.';
+    if (r.motivo && !nota.includes(r.motivo)) nota = [r.motivo, nota].filter(Boolean).join(' ');
+  }
+
+  const classeNat = (k) => (r.tipo !== 'dano' && r.tipo !== 'morte' ? (r.naturais[k] === 20 ? 'nat20' : r.naturais[k] === 1 ? 'nat1' : '') : '');
+  const caixa = $('#rl-total');
+  caixa.innerHTML = totais.map((t, k) => `<b class="${classeNat(k)}">${t}</b>`).join('<span class="rl-sep">·</span>');
+  caixa.classList.remove('rolando');
+  void caixa.offsetWidth; // reinicia a animação
+  caixa.classList.add('rolando');
+  $('#rl-detalhe').innerHTML = linhas.map(esc).join('<br>');
+  $('#rl-nota').textContent = nota;
+  $('#rl-nota').hidden = !nota;
+
+  const modos = r.tipo === 'd20'
+    ? [['des', 'Desvantagem'], ['normal', 'Normal'], ['van', 'Vantagem']]
+    : r.tipo === 'dano' ? [['normal', 'Normal'], ['critico', 'Crítico']] : [];
+  $('#rl-modos').innerHTML = modos.map(([id, nome]) =>
+    `<button type="button" class="tag todas" data-acao="rl-modo" data-modo="${id}" aria-pressed="${r.modo === id}">${nome}</button>`).join('');
+  $('#rl-de-novo').hidden = r.tipo === 'morte';
+  $('#rl-dano').hidden = !(r.tipo === 'd20' && r.uid);
+  $('#rl-dano').textContent = r.naturais.includes(20) ? '🎲 Dano crítico' : '🎲 Dano';
+
+  historicoRolagens.unshift({ titulo: r.titulo, texto: totais.join(' · ') + (r.modo === 'van' ? ' (vantagem)' : r.modo === 'des' ? ' (desvantagem)' : r.modo === 'critico' ? ' (crítico)' : '') });
+  historicoRolagens.length = Math.min(historicoRolagens.length, 12);
+  $('#rl-historico').innerHTML = historicoRolagens.slice(1).map((h) => `<li><span>${esc(h.titulo)}</span><b>${esc(h.texto)}</b></li>`).join('')
+    || '<li class="vazio">As rolagens anteriores aparecem aqui.</li>';
+}
+
+/** Teste contra a morte: rola e já marca na ficha. */
+function rolarMorte() {
+  const n = dado(20);
+  const m = ficha.morte;
+  let texto;
+  if (n === 20) {
+    ficha.pv.atual = Math.max(1, Number(ficha.pv.atual) || 0);
+    m.sucessos = 0;
+    m.falhas = 0;
+    texto = '20 natural! Você recupera 1 PV e acorda.';
+  } else if (n === 1) {
+    m.falhas = Math.min(3, m.falhas + 2);
+    texto = '1 natural: contam duas falhas.';
+  } else if (n >= 10) {
+    m.sucessos = Math.min(3, m.sucessos + 1);
+    texto = m.sucessos >= 3 ? 'Sucesso. Três sucessos: você está estável.' : 'Sucesso.';
+  } else {
+    m.falhas = Math.min(3, m.falhas + 1);
+    texto = 'Falha.';
+  }
+  if (n !== 20 && m.falhas >= 3) texto += ' Três falhas: o personagem morreu.';
+  salvarAgora(ficha);
+  render();
+  abrirRolagem({ tipo: 'morte', titulo: 'Teste contra a morte', resultado: n, texto });
+}
+
+function rolarTeste(tipo, arg) {
+  const atr = ATRIBUTOS.find((a) => a.id === arg);
+  if (tipo === 'pericia') {
+    const p = PERICIAS.find((x) => x.id === arg);
+    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${p?.nome || 'Perícia'} (${nomeAtr(p?.atr)})`, bonus: get('pericia', arg) });
+  }
+  if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}`, bonus: get('resist', arg) });
+  if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Iniciativa', bonus: get('iniciativa') });
+  return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg) });
+}
+
+function resumoAcerto(a) {
+  if (a.modo === 'auto') return '<span>Acerta sempre</span>';
+  if (a.modo === 'resist') return `<span>CD <b data-calc="cdAtaque:${a.uid}"></b> <small>${esc(nomeAtr(a.resistAtr) || '')}</small></span>`;
+  return `<span>Acerto <b data-calc="acerto:${a.uid}"></b></span>`;
+}
+
+// ---------- ataques prontos: armas, magias e sopro ----------
+
+/** Magias do Livro do Jogador que causam dano (fora do SRD): só os números, para montar o ataque. */
+const ATAQUES_LIVRO = {
+  'phb-thorn-whip': { tipo: 'perfurante', ataque: 'corpo', porNivel: { 1: '1d6' } },
+  'phb-witch-bolt': { tipo: 'elétrico', ataque: 'distancia', dano: '1d12' },
+  'phb-chromatic-orb': { tipo: 'à escolha', ataque: 'distancia', dano: '3d8' },
+  'phb-ray-of-sickness': { tipo: 'veneno', ataque: 'distancia', dano: '2d8' },
+  'phb-arms-of-hadar': { tipo: 'necrótico', resist: 'for', dano: '2d6' },
+  'phb-dissonant-whispers': { tipo: 'psíquico', resist: 'sab', dano: '3d6' },
+  'phb-hail-of-thorns': { tipo: 'perfurante', resist: 'des', dano: '1d10' },
+  'phb-searing-smite': { tipo: 'fogo', dano: '1d6' },
+  'phb-thunderous-smite': { tipo: 'trovão', dano: '2d6' },
+  'phb-wrathful-smite': { tipo: 'psíquico', dano: '1d6' },
+  'phb-hex': { tipo: 'necrótico', dano: '1d6' },
+  'phb-cloud-of-daggers': { tipo: 'cortante', dano: '4d4' },
+  'phb-hunger-of-hadar': { tipo: 'frio', dano: '2d6' },
+  'phb-lightning-arrow': { tipo: 'elétrico', ataque: 'distancia', dano: '4d8' },
+  'phb-blinding-smite': { tipo: 'radiante', dano: '3d8' },
+  'phb-crusader-s-mantle': { tipo: 'radiante', dano: '1d4' },
+  'phb-elemental-weapon': { tipo: 'à escolha', dano: '1d4' },
+  'phb-conjure-barrage': { tipo: 'da arma', resist: 'des', dano: '3d8' },
+  'phb-staggering-smite': { tipo: 'psíquico', dano: '4d6' },
+  'phb-destructive-wave': { tipo: 'trovão', resist: 'con', dano: '5d6' },
+  'phb-banishing-smite': { tipo: 'força', dano: '5d10' },
+  'phb-conjure-volley': { tipo: 'da arma', resist: 'des', dano: '8d8' },
+  'phb-tsunami': { tipo: 'contundente', resist: 'for', dano: '6d10' },
+};
+const ataqueDeMagia = (id) => ATAQUES_MAGIA_SRD[id] || ATAQUES_LIVRO[id];
+const CLASSES_MARCIAIS = new Set(['barbaro', 'guerreiro', 'paladino', 'patrulheiro']);
+
+let escolha = { tipo: '', busca: '' };
+
+function abrirEscolha(tipo, extra = {}) {
+  escolha = { tipo, busca: '', ...extra };
+  const titulos = {
+    arma: ['Arma da lista', 'Acerto e dano calculados com seus atributos e proficiência.'],
+    magia: ['Magia ou sopro', 'Magias que causam dano. As suas aparecem primeiro.'],
+  };
+  const [t, s] = titulos[tipo] || [extra.titulo, extra.sub];
+  $('#es-titulo').textContent = t;
+  $('#es-sub').textContent = s || '';
+  $('#es-busca').value = '';
+  $('#es-busca').hidden = tipo === 'opcao' && (extra.grupo?.itens.length || 0) < 12;
+  desenharEscolha();
+  $('#escolha').showModal();
+}
+
+function itemEscolha(acao, id, nome, detalhe, { feito = false, bloqueio = '', extra = '' } = {}) {
+  return `
+    <li class="sel-item ${bloqueio ? 'bloqueado' : ''}">
+      <div class="sel-texto">
+        <b>${esc(nome)}</b>
+        ${detalhe ? `<small>${esc(detalhe)}</small>` : ''}
+        ${bloqueio ? `<small class="aviso-lista">${esc(bloqueio)}</small>` : ''}
+        ${extra}
+      </div>
+      <button type="button" class="botao ${feito ? '' : 'destaque'}" data-acao="${acao}" data-id="${esc(id)}" ${feito || bloqueio ? 'disabled' : ''}>${feito ? '✓' : '+'}</button>
+    </li>`;
+}
+
+function desenharEscolha() {
+  const busca = escolha.busca.trim().toLowerCase();
+  const confere = (...textos) => !busca || textos.some((t) => String(t || '').toLowerCase().includes(busca));
+  let html = '';
+  if (escolha.tipo === 'arma') {
+    const grupos = [['Armas simples', (a) => a.simples], ['Armas marciais', (a) => !a.simples]];
+    for (const [titulo, filtro] of grupos) {
+      const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo));
+      if (!itens.length) continue;
+      html += `<li class="subtitulo"><span>${titulo}</span></li>`;
+      html += itens.map((a) => itemEscolha('es-arma', a.id, a.nome,
+        `${a.dano}${a.versatil ? ` (${a.versatil} com as duas mãos)` : ''} ${a.tipo}${a.propriedades ? ` · ${a.propriedades}` : ''}`)).join('');
+    }
+  } else if (escolha.tipo === 'magia') {
+    if (ficha.racaId === 'draconato' && confere('Arma de Sopro', 'sopro')) {
+      const anc = ancestralDraconato();
+      html += '<li class="subtitulo"><span>Raça</span></li>';
+      html += itemEscolha('es-magia', 'sopro', 'Arma de Sopro',
+        anc ? anc.efeito : 'Escolha sua ancestralidade dracônica na aba Características.',
+        { feito: ficha.ataques.some((a) => a.origem === 'sopro') });
+    }
+    const jaTem = new Set(ficha.ataques.map((a) => a.origem));
+    const minhas = ficha.magia.lista.filter((m) => m.srd && ataqueDeMagia(m.srd));
+    const idsMinhas = new Set(minhas.map((m) => m.srd));
+    const linha = (s) => {
+      const d = ataqueDeMagia(s.id);
+      const modo = d.ataque ? `ataque ${d.ataque === 'corpo' ? 'corpo a corpo' : 'à distância'}` : d.resist ? `resistência de ${nomeAtr(d.resist)}` : 'dano extra';
+      const dano = d.porNivel ? d.porNivel[1] : d.dano;
+      return itemEscolha('es-magia', s.id, s.nome, `${s.nivel === 0 ? 'Truque' : `${s.nivel}º nível`} · ${dano} ${d.tipo} · ${modo}`, { feito: jaTem.has(`magia:${s.id}`) });
+    };
+    const suas = MAGIAS.filter((s) => idsMinhas.has(s.id) && confere(s.nome, s.en));
+    if (suas.length) html += `<li class="subtitulo"><span>Suas magias</span></li>${suas.map(linha).join('')}`;
+    const outras = busca ? MAGIAS.filter((s) => !idsMinhas.has(s.id) && ataqueDeMagia(s.id) && confere(s.nome, s.en)) : [];
+    if (outras.length) html += `<li class="subtitulo"><span>Outras magias</span></li>${outras.map(linha).join('')}`;
+    if (!busca) html += '<li class="vazio">Busque para ver outras magias de dano.</li>';
+  } else if (escolha.tipo === 'opcao') {
+    const { grupo, classeUid } = escolha;
+    const c = classePorUid(classeUid);
+    const atuais = escolhasDe(grupo, classeUid);
+    html = grupo.itens.filter((x) => confere(x.nome, x.efeito)).map((x) => itemEscolha('es-opcao', x.id, x.nome,
+      `${x.efeito}${x.custo ? ` (${x.custo} ${x.custo === 1 ? 'ponto' : 'pontos'} de feitiçaria)` : ''}`,
+      { feito: atuais.includes(x.id), bloqueio: bloqueioOpcao(x, c) })).join('');
+  }
+  $('#es-lista').innerHTML = html || '<li class="vazio">Nada encontrado.</li>';
+}
+
+function adicionarArma(id) {
+  const w = ARMAS.find((a) => a.id === id);
+  if (!w) return;
+  const usaDes = w.distancia || (w.acuidade && get('mod', 'des') > get('mod', 'for'));
+  const prof = w.simples || ficha.classes.some((c) => CLASSES_MARCIAIS.has(c.classe));
+  ficha.ataques.push({
+    uid: novoUid(), nome: w.nome, origem: `arma:${w.id}`, atr: usaDes ? 'des' : 'for', prof, bonus: 0,
+    dano: w.dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,
+    descricao: [w.propriedades, w.versatil ? `Versátil: ${w.versatil} com as duas mãos` : ''].filter(Boolean).join('. '),
+  });
+  salvarAgora(ficha);
+  render();
+  $('#escolha').close();
+  toast(`${w.nome} adicionada aos ataques`, 'sucesso');
+}
+
+function ancestralDraconato() {
+  const id = ficha.escolhasRaca?.['ancestral-draconato']?.[0];
+  return ANCESTRAIS.find((x) => x.id === id) || null;
+}
+
+function adicionarAtaqueMagia(id) {
+  if (id === 'sopro') {
+    const anc = ancestralDraconato();
+    ficha.ataques.push({
+      uid: novoUid(), nome: `Arma de Sopro${anc ? ` (${anc.nome})` : ''}`, origem: 'sopro', atr: 'nenhum', prof: false, bonus: 0,
+      modo: 'resist', resistAtr: anc?.resist || 'des', escala: 'sopro', dano: '2d6', tipoDano: anc?.dano || '',
+      somarMod: false, bonusDano: 0,
+      descricao: `${anc ? (anc.forma === 'linha' ? 'Linha de 1,5 × 9 m' : 'Cone de 4,5 m') : 'Escolha a ancestralidade na aba Características'}. Metade do dano se passar na resistência. Uma vez por descanso curto ou longo.`,
+    });
+  } else {
+    const s = MAGIAS.find((m) => m.id === id);
+    const d = ataqueDeMagia(id);
+    if (!s || !d) return;
+    const minha = ficha.magia.lista.find((m) => m.srd === id);
+    const conj = ficha.classes.find((c) => c.uid === minha?.classeUid) || ficha.classes.find((c) => c.conj !== 'nenhuma') || ficha.classes[0];
+    const valores = d.porNivel ? Object.values(d.porNivel) : [];
+    const raios = valores.length > 1 && new Set(valores).size === 1;
+    const ataque = d.ataque || (id === 'scorching-ray' ? 'distancia' : '');
+    ficha.ataques.push({
+      uid: novoUid(), nome: s.nome, origem: `magia:${id}`, classeUid: conj?.uid || '', atr: 'conj', prof: true, bonus: 0,
+      modo: ataque ? 'ataque' : d.resist ? 'resist' : 'auto', resistAtr: d.resist || 'des',
+      escala: d.porNivel ? (raios ? 'raios' : 'truque') : '', vezes: id === 'scorching-ray' ? 3 : 1,
+      dano: d.porNivel ? d.porNivel[1] : d.dano, tipoDano: d.tipo, somarMod: false, bonusDano: 0, distancia: ataque === 'distancia',
+      descricao: [s.alcance ? `Alcance ${s.alcance}` : '', s.nivel > 0 ? 'Dano no nível mais baixo; veja a descrição para conjurar em nível maior' : ''].filter(Boolean).join('. '),
+    });
+  }
+  salvarAgora(ficha);
+  render();
+  $('#escolha').close();
+  toast('Ataque adicionado', 'sucesso');
+}
+
+// ---------- escolhas de classe e raça (invocações, metamagia, estilos...) ----------
+
+/** Grupos de escolha que valem para uma classe da ficha agora. */
+function gruposDaClasse(c) {
+  const n = Number(c.nivel) || 0;
+  return GRUPOS_OPCOES.filter((g) => g.classe === c.classe && (!g.sub || g.sub === c.subclasse) && g.qtd(n, c) > 0);
+}
+const gruposDaRaca = () => GRUPOS_OPCOES.filter((g) => g.raca && g.raca === ficha.racaId);
+const grupoPorId = (id) => GRUPOS_OPCOES.find((g) => g.id === id);
+
+function escolhasDe(grupo, classeUid) {
+  const dono = classeUid ? classePorUid(classeUid)?.escolhas : ficha.escolhasRaca;
+  return dono?.[grupo.id] || [];
+}
+
+/** Por que uma opção ainda não pode ser escolhida (ou '' se pode). */
+function bloqueioOpcao(x, c) {
+  if (!c) return '';
+  const n = Number(c.nivel) || 0;
+  if (x.nivel && n < x.nivel) return `Requer ${nomeClasse(c)} nível ${x.nivel}.`;
+  if (x.pacto && !(c.escolhas?.pacto || []).includes(x.pacto)) {
+    const p = grupoPorId('pacto').itens.find((i) => i.id === x.pacto);
+    return `Requer ${p?.nome || 'Dádiva do Pacto'}.`;
+  }
+  if (x.rajada && !ficha.magia.lista.some((m) => m.srd === 'eldritch-blast')) return 'Requer o truque Rajada Mística.';
+  return '';
+}
+
+function blocoEscolhas(grupos, c) {
+  if (!grupos.length) return '';
+  return grupos.map((g) => {
+    const uid = c?.uid || '';
+    const qtd = c ? g.qtd(Number(c.nivel) || 0, c) : g.qtd(get('nivelTotal'));
+    const atuais = escolhasDe(g, uid);
+    const itens = atuais.map((id) => g.itens.find((x) => x.id === id)).filter(Boolean);
+    const invalidos = itens.filter((x) => bloqueioOpcao(x, c));
+    const falta = qtd - itens.length;
+    return `
+      <div class="escolhas" data-g="${g.id}">
+        <h3>${esc(g.nome)} <small class="${falta < 0 ? 'excesso' : ''}">${itens.length}/${qtd}</small></h3>
+        <ul class="lista-escolhas">${itens.map((x) => `
+          <li>
+            <div><b>${esc(x.nome)}</b><small>${esc(x.efeito)}${x.custo ? ` · ${x.custo} PF` : ''}</small>
+              ${invalidos.includes(x) ? `<small class="aviso-lista">${esc(bloqueioOpcao(x, c))}</small>` : ''}</div>
+            <button class="icone perigo" data-acao="tirar-opcao" data-g="${g.id}" data-classe="${uid}" data-id="${x.id}" aria-label="Remover ${esc(x.nome)}">✕</button>
+          </li>`).join('')}</ul>
+        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}</button>` : ''}
+        ${falta < 0 ? `<p class="dica">Você tem ${-falta} a mais do que o nível permite.</p>` : ''}
+      </div>`;
+  }).join('');
+}
+
+function escolherOpcao(id) {
+  const { grupo, classeUid } = escolha;
+  const c = classePorUid(classeUid);
+  const dono = c ? (c.escolhas ||= {}) : (ficha.escolhasRaca ||= {});
+  const lista = dono[grupo.id] ||= [];
+  const qtd = c ? grupo.qtd(Number(c.nivel) || 0, c) : grupo.qtd(get('nivelTotal'));
+  if (lista.includes(id)) return;
+  if (qtd === 1) lista.length = 0;
+  else if (lista.length >= qtd) return toast(`Você já tem ${qtd}. Remova uma para trocar.`, 'aviso');
+  lista.push(id);
+  // A ancestralidade muda o tipo de dano e a resistência do sopro já adicionado.
+  if (grupo.id === 'ancestral-draconato') {
+    const anc = ancestralDraconato();
+    for (const a of ficha.ataques.filter((x) => x.origem === 'sopro')) {
+      a.nome = `Arma de Sopro (${anc.nome})`;
+      a.tipoDano = anc.dano;
+      a.resistAtr = anc.resist;
+    }
+  }
+  salvarAgora(ficha);
+  render();
+  if (lista.length >= qtd) $('#escolha').close();
+  else desenharEscolha();
+  toast(`${grupo.itens.find((x) => x.id === id)?.nome || 'Opção'} escolhida`, 'sucesso');
+}
+
+/** Texto curto das escolhas, para o PDF. */
+function textoEscolhas(grupos, c) {
+  return grupos.map((g) => {
+    const nomes = escolhasDe(g, c?.uid || '').map((id) => g.itens.find((x) => x.id === id)?.nome).filter(Boolean);
+    return nomes.length ? `<li><b>${esc(g.nome)}:</b> ${esc(nomes.join(', '))}</li>` : '';
+  }).join('');
+}
+
+/** Bônus de dano que vem de características (ex.: Alma Radiante, Afinidade Elemental). */
+function bonusDanoCaracteristicas(a) {
+  if (!a.origem?.startsWith('magia:')) return 0;
+  const c = classePorUid(a.classeUid);
+  if (!c) return 0;
+  const n = Number(c.nivel) || 0;
+  const id = a.origem.slice(6);
+  const s = MAGIAS.find((m) => m.id === id);
+  const tipo = String(a.tipoDano || '').toLowerCase();
+  if (c.classe === 'bruxo' && c.subclasse === 'celestial' && n >= 6 && (tipo === 'radiante' || tipo === 'fogo')) return get('mod', 'car');
+  if (c.classe === 'feiticeiro' && c.subclasse === 'draconica' && n >= 6) {
+    const anc = ANCESTRAIS.find((x) => x.id === c.escolhas?.['ancestral-feiticeiro']?.[0]);
+    if (anc && tipo === anc.dano) return get('mod', 'car');
+  }
+  if (c.classe === 'mago' && c.subclasse === 'evocacao' && n >= 10 && s?.escola === 'Evocação') return get('mod', 'int');
+  if (c.classe === 'clerigo' && ['luz', 'conhecimento'].includes(c.subclasse) && n >= 8 && s?.nivel === 0) return get('mod', 'sab');
+  return 0;
+}
+
+// ---------- descrição das magias ----------
+
+let descricoesSRD = null;
+
+async function abrirInfoMagia(s, minha) {
+  const dlg = $('#info-magia');
+  const nome = s?.nome || minha?.nome || 'Magia';
+  $('#im-titulo').textContent = nome;
+  const nivel = s ? (s.nivel === 0 ? `Truque de ${s.escola.toLowerCase()}` : `${s.nivel}º nível, ${s.escola.toLowerCase()}`) : '';
+  const meta = s ? [
+    ['Tempo', s.tempo], ['Alcance', s.alcance], ['Componentes', s.comp], ['Duração', s.duracao],
+  ].filter(([, v]) => v) : [];
+  const tags = s ? [s.conc ? 'Concentração' : '', s.ritual ? 'Ritual' : ''].filter(Boolean) : [];
+  const d = s && ataqueDeMagia(s.id);
+  $('#im-meta').innerHTML = `
+    ${nivel ? `<p class="dica">${esc(nivel)}${tags.length ? ` · ${tags.join(' · ')}` : ''}</p>` : ''}
+    ${meta.length ? `<dl class="im-dados">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    ${minha?.notas?.trim() ? `<p class="im-notas"><b>Suas notas:</b> ${esc(minha.notas.trim())}</p>` : ''}`;
+  $('#im-acoes').innerHTML = `
+    ${d ? `<button type="button" class="botao destaque" data-acao="es-magia-info" data-id="${s.id}" ${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? 'disabled' : ''}>${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? '✓ Já está nos ataques' : '+ Pôr nos ataques'}</button>` : ''}
+    <a class="botao" href="${esc(linkMagia(nome, s?.en || minha?.nomeEn || ''))}" target="_blank" rel="noopener">Buscar em português ↗</a>`;
+  const texto = $('#im-texto');
+  if (!s || s.livro) {
+    texto.innerHTML = `<p class="dica">${s?.livro ? 'Esta magia é do Livro do Jogador e não está no SRD gratuito, então o texto não vem no app.' : 'Magia digitada por você.'} Use o botão de busca para ler a descrição.</p>`;
+  } else {
+    texto.innerHTML = '<p class="dica">Carregando descrição…</p>';
+  }
+  if (!dlg.open) dlg.showModal();
+  if (!s || s.livro) return;
+  try {
+    descricoesSRD ||= (await import('./dados/descricoes.js')).DESCRICOES;
+    const info = descricoesSRD[s.id];
+    if (!info) throw new Error('sem texto');
+    texto.innerHTML = `
+      <p class="dica">Texto oficial do SRD 5.1, em inglês.</p>
+      ${info.d.map((p) => `<p>${esc(p)}</p>`).join('')}
+      ${info.h?.length ? `<h3>At Higher Levels</h3>${info.h.map((p) => `<p>${esc(p)}</p>`).join('')}` : ''}
+      ${info.m ? `<p class="dica">Material: ${esc(info.m)}</p>` : ''}`;
+  } catch {
+    texto.innerHTML = '<p class="dica">Não consegui carregar a descrição. Use o botão de busca.</p>';
+  }
+}
+
 // ---------- início ----------
 
 document.addEventListener('input', aoEditar);
@@ -2498,6 +3117,10 @@ $('#editor').addEventListener('cancel', () => fecharEditor('cancelar'));
 $('#seletor').addEventListener('close', () => render());
 $('#descanso').addEventListener('submit', (ev) => {
   if (ev.submitter?.value === 'ok') concluirDescansoCurto();
+});
+$('#es-busca').addEventListener('input', (ev) => {
+  escolha.busca = ev.target.value;
+  desenharEscolha();
 });
 $('#sel-busca').addEventListener('input', (ev) => {
   seletor.busca = ev.target.value;

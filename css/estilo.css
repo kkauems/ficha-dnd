@@ -877,3 +877,69 @@ button.topo-nome {
 .pd-prof small { font-size: 7.5px; }
 .pd-moeda b { display: block; height: 16px; }
 .pd-foto-area { background: #fff; padding: 4px 0; }
+
+/* ---------- rolagem de dados ---------- */
+
+.lista-pericias li, .lista-prof li { display: flex; align-items: center; gap: 4px; }
+.lista-pericias li > .linha-pericia, .lista-prof li > .linha-prof { flex: 1; min-width: 0; }
+.dado {
+  flex: none; width: 36px; height: 36px; padding: 0;
+  display: inline-grid; place-items: center;
+  border-radius: 10px; border: 1px solid var(--borda); background: var(--cartao-2);
+  font-size: 16px; cursor: pointer; line-height: 1;
+}
+.dado:active { transform: scale(0.92); }
+.estat .dado { width: 28px; height: 28px; font-size: 13px; margin-left: 4px; vertical-align: middle; }
+.dado-atr { width: 30px; height: 26px; font-size: 13px; border-radius: 8px; }
+.botoes-rolar { display: flex; gap: 8px; margin-top: 8px; }
+.botoes-rolar .botao { flex: 1; }
+.morte .botao.largo { margin: 8px 0 4px; }
+
+.rl-modos { justify-content: center; margin: 4px 0 10px; }
+.rl-modos .tag { min-height: 36px; padding: 4px 14px; }
+.rl-resultado { text-align: center; padding: 14px 8px; background: var(--cartao-2); border-radius: var(--raio); }
+.rl-total { display: flex; justify-content: center; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rl-total b { font-size: 54px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.rl-total b.nat20 { color: var(--destaque); text-shadow: 0 0 18px rgba(224, 184, 79, 0.45); }
+.rl-total b.nat1 { color: var(--perigo); }
+.rl-sep { color: var(--suave); font-size: 26px; }
+.rl-total.rolando b { animation: rolar-dado 0.35s ease-out; }
+@keyframes rolar-dado {
+  0% { transform: rotate(-14deg) scale(0.6); opacity: 0; }
+  70% { transform: rotate(4deg) scale(1.08); opacity: 1; }
+  100% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rl-total.rolando b { animation: none; } }
+.rl-detalhe { color: var(--suave); font-size: 13px; margin: 6px 0 0; word-break: break-word; }
+.rl-nota { margin: 8px 0 0; font-weight: 600; font-size: 14px; }
+.rl-historico { list-style: none; padding: 0; margin: 0 0 6px; font-size: 14px; }
+.rl-historico li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 2px; border-top: 1px solid var(--borda); }
+.rl-historico li span { color: var(--suave); }
+#rolagem h3 { margin: 16px 0 4px; font-size: 13px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------- escolhas de classe e raça ---------- */
+
+.escolhas { margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 12px; background: var(--cartao-2); }
+.escolhas h3 { margin: 0 0 6px; font-size: 15px; display: flex; justify-content: space-between; align-items: baseline; }
+.escolhas h3 small { color: var(--suave); font-weight: 600; }
+.escolhas h3 small.excesso { color: var(--aviso); }
+.lista-escolhas { list-style: none; padding: 0; margin: 0; }
+.lista-escolhas li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.lista-escolhas li + li { border-top: 1px solid var(--borda); }
+.lista-escolhas li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lista-escolhas small { color: var(--suave); font-size: 13px; }
+.escolhas .botao.largo { margin-top: 6px; min-height: 40px; }
+.sel-item.bloqueado { opacity: 0.6; }
+
+/* ---------- descrição das magias ---------- */
+
+.icone.livro { font-size: 16px; }
+.im-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.im-dados div { background: var(--cartao-2); border-radius: 10px; padding: 6px 10px; }
+.im-dados dt { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.05em; }
+.im-dados dd { margin: 2px 0 0; font-weight: 600; }
+.im-notas { font-size: 14px; }
+#im-acoes { margin: 6px 0 10px; }
+#im-acoes a.botao { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--texto); }
+.im-texto p { line-height: 1.5; margin: 0 0 10px; }
+.im-texto h3 { font-size: 15px; margin: 14px 0 6px; color: var(--destaque); }

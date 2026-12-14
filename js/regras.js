@@ -152,6 +152,7 @@ export function novaClasse(id = '') {
     dvUsados: 0,
     conj: base.conj,
     atrConj: base.atrConj,
+    escolhas: {}, // { idDoGrupo: [idsDosItens] } — invocações, metamagia, estilos...
   };
 }
 
@@ -207,6 +208,7 @@ export function fichaNova() {
     morte: { sucessos: 0, falhas: 0 }, // testes contra a morte
     condicoes: [], // ids de CONDICOES
     exaustao: 0,
+    escolhasRaca: {}, // { idDoGrupo: [idsDosItens] } — ancestralidade dracônica...
     concentracao: '', // magia em que está concentrado
     recursos: [], // { uid, nome, preset, classeUid, max, usados, recarga: auto|curto|longo|nenhum }
     ca: 10,

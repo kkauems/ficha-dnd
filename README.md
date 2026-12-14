@@ -8,6 +8,10 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Testes de resistência e as 18 perícias, com proficiência e especialidade
 - PV com botões de dano e cura (o dano gasta primeiro os PV temporários), CA, iniciativa, deslocamento, dados de vida e inspiração
 - Ataques com acerto e dano calculados
+- Rolar dados com um toque: perícias, testes de atributo, resistências, iniciativa, ataque e dano (com vantagem, desvantagem e crítico) e teste contra a morte, com histórico; exaustão e condições já sugerem desvantagem
+- Ataques prontos: armas do SRD, magias de dano (truques sobem de dano nos níveis 5, 11 e 17, Rajada Mística em raios com Rajada Agonizante) e Arma de Sopro do draconato
+- Descrição das magias do SRD (texto em inglês) com um toque, sem sair do app
+- Escolhas de classe e raça com pré-requisitos: invocações, Dádiva do Pacto, metamagia, estilos de luta, manobras, inimigo favorito, totens, disciplinas, infusões, ancestralidade dracônica...
 - Multiclasse: nível total, dados de vida por classe e espaços de magia pela regra de multiclasse (com magia de pacto do Bruxo separada)
 - Magias separadas por classe e por nível (truques, 1º nível...), cada classe com seu atributo, CD e ataque mágico
 - Organizar magias: reordenar dentro do nível, ocultar e mostrar, etiquetas coloridas com filtro
@@ -57,6 +61,7 @@ As magias (com tempo, alcance, componentes e duração), as características de 
 mkdir -p /tmp/srd && cd /tmp/srd
 for f in Spells Levels; do curl -sO https://raw.githubusercontent.com/5e-bits/5e-database/main/src/2014/en/5e-SRD-$f.json; done
 python3 ferramentas/gerar_srd.py /tmp/srd js/dados/srd.js
+python3 ferramentas/gerar_magias_extra.py /tmp/srd/5e-SRD-Spells.json js/dados  # dano e descrições das magias
 ```
 
 ## Créditos

@@ -130,6 +130,51 @@
     </form>
   </dialog>
 
+  <dialog id="rolagem" class="folha" aria-labelledby="rl-titulo">
+    <form method="dialog">
+      <h2 id="rl-titulo">Rolagem</h2>
+      <div class="tags rl-modos" id="rl-modos"></div>
+      <div class="rl-resultado">
+        <div class="rl-total" id="rl-total" aria-live="polite"></div>
+        <p class="rl-detalhe" id="rl-detalhe"></p>
+        <p class="rl-nota" id="rl-nota" hidden></p>
+      </div>
+      <div class="botoes">
+        <button type="button" class="botao" data-acao="rl-de-novo" id="rl-de-novo">Rolar de novo</button>
+        <button type="button" class="botao destaque" data-acao="rl-dano" id="rl-dano" hidden>🎲 Dano</button>
+      </div>
+      <h3>Anteriores</h3>
+      <ul class="rl-historico" id="rl-historico"></ul>
+      <button class="botao fantasma largo" value="fechar">Fechar</button>
+    </form>
+  </dialog>
+
+  <dialog id="escolha" class="folha alta" aria-labelledby="es-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="es-titulo">Escolher</h2>
+          <p class="dica" id="es-sub"></p>
+        </div>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <input id="es-busca" type="search" placeholder="Buscar" autocomplete="off">
+      <ul class="lista-magias" id="es-lista"></ul>
+    </form>
+  </dialog>
+
+  <dialog id="info-magia" class="folha alta" aria-labelledby="im-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="im-titulo">Magia</h2>
+        <button class="botao" value="fechar">Fechar</button>
+      </div>
+      <div id="im-meta"></div>
+      <div class="botoes" id="im-acoes"></div>
+      <div class="im-texto" id="im-texto"></div>
+    </form>
+  </dialog>
+
   <input id="arquivo-importar" type="file" accept="application/json,.json" hidden>
 
   <div id="impressao" class="impressao" aria-hidden="true"></div>
