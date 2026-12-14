@@ -100,6 +100,15 @@ export function normalizar(dadosBrutos) {
     .filter((c) => c && typeof c === 'object')
     .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), descricao: String(c.descricao || '') }));
   if (!ficha.notasCarac || typeof ficha.notasCarac !== 'object' || Array.isArray(ficha.notasCarac)) ficha.notasCarac = {};
+  const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+  const txt = (v) => String(v ?? '');
+  const dia = ficha.diario;
+  ficha.diario = {
+    campanha: txt(dia.campanha), mestre: txt(dia.mestre),
+    sessoes: lista(dia.sessoes).map((x) => ({ uid: x.uid || novoUid(), titulo: txt(x.titulo), data: txt(x.data), resumo: txt(x.resumo), loot: txt(x.loot) })),
+    missoes: lista(dia.missoes).map((x) => ({ uid: x.uid || novoUid(), titulo: txt(x.titulo), quem: txt(x.quem), notas: txt(x.notas), feita: Boolean(x.feita) })),
+    npcs: lista(dia.npcs).map((x) => ({ uid: x.uid || novoUid(), nome: txt(x.nome), papel: txt(x.papel), local: txt(x.local), atitude: ['aliado', 'neutro', 'hostil'].includes(x.atitude) ? x.atitude : '', notas: txt(x.notas) })),
+  };
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));

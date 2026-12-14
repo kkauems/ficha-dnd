@@ -238,6 +238,7 @@ export function fichaNova() {
     notasCarac: {}, // anotações nas características automáticas, por chave
     tracos: '', // texto livre de características e talentos
     notas: '',
+    diario: { campanha: '', mestre: '', sessoes: [], missoes: [], npcs: [] },
   };
 }
 

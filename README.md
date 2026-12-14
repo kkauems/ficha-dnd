@@ -10,6 +10,7 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Ataques com acerto e dano calculados
 - Rolar dados com um toque: perícias, testes de atributo, resistências, iniciativa, ataque e dano (com vantagem, desvantagem e crítico) e teste contra a morte, com histórico; exaustão e condições já sugerem desvantagem
 - Ataques prontos: armas do SRD, magias de dano (truques sobem de dano nos níveis 5, 11 e 17, Rajada Mística em raios com Rajada Agonizante) e Arma de Sopro do draconato
+- Diário de campanha por personagem (Mais → Diário): sessões, missões abertas e concluídas, NPCs com atitude e busca
 - Descrição das magias do SRD em português com um toque, sem sair do app (tradução livre do SRD 5.1, com tabelas e listas)
 - Escolhas de classe e raça com pré-requisitos: invocações, Dádiva do Pacto, metamagia, estilos de luta, manobras, inimigo favorito, totens, disciplinas, infusões, ancestralidade dracônica...
 - Multiclasse: nível total, dados de vida por classe e espaços de magia pela regra de multiclasse (com magia de pacto do Bruxo separada)

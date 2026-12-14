@@ -1054,3 +1054,23 @@ button.mesa-num { cursor: pointer; border-color: var(--destaque); }
 .im-tabela th, .im-tabela td { border: 1px solid var(--borda, rgba(127,127,127,.35)); padding: 4px 8px; text-align: left; vertical-align: top; }
 .im-tabela th { background: color-mix(in srgb, var(--destaque) 15%, transparent); }
 .im-fonte { margin-top: 14px; font-size: 12px; }
+
+/* ---------- diário de campanha ---------- */
+input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo); }
+.diario-lista { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.diario-item { display: flex; align-items: flex-start; gap: 10px; background: var(--cartao-2); border-radius: 12px; padding: 4px 12px; }
+.diario-item > details { flex: 1; min-width: 0; }
+.diario-item summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; cursor: pointer; padding: 6px 0; }
+.diario-item summary small { color: var(--suave); font-size: 12px; }
+.diario-resumo { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.diario-corpo { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 10px; }
+.diario-corpo .link.perigo { align-self: flex-start; color: var(--perigo); }
+.diario-check { padding-top: 11px; }
+.diario-item.feita .diario-resumo { text-decoration: line-through; color: var(--suave); }
+.diario-feitas > summary { color: var(--suave); cursor: pointer; padding: 8px 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tag.atitude { font-size: 12px; padding: 1px 8px; }
+.tag.atitude.aliado { --cor: var(--sucesso); }
+.tag.atitude.neutro { --cor: var(--suave); }
+.tag.atitude.hostil { --cor: var(--perigo); }
+#busca-npc { margin-top: 6px; }

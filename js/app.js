@@ -1503,6 +1503,125 @@ function abaNotas() {
     </section>`;
 }
 
+// ---------- diário de campanha: sessões, missões e NPCs ----------
+
+const ATITUDES = [['', 'Não sei'], ['aliado', 'Aliado'], ['neutro', 'Neutro'], ['hostil', 'Hostil']];
+
+const hojeISO = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+function dataCurta(iso) {
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+function abaDiario() {
+  const d = ficha.diario;
+
+  // Sessões: a mais recente primeiro.
+  const sessoes = d.sessoes.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => `
+    <li class="diario-item">
+      <details data-chave="sessao-${s.uid}">
+        <summary>
+          <b>Sessão ${i + 1}</b>${s.data ? ` <small>${dataCurta(s.data)}</small>` : ''}
+          <span class="diario-resumo">${esc(s.titulo.trim() || (s.resumo.trim() ? s.resumo.trim().slice(0, 60) : 'Sem título'))}</span>
+        </summary>
+        <div class="diario-corpo">
+          <div class="grade-2">
+            ${campo(`diario.sessoes.${i}.titulo`, { rotulo: 'Título', placeholder: 'Ex.: A emboscada na estrada', classe: 'largo', rerender: true })}
+            ${campo(`diario.sessoes.${i}.data`, { rotulo: 'Data', tipo: 'date', rerender: true })}
+          </div>
+          ${texto(`diario.sessoes.${i}.resumo`, 'O que aconteceu', 6)}
+          ${texto(`diario.sessoes.${i}.loot`, 'Tesouros, XP e itens ganhos', 2)}
+          <button class="link perigo" data-acao="remover" data-lista="diario.sessoes" data-i="${i}">Excluir sessão</button>
+        </div>
+      </details>
+    </li>`).join('');
+
+  // Missões: abertas no topo, concluídas recolhidas embaixo.
+  const missao = (m, i) => `
+    <li class="diario-item${m.feita ? ' feita' : ''}">
+      <label class="marcador diario-check" title="${m.feita ? 'Reabrir missão' : 'Marcar como concluída'}">
+        <input type="checkbox" data-campo="diario.missoes.${i}.feita" data-tipo="bool" data-rerender ${m.feita ? 'checked' : ''}>
+        <span class="sr">Concluída</span>
+      </label>
+      <details data-chave="missao-${m.uid}">
+        <summary>
+          <span class="diario-resumo">${esc(m.titulo.trim() || 'Missão sem nome')}</span>
+          ${m.quem.trim() ? `<small>${esc(m.quem.trim())}</small>` : ''}
+        </summary>
+        <div class="diario-corpo">
+          ${campo(`diario.missoes.${i}.titulo`, { rotulo: 'Missão', placeholder: 'Ex.: Resgatar o ferreiro', rerender: true })}
+          ${campo(`diario.missoes.${i}.quem`, { rotulo: 'Quem pediu / recompensa', placeholder: 'Ex.: Prefeita Lia, 50 po', rerender: true })}
+          ${texto(`diario.missoes.${i}.notas`, 'Pistas e próximos passos', 3)}
+          <button class="link perigo" data-acao="remover" data-lista="diario.missoes" data-i="${i}">Excluir missão</button>
+        </div>
+      </details>
+    </li>`;
+  const abertas = d.missoes.map((m, i) => (m.feita ? '' : missao(m, i))).join('');
+  const feitas = d.missoes.map((m, i) => (m.feita ? missao(m, i) : '')).join('');
+  const nFeitas = d.missoes.filter((m) => m.feita).length;
+
+  // NPCs em ordem alfabética, com busca.
+  const npcs = d.npcs.map((n, i) => ({ n, i }))
+    .sort((a, b) => a.n.nome.localeCompare(b.n.nome, 'pt-BR'))
+    .map(({ n, i }) => `
+    <li class="diario-item npc" data-busca="${esc(`${n.nome} ${n.papel} ${n.local} ${n.notas}`.toLowerCase())}">
+      <details data-chave="npc-${n.uid}">
+        <summary>
+          <span class="diario-resumo">${esc(n.nome.trim() || 'Sem nome')}</span>
+          ${n.papel.trim() ? `<small>${esc(n.papel.trim())}</small>` : ''}
+          ${n.atitude ? `<span class="tag atitude ${n.atitude}">${esc(ATITUDES.find(([v]) => v === n.atitude)?.[1] || '')}</span>` : ''}
+        </summary>
+        <div class="diario-corpo">
+          <div class="grade-2">
+            ${campo(`diario.npcs.${i}.nome`, { rotulo: 'Nome', classe: 'largo', rerender: true })}
+            ${selecao(`diario.npcs.${i}.atitude`, ATITUDES, { rotulo: 'Atitude', rerender: true })}
+          </div>
+          <div class="grade-2">
+            ${campo(`diario.npcs.${i}.papel`, { rotulo: 'Quem é', placeholder: 'Ex.: Taverneiro', rerender: true })}
+            ${campo(`diario.npcs.${i}.local`, { rotulo: 'Onde encontrar', placeholder: 'Ex.: Vila Pedra-Funda', rerender: true })}
+          </div>
+          ${texto(`diario.npcs.${i}.notas`, 'O que sabemos', 3)}
+          <button class="link perigo" data-acao="remover" data-lista="diario.npcs" data-i="${i}">Excluir NPC</button>
+        </div>
+      </details>
+    </li>`).join('');
+
+  return `
+    <section class="cartao">
+      <h2>Campanha</h2>
+      <div class="grade-2">
+        ${campo('diario.campanha', { rotulo: 'Nome da campanha', placeholder: 'Ex.: A Mina Perdida', classe: 'largo' })}
+        ${campo('diario.mestre', { rotulo: 'Mestre', placeholder: 'Quem mestra' })}
+      </div>
+    </section>
+    <section class="cartao">
+      <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small></h2>
+      <ul class="diario-lista">${abertas || '<li class="vazio">Nenhuma missão aberta.</li>'}</ul>
+      <button class="botao largo" data-acao="adicionar" data-lista="diario.missoes">+ Nova missão</button>
+      ${nFeitas ? `<details class="diario-feitas" data-chave="missoes-feitas"><summary>Concluídas (${nFeitas})</summary><ul class="diario-lista">${feitas}</ul></details>` : ''}
+    </section>
+    <section class="cartao">
+      <h2>Sessões <small>${d.sessoes.length}</small></h2>
+      <button class="botao largo destaque" data-acao="adicionar" data-lista="diario.sessoes">+ Nova sessão</button>
+      <ul class="diario-lista">${sessoes || '<li class="vazio">Anote aqui o resumo de cada sessão de jogo.</li>'}</ul>
+    </section>
+    <section class="cartao">
+      <h2>NPCs conhecidos <small>${d.npcs.length}</small></h2>
+      ${d.npcs.length > 5 ? '<input type="search" id="busca-npc" class="busca" placeholder="Buscar NPC por nome, lugar ou nota" autocomplete="off">' : ''}
+      <ul class="diario-lista" id="lista-npcs">${npcs || '<li class="vazio">Ninguém anotado ainda.</li>'}</ul>
+      <button class="botao largo" data-acao="adicionar" data-lista="diario.npcs">+ Novo NPC</button>
+    </section>`;
+}
+
+function filtrarNPCs(termo) {
+  const t = termo.trim().toLowerCase();
+  for (const li of $$('#lista-npcs .npc')) li.hidden = Boolean(t) && !li.dataset.busca.includes(t);
+}
+
 // ---------- SRD: raça, características de classe, seletor de magias e ajuda ----------
 
 const LINK_MAGIA_PADRAO = 'https://www.google.com/search?q={nome}+magia+D%26D+5e';
@@ -1809,7 +1928,7 @@ const GRUPOS = {
   combate: [['combate', 'Combate'], ['mesa', 'Modo mesa']],
   magias: [['magias', 'Magias']],
   itens: [['itens', 'Itens']],
-  mais: [['notas', 'Notas e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
+  mais: [['notas', 'Notas e backup'], ['diario', 'Diário'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 };
 const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
@@ -1824,7 +1943,7 @@ function subAbas() {
 }
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, magias: abaMagias, itens: abaItens, notas: abaNotas, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, magias: abaMagias, itens: abaItens, notas: abaNotas, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 /** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
@@ -1923,6 +2042,9 @@ function textoExclusao(lista, item) {
     case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
     case 'recursos': return { titulo: `Excluir o recurso${aspas}?`, feito: 'Recurso excluído' };
     case 'caracteristicas': return { titulo: `Excluir${aspas || ' a característica'}?`, feito: 'Característica excluída' };
+    case 'diario.sessoes': return { titulo: `Excluir a sessão${aspas}?`, texto: 'O resumo dela será apagado.', feito: 'Sessão excluída' };
+    case 'diario.missoes': return { titulo: `Excluir a missão${aspas}?`, texto: 'Se ela terminou, você pode só marcar como concluída.', feito: 'Missão excluída' };
+    case 'diario.npcs': return { titulo: `Excluir${aspas || ' o NPC'}?`, feito: 'NPC excluído' };
     default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
   }
 }
@@ -1956,6 +2078,9 @@ function novoItem(lista, alvo) {
   if (lista === 'classes') return novaClasse('');
   if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
   if (lista === 'ajuda.links') return { titulo: '', url: '' };
+  if (lista === 'diario.sessoes') return { uid: novoUid(), titulo: '', data: hojeISO(), resumo: '', loot: '' };
+  if (lista === 'diario.missoes') return { uid: novoUid(), titulo: '', quem: '', notas: '', feita: false };
+  if (lista === 'diario.npcs') return { uid: novoUid(), nome: '', papel: '', local: '', atitude: '', notas: '' };
   if (lista === 'caracteristicas') return { uid: novoUid(), nome: '', origem: '', descricao: '' };
   if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
@@ -2350,6 +2475,8 @@ async function aoClicar(ev) {
       salvarAgora(ficha);
       render();
       const novo = $(`[data-campo="${alvo.dataset.lista}.${lista.length - 1}.nome"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.classe"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.titulo"]`);
+      const caixa = novo?.closest('details');
+      if (caixa) caixa.open = true;
       destacar(novo?.closest('li'));
       novo?.focus();
       return;
@@ -3463,6 +3590,9 @@ $('#nivel').addEventListener('input', (ev) => {
 });
 $('#nivel').addEventListener('close', () => {
   if ($('#nivel').returnValue === 'ok') confirmarSubida();
+});
+document.addEventListener('input', (ev) => {
+  if (ev.target.id === 'busca-npc') filtrarNPCs(ev.target.value);
 });
 $('#es-busca').addEventListener('input', (ev) => {
   escolha.busca = ev.target.value;
