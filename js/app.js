@@ -692,6 +692,85 @@ function secaoMorte() {
     </section>`;
 }
 
+/** Dados SRD/livro de uma magia da ficha. */
+const srdDaMagia = (m) => (m?.srd ? magiaPorId.get(m.srd) : null)
+  || MAGIAS.find((x) => x.nome.toLowerCase() === (m?.nome || '').trim().toLowerCase()) || null;
+
+/** Truques só têm botão de conjurar se exigirem concentração. */
+const podeConjurar = (m) => Boolean((m?.nome || '').trim()) && (Number(m.nivel) > 0 || srdDaMagia(m)?.conc);
+
+/** Abre a escolha de espaço para conjurar a magia i da lista. */
+function abrirConjurar(i) {
+  const m = ficha.magia.lista[i];
+  if (!m) return;
+  const s = srdDaMagia(m);
+  const nivel = Number(m.nivel) || 0;
+  if (nivel === 0) return conjurar(i, 'livre');
+  const opcoes = [];
+  for (let n = nivel - 1; n < 9; n++) {
+    const total = calc.espaco(n);
+    if (!total) continue;
+    const livres = total - Math.min(ficha.magia.espacos[n].usados, total);
+    opcoes.push({ fonte: `e${n}`, rotulo: `Espaço de ${n + 1}º nível`, livres, sobe: n + 1 > nivel });
+  }
+  const pacto = calc.pacto();
+  if (pacto.total > 0 && pacto.circulo >= nivel) {
+    const livres = pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total);
+    opcoes.push({ fonte: 'pacto', rotulo: `Espaço de pacto (${pacto.circulo}º)`, livres, sobe: pacto.circulo > nivel });
+  }
+  const botoes = opcoes.map((o) => `
+    <button type="button" class="cj-opcao" data-acao="conjurar-com" data-i="${i}" data-fonte="${o.fonte}" ${o.livres ? '' : 'disabled'}>
+      <b>${o.rotulo}</b><small>${o.livres ? `${o.livres} livre${o.livres > 1 ? 's' : ''}` : 'sem espaços livres'}${o.sobe && o.livres ? ' · nível superior' : ''}</small>
+    </button>`).join('');
+  $('#cj-titulo').textContent = `Conjurar ${m.nome.trim()}`;
+  $('#cj-corpo').innerHTML = `
+    <p class="dica">${nivel}º nível${s?.conc ? ' · <b>Concentração</b>: começa a contar ao conjurar' : ''}${s?.ritual ? ' · Ritual' : ''}</p>
+    ${botoes || '<p class="dica">Você não tem espaços deste nível ou maiores.</p>'}
+    <button type="button" class="cj-opcao fantasma" data-acao="conjurar-com" data-i="${i}" data-fonte="livre">
+      <b>${s?.ritual ? 'Como ritual, sem gastar espaço' : 'Sem gastar espaço'}</b><small>${s?.ritual ? '+10 minutos de conjuração' : 'por um item, talento ou característica'}</small>
+    </button>`;
+  const dlg = $('#conjurar');
+  if (!dlg.open) dlg.showModal();
+}
+
+/** Gasta o espaço escolhido e, se for de concentração, inicia a concentração. */
+function conjurar(i, fonte) {
+  const m = ficha.magia.lista[i];
+  if (!m) return;
+  const s = srdDaMagia(m);
+  const nome = m.nome.trim();
+  let espaco = '';
+  if (fonte === 'pacto') {
+    const pacto = calc.pacto();
+    const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
+    if (usados >= pacto.total) return toast('Sem espaços de pacto livres', 'aviso');
+    ficha.magia.pactoUsados = usados + 1;
+    espaco = ` com espaço de pacto (${pacto.circulo}º)`;
+  } else if (fonte.startsWith('e')) {
+    const n = Number(fonte.slice(1));
+    const e = ficha.magia.espacos[n];
+    const total = calc.espaco(n);
+    const usados = Math.min(e.usados, total);
+    if (usados >= total) return toast(`Sem espaços de ${n + 1}º livres`, 'aviso');
+    e.usados = usados + 1;
+    espaco = ` com espaço de ${n + 1}º`;
+  }
+  let extra = '';
+  if (s?.conc) {
+    const antes = ficha.concentracao.trim();
+    ficha.concentracao = nome;
+    ficha.concRodada = 1;
+    extra = antes && antes.toLowerCase() !== nome.toLowerCase()
+      ? ` ${antes} encerrada; concentração agora em ${nome}.`
+      : ' Concentração iniciada.';
+  }
+  $('#conjurar')?.open && $('#conjurar').close();
+  $('#info-magia')?.open && $('#info-magia').close();
+  salvarAgora(ficha);
+  render();
+  toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso');
+}
+
 /** Magia em concentração: a da lista da ficha com esse nome, se houver. */
 function magiaConcentrada() {
   const nome = ficha.concentracao.trim().toLowerCase();
@@ -746,7 +825,7 @@ function cartaoConcentracao() {
   return `
     <section class="cartao conc-cartao">
       <h2>Concentração</h2>
-      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ' Toque numa magia ao conjurá-la:' : ''}</p>
+      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ' Conjure pela aba Magias (botão ✦ Conjurar) ou marque aqui sem gastar espaço:' : ''}</p>
       ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">✦ ${esc(n)}</button>`).join('')}</div>` : ''}
       <details class="conc-outra" data-chave="conc-outra">
         <summary>Outra magia</summary>
@@ -941,6 +1020,7 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
     <li class="magia ${m.oculta ? 'oculta' : ''}">
       <div class="magia-topo">
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
+        ${!modoOrganizar && podeConjurar(m) ? `<button class="icone conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}" title="Conjurar">✦</button>` : ''}
         ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">📖</button>` : ''}
         ${Number(m.nivel) > 0 && !modoOrganizar ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}
@@ -2803,6 +2883,10 @@ async function aoClicar(ev) {
       if (!m) return;
       return abrirInfoMagia(MAGIAS.find((x) => x.id === m.srd), m);
     }
+    case 'conjurar':
+      return abrirConjurar(Number(alvo.dataset.i));
+    case 'conjurar-com':
+      return conjurar(Number(alvo.dataset.i), alvo.dataset.fonte);
     case 'info-srd':
       return abrirInfoMagia(MAGIAS.find((x) => x.id === alvo.dataset.id), null);
     case 'abrir-opcoes': {
@@ -3884,7 +3968,9 @@ async function abrirInfoMagia(s, minha) {
     ${nivel ? `<p class="dica">${esc(nivel)}${tags.length ? ` · ${tags.join(' · ')}` : ''}</p>` : ''}
     ${meta.length ? `<dl class="im-dados">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
     ${minha?.notas?.trim() ? `<p class="im-notas"><b>Suas notas:</b> ${esc(minha.notas.trim())}</p>` : ''}`;
+  const iMinha = minha ? ficha.magia.lista.indexOf(minha) : -1;
   $('#im-acoes').innerHTML = `
+    ${iMinha >= 0 && podeConjurar(minha) ? `<button type="button" class="botao destaque" data-acao="conjurar" data-i="${iMinha}">✦ Conjurar</button>` : ''}
     ${d ? `<button type="button" class="botao destaque" data-acao="es-magia-info" data-id="${s.id}" ${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? 'disabled' : ''}>${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? '✓ Já está nos ataques' : '+ Pôr nos ataques'}</button>` : ''}
     <a class="botao" href="${esc(linkMagia(nome, s?.en || minha?.nomeEn || ''))}" target="_blank" rel="noopener">Buscar em português ↗</a>`;
   const texto = $('#im-texto');
@@ -3963,7 +4049,7 @@ function abaMesa() {
     const cab = Number(m.nivel) !== nivelAnt ? `<li class="subtitulo"><span>${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º`}</span></li>` : '';
     nivelAnt = Number(m.nivel);
     const s = MAGIAS.find((x) => x.id === m.srd);
-    return `${cab}<li><button class="mesa-magia" data-acao="info-magia" data-i="${i}">${esc(m.nome || 'Magia')}${s?.conc ? ' <small>C</small>' : ''}</button></li>`;
+    return `${cab}<li class="mesa-magia-item"><button class="mesa-magia" data-acao="info-magia" data-i="${i}">${esc(m.nome || 'Magia')}${s?.conc ? ' <small>C</small>' : ''}</button>${podeConjurar(m) ? `<button class="mesa-conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}">✦</button>` : ''}</li>`;
   }).join('');
 
   return `
@@ -4001,7 +4087,7 @@ function abaMesa() {
 
     ${recursos ? `<section class="cartao"><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
 
-    ${listaMagias ? `<section class="cartao"><h2>Magias prontas</h2><ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque numa magia para ver a descrição.</p></section>` : ''}
+    ${listaMagias ? `<section class="cartao"><h2>Magias prontas</h2><ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ✦ para conjurar.</p></section>` : ''}
 
     <section class="cartao">
       <div class="botoes">

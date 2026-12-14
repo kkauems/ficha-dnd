@@ -1288,3 +1288,22 @@ dialog.folha.fechando::backdrop { animation: sumir 0.2s ease-in forwards; }
 .aviso-caido small { color: var(--suave); font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .conc-icone { animation: none; } }
 .conc-cartao .botoes .botao { white-space: nowrap; }
+
+/* Conjurar magia: escolha de espaço. */
+.magia-topo .conjurar { color: var(--destaque); border-color: color-mix(in srgb, var(--destaque) 55%, transparent); font-size: 18px; }
+.cj-corpo { display: flex; flex-direction: column; gap: 8px; }
+.cj-opcao {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--borda);
+  background: var(--cartao-2); color: var(--texto); font: inherit; cursor: pointer;
+}
+.cj-opcao small { color: var(--suave); text-align: right; }
+.cj-opcao:not(:disabled):active { transform: scale(0.98); }
+.cj-opcao:disabled { opacity: 0.45; cursor: default; }
+.cj-opcao.fantasma { background: transparent; border-style: dashed; }
+.mesa-magia-item { display: flex; }
+.mesa-magia-item .mesa-magia:not(:only-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.mesa-conjurar {
+  padding: 0 11px; border: 1px solid var(--borda); border-left: 0; border-radius: 0 10px 10px 0;
+  background: var(--cartao-2); color: var(--destaque); font: inherit; cursor: pointer;
+}
