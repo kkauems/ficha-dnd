@@ -4,6 +4,9 @@ const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduc
 
 const ICONES = { sucesso: '✓', aviso: '!', erro: '✕', info: 'i' };
 
+// Com o Popover, a pilha de avisos fica na camada de cima do navegador, acima de qualquer janela.
+const temPopover = typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
+
 function pilha() {
   let el = document.getElementById('toasts');
   if (!el) {
@@ -11,13 +14,33 @@ function pilha() {
     el.id = 'toasts';
     el.className = 'toasts';
     el.setAttribute('aria-live', 'polite');
+    if (temPopover) el.setAttribute('popover', 'manual');
   }
-  // Com uma janela aberta, o resto da tela não recebe toques: o aviso vai para dentro dela.
+  // Com uma janela aberta, o resto da tela não recebe toques: a pilha entra nela
+  // (para o botão do aviso, como "Desfazer", continuar tocável) e sobe para a camada de cima.
   const janelas = [...document.querySelectorAll('dialog[open]')];
   const destino = janelas.at(-1) || document.body;
   if (el.parentElement !== destino) destino.appendChild(el);
+  if (temPopover) {
+    try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch { /* sem popover */ }
+  }
   return el;
 }
+
+// Janela aberta depois de um aviso: o aviso sobe de novo para ficar por cima dela.
+new MutationObserver((muds) => {
+  const el = document.getElementById('toasts');
+  if (!el?.children.length) return;
+  if (muds.some((m) => m.target.tagName === 'DIALOG' && m.target.open)) pilha();
+}).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['open'] });
+
+// Ao fechar uma janela, os avisos que estavam nela voltam para a tela (ou para a janela de baixo).
+document.addEventListener('close', (ev) => {
+  const el = document.getElementById('toasts');
+  if (ev.target.tagName !== 'DIALOG' || !el || !ev.target.contains(el)) return;
+  if (el.children.length) pilha();
+  else { try { el.hidePopover?.(); } catch { /* nada */ } document.body.appendChild(el); }
+}, true);
 
 /**
  * Mostra um aviso curto.

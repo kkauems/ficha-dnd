@@ -1869,3 +1869,15 @@ section.recolhivel.recolhido > h2 { margin-bottom: -8px; }
 /* Links de texto nas janelas ficam alinhados à esquerda, junto do conteúdo (não esticados no meio). */
 dialog.folha form .link, #mf-corpo .link { align-self: flex-start; text-align: left; }
 .link.perigo, .link.perigo-texto { color: var(--perigo); }
+
+/* Organizar a página */
+.organizar-pagina { align-self: center; margin-top: var(--e-1); padding: 12px 16px; color: var(--suave); font-size: var(--t-apoio); }
+.or-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-2); padding-bottom: var(--e-2); }
+.or-corpo h3 { margin: var(--e-2) 0 0; }
+.or-corpo .lista-ordem li > span { font-weight: 600; }
+.or-corpo > .link { align-self: flex-start; margin-top: var(--e-2); }
+
+/* Avisos na camada de cima (popover): sem a moldura padrão do navegador. */
+.toasts[popover] { inset: auto; top: calc(env(safe-area-inset-top) + 94px); left: 12px; right: 12px; bottom: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; width: auto; height: auto; }
+.toasts[popover]:not(:popover-open) { display: none; }
+.toasts[popover]:popover-open { display: flex; }

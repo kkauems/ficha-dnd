@@ -1491,6 +1491,28 @@ function comecaRecolhido(aba, titulo, sec) {
   return false;
 }
 
+/** Reordena os cartões do painel pela ordem salva. Outros elementos ficam onde estão. */
+/** Nome de cada cartão para a ordem: o título ou, sem título, os rótulos de dentro (ex.: "CA, Iniciativa"). */
+function marcarCartoes(painel) {
+  let semTitulo = 0;
+  for (const sec of $$(':scope > section.cartao', painel)) {
+    const titulo = sec.dataset.cartao ? $(':scope > h2 > .h2-titulo', sec)?.textContent.trim() || sec.dataset.cartao.slice(abaAtual.length + 1) : '';
+    sec.dataset.ordem = sec.dataset.cartao ? sec.dataset.cartao.slice(abaAtual.length + 1) : `sem-titulo-${semTitulo++}`;
+    const rotulos = $$('small, .campo > span', sec).map((e) => e.firstChild?.textContent?.trim()).filter(Boolean).slice(0, 3);
+    sec.dataset.nomeOrdem = titulo || (rotulos.length ? rotulos.join(', ') : 'Cartão sem título');
+  }
+}
+
+function ordenarCartoes(painel) {
+  marcarCartoes(painel);
+  const secs = $$(':scope > section.cartao', painel);
+  const salva = ordemSalva.cartoes[abaAtual];
+  if (!salva?.length || secs.length < 2) return;
+  const novas = ordenarPor(secs, (s) => s.dataset.ordem, salva);
+  const marcas = secs.map((s) => { const m = document.createComment(''); s.replaceWith(m); return m; });
+  marcas.forEach((m, i) => m.replaceWith(novas[i]));
+}
+
 function prepararCartoes(painel) {
   if (!painel) return;
   for (const sec of $$(':scope > section.cartao, :scope > .grade-cartoes > section.cartao', painel)) {
@@ -2543,11 +2565,6 @@ function abaAjustes() {
     ${cartoesBackup()}
     ${cartaoAparencia()}
     <section class="cartao">
-      <h2>Personagens</h2>
-      <p class="dica">Você pode ter vários personagens neste aparelho. Toque no nome lá em cima para trocar, e no retrato para abrir a ficha.</p>
-      <button class="botao largo" data-acao="personagens">Trocar ou criar personagem</button>
-    </section>
-    <section class="cartao">
       <h2>Instalar no celular</h2>
       <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
       <button class="botao largo" data-acao="instalar" id="botao-instalar" hidden>Instalar app</button>
@@ -3143,13 +3160,29 @@ const GRUPOS = {
   aventura: [['diario', 'Diário'], ['itens', 'Itens']],
   mais: [['ajustes', 'Ajustes e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 }
+// Ordem escolhida pela pessoa (cartões de cada aba e sub-abas de cada grupo). Vale para o aparelho todo.
+const CHAVE_ORDEM = 'ficha-dnd:ordem';
+const ordemSalva = (() => { try { const o = JSON.parse(localStorage.getItem(CHAVE_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();
+function salvarOrdem() { try { localStorage.setItem(CHAVE_ORDEM, JSON.stringify(ordemSalva)); } catch { /* sem espaço */ } }
+/** Põe os itens na ordem salva; os que a ordem não conhece ficam logo depois do vizinho de antes. */
+function ordenarPor(itens, chave, salva) {
+  if (!salva?.length) return itens;
+  let ultimo = -1;
+  const pos = itens.map((x, i) => {
+    const k = salva.indexOf(chave(x));
+    ultimo = k >= 0 ? k : ultimo + 0.001;
+    return { x, p: ultimo, i };
+  });
+  return pos.sort((a, b) => a.p - b.p || a.i - b.i).map((o) => o.x);
+}
+const subsDe = (g) => ordenarPor(GRUPOS[g] || [], ([id]) => id, ordemSalva.subs[g]);
 const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
 if (ultimaAbaDoGrupo.mais === 'notas') ultimaAbaDoGrupo.mais = 'ajustes';
 
 function subAbas() {
-  const abas = GRUPOS[grupoDaAba(abaAtual)];
-  if (!abas || abas.length < 2) return '';
+  const abas = subsDe(grupoDaAba(abaAtual));
+  if (abas.length < 2) return '';
   return `
     <div class="sub-abas-fixas">
       <div class="sub-abas" role="tablist">
@@ -3221,6 +3254,10 @@ function render() {
   atualizarCalculos();
   for (const t of $$('textarea', main)) ajustarAltura(t);
   prepararCartoes($('#painel', main));
+  ordenarCartoes($('#painel', main));
+  if ($$(':scope > section.cartao', $('#painel', main)).length > 1 || subsDe(grupo).length > 1) {
+    $('#painel', main).insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-acao="organizar-pagina">Organizar esta página</button>');
+  }
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
   for (const p of $$('.desc-ataque', main)) {
     const aberta = descAbertas.has(p.textContent);
@@ -3248,7 +3285,7 @@ function irPara(aba) {
   // Sem pular para o topo se a barra de sub-abas já está grudada: volta onde a aba estava.
   window.scrollTo(0, rolagemDasAbas[aba] || 0);
   const g = grupoDaAba(aba);
-  const ordem = (GRUPOS[g] || []).map(([id]) => id);
+  const ordem = subsDe(g).map(([id]) => id);
   const mesmoGrupo = g === grupoDaAba(antes);
   const classe = !mesmoGrupo ? 'anim-aba' : ordem.indexOf(aba) > ordem.indexOf(antes) ? 'anim-vem-dir' : 'anim-vem-esq';
   destacar($('#painel'), classe);
@@ -3744,6 +3781,56 @@ async function excluirDaLista(id) {
   });
 }
 
+// ---------- organizar a página (ordem dos cartões e das sub-abas) ----------
+
+function cartoesDaPagina() {
+  return $$('#painel > section.cartao').map((sec) => ({ id: sec.dataset.ordem, nome: sec.dataset.nomeOrdem }));
+}
+
+function desenharOrdem() {
+  const g = grupoDaAba(abaAtual);
+  const cartoes = cartoesDaPagina();
+  const subs = subsDe(g);
+  const nomeAba = (GRUPOS[g].find(([id]) => id === abaAtual) || [, ''])[1];
+  const linha = (tipo, nome, i, n) => `
+    <li><span>${esc(nome)}</span>
+      <div class="controles-ordem">
+        <button type="button" class="icone" data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome)}">↑</button>
+        <button type="button" class="icone" data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome)}">↓</button>
+      </div></li>`;
+  const mexido = (ordemSalva.cartoes[abaAtual]?.length) || (ordemSalva.subs[g]?.length);
+  $('#or-corpo').innerHTML = `
+    ${cartoes.length > 1 ? `<h3>Cartões de ${esc(nomeAba)}</h3>
+    <ul class="lista-ordem">${cartoes.map((c, i) => linha('cartao', c.nome, i, cartoes.length)).join('')}</ul>` : ''}
+    ${subs.length > 1 ? `<h3>Sub-abas</h3>
+    <ul class="lista-ordem">${subs.map(([, nome], i) => linha('sub', nome, i, subs.length)).join('')}</ul>` : ''}
+    ${mexido ? '<button type="button" class="link" data-acao="or-padrao">Voltar à ordem original desta página</button>' : ''}`;
+}
+
+function abrirOrdem() {
+  desenharOrdem();
+  const dlg = $('#ordem');
+  if (!dlg.open) dlg.showModal();
+}
+
+function moverOrdem(tipo, i, dir) {
+  const g = grupoDaAba(abaAtual);
+  const lista = tipo === 'sub' ? subsDe(g).map(([id]) => id) : cartoesDaPagina().map((c) => c.id);
+  const j = i + dir;
+  if (j < 0 || j >= lista.length) return;
+  [lista[i], lista[j]] = [lista[j], lista[i]];
+  if (tipo === 'sub') ordemSalva.subs[g] = lista;
+  else ordemSalva.cartoes[abaAtual] = lista;
+  salvarOrdem();
+  const barra = $('#barra-sub');
+  if (tipo === 'sub' && barra) delete barra.dataset.grupo; // refaz a barra na ordem nova
+  render();
+  desenharOrdem();
+  // Mantém o foco no botão do item que andou, para dar vários toques seguidos.
+  const alvo = $(`#or-corpo [data-acao="or-mover"][data-tipo="${tipo}"][data-i="${j}"][data-dir="${dir}"]`);
+  (alvo && !alvo.disabled ? alvo : $(`#or-corpo [data-acao="or-mover"][data-tipo="${tipo}"][data-i="${j}"]:not([disabled])`))?.focus();
+}
+
 let eventoInstalar = null;
 
 async function aoClicar(ev) {
@@ -3766,7 +3853,7 @@ async function aoClicar(ev) {
   if (alvo.dataset.aba) return irPara(alvo.dataset.aba);
   if (alvo.dataset.grupo) {
     const g = alvo.dataset.grupo;
-    return irPara(grupoDaAba(abaAtual) === g ? abaAtual : (ultimaAbaDoGrupo[g] || GRUPOS[g][0][0]));
+    return irPara(grupoDaAba(abaAtual) === g ? abaAtual : (ultimaAbaDoGrupo[g] || subsDe(g)[0][0]));
   }
 
   const { acao } = alvo.dataset;
@@ -4178,6 +4265,18 @@ async function aoClicar(ev) {
       atualizarCuraDescanso();
       if (gastoDescanso[c.uid] > antes) vibrar(15);
       return desenharDescanso();
+    }
+    case 'organizar-pagina': return abrirOrdem();
+    case 'or-mover': return moverOrdem(alvo.dataset.tipo, Number(alvo.dataset.i), Number(alvo.dataset.dir));
+    case 'or-padrao': {
+      delete ordemSalva.cartoes[abaAtual];
+      delete ordemSalva.subs[grupoDaAba(abaAtual)];
+      salvarOrdem();
+      const barra = $('#barra-sub');
+      if (barra) delete barra.dataset.grupo;
+      render();
+      desenharOrdem();
+      return toast('Ordem original de volta', 'sucesso');
     }
     case 'personagens':
       return abrirPersonagens();
