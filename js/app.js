@@ -2324,7 +2324,64 @@ function carregarScript(src) {
   });
 }
 
-/** Desenha cada página da ficha e monta um PDF A4 (uma imagem por página). */
+// A fonte embutida do PDF (Helvetica) só tem o alfabeto latino: o resto vira o parecido.
+const TROCA_PDF = { '−': '-', '–': '-', '—': '-', '‘': "'", '’': "'", '“': '"', '”': '"', '…': '...', '•': '-', '✦': '*', '★': '*', '→': '->', '←': '<-', '≥': '>=', '≤': '<=' };
+const textoPDF = (t) => [...t.normalize('NFC')].map((c) => (c.charCodeAt(0) < 256 ? c : TROCA_PDF[c] ?? '')).join('');
+
+/**
+ * Onde está cada linha de texto da página, em px a partir do canto dela.
+ * Roda na cópia que o html2canvas desenha, então as posições batem com a imagem.
+ */
+function linhasDeTexto(pagina) {
+  const base = pagina.getBoundingClientRect();
+  const doc = pagina.ownerDocument;
+  const linhas = [];
+  const andar = doc.createTreeWalker(pagina, NodeFilter.SHOW_TEXT);
+  const faixa = doc.createRange();
+  for (let no = andar.nextNode(); no; no = andar.nextNode()) {
+    const pai = no.parentElement;
+    if (!pai || !no.data.trim()) continue;
+    const estilo = doc.defaultView.getComputedStyle(pai);
+    if (estilo.visibility === 'hidden' || Number(estilo.opacity) === 0) continue;
+    const fonte = parseFloat(estilo.fontSize) || 12;
+    let atual = null;
+    for (const m of no.data.matchAll(/\S+/g)) {
+      faixa.setStart(no, m.index);
+      faixa.setEnd(no, m.index + m[0].length);
+      const r = faixa.getClientRects()[0];
+      if (!r || !r.width) continue;
+      const x = r.left - base.left;
+      const y = r.top - base.top;
+      if (atual && Math.abs(atual.y - y) < 2 && x >= atual.x) {
+        atual.texto += ` ${m[0]}`;
+        atual.w = x + r.width - atual.x;
+      } else {
+        atual = { texto: m[0], x, y, w: r.width, h: r.height, fonte };
+        linhas.push(atual);
+      }
+    }
+  }
+  return { linhas, largura: base.width, altura: base.height };
+}
+
+/** Escreve o texto invisível por cima da imagem: dá para selecionar, copiar e pesquisar. */
+function textoInvisivel(pdf, medida, x0, y0, escala) {
+  pdf.setFont('helvetica', 'normal');
+  for (const l of medida.linhas) {
+    const texto = textoPDF(l.texto);
+    if (!texto.trim()) continue;
+    const tamanho = (l.fonte * escala) / 0.3528; // mm para pt
+    pdf.setFontSize(tamanho);
+    const natural = pdf.getTextWidth(texto);
+    if (!natural) continue;
+    pdf.text(texto, x0 + l.x * escala, y0 + (l.y + l.h * 0.8) * escala, {
+      renderingMode: 'invisible',
+      horizontalScale: (l.w * escala) / natural,
+    });
+  }
+}
+
+/** Desenha cada página da ficha e monta um PDF A4: a imagem da página com o texto selecionável por cima. */
 async function gerarPDF({ descricoes = true } = {}) {
   await carregarScript('js/vendor/html2canvas.min.js');
   await carregarScript('js/vendor/jspdf.umd.min.js');
@@ -2356,7 +2413,13 @@ async function gerarPDF({ descricoes = true } = {}) {
     const alturaMax = 297 - 2 * margem;
     const paginas = $$('.im-pagina', area);
     for (const [k, pagina] of paginas.entries()) {
-      const canvas = await window.html2canvas(pagina, { scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: 820 });
+      let medida = null;
+      pagina.dataset.pdfAtual = '1';
+      const canvas = await window.html2canvas(pagina, {
+        scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: 820,
+        onclone: (doc) => { const copia = doc.querySelector('[data-pdf-atual]'); if (copia) medida = linhasDeTexto(copia); },
+      });
+      delete pagina.dataset.pdfAtual;
       // Se a página cresceu além do A4 (muito texto), ela é reduzida para caber.
       const proporcao = canvas.height / canvas.width;
       let largura = larguraMax;
@@ -2366,7 +2429,9 @@ async function gerarPDF({ descricoes = true } = {}) {
         largura = altura / proporcao;
       }
       if (k > 0) pdf.addPage();
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', margem + (larguraMax - largura) / 2, margem, largura, altura);
+      const x0 = margem + (larguraMax - largura) / 2;
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x0, margem, largura, altura);
+      if (medida?.largura) textoInvisivel(pdf, medida, x0, margem, largura / medida.largura);
     }
     return pdf.output('blob');
   } finally {
