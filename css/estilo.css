@@ -1572,7 +1572,6 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-tabela td:not(:first-child), .m-tabela th:not(:first-child) { text-align: center; width: 13%; }
 .m-tabela td small { display: block; color: var(--suave); font-size: 12px; }
 .m-espaco { margin-top: 10px; }
-.grade-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .perigo-texto { color: var(--perigo); }
 .m-pj h2 .link { margin-left: auto; font-size: 14px; }
 .m-qtd { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
@@ -1589,3 +1588,7 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
   .m-acoes { grid-column: 1 / -1; justify-content: flex-end; }
 }
 #mestre-folha #mf-busca { text-align: left; }
+
+/* Grades de campos: rótulo em cima, campo embaixo. Se um rótulo quebra em duas linhas,
+   os campos da mesma linha continuam alinhados entre si. */
+.grade-2 > .campo, .grade-3 > .campo { align-self: stretch; justify-content: space-between; }
