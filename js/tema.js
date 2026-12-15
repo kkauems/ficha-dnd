@@ -4,7 +4,7 @@
   const CHAVE = 'ficha-dnd:tema';
   // Cada cor tem um tom para o fundo escuro e outro, mais forte, para o fundo claro.
   const PALETA = [
-    { id: 'ouro', nome: 'Ouro', escuro: '#e0b84f', claro: '#a87912' },
+    { id: 'ouro', nome: 'Ouro', escuro: '#e3b54a', claro: '#9a6d0b' },
     { id: 'rubi', nome: 'Rubi', escuro: '#ef7186', claro: '#bf2f4a' },
     { id: 'esmeralda', nome: 'Esmeralda', escuro: '#5cc28a', claro: '#1f8752' },
     { id: 'safira', nome: 'Safira', escuro: '#74a9ff', claro: '#2a5fc0' },
@@ -41,7 +41,7 @@
     raiz.style.setProperty('--destaque', cor);
     raiz.style.setProperty('--sobre-destaque', sobre(cor));
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = claro ? '#f3f0f6' : '#17141c';
+    if (meta) meta.content = claro ? '#e8ecf1' : '#0f151e';
   }
 
   function salvar(t) {
