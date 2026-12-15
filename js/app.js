@@ -1334,7 +1334,7 @@ function cartaoEstado() {
   return `
     ${cartaoConcentracao()}
     <section class="cartao">
-      <h2><span class="h2-titulo">Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''}</span><button class="link" data-acao="regra-condicao">${ic('livro')} Regras</button></h2>
+      <h2>Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''} <button class="link" data-acao="regra-condicao">Ver regras</button></h2>
       <div class="tags condicoes">
         ${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</span>`).join('')}
       </div>

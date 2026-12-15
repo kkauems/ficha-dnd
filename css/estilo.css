@@ -1530,7 +1530,6 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
 .efeitos .efeito-regra { all: unset; display: block; cursor: pointer; line-height: 1.45; }
 .efeitos .efeito-regra:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 4px; }
 .ver-regra { color: var(--destaque); font-size: 13px; white-space: nowrap; text-decoration: underline; text-underline-offset: 2px; }
-.cartao h2 > .link { margin-left: auto; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
 #rg-texto ol { margin: 0 0 10px; padding-left: 22px; line-height: 1.5; }
 #rg-texto small.ativa { color: var(--destaque); font-weight: 600; font-size: 12px; margin-left: 6px; }
 button.tag.todas { font: inherit; cursor: pointer; }
