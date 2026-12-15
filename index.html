@@ -23,6 +23,7 @@
       <img id="topo-foto" alt="" hidden>
       <span id="topo-inicial" aria-hidden="true">?</span>
       <b class="topo-insp" id="topo-insp" hidden title="Inspiração"></b>
+      <i class="topo-abrir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg></i>
     </button>
     <button class="topo-nome" id="topo-trocar" aria-label="Trocar de personagem">
       <strong><span id="topo-nome">Novo personagem</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
@@ -36,6 +37,9 @@
       <button id="chip-ca" class="status-ca" aria-label="Classe de armadura, abrir a ficha">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg>
         <b id="topo-ca">10</b>
+      </button>
+      <button id="chip-rodada" class="status-rodada" data-m="ir-combate" hidden aria-label="Ir para o combate">
+        <small id="topo-rodada">Rodada 1</small><b id="topo-vez"></b>
       </button>
     </div>
   </header>
@@ -114,17 +118,23 @@
     <form method="dialog">
       <div class="sel-cabecalho">
         <div>
-          <h2 id="pers-titulo">Personagens</h2>
-          <p class="dica">Todos ficam salvos neste aparelho.</p>
+          <h2 id="pers-titulo">Fichas e campanhas</h2>
+          <p class="dica">Tudo fica salvo neste aparelho.</p>
         </div>
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <ul class="lista-personagens" id="pers-lista"></ul>
-      <div class="botoes">
-        <button type="button" class="botao" data-acao="importar">Importar ficha</button>
-        <button type="button" class="botao destaque" data-acao="novo-personagem">+ Novo personagem</button>
+      <div class="sub-abas pers-seg" role="tablist" aria-label="Fichas ou campanhas">
+        <button type="button" role="tab" data-pers="fichas" aria-selected="true">Fichas</button>
+        <button type="button" role="tab" data-pers="campanhas" aria-selected="false">Campanhas</button>
       </div>
-      <div id="pers-campanhas" class="pers-campanhas"></div>
+      <div id="pers-fichas">
+        <ul class="lista-personagens" id="pers-lista"></ul>
+        <div class="botoes">
+          <button type="button" class="botao" data-acao="importar">Importar ficha</button>
+          <button type="button" class="botao destaque" data-acao="novo-personagem">+ Novo personagem</button>
+        </div>
+      </div>
+      <div id="pers-campanhas" class="pers-campanhas" hidden></div>
     </form>
   </dialog>
 

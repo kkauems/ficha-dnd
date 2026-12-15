@@ -129,6 +129,8 @@ export function sair() {
   camp = null;
   localStorage.removeItem(CH_MODO);
   document.body.classList.remove('modo-mestre');
+  $('#chip-rodada').hidden = true;
+  $('.topo-status').hidden = false;
   if (navOriginal) { $('.abas').innerHTML = navOriginal; navOriginal = ''; }
   const barra = $('#barra-sub');
   if (barra) { barra.innerHTML = ''; delete barra.dataset.grupo; }
@@ -159,6 +161,14 @@ export function render(main) {
   $('#topo-inicial').hidden = false;
   $('#topo-inicial').innerHTML = ic('escudo');
   $('#topo-insp').hidden = true;
+  const vez = camp.combate.vez && combPorUid(camp.combate.vez);
+  $('#chip-rodada').hidden = !vez;
+  $('.topo-status').hidden = !vez;
+  if (vez) {
+    $('#topo-rodada').textContent = `Rodada ${camp.combate.rodada}`;
+    $('#topo-vez').textContent = vez.nome;
+    $('#chip-rodada').setAttribute('aria-label', `Rodada ${camp.combate.rodada}, vez de ${vez.nome}. Ir para o combate`);
+  }
   const rolagem = window.scrollY;
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
   const barra = $('#barra-sub', main);
@@ -205,21 +215,15 @@ function linhaComb(x, vez) {
     : [ca && `CA ${esc(ca)}`, x.pvMax ? `PV <b class="${x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : ''}">${x.pv}</b>/${x.pvMax}` : ''].filter(Boolean).join(' · ');
   const conds = x.cond.map((k) => CONDICOES.find((c) => c.id === k)).filter(Boolean)
     .map((c) => `<button type="button" class="tag todas m-cond" data-m="regra" data-id="${c.id}">${c.nome}</button>`).join('');
-  const m = x.srd && monstros?.find((mm) => mm.id === x.srd);
   return `
     <li class="m-comb ${vez ? 'vez' : ''} ${fora(x) ? 'fora' : ''}" data-uid="${x.uid}">
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" value="${x.ini}" placeholder="–" aria-label="Iniciativa de ${esc(x.nome)}">
-      <div class="m-info">
-        <b>${vez ? '<span class="m-seta" aria-label="Vez de">▶</span> ' : ''}${esc(x.nome)}</b>
+      <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}" aria-label="Abrir ${esc(x.nome)}: PV, condições${x.srd ? ', ataques' : ''}">
+        <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${esc(x.nome)}</b>
         <small>${info}${fora(x) ? ' · fora de combate' : ''}</small>
-        ${conds ? `<div class="m-conds">${conds}</div>` : ''}
-      </div>
-      <div class="m-acoes">
-        ${x.tipo === 'mon' ? `<button type="button" class="botao pequeno" data-m="pv" data-uid="${x.uid}">PV</button>` : ''}
-        <button type="button" class="icone" data-m="cond" data-uid="${x.uid}" aria-label="Condições de ${esc(x.nome)}">${ic('alerta')}</button>
-        <button type="button" class="icone perigo" data-m="tirar" data-uid="${x.uid}" aria-label="Tirar ${esc(x.nome)} do combate">✕</button>
-      </div>
-      ${m && m.at.length ? `<details class="m-det" data-chave="det:${x.uid}"><summary>Ataques${m.multi ? ' (tem ataque múltiplo)' : ''}</summary><ul>${m.at.map((a) => `<li><b>${esc(a.n)}</b>${a.r ? ` (recarga ${a.r})` : ''}: ${[a.a != null ? `${a.a >= 0 ? '+' : ''}${a.a} para acertar` : '', a.cd ? `CD ${a.cd}` : '', a.d ? esc(a.d) : ''].filter(Boolean).join(', ')}</li>`).join('')}</ul></details>` : ''}
+      </button>
+      <span class="m-abrir" aria-hidden="true">›</span>
+      ${conds ? `<div class="m-conds">${conds}</div>` : ''}
     </li>`;
 }
 
@@ -331,7 +335,7 @@ function abaGrupo() {
       <h2>Grupo ${pjs.length ? `<small>${pjs.length}</small>` : ''}</h2>
       ${pjs.length ? `<div class="m-tabela-rolar"><table class="m-tabela">
         <thead><tr><th>Personagem</th><th>CA</th><th>Perc.</th><th>Intu.</th><th>Inv.</th><th>CD</th></tr></thead>
-        <tbody>${pjs.map((p) => `<tr><td><b>${esc(p.nome || 'Sem nome')}</b>${p.jogador ? `<small>${esc(p.jogador)}</small>` : ''}</td><td>${esc(p.ca) || '–'}</td><td>${esc(p.perc) || '–'}</td><td>${esc(p.intu) || '–'}</td><td>${esc(p.inv) || '–'}</td><td>${esc(p.cd) || '–'}</td></tr>`).join('')}</tbody>
+        <tbody>${pjs.map((p) => `<tr><td><button type="button" class="link m-ver-pj" data-m="ver-pj" data-uid="${p.uid}">${esc(p.nome || 'Sem nome')}</button>${p.jogador ? `<small>${esc(p.jogador)}</small>` : ''}</td><td>${esc(p.ca) || '–'}</td><td>${esc(p.perc) || '–'}</td><td>${esc(p.intu) || '–'}</td><td>${esc(p.inv) || '–'}</td><td>${esc(p.cd) || '–'}</td></tr>`).join('')}</tbody>
       </table></div>`
         : '<p class="dica">Cadastre cada personagem com o que você costuma consultar na mesa. Leva menos de um minuto e só muda quando alguém sobe de nível.</p>'}
       <div class="botoes">
@@ -341,8 +345,9 @@ function abaGrupo() {
       <p class="dica abaixo">Opcional: quem usa o app pode mandar a ficha pelo link de "Compartilhar ficha". Aberto aqui, o link preenche o cartão sozinho.</p>
     </section>
     ${pjs.map((p) => `
-    <section class="cartao m-pj" id="pj-${p.uid}">
-      <h2><span class="h2-titulo">${esc(p.nome || 'Sem nome')}</span> <button type="button" class="link perigo-texto" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button></h2>
+    <section class="cartao m-pj m-reg" id="pj-${p.uid}">
+      <details data-chave="pj:${p.uid}" ${abertas.has(p.uid) ? 'open' : ''}>
+      <summary><b class="h2-titulo">${esc(p.nome || 'Sem nome')}</b><small>${[p.classe && esc(p.classe), p.jogador && esc(p.jogador)].filter(Boolean).join(' · ')}</small></summary>
       <div class="grade-2">
         <label class="campo"><span>Personagem</span><input data-m-pj="${p.uid}" data-k="nome" value="${esc(p.nome)}" autocomplete="off"></label>
         <label class="campo"><span>Jogador</span><input data-m-pj="${p.uid}" data-k="jogador" value="${esc(p.jogador)}" autocomplete="off"></label>
@@ -353,6 +358,8 @@ function abaGrupo() {
       </div>
       <label class="campo m-espaco"><span>Notas (idiomas, vínculos, segredos)</span><textarea data-m-pj="${p.uid}" data-k="notas" rows="2">${esc(p.notas)}</textarea></label>
       ${p.atualizado ? `<p class="dica abaixo">Copiado da ficha em ${esc(p.atualizado)}.</p>` : ''}
+      <button type="button" class="link perigo-texto m-espaco" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button>
+      </details>
     </section>`).join('')}`;
 }
 
@@ -622,14 +629,14 @@ function abaCampanha() {
 export function htmlCampanhas() {
   const lista = listarCampanhas();
   return `
-    <h3 class="pers-secao">Campanhas (modo mestre)</h3>
+    <p class="dica">Modo mestre: iniciativa, inimigos e o grupo à vista. Os jogadores não precisam do app.</p>
     ${lista.length ? `<ul class="lista-personagens">${lista.map((c) => `
       <li class="personagem ${camp?.id === c.id ? 'atual' : ''}">
         <button type="button" class="pers-abrir" data-m="abrir-campanha" data-id="${c.id}" ${camp?.id === c.id ? 'aria-current="true"' : ''}>
           <span class="pers-inicial">${ic('escudo')}</span>
           <span class="pers-texto"><strong>${esc(c.nome)}</strong><small>${camp?.id === c.id ? 'Aberta agora · ' : ''}${c.pjs.length} personage${c.pjs.length === 1 ? 'm' : 'ns'}</small></span>
         </button>
-      </li>`).join('')}</ul>` : '<p class="dica">Para conduzir a sessão: iniciativa, inimigos e o grupo à vista. Os jogadores não precisam do app.</p>'}
+      </li>`).join('')}</ul>` : ''}
     <button type="button" class="botao largo" data-m="nova-campanha">+ Nova campanha</button>`;
 }
 
@@ -710,6 +717,35 @@ function desenharFolha() {
     corpo.innerHTML = `
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
       <p class="dica abaixo">Toque na condição marcada, na lista do combate, para ver a regra.</p>`;
+  } else if (f.tipo === 'comb') {
+    const x = combPorUid(f.uid);
+    if (!x) return fecharFolha();
+    const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
+    const m = x.srd && monstros?.find((mm) => mm.id === x.srd);
+    if (x.srd && !monstros) carregarMonstros();
+    titulo.textContent = x.nome;
+    const dados = pj
+      ? [pj.ca && `CA ${esc(pj.ca)}`, pj.perc && `Percepção ${esc(pj.perc)}`, pj.intu && `Intuição ${esc(pj.intu)}`, pj.inv && `Investigação ${esc(pj.inv)}`, pj.cd && `CD ${esc(pj.cd)}`].filter(Boolean).join(' · ')
+      : [x.ca && `CA ${esc(x.ca)}`, m && `ND ${fracao(m.nd)}`, m && esc(m.tipo)].filter(Boolean).join(' · ');
+    corpo.innerHTML = `
+      ${dados ? `<p class="dica m-dados">${dados}</p>` : ''}
+      ${x.tipo === 'mon' && x.pvMax ? `
+        <h3 class="pers-secao">Pontos de vida</h3>
+        <p class="m-pv-grande"><b>${x.pv}</b> / ${x.pvMax}</p>
+        <div class="m-pv-linha">
+          <input id="mf-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quanto (vazio vale 1)">
+          <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">− Dano</button>
+          <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">+ Cura</button>
+        </div>
+        ${x.pv < x.pvMax ? '<button type="button" class="link m-espaco" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}` : ''}
+      ${pj ? '<p class="dica">Os PV do personagem ficam com o jogador, na ficha dele.</p>' : ''}
+      <h3 class="pers-secao">Condições</h3>
+      <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
+      ${m && (m.at.length || m.lend) ? `
+        <h3 class="pers-secao">Ataques${m.multi ? ' <small>(tem ataque múltiplo)</small>' : ''}</h3>
+        <ul class="m-ataques">${m.at.map((a) => `<li><b>${esc(a.n)}</b>${a.r ? ` (recarga ${a.r})` : ''}: ${[a.a != null ? `${a.a >= 0 ? '+' : ''}${a.a} para acertar` : '', a.cd ? `CD ${a.cd}` : '', a.d ? esc(a.d) : ''].filter(Boolean).join(', ')}</li>`).join('')}</ul>
+        ${m.lend ? '<p class="dica">Tem ações lendárias.</p>' : ''}` : ''}
+      <button type="button" class="link perigo m-espaco" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>`;
   } else if (f.tipo === 'pj-local') {
     titulo.textContent = 'Copiar de uma ficha';
     const fichas = ctx.listarFichas();
@@ -729,7 +765,7 @@ async function carregarMonstros() {
     monstros = [];
     toast('Não consegui carregar a lista de monstros. Use "Inimigo à mão".', 'erro');
   }
-  if (folha?.tipo === 'monstro') desenharFolha();
+  if (folha?.tipo === 'monstro' || folha?.tipo === 'comb') desenharFolha();
 }
 
 // ---------- eventos ----------
@@ -746,6 +782,14 @@ async function aoClicar(ev) {
   const uid = alvo.dataset.uid;
   switch (acao) {
     case 'aba': return irPara(alvo.dataset.id);
+    case 'ver-pj': {
+      abertas.add(uid);
+      const d = $(`#pj-${uid} details`);
+      if (d) { d.open = true; d.closest('section').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      return;
+    }
+    case 'ir-combate': return irPara('combate');
+    case 'painel': return abrirFolha({ tipo: 'comb', uid });
     case 'grupo-m': {
       const g = alvo.dataset.id;
       return irPara(grupoDe(aba) === g ? GRUPOS_MESTRE[g][0][0] : ultimaDoGrupo[g] || GRUPOS_MESTRE[g][0][0]);
@@ -921,6 +965,7 @@ async function aoClicar(ev) {
     case 'novo-pj': {
       const p = pjNovo();
       camp.pjs.push(p);
+      abertas.add(p.uid);
       mudou();
       const el = $(`#pj-${p.uid}`);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -999,6 +1044,7 @@ async function aoClicar(ev) {
       if (cb.vez === uid) proximoTurno(1);
       cb.lista = cb.lista.filter((x) => x.uid !== uid);
       if (cb.vez === uid) cb.vez = null;
+      if (folha?.uid === uid) fecharFolha();
       return mudou();
     }
     case 'pv': return abrirFolha({ tipo: 'pv', uid });
@@ -1035,8 +1081,8 @@ async function aoClicar(ev) {
 
 document.addEventListener('toggle', (ev) => {
   const d = ev.target;
-  if (!camp || d.tagName !== 'DETAILS' || !d.dataset.chave || !/^(ses|mun|dia):/.test(d.dataset.chave)) return;
-  const uid = d.dataset.chave.slice(4);
+  if (!camp || d.tagName !== 'DETAILS' || !d.dataset.chave || !/^(ses|mun|dia|pj):/.test(d.dataset.chave)) return;
+  const uid = d.dataset.chave.slice(d.dataset.chave.indexOf(':') + 1);
   if (d.open) abertas.add(uid); else abertas.delete(uid);
 }, true);
 

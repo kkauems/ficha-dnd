@@ -42,6 +42,7 @@ import {
 
 let ficha = carregar();
 let abaAtual = sessionStorage.getItem('ficha-dnd:aba') || 'ficha';
+if (abaAtual === 'notas') abaAtual = 'ajustes'; // Backup virou parte de Ajustes
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
@@ -2513,7 +2514,7 @@ function cartaoAparencia() {
     </section>`;
 }
 
-function abaNotas() {
+function cartoesBackup() {
   return `
     <section class="cartao">
       <h2>Backup <small>${textoUltimoBackup()}</small></h2>
@@ -2539,6 +2540,7 @@ function abaNotas() {
 
 function abaAjustes() {
   return `
+    ${cartoesBackup()}
     ${cartaoAparencia()}
     <section class="cartao">
       <h2>Personagens</h2>
@@ -3139,10 +3141,11 @@ const GRUPOS = {
   personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['caracteristicas', 'Características'], ['historia', 'História']],
   acoes: [['combate', 'Combate'], ['magias', 'Magias'], ['companheiros', 'Companheiros'], ['mesa', 'Mesa']],
   aventura: [['diario', 'Diário'], ['itens', 'Itens']],
-  mais: [['notas', 'Backup'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
+  mais: [['ajustes', 'Ajustes e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 }
 const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
+if (ultimaAbaDoGrupo.mais === 'notas') ultimaAbaDoGrupo.mais = 'ajustes';
 
 function subAbas() {
   const abas = GRUPOS[grupoDaAba(abaAtual)];
@@ -3189,7 +3192,7 @@ function moverIndicador(barra, animar) {
 window.addEventListener('resize', () => { const barra = $('#barra-sub'); if (barra) moverIndicador(barra, false); });
 
 const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, notas: abaNotas, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 /** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
@@ -3673,7 +3676,15 @@ function abrirPersonagens() {
   salvarAgora(ficha);
   desenharPersonagens();
   $('#pers-campanhas').innerHTML = Mestre.htmlCampanhas();
+  mostrarSecaoPers(Mestre.ativo() ? 'campanhas' : 'fichas');
   $('#personagens').showModal();
+}
+
+/** Seletor Fichas | Campanhas da janela de personagens. */
+function mostrarSecaoPers(qual) {
+  for (const b of document.querySelectorAll('#personagens [data-pers]')) b.setAttribute('aria-selected', String(b.dataset.pers === qual));
+  $('#pers-fichas').hidden = qual !== 'fichas';
+  $('#pers-campanhas').hidden = qual !== 'campanhas';
 }
 
 /** Troca a ficha aberta. */
@@ -3741,6 +3752,8 @@ async function aoClicar(ev) {
     ev.preventDefault();
     return abrirEditor(numero.dataset.calc);
   }
+  const secaoPers = ev.target.closest('[data-pers]');
+  if (secaoPers) return mostrarSecaoPers(secaoPers.dataset.pers);
   if (Mestre.ativo() && ev.target.closest('#topo-retrato, #chip-pv, #chip-ca, #chip-busca')) return;
   if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
   if (ev.target.closest('#chip-ca')) return irPara('combate');

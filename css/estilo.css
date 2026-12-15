@@ -1539,7 +1539,10 @@ button.tag.todas { font: inherit; cursor: pointer; }
 body.modo-mestre #chip-pv, body.modo-mestre #chip-ca, body.modo-mestre #chip-busca { display: none; }
 body.modo-mestre #topo-retrato { cursor: default; }
 body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
-.pers-campanhas { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--borda); }
+.pers-seg { margin: 4px 0 14px; }
+.pers-seg button[aria-selected="true"] { background: var(--cartao-2); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset; }
+.pers-campanhas > .dica { margin-top: 0; }
+.pers-campanhas .lista-personagens { margin-bottom: 12px; }
 .pers-secao { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 8px; }
 .pers-campanhas .pers-inicial .ic { width: 20px; height: 20px; }
 .m-turno .m-vez { font-size: 18px; margin: 4px 0 12px; }
@@ -1632,3 +1635,43 @@ body.modo-mestre .abas { grid-template-columns: repeat(4, 1fr); }
 body.modo-mestre .fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); }
 #nt-texto { width: 100%; margin: 4px 0 0; }
 .nt-ultimas { list-style: none; margin: 12px 0 0; padding: 0; color: var(--suave); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+
+/* Retrato do topo: selo de ficha deixa claro que é um botão. */
+.topo-abrir {
+  position: absolute; left: -6px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--destaque); border: 2px solid var(--fundo); color: var(--sobre-destaque);
+  pointer-events: none; transition: transform .15s ease;
+}
+.topo-abrir svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.topo-retrato:active .topo-abrir { transform: scale(.9); }
+.topo-retrato.ativo .topo-abrir { background: var(--cartao); color: var(--destaque); border-color: var(--destaque); }
+body.modo-mestre .topo-abrir { display: none; }
+
+/* Mestre: rodada e vez no topo */
+.topo-status[hidden] { display: none; }
+#chip-rodada { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 4px 12px; max-width: 132px; }
+#chip-rodada[hidden] { display: none; }
+#chip-rodada small { font-size: 11px; color: var(--suave); line-height: 1.2; }
+#chip-rodada b { font-size: 14px; color: var(--destaque); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+
+/* Mestre: linha do combate abre um painel */
+.m-comb { grid-template-columns: 56px 1fr auto; }
+.m-comb button.m-info { all: unset; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-height: 44px; justify-content: center; }
+.m-comb button.m-info:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 6px; }
+.m-abrir { color: var(--suave); font-size: 24px; line-height: 1; padding: 0 4px; pointer-events: none; }
+.m-comb .m-conds { grid-column: 2 / -1; margin-top: -4px; }
+.m-dados { margin-top: 0; }
+.m-pv-linha { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 8px; }
+.m-pv-linha input { text-align: center; font-size: 18px; font-weight: 600; }
+#mestre-folha .pers-secao { margin-top: 16px; }
+#mestre-folha .pers-secao small { text-transform: none; letter-spacing: 0; }
+.m-ataques { margin: 0; padding-left: 18px; line-height: 1.5; font-size: 15px; }
+@media (max-width: 374px) {
+  .m-comb { grid-template-columns: 48px 1fr auto; }
+  .m-comb .m-conds { grid-column: 2 / -1; }
+}
+
+/* Mestre: cartões do grupo fechados, abertos pela tabela ou pelo título */
+.m-tabela .m-ver-pj { font-weight: 700; color: var(--texto); text-align: left; padding: 0; min-height: 0; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--texto) 30%, transparent); text-underline-offset: 3px; }
+.m-pj > details > summary { cursor: pointer; }
+.m-pj > details[open] > summary { margin-bottom: 10px; }
