@@ -584,7 +584,7 @@ function abaCombate() {
       </div>
       <div class="pv-acoes">
         <button class="botao perigo" data-acao="dano">− Dano</button>
-        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Quantidade">
+        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
         <button class="botao sucesso" data-acao="cura">+ Cura</button>
       </div>
       <button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>
@@ -3372,7 +3372,9 @@ function novoItem(lista, alvo) {
 }
 
 function aplicarPV(tipo) {
-  const qtd = Math.max(0, Math.floor(Number($('#pv-qtd').value) || 0));
+  // Campo vazio: dano e cura valem 1, para ajustar a vida de 1 em 1.
+  const vazio = $('#pv-qtd').value.trim() === '' && tipo !== 'temp';
+  const qtd = vazio ? 1 : Math.max(0, Math.floor(Number($('#pv-qtd').value) || 0));
   if (!qtd) {
     const nome = { dano: 'dano', cura: 'cura', temp: 'PV temporários' }[tipo];
     toast(`Digite quanto de ${nome} aplicar.`, 'aviso');
@@ -5347,7 +5349,7 @@ function abaMesa() {
       <div class="mesa-barra"><span style="width:${pct}%"></span></div>
       <div class="pv-acoes">
         <button class="botao perigo" data-acao="dano">− Dano</button>
-        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Quantidade">
+        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
         <button class="botao sucesso" data-acao="cura">+ Cura</button>
       </div>
     </section>
