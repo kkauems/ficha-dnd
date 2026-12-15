@@ -208,7 +208,7 @@ function abaCombate() {
     <section class="cartao m-turno">
       <h2>Combate ${vez ? `<small>Rodada ${cb.rodada}</small>` : ''}</h2>
       ${!lista.length
-        ? '<p class="dica">Adicione o grupo e os monstros. A iniciativa de cada um entra como número: o que saiu no dado da mesa. Rolar no app é opcional.</p>'
+        ? '<p class="dica">Adicione o grupo e os inimigos. A iniciativa de cada um entra como número: o que saiu no dado da mesa. Rolar no app é opcional.</p>'
         : vez
           ? `<p class="m-vez">Vez de <b>${esc(vez.nome)}</b></p>`
           : `<p class="dica">${semIni.length ? `Falta a iniciativa de ${semIni.length === 1 ? esc(semIni[0].nome) : `${semIni.length} combatentes`}. ` : ''}Toque em Começar quando a ordem estiver pronta.</p>`}
@@ -220,10 +220,10 @@ function abaCombate() {
     <section class="cartao">
       <h2>Ordem de iniciativa ${lista.length ? `<small>${lista.length}</small>` : ''}</h2>
       ${lista.length ? `<ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>` : ''}
-      ${monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${monsSemIni.length === 1 ? 'do monstro' : `dos ${monsSemIni.length} monstros`} sem número</button>` : ''}
+      ${monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
       <div class="botoes">
         <button type="button" class="botao" data-m="add-grupo" ${camp.pjs.length ? '' : 'disabled'}>+ Grupo</button>
-        <button type="button" class="botao destaque" data-m="add-monstro">+ Monstro</button>
+        <button type="button" class="botao destaque" data-m="add-monstro">+ Inimigo</button>
       </div>
       ${camp.pjs.length ? '' : '<p class="dica abaixo">Para pôr os personagens aqui, cadastre-os antes na aba Grupo.</p>'}
     </section>
@@ -249,7 +249,7 @@ const proximaOrdem = () => Math.max(0, ...camp.combate.lista.map((x) => x.ordem)
 
 function adicionarMonstros({ nome, ca, pv, des = 0, srd = '' }, qtd) {
   const cb = camp.combate;
-  const base = nome.trim() || 'Monstro';
+  const base = nome.trim() || 'Inimigo';
   const iguais = cb.lista.filter((x) => x.tipo === 'mon' && x.nome.replace(/ \d+$/, '') === base).length;
   const numerar = qtd > 1 || iguais > 0;
   for (let k = 1; k <= qtd; k++) {
@@ -287,7 +287,7 @@ function rolarIniciativas() {
     x.ini = d20() + (Number(x.desIni) || 0);
     n++;
   }
-  if (n) toast(`Iniciativa rolada para ${n === 1 ? '1 monstro' : `${n} monstros`}`, 'sucesso');
+  if (n) toast(`Iniciativa rolada para ${n === 1 ? '1 inimigo' : `${n} inimigos`}`, 'sucesso');
 }
 function d20() {
   const v = new Uint32Array(1);
@@ -386,7 +386,7 @@ export function htmlCampanhas() {
           <span class="pers-inicial">${ic('escudo')}</span>
           <span class="pers-texto"><strong>${esc(c.nome)}</strong><small>${camp?.id === c.id ? 'Aberta agora · ' : ''}${c.pjs.length} personage${c.pjs.length === 1 ? 'm' : 'ns'}</small></span>
         </button>
-      </li>`).join('')}</ul>` : '<p class="dica">Para conduzir a sessão: iniciativa, monstros e o grupo à vista. Os jogadores não precisam do app.</p>'}
+      </li>`).join('')}</ul>` : '<p class="dica">Para conduzir a sessão: iniciativa, inimigos e o grupo à vista. Os jogadores não precisam do app.</p>'}
     <button type="button" class="botao largo" data-m="nova-campanha">+ Nova campanha</button>`;
 }
 
@@ -413,7 +413,7 @@ function listaMonstros() {
   const termo = semAcento(folha.busca || '').trim();
   const achados = (monstros || []).filter((m) => !termo || semAcento(m.nome).includes(termo) || semAcento(m.en).includes(termo));
   if (!monstros) return '<p class="dica">Carregando monstros…</p>';
-  if (!achados.length) return '<p class="dica">Nenhum monstro com esse nome. Use "Monstro à mão" abaixo.</p>';
+  if (!achados.length) return '<p class="dica">Nenhuma criatura com esse nome no SRD. Use "Inimigo à mão" abaixo, para um NPC ou qualquer outro.</p>';
   return `<ul class="lista-magias">${achados.slice(0, 60).map((m) => `
     <li class="sel-item">
       <div class="sel-texto"><b>${esc(m.nome)}</b><small>ND ${fracao(m.nd)} · CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ${esc(m.tipo)}</small></div>
@@ -427,15 +427,15 @@ function desenharFolha() {
   const titulo = $('#mf-titulo');
   const corpo = $('#mf-corpo');
   if (f.tipo === 'monstro') {
-    titulo.textContent = 'Adicionar monstro';
+    titulo.textContent = 'Adicionar inimigo';
     if (!$('#mf-busca', corpo)) {
       corpo.innerHTML = `
-        <input id="mf-busca" type="search" placeholder="Buscar no SRD (goblin, lobo, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
+        <input id="mf-busca" type="search" placeholder="Buscar criatura do SRD (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
         <div class="m-qtd"><span>Quantos</span>
           <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
           <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
         <div id="mf-lista"></div>
-        <details class="m-mao"><summary>Monstro à mão</summary>
+        <details class="m-mao"><summary>Inimigo à mão (NPC ou outro)</summary>
           <label class="campo"><span>Nome</span><input id="mf-nome" autocomplete="off"></label>
           <div class="grade-3">
             <label class="campo"><span>CA</span><input id="mf-ca" inputmode="numeric"></label>
@@ -483,7 +483,7 @@ async function carregarMonstros() {
     monstros = (await import('./dados/monstros.js')).MONSTROS;
   } catch {
     monstros = [];
-    toast('Não consegui carregar a lista de monstros. Use "Monstro à mão".', 'erro');
+    toast('Não consegui carregar a lista de monstros. Use "Inimigo à mão".', 'erro');
   }
   if (folha?.tipo === 'monstro') desenharFolha();
 }
@@ -601,7 +601,7 @@ async function aoClicar(ev) {
     }
     case 'monstro-mao': {
       const nome = $('#mf-nome').value.trim();
-      if (!nome) { toast('Dê um nome ao monstro', 'aviso'); return $('#mf-nome').focus(); }
+      if (!nome) { toast('Dê um nome ao inimigo', 'aviso'); return $('#mf-nome').focus(); }
       adicionarMonstros({ nome, ca: $('#mf-ca').value.trim(), pv: Number($('#mf-pv').value) || 0, des: Number($('#mf-des').value) || 0 }, folha.qtd);
       fecharFolha();
       return mudou();
