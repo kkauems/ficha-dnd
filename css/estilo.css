@@ -1592,3 +1592,37 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 /* Grades de campos: rótulo em cima, campo embaixo. Se um rótulo quebra em duas linhas,
    os campos da mesma linha continuam alinhados entre si. */
 .grade-2 > .campo, .grade-3 > .campo { align-self: stretch; justify-content: space-between; }
+
+/* Modo mestre: preparação, mundo e diário */
+.m-sub button[aria-selected="true"] { background: var(--cartao-2); color: var(--destaque); }
+.m-sessao > details > summary, .m-reg > details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--texto); font-size: 16px; padding: 2px 0; }
+.m-sessao > details > summary small, .m-reg > details > summary small { color: var(--suave); font-size: 13px; }
+.m-sessao.jogada, .m-reg.jogada { opacity: .75; }
+.m-sessao h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 16px 0 6px; }
+.m-cenas { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.m-cenas li { display: flex; align-items: center; gap: 8px; }
+.m-cenas li input:not([type="checkbox"]) { flex: 1; min-width: 0; }
+.m-encontro { border: 1px solid var(--borda); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+.m-enc-topo { display: flex; gap: 8px; align-items: center; }
+.m-enc-topo input { flex: 1; min-width: 0; font-weight: 600; }
+.m-inimigos { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.m-inimigos li { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; }
+.m-inimigos li input { width: 56px; text-align: center; padding: 0; height: 40px; }
+.m-inimigos li span { min-width: 0; }
+.m-inimigos li small { display: block; color: var(--suave); font-size: 12px; }
+.m-dif { margin: 6px 0 10px; font-size: 14px; color: var(--suave); }
+.m-dif b { color: var(--texto); }
+.m-dif.dif-facil b, .m-dif.dif-trivial b { color: var(--sucesso); }
+.m-dif.dif-medio b { color: var(--destaque); }
+.m-dif.dif-dificil b { color: var(--aviso); }
+.m-dif.dif-mortal b { color: var(--perigo); }
+.m-tipo { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--destaque); border: 1px solid var(--borda); border-radius: 999px; padding: 1px 8px; }
+.m-tags { margin-top: 8px; }
+.m-tags .tag { font: inherit; font-size: 13px; cursor: pointer; min-height: 30px; }
+.m-ligado { color: var(--destaque); }
+.m-lista { display: flex; flex-direction: column; gap: 12px; }
+.m-busca-linha { display: flex; gap: 8px; align-items: center; }
+.m-busca-linha input { flex: 1; min-width: 0; text-align: left; }
+.m-resumo { margin: 6px 0 0; color: var(--suave); font-size: 14px; line-height: 1.45; white-space: pre-line; }
+.linha-check { display: flex; align-items: center; gap: 8px; }
+body.modo-mestre .abas { grid-template-columns: repeat(4, 1fr); }

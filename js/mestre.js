@@ -36,6 +36,7 @@ function gravar(chave, valor) {
 }
 const indice = () => (Array.isArray(lerJSON(CH_INDICE)) ? lerJSON(CH_INDICE) : []);
 
+const TIPOS_MUNDO = [['npc', 'NPC', 'NPCs'], ['lugar', 'Lugar', 'Lugares'], ['faccao', 'Facção', 'Facções'], ['missao', 'Missão', 'Missões'], ['gancho', 'Gancho', 'Ganchos']];
 const pjNovo = (x = {}) => ({
   uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', ...x,
 });
@@ -48,6 +49,21 @@ function normalizarCamp(c) {
     id: txt(c.id) || novoId(),
     nome: txt(c.nome) || 'Campanha',
     progressao: c.progressao === 'xp' ? 'xp' : 'marcos',
+    nivelGrupo: txt(c.nivelGrupo),
+    sessoes: lista(c.sessoes).map((x) => ({
+      uid: txt(x.uid) || novoUid(), titulo: txt(x.titulo), data: txt(x.data), objetivo: txt(x.objetivo), tesouros: txt(x.tesouros),
+      jogada: Boolean(x.jogada),
+      cenas: lista(x.cenas).map((c2) => ({ uid: txt(c2.uid) || novoUid(), t: txt(c2.t), feita: Boolean(c2.feita) })),
+      encontros: lista(x.encontros).map((e) => ({
+        uid: txt(e.uid) || novoUid(), nome: txt(e.nome),
+        inimigos: lista(e.inimigos).map((i) => ({ uid: txt(i.uid) || novoUid(), srd: txt(i.srd), nome: txt(i.nome), qtd: Math.max(1, Number(i.qtd) || 1), xp: Number(i.xp) || 0, ca: txt(i.ca), pv: Number(i.pv) || 0, des: Number(i.des) || 0 })),
+      })),
+    })),
+    mundo: lista(c.mundo).map((x) => ({
+      uid: txt(x.uid) || novoUid(), tipo: TIPOS_MUNDO.some(([k]) => k === x.tipo) ? x.tipo : 'npc', nome: txt(x.nome), texto: txt(x.texto),
+      etiquetas: txt(x.etiquetas), feita: Boolean(x.feita),
+    })),
+    diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros) })),
     pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))),
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
@@ -120,9 +136,14 @@ export function sair() {
 
 // ---------- desenho ----------
 
+// Abas de baixo e as sub-abas de cada uma.
+const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
+const grupoDe = (a) => Object.keys(GRUPOS_MESTRE).find((g) => GRUPOS_MESTRE[g].some(([id]) => id === a)) || 'sessao';
+const ultimaDoGrupo = {};
 const ABAS = [
-  ['combate', 'Combate', '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>'],
+  ['sessao', 'Sessão', '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>'],
   ['grupo', 'Grupo', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.1 4.5 1.8 5 4.9"/>'],
+  ['mundo', 'Mundo', '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/>'],
   ['campanha', 'Campanha', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'],
 ];
 
@@ -130,7 +151,8 @@ export function render(main) {
   document.body.classList.add('modo-mestre');
   const nav = $('.abas');
   if (!navOriginal) navOriginal = nav.innerHTML;
-  nav.innerHTML = ABAS.map(([id, nome, svg]) => `<button class="aba" data-m="aba" data-id="${id}" aria-current="${id === aba ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`).join('');
+  const grupo = grupoDe(aba);
+  nav.innerHTML = ABAS.map(([id, nome, svg]) => `<button class="aba" data-m="grupo-m" data-id="${id}" aria-current="${id === grupo ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`).join('');
   $('#topo-nome').textContent = camp.nome;
   $('#topo-sub').textContent = `Modo mestre · ${camp.pjs.length} personage${camp.pjs.length === 1 ? 'm' : 'ns'}`;
   $('#topo-foto').hidden = true;
@@ -140,10 +162,12 @@ export function render(main) {
   const rolagem = window.scrollY;
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
   const barra = $('#barra-sub', main);
-  barra.innerHTML = '';
+  const subs = GRUPOS_MESTRE[grupo];
+  barra.innerHTML = subs.length > 1 ? `<div class="sub-abas-fixas"><div class="sub-abas m-sub" role="tablist">${subs.map(([id, nome]) => `<button role="tab" data-m="aba" data-id="${id}" aria-selected="${id === aba}">${nome}</button>`).join('')}</div></div>` : '';
   delete barra.dataset.grupo;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
-  $('#painel', main).innerHTML = aba === 'grupo' ? abaGrupo() : aba === 'campanha' ? abaCampanha() : abaCombate();
+  const desenhos = { grupo: abaGrupo, campanha: abaCampanha, preparo: abaPreparo, mundo: abaMundo, diario: abaDiario };
+  $('#painel', main).innerHTML = (desenhos[aba] || abaCombate)();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
   window.scrollTo(0, rolagem);
@@ -152,6 +176,7 @@ export function render(main) {
 function irPara(nova) {
   if (nova === aba) return window.scrollTo(0, 0);
   aba = nova;
+  ultimaDoGrupo[grupoDe(nova)] = nova;
   sessionStorage.setItem('ficha-dnd:abaMestre', aba);
   ctx.render();
   window.scrollTo(0, 0);
@@ -237,13 +262,13 @@ function abaCombate() {
     </section>` : ''}`;
 }
 
-function adicionarGrupo() {
+function adicionarGrupo(silencio = false) {
   const cb = camp.combate;
   const ja = new Set(cb.lista.filter((x) => x.tipo === 'pj').map((x) => x.ref));
   const novos = camp.pjs.filter((p) => !ja.has(p.uid));
-  if (!novos.length) return toast('O grupo inteiro já está no combate', 'info');
+  if (!novos.length) return silencio ? null : toast('O grupo inteiro já está no combate', 'info');
   for (const p of novos) cb.lista.push({ uid: novoUid(), tipo: 'pj', ref: p.uid, srd: '', nome: p.nome || 'Sem nome', ini: '', desIni: 0, ca: '', pv: 0, pvMax: 0, cond: [], ordem: proximaOrdem() });
-  toast(`${novos.length === 1 ? '1 personagem entrou' : `${novos.length} personagens entraram`} no combate`, 'sucesso');
+  if (!silencio) toast(`${novos.length === 1 ? '1 personagem entrou' : `${novos.length} personagens entraram`} no combate`, 'sucesso');
 }
 const proximaOrdem = () => Math.max(0, ...camp.combate.lista.map((x) => x.ordem)) + 1;
 
@@ -346,6 +371,201 @@ export function adicionarFicha(ficha) {
   toast(`${r.nome || 'Personagem'} ${igual ? 'atualizado' : 'entrou'} no grupo`, 'sucesso');
 }
 
+// ---------- preparação ----------
+
+let abertas = new Set(); // sessões, registros e entradas do diário abertos para editar
+const sessaoPorUid = (uid) => camp.sessoes.find((x) => x.uid === uid);
+function encontroPorUid(uid) {
+  for (const x of camp.sessoes) for (const e of x.encontros) if (e.uid === uid) return e;
+  return null;
+}
+function adicionarAoEncontro(uidEnc, ini, qtd) {
+  const e = encontroPorUid(uidEnc);
+  if (!e) return;
+  const igual = e.inimigos.find((i) => (ini.srd && i.srd === ini.srd) || (!ini.srd && !i.srd && i.nome === ini.nome));
+  if (igual) igual.qtd += qtd;
+  else e.inimigos.push({ uid: novoUid(), qtd, ...ini });
+  toast(`${qtd > 1 ? `${qtd}× ` : ''}${ini.nome} no encontro`, 'sucesso');
+}
+
+// XP por ND e limiares de XP por nível de personagem (fácil, médio, difícil, mortal), as regras de montar encontros de D&D 5e.
+const XP_ND = { 0: 10, '1/8': 25, '1/4': 50, '1/2': 100, 1: 200, 2: 450, 3: 700, 4: 1100, 5: 1800, 6: 2300, 7: 2900, 8: 3900, 9: 5000, 10: 5900, 11: 7200, 12: 8400, 13: 10000, 14: 11500, 15: 13000, 16: 15000, 17: 18000, 18: 20000, 19: 22000, 20: 25000, 21: 33000, 22: 41000, 23: 50000, 24: 62000, 25: 75000, 26: 90000, 27: 105000, 28: 120000, 29: 135000, 30: 155000 };
+const LIMIARES = [null, [25, 50, 75, 100], [50, 100, 150, 200], [75, 150, 225, 400], [125, 250, 375, 500], [250, 500, 750, 1100], [300, 600, 900, 1400], [350, 750, 1100, 1700], [450, 900, 1400, 2100], [550, 1100, 1600, 2400], [600, 1200, 1900, 2800], [800, 1600, 2400, 3600], [1000, 2000, 3000, 4500], [1100, 2200, 3400, 5100], [1250, 2500, 3800, 5700], [1400, 2800, 4300, 6400], [1600, 3200, 4800, 7200], [2000, 3900, 5900, 8800], [2100, 4200, 6300, 9500], [2400, 4900, 7300, 10900], [2800, 5700, 8500, 12700]];
+const PASSOS = [0.5, 1, 1.5, 2, 2.5, 3, 4];
+const NIVEIS_DIF = ['fácil', 'médio', 'difícil', 'mortal'];
+
+/** Nível de cada personagem: soma dos números escritos em "Classe e nível" (Guerreiro 3 / Mago 2 = 5). */
+const nivelDoPj = (p) => (String(p.classe).match(/\d+/g) || []).reduce((t, n) => t + Number(n), 0);
+function niveisDoGrupo() {
+  const fixo = Math.round(Number(camp.nivelGrupo));
+  const n = camp.pjs.length || 4;
+  if (fixo >= 1) return Array(n).fill(Math.min(20, fixo));
+  const lidos = camp.pjs.map(nivelDoPj).filter((x) => x >= 1);
+  return lidos.length === camp.pjs.length && lidos.length ? lidos.map((x) => Math.min(20, x)) : [];
+}
+function nivelMedio() {
+  const n = niveisDoGrupo();
+  return n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : 0;
+}
+
+function dificuldade(e) {
+  const niveis = niveisDoGrupo();
+  const qtd = e.inimigos.reduce((t, i) => t + i.qtd, 0);
+  const xp = e.inimigos.reduce((t, i) => t + i.qtd * i.xp, 0);
+  if (!qtd) return null;
+  let passo = qtd === 1 ? 1 : qtd === 2 ? 2 : qtd <= 6 ? 3 : qtd <= 10 ? 4 : qtd <= 14 ? 5 : 6;
+  if (niveis.length && niveis.length < 3) passo += 1;
+  if (niveis.length >= 6) passo -= 1;
+  const ajustado = Math.round(xp * PASSOS[Math.max(0, Math.min(6, passo))]);
+  if (!niveis.length) return { xp, ajustado, nivel: '', semGrupo: true };
+  const lim = [0, 1, 2, 3].map((k) => niveis.reduce((t, n) => t + LIMIARES[n][k], 0));
+  let k = -1;
+  for (let j = 0; j < 4; j++) if (ajustado >= lim[j]) k = j;
+  return { xp, ajustado, nivel: k < 0 ? 'trivial' : NIVEIS_DIF[k], lim, semInfo: e.inimigos.some((i) => !i.xp) };
+}
+const xpDaSessao = (x) => x.encontros.reduce((t, e) => t + e.inimigos.reduce((u, i) => u + i.qtd * i.xp, 0), 0);
+
+function htmlEncontro(e) {
+  const d = dificuldade(e);
+  return `
+    <div class="m-encontro">
+      <div class="m-enc-topo">
+        <input data-m-encontro="${e.uid}" value="${esc(e.nome)}" aria-label="Nome do encontro" autocomplete="off">
+        <button type="button" class="icone perigo" data-m="tirar-encontro" data-uid="${e.uid}" aria-label="Excluir ${esc(e.nome)}">✕</button>
+      </div>
+      ${e.inimigos.length ? `<ul class="m-inimigos">${e.inimigos.map((i) => `
+        <li><input type="number" inputmode="numeric" min="1" data-m-qtd="${i.uid}" value="${i.qtd}" aria-label="Quantos ${esc(i.nome)}"><span>× <b>${esc(i.nome)}</b><small>${[i.ca && `CA ${esc(i.ca)}`, i.pv && `PV ${i.pv}`, i.xp && `${i.xp} XP`].filter(Boolean).join(' · ')}</small></span>
+        <button type="button" class="icone" data-m="tirar-inimigo" data-uid="${i.uid}" aria-label="Tirar ${esc(i.nome)}">✕</button></li>`).join('')}</ul>` : '<p class="dica">Nenhum inimigo ainda.</p>'}
+      ${d ? `<p class="m-dif ${d.nivel ? `dif-${d.nivel.normalize('NFD').replace(/[̀-ͯ]/g, '')}` : ''}">${d.semGrupo ? `${d.xp} XP. Para saber a dificuldade, escreva o nível nos cartões do Grupo ou na aba Campanha.` : `<b>${d.nivel[0].toUpperCase()}${d.nivel.slice(1)}</b> para o grupo · ${d.xp} XP (${d.ajustado} ajustado)${d.semInfo ? ' · algum inimigo sem ND' : ''}`}</p>` : ''}
+      <div class="botoes">
+        <button type="button" class="botao" data-m="inimigo-encontro" data-uid="${e.uid}">+ Inimigo</button>
+        <button type="button" class="botao destaque" data-m="encontro-combate" data-uid="${e.uid}" ${e.inimigos.length ? '' : 'disabled'}>Levar ao combate</button>
+      </div>
+    </div>`;
+}
+
+function abaPreparo() {
+  const niveis = niveisDoGrupo();
+  return `
+    <section class="cartao">
+      <h2>Preparação</h2>
+      <p class="dica">Planeje a próxima sessão: o objetivo, as cenas, os encontros e os tesouros. ${niveis.length ? `A dificuldade é calculada para ${niveis.length} personage${niveis.length === 1 ? 'm' : 'ns'} de nível ${nivelMedio()}.` : 'Para calcular a dificuldade, escreva o nível nos cartões do Grupo ou na aba Campanha.'}</p>
+      <button type="button" class="botao largo destaque" data-m="nova-sessao">+ Planejar sessão</button>
+    </section>
+    ${camp.sessoes.map((x) => `
+    <section class="cartao m-sessao ${x.jogada ? 'jogada' : ''}">
+      <details data-chave="ses:${x.uid}" ${abertas.has(x.uid) ? 'open' : ''}>
+        <summary><b>${esc(x.titulo || 'Sessão')}</b><small>${[x.data && new Date(`${x.data}T12:00`).toLocaleDateString('pt-BR'), x.jogada && 'jogada', `${x.cenas.filter((c) => c.feita).length}/${x.cenas.length} cenas`, `${x.encontros.length} encontro${x.encontros.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}</small></summary>
+        <div class="grade-2">
+          <label class="campo"><span>Título</span><input data-m-sessao="${x.uid}" data-k="titulo" value="${esc(x.titulo)}" autocomplete="off"></label>
+          <label class="campo"><span>Data</span><input type="date" data-m-sessao="${x.uid}" data-k="data" value="${esc(x.data)}"></label>
+        </div>
+        <label class="campo m-espaco"><span>Objetivo</span><textarea data-m-sessao="${x.uid}" data-k="objetivo" rows="2" placeholder="O que o grupo precisa resolver ou descobrir">${esc(x.objetivo)}</textarea></label>
+        <h3>Cenas</h3>
+        ${x.cenas.length ? `<ul class="m-cenas">${x.cenas.map((c) => `<li><input type="checkbox" data-m-cena="${c.uid}" ${c.feita ? 'checked' : ''} aria-label="Cena feita"><input data-m-cena="${c.uid}" value="${esc(c.t)}" placeholder="O que acontece" autocomplete="off"><button type="button" class="icone" data-m="tirar-cena" data-uid="${c.uid}" aria-label="Tirar cena">✕</button></li>`).join('')}</ul>` : ''}
+        <button type="button" class="link" data-m="nova-cena" data-uid="${x.uid}">+ Cena</button>
+        <h3>Encontros</h3>
+        ${x.encontros.map(htmlEncontro).join('')}
+        <button type="button" class="link" data-m="novo-encontro" data-uid="${x.uid}">+ Encontro</button>
+        <label class="campo m-espaco"><span>Tesouros a entregar</span><textarea data-m-sessao="${x.uid}" data-k="tesouros" rows="2" placeholder="Ex.: 50 po, Poção de Cura, mapa da mina">${esc(x.tesouros)}</textarea></label>
+        <div class="botoes m-espaco">
+          <button type="button" class="botao perigo" data-m="excluir-sessao" data-uid="${x.uid}">Excluir</button>
+          <button type="button" class="botao destaque" data-m="sessao-jogada" data-uid="${x.uid}">${x.jogada ? 'Registrar de novo' : 'Jogada: ir ao diário'}</button>
+        </div>
+      </details>
+    </section>`).join('')}`;
+}
+
+// ---------- mundo ----------
+
+let filtroMundo = '';
+let buscaMundo = '';
+
+function etiquetasDe(x) {
+  return x.etiquetas.split(',').map((t) => t.trim()).filter(Boolean);
+}
+function listaMundo() {
+  const termo = semAcento(buscaMundo).trim();
+  const itens = camp.mundo.filter((x) => (!filtroMundo || x.tipo === filtroMundo)
+    && (!termo || semAcento(`${x.nome} ${x.texto} ${x.etiquetas}`).includes(termo)));
+  if (!itens.length) return `<p class="dica">${camp.mundo.length ? 'Nada encontrado.' : 'Guarde aqui o que o grupo já conheceu e o que você está preparando.'}</p>`;
+  return itens.map((x) => {
+    const tipo = TIPOS_MUNDO.find(([k]) => k === x.tipo);
+    const tags = etiquetasDe(x);
+    const ligados = camp.mundo.filter((o) => o.uid !== x.uid && o.nome.trim() && (tags.some((t) => semAcento(o.nome) === semAcento(t)) || etiquetasDe(o).some((t) => semAcento(t) === semAcento(x.nome))));
+    return `
+    <section class="cartao m-reg ${x.tipo === 'missao' && x.feita ? 'jogada' : ''}">
+      <details data-chave="mun:${x.uid}" ${abertas.has(x.uid) ? 'open' : ''}>
+        <summary><span class="m-tipo">${tipo[1]}</span><b>${esc(x.nome || 'Sem nome')}</b>${x.tipo === 'missao' && x.feita ? '<small>concluída</small>' : ''}</summary>
+        <div class="grade-2">
+          <label class="campo"><span>Nome</span><input data-m-mundo="${x.uid}" data-k="nome" value="${esc(x.nome)}" autocomplete="off"></label>
+          <label class="campo"><span>Tipo</span><select data-m-mundo="${x.uid}" data-k="tipo">${TIPOS_MUNDO.map(([k, n]) => `<option value="${k}" ${k === x.tipo ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        </div>
+        <label class="campo m-espaco"><span>Anotações</span><textarea data-m-mundo="${x.uid}" data-k="texto" rows="3">${esc(x.texto)}</textarea></label>
+        <label class="campo m-espaco"><span>Etiquetas (separadas por vírgula; o nome de outro registro liga os dois)</span><input data-m-mundo="${x.uid}" data-k="etiquetas" value="${esc(x.etiquetas)}" autocomplete="off"></label>
+        ${x.tipo === 'missao' ? `<label class="linha-check m-espaco"><input type="checkbox" data-m-mundo="${x.uid}" ${x.feita ? 'checked' : ''}> Missão concluída</label>` : ''}
+        <button type="button" class="link perigo-texto m-espaco" data-m="excluir-mundo" data-uid="${x.uid}">Excluir</button>
+      </details>
+      ${tags.length || ligados.length ? `<div class="tags m-tags">${tags.map((t) => `<button type="button" class="tag todas" data-m="etiqueta" data-id="${esc(t)}">${esc(t)}</button>`).join('')}${ligados.filter((o) => !tags.some((t) => semAcento(t) === semAcento(o.nome))).map((o) => `<button type="button" class="tag todas m-ligado" data-m="etiqueta" data-id="${esc(o.nome)}">↔ ${esc(o.nome)}</button>`).join('')}</div>` : ''}
+    </section>`;
+  }).join('');
+}
+
+function abaMundo() {
+  return `
+    <section class="cartao">
+      <h2>Mundo <small>${camp.mundo.length}</small></h2>
+      <div class="tags">${TIPOS_MUNDO.map(([k, , plural]) => `<button type="button" class="tag todas" data-m="filtro-mundo" data-id="${k}" aria-pressed="${filtroMundo === k}">${plural} ${camp.mundo.filter((x) => x.tipo === k).length || ''}</button>`).join('')}</div>
+      <div class="m-busca-linha m-espaco">
+        <input id="m-busca-mundo" type="search" value="${esc(buscaMundo)}" placeholder="Buscar em nomes, anotações e etiquetas" autocomplete="off">
+        ${buscaMundo ? '<button type="button" class="link" data-m="limpar-busca">Limpar</button>' : ''}
+      </div>
+      <button type="button" class="botao largo destaque" data-m="novo-mundo">+ ${filtroMundo ? TIPOS_MUNDO.find(([k]) => k === filtroMundo)[1] : 'Registro'}</button>
+    </section>
+    <div id="m-lista-mundo" class="m-lista">${listaMundo()}</div>`;
+}
+
+// ---------- diário ----------
+
+function textoWhatsApp(d) {
+  const data = d.data ? new Date(`${d.data}T12:00`).toLocaleDateString('pt-BR') : '';
+  return [
+    `*${d.titulo || 'Sessão'}*${data ? ` (${data})` : ''}`,
+    d.resumo.trim(),
+    d.xp.trim() ? `${camp.progressao === 'xp' ? 'XP' : 'Progresso'}: ${d.xp.trim()}` : '',
+    d.tesouros.trim() ? `Tesouros: ${d.tesouros.trim()}` : '',
+  ].filter(Boolean).join('\n\n');
+}
+
+function abaDiario() {
+  return `
+    <section class="cartao">
+      <h2>Diário <small>${camp.diario.length}</small></h2>
+      <p class="dica">O que aconteceu em cada sessão. O botão Enviar monta um resumo pronto para o grupo do WhatsApp.</p>
+      <button type="button" class="botao largo destaque" data-m="novo-diario">+ Registrar sessão</button>
+    </section>
+    ${camp.diario.map((d) => `
+    <section class="cartao m-reg">
+      <details data-chave="dia:${d.uid}" ${abertas.has(d.uid) ? 'open' : ''}>
+        <summary><b>${esc(d.titulo || 'Sessão')}</b><small>${d.data ? new Date(`${d.data}T12:00`).toLocaleDateString('pt-BR') : ''}</small></summary>
+        <div class="grade-2">
+          <label class="campo"><span>Título</span><input data-m-diario="${d.uid}" data-k="titulo" value="${esc(d.titulo)}" autocomplete="off"></label>
+          <label class="campo"><span>Data</span><input type="date" data-m-diario="${d.uid}" data-k="data" value="${esc(d.data)}"></label>
+        </div>
+        <label class="campo m-espaco"><span>Resumo</span><textarea data-m-diario="${d.uid}" data-k="resumo" rows="4" placeholder="O que o grupo fez, quem conheceu, o que ficou em aberto">${esc(d.resumo)}</textarea></label>
+        <div class="grade-2 m-espaco">
+          <label class="campo"><span>${camp.progressao === 'xp' ? 'XP de cada um' : 'Marco'}</span><input data-m-diario="${d.uid}" data-k="xp" value="${esc(d.xp)}" autocomplete="off" placeholder="${camp.progressao === 'xp' ? 'Ex.: 300' : 'Ex.: sobem para o nível 4'}"></label>
+          <label class="campo"><span>Tesouros entregues</span><input data-m-diario="${d.uid}" data-k="tesouros" value="${esc(d.tesouros)}" autocomplete="off"></label>
+        </div>
+        <div class="botoes m-espaco">
+          <button type="button" class="botao perigo" data-m="excluir-diario" data-uid="${d.uid}">Excluir</button>
+          <button type="button" class="botao destaque" data-m="enviar-diario" data-uid="${d.uid}">Enviar resumo</button>
+        </div>
+      </details>
+      ${d.resumo.trim() && !abertas.has(d.uid) ? `<p class="m-resumo">${esc(d.resumo.trim().slice(0, 220))}${d.resumo.trim().length > 220 ? '…' : ''}</p>` : ''}
+    </section>`).join('')}`;
+}
+
 // ---------- campanha ----------
 
 function abaCampanha() {
@@ -358,6 +578,7 @@ function abaCampanha() {
           <option value="marcos" ${camp.progressao === 'marcos' ? 'selected' : ''}>Por marcos</option>
           <option value="xp" ${camp.progressao === 'xp' ? 'selected' : ''}>Por XP</option>
         </select></label>
+      <label class="campo m-espaco"><span>Nível do grupo (vazio: soma os níveis escritos nos cartões)</span><input data-m-camp="nivelGrupo" value="${esc(camp.nivelGrupo)}" inputmode="numeric" placeholder="${nivelMedio() || 'Ex.: 3'}"></label>
       <button type="button" class="botao largo" data-m="regras">${ic('livro')} Regras das condições</button>
     </section>
     <section class="cartao">
@@ -427,7 +648,7 @@ function desenharFolha() {
   const titulo = $('#mf-titulo');
   const corpo = $('#mf-corpo');
   if (f.tipo === 'monstro') {
-    titulo.textContent = 'Adicionar inimigo';
+    titulo.textContent = f.encontro ? 'Inimigo no encontro' : 'Adicionar inimigo';
     if (!$('#mf-busca', corpo)) {
       corpo.innerHTML = `
         <input id="mf-busca" type="search" placeholder="Buscar criatura do SRD (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
@@ -442,6 +663,7 @@ function desenharFolha() {
             <label class="campo"><span>PV</span><input id="mf-pv" inputmode="numeric"></label>
             <label class="campo"><span>Mod. inic.</span><input id="mf-des" inputmode="numeric" placeholder="0"></label>
           </div>
+          ${f.encontro ? '<label class="campo"><span>ND (para a dificuldade)</span><input id="mf-nd" placeholder="Ex.: 1/2, 3"></label>' : ''}
           <button type="button" class="botao largo destaque" data-m="monstro-mao">Adicionar</button>
         </details>`;
     }
@@ -502,6 +724,120 @@ async function aoClicar(ev) {
   const uid = alvo.dataset.uid;
   switch (acao) {
     case 'aba': return irPara(alvo.dataset.id);
+    case 'grupo-m': {
+      const g = alvo.dataset.id;
+      return irPara(grupoDe(aba) === g ? GRUPOS_MESTRE[g][0][0] : ultimaDoGrupo[g] || GRUPOS_MESTRE[g][0][0]);
+    }
+    // preparação
+    case 'nova-sessao': {
+      const n = camp.sessoes.length + 1;
+      const x = { uid: novoUid(), titulo: `Sessão ${n}`, data: '', objetivo: '', tesouros: '', jogada: false, cenas: [], encontros: [] };
+      camp.sessoes.unshift(x);
+      abertas.add(x.uid);
+      return mudou();
+    }
+    case 'excluir-sessao': {
+      const x = sessaoPorUid(uid);
+      const ok = await confirmar({ titulo: `Excluir ${x?.titulo || 'esta sessão'}?`, texto: 'As cenas, os encontros e os tesouros planejados nela serão apagados.' });
+      if (!ok) return;
+      camp.sessoes = camp.sessoes.filter((s2) => s2.uid !== uid);
+      return mudou();
+    }
+    case 'nova-cena': {
+      const x = sessaoPorUid(uid);
+      const c = { uid: novoUid(), t: '', feita: false };
+      x.cenas.push(c);
+      mudou();
+      return setTimeout(() => $(`[data-m-cena="${c.uid}"]`)?.focus(), 50);
+    }
+    case 'tirar-cena': {
+      for (const x of camp.sessoes) x.cenas = x.cenas.filter((c) => c.uid !== uid);
+      return mudou();
+    }
+    case 'novo-encontro': {
+      const x = sessaoPorUid(uid);
+      x.encontros.push({ uid: novoUid(), nome: `Encontro ${x.encontros.length + 1}`, inimigos: [] });
+      return mudou();
+    }
+    case 'tirar-encontro': {
+      for (const x of camp.sessoes) x.encontros = x.encontros.filter((e) => e.uid !== uid);
+      return mudou();
+    }
+    case 'inimigo-encontro':
+      abrirFolha({ tipo: 'monstro', busca: '', qtd: 1, encontro: uid });
+      return carregarMonstros();
+    case 'tirar-inimigo': {
+      for (const x of camp.sessoes) for (const e of x.encontros) e.inimigos = e.inimigos.filter((i) => i.uid !== uid);
+      return mudou();
+    }
+    case 'encontro-combate': {
+      const e = encontroPorUid(uid);
+      if (!e?.inimigos.length) return toast('Este encontro ainda não tem inimigos', 'aviso');
+      for (const i of e.inimigos) adicionarMonstros(i, i.qtd);
+      adicionarGrupo(true);
+      salvarCamp();
+      return irPara('combate');
+    }
+    case 'sessao-jogada': {
+      const x = sessaoPorUid(uid);
+      x.jogada = true;
+      const d = {
+        uid: novoUid(), data: x.data || new Date().toISOString().slice(0, 10), titulo: x.titulo, resumo: '', xp: camp.progressao === 'xp' && xpDaSessao(x) ? String(Math.floor(xpDaSessao(x) / Math.max(1, camp.pjs.length))) : '',
+        tesouros: x.tesouros,
+      };
+      camp.diario.unshift(d);
+      abertas.add(d.uid);
+      salvarCamp();
+      toast('Sessão levada para o Diário. Escreva o resumo lá.', 'sucesso', { duracao: 5000 });
+      return irPara('diario');
+    }
+    // mundo
+    case 'filtro-mundo':
+      filtroMundo = filtroMundo === alvo.dataset.id ? '' : alvo.dataset.id;
+      return ctx.render();
+    case 'etiqueta':
+      buscaMundo = alvo.dataset.id;
+      return ctx.render();
+    case 'limpar-busca':
+      buscaMundo = '';
+      return ctx.render();
+    case 'novo-mundo': {
+      const x = { uid: novoUid(), tipo: filtroMundo || 'npc', nome: '', texto: '', etiquetas: '', feita: false };
+      camp.mundo.unshift(x);
+      abertas.add(x.uid);
+      buscaMundo = '';
+      mudou();
+      return setTimeout(() => $(`[data-m-mundo="${x.uid}"][data-k="nome"]`)?.focus(), 50);
+    }
+    case 'excluir-mundo': {
+      const x = camp.mundo.find((m) => m.uid === uid);
+      const ok = await confirmar({ titulo: `Excluir ${x?.nome || 'este registro'}?`, texto: 'Ele sai do mundo da campanha.' });
+      if (!ok) return;
+      camp.mundo = camp.mundo.filter((m) => m.uid !== uid);
+      return mudou();
+    }
+    // diário
+    case 'novo-diario': {
+      const d = { uid: novoUid(), data: new Date().toISOString().slice(0, 10), titulo: `Sessão ${camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
+      camp.diario.unshift(d);
+      abertas.add(d.uid);
+      return mudou();
+    }
+    case 'excluir-diario': {
+      const ok = await confirmar({ titulo: 'Excluir este registro?', texto: 'O resumo desta sessão sai do diário.' });
+      if (!ok) return;
+      camp.diario = camp.diario.filter((d) => d.uid !== uid);
+      return mudou();
+    }
+    case 'enviar-diario': {
+      const d = camp.diario.find((x) => x.uid === uid);
+      const texto = textoWhatsApp(d);
+      if (navigator.share) {
+        try { await navigator.share({ text: texto }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      }
+      try { await navigator.clipboard.writeText(texto); toast('Resumo copiado. É só colar no grupo.', 'sucesso'); } catch { toast('Não consegui copiar o resumo.', 'erro'); }
+      return;
+    }
     case 'nova-campanha': {
       const c = criarCampanha(`Campanha ${listarCampanhas().length + 1}`);
       $('#personagens')?.open && $('#personagens').close();
@@ -595,6 +931,11 @@ async function aoClicar(ev) {
     case 'pegar-monstro': {
       const m = monstros.find((x) => x.id === alvo.dataset.id);
       if (!m) return;
+      if (folha.encontro) {
+        adicionarAoEncontro(folha.encontro, { srd: m.id, nome: m.nome, xp: m.xp, ca: String(m.ca), pv: m.pv, des: m.des }, folha.qtd);
+        fecharFolha();
+        return mudou();
+      }
       adicionarMonstros({ nome: m.nome, ca: m.ca, pv: m.pv, des: m.des, srd: m.id }, folha.qtd);
       fecharFolha();
       return mudou();
@@ -602,7 +943,13 @@ async function aoClicar(ev) {
     case 'monstro-mao': {
       const nome = $('#mf-nome').value.trim();
       if (!nome) { toast('Dê um nome ao inimigo', 'aviso'); return $('#mf-nome').focus(); }
-      adicionarMonstros({ nome, ca: $('#mf-ca').value.trim(), pv: Number($('#mf-pv').value) || 0, des: Number($('#mf-des').value) || 0 }, folha.qtd);
+      const extra = { nome, ca: $('#mf-ca').value.trim(), pv: Number($('#mf-pv').value) || 0, des: Number($('#mf-des').value) || 0 };
+      if (folha.encontro) {
+        adicionarAoEncontro(folha.encontro, { ...extra, srd: '', xp: XP_ND[$('#mf-nd').value.trim()] || 0 }, folha.qtd);
+        fecharFolha();
+        return mudou();
+      }
+      adicionarMonstros(extra, folha.qtd);
       fecharFolha();
       return mudou();
     }
@@ -664,6 +1011,13 @@ async function aoClicar(ev) {
   }
 }
 
+document.addEventListener('toggle', (ev) => {
+  const d = ev.target;
+  if (!camp || d.tagName !== 'DETAILS' || !d.dataset.chave || !/^(ses|mun|dia):/.test(d.dataset.chave)) return;
+  const uid = d.dataset.chave.slice(4);
+  if (d.open) abertas.add(uid); else abertas.delete(uid);
+}, true);
+
 function aoEditar(ev) {
   const el = ev.target;
   if (!camp) return;
@@ -693,8 +1047,54 @@ function aoEditar(ev) {
     if (ev.type === 'change') ctx.render();
     return;
   }
+  if (el.dataset?.mSessao) {
+    const x = sessaoPorUid(el.dataset.mSessao);
+    if (!x) return;
+    x[el.dataset.k] = el.value;
+    salvarCamp();
+    if (ev.type === 'change' && el.dataset.k === 'titulo') ctx.render();
+    return;
+  }
+  if (el.dataset?.mCena) {
+    for (const x of camp.sessoes) for (const c of x.cenas) if (c.uid === el.dataset.mCena) {
+      if (el.type === 'checkbox') { c.feita = el.checked; salvarCamp(); return ctx.render(); }
+      c.t = el.value;
+    }
+    return salvarCamp();
+  }
+  if (el.dataset?.mEncontro) {
+    const e = encontroPorUid(el.dataset.mEncontro);
+    if (e) { e.nome = el.value; salvarCamp(); }
+    return;
+  }
+  if (el.dataset?.mQtd && ev.type === 'change') {
+    for (const x of camp.sessoes) for (const e of x.encontros) for (const i of e.inimigos) if (i.uid === el.dataset.mQtd) i.qtd = Math.max(1, Math.floor(Number(el.value) || 1));
+    return mudou();
+  }
+  if (el.dataset?.mMundo) {
+    const x = camp.mundo.find((m) => m.uid === el.dataset.mMundo);
+    if (!x) return;
+    if (el.type === 'checkbox') x.feita = el.checked; else x[el.dataset.k] = el.value;
+    salvarCamp();
+    if (ev.type === 'change' && (el.dataset.k !== 'texto')) ctx.render();
+    return;
+  }
+  if (el.id === 'm-busca-mundo') {
+    buscaMundo = el.value;
+    const lista = $('#m-lista-mundo');
+    if (lista) lista.innerHTML = listaMundo();
+    return;
+  }
+  if (el.dataset?.mDiario) {
+    const d = camp.diario.find((x) => x.uid === el.dataset.mDiario);
+    if (!d) return;
+    d[el.dataset.k] = el.value;
+    salvarCamp();
+    if (ev.type === 'change' && el.dataset.k === 'titulo') ctx.render();
+    return;
+  }
   if (el.dataset?.mCamp) {
-    camp[el.dataset.mCamp] = el.value || (el.dataset.mCamp === 'nome' ? '' : camp[el.dataset.mCamp]);
+    camp[el.dataset.mCamp] = el.value;
     salvarCamp();
     if (el.dataset.mCamp === 'nome') $('#topo-nome').textContent = el.value || 'Campanha';
     if (ev.type === 'change') { if (!camp.nome.trim()) camp.nome = 'Campanha'; salvarCamp(); ctx.render(); }
