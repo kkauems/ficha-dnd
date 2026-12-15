@@ -794,6 +794,47 @@ function abrirConjurar(i) {
 }
 
 /** Gasta o espaço escolhido e, se for de concentração, inicia a concentração. */
+// Dano extra ao conjurar magias do SRD 5.1 com espaço acima do círculo delas.
+// dado: o que soma por passo; cada: quantos círculos por passo; fixo: valor somado por passo; raios: ataques extras.
+const DANO_ACIMA = {
+  'acid-arrow': { dado: '1d4' }, 'burning-hands': { dado: '1d6' }, 'thunderwave': { dado: '1d8' },
+  'magic-missile': { dado: '1d4', fixo: 1 }, 'guiding-bolt': { dado: '1d6' }, 'inflict-wounds': { dado: '1d10' },
+  'hellish-rebuke': { dado: '1d10' }, 'sleep': { dado: '2d8' }, 'shatter': { dado: '1d8' },
+  'scorching-ray': { raios: 1 }, 'flaming-sphere': { dado: '1d6' }, 'spiritual-weapon': { dado: '1d8', cada: 2 },
+  'flame-blade': { dado: '1d6', cada: 2 }, 'heat-metal': { dado: '1d8' }, 'moonbeam': { dado: '1d10' },
+  'branding-smite': { dado: '1d6' }, 'fireball': { dado: '1d6' }, 'lightning-bolt': { dado: '1d6' },
+  'call-lightning': { dado: '1d10' }, 'vampiric-touch': { dado: '1d6' }, 'blight': { dado: '1d8' },
+  'ice-storm': { dado: '1d8' }, 'wall-of-fire': { dado: '1d8' }, 'phantasmal-killer': { dado: '1d10' },
+  'cone-of-cold': { dado: '1d8' }, 'flame-strike': { dado: '1d6' }, 'cloudkill': { dado: '1d8' },
+  'insect-plague': { dado: '1d10' }, 'freezing-sphere': { dado: '1d6' }, 'circle-of-death': { dado: '2d6' },
+  'disintegrate': { dado: '3d6' }, 'wall-of-ice': { dado: '2d6' }, 'wall-of-thorns': { dado: '1d8' },
+  'delayed-blast-fireball': { dado: '1d6' },
+};
+
+/** Texto do dano de um ataque de magia conjurada num círculo acima do dela, ou null se não muda. */
+function danoNoCirculo(at, s, circulo) {
+  const sobe = DANO_ACIMA[s?.id];
+  const base = Number(s?.nivel) || 0;
+  if (!sobe || !base || !at || circulo <= base) return null;
+  const passos = Math.floor((circulo - base) / (sobe.cada || 1));
+  if (passos < 1) return null;
+  let texto = String(get('dano', at.uid));
+  if (sobe.raios) {
+    const m = texto.match(/^(\d+)×\s*/);
+    return `${(m ? Number(m[1]) : 1) + passos * sobe.raios}× ${m ? texto.slice(m[0].length) : texto}`;
+  }
+  const [, q, f] = sobe.dado.match(/^(\d+)d(\d+)$/);
+  const extra = Number(q) * passos;
+  let feito = false;
+  texto = texto.replace(/(\d*)d(\d+)/, (todo, qq, ff) => {
+    feito = true;
+    return ff === f ? `${(Number(qq) || 1) + extra}d${ff}` : `${todo}+${extra}d${f}`;
+  });
+  if (!feito) texto = `${extra}d${f} ${texto}`;
+  if (sobe.fixo) texto = texto.replace(/\d+d\d+(?:\s*[+\-−]\s*\d+(?!d))*/, (t) => `${t}+${sobe.fixo * passos}`);
+  return texto;
+}
+
 function conjurar(i, fonte) {
   const m = ficha.magia.lista[i];
   if (!m) return;
@@ -849,9 +890,12 @@ function conjurar(i, fonte) {
   salvarAgora(ficha);
   render();
   const at = s && ficha.ataques.find((a) => a.origem === `magia:${s.id}`);
+  const acima = at && danoNoCirculo(at, s, nivelUsado);
+  const noCirculo = acima ? ` (${nivelUsado}º círculo)` : '';
+  if (acima) extra += ` Dano no ${nivelUsado}º círculo: ${acima}.`;
   const rolar = at && { texto: at.modo === 'resist' || at.modo === 'auto' ? 'Rolar dano' : 'Rolar ataque', aoClicar: () => (at.modo === 'resist' || at.modo === 'auto'
-    ? abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.nome}`, uid: at.uid })
-    : abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${at.nome}`, bonus: get('acerto', at.uid), uid: at.uid, vezes: expressaoDano(at).vezes })) };
+    ? abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.nome}${noCirculo}`, uid: at.uid, ...(acima ? { expr: acima } : {}) })
+    : abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${at.nome}${noCirculo}`, bonus: get('acerto', at.uid), uid: at.uid, vezes: acima ? Number(acima.match(/^(\d+)×/)?.[1] || 1) : expressaoDano(at).vezes, ...(acima ? { danoExpr: acima, danoTitulo: `Dano: ${at.nome}${noCirculo}` } : {}) })) };
   toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso', rolar ? { acao: rolar, duracao: 9000 } : undefined);
 }
 
@@ -1259,17 +1303,42 @@ function avisoCaido() {
     </section>`;
 }
 
+let regraAberta = null; // id da condição mostrada na folha de regras, ou null para todas
+
+function abrirRegraCondicao(id) {
+  regraAberta = CONDICOES.some((c) => c.id === id) ? id : null;
+  desenharRegra();
+  const dlg = $('#regra');
+  if (!dlg.open) dlg.showModal();
+}
+
+function desenharRegra() {
+  const lista = regraAberta ? CONDICOES.filter((c) => c.id === regraAberta) : CONDICOES;
+  const regras = (c) => `<ul>${c.regra.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  $('#rg-titulo').textContent = regraAberta ? lista[0].nome : 'Regras das condições';
+  $('#rg-texto').innerHTML = regraAberta
+    ? regras(lista[0])
+    : `${lista.map((c) => `<h3>${c.nome}${ficha.condicoes.includes(c.id) ? ' <small class="ativa">ativa</small>' : ''}</h3>${regras(c)}`).join('')}
+      <h3>Exaustão</h3><p>Os efeitos somam: cada nível traz o seu e os dos níveis abaixo. Um descanso longo, com comida e água, tira 1 nível.</p>
+      <ol>${EXAUSTAO.slice(1).map((x) => `<li>${x}</li>`).join('')}</ol>`;
+  const tem = regraAberta && ficha.condicoes.includes(regraAberta);
+  $('#rg-acoes').innerHTML = regraAberta
+    ? `<button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="condicao" data-id="${regraAberta}">${tem ? 'Tirar condição' : 'Marcar condição'}</button>
+       <button type="button" class="botao" data-acao="regra-condicao">Ver todas</button>`
+    : '';
+}
+
 function cartaoEstado() {
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
   const ex = ficha.exaustao;
   return `
     ${cartaoConcentracao()}
     <section class="cartao">
-      <h2>Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''}</h2>
+      <h2><span class="h2-titulo">Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''}</span><button class="link" data-acao="regra-condicao">${ic('livro')} Regras</button></h2>
       <div class="tags condicoes">
         ${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</span>`).join('')}
       </div>
-      ${ativas.length ? `<ul class="efeitos">${ativas.map((c) => `<li><b>${c.nome}:</b> ${c.efeito}</li>`).join('')}</ul>` : ''}
+      ${ativas.length ? `<ul class="efeitos">${ativas.map((c) => `<li><button class="efeito-regra" data-acao="regra-condicao" data-id="${c.id}"><b>${c.nome}:</b> ${c.efeito} <span class="ver-regra">ver regra</span></button></li>`).join('')}</ul>` : ''}
 
       <h3>Exaustão</h3>
       <div class="linha-exaustao">
@@ -3113,6 +3182,44 @@ function irPara(aba) {
   destacar($('#painel'), classe);
 }
 
+// Deslizar o dedo para o lado no painel troca de sub-aba dentro do grupo.
+let toqueInicio = null;
+function rolaDeLado(el) {
+  for (let n = el; n && n.id !== 'painel'; n = n.parentElement) {
+    if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true;
+  }
+  return false;
+}
+document.addEventListener('touchstart', (ev) => {
+  toqueInicio = null;
+  if (ev.touches.length !== 1) return;
+  const t = ev.touches[0];
+  const alvo = ev.target;
+  if (!alvo.closest?.('#painel') || alvo.closest('input, textarea, select, [contenteditable], .sub-abas, input[type="range"]')) return;
+  // Perto das bordas o próprio sistema usa o gesto (voltar no iPhone).
+  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+  if (rolaDeLado(alvo)) return;
+  toqueInicio = { x: t.clientX, y: t.clientY, tempo: Date.now(), rolagem: window.scrollY };
+}, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  const ini = toqueInicio;
+  toqueInicio = null;
+  if (!ini || ev.changedTouches.length !== 1) return;
+  const t = ev.changedTouches[0];
+  const dx = t.clientX - ini.x;
+  const dy = t.clientY - ini.y;
+  if (Date.now() - ini.tempo > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
+  if (Math.abs(window.scrollY - ini.rolagem) > 30 || String(window.getSelection?.() || '')) return;
+  if (document.querySelector('dialog[open]')) return;
+  const ordem = (GRUPOS[grupoDaAba(abaAtual)] || []).map(([id]) => id);
+  const i = ordem.indexOf(abaAtual);
+  const prox = ordem[i + (dx < 0 ? 1 : -1)];
+  if (i < 0 || !prox) return;
+  vibrar(10);
+  irPara(prox);
+}, { passive: true });
+document.addEventListener('touchcancel', () => { toqueInicio = null; }, { passive: true });
+
 // ---------- eventos ----------
 
 function aoEditar(ev) {
@@ -3320,14 +3427,17 @@ function aplicarPV(tipo) {
 
 const tamanhoDado = (dv) => Number(String(dv).replace(/\D/g, '')) || 8;
 let gastoDescanso = {}; // dados de vida marcados para gastar no descanso curto (por classe)
+let rolagensDescanso = {}; // o que cada dado gasto tirou, por classe
 
 function desenharDescanso() {
   const con = get('mod', 'con');
   $('#dc-dados').innerHTML = ficha.classes.map((c) => {
     const livres = Math.max(0, (Number(c.nivel) || 0) - (Number(c.dvUsados) || 0));
     const k = gastoDescanso[c.uid] || 0;
-    const bonus = k * con;
-    const rolagem = k ? `Role ${k}${esc(c.dv)}${bonus ? (bonus > 0 ? ` + ${bonus}` : ` − ${Math.abs(bonus)}`) : ''}` : `${livres} disponíve${livres === 1 ? 'l' : 'is'}`;
+    const tirados = rolagensDescanso[c.uid] || [];
+    const rolagem = k
+      ? `${tirados.map((x) => `<b>${x}</b>`).join(' + ')}${con ? ` ${con > 0 ? '+' : '−'} ${Math.abs(con)} cada` : ''} = <b>${somaDescanso(c.uid)}</b> PV`
+      : `${livres} disponíve${livres === 1 ? 'l' : 'is'}`;
     return `
       <li>
         <span>${esc(nomeClasse(c))} <small>${esc(c.dv)}</small><br><small class="dica">${rolagem}</small></span>
@@ -3344,8 +3454,19 @@ function desenharDescanso() {
   $('#dc-volta').textContent = volta.length ? `Também recupera: ${volta.join(', ')}.` : '';
 }
 
+/** Cura dos dados de vida rolados numa classe: cada dado soma a CON (nunca menos que 0). */
+function somaDescanso(uid) {
+  const con = get('mod', 'con');
+  return (rolagensDescanso[uid] || []).reduce((t, x) => t + Math.max(0, x + con), 0);
+}
+function atualizarCuraDescanso() {
+  const total = Object.keys(rolagensDescanso).reduce((t, uid) => t + somaDescanso(uid), 0);
+  $('#dc-pv').value = total || '';
+}
+
 function abrirDescansoCurto() {
   gastoDescanso = {};
+  rolagensDescanso = {};
   $('#dc-pv').value = '';
   desenharDescanso();
   $('#descanso').showModal();
@@ -3663,7 +3784,7 @@ async function aoClicar(ev) {
 
     case 'rl-dano': {
       const critico = rolagem.naturais?.includes(20);
-      if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
+      if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, uid: rolagem.uid, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
       const a = ataquePorUid(rolagem.uid);
       return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });
     }
@@ -3835,8 +3956,11 @@ async function aoClicar(ev) {
       const id = alvo.dataset.id;
       const tinha = ficha.condicoes.includes(id);
       ficha.condicoes = tinha ? ficha.condicoes.filter((c) => c !== id) : [...ficha.condicoes, id];
+      if ($('#regra').open) desenharRegra();
       break;
     }
+    case 'regra-condicao':
+      return abrirRegraCondicao(alvo.dataset.id);
     case 'exaustao': {
       const antes = ficha.exaustao;
       ficha.exaustao = Math.min(6, Math.max(0, antes + Number(alvo.dataset.delta)));
@@ -3932,7 +4056,14 @@ async function aoClicar(ev) {
       const c = classePorUid(alvo.dataset.classe);
       if (!c) return;
       const livres = Math.max(0, (Number(c.nivel) || 0) - (Number(c.dvUsados) || 0));
-      gastoDescanso[c.uid] = Math.min(livres, Math.max(0, (gastoDescanso[c.uid] || 0) + Number(alvo.dataset.delta)));
+      const antes = gastoDescanso[c.uid] || 0;
+      gastoDescanso[c.uid] = Math.min(livres, Math.max(0, antes + Number(alvo.dataset.delta)));
+      // Cada + gasta e já rola um dado; cada − desfaz o último.
+      const lista = (rolagensDescanso[c.uid] ||= []);
+      if (gastoDescanso[c.uid] > antes) lista.push(dado(tamanhoDado(c.dv)));
+      else if (gastoDescanso[c.uid] < antes) lista.pop();
+      atualizarCuraDescanso();
+      if (gastoDescanso[c.uid] > antes) vibrar(15);
       return desenharDescanso();
     }
     case 'personagens':
@@ -5132,7 +5263,7 @@ function abaMesa() {
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
   const estado = [
     ficha.concentracao ? `<span class="tag todas mesa-conc">Concentrado: ${esc(ficha.concentracao)} <button class="link" data-acao="fim-concentracao" aria-label="Encerrar concentração">✕</button></span>` : '',
-    ...ativas.map((c) => `<span class="tag todas" title="${esc(c.efeito)}">${esc(c.nome)}</span>`),
+    ...ativas.map((c) => `<button class="tag todas" data-acao="regra-condicao" data-id="${c.id}" title="${esc(c.efeito)}">${esc(c.nome)}</button>`),
     ficha.exaustao ? `<span class="tag todas">Exaustão ${ficha.exaustao}</span>` : '',
   ].filter(Boolean).join('');
 

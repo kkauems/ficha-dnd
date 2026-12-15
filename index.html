@@ -129,7 +129,7 @@
   <dialog id="descanso" class="folha" aria-labelledby="dc-titulo">
     <form method="dialog">
       <h2 id="dc-titulo">Descanso curto</h2>
-      <p class="dica">Escolha quantos dados de vida gastar, role e digite quanto curou.</p>
+      <p class="dica">Toque em + para gastar um dado de vida: o app rola e soma a Constituição. Dá para mudar o total à mão.</p>
       <ul class="lista-dv descanso-dados" id="dc-dados"></ul>
       <label class="campo"><span>PV recuperados</span>
         <input id="dc-pv" type="number" inputmode="numeric" min="0" placeholder="0" autocomplete="off"></label>
@@ -186,6 +186,17 @@
       <div id="im-meta"></div>
       <div class="botoes" id="im-acoes"></div>
       <div class="im-texto" id="im-texto"></div>
+    </form>
+  </dialog>
+
+  <dialog id="regra" class="folha alta" aria-labelledby="rg-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="rg-titulo">Condição</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="im-texto" id="rg-texto"></div>
+      <div class="botoes" id="rg-acoes"></div>
     </form>
   </dialog>
 
