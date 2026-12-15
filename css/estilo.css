@@ -1821,3 +1821,51 @@ dialog.folha::backdrop { background: var(--veu); }
 
 /* Etiquetas de condição marcadas usam a cor de aviso do tema. */
 .tags.condicoes .tag[aria-pressed="true"] { background: color-mix(in srgb, var(--aviso) 14%, transparent); }
+
+/* =====================================================================
+   Revisão de UX: só o que melhora o uso na mesa.
+   ===================================================================== */
+
+/* Janelas de baixo: um ritmo só. Antes cada peça trazia a própria margem (12, 10, 14...),
+   e o espaço entre campos variava. Agora o formulário empilha tudo com 12 px. */
+dialog.folha form { display: flex; flex-direction: column; gap: var(--e-3); }
+dialog.folha form > h2, dialog.folha .sel-cabecalho h2 { margin: 0; }
+dialog.folha .campo { margin-bottom: 0; }
+dialog.folha form > .dica, dialog.folha .sel-cabecalho .dica { margin: 0; }
+dialog.folha .sel-cabecalho > div { display: flex; flex-direction: column; gap: 2px; }
+dialog.folha .botao.largo { margin-top: 0; }
+dialog.folha .grade-2, dialog.folha .grade-3 { gap: var(--e-3) 10px; }
+dialog.folha .campo > .tags { margin-top: 2px; }
+.bn-corpo, .cj-corpo, #nv-corpo, #mf-corpo { display: flex; flex-direction: column; gap: var(--e-3); }
+.bn-corpo > .dica, .cj-corpo > .dica, #mf-corpo > .dica { margin: 0; }
+.bn-corpo > .botao:last-child { margin-top: var(--e-2); }
+#mf-corpo .m-espaco { margin-top: 0; }
+
+/* Campos de texto nas janelas ficam à esquerda e no tamanho do texto; só números ficam grandes e no centro. */
+dialog.folha input { font-size: var(--t-corpo); text-align: left; }
+dialog.folha input[type="number"], dialog.folha input[inputmode="numeric"], dialog.folha #ed-valor, dialog.folha .dd-linha input {
+  font-size: var(--t-titulo); text-align: center;
+}
+/* Em grade (vários campos lado a lado) todos ficam iguais: à esquerda, no tamanho do texto. */
+dialog.folha .grade-2 input, dialog.folha .grade-3 input { font-size: var(--t-corpo); text-align: left; }
+dialog.folha h3 { margin: var(--e-1) 0 0; }
+dialog.folha .rl-modos { margin: 0; }
+dialog.folha input[type="checkbox"] { flex: none; }
+
+/* Alvos de toque: o desenho continua do mesmo tamanho, a área que aceita o toque cresce. */
+.dado, .pip, .fechar-x { position: relative; }
+.dado::after, .pip::after { content: ""; position: absolute; inset: -6px; }
+.dado-atr::after { inset: -9px -7px; }
+.botao.pequeno { min-height: 42px; }
+.carac details a { display: inline-block; padding: 10px 0; }
+.item-desc summary { padding: 10px 0; }
+
+/* Título que recolhe o cartão: a faixa tocável tem 40 px, sem mudar o espaço visível. */
+section.recolhivel > h2 { padding-top: 8px; padding-bottom: 8px; margin-top: -8px; margin-bottom: 2px; }
+section.recolhivel.recolhido > h2 { margin-bottom: -8px; }
+
+/* Letras de 10 px viravam borrão: nada abaixo de 12 px na tela. */
+.comp-ca small, .comp-atr small { font-size: var(--t-micro); }
+/* Links de texto nas janelas ficam alinhados à esquerda, junto do conteúdo (não esticados no meio). */
+dialog.folha form .link, #mf-corpo .link { align-self: flex-start; text-align: left; }
+.link.perigo, .link.perigo-texto { color: var(--perigo); }
