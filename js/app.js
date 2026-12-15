@@ -32,6 +32,7 @@ function magiasDaSubclasse(c) {
 }
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { ic } from './icones.js';
+import * as Mestre from './mestre.js';
 import { recortarFoto } from './recorte.js';
 import {
   carregar, salvar, salvarAgora, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
@@ -1318,11 +1319,13 @@ function desenharRegra() {
   $('#rg-titulo').textContent = regraAberta ? lista[0].nome : 'Regras das condições';
   $('#rg-texto').innerHTML = regraAberta
     ? regras(lista[0])
-    : `${lista.map((c) => `<h3>${c.nome}${ficha.condicoes.includes(c.id) ? ' <small class="ativa">ativa</small>' : ''}</h3>${regras(c)}`).join('')}
+    : `${lista.map((c) => `<h3>${c.nome}${ficha.condicoes.includes(c.id) && !Mestre.ativo() ? ' <small class="ativa">ativa</small>' : ''}</h3>${regras(c)}`).join('')}
       <h3>Exaustão</h3><p>Os efeitos somam: cada nível traz o seu e os dos níveis abaixo. Um descanso longo, com comida e água, tira 1 nível.</p>
       <ol>${EXAUSTAO.slice(1).map((x) => `<li>${x}</li>`).join('')}</ol>`;
   const tem = regraAberta && ficha.condicoes.includes(regraAberta);
-  $('#rg-acoes').innerHTML = regraAberta
+  $('#rg-acoes').innerHTML = regraAberta && Mestre.ativo()
+    ? '<button type="button" class="botao largo" data-acao="regra-condicao">Ver todas</button>'
+    : regraAberta
     ? `<button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="condicao" data-id="${regraAberta}">${tem ? 'Tirar condição' : 'Marcar condição'}</button>
        <button type="button" class="botao" data-acao="regra-condicao">Ver todas</button>`
     : '';
@@ -3199,6 +3202,7 @@ function atualizarNomesMagias() {
 }
 
 function render() {
+  if (Mestre.ativo()) return Mestre.render($('#conteudo'));
   atualizarNomesMagias();
   sincronizarEfeitos();
   const main = $('#conteudo');
@@ -3573,6 +3577,25 @@ async function descansoLongo() {
 
 // ---------- vários personagens ----------
 
+/** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
+function resumoParaMestre(f) {
+  const antes = ficha;
+  ficha = f;
+  try {
+    const cds = [...new Set(f.classes.filter((c) => c.conj !== 'nenhuma').map((c) => get('cdMagia', c.uid)))];
+    const txt = (v) => (v === undefined || v === null ? '' : String(v));
+    return {
+      nome: f.nome || '',
+      classe: f.classes.map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`).join(' / '),
+      ca: txt(caEfetiva()), pvMax: txt(f.pv.max),
+      perc: txt(10 + get('pericia', 'percepcao')), intu: txt(10 + get('pericia', 'intuicao')), inv: txt(10 + get('pericia', 'investigacao')),
+      cd: cds.join(' / '),
+    };
+  } finally {
+    ficha = antes;
+  }
+}
+
 function resumoPersonagem(f) {
   const classes = f.classes.map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`).join(' / ');
   return [f.raca, classes].filter(Boolean).join(' · ');
@@ -3583,7 +3606,7 @@ function desenharPersonagens() {
   $('#pers-lista').innerHTML = lista.map((f) => {
     const foto = /^data:image\//.test(f.historia.foto) ? f.historia.foto : '';
     const inicial = esc((f.nome || '?').trim().charAt(0).toUpperCase() || '?');
-    const atual = f.id === ficha.id;
+    const atual = f.id === ficha.id && !Mestre.ativo();
     const d = diasDesdeBackup(f.id);
     return `
       <li class="personagem ${atual ? 'atual' : ''}">
@@ -3604,6 +3627,7 @@ function desenharPersonagens() {
 function abrirPersonagens() {
   salvarAgora(ficha);
   desenharPersonagens();
+  $('#pers-campanhas').innerHTML = Mestre.htmlCampanhas();
   $('#personagens').showModal();
 }
 
@@ -3672,6 +3696,7 @@ async function aoClicar(ev) {
     ev.preventDefault();
     return abrirEditor(numero.dataset.calc);
   }
+  if (Mestre.ativo() && ev.target.closest('#topo-retrato, #chip-pv, #chip-ca, #chip-busca')) return;
   if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
   if (ev.target.closest('#chip-ca')) return irPara('combate');
   if (ev.target.closest('#chip-dados')) return abrirDados();
@@ -4102,6 +4127,10 @@ async function aoClicar(ev) {
     case 'abrir-personagem': {
       const id = alvo.dataset.id;
       $('#personagens').close();
+      if (Mestre.ativo()) {
+        Mestre.sair();
+        if (id === ficha.id) { render(); window.scrollTo(0, 0); toast(`${ficha.nome || 'Personagem'} aberto`, 'info'); return; }
+      }
       if (id === ficha.id) return;
       const f = lerPersonagem(id);
       if (!f) return toast('Não encontrei esse personagem', 'erro');
@@ -4110,6 +4139,7 @@ async function aoClicar(ev) {
       return;
     }
     case 'novo-personagem': {
+      if (Mestre.ativo()) Mestre.sair();
       salvarAgora(ficha);
       $('#personagens').close();
       trocarPara(adicionarPersonagem(fichaNova()));
@@ -4388,6 +4418,16 @@ async function receberFichaDoLink() {
     const { lerLink } = await import('./compartilhar.js');
     const dados = expandirMagias(await lerLink(hash));
     const nome = String(dados?.nome || '').trim();
+    if (Mestre.ativo()) {
+      const noGrupo = await confirmar({
+        titulo: `Adicionar ${nome || 'esta ficha'} ao grupo?`,
+        texto: `O cartão de ${Mestre.nomeCampanha()} pega CA, PV, passivas e CD. Se já houver alguém com esse nome, os números dele são atualizados.`,
+        botao: 'Adicionar ao grupo',
+        perigo: false,
+      });
+      if (noGrupo) Mestre.adicionarFicha(await importarJSON(new Blob([JSON.stringify(dados)])));
+      return;
+    }
     const ok = await confirmar({
       titulo: `Importar a ficha${nome ? ` de ${nome}` : ''}?`,
       texto: 'Ela entra como um personagem novo neste aparelho, sem apagar nenhum.',
@@ -5763,6 +5803,7 @@ document.addEventListener('click', (ev) => {
 }, true);
 window.addEventListener('resize', fabNoFim);
 new MutationObserver(fabNoFim).observe($('main') || document.body, { childList: true, subtree: true });
+Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 setTimeout(lembrarBackup, 1500);
 receberFichaDoLink();

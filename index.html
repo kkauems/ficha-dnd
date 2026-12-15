@@ -123,6 +123,7 @@
         <button type="button" class="botao" data-acao="importar">Importar ficha</button>
         <button type="button" class="botao destaque" data-acao="novo-personagem">+ Novo personagem</button>
       </div>
+      <div id="pers-campanhas" class="pers-campanhas"></div>
     </form>
   </dialog>
 
@@ -197,6 +198,16 @@
       </div>
       <div class="im-texto" id="rg-texto"></div>
       <div class="botoes" id="rg-acoes"></div>
+    </form>
+  </dialog>
+
+  <dialog id="mestre-folha" class="folha alta" aria-labelledby="mf-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="mf-titulo">Mestre</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="mf-corpo"></div>
     </form>
   </dialog>
 
