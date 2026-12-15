@@ -3624,6 +3624,51 @@ function desenharPersonagens() {
   }).join('');
 }
 
+// ---------- nota rápida da sessão ----------
+// Uma linha com o horário no resumo da sessão de hoje (do Diário da ficha, ou do Diário da campanha no modo mestre).
+
+const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+/** A sessão de hoje no Diário da ficha; cria uma se ainda não houver. */
+function sessaoDeHoje(criar) {
+  const hoje = hojeISO();
+  let x = [...ficha.diario.sessoes].reverse().find((s2) => s2.data === hoje);
+  if (!x && criar) {
+    x = { uid: novoUid(), titulo: `Sessão ${ficha.diario.sessoes.length + 1}`, data: hoje, resumo: '', loot: '' };
+    ficha.diario.sessoes.push(x);
+  }
+  return x;
+}
+
+function abrirNota() {
+  const alvo = Mestre.ativo() ? Mestre.sessaoDeHoje(false) : sessaoDeHoje(false);
+  $('#nt-onde').textContent = alvo
+    ? `Entra no Diário, em ${alvo.titulo || 'Sessão de hoje'}, com o horário.`
+    : 'Entra no Diário, numa sessão nova com a data de hoje, com o horário.';
+  const linhas = (alvo?.resumo || '').split('\n').filter((l) => /^\[\d\d:\d\d\]/.test(l)).slice(-3).reverse();
+  $('#nt-ultimas').innerHTML = linhas.map((l) => `<li>${esc(l)}</li>`).join('');
+  $('#nt-texto').value = '';
+  $('#nota').showModal();
+  setTimeout(() => $('#nt-texto').focus(), 300);
+}
+
+function salvarNota() {
+  const texto = $('#nt-texto').value.trim();
+  if (!texto) { $('#nt-texto').focus(); return; }
+  const linha = `[${horaAgora()}] ${texto}`;
+  let titulo;
+  if (Mestre.ativo()) titulo = Mestre.anotar(linha);
+  else {
+    const x = sessaoDeHoje(true);
+    x.resumo = x.resumo.trim() ? `${x.resumo.replace(/\s+$/, '')}\n${linha}` : linha;
+    titulo = x.titulo || 'Sessão de hoje';
+    salvarAgora(ficha);
+    render();
+  }
+  $('#nota').close();
+  toast(`Nota salva em ${titulo}`, 'sucesso');
+}
+
 function abrirPersonagens() {
   salvarAgora(ficha);
   desenharPersonagens();
@@ -3700,6 +3745,7 @@ async function aoClicar(ev) {
   if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
   if (ev.target.closest('#chip-ca')) return irPara('combate');
   if (ev.target.closest('#chip-dados')) return abrirDados();
+  if (ev.target.closest('#chip-nota')) return abrirNota();
   if (ev.target.closest('#topo-trocar')) return abrirPersonagens();
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
@@ -5782,6 +5828,7 @@ const fabNoFim = () => {
   const esconder = (fim && rola) || fabsEscondidos;
   $('#chip-dados')?.classList.toggle('no-fim', esconder);
   $('#chip-busca')?.classList.toggle('no-fim', esconder);
+  $('#chip-nota')?.classList.toggle('no-fim', esconder);
 };
 window.addEventListener('scroll', fabNoFim, { passive: true });
 document.addEventListener('click', (ev) => {
@@ -5803,6 +5850,8 @@ document.addEventListener('click', (ev) => {
 }, true);
 window.addEventListener('resize', fabNoFim);
 new MutationObserver(fabNoFim).observe($('main') || document.body, { childList: true, subtree: true });
+$('#nt-salvar').addEventListener('click', salvarNota);
+$('#nt-texto').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); salvarNota(); } });
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 setTimeout(lembrarBackup, 1500);

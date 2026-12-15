@@ -42,6 +42,7 @@
 
   <main id="conteudo"></main>
 
+  <button class="fab-dados fab-busca fab-nota" id="chip-nota" aria-label="Nota rápida da sessão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
   <button class="fab-dados fab-busca" id="chip-busca" data-acao="abrir-busca" aria-label="Buscar na ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
   <button class="fab-dados" id="chip-dados" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg></button>
 
@@ -208,6 +209,19 @@
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="mf-corpo"></div>
+    </form>
+  </dialog>
+
+  <dialog id="nota" class="folha" aria-labelledby="nt-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="nt-titulo">Nota rápida</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p class="dica" id="nt-onde"></p>
+      <textarea id="nt-texto" rows="3" placeholder="O que aconteceu agora"></textarea>
+      <button type="button" class="botao largo destaque" id="nt-salvar">Salvar nota</button>
+      <ul class="nt-ultimas" id="nt-ultimas"></ul>
     </form>
   </dialog>
 

@@ -1626,3 +1626,9 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-resumo { margin: 6px 0 0; color: var(--suave); font-size: 14px; line-height: 1.45; white-space: pre-line; }
 .linha-check { display: flex; align-items: center; gap: 8px; }
 body.modo-mestre .abas { grid-template-columns: repeat(4, 1fr); }
+
+/* Nota rápida: acima da busca; no modo mestre, onde a busca ficaria. */
+.fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 134px); }
+body.modo-mestre .fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); }
+#nt-texto { width: 100%; margin: 4px 0 0; }
+.nt-ultimas { list-style: none; margin: 12px 0 0; padding: 0; color: var(--suave); font-size: 14px; display: flex; flex-direction: column; gap: 4px; }

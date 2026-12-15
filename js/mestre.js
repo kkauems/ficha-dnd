@@ -566,6 +566,28 @@ function abaDiario() {
     </section>`).join('')}`;
 }
 
+// ---------- nota rápida ----------
+
+const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+/** A entrada de hoje no Diário da campanha; cria uma se ainda não houver. */
+export function sessaoDeHoje(criar) {
+  if (!camp) return null;
+  let d = camp.diario.find((x) => x.data === hojeISO());
+  if (!d && criar) {
+    d = { uid: novoUid(), data: hojeISO(), titulo: `Sessão ${camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
+    camp.diario.unshift(d);
+  }
+  return d;
+}
+/** Acrescenta uma linha ao resumo da sessão de hoje e devolve o título dela. */
+export function anotar(linha) {
+  const d = sessaoDeHoje(true);
+  d.resumo = d.resumo.trim() ? `${d.resumo.replace(/\s+$/, '')}\n${linha}` : linha;
+  salvarCamp();
+  ctx.render();
+  return d.titulo || 'Sessão de hoje';
+}
+
 // ---------- campanha ----------
 
 function abaCampanha() {
