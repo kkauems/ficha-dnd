@@ -140,6 +140,28 @@ export function sair() {
 
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
+// Ordem escolhida pela pessoa: cartões de cada aba e sub-abas de cada grupo (no aparelho todo).
+const CH_ORDEM = 'ficha-dnd:ordem-mestre';
+const ordem = (() => { try { const o = JSON.parse(localStorage.getItem(CH_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();
+const salvarOrdem = () => { try { localStorage.setItem(CH_ORDEM, JSON.stringify(ordem)); } catch { /* sem espaço */ } };
+function ordenarPor(itens, chave, salva) {
+  if (!salva?.length) return itens;
+  let ultimo = -1;
+  return itens.map((x, i) => { const k = salva.indexOf(chave(x)); ultimo = k >= 0 ? k : ultimo + 0.001; return { x, p: ultimo, i }; })
+    .sort((a, b) => a.p - b.p || a.i - b.i).map((o) => o.x);
+}
+const subsDe = (g) => ordenarPor(GRUPOS_MESTRE[g] || [], ([id]) => id, ordem.subs[g]);
+// Cartões que mudam de lugar: os que têm título (os da lista, como cada registro do Mundo, ficam onde estão).
+const tituloDe = (sec) => [...($(':scope > h2', sec)?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+const cartoesComTitulo = (painel) => $$(':scope > section.cartao', painel).filter((sec) => tituloDe(sec));
+function ordenarCartoes(painel) {
+  const secs = cartoesComTitulo(painel);
+  const salva = ordem.cartoes[aba];
+  if (!salva?.length || secs.length < 2) return;
+  const novas = ordenarPor(secs, tituloDe, salva);
+  const marcas = secs.map((sec) => { const m = document.createComment(''); sec.replaceWith(m); return m; });
+  marcas.forEach((m, i) => m.replaceWith(novas[i]));
+}
 const grupoDe = (a) => Object.keys(GRUPOS_MESTRE).find((g) => GRUPOS_MESTRE[g].some(([id]) => id === a)) || 'sessao';
 const ultimaDoGrupo = {};
 const ABAS = [
@@ -172,15 +194,49 @@ export function render(main) {
   const rolagem = window.scrollY;
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
   const barra = $('#barra-sub', main);
-  const subs = GRUPOS_MESTRE[grupo];
+  const subs = subsDe(grupo);
   barra.innerHTML = subs.length > 1 ? `<div class="sub-abas-fixas"><div class="sub-abas m-sub" role="tablist">${subs.map(([id, nome]) => `<button role="tab" data-m="aba" data-id="${id}" aria-selected="${id === aba}">${nome}</button>`).join('')}</div></div>` : '';
   delete barra.dataset.grupo;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
   const desenhos = { grupo: abaGrupo, campanha: abaCampanha, preparo: abaPreparo, mundo: abaMundo, diario: abaDiario };
   $('#painel', main).innerHTML = (desenhos[aba] || abaCombate)();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
+  const painel = $('#painel', main);
+  ordenarCartoes(painel);
+  if (cartoesComTitulo(painel).length > 1 || subs.length > 1) painel.insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-m="organizar">Organizar esta página</button>');
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
   window.scrollTo(0, rolagem);
+}
+
+function desenharOrdem() {
+  const g = grupoDe(aba);
+  const cartoes = cartoesComTitulo($('#painel')).map(tituloDe);
+  const subs = subsDe(g);
+  const nomeAba = (GRUPOS_MESTRE[g].find(([id]) => id === aba) || [, ''])[1];
+  const linha = (tipo, nome, i, n) => `
+    <li><span>${esc(nome)}</span>
+      <div class="controles-ordem">
+        <button type="button" class="icone" data-m="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome)}">↑</button>
+        <button type="button" class="icone" data-m="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome)}">↓</button>
+      </div></li>`;
+  const mexido = ordem.cartoes[aba]?.length || ordem.subs[g]?.length;
+  $('#or-corpo').innerHTML = `
+    ${cartoes.length > 1 ? `<h3>Cartões de ${esc(nomeAba)}</h3><ul class="lista-ordem">${cartoes.map((c, i) => linha('cartao', c, i, cartoes.length)).join('')}</ul>` : ''}
+    ${subs.length > 1 ? `<h3>Sub-abas</h3><ul class="lista-ordem">${subs.map(([, nome], i) => linha('sub', nome, i, subs.length)).join('')}</ul>` : ''}
+    ${mexido ? '<button type="button" class="link" data-m="or-padrao">Voltar à ordem original desta página</button>' : ''}`;
+}
+function moverOrdem(tipo, i, dir) {
+  const g = grupoDe(aba);
+  const lista = tipo === 'sub' ? subsDe(g).map(([id]) => id) : cartoesComTitulo($('#painel')).map(tituloDe);
+  const j = i + dir;
+  if (j < 0 || j >= lista.length) return;
+  [lista[i], lista[j]] = [lista[j], lista[i]];
+  if (tipo === 'sub') ordem.subs[g] = lista; else ordem.cartoes[aba] = lista;
+  salvarOrdem();
+  ctx.render();
+  desenharOrdem();
+  const alvo = $(`#or-corpo [data-m="or-mover"][data-tipo="${tipo}"][data-i="${j}"][data-dir="${dir}"]`);
+  (alvo && !alvo.disabled ? alvo : $(`#or-corpo [data-m="or-mover"][data-tipo="${tipo}"][data-i="${j}"]:not([disabled])`))?.focus();
 }
 
 function irPara(nova) {
@@ -789,10 +845,20 @@ async function aoClicar(ev) {
       return;
     }
     case 'ir-combate': return irPara('combate');
+    case 'organizar': desenharOrdem(); return $('#ordem').showModal();
+    case 'or-mover': return moverOrdem(alvo.dataset.tipo, Number(alvo.dataset.i), Number(alvo.dataset.dir));
+    case 'or-padrao': {
+      delete ordem.cartoes[aba];
+      delete ordem.subs[grupoDe(aba)];
+      salvarOrdem();
+      ctx.render();
+      desenharOrdem();
+      return toast('Ordem original de volta', 'sucesso');
+    }
     case 'painel': return abrirFolha({ tipo: 'comb', uid });
     case 'grupo-m': {
       const g = alvo.dataset.id;
-      return irPara(grupoDe(aba) === g ? GRUPOS_MESTRE[g][0][0] : ultimaDoGrupo[g] || GRUPOS_MESTRE[g][0][0]);
+      return irPara(grupoDe(aba) === g ? subsDe(g)[0][0] : ultimaDoGrupo[g] || subsDe(g)[0][0]);
     }
     // preparação
     case 'nova-sessao': {
