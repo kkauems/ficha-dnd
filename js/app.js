@@ -3183,6 +3183,7 @@ function irPara(aba) {
 }
 
 // Deslizar o dedo para o lado no painel troca de sub-aba dentro do grupo.
+// O painel acompanha o dedo um pouco, para mostrar que o gesto foi entendido.
 let toqueInicio = null;
 function rolaDeLado(el) {
   for (let n = el; n && n.id !== 'painel'; n = n.parentElement) {
@@ -3190,16 +3191,48 @@ function rolaDeLado(el) {
   }
   return false;
 }
+function vizinhaDaAba(dx) {
+  const ordem = (GRUPOS[grupoDaAba(abaAtual)] || []).map(([id]) => id);
+  const i = ordem.indexOf(abaAtual);
+  return i < 0 ? null : ordem[i + (dx < 0 ? 1 : -1)] || null;
+}
+function soltarPainel(animar = true) {
+  const painel = $('#painel');
+  if (!painel) return;
+  painel.style.transition = animar ? 'transform .2s ease, opacity .2s ease' : '';
+  painel.style.transform = '';
+  painel.style.opacity = '';
+}
 document.addEventListener('touchstart', (ev) => {
   toqueInicio = null;
   if (ev.touches.length !== 1) return;
   const t = ev.touches[0];
   const alvo = ev.target;
-  if (!alvo.closest?.('#painel') || alvo.closest('input, textarea, select, [contenteditable], .sub-abas, input[type="range"]')) return;
+  if (!alvo.closest?.('#painel') || alvo.closest('.sub-abas, input[type="range"]')) return;
+  // Campo em edição: o dedo move o cursor do texto.
+  const ativo = document.activeElement;
+  if (ativo && ativo !== document.body && ativo.matches('input, textarea, select, [contenteditable]') && ativo.contains(alvo)) return;
   // Perto das bordas o próprio sistema usa o gesto (voltar no iPhone).
-  if (t.clientX < 24 || t.clientX > window.innerWidth - 24) return;
+  if (t.clientX < 20 || t.clientX > window.innerWidth - 20) return;
   if (rolaDeLado(alvo)) return;
-  toqueInicio = { x: t.clientX, y: t.clientY, tempo: Date.now(), rolagem: window.scrollY };
+  toqueInicio = { x: t.clientX, y: t.clientY, tempo: Date.now(), rolagem: window.scrollY, lado: null };
+}, { passive: true });
+document.addEventListener('touchmove', (ev) => {
+  const ini = toqueInicio;
+  if (!ini || ev.touches.length !== 1) return;
+  const t = ev.touches[0];
+  const dx = t.clientX - ini.x;
+  const dy = t.clientY - ini.y;
+  if (ini.lado === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) ini.lado = Math.abs(dx) > Math.abs(dy) * 1.3;
+  if (ini.lado === false) return;
+  if (!ini.lado) return;
+  const painel = $('#painel');
+  const tem = vizinhaDaAba(dx);
+  // Sem aba para aquele lado, o painel resiste.
+  const desloca = tem ? dx * 0.35 : dx * 0.1;
+  painel.style.transition = 'none';
+  painel.style.transform = `translateX(${desloca}px)`;
+  painel.style.opacity = tem ? String(Math.max(0.55, 1 - Math.abs(dx) / 500)) : '';
 }, { passive: true });
 document.addEventListener('touchend', (ev) => {
   const ini = toqueInicio;
@@ -3208,17 +3241,15 @@ document.addEventListener('touchend', (ev) => {
   const t = ev.changedTouches[0];
   const dx = t.clientX - ini.x;
   const dy = t.clientY - ini.y;
-  if (Date.now() - ini.tempo > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return;
-  if (Math.abs(window.scrollY - ini.rolagem) > 30 || String(window.getSelection?.() || '')) return;
-  if (document.querySelector('dialog[open]')) return;
-  const ordem = (GRUPOS[grupoDaAba(abaAtual)] || []).map(([id]) => id);
-  const i = ordem.indexOf(abaAtual);
-  const prox = ordem[i + (dx < 0 ? 1 : -1)];
-  if (i < 0 || !prox) return;
+  const vale = ini.lado !== false && Date.now() - ini.tempo < 1000 && Math.abs(dx) >= 60 && Math.abs(dx) > Math.abs(dy) * 1.3
+    && Math.abs(window.scrollY - ini.rolagem) <= 40 && !String(window.getSelection?.() || '') && !document.querySelector('dialog[open]');
+  const prox = vale && vizinhaDaAba(dx);
+  if (!prox) return soltarPainel(ini.lado === true);
+  soltarPainel(false);
   vibrar(10);
   irPara(prox);
 }, { passive: true });
-document.addEventListener('touchcancel', () => { toqueInicio = null; }, { passive: true });
+document.addEventListener('touchcancel', () => { if (toqueInicio?.lado) soltarPainel(); toqueInicio = null; }, { passive: true });
 
 // ---------- eventos ----------
 

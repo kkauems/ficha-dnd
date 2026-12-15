@@ -1534,3 +1534,7 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
 #rg-texto small.ativa { color: var(--destaque); font-weight: 600; font-size: 12px; margin-left: 6px; }
 button.tag.todas { font: inherit; cursor: pointer; }
 #rg-texto ul { list-style: disc; }
+
+/* Deslizar entre sub-abas: o navegador só rola na vertical aqui; o lado fica com o app. */
+#painel { touch-action: pan-y pinch-zoom; }
+#painel .sub-abas, #painel [class*="rolar"], #painel .im-tabela { touch-action: auto; }
