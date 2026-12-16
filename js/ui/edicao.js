@@ -1,0 +1,58 @@
+// Edição dos campos da ficha (data-campo): grava o valor no caminho, aplica as regras que dependem
+// da troca (raça, classe, espaços de magia, queda, concentração) e redesenha ou só recalcula.
+import { espacosPorNivel } from '../regras.js';
+import { ficha, salvar, salvarAgora } from '../nucleo/estado.js';
+import { lerCaminho, gravarCaminho } from '../nucleo/utilidades.js';
+import { maxRecurso, get } from '../nucleo/calculos.js';
+import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
+import { editarNotaCarac } from '../abas/caracteristicas.js';
+import { ajustarQueda } from '../combate/vida.js';
+import { render, atualizarCalculos } from './tela.js';
+
+function aoEditar(ev) {
+  const el = ev.target;
+  if (editarNotaCarac(el)) return;
+  if (el.dataset?.restam !== undefined) {
+    // Contador de recurso grande: o campo mostra quanto resta.
+    if (ev.type !== 'change' || el.value === '') return;
+    const r = ficha.recursos[Number(el.dataset.restam)];
+    const max = maxRecurso(r);
+    r.usados = max - Math.min(max, Math.max(0, Math.floor(Number(el.value) || 0)));
+    salvarAgora(ficha);
+    return render();
+  }
+  const caminho = el.dataset?.campo;
+  if (!caminho) return;
+  let valor;
+  if (el.dataset.tipo === 'bool') valor = el.checked;
+  else if (el.dataset.tipo === 'num') {
+    if (el.value === '') return; // espera o usuário terminar de digitar
+    valor = Number(el.value);
+    if (!Number.isFinite(valor)) return;
+  } else valor = el.value;
+  const anterior = lerCaminho(ficha, caminho);
+  gravarCaminho(ficha, caminho, valor);
+  if (caminho === 'magia.espacosAuto' && !valor) {
+    // Ao passar para o modo manual, começa dos valores automáticos atuais.
+    espacosPorNivel(get('nivelConjurador')).forEach((t, i) => { ficha.magia.espacos[i].total = t; });
+  }
+  if (caminho === 'racaId') aplicarRaca(anterior);
+  if (caminho === 'pv.atual' && ev.type === 'change') ajustarQueda(Number(anterior) || 0);
+  if (caminho === 'concentracao' && valor !== anterior) ficha.concRodada = 1;
+  const troca = caminho.match(/^classes\.(\d+)\.classe$/);
+  if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
+  salvar(ficha);
+  const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
+  if (ev.type === 'change' && redesenhar) render();
+  else atualizarCalculos();
+}
+
+// Campos com tratamento próprio: importar ficha e diário (js/personagens/), foto (js/abas/historia.js),
+// preferências dos dados e cor livre do tema (js/abas/ajustes.js).
+const CAMPOS_PROPRIOS = ['arquivo-importar', 'cp-diario', 'arquivo-foto', 'pref-anim', 'pref-vibrar', 'tema-cor-livre'];
+
+document.addEventListener('input', aoEditar);
+document.addEventListener('change', (ev) => {
+  if (CAMPOS_PROPRIOS.includes(ev.target.id)) return;
+  aoEditar(ev);
+});

@@ -1,0 +1,143 @@
+// Desenho da tela: escolhe a aba, mantém a barra de sub-abas, atualiza os números calculados e o topo.
+import * as Mestre from '../mestre.js';
+import { guiaHTML } from '../guia.js';
+import { toast } from '../interface.js';
+import { ficha, abaAtual, quandoTrocarFicha } from '../nucleo/estado.js';
+import { magiaPorId } from '../nucleo/catalogo.js';
+import { $, $$ } from '../nucleo/utilidades.js';
+import { AUTO, personalizado, get, formatar } from '../nucleo/calculos.js';
+import { ajustarAltura } from '../nucleo/campos.js';
+import { sincronizarEfeitos } from '../combate/efeitos-ativos.js';
+import { abaFicha } from '../abas/ficha.js';
+import { abaPericias } from '../abas/pericias.js';
+import { abaCaracteristicas } from '../abas/caracteristicas.js';
+import { abaHistoria } from '../abas/historia.js';
+import { abaCombate } from '../abas/combate.js';
+import { abaMesa } from '../abas/mesa.js';
+import { abaCompanheiros } from '../abas/companheiros.js';
+import { abaMagias } from '../abas/magias.js';
+import { abaItens } from '../abas/itens.js';
+import { abaAjustes } from '../abas/ajustes.js';
+import { abaDiario } from '../abas/diario.js';
+import { abaAjuda } from '../abas/ajuda.js';
+import { subsDe, grupoDaAba } from './ordem.js';
+import { prepararCartoes, ordenarCartoes } from './cartoes.js';
+import { botaoOrganizar } from './organizar.js';
+import { atualizarTopo } from './topo.js';
+
+export const ABAS = {
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
+};
+
+let estavaAcimaDaCarga = null;
+quandoTrocarFicha(() => { estavaAcimaDaCarga = null; });
+
+/** Atualiza só os números calculados, sem redesenhar os campos (mantém o foco). */
+export function atualizarCalculos() {
+  for (const el of $$('[data-calc]')) {
+    const [tipo, arg] = el.dataset.calc.split(':');
+    if (!AUTO[tipo]) continue;
+    el.textContent = formatar(tipo, get(tipo, arg));
+    el.classList.toggle('personalizado', personalizado(tipo, arg));
+  }
+  const pesoEl = $('[data-calc="peso"]');
+  const acima = get('peso') > get('carga');
+  if (pesoEl) pesoEl.classList.toggle('alerta', acima);
+  if (acima && !estavaAcimaDaCarga && pesoEl) toast('Peso acima da capacidade de carga', 'aviso');
+  estavaAcimaDaCarga = acima;
+  atualizarTopo();
+}
+
+// Estado só da tela (não vai para o backup). Listas em modo de organizar: nucleo/campos.js.
+// Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
+const descAbertas = new Set();
+
+function subAbas() {
+  const abas = subsDe(grupoDaAba(abaAtual));
+  if (abas.length < 2) return '';
+  return `
+    <div class="sub-abas-fixas">
+      <div class="sub-abas" role="tablist">
+        <span class="sub-ind" aria-hidden="true"></span>
+        ${abas.map(([id, nome]) => `<button role="tab" data-aba="${id}" aria-selected="${id === abaAtual}">${nome}</button>`).join('')}
+      </div>
+    </div>`;
+}
+
+/**
+ * A barra de sub-abas fica na tela entre as trocas: só é refeita quando muda o grupo.
+ * Dentro do grupo, só a marcação desliza até a aba escolhida.
+ */
+function atualizarSubAbas(barra) {
+  const grupo = grupoDaAba(abaAtual);
+  const nova = barra.dataset.grupo !== grupo;
+  if (nova) {
+    barra.innerHTML = subAbas();
+    barra.dataset.grupo = grupo;
+  }
+  for (const b of $$('[role="tab"]', barra)) b.setAttribute('aria-selected', String(b.dataset.aba === abaAtual));
+  moverIndicador(barra, !nova);
+}
+function moverIndicador(barra, animar) {
+  const ind = $('.sub-ind', barra);
+  const ativa = $('[aria-selected="true"]', barra);
+  if (!ind || !ativa) return;
+  if (!ativa.offsetWidth) { requestAnimationFrame(() => moverIndicador(barra, false)); return; }
+  ind.classList.toggle('sem-anim', !animar);
+  ind.style.width = `${ativa.offsetWidth}px`;
+  ind.style.transform = `translateX(${ativa.offsetLeft}px)`;
+  ind.classList.add('pronto');
+  // Em tela estreita a barra rola de lado: mantém a aba escolhida à vista.
+  const sa = ativa.parentElement;
+  if (sa.scrollWidth > sa.clientWidth) {
+    const alvo = Math.max(0, Math.min(ativa.offsetLeft - (sa.clientWidth - ativa.offsetWidth) / 2, sa.scrollWidth - sa.clientWidth));
+    sa.scrollTo({ left: alvo, behavior: animar ? 'smooth' : 'auto' });
+  }
+}
+window.addEventListener('resize', () => { const barra = $('#barra-sub'); if (barra) moverIndicador(barra, false); });
+
+/** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
+function atualizarNomesMagias() {
+  for (const m of ficha.magia.lista) {
+    const s = magiaPorId.get(m.srd);
+    if (s?.alt && m.nome === s.alt) m.nome = s.nome;
+  }
+}
+
+export function render() {
+  if (Mestre.ativo()) return Mestre.render($('#conteudo'));
+  atualizarNomesMagias();
+  sincronizarEfeitos();
+  const main = $('#conteudo');
+  const rolagem = window.scrollY;
+  const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
+  if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
+  atualizarSubAbas($('#barra-sub', main));
+  $('#painel', main).innerHTML = ABAS[abaAtual]();
+  for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
+  const grupo = grupoDaAba(abaAtual);
+  for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
+  $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
+  atualizarCalculos();
+  for (const t of $$('textarea', main)) ajustarAltura(t);
+  prepararCartoes($('#painel', main));
+  ordenarCartoes($('#painel', main));
+  botaoOrganizar($('#painel', main), grupo);
+  // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
+  for (const p of $$('.desc-ataque', main)) {
+    const aberta = descAbertas.has(p.textContent);
+    if (aberta) p.classList.add('aberta');
+    if (aberta || p.scrollHeight > p.clientHeight + 2) p.insertAdjacentHTML('afterend', `<button type="button" class="link ver-mais">${aberta ? 'ver menos' : 'ver mais'}</button>`);
+  }
+  window.scrollTo(0, rolagem);
+}
+
+document.addEventListener('click', (ev) => {
+  const bt = ev.target.closest('.ver-mais');
+  const p = bt?.previousElementSibling;
+  if (!p?.classList.contains('desc-ataque')) return;
+  const abrir = !p.classList.contains('aberta');
+  p.classList.toggle('aberta', abrir);
+  bt.textContent = abrir ? 'ver menos' : 'ver mais';
+  if (abrir) descAbertas.add(p.textContent); else descAbertas.delete(p.textContent);
+});
