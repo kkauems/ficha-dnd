@@ -68,3 +68,10 @@ export function ordenavel(lista, html) {
         <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
       </div></li>`).join('')}</ul>`;
 }
+
+/** Bolinhas de usos (espaços de magia, recursos): tocar marca ou desmarca. */
+export function pipsEspacos(total, usados, acao, extra, rotulo) {
+  return Array.from({ length: total }, (_, k) => `
+    <button class="pip ${k < usados ? 'usado' : ''}" data-acao="${acao}" ${extra} data-k="${k}"
+      aria-label="${rotulo} ${k + 1}: ${k < usados ? 'usado' : 'livre'}"></button>`).join('');
+}

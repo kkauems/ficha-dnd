@@ -2,14 +2,13 @@ import {
   ATRIBUTOS, PERICIAS, MOEDAS, CLASSES,
   modificador, comSinal, fichaNova, nivelTotal,
   nivelConjurador, espacosPorNivel, novaClasse, classePorId, novoUid,
-  racaPorId, circuloMaximo, listaDaClasse,
-  RECURSOS_CLASSE, FONTE_CRIAR, CONDICOES, EXAUSTAO,
+  racaPorId, circuloMaximo, listaDaClasse, CONDICOES,
 } from './regras.js';
 import { ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, carregarDados } from './dados/carregar.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from './dados/subclasses.js';
 import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
-import { ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
-import { EFEITOS_MAGIA, rodadasDe, ehInstantanea, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
+import { ANCESTRAIS } from './dados/opcoes.js';
+import { EFEITOS_MAGIA, ehInstantanea, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
 
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { ic } from './icones.js';
@@ -22,20 +21,32 @@ import {
 } from './armazenamento.js';
 import { ficha, definirFicha, abaAtual, definirAba, salvar, salvarAgora, definirDesenho } from './nucleo/estado.js';
 import { temAcao, executar } from './nucleo/acoes.js';
-import { MAGIAS, subclasseDe, magiasDaSubclasse } from './nucleo/catalogo.js';
+import { MAGIAS, magiaPorId, subclasseDe, magiasDaSubclasse } from './nucleo/catalogo.js';
 import { $, $$, esc, lerCaminho, gravarCaminho, nomeAtr } from './nucleo/utilidades.js';
 import {
-  ataquePorUid, classePorUid, nomeClasse, presetDe, presetAtivo,
+  ataquePorUid, classePorUid, companheiroPorUid, nomeClasse,
   maxRecurso, recargaDe, AUTO, degrauTruque, expressaoDano,
-  personalizado, get, formatar, rotulo, calc, itemAtivo, catDoItem, ehNumero,
-  valeNoAtaque, efeitosItens, temEstilo, ataqueDeArmaCorpo,
-  usaDuelismo, usaArmasGrandes, defesaAtiva,
+  personalizado, get, formatar, rotulo, calc, itemAtivo, catDoItem,
+  efeitosItens, temEstilo, usaArmasGrandes,
 } from './nucleo/calculos.js';
-import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando } from './nucleo/campos.js';
+import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando, pipsEspacos } from './nucleo/campos.js';
 import { abaFicha, aplicarRaca, aplicarPresetClasse } from './abas/ficha.js';
 import { abaPericias } from './abas/pericias.js';
 import { abaCaracteristicas, listaCaracteristicas, chaveCarac, editarNotaCarac } from './abas/caracteristicas.js';
 import { gruposDaClasse, gruposDaRaca, grupoPorId, escolhasDe, bloqueioOpcao, textoEscolhas } from './abas/escolhas.js';
+import { abaCombate } from './abas/combate.js';
+import { estadoVida, ajustarQueda, secaoMorte, avisoCaido } from './combate/vida.js';
+import { abrirRegraCondicao } from './combate/condicoes.js';
+import {
+  catEfeito, nomeAlvo, valeParaMim, efeitosDe, caBase, chipsCA, caEfetiva, deslocEfetivo,
+  criarEfeito, encerrarEfeito, sincronizarEfeitos, cartaoEfeitos,
+} from './combate/efeitos-ativos.js';
+import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from './combate/efeitos-rolagem.js';
+import './combate/bonus-recebido.js';
+import { TEXTO_RECARGA, controleRecurso, cartaoFonteMagia } from './combate/recursos.js';
+import { concluirDescansoCurto } from './combate/descansos.js';
+import { dado, rolarExpressao } from './dados-rolagem/sorteio.js';
+import { prefDados, salvarPrefDados, vibrar } from './dados-rolagem/preferencias.js';
 
 definirFicha(carregar());
 {
@@ -146,215 +157,7 @@ function atualizarTopo() {
   $('#topo-pv-icone').hidden = vida === 'ok';
 }
 
-// ---------- abas ----------
-
-const OPCOES_ATR_ATAQUE = [
-  ['for', 'FOR'], ['des', 'DES'], ['acuidade', 'FOR ou DES (acuidade)'],
-  ['int', 'INT'], ['sab', 'SAB'], ['car', 'CAR'], ['conj', 'Atributo de conjuração'], ['nenhum', 'Nenhum'],
-];
-const OPCOES_MODO_ATAQUE = [['ataque', 'Jogada de ataque'], ['resist', 'Teste de resistência do alvo'], ['auto', 'Acerta sempre']];
-const OPCOES_ESCALA = [['', 'Fixo'], ['truque', 'Truque (mais dados nos níveis 5, 11 e 17)'], ['raios', 'Raios (Rajada Mística)'], ['sopro', 'Arma de Sopro']];
-
-function abaCombate() {
-  const ataques = ficha.ataques.map((a, i) => `
-    <li class="ataque">
-      <div class="ataque-topo">
-        ${campo(`ataques.${i}.nome`, { placeholder: 'Nome da arma ou ataque', classe: 'largo' })}
-        <button class="icone perigo" data-acao="remover" data-lista="ataques" data-i="${i}" aria-label="Remover ataque">✕</button>
-      </div>
-      <div class="resumo-ataque">
-        ${resumoAcerto(a)}
-        <span>Dano <b data-calc="dano:${a.uid}"></b></span>
-        ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
-      </div>
-      <div class="botoes-rolar">
-        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
-        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
-        ${(() => {
-          const k = a.origem?.startsWith('magia:') ? ficha.magia.lista.findIndex((m) => m.srd === a.origem.slice(6) && Number(m.nivel) > 0) : -1;
-          return k >= 0 ? `<button class="botao pequeno conjurar-ataque" data-acao="conjurar" data-i="${k}">${ic('brilho')} Conjurar</button>` : '';
-        })()}
-      </div>
-      ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
-      <details data-chave="ataque-${i}">
-        <summary>Editar</summary>
-        ${a.origem?.startsWith('magia:') || a.origem === 'sopro' ? `<div class="grade-2">
-          ${a.origem === 'sopro' ? '' : selecao(`ataques.${i}.classeUid`, ficha.classes.map((c) => [c.uid, nomeClasse(c)]), { rotulo: 'Classe que conjura', rerender: true })}
-          ${selecao(`ataques.${i}.modo`, OPCOES_MODO_ATAQUE, { rotulo: 'Como acerta', rerender: true })}
-          ${a.modo === 'resist' ? selecao(`ataques.${i}.resistAtr`, ATRIBUTOS.map((x) => [x.id, x.nome]), { rotulo: 'Resistência do alvo', rerender: true }) : ''}
-          ${selecao(`ataques.${i}.escala`, OPCOES_ESCALA, { rotulo: 'Dano por nível', rerender: true })}
-        </div>` : ''}
-        <div class="grade-2">
-          ${selecao(`ataques.${i}.atr`, OPCOES_ATR_ATAQUE, { rotulo: 'Atributo' })}
-          ${campo(`ataques.${i}.bonus`, { rotulo: 'Bônus extra no acerto', tipo: 'number' })}
-          ${campo(`ataques.${i}.dano`, { rotulo: 'Dados de dano', placeholder: '1d8' })}
-          ${campo(`ataques.${i}.tipoDano`, { rotulo: 'Tipo de dano', placeholder: 'cortante' })}
-          ${campo(`ataques.${i}.bonusDano`, { rotulo: 'Bônus extra no dano', tipo: 'number' })}
-        </div>
-        <div class="marcadores">
-          ${marcador(`ataques.${i}.prof`, 'Proficiente')}
-          ${(temEstilo('duelismo') || temEstilo('armas-grandes')) && ataqueDeArmaCorpo(a) ? marcador(`ataques.${i}.semEstilo`, 'Não usar o estilo de luta neste ataque').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
-          ${marcador(`ataques.${i}.somarMod`, 'Somar modificador ao dano')}
-        </div>
-        ${itensNoAtaque(a)}
-        ${texto(`ataques.${i}.descricao`, 'Descrição (arma mágica, propriedades, efeitos)', 3)}
-      </details>
-    </li>`).join('');
-
-  return `
-    ${secaoMorte()}
-    ${avisoCaido()}
-    <section class="cartao pv">
-      <h2>Pontos de vida</h2>
-      <div class="pv-placar">
-        <span class="pv-atual">${ficha.pv.atual}</span><span class="pv-max">/ ${ficha.pv.max}</span>
-        ${ficha.pv.temp > 0 ? `<span class="pv-temp">+${ficha.pv.temp} temp.</span>` : ''}
-      </div>
-      <div class="pv-acoes">
-        <button class="botao perigo" data-acao="dano">− Dano</button>
-        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
-        <button class="botao sucesso" data-acao="cura">+ Cura</button>
-      </div>
-      <button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>
-      <div class="grade-3">
-        ${campo('pv.atual', { rotulo: 'Atual', tipo: 'number', rerender: true })}
-        ${campo('pv.max', { rotulo: 'Máximo', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
-        ${campo('pv.temp', { rotulo: 'Temporário', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
-      </div>
-    </section>
-
-    <section class="cartao">
-      <div class="grade-3 estatisticas">
-        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
-        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">${ic('dado')}</button></small></div>
-        <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
-      </div>
-      ${chipsCA()}
-      ${temEstilo('defesa') ? `<label class="marcador"><input type="checkbox" data-campo="semArmadura" data-tipo="bool" data-rerender ${ficha.semArmadura ? 'checked' : ''}><span>Estou sem armadura agora (o +1 de Defesa não soma)</span></label>` : ''}
-      <details data-chave="ca-alt">
-        <summary>${ficha.caAlt?.length ? 'Editar CAs alternativas' : 'CA alternativa (com escudo, sem armadura...)'}</summary>
-        ${ordenavel('caAlt', `<ul class="lista-ca-alt">${(ficha.caAlt || []).map((x, i) => `
-          <li>
-            ${campo(`caAlt.${i}.nome`, { placeholder: 'Com escudo', classe: 'largo', rerender: true })}
-            <label class="mini"><small>CA</small>${campo(`caAlt.${i}.valor`, { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}</label>
-            <button class="icone perigo" data-acao="remover" data-lista="caAlt" data-i="${i}" aria-label="Remover CA alternativa">✕</button>
-          </li>`).join('')}</ul>`)}
-        <button class="botao largo" data-acao="adicionar" data-lista="caAlt">+ Adicionar CA alternativa</button>
-        <p class="dica abaixo">Toque numa CA para usá-la. Efeitos de magias e itens somam por cima da que estiver escolhida.</p>
-      </details>
-      <div class="grade-2">
-        ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
-        <div class="campo"><span>Pontos de inspiração</span>
-          <div class="contador">
-            <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
-            ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric' })}
-            <button class="icone" data-acao="inspiracao" data-delta="1" aria-label="Ganhar inspiração">+</button>
-          </div>
-        </div>
-      </div>
-      <h3>Dados de vida usados</h3>
-      <ul class="lista-dv">${ficha.classes.map((c, i) => `
-        <li>
-          <span>${esc(c.nome || classePorId(c.classe)?.nome || 'Classe')} <small>${esc(c.dv)}</small></span>
-          ${campo(`classes.${i}.dvUsados`, { tipo: 'number', min: 0, max: c.nivel, modo: 'numeric' })}
-          <small>de ${esc(c.nivel)}</small>
-        </li>`).join('')}
-      </ul>
-    </section>
-
-    <section class="cartao">
-      <h2>Descanso</h2>
-      <div class="botoes">
-        <button class="botao" data-acao="descanso-curto">Descanso curto</button>
-        <button class="botao destaque" data-acao="descanso-longo">Descanso longo</button>
-      </div>
-    </section>
-
-    ${cartaoEstado()}
-    ${cartaoEfeitos()}
-    ${cartaoRecursos()}
-
-    <section class="cartao">
-      <h2>Ataques</h2>
-      ${ordenavel('ataques', `<ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>`)}
-      <div class="botoes">
-        <button class="botao destaque" data-acao="escolher-arma">Arma da lista</button>
-        <button class="botao destaque" data-acao="escolher-ataque-magia">Magia ou sopro</button>
-      </div>
-      <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Ataque personalizado</button>
-    </section>`;
-}
-
-// ---------- combate: morte, condições, concentração, recursos e descansos ----------
-
-function pipsMorte(tipo, marcados) {
-  return Array.from({ length: 3 }, (_, k) => `
-    <button class="pip pip-morte ${tipo} ${k < marcados ? 'marcado' : ''}" data-acao="morte" data-tipo="${tipo}" data-k="${k}"
-      aria-label="${tipo === 'sucessos' ? 'Sucesso' : 'Falha'} ${k + 1}: ${k < marcados ? 'marcado' : 'vazio'}"></button>`).join('');
-}
-
-/** Situação do personagem: de pé, caído a 0 PV, estável ou morto. */
-function estadoVida() {
-  const { sucessos, falhas } = ficha.morte;
-  if (falhas >= 3) return 'morto';
-  if ((Number(ficha.pv.atual) || 0) > 0) return 'ok';
-  return sucessos >= 3 ? 'estavel' : 'caido';
-}
-
-const tirarCondicao = (id) => { ficha.condicoes = ficha.condicoes.filter((c) => c !== id); };
-const porCondicao = (id) => { if (!ficha.condicoes.includes(id)) ficha.condicoes = [...ficha.condicoes, id]; };
-
-/** Chame depois de mudar os PV: cair a 0 deixa inconsciente e caído; voltar acima de 0 acorda. */
-function ajustarQueda(antes, { massivo = false } = {}) {
-  const agora = Number(ficha.pv.atual) || 0;
-  if (antes > 0 && agora <= 0) {
-    ficha.morte = { sucessos: 0, falhas: massivo ? 3 : 0 };
-    porCondicao('inconsciente');
-    porCondicao('caido');
-    ficha.concentracao = '';
-    vibrar([80, 60, 200]);
-    return 'caiu';
-  }
-  if (antes <= 0 && agora > 0) {
-    ficha.morte = { sucessos: 0, falhas: 0 };
-    tirarCondicao('inconsciente');
-    return 'acordou';
-  }
-  return '';
-}
-
-/** Cartão dos testes contra a morte: aparece no topo do Combate e do Modo mesa com 0 PV. */
-function secaoMorte() {
-  const { sucessos, falhas } = ficha.morte;
-  const estado = estadoVida();
-  if (estado === 'ok' && !sucessos && !falhas) return '';
-  const titulos = {
-    caido: ['Você caiu!', 'Inconsciente com 0 PV. No início de cada turno seu, role um teste contra a morte.'],
-    estavel: ['Estável', 'Três sucessos: você não morre, mas segue inconsciente com 0 PV. Recupera 1 PV em 1d4 horas, ou antes com cura.'],
-    morto: ['Morto', 'Três falhas. Só magia como Revivificar traz o personagem de volta.'],
-    ok: ['Testes contra a morte', 'Marcas que sobraram de quando você caiu.'],
-  };
-  const [titulo, texto] = titulos[estado];
-  return `
-    <section class="cartao morte estado-${estado}">
-      <div class="morte-topo">
-        <span class="morte-icone" aria-hidden="true">${ic(estado === 'morto' ? 'caveira' : estado === 'estavel' ? 'escudo' : estado === 'ok' ? 'coracao' : 'alerta')}</span>
-        <div><h2>${titulo}</h2><p class="dica">${texto}</p></div>
-      </div>
-      <div class="linha-morte"><span>Sucessos</span><span class="pips">${pipsMorte('sucessos', sucessos)}</span></div>
-      <div class="linha-morte"><span>Falhas</span><span class="pips">${pipsMorte('falhas', falhas)}</span></div>
-      ${estado === 'caido' ? `
-        <button class="botao destaque largo morte-rolar" data-acao="rolar-morte">${ic('dado')} Rolar teste contra a morte</button>
-        <p class="dica">10 ou mais é sucesso, 1 conta duas falhas e 20 faz você voltar com 1 PV. Dano enquanto caído conta uma falha (duas se for crítico). Cura de qualquer valor acorda você.</p>
-        <div class="botoes">
-          <button class="botao" data-acao="morte-dano" data-n="1">Levei dano (+1)</button>
-          <button class="botao" data-acao="morte-dano" data-n="2">Crítico (+2)</button>
-        </div>
-        <button class="botao fantasma largo" data-acao="estabilizar">Fui estabilizado</button>
-        <p class="dica">Alguém passou em Medicina CD 10 ou usou Poupar os Moribundos? Toque em “Fui estabilizado”.</p>` : ''}
-      ${estado === 'morto' || estado === 'estavel' || estado === 'ok' ? '<button class="botao fantasma largo" data-acao="morte-limpar">Limpar marcas</button>' : ''}
-    </section>`;
-}
+// ---------- conjurar magias (vai para js/magias/ na etapa 7) ----------
 
 /** Dados SRD/livro de uma magia da ficha. */
 const srdDaMagia = (m) => (m?.srd ? magiaPorId.get(m.srd) : null)
@@ -527,542 +330,9 @@ function conjurar(i, fonte) {
   toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso', rolar ? { acao: rolar, duracao: 9000 } : undefined);
 }
 
-// ---------- efeitos ativos de magias ----------
-
 let conjAlvo = null; // alvos marcados no diálogo de conjurar: { eu, comps: Set, outro }
 
-/** O que o efeito faz: do item, da magia do catálogo e/ou do que foi digitado ao receber. */
-const catEfeito = (ef) => ef?.cat || (ef?.custom ? { ...(EFEITOS_MAGIA[ef.srd] || {}), ...ef.custom } : EFEITOS_MAGIA[ef?.srd] || null);
-
-function itensNoAtaque(a) {
-  const itens = ficha.inventario.map((it, k) => ({ it, k })).filter(({ it }) => it.magico && (String(it.bonus.ataque).trim() || String(it.bonus.dano).trim()));
-  if (!itens.length) return '';
-  return `<div class="marcadores item-ataques"><small>Bônus de itens mágicos neste ataque</small>${itens.map(({ it, k }) => {
-    const vale = valeNoAtaque({ item: true, alcance: it.bonus.alcance, ataques: it.bonus.ataques }, a.uid);
-    const det = [it.bonus.ataque && `${it.bonus.ataque} no acerto`, it.bonus.dano && `${it.bonus.dano} no dano`].filter(Boolean).join(', ');
-    return `<label class="marcador"><input type="checkbox" data-acao="ataque-item" data-item="${k}" data-uid="${esc(a.uid)}" ${vale ? 'checked' : ''}><span>${esc(it.nome || 'Item mágico')} <small>(${esc(det)}${itemAtivo(it) ? '' : ', sem efeito até sintonizar'})</small></span></label>`;
-  }).join('')}</div>`;
-}
-
-const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? (companheiroPorUid(a.uid)?.nome || 'companheiro') : (a.nome || 'outra criatura'));
-/** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
-const valeParaMim = (ef) => ef.alvos.some((a) => a.tipo === 'eu') || (ef.proprio && Boolean(catEfeito(ef)?.paraConjurador));
-const valeParaComp = (ef, uid) => ef.alvos.some((a) => a.tipo === 'comp' && a.uid === uid);
-const efeitosDe = (compUid) => [
-  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef))),
-  ...(compUid ? [] : efeitosItens()),
-];
-/** Efeitos no corpo do alvo (CA, deslocamento): só quem foi alvo de verdade. */
-const catsCorpo = (compUid) => [
-  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu'))),
-  ...(compUid ? [] : efeitosItens()),
-].map(catEfeito).filter(Boolean);
-
-/** CA escolhida agora: a base (campo CA) ou uma alternativa, como "Com escudo". */
-function caBase() {
-  const alt = (ficha.caAlt || []).find((x) => x.uid === ficha.caAtiva);
-  return alt ? Number(alt.valor) || 0 : Number(ficha.ca) || 0;
-}
-
-/** Botões para trocar de CA com um toque. */
-function chipsCA() {
-  if (!ficha.caAlt?.length) return '';
-  const ativa = (ficha.caAlt || []).some((x) => x.uid === ficha.caAtiva) ? ficha.caAtiva : '';
-  const chip = (uid, nome, v) => `<button type="button" class="tag todas" data-acao="ca-alt" data-uid="${uid}" aria-pressed="${ativa === uid}">${esc(nome)} <b>${esc(v)}</b></button>`;
-  return `<div class="tags ca-alt" role="group" aria-label="Escolher a CA">${chip('', 'Base', ficha.ca)}${ficha.caAlt.map((x) => chip(x.uid, x.nome || 'Alternativa', x.valor)).join('')}</div>`;
-}
-
-function caEfetiva(compUid) {
-  const cp = compUid && companheiroPorUid(compUid);
-  return caComEfeitos(cp ? cp.ca : caBase() + (defesaAtiva() ? 1 : 0), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
-}
-function deslocEfetivo(compUid) {
-  const cp = compUid && companheiroPorUid(compUid);
-  return deslocComEfeitos(cp ? cp.desloc : ficha.deslocamento, catsCorpo(compUid));
-}
-
-/** Cria o efeito e aplica o que muda a ficha na hora (PV máximo, PV temporários, condição). */
-function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio = true, duracao = '', rodadas = null, custom = null }) {
-  ficha.efeitos ||= [];
-  for (const velho of ficha.efeitos.filter((e) => e.proprio === proprio && e.nome.toLowerCase() === nome.toLowerCase())) encerrarEfeito(velho, { manterConc: true });
-  const cat = catEfeito({ srd, custom });
-  const total = rodadas ?? rodadasDe(duracao);
-  const ef = { uid: novoUid(), nome, srd, alvos, nivel, conc: Boolean(conc), proprio, total, restam: total, aplicado: { pvMax: 0, comp: {}, cond: '', temp: 0 } };
-  if (custom) ef.custom = custom;
-  const euAlvo = alvos.some((a) => a.tipo === 'eu');
-  if (cat?.pvMax) {
-    const n = cat.pvMax(nivel);
-    if (euAlvo) { ficha.pv.max += n; ficha.pv.atual += n; ef.aplicado.pvMax = n; }
-    for (const a of alvos) {
-      const cp = a.tipo === 'comp' && companheiroPorUid(a.uid);
-      if (cp) { cp.pvMax += n; cp.pv += n; ef.aplicado.comp[cp.uid] = n; }
-    }
-  }
-  if (cat?.pvTemp && euAlvo) {
-    const t = typeof cat.pvTemp === 'function' ? rolarExpressao(cat.pvTemp(nivel)).total : Number(cat.pvTemp) || 0;
-    if (t > (Number(ficha.pv.temp) || 0)) ficha.pv.temp = t;
-    ef.aplicado.temp = t;
-  }
-  if (cat?.cond && euAlvo && !ficha.condicoes.includes(cat.cond)) {
-    ficha.condicoes.push(cat.cond);
-    ef.aplicado.cond = cat.cond;
-  }
-  ficha.efeitos.push(ef);
-  return ef;
-}
-
-/** Tira o efeito, desfaz o que ele mudou e devolve o aviso. */
-function encerrarEfeito(ef, { manterConc = false } = {}) {
-  const i = ficha.efeitos.indexOf(ef);
-  if (i < 0) return '';
-  ficha.efeitos.splice(i, 1);
-  const ap = ef.aplicado || {};
-  if (ap.pvMax) {
-    ficha.pv.max = Math.max(1, ficha.pv.max - ap.pvMax);
-    ficha.pv.atual = Math.min(ficha.pv.atual, ficha.pv.max);
-  }
-  for (const [uid, n] of Object.entries(ap.comp || {})) {
-    const cp = companheiroPorUid(uid);
-    if (cp) { cp.pvMax = Math.max(1, cp.pvMax - n); cp.pv = Math.min(cp.pv, cp.pvMax); }
-  }
-  if (ap.cond && !ficha.efeitos.some((e) => e.aplicado?.cond === ap.cond)) {
-    ficha.condicoes = ficha.condicoes.filter((c) => c !== ap.cond);
-  }
-  if (!manterConc && ef.conc && ef.proprio && ficha.concentracao.trim().toLowerCase() === ef.nome.toLowerCase()) {
-    ficha.concentracao = '';
-  }
-  const cat = catEfeito(ef);
-  const sentido = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
-  return `${ef.nome} terminou.${cat?.aoAcabar && sentido ? ` ${cat.aoAcabar}` : ''}`;
-}
-
-/** Concentração mudou ou acabou: os efeitos que dependiam dela terminam. */
-function sincronizarEfeitos() {
-  ficha.efeitos ||= [];
-  const conc = ficha.concentracao.trim().toLowerCase();
-  const fim = ficha.efeitos.filter((ef) => ef.conc && ef.proprio && ef.nome.toLowerCase() !== conc).map((ef) => encerrarEfeito(ef));
-  if (fim.length) {
-    salvarAgora(ficha);
-    toast(fim.join(' '), 'info', { duracao: 7000 });
-  }
-}
-
-/** Passa (ou volta) rodadas: 10 = 1 minuto, 600 = 1 hora. Devolve os avisos do que terminou. */
-function avancarTempo(rodadas) {
-  const fim = [];
-  for (const ef of [...(ficha.efeitos || [])]) {
-    if (!ef.total) continue;
-    ef.restam = Math.min(ef.total, ef.restam - rodadas);
-    if (ef.restam <= 0) fim.push(encerrarEfeito(ef));
-  }
-  return fim;
-}
-
-const sinalExpr = (e) => (String(e).trim().startsWith('-') ? `−${String(e).trim().slice(1)}` : `+${String(e).trim()}`);
-
-/** Dados e bônus que os efeitos somam nesta rolagem. */
-function extrasDaRolagem(r) {
-  if (r.tipo === 'livre' || r.tipo === 'morte') return [];
-  if (r.tipo === 'dano' && !r.uid && !r.expr) return [];
-  const campo = r.tipo === 'dano' ? 'dano' : r.categoria;
-  if (!campo) return [];
-  return efeitosDe(r.compUid).flatMap((ef) => {
-    const cat = catEfeito(ef);
-    if ((campo === 'ataque' || campo === 'dano') && !valeNoAtaque(ef, r.uid)) return [];
-    if (ef.item && ehNumero(cat?.[campo]) && (campo === 'resist' || r.uid)) return []; // já está no número
-    return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
-  });
-}
-
-/** Vantagem que algum efeito dá nesta rolagem. */
-function vantagemPorEfeito(r) {
-  for (const ef of efeitosDe(r.compUid)) {
-    const v = catEfeito(ef)?.vant;
-    if (!v) continue;
-    const ok = (r.categoria === 'ataque' && v.ataque) || (r.categoria === 'teste' && v.teste)
-      || (r.categoria === 'resist' && (v.resist === 'todas' || (Array.isArray(v.resist) && v.resist.includes(r.atr))));
-    if (ok) return { uid: ef.uid, texto: `${ef.nome}: vantagem.` };
-  }
-  return null;
-}
-
-/** Rola os extras ligados. Devolve o total e o texto para a linha da rolagem. */
-function rolarExtras(r, critico) {
-  let total = 0;
-  let texto = '';
-  for (const x of r.extras || []) {
-    if (r.extrasOff?.has(x.uid)) continue;
-    const neg = String(x.expr).trim().startsWith('-');
-    const res = rolarExpressao(String(x.expr).trim().replace(/^-/, ''), critico);
-    total += neg ? -res.total : res.total;
-    texto += ` ${neg ? '−' : '+'} ${res.detalhe} (${x.nome})`;
-  }
-  return { total, texto };
-}
-
-/** Orientação, Resistência e Ataque Certeiro valem uma vez: acabam depois da rolagem. */
-function consumirUmaVez(r) {
-  if (r.consumido) return;
-  const usados = (r.extras || []).filter((x) => x.umaVez && !r.extrasOff.has(x.uid)).map((x) => x.uid);
-  if (r.vantEf && r.modo === 'van' && catEfeito(ficha.efeitos.find((e) => e.uid === r.vantEf))?.umaVez) usados.push(r.vantEf);
-  if (!usados.length) return;
-  r.consumido = true;
-  const fim = [...new Set(usados)].map((u) => ficha.efeitos.find((e) => e.uid === u)).filter(Boolean).map((ef) => encerrarEfeito(ef));
-  salvarAgora(ficha);
-  render();
-  if (fim.length) toast(fim.join(' '), 'info');
-}
-
-// ---------- receber bônus de outro jogador ----------
-
-// Bônus comuns que não são magia (o jogador ajusta os números).
-const BONUS_COMUNS = {
-  'Inspiração de Bardo': { custom: { ataque: '1d6', resist: '1d6', teste: '1d6', umaVez: true }, rodadas: 100, dica: 'Um uso: some o dado num ataque, teste ou resistência. O dado cresce com o nível do bardo (d8, d10, d12).' },
-  'Aura de Proteção (paladino)': { custom: { resist: '' }, rodadas: 0, dica: 'Escreva em Resistências o modificador de Carisma do paladino. Vale enquanto você estiver a até 3 m dele.' },
-  'Ação Ajudar': { custom: { vant: { ataque: true, teste: true }, umaVez: true }, rodadas: 1, dica: 'Vantagem no próximo ataque ou teste.' },
-  'Inspiração Heroica / do mestre': { custom: { vant: { ataque: true, teste: true, resist: 'todas' }, umaVez: true }, rodadas: 0, dica: 'Vantagem numa rolagem à sua escolha.' },
-};
-const DURACOES_BONUS = [[1, '1 rodada'], [10, '1 minuto'], [100, '10 minutos'], [600, '1 hora (acaba no descanso curto)'], [4800, '8 horas (acaba no descanso longo)'], [0, 'Sem limite (tire à mão)']];
-
-function abrirBonus() {
-  const nomesMagias = [...new Set(Object.keys(EFEITOS_MAGIA).map((id) => magiaPorId.get(id)?.nome).filter(Boolean))];
-  const opcoes = [...Object.keys(BONUS_COMUNS), ...nomesMagias.sort((a, b) => a.localeCompare(b))];
-  const chip = (acao, id, rot, on = false) => `<button type="button" class="tag todas" data-acao="${acao}" data-id="${esc(id)}" aria-pressed="${on}">${esc(rot)}</button>`;
-  $('#bn-corpo').innerHTML = `
-    <p class="dica">De uma magia, traço de raça, característica de classe ou item de outro jogador. Os números entram na sua ficha e nas rolagens enquanto o bônus durar.</p>
-    <label class="campo"><span>Nome do bônus</span><input id="bn-nome" list="bn-lista" placeholder="Ex.: Bênção, Inspiração de Bardo" autocomplete="off"></label>
-    <datalist id="bn-lista">${opcoes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-    <p class="dica bn-auto" id="bn-auto" hidden></p>
-    <div class="grade-2 bn-grade">
-      <label class="campo"><span>CA</span><input id="bn-ca" type="number" inputmode="numeric" placeholder="0"></label>
-      <label class="campo"><span>Deslocamento (m)</span><input id="bn-desloc" type="number" inputmode="decimal" placeholder="0"></label>
-      <label class="campo"><span>Ataques</span><input id="bn-ataque" placeholder="1 ou 1d4"></label>
-      <label class="campo"><span>Dano</span><input id="bn-dano" placeholder="1d6"></label>
-      <label class="campo"><span>Resistências</span><input id="bn-resist" placeholder="1 ou 1d4"></label>
-      <label class="campo"><span>Testes de atributo</span><input id="bn-teste" placeholder="1d4"></label>
-      <label class="campo"><span>PV temporários</span><input id="bn-temp" type="number" inputmode="numeric" placeholder="0"></label>
-      <label class="campo"><span>Duração</span><select id="bn-duracao">${DURACOES_BONUS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></label>
-    </div>
-    <div class="campo"><span>Vantagem em</span><div class="tags">${chip('bn-van', 'ataque', 'Ataques')}${chip('bn-van', 'resist', 'Resistências')}${chip('bn-van', 'teste', 'Testes')}</div></div>
-    <label class="marcador"><input type="checkbox" id="bn-umavez"><span>Vale uma vez só (acaba depois da rolagem em que for usado)</span></label>
-    <div class="campo"><span>Em quem</span><div class="tags">${chip('bn-alvo', 'eu', 'Você', true)}${ficha.companheiros.map((cp) => chip('bn-alvo', cp.uid, cp.nome || 'Companheiro')).join('')}</div></div>
-    <button type="button" class="botao destaque largo" data-acao="bn-receber">Receber bônus</button>`;
-  $('#bn-nome').addEventListener('input', preencherBonus);
-  const dlg = $('#bonus');
-  if (!dlg.open) dlg.showModal();
-}
-
-/** Ao escolher um nome conhecido, preenche os campos com o que ele faz. */
-function preencherBonus() {
-  const nome = $('#bn-nome').value.trim().toLowerCase();
-  const comum = Object.entries(BONUS_COMUNS).find(([n]) => n.toLowerCase() === nome);
-  const s = !comum && MAGIAS.find((x) => x.nome.toLowerCase() === nome && EFEITOS_MAGIA[x.id]);
-  if (!comum && !s) { $('#bn-auto').hidden = true; return; }
-  const cat = comum ? comum[1].custom : EFEITOS_MAGIA[s.id];
-  const pvTemp = typeof cat.pvTemp === 'function' ? '' : cat.pvTemp || '';
-  const campos = { ca: cat.ca || '', desloc: cat.desloc || '', ataque: cat.ataque || '', dano: cat.dano || '', resist: cat.resist || '', teste: cat.teste || '', temp: pvTemp };
-  for (const [k, v] of Object.entries(campos)) $(`#bn-${k}`).value = v;
-  const v = cat.vant || {};
-  for (const b of $$('[data-acao="bn-van"]')) b.setAttribute('aria-pressed', String(Boolean(v[b.dataset.id])));
-  $('#bn-umavez').checked = Boolean(cat.umaVez);
-  let rodadas = comum ? comum[1].rodadas : rodadasDe(s.duracao);
-  const sel = $('#bn-duracao');
-  if (![...sel.options].some((o) => Number(o.value) === rodadas)) sel.insertAdjacentHTML('beforeend', `<option value="${rodadas}">${esc(s?.duracao || tempoRestante(rodadas))}</option>`);
-  sel.value = String(rodadas);
-  const extra = s ? resumoEfeito(cat).filter((x) => /CA mínima|13 \+ DES|PV máximo|invisível/.test(x)) : [];
-  const dica = comum ? comum[1].dica : [s.duracao, extra.join(', '), cat.nota].filter(Boolean).join('. ');
-  $('#bn-auto').textContent = dica;
-  $('#bn-auto').hidden = !dica;
-}
-
-function receberBonus() {
-  const nome = $('#bn-nome').value.trim();
-  if (!nome) return toast('Dê um nome ao bônus', 'aviso');
-  const val = (id) => $(`#bn-${id}`).value.trim().replace(/^\+/, '');
-  const vant = {};
-  for (const b of $$('[data-acao="bn-van"][aria-pressed="true"]')) vant[b.dataset.id] = b.dataset.id === 'resist' ? 'todas' : true;
-  const custom = {
-    ca: Number(val('ca')) || 0, desloc: Number(val('desloc')) || 0,
-    ataque: val('ataque'), dano: val('dano'), resist: val('resist'), teste: val('teste'),
-    vant, umaVez: $('#bn-umavez').checked, pvTemp: Number(val('temp')) || 0,
-  };
-  const alvos = $$('[data-acao="bn-alvo"][aria-pressed="true"]').map((b) => (b.dataset.id === 'eu' ? { tipo: 'eu' } : { tipo: 'comp', uid: b.dataset.id }));
-  if (!alvos.length) return toast('Escolha quem recebe o bônus', 'aviso');
-  const s = MAGIAS.find((x) => x.nome.toLowerCase() === nome.toLowerCase());
-  const ef = criarEfeito({ nome: s?.nome || nome, srd: s && EFEITOS_MAGIA[s.id] ? s.id : '', alvos, nivel: s?.nivel || 0, proprio: false, rodadas: Number($('#bn-duracao').value) || 0, custom });
-  $('#bonus').close();
-  salvarAgora(ficha);
-  render();
-  const partes = resumoEfeito(catEfeito(ef), ef.aplicado.pvMax);
-  toast(`${ef.nome} em ${alvos.map(nomeAlvo).join(', ')}${partes.length ? `: ${partes.join(', ')}` : ''}${ef.aplicado.temp ? `. +${ef.aplicado.temp} PV temporários` : ''}.`, 'sucesso', { duracao: 6000 });
-}
-
-function cartaoEfeitos(mesa = false) {
-  const efs = ficha.efeitos || [];
-  const linhas = efs.map((ef) => {
-    const cat = catEfeito(ef);
-    const partes = resumoEfeito(cat, ef.aplicado?.pvMax || 0);
-    const aplica = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
-    const soOutro = !aplica;
-    return `
-      <li class="efeito">
-        <div class="ef-topo">
-          <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="ef-c" title="Concentração">C</span>' : ''}
-          <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
-          <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">✕</button>
-        </div>
-        <small class="ef-alvos">${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
-        ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-        ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
-      </li>`;
-  }).join('');
-  const itensAtivos = efeitosItens();
-  return `
-    <section class="cartao efeitos-cartao">
-      <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada ›</button>' : ''}</h2>
-      ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora. Magias que você conjura com duração e bônus que você recebe aparecem aqui, e os números já entram na ficha.</p>'}
-      ${itensAtivos.length ? `<p class="dica ef-itens">De itens: ${itensAtivos.map((ef) => `<b>${esc(ef.nome)}</b> (${esc(resumoEfeito(ef.cat).join(', '))})`).join(' · ')}</p>` : ''}
-      <button type="button" class="botao largo" data-acao="abrir-bonus">+ Receber bônus de outro jogador</button>
-    </section>`;
-}
-
-/** Magia em concentração: a da lista da ficha com esse nome, se houver. */
-function magiaConcentrada() {
-  const nome = ficha.concentracao.trim().toLowerCase();
-  if (!nome) return null;
-  const m = ficha.magia.lista.find((x) => (x.nome || '').trim().toLowerCase() === nome);
-  return m?.srd ? magiaPorId.get(m.srd) : MAGIAS.find((x) => x.nome.toLowerCase() === nome) || null;
-}
-
-/** Quantas rodadas (6 s) cabem na duração: "até 1 minuto" = 10. */
-const rodadasDaDuracao = rodadasDe;
-
-function cartaoConcentracao() {
-  const ativa = ficha.concentracao.trim();
-  const s = magiaConcentrada();
-  const total = rodadasDaDuracao(s?.duracao);
-  const rodada = Number(ficha.concRodada) || 1;
-  const nomes = [...new Set(ficha.magia.lista.map((m) => (m.nome || '').trim()).filter(Boolean))];
-  const deConc = ficha.magia.lista
-    .filter((m) => !m.oculta && m.srd && magiaPorId.get(m.srd)?.conc)
-    .map((m) => m.nome.trim()).filter((n, i, a) => n && a.indexOf(n) === i);
-  if (ativa) {
-    const passou = total && rodada > total;
-    return `
-    <section class="cartao conc-cartao ativa">
-      <h2>Concentração</h2>
-      <div class="conc-ativa">
-        <span class="conc-icone" aria-hidden="true">${ic('brilho')}</span>
-        <div class="conc-nome">
-          <b>${esc(ativa)}</b>
-          <small>${esc(s?.duracao || 'Duração não informada')}</small>
-        </div>
-      </div>
-      <div class="conc-rodadas">
-        <span>Rodada <b>${rodada}</b>${total && total <= 100 ? ` de ${total}` : ''}${passou ? ' · <em>a duração acabou</em>' : ''}</span>
-        <button class="botao pequeno" data-acao="conc-rodada" data-d="-1" aria-label="Voltar uma rodada" ${rodada <= 1 ? 'disabled' : ''}>−</button>
-        <button class="botao pequeno" data-acao="conc-rodada" data-d="1">+1 rodada</button>
-      </div>
-      <div class="botoes">
-        <button class="botao" data-acao="rolar" data-tipo="resist" data-arg="con">${ic('dado')} Teste CON <small data-calc="resist:con"></small></button>
-        <button class="botao perigo" data-acao="encerrar-concentracao">Encerrar</button>
-      </div>
-      <p class="dica abaixo">Levou dano? A CD é 10 ou metade do dano, o que for maior. Cair a 0 PV ou ficar incapacitado encerra a concentração.</p>
-    </section>`;
-  }
-  return `
-    <section class="cartao conc-cartao">
-      <h2>Concentração</h2>
-      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ` Conjure pela aba Magias (botão ${ic('brilho')} Conjurar) ou marque aqui sem gastar espaço:` : ''}</p>
-      ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">${ic('brilho')} ${esc(n)}</button>`).join('')}</div>` : ''}
-      <details class="conc-outra" data-chave="conc-outra">
-        <summary>Outra magia</summary>
-        <div class="concentracao">
-          <input data-campo="concentracao" data-rerender list="lista-concentracao" value="" placeholder="Nome da magia" autocomplete="off" aria-label="Magia em concentração">
-        </div>
-        <datalist id="lista-concentracao">${nomes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-      </details>
-    </section>`;
-}
-
-/** Acordou caído: um aviso com o botão de levantar. */
-function avisoCaido() {
-  if (!ficha.condicoes.includes('caido') || estadoVida() !== 'ok') return '';
-  return `
-    <section class="cartao aviso-caido">
-      <div>
-        <b>Você está caído</b>
-        <small>Levantar gasta metade do seu deslocamento (${esc(deslocEfetivo())}). Até lá, ataques corpo a corpo contra você têm vantagem.</small>
-      </div>
-      <button class="botao destaque" data-acao="levantar">Levantar</button>
-    </section>`;
-}
-
-let regraAberta = null; // id da condição mostrada na folha de regras, ou null para todas
-
-function abrirRegraCondicao(id) {
-  regraAberta = CONDICOES.some((c) => c.id === id) ? id : null;
-  desenharRegra();
-  const dlg = $('#regra');
-  if (!dlg.open) dlg.showModal();
-}
-
-function desenharRegra() {
-  const lista = regraAberta ? CONDICOES.filter((c) => c.id === regraAberta) : CONDICOES;
-  const regras = (c) => `<ul>${c.regra.map((x) => `<li>${x}</li>`).join('')}</ul>`;
-  $('#rg-titulo').textContent = regraAberta ? lista[0].nome : 'Regras das condições';
-  $('#rg-texto').innerHTML = regraAberta
-    ? regras(lista[0])
-    : `${lista.map((c) => `<h3>${c.nome}${ficha.condicoes.includes(c.id) && !Mestre.ativo() ? ' <small class="ativa">ativa</small>' : ''}</h3>${regras(c)}`).join('')}
-      <h3>Exaustão</h3><p>Os efeitos somam: cada nível traz o seu e os dos níveis abaixo. Um descanso longo, com comida e água, tira 1 nível.</p>
-      <ol>${EXAUSTAO.slice(1).map((x) => `<li>${x}</li>`).join('')}</ol>`;
-  const tem = regraAberta && ficha.condicoes.includes(regraAberta);
-  $('#rg-acoes').innerHTML = regraAberta && Mestre.ativo()
-    ? '<button type="button" class="botao largo" data-acao="regra-condicao">Ver todas</button>'
-    : regraAberta
-    ? `<button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="condicao" data-id="${regraAberta}">${tem ? 'Tirar condição' : 'Marcar condição'}</button>
-       <button type="button" class="botao" data-acao="regra-condicao">Ver todas</button>`
-    : '';
-}
-
-function cartaoEstado() {
-  const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
-  const ex = ficha.exaustao;
-  return `
-    ${cartaoConcentracao()}
-    <section class="cartao">
-      <h2>Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''} <button class="link" data-acao="regra-condicao">Ver regras</button></h2>
-      <div class="tags condicoes">
-        ${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</span>`).join('')}
-      </div>
-      ${ativas.length ? `<ul class="efeitos">${ativas.map((c) => `<li><button class="efeito-regra" data-acao="regra-condicao" data-id="${c.id}"><b>${c.nome}:</b> ${c.efeito} <span class="ver-regra">ver regra</span></button></li>`).join('')}</ul>` : ''}
-
-      <h3>Exaustão</h3>
-      <div class="linha-exaustao">
-        <div class="contador">
-          <button class="icone" data-acao="exaustao" data-delta="-1" aria-label="Diminuir exaustão">−</button>
-          <b class="valor-exaustao ${ex ? 'alerta' : ''}">${ex}</b>
-          <button class="icone" data-acao="exaustao" data-delta="1" aria-label="Aumentar exaustão">+</button>
-        </div>
-        <p class="dica">${ex ? EXAUSTAO.slice(1, ex + 1).join(' ') : EXAUSTAO[0]}</p>
-      </div>
-    </section>`;
-}
-
-const TEXTO_RECARGA = { curto: 'descanso curto', longo: 'descanso longo', nenhum: 'sem recarga' };
-
-function controleRecurso(r, i) {
-  const max = maxRecurso(r);
-  const usados = Math.min(Math.max(0, r.usados), max);
-  if (max <= 12) {
-    return `<span class="pips">${max ? pipsEspacos(max, usados, 'recurso', `data-i="${i}"`, esc(r.nome || 'Uso')) : '<small class="dica">Sem usos</small>'}</span>`;
-  }
-  return `
-    <div class="contador">
-      <button class="icone" data-acao="recurso-delta" data-i="${i}" data-delta="-1" aria-label="Gastar 1">−</button>
-      <input type="number" inputmode="numeric" min="0" max="${max}" value="${max - usados}" data-restam="${i}" aria-label="Restam">
-      <button class="icone" data-acao="recurso-delta" data-i="${i}" data-delta="1" aria-label="Recuperar 1">+</button>
-    </div>`;
-}
-
-function cartaoRecursos() {
-  const itens = ficha.recursos.map((r, i) => {
-    const max = maxRecurso(r);
-    const livres = max - Math.min(Math.max(0, r.usados), max);
-    const temPreset = Boolean(presetAtivo(r));
-    const recargaPreset = temPreset ? presetAtivo(r).recarga(classePorUid(r.classeUid)) : '';
-    const opcoes = [
-      ...(temPreset ? [['auto', `Automática (${TEXTO_RECARGA[recargaPreset]})`]] : []),
-      ['curto', 'Descanso curto'], ['longo', 'Descanso longo'], ['nenhum', 'Sem recarga'],
-    ];
-    return `
-      <li class="recurso">
-        <div class="ataque-topo">
-          ${campo(`recursos.${i}.nome`, { placeholder: 'Nome do recurso', classe: 'largo' })}
-          <button class="icone perigo" data-acao="remover" data-lista="recursos" data-i="${i}" aria-label="Remover recurso">✕</button>
-        </div>
-        <div class="recurso-uso">
-          ${controleRecurso(r, i)}
-          <small class="restam">${livres} de ${temPreset ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}</small>
-        </div>
-        ${r.descricao?.trim() ? `<p class="desc-ataque">${esc(r.descricao.trim())}</p>` : ''}
-        <details data-chave="recurso-${r.uid}">
-          <summary>${r.descricao?.trim() ? 'Editar' : 'Editar ou adicionar descrição'}</summary>
-          ${texto(`recursos.${i}.descricao`, 'Descrição (o que faz, como usar, custo)', 3)}
-          <div class="grade-2">
-            ${temPreset ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
-            ${selecao(`recursos.${i}.recarga`, opcoes, { rotulo: 'Recupera no', rerender: true })}
-          </div>
-          ${temPreset ? '<p class="dica">O máximo segue o nível da classe. Toque no número para colocar um valor seu.</p>' : ''}
-        </details>
-      </li>`;
-  }).join('');
-
-  const sugestoes = [];
-  for (const c of ficha.classes) {
-    for (const p of RECURSOS_CLASSE) {
-      if (p.classe !== c.classe || (Number(c.nivel) || 0) < p.min) continue;
-      if (ficha.recursos.some((r) => r.preset === p.id && r.classeUid === c.uid)) continue;
-      sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="${c.uid}">+ ${p.nome}</button>`);
-    }
-  }
-  for (const p of RECURSOS_RACA) {
-    if (p.raca !== ficha.racaId || get('nivelTotal') < p.min) continue;
-    if (ficha.recursos.some((r) => r.preset === p.id)) continue;
-    sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="">+ ${p.nome}</button>`);
-  }
-
-  return `
-    <section class="cartao">
-      <h2>Recursos de classe e raça</h2>
-      ${ordenavel('recursos', `<ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>`)}
-      ${sugestoes.length ? `<p class="dica abaixo">Sugestões da sua classe e raça:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
-      <button class="botao largo" data-acao="adicionar" data-lista="recursos">+ Recurso personalizado</button>
-    </section>`;
-}
-
-/** Fonte de Magia do feiticeiro: troca espaços de magia por pontos de feitiçaria e vice-versa. */
-function cartaoFonteMagia() {
-  const feiticeiro = ficha.classes.find((c) => c.classe === 'feiticeiro' && (Number(c.nivel) || 0) >= 2);
-  if (!feiticeiro) return '';
-  const r = ficha.recursos.find((x) => x.preset === 'pontos-feiticaria');
-  if (!r) {
-    return `
-      <section class="cartao">
-        <h2>Fonte de Magia</h2>
-        <p class="dica">Adicione o contador de pontos de feitiçaria para trocar pontos e espaços de magia.</p>
-        <button class="botao largo" data-acao="adicionar-recurso" data-preset="pontos-feiticaria" data-classe="${feiticeiro.uid}">+ Pontos de feitiçaria</button>
-      </section>`;
-  }
-  const i = ficha.recursos.indexOf(r);
-  const max = maxRecurso(r);
-  const pontos = max - Math.min(Math.max(0, r.usados), max);
-  const converter = Array.from({ length: 9 }, (_, n) => n)
-    .filter((n) => calc.espaco(n) - Math.min(ficha.magia.espacos[n].usados, calc.espaco(n)) > 0)
-    .map((n) => `<button class="botao pequeno" data-acao="fonte-converter" data-nivel="${n}" ${pontos >= max ? 'disabled' : ''}>${n + 1}º → +${n + 1}</button>`)
-    .join('');
-  const criar = FONTE_CRIAR.filter((f) => (Number(feiticeiro.nivel) || 0) >= f.nivelMin)
-    .map((f) => `<button class="botao pequeno" data-acao="fonte-criar" data-nivel="${f.circulo - 1}" ${pontos < f.custo ? 'disabled' : ''}>${f.custo} → ${f.circulo}º</button>`)
-    .join('');
-  return `
-    <section class="cartao">
-      <h2>Fonte de Magia <small><b>${pontos}</b> de ${max} pontos</small></h2>
-      <div class="recurso-uso">${controleRecurso(r, i)}</div>
-      <h3>Gastar espaço e ganhar pontos</h3>
-      <div class="botoes-fonte">${converter || '<small class="dica">Sem espaços livres.</small>'}</div>
-      <h3>Gastar pontos e criar espaço</h3>
-      <div class="botoes-fonte">${criar}</div>
-      <p class="dica abaixo">Espaços criados somem no descanso longo.</p>
-    </section>`;
-}
-
 const NIVEIS_MAGIA = [['0', 'Truque'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1}º nível`])];
-
-function pipsEspacos(total, usados, acao, extra, rotulo) {
-  return Array.from({ length: total }, (_, k) => `
-    <button class="pip ${k < usados ? 'usado' : ''}" data-acao="${acao}" ${extra} data-k="${k}"
-      aria-label="${rotulo} ${k + 1}: ${k < usados ? 'usado' : 'livre'}"></button>`).join('');
-}
 
 // Estado só da tela (não vai para o backup). Listas em modo de organizar: nucleo/campos.js.
 // Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
@@ -2272,7 +1542,6 @@ function filtrarNPCs(termo) {
 const PAPEIS = [['familiar', 'Familiar'], ['montaria', 'Montaria'], ['companheiro', 'Companheiro animal'], ['invocacao', 'Invocação'], ['outro', 'Outro']];
 const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro' };
 const criaturaPorId = (id) => CRIATURAS.find((c) => c.id === id);
-const companheiroPorUid = (uid) => ficha.companheiros.find((c) => c.uid === uid);
 const temPactoCorrente = () => ficha.classes.some((c) => Object.values(c.escolhas || {}).flat().includes('corrente'));
 
 function nomeND(nd) {
@@ -2696,7 +1965,6 @@ const ABAS = {
 };
 
 /** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
-const magiaPorId = new Map(MAGIAS.map((m) => [m.id, m]));
 function atualizarNomesMagias() {
   for (const m of ficha.magia.lista) {
     const s = magiaPorId.get(m.srd);
@@ -2844,210 +2112,6 @@ function novoItem(lista, alvo) {
     return { uid: novoUid(), nome: '', nivel, preparada: false, notas: '', classeUid, oculta: false, tags: [] };
   }
   return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } };
-}
-
-function aplicarPV(tipo) {
-  // Campo vazio: dano e cura valem 1, para ajustar a vida de 1 em 1.
-  const vazio = $('#pv-qtd').value.trim() === '' && tipo !== 'temp';
-  const qtd = vazio ? 1 : Math.max(0, Math.floor(Number($('#pv-qtd').value) || 0));
-  if (!qtd) {
-    const nome = { dano: 'dano', cura: 'cura', temp: 'PV temporários' }[tipo];
-    toast(`Digite quanto de ${nome} aplicar.`, 'aviso');
-    $('#pv-qtd').focus();
-    return;
-  }
-  const pv = ficha.pv;
-  const antes = pv.atual;
-  const concAntes = ficha.concentracao;
-  if (tipo === 'temp') {
-    // PV temporários não se somam: fica o maior.
-    const anterior = pv.temp;
-    pv.temp = Math.max(pv.temp, qtd);
-    salvarAgora(ficha);
-    render();
-    toast(pv.temp > anterior ? `${pv.temp} PV temporários` : `Já tem ${anterior} temporários (não somam)`, pv.temp > anterior ? 'sucesso' : 'aviso');
-    return;
-  }
-  if (tipo === 'dano') {
-    const absorvido = Math.min(pv.temp, qtd);
-    const resto = qtd - absorvido;
-    pv.temp -= absorvido;
-    pv.atual = Math.max(0, pv.atual - resto);
-    const avisos = [];
-    let tipoToast = 'info';
-    let acao;
-    if (antes === 0 && resto > 0) {
-      ficha.morte.falhas = Math.min(3, ficha.morte.falhas + (resto >= pv.max ? 3 : 1));
-      avisos.push(resto >= pv.max ? 'Dano massivo com 0 PV: morte instantânea.' : 'Dano com 0 PV: +1 falha. Se foi crítico, toque em “Crítico”.');
-      if (resto < pv.max) {
-        acao = { texto: 'Crítico', aoClicar: () => { ficha.morte.falhas = Math.min(3, ficha.morte.falhas + 1); salvarAgora(ficha); render(); } };
-      }
-      tipoToast = 'erro';
-    } else if (pv.atual === 0 && antes > 0) {
-      const massivo = resto - antes >= pv.max;
-      ajustarQueda(antes, { massivo });
-      avisos.push(massivo ? 'Dano massivo: morte instantânea.' : 'Você caiu: inconsciente com 0 PV. Role os testes contra a morte.');
-      tipoToast = 'erro';
-    } else {
-      avisos.push(`−${qtd} PV${absorvido ? ` (${absorvido} nos temporários)` : ''}`);
-    }
-    if (concAntes) {
-      if (pv.atual === 0) {
-        avisos.push(`Concentração em ${concAntes} perdida.`);
-        ficha.concentracao = '';
-      } else {
-        const cd = Math.max(10, Math.floor(qtd / 2));
-        avisos.push(`Teste de CON para manter ${ficha.concentracao}: CD ${cd} (${comSinal(get('resist', 'con'))}).`);
-        if (tipoToast === 'info') tipoToast = 'aviso';
-        acao = {
-          texto: 'Perdi',
-          aoClicar: () => {
-            ficha.concentracao = '';
-            salvarAgora(ficha);
-            render();
-            toast('Concentração encerrada', 'info');
-          },
-        };
-      }
-    }
-    salvarAgora(ficha);
-    render();
-    destacar($('.pv-atual'), 'pulso-dano');
-    toast(avisos.join(' '), tipoToast, { acao, duracao: acao ? 9000 : undefined });
-  } else {
-    if (estadoVida() === 'morto') {
-      toast('O personagem está morto: cura comum não traz de volta. Limpe as marcas se foi revivido.', 'erro', { duracao: 6000 });
-      return;
-    }
-    pv.atual = Math.min(pv.max, pv.atual + qtd);
-    const voltou = ajustarQueda(antes) === 'acordou';
-    salvarAgora(ficha);
-    render();
-    destacar($('.pv-atual'), 'pulso-cura');
-    const curado = pv.atual - antes;
-    toast(curado ? `+${curado} PV${voltou ? '. Você acorda, ainda caído.' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso',
-      voltou ? { duracao: 7000, acao: { texto: 'Levantar', aoClicar: () => { tirarCondicao('caido'); salvarAgora(ficha); render(); } } } : undefined);
-  }
-  navigator.vibrate?.(15);
-}
-
-// ---------- descansos ----------
-
-const tamanhoDado = (dv) => Number(String(dv).replace(/\D/g, '')) || 8;
-let gastoDescanso = {}; // dados de vida marcados para gastar no descanso curto (por classe)
-let rolagensDescanso = {}; // o que cada dado gasto tirou, por classe
-
-function desenharDescanso() {
-  const con = get('mod', 'con');
-  $('#dc-dados').innerHTML = ficha.classes.map((c) => {
-    const livres = Math.max(0, (Number(c.nivel) || 0) - (Number(c.dvUsados) || 0));
-    const k = gastoDescanso[c.uid] || 0;
-    const tirados = rolagensDescanso[c.uid] || [];
-    const rolagem = k
-      ? `${tirados.map((x) => `<b>${x}</b>`).join(' + ')}${con ? ` ${con > 0 ? '+' : '−'} ${Math.abs(con)} cada` : ''} = <b>${somaDescanso(c.uid)}</b> PV`
-      : `${livres} disponíve${livres === 1 ? 'l' : 'is'}`;
-    return `
-      <li>
-        <span>${esc(nomeClasse(c))} <small>${esc(c.dv)}</small><br><small class="dica">${rolagem}</small></span>
-        <div class="contador">
-          <button type="button" class="icone" data-acao="dc-dado" data-classe="${c.uid}" data-delta="-1" aria-label="Gastar menos">−</button>
-          <b>${k}</b>
-          <button type="button" class="icone" data-acao="dc-dado" data-classe="${c.uid}" data-delta="1" aria-label="Gastar mais" ${k >= livres ? 'disabled' : ''}>+</button>
-        </div>
-      </li>`;
-  }).join('');
-  const volta = [];
-  if (calc.pacto().total > 0) volta.push('espaços de pacto');
-  for (const r of ficha.recursos) if (recargaDe(r) === 'curto') volta.push(r.nome || 'recurso');
-  $('#dc-volta').textContent = volta.length ? `Também recupera: ${volta.join(', ')}.` : '';
-}
-
-/** Cura dos dados de vida rolados numa classe: cada dado soma a CON (nunca menos que 0). */
-function somaDescanso(uid) {
-  const con = get('mod', 'con');
-  return (rolagensDescanso[uid] || []).reduce((t, x) => t + Math.max(0, x + con), 0);
-}
-function atualizarCuraDescanso() {
-  const total = Object.keys(rolagensDescanso).reduce((t, uid) => t + somaDescanso(uid), 0);
-  $('#dc-pv').value = total || '';
-}
-
-function abrirDescansoCurto() {
-  gastoDescanso = {};
-  rolagensDescanso = {};
-  $('#dc-pv').value = '';
-  desenharDescanso();
-  $('#descanso').showModal();
-}
-
-/** Guarda a ficha antes do descanso para o botão Desfazer. */
-function toastDescanso(texto, copia) {
-  toast(texto, 'sucesso', {
-    duracao: 6000,
-    acao: { texto: 'Desfazer', aoClicar: () => { definirFicha(copia); salvarAgora(ficha); render(); toast('Descanso desfeito', 'info'); } },
-  });
-}
-
-function concluirDescansoCurto() {
-  const copia = structuredClone(ficha);
-  let dados = 0;
-  for (const c of ficha.classes) {
-    const k = gastoDescanso[c.uid] || 0;
-    c.dvUsados = Math.min(Number(c.nivel) || 0, (Number(c.dvUsados) || 0) + k);
-    dados += k;
-  }
-  const pv = ficha.pv;
-  const antes = pv.atual;
-  const cura = Math.max(0, Math.floor(Number($('#dc-pv').value) || 0));
-  pv.atual = Math.min(pv.max, pv.atual + cura);
-  ajustarQueda(antes);
-  ficha.magia.pactoUsados = 0;
-  for (const r of ficha.recursos) if (recargaDe(r) === 'curto') r.usados = 0;
-  const fimEfeitos = avancarTempo(600);
-  salvarAgora(ficha);
-  render();
-  const partes = ['Descanso curto feito'];
-  if (fimEfeitos.length) partes.push(fimEfeitos.join(' '));
-  if (pv.atual > antes) partes.push(`+${pv.atual - antes} PV`);
-  if (dados) partes.push(`${dados} dado${dados > 1 ? 's' : ''} de vida gasto${dados > 1 ? 's' : ''}`);
-  toastDescanso(partes.join(' · '), copia);
-}
-
-async function descansoLongo() {
-  const ok = await confirmar({
-    titulo: 'Fazer um descanso longo?',
-    texto: 'Recupera PV (seus e dos companheiros), espaços de magia, recursos e metade dos dados de vida. Tira 1 de exaustão.',
-    botao: 'Descansar',
-    perigo: false,
-  });
-  if (!ok) return;
-  const copia = structuredClone(ficha);
-  const fimEfeitos = avancarTempo(4800);
-  const pvAntes = ficha.pv.atual;
-  ficha.pv.atual = ficha.pv.max;
-  ficha.pv.temp = 0;
-  ajustarQueda(pvAntes);
-  ficha.morte = { sucessos: 0, falhas: 0 };
-  ficha.concentracao = '';
-  // Companheiros também descansam.
-  for (const cp of ficha.companheiros) cp.pv = Number(cp.pvMax) || cp.pv;
-  for (const e of ficha.magia.espacos) e.usados = 0;
-  ficha.magia.extras = Array(9).fill(0);
-  ficha.magia.pactoUsados = 0;
-  for (const r of ficha.recursos) if (recargaDe(r) !== 'nenhum') r.usados = 0;
-  // Recupera metade do nível total em dados de vida (mínimo 1), começando pelos dados maiores.
-  let recuperar = Math.max(1, Math.floor(get('nivelTotal') / 2));
-  let dados = 0;
-  for (const c of [...ficha.classes].sort((a, b) => tamanhoDado(b.dv) - tamanhoDado(a.dv))) {
-    const volta = Math.min(recuperar, Math.max(0, Number(c.dvUsados) || 0));
-    c.dvUsados -= volta;
-    recuperar -= volta;
-    dados += volta;
-  }
-  if (ficha.exaustao > 0) ficha.exaustao -= 1;
-  salvarAgora(ficha);
-  render();
-  toastDescanso(`Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}${fimEfeitos.length ? ` · ${fimEfeitos.length} efeito${fimEfeitos.length > 1 ? 's' : ''} terminou${fimEfeitos.length > 1 ? 'ram' : ''}` : ''}`, copia);
 }
 
 // ---------- vários personagens ----------
@@ -3302,10 +2366,6 @@ async function aoClicar(ev) {
     case 'tema-cor':
       window.FichaTema.salvar({ ...window.FichaTema.ler(), cor: alvo.dataset.cor });
       return render();
-    case 'fim-concentracao':
-      ficha.concentracao = '';
-      toast('Concentração encerrada', 'info');
-      break;
     case 'subir-nivel':
       return abrirSubida(alvo.dataset.uid);
     case 'nv-classe':
@@ -3334,19 +2394,6 @@ async function aoClicar(ev) {
       return rolarAgora();
     case 'rl-de-novo':
       return rolarAgora();
-    case 'ataque-item': {
-      const it = ficha.inventario[Number(alvo.dataset.item)];
-      if (!it) return;
-      const b = it.bonus;
-      const uid = alvo.dataset.uid;
-      if (b.alcance === 'todos') b.ataques = ficha.ataques.map((x) => x.uid);
-      if (b.alcance === 'nenhum') b.ataques = [];
-      const lista = new Set(b.ataques);
-      if (alvo.checked) lista.add(uid); else lista.delete(uid);
-      b.ataques = [...lista];
-      b.alcance = ficha.ataques.every((x) => lista.has(x.uid)) ? 'todos' : lista.size ? 'alguns' : 'nenhum';
-      break;
-    }
     case 'item-ataque': {
       const it = ficha.inventario[Number(alvo.dataset.i)];
       if (!it) return;
@@ -3365,12 +2412,6 @@ async function aoClicar(ev) {
       toast(it.sintonizado ? `${it.nome || 'Item'} sintonizado: os bônus já valem` : `Sintonia com ${it.nome || 'o item'} desfeita`, it.sintonizado ? 'sucesso' : 'info');
       break;
     }
-    case 'ca-alt': {
-      ficha.caAtiva = alvo.dataset.uid;
-      const alt = ficha.caAlt.find((x) => x.uid === ficha.caAtiva);
-      toast(`CA ${alt ? `${alt.nome || 'alternativa'} (${alt.valor})` : `base (${ficha.ca})`}${caEfetiva() !== caBase() ? `, ${caEfetiva()} com efeitos` : ''}`, 'info');
-      break;
-    }
     case 'abrir-busca':
       return abrirBusca();
     case 'bs-ir': {
@@ -3384,14 +2425,6 @@ async function aoClicar(ev) {
       $('#bs-texto').value = alvo.dataset.termo;
       buscaAberta.termo = alvo.dataset.termo;
       return desenharBusca();
-    case 'abrir-bonus':
-      return abrirBonus();
-    case 'bn-van':
-    case 'bn-alvo':
-      alvo.setAttribute('aria-pressed', String(alvo.getAttribute('aria-pressed') !== 'true'));
-      return;
-    case 'bn-receber':
-      return receberBonus();
     case 'rl-extra': {
       const u = alvo.dataset.uid;
       if (rolagem.extrasOff.has(u)) rolagem.extrasOff.delete(u); else rolagem.extrasOff.add(u);
@@ -3408,16 +2441,6 @@ async function aoClicar(ev) {
       if (a === 'outro') { $('#cj-outro').hidden = !ligado; if (ligado) $('#cj-outro').focus(); }
       return;
     }
-    case 'encerrar-efeito': {
-      const ef = ficha.efeitos.find((x) => x.uid === alvo.dataset.uid);
-      if (!ef) return;
-      const msg = encerrarEfeito(ef);
-      salvarAgora(ficha);
-      render();
-      toast(msg, 'info', { duracao: 6000 });
-      return;
-    }
-
     case 'rl-dano': {
       const critico = rolagem.naturais?.includes(20);
       if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, uid: rolagem.uid, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
@@ -3548,147 +2571,6 @@ async function aoClicar(ev) {
       });
       return;
     }
-    case 'dano':
-    case 'cura':
-    case 'temp':
-      return aplicarPV(acao);
-    case 'morte': {
-      const tipo = alvo.dataset.tipo;
-      const k = Number(alvo.dataset.k);
-      const n = ficha.morte[tipo];
-      ficha.morte[tipo] = k < n ? k : k + 1;
-      if (ficha.morte[tipo] === 3 && n < 3) {
-        if (tipo === 'sucessos') toast('Estabilizado: fica com 0 PV, inconsciente, mas não morre.', 'sucesso', { duracao: 5000 });
-        else toast('Três falhas: o personagem morreu.', 'erro', { duracao: 5000 });
-      }
-      break;
-    }
-    case 'morte-limpar':
-      ficha.morte = { sucessos: 0, falhas: 0 };
-      break;
-    case 'morte-dano':
-      ficha.morte.falhas = Math.min(3, ficha.morte.falhas + Number(alvo.dataset.n));
-      if (ficha.morte.falhas >= 3) toast('Três falhas: o personagem morreu.', 'erro', { duracao: 5000 });
-      vibrar(120);
-      break;
-    case 'estabilizar':
-      ficha.morte = { sucessos: 3, falhas: 0 };
-      toast('Estável: inconsciente com 0 PV, mas fora de perigo.', 'sucesso');
-      break;
-    case 'condicao': {
-      const id = alvo.dataset.id;
-      const tinha = ficha.condicoes.includes(id);
-      ficha.condicoes = tinha ? ficha.condicoes.filter((c) => c !== id) : [...ficha.condicoes, id];
-      if ($('#regra').open) desenharRegra();
-      break;
-    }
-    case 'regra-condicao':
-      return abrirRegraCondicao(alvo.dataset.id);
-    case 'exaustao': {
-      const antes = ficha.exaustao;
-      ficha.exaustao = Math.min(6, Math.max(0, antes + Number(alvo.dataset.delta)));
-      if (ficha.exaustao === antes) return;
-      if (ficha.exaustao > antes) toast(`Exaustão ${ficha.exaustao}: ${EXAUSTAO[ficha.exaustao]}`, ficha.exaustao >= 6 ? 'erro' : 'aviso');
-      break;
-    }
-    case 'levantar':
-      tirarCondicao('caido');
-      toast('De pé!', 'sucesso');
-      break;
-    case 'concentrar': {
-      const antes = ficha.concentracao.trim();
-      ficha.concentracao = alvo.dataset.nome;
-      ficha.concRodada = 1;
-      if (antes && antes !== ficha.concentracao) toast(`${antes} encerrada: só dá para manter uma concentração.`, 'aviso');
-      break;
-    }
-    case 'conc-rodada': {
-      const d = Number(alvo.dataset.d);
-      ficha.concRodada = Math.max(1, (Number(ficha.concRodada) || 1) + d);
-      const fim = avancarTempo(d);
-      if (fim.length) toast(fim.join(' '), 'info', { duracao: 7000 });
-      break;
-    }
-    case 'encerrar-concentracao':
-      toast(`Concentração em ${ficha.concentracao} encerrada`, 'info');
-      ficha.concentracao = '';
-      break;
-    case 'recurso': {
-      const r = ficha.recursos[Number(alvo.dataset.i)];
-      const k = Number(alvo.dataset.k);
-      const usados = Math.min(Math.max(0, r.usados), maxRecurso(r));
-      r.usados = k < usados ? k : k + 1;
-      break;
-    }
-    case 'recurso-delta': {
-      const r = ficha.recursos[Number(alvo.dataset.i)];
-      const max = maxRecurso(r);
-      const usados = Math.min(Math.max(0, r.usados), max);
-      r.usados = Math.min(max, Math.max(0, usados - Number(alvo.dataset.delta)));
-      break;
-    }
-    case 'adicionar-recurso': {
-      const p = presetDe(alvo.dataset.preset);
-      const c = classePorUid(alvo.dataset.classe);
-      if (!p || (!c && !p.raca)) return;
-      ficha.recursos.push({
-        uid: novoUid(), nome: p.nome, preset: p.id, classeUid: c?.uid || '',
-        max: p.max(c, (atr) => get('mod', atr)), usados: 0, recarga: 'auto', descricao: p.descricao || '',
-      });
-      salvarAgora(ficha);
-      render();
-      destacar($$('.recurso').at(-1));
-      toast(`${p.nome} adicionado`, 'sucesso');
-      return;
-    }
-    case 'fonte-converter': {
-      const n = Number(alvo.dataset.nivel);
-      const r = ficha.recursos.find((x) => x.preset === 'pontos-feiticaria');
-      const e = ficha.magia.espacos[n];
-      if (!r || Math.min(e.usados, calc.espaco(n)) >= calc.espaco(n)) return;
-      const max = maxRecurso(r);
-      const usados = Math.min(Math.max(0, r.usados), max);
-      const ganho = Math.min(n + 1, usados);
-      if (!ganho) return toast('Pontos de feitiçaria já estão no máximo', 'aviso');
-      e.usados = Math.min(e.usados, calc.espaco(n)) + 1;
-      r.usados = usados - ganho;
-      toast(`Espaço de ${n + 1}º gasto: +${ganho} ponto${ganho > 1 ? 's' : ''}${ganho < n + 1 ? ' (chegou ao máximo)' : ''}`, 'sucesso');
-      break;
-    }
-    case 'fonte-criar': {
-      const n = Number(alvo.dataset.nivel);
-      const f = FONTE_CRIAR.find((x) => x.circulo === n + 1);
-      const r = ficha.recursos.find((x) => x.preset === 'pontos-feiticaria');
-      if (!f || !r) return;
-      const max = maxRecurso(r);
-      const usados = Math.min(Math.max(0, r.usados), max);
-      if (max - usados < f.custo) return toast(`Precisa de ${f.custo} pontos`, 'aviso');
-      r.usados = usados + f.custo;
-      const e = ficha.magia.espacos[n];
-      const gastos = Math.min(e.usados, calc.espaco(n));
-      if (gastos > 0) e.usados = gastos - 1;
-      else ficha.magia.extras[n] += 1;
-      toast(`Espaço de ${n + 1}º criado (−${f.custo} pontos)`, 'sucesso');
-      break;
-    }
-    case 'descanso-curto':
-      return abrirDescansoCurto();
-    case 'descanso-longo':
-      return descansoLongo();
-    case 'dc-dado': {
-      const c = classePorUid(alvo.dataset.classe);
-      if (!c) return;
-      const livres = Math.max(0, (Number(c.nivel) || 0) - (Number(c.dvUsados) || 0));
-      const antes = gastoDescanso[c.uid] || 0;
-      gastoDescanso[c.uid] = Math.min(livres, Math.max(0, antes + Number(alvo.dataset.delta)));
-      // Cada + gasta e já rola um dado; cada − desfaz o último.
-      const lista = (rolagensDescanso[c.uid] ||= []);
-      if (gastoDescanso[c.uid] > antes) lista.push(dado(tamanhoDado(c.dv)));
-      else if (gastoDescanso[c.uid] < antes) lista.pop();
-      atualizarCuraDescanso();
-      if (gastoDescanso[c.uid] > antes) vibrar(15);
-      return desenharDescanso();
-    }
     case 'organizar-pagina': return abrirOrdem();
     case 'or-mover': return moverOrdem(alvo.dataset.tipo, Number(alvo.dataset.i), Number(alvo.dataset.dir));
     case 'or-padrao': {
@@ -3778,20 +2660,6 @@ async function aoClicar(ev) {
       toast('Foto removida', 'sucesso', {
         acao: { texto: 'Desfazer', aoClicar: () => { ficha.historia.foto = antiga; salvarAgora(ficha); render(); } },
       });
-      return;
-    }
-    case 'inspiracao': {
-      const delta = Number(alvo.dataset.delta);
-      const atual = Math.max(0, Number(ficha.inspiracao) || 0);
-      if (delta < 0 && atual === 0) {
-        toast('Sem pontos de inspiração', 'aviso');
-        return;
-      }
-      ficha.inspiracao = atual + delta;
-      salvarAgora(ficha);
-      render();
-      destacar($('[data-campo="inspiracao"]'), 'anim-pop');
-      toast(delta > 0 ? `Inspiração: ${ficha.inspiracao}` : `Inspiração usada (restam ${ficha.inspiracao})`, delta > 0 ? 'sucesso' : 'info');
       return;
     }
     case 'magias-subclasse': {
@@ -4021,39 +2889,6 @@ async function receberFichaDoLink() {
 
 // ---------- rolagem de dados ----------
 
-/** Um dado justo de N faces. */
-function dado(faces) {
-  const b = new Uint32Array(1);
-  crypto.getRandomValues(b);
-  return 1 + (b[0] % faces);
-}
-
-/** Rola uma expressão como "2d6+3" ou "1d8 + 1d6 − 1". No crítico, os dados dobram. */
-function rolarExpressao(expr, critico = false, rerrolar12 = false) {
-  const partes = [];
-  let total = 0;
-  const limpa = String(expr).replace(/−/g, '-').replace(/\s+/g, '');
-  const re = /([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/gi;
-  let m;
-  while ((m = re.exec(limpa))) {
-    if (m[3]) {
-      const sinal = m[1] === '-' ? -1 : 1;
-      const qtd = Math.min(100, (Number(m[2]) || 1) * (critico ? 2 : 1));
-      const faces = Number(m[3]);
-      const rolados = Array.from({ length: qtd }, () => dado(faces));
-      const trocas = [];
-      if (rerrolar12) rolados.forEach((v, k) => { if (v <= 2) { rolados[k] = dado(faces); trocas.push(`${v}→${rolados[k]}`); } });
-      total += sinal * rolados.reduce((s, x) => s + x, 0);
-      partes.push(`${sinal < 0 ? '− ' : partes.length ? '+ ' : ''}${qtd}d${faces} [${rolados.join(', ')}]${trocas.length ? ` (rolou de novo ${trocas.join(', ')})` : ''}`);
-    } else if (m[5]) {
-      const v = (m[4] === '-' ? -1 : 1) * Number(m[5]);
-      total += v;
-      partes.push(v < 0 ? `− ${-v}` : `${partes.length ? '+ ' : ''}${v}`);
-    }
-  }
-  return { total: Math.max(0, total), detalhe: partes.join(' ') };
-}
-
 let rolagem = null; // { tipo: 'd20' | 'dano' | 'morte', titulo, bonus, uid, vezes, modo, nota }
 const historicoRolagens = [];
 
@@ -4163,20 +2998,6 @@ function rolarAgora() {
 }
 
 // ---------- dados animados e vibração ----------
-
-const CHAVE_PREF_DADOS = 'ficha-dnd:dados';
-function prefDados() {
-  try { return { anim: true, vibrar: true, ...JSON.parse(localStorage.getItem(CHAVE_PREF_DADOS) || '{}') }; } catch { return { anim: true, vibrar: true }; }
-}
-function salvarPrefDados(p) {
-  try { localStorage.setItem(CHAVE_PREF_DADOS, JSON.stringify(p)); } catch { /* sem espaço: segue com o padrão */ }
-}
-
-function vibrar(padrao) {
-  if (prefDados().vibrar && navigator.vibrate) {
-    try { navigator.vibrate(padrao); } catch { /* aparelho sem vibração */ }
-  }
-}
 
 let animacaoDados = 0;
 
@@ -4297,12 +3118,6 @@ function rolarTeste(tipo, arg) {
   if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}`, bonus: get('resist', arg) });
   if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Iniciativa', bonus: get('iniciativa') });
   return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg) });
-}
-
-function resumoAcerto(a) {
-  if (a.modo === 'auto') return '<span>Acerta sempre</span>';
-  if (a.modo === 'resist') return `<span>CD <b data-calc="cdAtaque:${a.uid}"></b> <small>${esc(nomeAtr(a.resistAtr) || '')}</small></span>`;
-  return `<span>Acerto <b data-calc="acerto:${a.uid}"></b></span>`;
 }
 
 // ---------- ataques prontos: armas, magias e sopro ----------
