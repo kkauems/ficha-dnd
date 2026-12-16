@@ -1,0 +1,86 @@
+// Cartões recolhíveis: toque no título mostra ou esconde o conteúdo. Também põe os cartões na ordem salva.
+import { abaAtual } from '../nucleo/estado.js';
+import { $, $$ } from '../nucleo/utilidades.js';
+import { ajustarAltura } from '../nucleo/campos.js';
+import { destacar } from '../interface.js';
+import { ordemSalva, ordenarPor } from './ordem.js';
+
+const CHAVE_CARTOES = 'ficha-dnd:cartoes';
+const estadoCartoes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_CARTOES)) || {}; } catch { return {}; } })();
+const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+
+/** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
+function comecaRecolhido(aba, titulo, sec) {
+  if (aba === 'caracteristicas') return titulo !== 'Suas características e talentos' && !/faltam/i.test(sec.textContent);
+  if (aba === 'ficha') return Boolean(sec.querySelector('h2 small')) && /\d+\s*m$/.test(sec.querySelector('h2 small').textContent.trim()); // raça
+  if (aba === 'combate' && titulo === 'Condições') return !sec.querySelector('[aria-pressed="true"]');
+  if (aba === 'diario' && (titulo === 'Sessões' || titulo === 'NPCs conhecidos')) return Number(sec.querySelector('h2 small')?.textContent) > 3;
+  if (aba === 'ajustes' && titulo === 'Instalar no celular') return true;
+  return false;
+}
+
+/** Nome de cada cartão para a ordem: o título ou, sem título, os rótulos de dentro (ex.: "CA, Iniciativa"). */
+function marcarCartoes(painel) {
+  let semTitulo = 0;
+  for (const sec of $$(':scope > section.cartao', painel)) {
+    const titulo = sec.dataset.cartao ? $(':scope > h2 > .h2-titulo', sec)?.textContent.trim() || sec.dataset.cartao.slice(abaAtual.length + 1) : '';
+    sec.dataset.ordem = sec.dataset.cartao ? sec.dataset.cartao.slice(abaAtual.length + 1) : `sem-titulo-${semTitulo++}`;
+    const rotulos = $$('small, .campo > span', sec).map((e) => e.firstChild?.textContent?.trim()).filter(Boolean).slice(0, 3);
+    sec.dataset.nomeOrdem = titulo || (rotulos.length ? rotulos.join(', ') : 'Cartão sem título');
+  }
+}
+
+/** Reordena os cartões do painel pela ordem salva. Outros elementos ficam onde estão. */
+export function ordenarCartoes(painel) {
+  marcarCartoes(painel);
+  const secs = $$(':scope > section.cartao', painel);
+  const salva = ordemSalva.cartoes[abaAtual];
+  if (!salva?.length || secs.length < 2) return;
+  const novas = ordenarPor(secs, (s) => s.dataset.ordem, salva);
+  const marcas = secs.map((s) => { const m = document.createComment(''); s.replaceWith(m); return m; });
+  marcas.forEach((m, i) => m.replaceWith(novas[i]));
+}
+
+export function prepararCartoes(painel) {
+  if (!painel) return;
+  for (const sec of $$(':scope > section.cartao, :scope > .grade-cartoes > section.cartao', painel)) {
+    const h2 = $(':scope > h2', sec);
+    const titulo = h2 && tituloCartao(h2);
+    if (!titulo) continue;
+    // O título vira um elemento próprio, para os números e links ao lado quebrarem
+    // para a linha de baixo inteiros, em vez de empilhar palavra por palavra.
+    if (!$(':scope > .h2-titulo', h2)) {
+      const span = document.createElement('span');
+      span.className = 'h2-titulo';
+      for (const n of [...h2.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.matches('small, button, a'))) span.appendChild(n); else break; }
+      h2.prepend(span);
+    }
+    const chave = `${abaAtual}:${titulo}`;
+    const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(abaAtual, titulo, sec);
+    sec.classList.add('recolhivel');
+    sec.classList.toggle('recolhido', fechado);
+    sec.dataset.cartao = chave;
+    h2.setAttribute('role', 'button');
+    h2.setAttribute('tabindex', '0');
+    h2.setAttribute('aria-expanded', String(!fechado));
+  }
+}
+
+export function alternarCartao(sec, abrir = sec.classList.contains('recolhido')) {
+  sec.classList.toggle('recolhido', !abrir);
+  $(':scope > h2', sec)?.setAttribute('aria-expanded', String(abrir));
+  if (abrir) destacar(sec, 'anim-cartao');
+  estadoCartoes[sec.dataset.cartao] = !abrir;
+  try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
+  for (const t of $$('textarea', sec)) ajustarAltura(t);
+}
+
+document.addEventListener('click', (ev) => {
+  const h2 = ev.target.closest('section.recolhivel > h2');
+  if (!h2 || ev.target.closest('button, a, input, select, label, [data-calc]')) return;
+  alternarCartao(h2.parentElement);
+});
+document.addEventListener('keydown', (ev) => {
+  const h2 = ev.target.closest?.('section.recolhivel > h2');
+  if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
+});

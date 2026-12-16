@@ -1,0 +1,55 @@
+// Janelas (folhas): descem animadas ao fechar e, ao fechar a última, a página volta para onde estava.
+
+let rolagemAntesDaJanela = null;
+/** A pessoa mudou de lugar (outra aba, outra tela): não volta para a rolagem de antes da janela. */
+export function esquecerRolagemDaJanela() { rolagemAntesDaJanela = null; }
+
+const fecharNativo = HTMLDialogElement.prototype.close;
+const abrirNativo = HTMLDialogElement.prototype.showModal;
+const DURACAO_FECHAR = 200;
+HTMLDialogElement.prototype.close = function fecharAnimado(valor) {
+  if (!this.open) return;
+  const semAnimacao = !this.classList.contains('folha') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (semAnimacao) return fecharNativo.call(this, valor);
+  if (this._fechando) return;
+  this.classList.add('fechando');
+  this._fechando = setTimeout(() => {
+    this._fechando = null;
+    this.classList.remove('fechando');
+    fecharNativo.call(this, valor);
+  }, DURACAO_FECHAR);
+};
+HTMLDialogElement.prototype.showModal = function abrirAnimado() {
+  if (this._fechando) {
+    // Reaberta enquanto descia: cancela o fechamento e sobe de novo.
+    clearTimeout(this._fechando);
+    this._fechando = null;
+    this.classList.remove('fechando');
+    return;
+  }
+  // Guarda onde a página estava: no iPhone o teclado de um campo da janela rola a página por baixo.
+  if (!document.querySelector('dialog[open]')) rolagemAntesDaJanela = window.scrollY;
+  return abrirNativo.call(this);
+};
+// Ao fechar a última janela, a página volta para onde estava antes de abrir.
+document.addEventListener('close', (ev) => {
+  if (!(ev.target instanceof HTMLDialogElement) || rolagemAntesDaJanela === null) return;
+  if (document.querySelector('dialog[open]')) return;
+  const y = rolagemAntesDaJanela;
+  rolagemAntesDaJanela = null;
+  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}, true);
+// Botões de formulário method="dialog" e a tecla Esc também passam pela animação.
+document.addEventListener('submit', (ev) => {
+  const form = ev.target;
+  const dlg = form.closest?.('dialog.folha');
+  if (ev.defaultPrevented || !dlg || form.getAttribute('method') !== 'dialog') return;
+  ev.preventDefault();
+  dlg.close(ev.submitter?.value ?? '');
+});
+document.addEventListener('cancel', (ev) => {
+  const dlg = ev.target;
+  if (ev.defaultPrevented || !dlg.matches?.('dialog.folha')) return;
+  ev.preventDefault();
+  dlg.close('');
+}, true);
