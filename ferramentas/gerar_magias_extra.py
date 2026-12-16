@@ -1,13 +1,17 @@
 """Gera dados extras das magias do SRD 5.1 (5e-bits/5e-database, CC-BY-4.0).
 
-Uso: python3 -I gerar_magias_extra.py <5e-SRD-Spells.json> <pasta js/dados>
+Uso: python3 -I gerar_magias_extra.py <5e-SRD-Spells.json> <pasta data>
 
-- descricoes.js: texto das magias (em inglês, como no SRD), carregado só quando a pessoa abre uma magia.
-- ataques-magia.js: dano, tipo de dano e se é jogada de ataque ou teste de resistência.
+- ferramentas/referencia/descricoes-en.json: texto das magias em inglês, como no SRD (referência para a
+  tradução em data/descricoes-pt.json; o app não usa).
+- <pasta data>/ataques-magia.json: dano, tipo de dano e se é jogada de ataque ou teste de resistência.
 """
 import json
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from json_linhas import gravar  # noqa: E402
 
 origem, destino = sys.argv[1], sys.argv[2]
 magias = json.load(open(origem, encoding='utf-8'))
@@ -48,10 +52,7 @@ for m in magias:
         a['dano'] = porEspaco[menor]
     ataques[m['index']] = a
 
-with open(os.path.join(destino, 'descricoes.js'), 'w', encoding='utf-8') as f:
-    f.write('// Texto das magias do SRD 5.1 (em inglês). Fonte: 5e-bits/5e-database, CC-BY-4.0.\n')
-    f.write('export const DESCRICOES = ' + json.dumps(descricoes, ensure_ascii=False, separators=(',', ':')) + ';\n')
-with open(os.path.join(destino, 'ataques-magia.js'), 'w', encoding='utf-8') as f:
-    f.write('// Dano das magias do SRD 5.1 para montar ataques prontos. Fonte: 5e-bits/5e-database, CC-BY-4.0.\n')
-    f.write('export const ATAQUES_MAGIA_SRD = ' + json.dumps(ataques, ensure_ascii=False, separators=(',', ':')) + ';\n')
+# Fonte: 5e-bits/5e-database, CC-BY-4.0.
+gravar(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'referencia', 'descricoes-en.json'), descricoes)
+gravar(os.path.join(destino, 'ataques-magia.json'), ataques)
 print(len(descricoes), 'descrições,', len(ataques), 'magias com dano')

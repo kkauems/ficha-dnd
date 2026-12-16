@@ -1,12 +1,16 @@
-"""Gera js/dados/criaturas.js: familiares, montarias e bestas do SRD 5.1 em português.
+"""Gera data/criaturas.json: familiares, montarias e bestas do SRD 5.1 em português.
 
-Uso: python3 ferramentas/gerar_criaturas.py /tmp/srd/5e-SRD-Monsters.json ferramentas/criaturas_pt.txt js/dados/criaturas.js
+Uso: python3 ferramentas/gerar_criaturas.py /tmp/srd/5e-SRD-Monsters.json ferramentas/criaturas_pt.txt data/criaturas.json
 
 O texto em português (traços e ações) fica em ferramentas/criaturas_pt.txt, traduzido para esta ficha.
 """
 import json
 import re
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from json_linhas import gravar  # noqa: E402
 
 GRUPOS = {
     'familiar': 'bat cat crab frog hawk lizard octopus owl poisonous-snake quipper rat raven sea-horse spider weasel',
@@ -83,10 +87,8 @@ def main(monstros, texto_pt, destino):
                 'tracos': [{'n': n, 'd': d} for n, d in p['T']],
                 'acoes': acoes,
             })
-    js = ('// Familiares, montarias e bestas do SRD 5.1 (CC-BY-4.0), com traços e ações traduzidos para esta ficha.\n'
-          '// Gerado por ferramentas/gerar_criaturas.py. Não edite à mão.\n'
-          'export const CRIATURAS = ' + json.dumps(lista, ensure_ascii=False, separators=(',', ':')) + ';\n')
-    open(destino, 'w', encoding='utf-8').write(js)
+    # Familiares, montarias e bestas do SRD 5.1 (CC-BY-4.0). Não edite o JSON à mão: rode o gerador.
+    js = gravar(destino, lista)
     print(len(lista), 'criaturas,', len(js), 'bytes')
 
 
