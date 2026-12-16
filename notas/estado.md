@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 16/12/2026 (versão do app: ficha-v76).
+Atualizado em 16/12/2026 (versão do app: ficha-v77).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -15,13 +15,14 @@ Atualizado em 16/12/2026 (versão do app: ficha-v76).
 - Etapa 1 (16/12/2026): css/estilo.css dividido em 11 arquivos em css/ (todos abaixo de 300 linhas). Estilos calculados idênticos antes e depois em 38 vistas (ficha e mestre, claro e escuro), sem erros no console.
 - Etapa 2 (16/12/2026): dados do jogo de js/dados/*.js movidos para data/*.json (10 arquivos, um registro por linha); a descrição em inglês foi para ferramentas/referencia/. Carregamento em js/dados/carregar.js; opcoes.js e subclasses.js ficaram só com as funções. Geradores em ferramentas/ escrevem JSON (ferramentas/json_linhas.py). Dados idênticos aos antigos (comparação em node, funções avaliadas nos níveis 0 a 20), 38 vistas iguais, sem erros no console, e o app abre e carrega descrições e monstros offline pelo service worker.
 - Etapa 3 (16/12/2026): testes automáticos em testes/*.test.js (node --test, sem dependências), 46 testes passando: modificador, proficiência, nível de conjurador (classe única e multiclasse), tabela de espaços, pacto, círculo máximo, recursos de classe, Fonte de Magia, consistência de ids, efeitos de magia (CA, deslocamento, duração), normalizar() (migração v1, limites, limpeza) e escolhas/subclasses de js/dados/. Nenhum arquivo do app mudou.
+- Etapa 4 (16/12/2026): começou a divisão de js/app.js (5971 → 5699 linhas) em js/nucleo/: estado.js (ficha e aba atuais como ligação viva, trocadas só por definirFicha/definirAba; salvar, salvarAgora e desenhar), acoes.js (registro de ações: registrar('nome', fn); o aoClicar procura no registro antes do switch antigo), calculos.js (AUTO, get, valores personalizados, formatar, rótulos, bônus de itens mágicos, estilos de luta e características), catalogo.js (lista de magias e magias de subclasse) e utilidades.js ($, $$, esc, caminhos). Novos testes em testes/calculos.test.js e testes/acoes.test.js (59 testes passando). Mesmos valores calculados que o main numa ficha multiclasse com itens e estilos, 38 vistas iguais, sem erros no console.
 
 ## O que está quebrado
-- Nenhum erro conhecido. Os cálculos que ainda estão dentro de js/app.js (CA, ataques, perícias na tela) não têm testes; ganham na etapa 4, quando forem para js/nucleo/calculos.js.
+- Nenhum erro conhecido. A CA (caBase, efeitos ativos) ainda está em js/app.js, sem testes; vai para fora na etapa 6 (efeitos ativos).
+- O registro de ações ainda não tem nenhuma ação: cada etapa seguinte move os `case` da sua área do switch do aoClicar para registrar() no módulo novo.
 - Fúria do bárbaro no nível 20 mostra 6 usos; no Livro do Jogador 2014 é ilimitada (comportamento mantido, só registrado).
 
 ## Pendências (uma por conversa)
-- Dividir js/app.js: estado compartilhado, cálculos e registro de ações (etapa 4).
 - Dividir js/app.js: abas Ficha, Perícias e Características (etapa 5).
 - Dividir js/app.js: combate, descansos, efeitos ativos e bônus recebidos (etapa 6).
 - Dividir js/app.js: magias (seletor, descrição, conjurar) e ataques prontos (etapa 7).
