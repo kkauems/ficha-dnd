@@ -1,0 +1,193 @@
+/* ---------- combate ---------- */
+
+.pv-placar { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+.pv-atual { font-size: var(--t-placar); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; line-height: 1; }
+.pv-max { font-size: var(--t-numero-p); color: var(--suave); }
+.pv-temp { font-size: var(--t-corpo); color: var(--info); margin-left: 6px; }
+.pv-acoes { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 8px; margin-bottom: 12px; }
+.pv-acoes input { text-align: center; font-size: var(--t-titulo); font-weight: 700; }
+
+.estatisticas { margin-bottom: 12px; }
+.estat {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 8px 4px; border-radius: var(--r-l); background: var(--cartao-2); min-height: 82px;
+}
+.estat input { text-align: center; font-size: var(--t-numero-p); font-weight: 700; border: 0; background: transparent; padding: 2px; min-height: 40px; }
+.estat b { font-size: var(--t-numero-m); font-variant-numeric: lining-nums tabular-nums; min-height: 40px; display: flex; align-items: center; }
+.estat small { font-size: var(--t-legenda); color: var(--suave); }
+
+.lista-ataques, .lista-magias, .lista-itens { display: flex; flex-direction: column; gap: 10px; }
+.ataque, .magia { background: var(--cartao-2); border-radius: var(--r-l); padding: 10px; }
+.ataque-topo { display: flex; gap: 8px; align-items: center; }
+.ataque-topo input:not([type="checkbox"]) { flex: 1; font-weight: 600; }
+.resumo-ataque { display: flex; gap: 16px; padding: 8px 2px 0; color: var(--suave); font-size: var(--t-corpo-p); flex-wrap: wrap; }
+.resumo-ataque b { color: var(--texto); font-size: var(--t-sub); }
+
+/* ---------- magias ---------- */
+
+.lista-espacos li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.lista-espacos .nivel { width: 28px; font-weight: 700; color: var(--suave); }
+.lista-espacos .restam { margin-left: auto; font-size: var(--t-apoio); color: var(--suave); white-space: nowrap; }
+.pips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pip {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 2px solid var(--destaque); background: var(--destaque);
+  cursor: pointer; padding: 0;
+}
+.pip.usado { background: transparent; border-color: var(--borda); }
+.grade-espacos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.grade-espacos input { text-align: center; padding: 6px; }
+.subtitulo { color: var(--suave); font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+.preparada-vazio { width: 22px; flex: none; }
+
+/* ---------- itens ---------- */
+
+.moedas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.moeda { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.moeda small { font-size: var(--t-legenda); font-weight: 700; color: var(--suave); }
+.moeda input { text-align: center; padding: 6px 2px; }
+.item { display: grid; grid-template-columns: 1fr 58px 64px 44px; gap: 6px; align-items: end; }
+.item .mini { display: flex; flex-direction: column; gap: 2px; }
+.item .mini small { font-size: var(--t-micro); color: var(--suave); text-align: center; }
+.item .mini input { text-align: center; padding: 6px 2px; }
+.alerta { color: var(--perigo); font-weight: 700; }
+
+/* ---------- navegação inferior ---------- */
+
+.abas {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--nav-fundo);
+  border-top: 1px solid var(--borda);
+}
+.aba {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  height: var(--nav);
+  background: none; border: 0; cursor: pointer;
+  font-size: var(--t-micro); color: var(--suave);
+}
+.aba span { font-size: var(--t-titulo); filter: grayscale(1) opacity(0.7); }
+.aba[aria-current="page"] { color: var(--destaque); font-weight: 700; }
+.aba[aria-current="page"] span { filter: none; }
+
+@media (min-width: 700px) {
+  .atributos { grid-template-columns: repeat(6, 1fr); }
+}
+
+.magia details .campo + .campo { margin-top: 10px; }
+
+/* ---------- classes ---------- */
+
+.lista-classes { display: flex; flex-direction: column; gap: 10px; }
+.classe { background: var(--cartao-2); border-radius: var(--r-l); padding: 10px; }
+.classe-topo { display: grid; grid-template-columns: 1fr 72px auto; gap: 8px; align-items: end; }
+.classe-topo .mini, .lista-dv .mini { display: flex; flex-direction: column; gap: 2px; }
+.classe-topo .mini small { font-size: var(--t-micro); color: var(--suave); text-align: center; }
+.classe-topo .mini input { text-align: center; }
+.classe .grade-2 .largo { grid-column: 1 / -1; }
+.classe .marcador { min-height: 36px; }
+
+h3 { margin: 14px 0 6px; font-size: var(--t-apoio); color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.lista-dv li { display: grid; grid-template-columns: 1fr 72px 52px; gap: 8px; align-items: center; min-height: 48px; padding: 8px 0; }
+.lista-dv li + li { border-top: 1px solid var(--borda); }
+.lista-dv input { text-align: center; }
+.lista-dv small { color: var(--suave); }
+.dica.fora { margin: 0 4px; }
+.magia .grade-2 { margin-bottom: 10px; }
+
+/* ---------- números personalizáveis ---------- */
+
+[data-calc] { cursor: pointer; border-radius: 6px; }
+[data-calc]:active { background: color-mix(in srgb, var(--destaque) 15%, transparent); }
+.personalizado { color: var(--destaque) !important; text-decoration: underline dotted; text-underline-offset: 4px; }
+.dica.abaixo { margin: 10px 0 0; }
+
+dialog.folha {
+  width: min(100%, 520px);
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid var(--borda);
+  border-radius: 18px 18px 0 0;
+  background: var(--cartao);
+  color: var(--texto);
+}
+dialog.folha::backdrop { background: rgba(0, 0, 0, 0.55); }
+dialog.folha h2 { text-transform: none; letter-spacing: 0; font-size: var(--t-sub); }
+dialog.folha .campo { margin-bottom: 12px; }
+dialog.folha input { font-size: var(--t-titulo); text-align: center; }
+.botao.destaque { background: var(--destaque); color: var(--sobre-destaque); border-color: var(--destaque); }
+.botao.fantasma { background: transparent; border-color: transparent; color: var(--suave); }
+dialog.folha .botoes { display: flex; }
+dialog.folha .botoes > * { flex: 1; }
+
+/* ---------- organizar magias, etiquetas e descrições ---------- */
+
+.lista-magias .subtitulo {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 8px; padding: 6px 10px;
+  border-radius: var(--r-s);
+  background: color-mix(in srgb, var(--destaque) 12%, transparent);
+  color: var(--destaque); font-weight: 700;
+}
+.lista-magias .subtitulo:first-child { margin-top: 0; }
+.lista-magias .subtitulo small {
+  min-width: 24px; padding: 1px 8px; border-radius: var(--r-pilula);
+  background: var(--fundo); color: var(--suave); text-align: center; font-weight: 600;
+}
+.barra-lista { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: 6px; }
+.barra-lista .dica { margin: 0; }
+.controles-ordem { display: flex; gap: 4px; }
+.controles-ordem .icone { width: 38px; height: 40px; font-size: var(--t-corpo); }
+.controles-ordem .icone:disabled { opacity: 0.3; }
+.controles-ordem .icone.ativo { border-color: var(--destaque); }
+.magia.oculta { opacity: 0.5; }
+.botoes-detalhe { display: flex; gap: 8px; margin-top: 10px; }
+.botoes-detalhe .botao { flex: 1; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag {
+  --cor: #888;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: var(--r-pilula);
+  border: 1px solid var(--cor);
+  font-size: var(--t-apoio); line-height: 1.3;
+  white-space: nowrap;
+}
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); }
+.tag.todas::before { display: none; }
+.tag[role="button"] { cursor: pointer; min-height: 34px; padding: 4px 12px; }
+/* Etiqueta que é botão: sem o fundo cinza padrão do navegador (parecia desativada). */
+button.tag { background: transparent; color: var(--texto); cursor: pointer; font-family: inherit; }
+.tag[aria-pressed="false"] { border-color: var(--borda); color: var(--suave); }
+.tag[aria-pressed="true"] { background: var(--cartao-2); color: var(--texto); font-weight: 600; }
+.tag.todas[aria-pressed="true"] { border-color: var(--destaque); }
+.tags.filtro { margin: 0 2px; }
+.tags.seletor { margin-top: 2px; }
+
+.lista-etiquetas { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.linha-etiqueta { display: grid; grid-template-columns: 48px 1fr 44px; gap: 8px; align-items: center; }
+.linha-etiqueta input[type="color"] { width: 48px; height: 44px; padding: 2px; border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--fundo); }
+
+.desc-ataque {
+  margin: 8px 2px 0; padding-left: 10px;
+  border-left: 3px solid var(--destaque);
+  color: var(--texto); font-size: var(--t-corpo-p);
+  white-space: pre-line;
+}
+.magia .grade-2 { align-items: end; }
+
+/* nome da magia alinhado à esquerda; "Prep." e controles à direita */
+.magia-topo { display: flex; align-items: center; gap: 8px; }
+.magia-topo > input { flex: 1; min-width: 0; font-weight: 600; }
+.prep { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; width: 44px; cursor: pointer; }
+.prep small { font-size: var(--t-micro); color: var(--suave); }
+.lista-magias .subtitulo { gap: 8px; }
+.lista-magias .subtitulo span { flex: 1; }
+.olho {
+  min-height: 32px; padding: 4px 12px; border-radius: var(--r-pilula);
+  border: 1px solid color-mix(in srgb, var(--destaque) 40%, transparent); background: transparent;
+  color: var(--destaque); font-size: var(--t-apoio); font-weight: 600; cursor: pointer;
+}
+.olho[aria-pressed="true"] { background: var(--destaque); color: var(--sobre-destaque); }

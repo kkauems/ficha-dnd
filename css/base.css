@@ -1,0 +1,124 @@
+/* =====================================================================
+   Sistema de design da Ficha D&D (documentado em "Design system da Ficha D&D").
+   Ideia: a ficha de papel. Rótulo pequeno e quieto, valor grande em serifa.
+   Ouro é para o que se toca ou está ativo, não para enfeite.
+   ===================================================================== */
+@font-face {
+  font-family: "Alegreya"; src: url("../fontes/alegreya.woff2") format("woff2");
+  font-weight: 400 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya Sans"; src: url("../fontes/alegreya-sans-400.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya Sans"; src: url("../fontes/alegreya-sans-500.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya Sans"; src: url("../fontes/alegreya-sans-700.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Alegreya Sans"; src: url("../fontes/alegreya-sans-800.woff2") format("woff2");
+  font-weight: 800; font-style: normal; font-display: swap;
+}
+
+:root {
+  /* Cor: noite de mesa (azul-tinta, texto cor de pergaminho). */
+  --fundo: #0f151e;      /* página e poços (onde ficam os valores) */
+  --cartao: #161e2a;     /* superfície dos cartões */
+  --cartao-2: #1e2836;   /* blocos dentro do cartão e botões */
+  --borda: #2b3646;
+  --texto: #ede6d6;
+  --suave: #9aa4b4;
+  --destaque: #e3b54a;   /* trocado pelo tema (Ajustes › Aparência) */
+  --perigo: #ee6b5f;
+  --sucesso: #5cc48d;
+  --aviso: #f0a64a;
+  --info: #82b4ff;
+  --link: #8fb8ff;
+  --sobre-destaque: #1b1608;
+  --topo-fundo: rgba(15, 21, 30, 0.94);
+  --nav-fundo: rgba(15, 21, 30, 0.97);
+  --toast-fundo: #1e2836;
+  --veu: rgba(5, 8, 12, 0.62);
+
+  /* Alegreya Sans tem olho pequeno: a escala fica 1px acima do usual para ler bem na mesa. */
+  /* Tipo: uma família só (Alegreya), em duas vozes: Sans para a interface, serifa para títulos e números. */
+  --fonte-ui: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fonte-livro: "Alegreya", Georgia, "Times New Roman", serif;
+  --t-micro: 12px;
+  --t-legenda: 13px;
+  --t-apoio: 14px;
+  --t-corpo-p: 15px;
+  --t-corpo: 17px;
+  --t-sub: 19px;
+  --t-titulo: 21px;
+  --t-numero-p: 24px;
+  --t-numero-m: 28px;
+  --t-numero: 32px;
+  --t-numero-g: 40px;
+  --t-placar: 56px;
+
+  /* Espaço (múltiplos de 4) */
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px;
+
+  /* Cantos: quanto maior a peça, mais redondo. */
+  --r-s: 8px;        /* chips pequenos, barras */
+  --r-m: 10px;       /* campos */
+  --r-l: 12px;       /* botões e blocos dentro do cartão */
+  --r-xl: 16px;      /* cartões */
+  --r-folha: 22px;   /* janelas que sobem de baixo */
+  --r-pilula: 999px; /* etiquetas */
+  --raio: var(--r-xl);
+
+  /* Profundidade: cartões são planos; só o que flutua tem sombra. */
+  --sombra-folha: 0 -12px 40px rgba(0, 0, 0, 0.45);
+  --sombra-fab: 0 6px 18px rgba(0, 0, 0, 0.4);
+
+  /* Movimento */
+  --curva: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --nav: 64px;
+  color-scheme: dark;
+}
+
+/* Tema claro: papel frio e tinta azul. Escolhido em Ajustes ou seguindo o aparelho. */
+:root[data-tema="claro"] {
+  --fundo: #e8ecf1;
+  --cartao: #fbfcfd;
+  --cartao-2: #eef1f5;
+  --borda: #cfd6e0;
+  --texto: #152032;
+  --suave: #556073;
+  --perigo: #c23f2f;
+  --sucesso: #1f8550;
+  --aviso: #a8600a;
+  --info: #2a5fc0;
+  --link: #2a5fc0;
+  --topo-fundo: rgba(232, 236, 241, 0.94);
+  --nav-fundo: rgba(251, 252, 253, 0.97);
+  --toast-fundo: #ffffff;
+  --veu: rgba(21, 32, 50, 0.45);
+  --sombra-folha: 0 -12px 40px rgba(21, 32, 50, 0.18);
+  --sombra-fab: 0 6px 18px rgba(21, 32, 50, 0.22);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 400 var(--t-corpo)/1.45 var(--fonte-ui);
+  font-variant-numeric: lining-nums;
+  padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 16px);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }

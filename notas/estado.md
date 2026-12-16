@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 16/12/2026 (versão do app: ficha-v74).
+Atualizado em 16/12/2026 (versão do app: ficha-v75).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -11,11 +11,13 @@ Atualizado em 16/12/2026 (versão do app: ficha-v74).
 - Modo mesa, modo mestre, diário de campanha, companheiros, busca, guia rápido, temas.
 - Verificação de 16/12/2026: o app abre e navega por todas as abas sem erros no console.
 
+## Etapas concluídas
+- Etapa 1 (16/12/2026): css/estilo.css dividido em 11 arquivos em css/ (todos abaixo de 300 linhas). Estilos calculados idênticos antes e depois em 38 vistas (ficha e mestre, claro e escuro), sem erros no console.
+
 ## O que está quebrado
 - Nenhum erro conhecido. Não há testes automatizados, então regressões só aparecem usando o app.
 
 ## Pendências (uma por conversa)
-- Dividir css/estilo.css em arquivos por área (ver notas/proposta-divisao.md, etapa 1).
 - Mover dados do jogo de js/dados/*.js para data/*.json, uma entrada por linha (etapa 2).
 - Criar testes automáticos das regras (node --test, sem dependências) para cálculos e regras.js (etapa 3).
 - Dividir js/app.js: estado compartilhado, cálculos e registro de ações (etapa 4).

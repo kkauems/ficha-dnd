@@ -17,9 +17,9 @@
 - Outros módulos em `js/`: efeitos (magias ativas), compartilhar (link/QR), guia, interface (toasts/confirmação), recorte (foto), icones, tema.
 - `js/dados/*.js`: dados do jogo como módulos JS. ATENÇÃO: srd, descricoes, descricoes-pt, monstros, criaturas, livro e ataques-magia são UMA linha gigante (até 300 KB). Não use grep/cat direto nesses arquivos; use `grep -o '"id":"fireball"[^}]*' arquivo | head -c 2000`.
 - `js/lib`, `js/vendor`: bibliotecas de terceiros (qrcode, jsPDF, html2canvas). Nunca abrir.
-- `css/estilo.css` (~1900 linhas, dividir): estilos, seções `/* ---------- nome ---------- */`.
+- `css/*.css`: estilos em 11 arquivos carregados pelo index.html nesta ordem (a ordem importa): base (variáveis, temas, fontes), layout, ficha, componentes, abas, pdf, rolagem-mesa, recursos, topo-janelas, acrescimos, mestre.
 - `ferramentas/*.py`: geradores dos dados a partir do SRD (ver README).
 - `sw.js`: service worker offline. Ao mudar qualquer arquivo do app, aumente `VERSAO` em `sw.js`.
 - Rodar: `python3 -m http.server 8000` e abrir http://localhost:8000.
-- Testar: ainda não há testes automatizados. Por enquanto, abrir com Playwright e checar erros do console (`pageerror` e `console.error`).
+- Testar: ainda não há testes automatizados. `node ferramentas/verificar.js saida.json` (com o servidor rodando) passa por todas as abas e lista erros do console e uma assinatura de estilos por aba; rode antes e depois e compare com diff.
 - Estado e pendências: `notas/estado.md`.
