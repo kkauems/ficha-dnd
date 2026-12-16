@@ -7,7 +7,7 @@ import { ficha, definirFicha, salvarAgora, desenhar } from '../nucleo/estado.js'
 import { registrar } from '../nucleo/acoes.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { $, esc } from '../nucleo/utilidades.js';
-import { classePorUid, nomeClasse, maxRecurso, degrauTruque, get, calc } from '../nucleo/calculos.js';
+import { classePorUid, nomeClasse, maxRecurso, recursoIlimitado, degrauTruque, get, calc } from '../nucleo/calculos.js';
 import { listaCaracteristicas } from '../abas/caracteristicas.js';
 import { gruposDaClasse, grupoPorId } from '../abas/escolhas.js';
 import { ajustarQueda } from '../combate/vida.js';
@@ -23,7 +23,7 @@ function fotoNivel(c) {
     espacos: Array.from({ length: 9 }, (_, i) => calc.espaco(i)),
     pacto: calc.pacto(),
     truque: degrauTruque(),
-    recursos: ficha.recursos.map((r) => maxRecurso(r)),
+    recursos: ficha.recursos.map((r) => (recursoIlimitado(r) ? 'ilimitado' : maxRecurso(r))),
     grupos: Object.fromEntries(gruposDaClasse(c).map((g) => [g.id, g.qtd(Number(c.nivel) || 0, c)])),
     circulo: c.conj !== 'nenhuma' ? circuloMaximo(c) : 0,
   };

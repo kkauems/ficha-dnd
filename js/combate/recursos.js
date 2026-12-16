@@ -5,12 +5,13 @@ import { toast, destacar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $$, esc } from '../nucleo/utilidades.js';
-import { get, calc, classePorUid, presetDe, presetAtivo, maxRecurso, recargaDe } from '../nucleo/calculos.js';
+import { get, calc, classePorUid, presetDe, presetAtivo, maxRecurso, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { campo, texto, selecao, ordenavel, pipsEspacos } from '../nucleo/campos.js';
 
 export const TEXTO_RECARGA = { curto: 'descanso curto', longo: 'descanso longo', nenhum: 'sem recarga' };
 
 export function controleRecurso(r, i) {
+  if (recursoIlimitado(r)) return '<span class="pips"><small class="dica">Ilimitado</small></span>';
   const max = maxRecurso(r);
   const usados = Math.min(Math.max(0, r.usados), max);
   if (max <= 12) {
@@ -42,7 +43,7 @@ export function cartaoRecursos() {
         </div>
         <div class="recurso-uso">
           ${controleRecurso(r, i)}
-          <small class="restam">${livres} de ${temPreset ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}</small>
+          <small class="restam">${recursoIlimitado(r) ? 'Usos ilimitados' : `${livres} de ${temPreset ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}`}</small>
         </div>
         ${r.descricao?.trim() ? `<p class="desc-ataque">${esc(r.descricao.trim())}</p>` : ''}
         <details data-chave="recurso-${r.uid}">
