@@ -1,0 +1,88 @@
+// Campanhas no aparelho: chaves do localStorage, formato (normalizar), salvar, ler e criar.
+
+import { CONDICOES, novoUid } from '../regras.js';
+import { toast } from '../interface.js';
+import { M, novoId } from './estado.js';
+
+export const CH_INDICE = 'ficha-dnd:campanhas';
+export const CH_ATUAL = 'ficha-dnd:campanha';
+export const CH_MODO = 'ficha-dnd:modo';
+export const chCamp = (id) => `ficha-dnd:c:${id}`;
+
+export function lerJSON(chave) {
+  try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch { return null; }
+}
+export function gravar(chave, valor) {
+  try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch {
+    toast('Não foi possível salvar neste aparelho. Exporte um backup.', 'erro');
+    return false;
+  }
+}
+export const indice = () => (Array.isArray(lerJSON(CH_INDICE)) ? lerJSON(CH_INDICE) : []);
+
+export const TIPOS_MUNDO = [['npc', 'NPC', 'NPCs'], ['lugar', 'Lugar', 'Lugares'], ['faccao', 'Facção', 'Facções'], ['missao', 'Missão', 'Missões'], ['gancho', 'Gancho', 'Ganchos']];
+export const pjNovo = (x = {}) => ({
+  uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', ...x,
+});
+
+export function normalizarCamp(c) {
+  const txt = (v) => String(v ?? '');
+  const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+  const cb = c.combate || {};
+  return {
+    id: txt(c.id) || novoId(),
+    nome: txt(c.nome) || 'Campanha',
+    progressao: c.progressao === 'xp' ? 'xp' : 'marcos',
+    nivelGrupo: txt(c.nivelGrupo),
+    sessoes: lista(c.sessoes).map((x) => ({
+      uid: txt(x.uid) || novoUid(), titulo: txt(x.titulo), data: txt(x.data), objetivo: txt(x.objetivo), tesouros: txt(x.tesouros),
+      jogada: Boolean(x.jogada),
+      cenas: lista(x.cenas).map((c2) => ({ uid: txt(c2.uid) || novoUid(), t: txt(c2.t), feita: Boolean(c2.feita) })),
+      encontros: lista(x.encontros).map((e) => ({
+        uid: txt(e.uid) || novoUid(), nome: txt(e.nome),
+        inimigos: lista(e.inimigos).map((i) => ({ uid: txt(i.uid) || novoUid(), srd: txt(i.srd), nome: txt(i.nome), qtd: Math.max(1, Number(i.qtd) || 1), xp: Number(i.xp) || 0, ca: txt(i.ca), pv: Number(i.pv) || 0, des: Number(i.des) || 0 })),
+      })),
+    })),
+    mundo: lista(c.mundo).map((x) => ({
+      uid: txt(x.uid) || novoUid(), tipo: TIPOS_MUNDO.some(([k]) => k === x.tipo) ? x.tipo : 'npc', nome: txt(x.nome), texto: txt(x.texto),
+      etiquetas: txt(x.etiquetas), feita: Boolean(x.feita),
+    })),
+    diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros) })),
+    pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))),
+    combate: {
+      rodada: Math.max(1, Number(cb.rodada) || 1),
+      vez: cb.vez ? txt(cb.vez) : null,
+      lista: lista(cb.lista).map((x) => ({
+        uid: txt(x.uid) || novoUid(), tipo: x.tipo === 'pj' ? 'pj' : 'mon', ref: txt(x.ref), srd: txt(x.srd), nome: txt(x.nome),
+        ini: x.ini === '' || x.ini == null || !Number.isFinite(Number(x.ini)) ? '' : Number(x.ini),
+        desIni: Number(x.desIni) || 0, ca: txt(x.ca), pv: Number(x.pv) || 0, pvMax: Number(x.pvMax) || 0,
+        cond: Array.isArray(x.cond) ? x.cond.filter((k) => CONDICOES.some((cd) => cd.id === k)) : [],
+        ordem: Number(x.ordem) || 0,
+      })),
+    },
+  };
+}
+
+export function salvarCamp() {
+  if (!M.camp) return;
+  gravar(chCamp(M.camp.id), M.camp);
+}
+export function lerCamp(id) {
+  const c = lerJSON(chCamp(id));
+  return c && typeof c === 'object' ? normalizarCamp(c) : null;
+}
+export function listarCampanhas() {
+  return indice().map(lerCamp).filter(Boolean);
+}
+export function criarCampanha(nome) {
+  const c = normalizarCamp({ nome });
+  gravar(chCamp(c.id), c);
+  gravar(CH_INDICE, [...indice(), c.id]);
+  return c;
+}
+
+/** Salva e redesenha. */
+export function mudou() {
+  salvarCamp();
+  M.ctx.render();
+}

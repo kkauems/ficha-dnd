@@ -1,0 +1,67 @@
+// Testes de js/mestre/: formato da campanha, dificuldade dos encontros, ordem e turnos do combate
+// e o registro de ações (todo botão data-m do modo mestre tem quem o trate).
+import './apoio/fetch-local.js';
+import './apoio/dom-minimo.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+const memoria = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+globalThis.sessionStorage ??= memoria();
+globalThis.localStorage ??= memoria();
+
+const { M, acoes, editores, desenhos } = await import('../js/mestre/estado.js');
+await import('../js/mestre.js');
+const { normalizarCamp } = await import('../js/mestre/dados.js');
+const { dificuldade, niveisDoGrupo, xpDaSessao } = await import('../js/mestre/encontros.js');
+const { ordenados, proximoTurno } = await import('../js/mestre/combate.js');
+
+test('normalizarCamp completa o que falta e descarta o que não serve', () => {
+  const c = normalizarCamp({ nome: '', progressao: 'outra', mundo: [{ tipo: 'dragao', nome: 'X' }, null], combate: { rodada: 0, lista: [{ tipo: 'mon', ini: 'abc', cond: ['caido', 'inventada'] }] } });
+  assert.equal(c.nome, 'Campanha');
+  assert.equal(c.progressao, 'marcos');
+  assert.equal(c.mundo.length, 1);
+  assert.equal(c.mundo[0].tipo, 'npc');
+  assert.equal(c.combate.rodada, 1);
+  assert.equal(c.combate.lista[0].ini, '');
+  assert.deepEqual(c.combate.lista[0].cond, ['caido']);
+});
+
+test('dificuldade usa os níveis dos cartões e o multiplicador pela quantidade', () => {
+  M.camp = normalizarCamp({ pjs: [{ classe: 'Guerreiro 3' }, { classe: 'Mago 2 / Clérigo 1' }, { classe: 'Ladino 3' }, { classe: 'Bardo 3' }] });
+  assert.deepEqual(niveisDoGrupo(), [3, 3, 3, 3]);
+  // 4 goblins (50 XP) = 200 XP × 2 = 400 ajustado: passa do fácil (4 × 75) e não chega ao médio (4 × 150).
+  const e = { inimigos: [{ qtd: 4, xp: 50 }] };
+  assert.deepEqual(dificuldade(e), { xp: 200, ajustado: 400, nivel: 'fácil', lim: [300, 600, 900, 1600], semInfo: false });
+  M.camp.nivelGrupo = '5';
+  assert.equal(dificuldade({ inimigos: [{ qtd: 1, xp: 2300 }] }).nivel, 'médio'); // nível 5: médio a partir de 4 × 500
+  assert.equal(xpDaSessao({ encontros: [e, { inimigos: [{ qtd: 2, xp: 100 }] }] }), 400);
+  M.camp = normalizarCamp({});
+  assert.equal(dificuldade(e).semGrupo, true);
+});
+
+test('ordem de iniciativa e turnos pulam quem caiu', () => {
+  M.camp = normalizarCamp({ combate: { lista: [
+    { uid: 'a', tipo: 'mon', nome: 'A', ini: 10, pv: 5, pvMax: 5, ordem: 1 },
+    { uid: 'b', tipo: 'mon', nome: 'B', ini: 18, pv: 0, pvMax: 5, ordem: 2 },
+    { uid: 'c', tipo: 'pj', nome: 'C', ini: '', ordem: 3 },
+    { uid: 'd', tipo: 'mon', nome: 'D', ini: 10, desIni: 3, pv: 5, pvMax: 5, ordem: 4 },
+  ] } });
+  assert.deepEqual(ordenados().map((x) => x.uid), ['b', 'd', 'a', 'c']);
+  M.camp.combate.vez = 'd';
+  proximoTurno(1);
+  assert.equal(M.camp.combate.vez, 'a');
+  proximoTurno(1);
+  assert.equal(M.camp.combate.vez, 'c');
+  proximoTurno(-1);
+  proximoTurno(-1);
+  assert.equal(M.camp.combate.vez, 'd');
+  proximoTurno(-1); // na rodada 1 não volta antes do primeiro
+  assert.equal(M.camp.combate.vez, 'd');
+});
+
+test('todo botão do modo mestre tem ação registrada e toda sub-aba tem desenho', () => {
+  const nomes = 'aba abrir-campanha add-grupo add-monstro comecar cond cond-alternar encerrar encontro-combate enviar-diario etiqueta excluir-campanha excluir-diario excluir-mundo excluir-pj excluir-sessao exportar filtro-mundo grupo-m importar inimigo-encontro ir-combate limpar-busca limpar-ini monstro-mao nova-campanha nova-cena nova-sessao novo-diario novo-encontro novo-mundo novo-pj or-mover or-padrao organizar painel pegar-ficha pegar-monstro pj-local proximo pv pv-aplicar pv-cheio qtd regra regras rolar-ini sair sessao-jogada tirar tirar-cena tirar-encontro tirar-inimigo ver-pj voltar-turno'.split(' ');
+  assert.deepEqual(Object.keys(acoes).sort(), nomes.sort());
+  assert.deepEqual(Object.keys(desenhos).sort(), ['campanha', 'combate', 'diario', 'grupo', 'mundo', 'preparo']);
+  assert.equal(editores.length, 11);
+});

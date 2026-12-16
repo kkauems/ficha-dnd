@@ -1,0 +1,144 @@
+// Campanha: entrar e sair do modo mestre, aba Campanha, lista de campanhas, backup e exclusão.
+
+import { toast, confirmar, destacar } from '../interface.js';
+import { ic } from '../icones.js';
+import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
+import { CH_INDICE, CH_ATUAL, CH_MODO, chCamp, gravar, indice, normalizarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
+import { nivelMedio } from './encontros.js';
+
+export const ativo = () => Boolean(M.camp);
+export const nomeCampanha = () => M.camp?.nome || '';
+
+export function entrar(id) {
+  const c = lerCamp(id);
+  if (!c) return toast('Não encontrei essa campanha', 'erro');
+  M.camp = c;
+  localStorage.setItem(CH_MODO, 'mestre');
+  localStorage.setItem(CH_ATUAL, c.id);
+  M.ctx.render();
+  window.scrollTo(0, 0);
+  destacar($('#painel'), 'anim-aba');
+}
+
+export function sair() {
+  salvarCamp();
+  M.camp = null;
+  localStorage.removeItem(CH_MODO);
+  document.body.classList.remove('modo-mestre');
+  $('#chip-rodada').hidden = true;
+  $('.topo-status').hidden = false;
+  if (M.navOriginal) { $('.abas').innerHTML = M.navOriginal; M.navOriginal = ''; }
+  const barra = $('#barra-sub');
+  if (barra) { barra.innerHTML = ''; delete barra.dataset.grupo; }
+}
+
+function abaCampanha() {
+  return `
+    <section class="cartao">
+      <h2>Campanha</h2>
+      <label class="campo"><span>Nome</span><input data-m-camp="nome" value="${esc(M.camp.nome)}" autocomplete="off"></label>
+      <label class="campo m-espaco"><span>Progressão</span>
+        <select data-m-camp="progressao">
+          <option value="marcos" ${M.camp.progressao === 'marcos' ? 'selected' : ''}>Por marcos</option>
+          <option value="xp" ${M.camp.progressao === 'xp' ? 'selected' : ''}>Por XP</option>
+        </select></label>
+      <label class="campo m-espaco"><span>Nível do grupo (vazio: soma os níveis escritos nos cartões)</span><input data-m-camp="nivelGrupo" value="${esc(M.camp.nivelGrupo)}" inputmode="numeric" placeholder="${nivelMedio() || 'Ex.: 3'}"></label>
+      <button type="button" class="botao largo" data-m="regras">${ic('livro')} Regras das condições</button>
+    </section>
+    <section class="cartao">
+      <h2>Backup da campanha</h2>
+      <p class="dica">A campanha fica salva só neste aparelho, separada das fichas. Guarde uma cópia de vez em quando.</p>
+      <div class="botoes">
+        <button type="button" class="botao" data-m="exportar">Exportar</button>
+        <button type="button" class="botao" data-m="importar">Importar</button>
+      </div>
+    </section>
+    <section class="cartao">
+      <h2>Sair do modo mestre</h2>
+      <button type="button" class="botao largo destaque" data-m="sair">Voltar para as fichas</button>
+      <button type="button" class="botao largo perigo" data-m="excluir-campanha">Excluir esta campanha</button>
+    </section>`;
+}
+
+/** Bloco da janela de personagens: as campanhas e o botão de criar. */
+export function htmlCampanhas() {
+  const lista = listarCampanhas();
+  return `
+    <p class="dica">Modo mestre: iniciativa, inimigos e o grupo à vista. Os jogadores não precisam do app.</p>
+    ${lista.length ? `<ul class="lista-personagens">${lista.map((c) => `
+      <li class="personagem ${M.camp?.id === c.id ? 'atual' : ''}">
+        <button type="button" class="pers-abrir" data-m="abrir-campanha" data-id="${c.id}" ${M.camp?.id === c.id ? 'aria-current="true"' : ''}>
+          <span class="pers-inicial">${ic('escudo')}</span>
+          <span class="pers-texto"><strong>${esc(c.nome)}</strong><small>${M.camp?.id === c.id ? 'Aberta agora · ' : ''}${c.pjs.length} personage${c.pjs.length === 1 ? 'm' : 'ns'}</small></span>
+        </button>
+      </li>`).join('')}</ul>` : ''}
+    <button type="button" class="botao largo" data-m="nova-campanha">+ Nova campanha</button>`;
+}
+
+desenhos.campanha = abaCampanha;
+
+acao('nova-campanha', () => {
+  const c = criarCampanha(`Campanha ${listarCampanhas().length + 1}`);
+  $('#personagens')?.open && $('#personagens').close();
+  M.aba = 'grupo';
+  sessionStorage.setItem('ficha-dnd:abaMestre', M.aba);
+  entrar(c.id);
+  toast('Campanha criada. Dê um nome a ela na aba Campanha.', 'sucesso', { duracao: 5000 });
+});
+acao('abrir-campanha', (alvo) => {
+  $('#personagens')?.open && $('#personagens').close();
+  if (M.camp?.id === alvo.dataset.id) return;
+  salvarCamp();
+  entrar(alvo.dataset.id);
+});
+acao('sair', () => {
+  sair();
+  M.ctx.render();
+  window.scrollTo(0, 0);
+  toast('De volta às fichas', 'info');
+});
+acao('regras', () => M.ctx.abrirRegraCondicao());
+acao('regra', (alvo) => M.ctx.abrirRegraCondicao(alvo.dataset.id));
+acao('excluir-campanha', async () => {
+  const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: 'O grupo e o combate desta campanha serão apagados deste aparelho. Exporte antes se quiser guardar.' });
+  if (!ok) return;
+  const id = M.camp.id;
+  sair();
+  localStorage.removeItem(chCamp(id));
+  gravar(CH_INDICE, indice().filter((x) => x !== id));
+  M.ctx.render();
+  toast('Campanha excluída', 'info');
+});
+acao('exportar', () => {
+  const nome = `campanha-${M.camp.nome.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.json`;
+  return M.ctx.baixarArquivo(new File([JSON.stringify({ tipo: 'campanha-ficha-dnd', ...M.camp }, null, 2)], nome, { type: 'application/json' }));
+});
+acao('importar', () => {
+  const entrada = document.createElement('input');
+  entrada.type = 'file';
+  entrada.accept = '.json,application/json';
+  entrada.onchange = async () => {
+    try {
+      const dados = JSON.parse(await entrada.files[0].text());
+      if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
+      const c = normalizarCamp({ ...dados, id: novoId() });
+      gravar(chCamp(c.id), c);
+      gravar(CH_INDICE, [...indice(), c.id]);
+      salvarCamp();
+      entrar(c.id);
+      toast(`${c.nome} importada`, 'sucesso');
+    } catch (e) {
+      toast(`Não consegui importar: ${e.message}`, 'erro');
+    }
+  };
+  entrada.click();
+});
+
+editor((el, ev) => {
+  if (!el.dataset?.mCamp) return false;
+  M.camp[el.dataset.mCamp] = el.value;
+  salvarCamp();
+  if (el.dataset.mCamp === 'nome') $('#topo-nome').textContent = el.value || 'Campanha';
+  if (ev.type === 'change') { if (!M.camp.nome.trim()) M.camp.nome = 'Campanha'; salvarCamp(); M.ctx.render(); }
+  return true;
+});
