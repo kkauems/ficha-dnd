@@ -45,6 +45,13 @@ export function maxAutoRecurso(r) {
 
 export const maxRecurso = (r) => Math.max(0, Math.floor(get('recursoMax', r.uid)) || 0);
 
+/** Usos sem limite (ex.: Fúria no nível 20), a menos que o jogador tenha digitado um máximo. */
+export function recursoIlimitado(r) {
+  if (personalizado('recursoMax', r.uid)) return false;
+  const p = presetAtivo(r);
+  return Boolean(p?.ilimitado?.(classePorUid(r.classeUid)));
+}
+
 /** Em qual descanso o recurso volta: curto, longo ou nenhum. */
 export function recargaDe(r) {
   if (r.recarga !== 'auto') return r.recarga;

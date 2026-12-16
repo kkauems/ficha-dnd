@@ -60,6 +60,9 @@ test('Fúria do bárbaro por nível', () => {
   const casos = [[1, 2], [2, 2], [3, 3], [5, 3], [6, 4], [11, 4], [12, 5], [16, 5], [17, 6]];
   for (const [n, u] of casos) assert.equal(usos('furia', n), u, `nível ${n}`);
   assert.equal(recarga('furia', 1), 'longo');
+  const ilimitada = (n) => recursoPreset('furia').ilimitado(cl('barbaro', n));
+  assert.equal(ilimitada(19), false, 'nível 19');
+  assert.equal(ilimitada(20), true, 'nível 20: Fúria ilimitada (LdJ 2014)');
 });
 
 test('Inspiração de bardo: mod de CAR (mínimo 1) e curto a partir do 5', () => {

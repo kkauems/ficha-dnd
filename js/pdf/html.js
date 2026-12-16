@@ -6,7 +6,7 @@ import { ficha } from '../nucleo/estado.js';
 import { MAGIAS, subclasseDe } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import {
-  nomeClasse, maxRecurso, recargaDe, get, formatar, calc, catDoItem, efeitosItens, temEstilo,
+  nomeClasse, maxRecurso, recursoIlimitado, recargaDe, get, formatar, calc, catDoItem, efeitosItens, temEstilo,
 } from '../nucleo/calculos.js';
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { gruposDaClasse, gruposDaRaca, textoEscolhas } from '../abas/escolhas.js';
@@ -149,7 +149,7 @@ export function htmlImpressao() {
   // ----- página 2 -----
   const foto = /^data:image\//.test(h.foto) ? `<img class="pd-foto" src="${h.foto}" alt="">` : '';
   const suas = f.caracteristicas.map((x) => `<li><b>${esc(x.nome)}</b>${x.origem ? ` <small>(${esc(x.origem)})</small>` : ''}${x.descricao ? ` — ${esc(x.descricao)}` : ''}</li>`).join('');
-  const recursos = f.recursos.map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
+  const recursos = f.recursos.map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
   const pagina2 = `
     <div class="im-pagina">
       ${pdCabecalho(f, [

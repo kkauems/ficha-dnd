@@ -277,12 +277,13 @@ const nv = (c) => nivelValido(c.nivel);
 
 /**
  * Recursos com usos por descanso que cada classe ganha.
- * min: nível da classe a partir do qual existe; max(classe, mod): usos; recarga(classe): curto ou longo.
+ * min: nível da classe a partir do qual existe; max(classe, mod): usos; recarga(classe): curto ou longo;
+ * ilimitado(classe), opcional: true quando os usos deixam de ter limite (Fúria no nível 20).
  */
 export const RECURSOS_CLASSE = [
   { id: 'pontos-feiticaria', classe: 'feiticeiro', nome: 'Pontos de feitiçaria', min: 2, max: (c) => nv(c), recarga: () => 'longo' },
   { id: 'inspiracao-bardo', classe: 'bardo', nome: 'Inspiração de bardo', min: 1, max: (c, mod) => Math.max(1, mod('car')), recarga: (c) => (nv(c) >= 5 ? 'curto' : 'longo') },
-  { id: 'furia', classe: 'barbaro', nome: 'Fúria', min: 1, max: (c) => { const n = nv(c); return n < 3 ? 2 : n < 6 ? 3 : n < 12 ? 4 : n < 17 ? 5 : 6; }, recarga: () => 'longo' },
+  { id: 'furia', classe: 'barbaro', nome: 'Fúria', min: 1, max: (c) => { const n = nv(c); return n < 3 ? 2 : n < 6 ? 3 : n < 12 ? 4 : n < 17 ? 5 : 6; }, ilimitado: (c) => nv(c) >= 20, recarga: () => 'longo' },
   { id: 'canalizar-clerigo', classe: 'clerigo', nome: 'Canalizar Divindade', min: 2, max: (c) => (nv(c) >= 18 ? 3 : nv(c) >= 6 ? 2 : 1), recarga: () => 'curto' },
   { id: 'forma-selvagem', classe: 'druida', nome: 'Forma Selvagem', min: 2, max: () => 2, recarga: () => 'curto' },
   { id: 'retomar-folego', classe: 'guerreiro', nome: 'Retomar o Fôlego', min: 1, max: () => 1, recarga: () => 'curto' },

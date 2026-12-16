@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { fichaNova, novaClasse } from '../js/regras.js';
 import { definirFicha } from '../js/nucleo/estado.js';
 import {
-  get, personalizado, formatar, rotulo, calc, textoDano, expressaoDano, recargaDe, maxRecurso,
+  get, personalizado, formatar, rotulo, calc, textoDano, expressaoDano, recargaDe, maxRecurso, recursoIlimitado,
   bonusFixoItens, bonusDanoCaracteristicas, itemAtivo, catDoItem, ehNumero, valeNoAtaque, temEscolha,
 } from '../js/nucleo/calculos.js';
 
@@ -155,6 +155,22 @@ test('peso, carga e recursos', () => {
   f.classes.shift();
   assert.equal(get('recursoMax', 'r1'), 0, 'classe removida: preset sem efeito e max digitado vazio');
   assert.ok(temEscolha('invocacoes', 'agonizante'));
+});
+
+test('Fúria ilimitada no nível 20 do bárbaro', () => {
+  const f = fichaTeste();
+  f.classes.push({ ...novaClasse('barbaro'), uid: 'cbb', nivel: 19 });
+  f.recursos.push({ uid: 'r3', nome: 'Fúria', preset: 'furia', classeUid: 'cbb', recarga: 'auto', usados: 2 });
+  const furia = f.recursos[2];
+  assert.equal(recursoIlimitado(furia), false, 'nível 19: limitada');
+  assert.equal(maxRecurso(furia), 6);
+  f.classes[2].nivel = 20;
+  assert.equal(recursoIlimitado(furia), true, 'nível 20: ilimitada');
+  f.sobrescritas['recursoMax:r3'] = 8;
+  assert.equal(recursoIlimitado(furia), false, 'máximo digitado vale mais que o automático');
+  assert.equal(maxRecurso(furia), 8);
+  assert.equal(recursoIlimitado(f.recursos[0]), false, 'outros recursos não mudam');
+  assert.equal(recursoIlimitado(f.recursos[1]), false, 'recurso seu não muda');
 });
 
 test('formatar e rótulos', () => {
