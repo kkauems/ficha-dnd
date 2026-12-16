@@ -1,5 +1,5 @@
 import {
-  ATRIBUTOS, PERICIAS, MOEDAS, modificador, comSinal, fichaNova, espacosPorNivel, novaClasse, classePorId, novoUid,
+  ATRIBUTOS, PERICIAS, MOEDAS, modificador, comSinal, fichaNova, espacosPorNivel, classePorId, novoUid,
   racaPorId, circuloMaximo, CONDICOES,
 } from './regras.js';
 import { CRIATURAS } from './dados/carregar.js';
@@ -7,7 +7,7 @@ import { SUBCLASSES, TERMO_SUBCLASSE } from './dados/subclasses.js';
 import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
 import { tempoRestante, resumoEfeito } from './efeitos.js';
 
-import { toast, confirmar, animarSaida, destacar } from './interface.js';
+import { toast, confirmar, destacar } from './interface.js';
 import { ic } from './icones.js';
 import * as Mestre from './mestre.js';
 import { recortarFoto } from './recorte.js';
@@ -43,8 +43,8 @@ import { concluirDescansoCurto } from './combate/descansos.js';
 import { dado } from './dados-rolagem/sorteio.js';
 import { registrarLista, abrirEscolha, itemEscolha, buscarEscolha } from './nucleo/janela-escolha.js';
 import { abaMagias } from './abas/magias.js';
-import { filtroEtiqueta, limparFiltroEtiqueta } from './magias/etiquetas.js';
-import { CLASSES_SEM_PREPARO, magiaPronta, mostrarNivel } from './magias/lista.js';
+import { limparFiltroEtiqueta } from './magias/etiquetas.js';
+import { CLASSES_SEM_PREPARO, magiaPronta } from './magias/lista.js';
 import { LINK_MAGIA_PADRAO, linkMagia, notasBaseMagia, buscarNoSeletor } from './magias/seletor.js';
 import { podeConjurar } from './magias/conjurar.js';
 import { descricoesSRD, carregarDescricoes, textoRico, abrirInfoMagia } from './magias/descricao.js';
@@ -53,6 +53,12 @@ import { prefDados, salvarPrefDados, vibrar } from './dados-rolagem/preferencias
 import { abrirRolagem } from './dados-rolagem/rolagem.js';
 import { abrirDados } from './dados-rolagem/bandeja.js';
 import './pdf/gerar.js';
+import { esquecerRolagemDaJanela } from './ui/folhas.js';
+import { subsDe, grupoDaAba } from './ui/ordem.js';
+import { prepararCartoes, ordenarCartoes, alternarCartao } from './ui/cartoes.js';
+import { botaoOrganizar } from './ui/organizar.js';
+import { registrarNovoItem } from './ui/listas.js';
+import { iniciarAtualizacao } from './ui/atualizacao.js';
 
 definirFicha(carregar());
 {
@@ -126,14 +132,6 @@ function fecharEditor(acao) {
   }
 }
 
-/** Ao tirar um ataque ou classe da ficha, tira também os valores personalizados dele. */
-function limparSobrescritas(uid) {
-  if (!uid) return;
-  for (const k of Object.keys(ficha.sobrescritas)) {
-    if (k.endsWith(`:${uid}`)) Reflect.deleteProperty(ficha.sobrescritas, k);
-  }
-}
-
 function atualizarTopo() {
   $('#topo-nome').textContent = ficha.nome || 'Novo personagem';
   const foto = /^data:image\//.test(ficha.historia.foto) ? ficha.historia.foto : '';
@@ -170,86 +168,7 @@ function atualizarTopo() {
 // Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
 const descAbertas = new Set();
 
-// ---------- cartões recolhíveis: toque no título mostra ou esconde o conteúdo ----------
-const CHAVE_CARTOES = 'ficha-dnd:cartoes';
-const estadoCartoes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_CARTOES)) || {}; } catch { return {}; } })();
-const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
-
-/** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
-function comecaRecolhido(aba, titulo, sec) {
-  if (aba === 'caracteristicas') return titulo !== 'Suas características e talentos' && !/faltam/i.test(sec.textContent);
-  if (aba === 'ficha') return Boolean(sec.querySelector('h2 small')) && /\d+\s*m$/.test(sec.querySelector('h2 small').textContent.trim()); // raça
-  if (aba === 'combate' && titulo === 'Condições') return !sec.querySelector('[aria-pressed="true"]');
-  if (aba === 'diario' && (titulo === 'Sessões' || titulo === 'NPCs conhecidos')) return Number(sec.querySelector('h2 small')?.textContent) > 3;
-  if (aba === 'ajustes' && titulo === 'Instalar no celular') return true;
-  return false;
-}
-
-/** Reordena os cartões do painel pela ordem salva. Outros elementos ficam onde estão. */
-/** Nome de cada cartão para a ordem: o título ou, sem título, os rótulos de dentro (ex.: "CA, Iniciativa"). */
-function marcarCartoes(painel) {
-  let semTitulo = 0;
-  for (const sec of $$(':scope > section.cartao', painel)) {
-    const titulo = sec.dataset.cartao ? $(':scope > h2 > .h2-titulo', sec)?.textContent.trim() || sec.dataset.cartao.slice(abaAtual.length + 1) : '';
-    sec.dataset.ordem = sec.dataset.cartao ? sec.dataset.cartao.slice(abaAtual.length + 1) : `sem-titulo-${semTitulo++}`;
-    const rotulos = $$('small, .campo > span', sec).map((e) => e.firstChild?.textContent?.trim()).filter(Boolean).slice(0, 3);
-    sec.dataset.nomeOrdem = titulo || (rotulos.length ? rotulos.join(', ') : 'Cartão sem título');
-  }
-}
-
-function ordenarCartoes(painel) {
-  marcarCartoes(painel);
-  const secs = $$(':scope > section.cartao', painel);
-  const salva = ordemSalva.cartoes[abaAtual];
-  if (!salva?.length || secs.length < 2) return;
-  const novas = ordenarPor(secs, (s) => s.dataset.ordem, salva);
-  const marcas = secs.map((s) => { const m = document.createComment(''); s.replaceWith(m); return m; });
-  marcas.forEach((m, i) => m.replaceWith(novas[i]));
-}
-
-function prepararCartoes(painel) {
-  if (!painel) return;
-  for (const sec of $$(':scope > section.cartao, :scope > .grade-cartoes > section.cartao', painel)) {
-    const h2 = $(':scope > h2', sec);
-    const titulo = h2 && tituloCartao(h2);
-    if (!titulo) continue;
-    // O título vira um elemento próprio, para os números e links ao lado quebrarem
-    // para a linha de baixo inteiros, em vez de empilhar palavra por palavra.
-    if (!$(':scope > .h2-titulo', h2)) {
-      const span = document.createElement('span');
-      span.className = 'h2-titulo';
-      for (const n of [...h2.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.matches('small, button, a'))) span.appendChild(n); else break; }
-      h2.prepend(span);
-    }
-    const chave = `${abaAtual}:${titulo}`;
-    const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(abaAtual, titulo, sec);
-    sec.classList.add('recolhivel');
-    sec.classList.toggle('recolhido', fechado);
-    sec.dataset.cartao = chave;
-    h2.setAttribute('role', 'button');
-    h2.setAttribute('tabindex', '0');
-    h2.setAttribute('aria-expanded', String(!fechado));
-  }
-}
-
-function alternarCartao(sec, abrir = sec.classList.contains('recolhido')) {
-  sec.classList.toggle('recolhido', !abrir);
-  $(':scope > h2', sec)?.setAttribute('aria-expanded', String(abrir));
-  if (abrir) destacar(sec, 'anim-cartao');
-  estadoCartoes[sec.dataset.cartao] = !abrir;
-  try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
-  for (const t of $$('textarea', sec)) ajustarAltura(t);
-}
-
-document.addEventListener('click', (ev) => {
-  const h2 = ev.target.closest('section.recolhivel > h2');
-  if (!h2 || ev.target.closest('button, a, input, select, label, [data-calc]')) return;
-  alternarCartao(h2.parentElement);
-});
-document.addEventListener('keydown', (ev) => {
-  const h2 = ev.target.closest?.('section.recolhivel > h2');
-  if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
-});
+// Cartões recolhíveis e ordem dos cartões: js/ui/cartoes.js.
 
 // Aba Magias: js/abas/magias.js e js/magias/ (lista, etiquetas).
 
@@ -525,6 +444,9 @@ const hojeISO = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+registrarNovoItem('diario.sessoes', () => ({ uid: novoUid(), titulo: '', data: hojeISO(), resumo: '', loot: '' }));
+registrarNovoItem('diario.missoes', () => ({ uid: novoUid(), titulo: '', quem: '', notas: '', feita: false }));
+registrarNovoItem('diario.npcs', () => ({ uid: novoUid(), nome: '', papel: '', local: '', atitude: '', notas: '' }));
 
 function dataCurta(iso) {
   const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -663,6 +585,8 @@ function novoCompanheiro(cr) {
     acoes: cr.acoes.filter((a) => a.acerto !== undefined).map((a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo })),
   };
 }
+
+registrarNovoItem('companheiros', () => novoCompanheiro(null));
 
 function abaCompanheiros() {
   const lista = ficha.companheiros.map((cp, i) => {
@@ -837,30 +761,7 @@ function abaAjuda() {
     </section>`;
 }
 
-/** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
-const GRUPOS = {
-  personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['caracteristicas', 'Características'], ['historia', 'História']],
-  acoes: [['combate', 'Combate'], ['magias', 'Magias'], ['companheiros', 'Companheiros'], ['mesa', 'Mesa']],
-  aventura: [['diario', 'Diário'], ['itens', 'Itens']],
-  mais: [['ajustes', 'Ajustes e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
-}
-// Ordem escolhida pela pessoa (cartões de cada aba e sub-abas de cada grupo). Vale para o aparelho todo.
-const CHAVE_ORDEM = 'ficha-dnd:ordem';
-const ordemSalva = (() => { try { const o = JSON.parse(localStorage.getItem(CHAVE_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();
-function salvarOrdem() { try { localStorage.setItem(CHAVE_ORDEM, JSON.stringify(ordemSalva)); } catch { /* sem espaço */ } }
-/** Põe os itens na ordem salva; os que a ordem não conhece ficam logo depois do vizinho de antes. */
-function ordenarPor(itens, chave, salva) {
-  if (!salva?.length) return itens;
-  let ultimo = -1;
-  const pos = itens.map((x, i) => {
-    const k = salva.indexOf(chave(x));
-    ultimo = k >= 0 ? k : ultimo + 0.001;
-    return { x, p: ultimo, i };
-  });
-  return pos.sort((a, b) => a.p - b.p || a.i - b.i).map((o) => o.x);
-}
-const subsDe = (g) => ordenarPor(GRUPOS[g] || [], ([id]) => id, ordemSalva.subs[g]);
-const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
+// Grupos do menu, sub-abas e ordem salva: js/ui/ordem.js.
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
 if (ultimaAbaDoGrupo.mais === 'notas') ultimaAbaDoGrupo.mais = 'ajustes';
 
@@ -938,9 +839,7 @@ function render() {
   for (const t of $$('textarea', main)) ajustarAltura(t);
   prepararCartoes($('#painel', main));
   ordenarCartoes($('#painel', main));
-  if ($$(':scope > section.cartao', $('#painel', main)).length > 1 || subsDe(grupo).length > 1) {
-    $('#painel', main).insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-acao="organizar-pagina">Organizar esta página</button>');
-  }
+  botaoOrganizar($('#painel', main), grupo);
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
   for (const p of $$('.desc-ataque', main)) {
     const aberta = descAbertas.has(p.textContent);
@@ -958,7 +857,7 @@ function irPara(aba) {
   const antes = abaAtual;
   const mudou = aba !== antes;
   if (mudou) rolagemDasAbas[antes] = window.scrollY;
-  rolagemAntesDaJanela = null; // mudou de lugar: não volta para a rolagem de antes da janela
+  esquecerRolagemDaJanela();
   definirAba(aba);
   sessionStorage.setItem('ficha-dnd:aba', aba);
   ultimaAbaDoGrupo[grupoDaAba(aba)] = aba;
@@ -1014,53 +913,7 @@ function aoEditar(ev) {
   else atualizarCalculos();
 }
 
-/** Textos da confirmação de exclusão para cada tipo de item. */
-function textoExclusao(lista, item) {
-  const nome = (item.nome || item.titulo || '').trim();
-  const aspas = nome ? ` “${nome}”` : '';
-  switch (lista) {
-    case 'classes': {
-      const n = nomeClasse(item);
-      const temMagias = ficha.magia.lista.some((m) => m.classeUid === item.uid);
-      return { titulo: `Remover a classe ${n}?`, texto: temMagias ? 'As magias dela vão para “Outras magias”.' : 'O nível dela sai do nível total.', botao: 'Remover', feito: `${n} removida` };
-    }
-    case 'ataques': return { titulo: `Excluir o ataque${aspas}?`, feito: 'Ataque excluído' };
-    case 'magia.lista': return { titulo: `Excluir a magia${aspas}?`, texto: 'Se quiser só tirar da lista, use “Ocultar magia”.', feito: 'Magia excluída' };
-    case 'caAlt': return { titulo: `Excluir a CA${aspas}?`, feito: 'CA excluída' };
-    case 'inventario': return { titulo: `Excluir${aspas || ' o item'} do inventário?`, feito: 'Item excluído' };
-    case 'etiquetas': return { titulo: `Excluir a etiqueta${aspas}?`, texto: 'Ela sai de todas as magias.', feito: 'Etiqueta excluída' };
-    case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
-    case 'recursos': return { titulo: `Excluir o recurso${aspas}?`, feito: 'Recurso excluído' };
-    case 'caracteristicas': return { titulo: `Excluir${aspas || ' a característica'}?`, feito: 'Característica excluída' };
-    case 'diario.sessoes': return { titulo: `Excluir a sessão${aspas}?`, texto: 'O resumo dela será apagado.', feito: 'Sessão excluída' };
-    case 'diario.missoes': return { titulo: `Excluir a missão${aspas}?`, texto: 'Se ela terminou, você pode só marcar como concluída.', feito: 'Missão excluída' };
-    case 'companheiros': return { titulo: `Excluir${aspas || ' o companheiro'}?`, feito: 'Companheiro excluído' };
-    case 'diario.npcs': return { titulo: `Excluir${aspas || ' o NPC'}?`, feito: 'NPC excluído' };
-    default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
-  }
-}
-
-function novoItem(lista, alvo) {
-  if (lista === 'classes') return novaClasse('');
-  if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
-  if (lista === 'ajuda.links') return { titulo: '', url: '' };
-  if (lista === 'companheiros') return novoCompanheiro(null);
-  if (lista === 'diario.sessoes') return { uid: novoUid(), titulo: '', data: hojeISO(), resumo: '', loot: '' };
-  if (lista === 'diario.missoes') return { uid: novoUid(), titulo: '', quem: '', notas: '', feita: false };
-  if (lista === 'diario.npcs') return { uid: novoUid(), nome: '', papel: '', local: '', atitude: '', notas: '' };
-  if (lista === 'caracteristicas') return { uid: novoUid(), nome: '', origem: '', descricao: '' };
-  if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo', descricao: '' };
-  if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
-  if (lista === 'caAlt') return { uid: novoUid(), nome: '', valor: (Number(ficha.ca) || 10) + 2 };
-  if (lista === 'ataques') return { nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0 };
-  if (lista === 'magia.lista') {
-    const classeUid = alvo?.dataset.classe || '';
-    // Paladino e Patrulheiro não têm truques: a magia nova já começa no 1º nível.
-    const nivel = calc.classe(classeUid)?.conj === 'meia' ? 1 : 0;
-    return { uid: novoUid(), nome: '', nivel, preparada: false, notas: '', classeUid, oculta: false, tags: [] };
-  }
-  return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } };
-}
+// Adicionar, remover, organizar e mover itens das listas: js/ui/listas.js.
 
 // ---------- vários personagens ----------
 
@@ -1179,7 +1032,7 @@ function trocarPara(nova) {
   organizando.clear();
   limparFiltroEtiqueta();
   estavaAcimaDaCarga = null;
-  rolagemAntesDaJanela = null;
+  esquecerRolagemDaJanela();
   render();
   window.scrollTo(0, 0);
   destacar($('#painel'), 'anim-aba');
@@ -1228,55 +1081,8 @@ async function excluirDaLista(id) {
   });
 }
 
-// ---------- organizar a página (ordem dos cartões e das sub-abas) ----------
-
-function cartoesDaPagina() {
-  return $$('#painel > section.cartao').map((sec) => ({ id: sec.dataset.ordem, nome: sec.dataset.nomeOrdem }));
-}
-
-function desenharOrdem() {
-  const g = grupoDaAba(abaAtual);
-  const cartoes = cartoesDaPagina();
-  const subs = subsDe(g);
-  const nomeAba = (GRUPOS[g].find(([id]) => id === abaAtual) || [, ''])[1];
-  const linha = (tipo, nome, i, n) => `
-    <li><span>${esc(nome)}</span>
-      <div class="controles-ordem">
-        <button type="button" class="icone" data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome)}">↑</button>
-        <button type="button" class="icone" data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome)}">↓</button>
-      </div></li>`;
-  const mexido = (ordemSalva.cartoes[abaAtual]?.length) || (ordemSalva.subs[g]?.length);
-  $('#or-corpo').innerHTML = `
-    ${cartoes.length > 1 ? `<h3>Cartões de ${esc(nomeAba)}</h3>
-    <ul class="lista-ordem">${cartoes.map((c, i) => linha('cartao', c.nome, i, cartoes.length)).join('')}</ul>` : ''}
-    ${subs.length > 1 ? `<h3>Sub-abas</h3>
-    <ul class="lista-ordem">${subs.map(([, nome], i) => linha('sub', nome, i, subs.length)).join('')}</ul>` : ''}
-    ${mexido ? '<button type="button" class="link" data-acao="or-padrao">Voltar à ordem original desta página</button>' : ''}`;
-}
-
-function abrirOrdem() {
-  desenharOrdem();
-  const dlg = $('#ordem');
-  if (!dlg.open) dlg.showModal();
-}
-
-function moverOrdem(tipo, i, dir) {
-  const g = grupoDaAba(abaAtual);
-  const lista = tipo === 'sub' ? subsDe(g).map(([id]) => id) : cartoesDaPagina().map((c) => c.id);
-  const j = i + dir;
-  if (j < 0 || j >= lista.length) return;
-  [lista[i], lista[j]] = [lista[j], lista[i]];
-  if (tipo === 'sub') ordemSalva.subs[g] = lista;
-  else ordemSalva.cartoes[abaAtual] = lista;
-  salvarOrdem();
-  const barra = $('#barra-sub');
-  if (tipo === 'sub' && barra) delete barra.dataset.grupo; // refaz a barra na ordem nova
-  render();
-  desenharOrdem();
-  // Mantém o foco no botão do item que andou, para dar vários toques seguidos.
-  const alvo = $(`#or-corpo [data-acao="or-mover"][data-tipo="${tipo}"][data-i="${j}"][data-dir="${dir}"]`);
-  (alvo && !alvo.disabled ? alvo : $(`#or-corpo [data-acao="or-mover"][data-tipo="${tipo}"][data-i="${j}"]:not([disabled])`))?.focus();
-}
+// ---------- cliques (botões que ainda não estão no registro de ações) ----------
+// Organizar esta página: js/ui/organizar.js.
 
 let eventoInstalar = null;
 
@@ -1382,68 +1188,6 @@ async function aoClicar(ev) {
       cp?.acoes.splice(Number(alvo.dataset.k), 1);
       break;
     }
-    case 'adicionar': {
-      const lista = lerCaminho(ficha, alvo.dataset.lista);
-      const item = novoItem(alvo.dataset.lista, alvo);
-      lista.push(item);
-      if (alvo.dataset.lista === 'magia.lista') {
-        // A magia nova (em branco) precisa aparecer: abre o nível dela se estiver recolhido
-        // e, com um filtro de etiqueta ligado, já nasce com essa etiqueta.
-        mostrarNivel(item.nivel);
-        if (filtroEtiqueta) item.tags = [filtroEtiqueta];
-      }
-      salvarAgora(ficha);
-      render();
-      const novo = $(`[data-campo="${alvo.dataset.lista}.${lista.length - 1}.nome"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.classe"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.titulo"]`);
-      const caixa = novo?.closest('details');
-      if (caixa) caixa.open = true;
-      destacar(novo?.closest('li'));
-      novo?.focus();
-      return;
-    }
-    case 'remover': {
-      const nomeLista = alvo.dataset.lista;
-      const idx = Number(alvo.dataset.i);
-      const lista = lerCaminho(ficha, nomeLista);
-      const item = lista[idx];
-      if (!item) return;
-      const pergunta = textoExclusao(nomeLista, item);
-      if (!(await confirmar(pergunta))) return;
-      const copia = structuredClone(ficha);
-      animarSaida(alvo.closest('li') || alvo, () => {
-        lista.splice(idx, 1);
-        limparSobrescritas(item.uid);
-        if (nomeLista === 'etiquetas') {
-          for (const m of ficha.magia.lista) m.tags = (m.tags || []).filter((t) => t !== item.id);
-        }
-        salvarAgora(ficha);
-        render();
-        toast(pergunta.feito, 'sucesso', {
-          acao: {
-            texto: 'Desfazer',
-            aoClicar: () => {
-              definirFicha(copia);
-              salvarAgora(ficha);
-              render();
-              toast('Exclusão desfeita', 'info');
-            },
-          },
-        });
-      });
-      return;
-    }
-    case 'organizar-pagina': return abrirOrdem();
-    case 'or-mover': return moverOrdem(alvo.dataset.tipo, Number(alvo.dataset.i), Number(alvo.dataset.dir));
-    case 'or-padrao': {
-      delete ordemSalva.cartoes[abaAtual];
-      delete ordemSalva.subs[grupoDaAba(abaAtual)];
-      salvarOrdem();
-      const barra = $('#barra-sub');
-      if (barra) delete barra.dataset.grupo;
-      render();
-      desenharOrdem();
-      return toast('Ordem original de volta', 'sucesso');
-    }
     case 'personagens':
       return abrirPersonagens();
     case 'abrir-personagem': {
@@ -1502,20 +1246,6 @@ async function aoClicar(ev) {
         acao: { texto: 'Desfazer', aoClicar: () => { ficha.historia.foto = antiga; salvarAgora(ficha); render(); } },
       });
       return;
-    }
-    case 'organizar': {
-      const chave = alvo.dataset.chave;
-      if (organizando.has(chave)) organizando.delete(chave);
-      else organizando.add(chave);
-      return render();
-    }
-    case 'mover': {
-      const arr = lerCaminho(ficha, alvo.dataset.lista);
-      const i = Number(alvo.dataset.i);
-      const j = i + Number(alvo.dataset.dir);
-      if (!Array.isArray(arr) || j < 0 || j >= arr.length) return;
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-      break;
     }
     case 'compartilhar':
       return abrirCompartilhar();
@@ -2262,91 +1992,10 @@ document.addEventListener('focusout', () => {
   }, 100);
 });
 
-// ---------- atualização do app ----------
-// O service worker busca os arquivos sempre na rede (sem o cache do navegador) quando há internet.
-// Quando uma versão nova é instalada, aparece um aviso para recarregar.
-function avisarNovaVersao() {
-  if ($('#aviso-versao')) return;
-  const aviso = document.createElement('button');
-  aviso.id = 'aviso-versao';
-  aviso.className = 'aviso-versao';
-  aviso.textContent = 'Nova versão disponível. Toque para atualizar.';
-  aviso.addEventListener('click', () => {
-    salvarAgora(ficha);
-    location.reload();
-  });
-  document.body.appendChild(aviso);
-}
-
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  const tinhaControlador = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
-    .then((reg) => {
-      // Procura atualização ao voltar para o app (no celular ele fica aberto em segundo plano).
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') reg.update().catch(() => {});
-      });
-      setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
-    })
-    .catch((e) => console.warn('SW falhou', e));
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (tinhaControlador) avisarNovaVersao();
-  });
-}
+iniciarAtualizacao(); // js/ui/atualizacao.js
 pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
-// ---------- janelas (folhas) descem ao fechar ----------
-// O navegador fecha o <dialog> na hora; aqui ele desce animado e só então fecha de verdade.
-const fecharNativo = HTMLDialogElement.prototype.close;
-const abrirNativo = HTMLDialogElement.prototype.showModal;
-const DURACAO_FECHAR = 200;
-HTMLDialogElement.prototype.close = function fecharAnimado(valor) {
-  if (!this.open) return;
-  const semAnimacao = !this.classList.contains('folha') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (semAnimacao) return fecharNativo.call(this, valor);
-  if (this._fechando) return;
-  this.classList.add('fechando');
-  this._fechando = setTimeout(() => {
-    this._fechando = null;
-    this.classList.remove('fechando');
-    fecharNativo.call(this, valor);
-  }, DURACAO_FECHAR);
-};
-HTMLDialogElement.prototype.showModal = function abrirAnimado() {
-  if (this._fechando) {
-    // Reaberta enquanto descia: cancela o fechamento e sobe de novo.
-    clearTimeout(this._fechando);
-    this._fechando = null;
-    this.classList.remove('fechando');
-    return;
-  }
-  // Guarda onde a página estava: no iPhone o teclado de um campo da janela rola a página por baixo.
-  if (!document.querySelector('dialog[open]')) rolagemAntesDaJanela = window.scrollY;
-  return abrirNativo.call(this);
-};
-// Ao fechar a última janela, a página volta para onde estava antes de abrir.
-let rolagemAntesDaJanela = null;
-document.addEventListener('close', (ev) => {
-  if (!(ev.target instanceof HTMLDialogElement) || rolagemAntesDaJanela === null) return;
-  if (document.querySelector('dialog[open]')) return;
-  const y = rolagemAntesDaJanela;
-  rolagemAntesDaJanela = null;
-  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
-}, true);
-// Botões de formulário method="dialog" e a tecla Esc também passam pela animação.
-document.addEventListener('submit', (ev) => {
-  const form = ev.target;
-  const dlg = form.closest?.('dialog.folha');
-  if (ev.defaultPrevented || !dlg || form.getAttribute('method') !== 'dialog') return;
-  ev.preventDefault();
-  dlg.close(ev.submitter?.value ?? '');
-});
-document.addEventListener('cancel', (ev) => {
-  const dlg = ev.target;
-  if (ev.defaultPrevented || !dlg.matches?.('dialog.folha')) return;
-  ev.preventDefault();
-  dlg.close('');
-}, true);
+// Janelas (folhas) descem ao fechar: js/ui/folhas.js.
 
 // As sub-abas grudam logo abaixo do topo; a altura do topo muda com a área segura do aparelho.
 const medirTopo = () => document.documentElement.style.setProperty('--topo-h', `${$('.topo').offsetHeight}px`);
