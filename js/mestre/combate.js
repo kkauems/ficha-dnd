@@ -1,0 +1,168 @@
+// Combate do modo mestre: ordem de iniciativa, turnos e rodadas, grupo e inimigos na lista.
+
+import { CONDICOES, novoUid } from '../regras.js';
+import { toast, confirmar } from '../interface.js';
+import { ic } from '../icones.js';
+import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
+import { mudou } from './dados.js';
+
+/** Ordem da mesa: maior iniciativa primeiro; sem número vai para o fim; empate fica na ordem em que entrou. */
+export function ordenados() {
+  return [...M.camp.combate.lista].sort((a, b) => {
+    const sa = a.ini === '' ? -Infinity : a.ini;
+    const sb = b.ini === '' ? -Infinity : b.ini;
+    return sb - sa || (b.desIni - a.desIni) || a.ordem - b.ordem;
+  });
+}
+export const fora = (x) => x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0;
+
+function linhaComb(x, vez) {
+  const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
+  const ca = pj ? pj.ca : x.ca;
+  const info = x.tipo === 'pj'
+    ? [ca && `CA ${esc(ca)}`, pj?.perc && `Perc. ${esc(pj.perc)}`].filter(Boolean).join(' · ') || 'Personagem'
+    : [ca && `CA ${esc(ca)}`, x.pvMax ? `PV <b class="${x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : ''}">${x.pv}</b>/${x.pvMax}` : ''].filter(Boolean).join(' · ');
+  const conds = x.cond.map((k) => CONDICOES.find((c) => c.id === k)).filter(Boolean)
+    .map((c) => `<button type="button" class="tag todas m-cond" data-m="regra" data-id="${c.id}">${c.nome}</button>`).join('');
+  return `
+    <li class="m-comb ${vez ? 'vez' : ''} ${fora(x) ? 'fora' : ''}" data-uid="${x.uid}">
+      <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" value="${x.ini}" placeholder="–" aria-label="Iniciativa de ${esc(x.nome)}">
+      <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}" aria-label="Abrir ${esc(x.nome)}: PV, condições${x.srd ? ', ataques' : ''}">
+        <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${esc(x.nome)}</b>
+        <small>${info}${fora(x) ? ' · fora de combate' : ''}</small>
+      </button>
+      <span class="m-abrir" aria-hidden="true">›</span>
+      ${conds ? `<div class="m-conds">${conds}</div>` : ''}
+    </li>`;
+}
+
+function abaCombate() {
+  const cb = M.camp.combate;
+  const lista = ordenados();
+  const vez = cb.vez && combPorUid(cb.vez);
+  const semIni = lista.filter((x) => x.ini === '');
+  const monsSemIni = semIni.filter((x) => x.tipo === 'mon');
+  return `
+    <section class="cartao m-turno">
+      <h2>Combate ${vez ? `<small>Rodada ${cb.rodada}</small>` : ''}</h2>
+      ${!lista.length
+        ? '<p class="dica">Adicione o grupo e os inimigos. A iniciativa de cada um entra como número: o que saiu no dado da mesa. Rolar no app é opcional.</p>'
+        : vez
+          ? `<p class="m-vez">Vez de <b>${esc(vez.nome)}</b></p>`
+          : `<p class="dica">${semIni.length ? `Falta a iniciativa de ${semIni.length === 1 ? esc(semIni[0].nome) : `${semIni.length} combatentes`}. ` : ''}Toque em Começar quando a ordem estiver pronta.</p>`}
+      ${lista.length ? `<div class="botoes">
+        ${vez ? '<button type="button" class="botao" data-m="voltar-turno">‹ Voltar</button><button type="button" class="botao destaque" data-m="proximo">Próximo turno ›</button>'
+          : '<button type="button" class="botao destaque largo-2" data-m="comecar">Começar combate</button>'}
+      </div>` : ''}
+    </section>
+    <section class="cartao">
+      <h2>Ordem de iniciativa ${lista.length ? `<small>${lista.length}</small>` : ''}</h2>
+      ${lista.length ? `<ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>` : ''}
+      ${monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
+      <div class="botoes">
+        <button type="button" class="botao" data-m="add-grupo" ${M.camp.pjs.length ? '' : 'disabled'}>+ Grupo</button>
+        <button type="button" class="botao destaque" data-m="add-monstro">+ Inimigo</button>
+      </div>
+      ${M.camp.pjs.length ? '' : '<p class="dica abaixo">Para pôr os personagens aqui, cadastre-os antes na aba Grupo.</p>'}
+    </section>
+    ${lista.length ? `<section class="cartao">
+      <h2>Fim do combate</h2>
+      <div class="botoes">
+        <button type="button" class="botao" data-m="limpar-ini">Apagar iniciativas</button>
+        <button type="button" class="botao perigo" data-m="encerrar">Encerrar combate</button>
+      </div>
+      <p class="dica abaixo">Encerrar tira todos da lista e volta para a rodada 1.</p>
+    </section>` : ''}`;
+}
+
+export function adicionarGrupo(silencio = false) {
+  const cb = M.camp.combate;
+  const ja = new Set(cb.lista.filter((x) => x.tipo === 'pj').map((x) => x.ref));
+  const novos = M.camp.pjs.filter((p) => !ja.has(p.uid));
+  if (!novos.length) return silencio ? null : toast('O grupo inteiro já está no combate', 'info');
+  for (const p of novos) cb.lista.push({ uid: novoUid(), tipo: 'pj', ref: p.uid, srd: '', nome: p.nome || 'Sem nome', ini: '', desIni: 0, ca: '', pv: 0, pvMax: 0, cond: [], ordem: proximaOrdem() });
+  if (!silencio) toast(`${novos.length === 1 ? '1 personagem entrou' : `${novos.length} personagens entraram`} no combate`, 'sucesso');
+}
+const proximaOrdem = () => Math.max(0, ...M.camp.combate.lista.map((x) => x.ordem)) + 1;
+
+export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '' }, qtd) {
+  const cb = M.camp.combate;
+  const base = nome.trim() || 'Inimigo';
+  const iguais = cb.lista.filter((x) => x.tipo === 'mon' && x.nome.replace(/ \d+$/, '') === base).length;
+  const numerar = qtd > 1 || iguais > 0;
+  for (let k = 1; k <= qtd; k++) {
+    cb.lista.push({
+      uid: novoUid(), tipo: 'mon', ref: '', srd, nome: numerar ? `${base} ${iguais + k}` : base, ini: '', desIni: Number(des) || 0,
+      ca: String(ca ?? ''), pv: Number(pv) || 0, pvMax: Number(pv) || 0, cond: [], ordem: proximaOrdem(),
+    });
+  }
+  toast(`${qtd > 1 ? `${qtd}× ` : ''}${base} no combate`, 'sucesso');
+}
+
+export function proximoTurno(passo) {
+  const cb = M.camp.combate;
+  const lista = ordenados().filter((x) => !fora(x) || x.uid === cb.vez);
+  if (!lista.length) return;
+  let i = lista.findIndex((x) => x.uid === cb.vez);
+  if (i < 0) i = passo > 0 ? -1 : 0;
+  let j = i + passo;
+  if (j >= lista.length) { j = 0; cb.rodada += 1; toast(`Rodada ${cb.rodada}`, 'info'); }
+  if (j < 0) {
+    if (cb.rodada <= 1) return;
+    j = lista.length - 1;
+    cb.rodada -= 1;
+  }
+  // Quem caiu no turno anterior não ganha a vez.
+  const alvo = lista[j];
+  if (fora(alvo) && alvo.uid !== cb.vez) return;
+  cb.vez = alvo.uid;
+}
+
+function rolarIniciativas() {
+  let n = 0;
+  for (const x of M.camp.combate.lista) {
+    if (x.tipo !== 'mon' || x.ini !== '') continue;
+    x.ini = d20() + (Number(x.desIni) || 0);
+    n++;
+  }
+  if (n) toast(`Iniciativa rolada para ${n === 1 ? '1 inimigo' : `${n} inimigos`}`, 'sucesso');
+}
+function d20() {
+  const v = new Uint32Array(1);
+  crypto.getRandomValues(v);
+  return (v[0] % 20) + 1;
+}
+
+desenhos.combate = abaCombate;
+
+acao('add-grupo', () => { adicionarGrupo(); mudou(); });
+acao('rolar-ini', () => { rolarIniciativas(); mudou(); });
+acao('comecar', () => {
+  const lista = ordenados();
+  M.camp.combate.vez = lista[0]?.uid || null;
+  M.camp.combate.rodada = 1;
+  mudou();
+});
+acao('proximo', () => { proximoTurno(1); mudou(); });
+acao('voltar-turno', () => { proximoTurno(-1); mudou(); });
+acao('limpar-ini', () => {
+  for (const x of M.camp.combate.lista) x.ini = '';
+  M.camp.combate.vez = null;
+  mudou();
+});
+acao('encerrar', async () => {
+  const ok = await confirmar({ titulo: 'Encerrar o combate?', texto: 'Todos saem da lista de iniciativa e a contagem volta para a rodada 1.', botao: 'Encerrar' });
+  if (!ok) return;
+  M.camp.combate = { rodada: 1, vez: null, lista: [] };
+  mudou();
+});
+
+editor((el, ev) => {
+  if (!(el.dataset?.mIni && ev.type === 'change')) return false;
+  const x = combPorUid(el.dataset.mIni);
+  if (!x) return true;
+  const v = el.value.trim();
+  x.ini = v === '' || !Number.isFinite(Number(v)) ? '' : Math.round(Number(v));
+  mudou();
+  return true;
+});
