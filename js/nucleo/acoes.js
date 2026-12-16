@@ -1,5 +1,5 @@
 // Registro de ações: cada módulo registra o que faz um botão com data-acao="nome",
-// e o clique do app procura aqui antes do switch antigo do app.js (que vai encolhendo).
+// e o clique (js/ui/navegacao.js) procura aqui o nome do botão.
 //   registrar('recuperar-espacos', (alvo, ev) => { ... });
 
 const acoes = new Map();

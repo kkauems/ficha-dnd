@@ -1,0 +1,100 @@
+// Aba Ajustes: backup, compartilhar, PDF, aparência (tema, cor, dados) e instalar o app.
+import { desenhar } from '../nucleo/estado.js';
+import { $, esc } from '../nucleo/utilidades.js';
+import { registrar } from '../nucleo/acoes.js';
+import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
+import { textoUltimoBackup } from '../personagens/backup.js';
+
+// Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
+let eventoInstalar = null;
+
+function cartaoAparencia() {
+  const t = window.FichaTema.ler();
+  const p = window.FichaTema.PALETA;
+  const livre = !p.some((x) => x.id === t.cor);
+  const claro = document.documentElement.dataset.tema === 'claro';
+  return `
+    <section class="cartao">
+      <h2>Aparência</h2>
+      <div class="tags">
+        ${[['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) =>
+          `<button class="tag todas" data-acao="tema-modo" data-modo="${id}" aria-pressed="${t.modo === id}">${nome}</button>`).join('')}
+      </div>
+      <p class="dica abaixo">Cor de destaque</p>
+      <div class="cores">
+        ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-cor="${x.id}" aria-pressed="${t.cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
+        <label class="cor cor-livre" aria-pressed="${livre}" title="Outra cor" style="--c:${livre ? esc(t.cor) : 'transparent'}">
+          <input type="color" id="tema-cor-livre" value="${livre ? esc(t.cor) : '#e0b84f'}" aria-label="Escolher outra cor">
+          <span aria-hidden="true">+</span>
+        </label>
+      </div>
+      <p class="dica abaixo">Dados</p>
+      <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
+      <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
+    </section>`;
+}
+
+function cartoesBackup() {
+  return `
+    <section class="cartao">
+      <h2>Backup <small>${textoUltimoBackup()}</small></h2>
+      <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app.</p>
+      <div class="botoes">
+        <button class="botao" data-acao="exportar">Exportar ficha</button>
+        <button class="botao" data-acao="importar">Importar ficha</button>
+      </div>
+      <p class="dica abaixo">A ficha importada entra como um personagem novo, sem apagar nenhum.</p>
+    </section>
+    <section class="cartao">
+      <h2>Compartilhar</h2>
+      <p class="dica">Mande a ficha para o mestre ou para outro aparelho por link ou QR code.</p>
+      <button class="botao largo" data-acao="compartilhar">Compartilhar ficha</button>
+    </section>
+    <section class="cartao">
+      <h2>Imprimir</h2>
+      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém. Texto que não couber numa caixa continua numa página no fim.</p>
+      <label class="marcador"><input type="checkbox" id="pdf-descricoes" checked><span>Incluir páginas com a descrição das magias</span></label>
+      <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
+    </section>`;
+}
+
+export function abaAjustes() {
+  return `
+    ${cartoesBackup()}
+    ${cartaoAparencia()}
+    <section class="cartao">
+      <h2>Instalar no celular</h2>
+      <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
+      <button class="botao largo" data-acao="instalar" id="botao-instalar" ${eventoInstalar ? '' : 'hidden'}>Instalar app</button>
+    </section>`;
+}
+
+const mudarTema = (mudanca) => {
+  window.FichaTema.salvar({ ...window.FichaTema.ler(), ...mudanca });
+  desenhar();
+};
+registrar('tema-modo', (alvo) => mudarTema({ modo: alvo.dataset.modo }));
+registrar('tema-cor', (alvo) => mudarTema({ cor: alvo.dataset.cor }));
+
+registrar('instalar', async (alvo) => {
+  if (!eventoInstalar) return;
+  eventoInstalar.prompt();
+  await eventoInstalar.userChoice;
+  eventoInstalar = null;
+  alvo.hidden = true;
+});
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  eventoInstalar = e;
+  const botao = $('#botao-instalar');
+  if (botao) botao.hidden = false;
+});
+
+document.addEventListener('change', (ev) => {
+  const { id } = ev.target;
+  if (id === 'pref-anim' || id === 'pref-vibrar') {
+    salvarPrefDados({ ...prefDados(), [id === 'pref-anim' ? 'anim' : 'vibrar']: ev.target.checked });
+    if (id === 'pref-vibrar' && ev.target.checked) vibrar(30);
+  } else if (id === 'tema-cor-livre') mudarTema({ cor: ev.target.value });
+});
