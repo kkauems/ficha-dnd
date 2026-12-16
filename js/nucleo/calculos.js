@@ -16,6 +16,7 @@ import { ficha } from './estado.js';
 
 export const ataquePorUid = (uid) => ficha.ataques.find((a) => a.uid === uid);
 export const classePorUid = (uid) => ficha.classes.find((c) => c.uid === uid);
+export const companheiroPorUid = (uid) => ficha.companheiros.find((c) => c.uid === uid);
 export const nomeClasse = (c) => c?.nome || classePorId(c?.classe)?.nome || 'Classe';
 
 export function modAtaque(a) {

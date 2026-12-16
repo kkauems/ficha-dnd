@@ -7,6 +7,7 @@ import { circuloMaximo } from '../regras.js';
 const enSRD = new Set(MAGIAS_SRD.map((m) => m.en.toLowerCase()));
 export const MAGIAS = [...MAGIAS_SRD, ...MAGIAS_LIVRO.filter((m) => !enSRD.has(m.en.toLowerCase()))]
   .sort((a, b) => a.nivel - b.nivel || a.nome.localeCompare(b.nome, 'pt-BR'));
+export const magiaPorId = new Map(MAGIAS.map((m) => [m.id, m]));
 export const magiaPorEn = new Map(MAGIAS.map((m) => [m.en.toLowerCase(), m]));
 
 export const subclasseDe = (c) => (c ? subclassePorId(c.classe, c.subclasse) : null);

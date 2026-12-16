@@ -1,0 +1,175 @@
+// Efeitos ativos (magias conjuradas, bônus recebidos e itens): criar, encerrar, passar o tempo,
+// e o que eles mudam na CA e no deslocamento.
+import { modificador, novoUid } from '../regras.js';
+import { EFEITOS_MAGIA, rodadasDe, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from '../efeitos.js';
+import { toast } from '../interface.js';
+import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { registrar } from '../nucleo/acoes.js';
+import { esc } from '../nucleo/utilidades.js';
+import { get, efeitosItens, defesaAtiva, companheiroPorUid } from '../nucleo/calculos.js';
+import { rolarExpressao } from '../dados-rolagem/sorteio.js';
+
+/** O que o efeito faz: do item, da magia do catálogo e/ou do que foi digitado ao receber. */
+export const catEfeito = (ef) => ef?.cat || (ef?.custom ? { ...(EFEITOS_MAGIA[ef.srd] || {}), ...ef.custom } : EFEITOS_MAGIA[ef?.srd] || null);
+
+export const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? (companheiroPorUid(a.uid)?.nome || 'companheiro') : (a.nome || 'outra criatura'));
+/** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
+export const valeParaMim = (ef) => ef.alvos.some((a) => a.tipo === 'eu') || (ef.proprio && Boolean(catEfeito(ef)?.paraConjurador));
+const valeParaComp = (ef, uid) => ef.alvos.some((a) => a.tipo === 'comp' && a.uid === uid);
+export const efeitosDe = (compUid) => [
+  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef))),
+  ...(compUid ? [] : efeitosItens()),
+];
+/** Efeitos no corpo do alvo (CA, deslocamento): só quem foi alvo de verdade. */
+const catsCorpo = (compUid) => [
+  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu'))),
+  ...(compUid ? [] : efeitosItens()),
+].map(catEfeito).filter(Boolean);
+
+/** CA escolhida agora: a base (campo CA) ou uma alternativa, como "Com escudo". */
+export function caBase() {
+  const alt = (ficha.caAlt || []).find((x) => x.uid === ficha.caAtiva);
+  return alt ? Number(alt.valor) || 0 : Number(ficha.ca) || 0;
+}
+
+/** Botões para trocar de CA com um toque. */
+export function chipsCA() {
+  if (!ficha.caAlt?.length) return '';
+  const ativa = (ficha.caAlt || []).some((x) => x.uid === ficha.caAtiva) ? ficha.caAtiva : '';
+  const chip = (uid, nome, v) => `<button type="button" class="tag todas" data-acao="ca-alt" data-uid="${uid}" aria-pressed="${ativa === uid}">${esc(nome)} <b>${esc(v)}</b></button>`;
+  return `<div class="tags ca-alt" role="group" aria-label="Escolher a CA">${chip('', 'Base', ficha.ca)}${ficha.caAlt.map((x) => chip(x.uid, x.nome || 'Alternativa', x.valor)).join('')}</div>`;
+}
+
+export function caEfetiva(compUid) {
+  const cp = compUid && companheiroPorUid(compUid);
+  return caComEfeitos(cp ? cp.ca : caBase() + (defesaAtiva() ? 1 : 0), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
+}
+export function deslocEfetivo(compUid) {
+  const cp = compUid && companheiroPorUid(compUid);
+  return deslocComEfeitos(cp ? cp.desloc : ficha.deslocamento, catsCorpo(compUid));
+}
+
+/** Cria o efeito e aplica o que muda a ficha na hora (PV máximo, PV temporários, condição). */
+export function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio = true, duracao = '', rodadas = null, custom = null }) {
+  ficha.efeitos ||= [];
+  for (const velho of ficha.efeitos.filter((e) => e.proprio === proprio && e.nome.toLowerCase() === nome.toLowerCase())) encerrarEfeito(velho, { manterConc: true });
+  const cat = catEfeito({ srd, custom });
+  const total = rodadas ?? rodadasDe(duracao);
+  const ef = { uid: novoUid(), nome, srd, alvos, nivel, conc: Boolean(conc), proprio, total, restam: total, aplicado: { pvMax: 0, comp: {}, cond: '', temp: 0 } };
+  if (custom) ef.custom = custom;
+  const euAlvo = alvos.some((a) => a.tipo === 'eu');
+  if (cat?.pvMax) {
+    const n = cat.pvMax(nivel);
+    if (euAlvo) { ficha.pv.max += n; ficha.pv.atual += n; ef.aplicado.pvMax = n; }
+    for (const a of alvos) {
+      const cp = a.tipo === 'comp' && companheiroPorUid(a.uid);
+      if (cp) { cp.pvMax += n; cp.pv += n; ef.aplicado.comp[cp.uid] = n; }
+    }
+  }
+  if (cat?.pvTemp && euAlvo) {
+    const t = typeof cat.pvTemp === 'function' ? rolarExpressao(cat.pvTemp(nivel)).total : Number(cat.pvTemp) || 0;
+    if (t > (Number(ficha.pv.temp) || 0)) ficha.pv.temp = t;
+    ef.aplicado.temp = t;
+  }
+  if (cat?.cond && euAlvo && !ficha.condicoes.includes(cat.cond)) {
+    ficha.condicoes.push(cat.cond);
+    ef.aplicado.cond = cat.cond;
+  }
+  ficha.efeitos.push(ef);
+  return ef;
+}
+
+/** Tira o efeito, desfaz o que ele mudou e devolve o aviso. */
+export function encerrarEfeito(ef, { manterConc = false } = {}) {
+  const i = ficha.efeitos.indexOf(ef);
+  if (i < 0) return '';
+  ficha.efeitos.splice(i, 1);
+  const ap = ef.aplicado || {};
+  if (ap.pvMax) {
+    ficha.pv.max = Math.max(1, ficha.pv.max - ap.pvMax);
+    ficha.pv.atual = Math.min(ficha.pv.atual, ficha.pv.max);
+  }
+  for (const [uid, n] of Object.entries(ap.comp || {})) {
+    const cp = companheiroPorUid(uid);
+    if (cp) { cp.pvMax = Math.max(1, cp.pvMax - n); cp.pv = Math.min(cp.pv, cp.pvMax); }
+  }
+  if (ap.cond && !ficha.efeitos.some((e) => e.aplicado?.cond === ap.cond)) {
+    ficha.condicoes = ficha.condicoes.filter((c) => c !== ap.cond);
+  }
+  if (!manterConc && ef.conc && ef.proprio && ficha.concentracao.trim().toLowerCase() === ef.nome.toLowerCase()) {
+    ficha.concentracao = '';
+  }
+  const cat = catEfeito(ef);
+  const sentido = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
+  return `${ef.nome} terminou.${cat?.aoAcabar && sentido ? ` ${cat.aoAcabar}` : ''}`;
+}
+
+/** Concentração mudou ou acabou: os efeitos que dependiam dela terminam. */
+export function sincronizarEfeitos() {
+  ficha.efeitos ||= [];
+  const conc = ficha.concentracao.trim().toLowerCase();
+  const fim = ficha.efeitos.filter((ef) => ef.conc && ef.proprio && ef.nome.toLowerCase() !== conc).map((ef) => encerrarEfeito(ef));
+  if (fim.length) {
+    salvarAgora(ficha);
+    toast(fim.join(' '), 'info', { duracao: 7000 });
+  }
+}
+
+/** Passa (ou volta) rodadas: 10 = 1 minuto, 600 = 1 hora. Devolve os avisos do que terminou. */
+export function avancarTempo(rodadas) {
+  const fim = [];
+  for (const ef of [...(ficha.efeitos || [])]) {
+    if (!ef.total) continue;
+    ef.restam = Math.min(ef.total, ef.restam - rodadas);
+    if (ef.restam <= 0) fim.push(encerrarEfeito(ef));
+  }
+  return fim;
+}
+
+export function cartaoEfeitos(mesa = false) {
+  const efs = ficha.efeitos || [];
+  const linhas = efs.map((ef) => {
+    const cat = catEfeito(ef);
+    const partes = resumoEfeito(cat, ef.aplicado?.pvMax || 0);
+    const aplica = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
+    const soOutro = !aplica;
+    return `
+      <li class="efeito">
+        <div class="ef-topo">
+          <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="ef-c" title="Concentração">C</span>' : ''}
+          <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
+          <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">✕</button>
+        </div>
+        <small class="ef-alvos">${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
+        ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+        ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
+      </li>`;
+  }).join('');
+  const itensAtivos = efeitosItens();
+  return `
+    <section class="cartao efeitos-cartao">
+      <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada ›</button>' : ''}</h2>
+      ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora. Magias que você conjura com duração e bônus que você recebe aparecem aqui, e os números já entram na ficha.</p>'}
+      ${itensAtivos.length ? `<p class="dica ef-itens">De itens: ${itensAtivos.map((ef) => `<b>${esc(ef.nome)}</b> (${esc(resumoEfeito(ef.cat).join(', '))})`).join(' · ')}</p>` : ''}
+      <button type="button" class="botao largo" data-acao="abrir-bonus">+ Receber bônus de outro jogador</button>
+    </section>`;
+}
+
+// ---------- ações ----------
+
+registrar('ca-alt', (alvo) => {
+  ficha.caAtiva = alvo.dataset.uid;
+  const alt = ficha.caAlt.find((x) => x.uid === ficha.caAtiva);
+  toast(`CA ${alt ? `${alt.nome || 'alternativa'} (${alt.valor})` : `base (${ficha.ca})`}${caEfetiva() !== caBase() ? `, ${caEfetiva()} com efeitos` : ''}`, 'info');
+  salvarAgora(ficha);
+  desenhar();
+});
+
+registrar('encerrar-efeito', (alvo) => {
+  const ef = ficha.efeitos.find((x) => x.uid === alvo.dataset.uid);
+  if (!ef) return;
+  const msg = encerrarEfeito(ef);
+  salvarAgora(ficha);
+  desenhar();
+  toast(msg, 'info', { duracao: 6000 });
+});
