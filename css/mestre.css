@@ -1,0 +1,278 @@
+/* ---------- Modo mestre ---------- */
+body.modo-mestre #chip-pv, body.modo-mestre #chip-ca, body.modo-mestre #chip-busca { display: none; }
+body.modo-mestre #topo-retrato { cursor: default; }
+body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
+.pers-seg { margin: 4px 0 14px; }
+.pers-seg button[aria-selected="true"] { background: var(--cartao-2); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset; }
+.pers-campanhas > .dica { margin-top: 0; }
+.pers-campanhas .lista-personagens { margin-bottom: 12px; }
+.pers-secao { font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 8px; }
+.pers-campanhas .pers-inicial .ic { width: 20px; height: 20px; }
+.m-turno .m-vez { font-size: var(--t-sub); margin: 4px 0 12px; }
+.m-turno .m-vez b { color: var(--destaque); }
+.m-turno .botoes .largo-2 { grid-column: 1 / -1; }
+.m-ordem { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.m-comb { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); transition: border-color .2s, opacity .2s; }
+.m-comb.vez { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque) inset; }
+.m-comb.fora { opacity: .55; }
+.m-comb .m-ini { width: 56px; height: 44px; text-align: center; font-size: var(--t-sub); font-weight: 700; padding: 0; }
+.m-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.m-info > b { overflow-wrap: anywhere; }
+.m-info small { color: var(--suave); }
+.m-info small b.meio { color: var(--aviso, #e0a84f); }
+.m-info small b.zero { color: var(--perigo); }
+.m-seta { color: var(--destaque); font-size: var(--t-legenda); }
+.m-conds { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.m-conds .m-cond { font: inherit; font-size: var(--t-legenda); min-height: 26px; padding: 2px 8px; cursor: pointer; }
+.m-acoes { display: flex; gap: 4px; align-items: center; }
+.m-acoes .botao.pequeno { min-height: 38px; padding: 4px 10px; }
+.m-acoes .icone { width: 38px; height: 38px; }
+.m-det { grid-column: 1 / -1; font-size: var(--t-corpo-p); }
+.m-det summary { color: var(--destaque); cursor: pointer; font-size: var(--t-apoio); }
+.m-det ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
+.m-rolar { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; }
+.m-tabela-rolar { overflow-x: auto; margin: 0 -4px; }
+.m-tabela { width: 100%; border-collapse: collapse; font-size: var(--t-corpo-p); }
+.m-tabela th { text-align: left; font-size: var(--t-legenda); color: var(--suave); font-weight: 600; padding: 4px; }
+.m-tabela td { padding: 6px 4px; border-top: 1px solid var(--borda); vertical-align: top; }
+.m-tabela td:not(:first-child), .m-tabela th:not(:first-child) { text-align: center; width: 13%; }
+.m-tabela td small { display: block; color: var(--suave); font-size: var(--t-legenda); }
+.m-espaco { margin-top: 10px; }
+.perigo-texto { color: var(--perigo); }
+.m-pj h2 .link { margin-left: auto; font-size: var(--t-corpo-p); }
+.m-qtd { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.m-qtd span { color: var(--suave); font-size: var(--t-corpo-p); }
+.m-qtd b { min-width: 24px; text-align: center; font-size: var(--t-sub); }
+.m-mao { margin-top: 14px; border-top: 1px solid var(--borda); padding-top: 10px; }
+.m-mao summary { cursor: pointer; color: var(--destaque); margin-bottom: 10px; }
+.m-pv-grande { font-size: var(--t-sub); margin: 0 0 12px; color: var(--suave); }
+.m-pv-grande b { font-size: var(--t-numero); color: var(--texto); }
+#mestre-folha #mf-busca { width: 100%; }
+@media (max-width: 374px) {
+  .m-comb { grid-template-columns: 48px 1fr; }
+  .m-comb .m-ini { width: 48px; }
+  .m-acoes { grid-column: 1 / -1; justify-content: flex-end; }
+}
+#mestre-folha #mf-busca { text-align: left; }
+
+/* Grades de campos: rótulo em cima, campo embaixo. Se um rótulo quebra em duas linhas,
+   os campos da mesma linha continuam alinhados entre si. */
+.grade-2 > .campo, .grade-3 > .campo { align-self: stretch; justify-content: space-between; }
+
+/* Modo mestre: preparação, mundo e diário */
+.m-sub button[aria-selected="true"] { background: var(--cartao-2); color: var(--destaque); }
+.m-sessao > details > summary, .m-reg > details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--texto); font-size: var(--t-corpo); padding: 2px 0; }
+.m-sessao > details > summary small, .m-reg > details > summary small { color: var(--suave); font-size: var(--t-apoio); }
+.m-sessao.jogada, .m-reg.jogada { opacity: .75; }
+.m-sessao h3 { font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 16px 0 6px; }
+.m-cenas { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.m-cenas li { display: flex; align-items: center; gap: 8px; }
+.m-cenas li input:not([type="checkbox"]) { flex: 1; min-width: 0; }
+.m-encontro { border: 1px solid var(--borda); border-radius: var(--r-l); padding: 10px; margin-bottom: 8px; }
+.m-enc-topo { display: flex; gap: 8px; align-items: center; }
+.m-enc-topo input { flex: 1; min-width: 0; font-weight: 600; }
+.m-inimigos { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.m-inimigos li { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; }
+.m-inimigos li input { width: 56px; text-align: center; padding: 0; height: 40px; }
+.m-inimigos li span { min-width: 0; }
+.m-inimigos li small { display: block; color: var(--suave); font-size: var(--t-legenda); }
+.m-dif { margin: 6px 0 10px; font-size: var(--t-corpo-p); color: var(--suave); }
+.m-dif b { color: var(--texto); }
+.m-dif.dif-facil b, .m-dif.dif-trivial b { color: var(--sucesso); }
+.m-dif.dif-medio b { color: var(--destaque); }
+.m-dif.dif-dificil b { color: var(--aviso); }
+.m-dif.dif-mortal b { color: var(--perigo); }
+.m-tipo { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: .06em; color: var(--destaque); border: 1px solid var(--borda); border-radius: var(--r-pilula); padding: 1px 8px; }
+.m-tags { margin-top: 8px; }
+.m-tags .tag { font: inherit; font-size: var(--t-apoio); cursor: pointer; min-height: 30px; }
+.m-ligado { color: var(--destaque); }
+.m-lista { display: flex; flex-direction: column; gap: 12px; }
+.m-busca-linha { display: flex; gap: 8px; align-items: center; }
+.m-busca-linha input { flex: 1; min-width: 0; text-align: left; }
+.m-resumo { margin: 6px 0 0; color: var(--suave); font-size: var(--t-corpo-p); line-height: 1.45; white-space: pre-line; }
+.linha-check { display: flex; align-items: center; gap: 8px; }
+body.modo-mestre .abas { grid-template-columns: repeat(4, 1fr); }
+
+/* Nota rápida: acima da busca; no modo mestre, onde a busca ficaria. */
+.fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 134px); }
+body.modo-mestre .fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); }
+#nt-texto { width: 100%; margin: 4px 0 0; }
+.nt-ultimas { list-style: none; margin: 12px 0 0; padding: 0; color: var(--suave); font-size: var(--t-corpo-p); display: flex; flex-direction: column; gap: 4px; }
+
+/* Retrato do topo: selo de ficha deixa claro que é um botão. */
+.topo-abrir {
+  position: absolute; left: -6px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--destaque); border: 2px solid var(--fundo); color: var(--sobre-destaque);
+  pointer-events: none; transition: transform .15s ease;
+}
+.topo-abrir svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.topo-retrato:active .topo-abrir { transform: scale(.9); }
+.topo-retrato.ativo .topo-abrir { background: var(--cartao); color: var(--destaque); border-color: var(--destaque); }
+body.modo-mestre .topo-abrir { display: none; }
+
+/* Mestre: rodada e vez no topo */
+.topo-status[hidden] { display: none; }
+#chip-rodada { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 4px 12px; max-width: 132px; }
+#chip-rodada[hidden] { display: none; }
+#chip-rodada small { font-size: var(--t-micro); color: var(--suave); line-height: 1.2; }
+#chip-rodada b { font-size: var(--t-corpo-p); color: var(--destaque); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+
+/* Mestre: linha do combate abre um painel */
+.m-comb { grid-template-columns: 56px 1fr auto; }
+.m-comb button.m-info { all: unset; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 2px; cursor: pointer; min-height: 44px; justify-content: center; }
+.m-comb button.m-info:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; border-radius: 6px; }
+.m-abrir { color: var(--suave); font-size: var(--t-numero-p); line-height: 1; padding: 0 4px; pointer-events: none; }
+.m-comb .m-conds { grid-column: 2 / -1; margin-top: -4px; }
+.m-dados { margin-top: 0; }
+.m-pv-linha { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 8px; }
+.m-pv-linha input { text-align: center; font-size: var(--t-sub); font-weight: 600; }
+#mestre-folha .pers-secao { margin-top: 16px; }
+#mestre-folha .pers-secao small { text-transform: none; letter-spacing: 0; }
+.m-ataques { margin: 0; padding-left: 18px; line-height: 1.5; font-size: var(--t-corpo); }
+@media (max-width: 374px) {
+  .m-comb { grid-template-columns: 48px 1fr auto; }
+  .m-comb .m-conds { grid-column: 2 / -1; }
+}
+
+/* Mestre: cartões do grupo fechados, abertos pela tabela ou pelo título */
+.m-tabela .m-ver-pj { font-weight: 700; color: var(--texto); text-align: left; padding: 0; min-height: 0; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--texto) 30%, transparent); text-underline-offset: 3px; }
+.m-pj > details > summary { cursor: pointer; }
+.m-pj > details[open] > summary { margin-bottom: 10px; }
+
+/* =====================================================================
+   Sistema de design: camada de componentes (fica no fim e vale sobre o resto).
+   ===================================================================== */
+
+/* Títulos dos cartões: serifa, em caixa normal, na cor do texto. */
+h2, .cartao > h2 {
+  font-family: var(--fonte-livro);
+  font-size: var(--t-titulo); font-weight: 700; line-height: 1.15;
+  text-transform: none; letter-spacing: 0;
+  color: var(--texto);
+}
+h2 small, h2 .link { font-family: var(--fonte-ui); }
+dialog.folha h2 { font-size: var(--t-titulo); }
+.morte-topo h2, .estado-caido .morte-topo h2 { color: inherit; }
+.estado-caido .morte-topo h2 { color: var(--perigo); }
+section.recolhivel > h2::after { border-color: var(--suave); }
+
+/* Subtítulos e rótulos de grupo: pequenos, em caixa normal, cor suave. */
+h3, .subtitulo, .pers-secao, .m-sessao h3, .bs-grupo h3, #rolagem h3, #nivel h3,
+.mesa-magias .subtitulo, .im-dados dt {
+  font-family: var(--fonte-ui);
+  text-transform: none; letter-spacing: 0;
+  font-size: var(--t-corpo-p); font-weight: 700; color: var(--suave);
+}
+.lista-magias .subtitulo { font-size: var(--t-corpo-p); }
+.m-tipo { text-transform: none; letter-spacing: 0; font-size: var(--t-legenda); }
+
+/* Números da mesa: a parte que se procura com os olhos. Serifa, algarismos alinhados. */
+.atributo .mod, .numero-grande span, .estat b, .estat input, .pv-atual, .pv-max, .bonus,
+.chip b, .topo-status b, .resumo-ataque b, .contador input, .contador > b, .valor-exaustao,
+.rl-total b, .mesa-num b, .comp-ca b, .m-pv-grande b, .m-comb .m-ini, .m-qtd b,
+.pv-acoes input, .m-pv-linha input, .dd-linha input, .lista-espacos .nivel, .carac-nivel,
+.lista-caracteristicas small, .moeda input, .grade-espacos input, #topo-vez {
+  font-family: var(--fonte-livro);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.atributo .mod { font-size: var(--t-numero); font-weight: 700; line-height: 1.05; }
+.mesa-num b { font-size: var(--t-numero-m); font-weight: 700; }
+.numero-grande span { font-weight: 700; line-height: 1.1; }
+.estat b, .estat input { font-weight: 700; }
+.pv-atual { font-size: var(--t-placar); font-weight: 800; }
+.pv-max { font-weight: 600; }
+.bonus { font-size: var(--t-sub); font-weight: 700; }
+.topo-status b { font-size: var(--t-sub); font-weight: 700; }
+.rl-total b { font-weight: 800; }
+
+/* Poços: onde o valor mora (campos e blocos de número) ficam mais fundos que o cartão. */
+.atributo, .numero-grande, .estat, .mesa-num { background: var(--fundo); border: 1px solid var(--borda); }
+.atributo .sigla { letter-spacing: 0.04em; font-weight: 700; }
+
+/* Peças por tamanho: cartão 16, bloco/botão 12, campo 10, etiqueta pílula. */
+.cartao { border-radius: var(--r-xl); padding: var(--e-4); }
+.botao { border-radius: var(--r-l); font-weight: 700; }
+.icone { border-radius: var(--r-m); }
+input[type="text"], input[type="number"], input:not([type]), select, textarea,
+input[type="date"], input[type="time"], input[type="url"], input[type="search"] { border-radius: var(--r-m); }
+.ataque, .magia, .classe, .sel-item, .link-ajuda, .personagem, .diario-item, .comp, .efeito, .bs-item { border-radius: var(--r-l); }
+.sub-abas { border-radius: var(--r-l); }
+.sub-abas button, .sub-ind { border-radius: var(--r-m); }
+
+/* Janelas que sobem de baixo: cantos maiores, sombra própria, alça para arrastar com os olhos. */
+dialog.folha { border-radius: var(--r-folha) var(--r-folha) 0 0; box-shadow: var(--sombra-folha); }
+dialog.folha::backdrop { background: var(--veu); }
+.fab-dados { box-shadow: var(--sombra-fab); }
+
+/* Foco visível de teclado em tudo que é tocável. */
+.botao:focus-visible, .icone:focus-visible, .tag:focus-visible, .aba:focus-visible,
+.sub-abas button:focus-visible, .link:focus-visible, .fab-dados:focus-visible, .pip:focus-visible {
+  outline: 2px solid var(--destaque); outline-offset: 2px;
+}
+
+/* Nome no topo: Sans forte, para caber inteiro ao lado de PV e CA. Nomes em listas usam serifa. */
+#topo-nome { font-size: var(--t-corpo); font-weight: 700; color: var(--texto); }
+.pers-texto strong, .m-info > b { font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; }
+
+/* Etiquetas de condição marcadas usam a cor de aviso do tema. */
+.tags.condicoes .tag[aria-pressed="true"] { background: color-mix(in srgb, var(--aviso) 14%, transparent); }
+
+/* =====================================================================
+   Revisão de UX: só o que melhora o uso na mesa.
+   ===================================================================== */
+
+/* Janelas de baixo: um ritmo só. Antes cada peça trazia a própria margem (12, 10, 14...),
+   e o espaço entre campos variava. Agora o formulário empilha tudo com 12 px. */
+dialog.folha form { display: flex; flex-direction: column; gap: var(--e-3); }
+dialog.folha form > h2, dialog.folha .sel-cabecalho h2 { margin: 0; }
+dialog.folha .campo { margin-bottom: 0; }
+dialog.folha form > .dica, dialog.folha .sel-cabecalho .dica { margin: 0; }
+dialog.folha .sel-cabecalho > div { display: flex; flex-direction: column; gap: 2px; }
+dialog.folha .botao.largo { margin-top: 0; }
+dialog.folha .grade-2, dialog.folha .grade-3 { gap: var(--e-3) 10px; }
+dialog.folha .campo > .tags { margin-top: 2px; }
+.bn-corpo, .cj-corpo, #nv-corpo, #mf-corpo { display: flex; flex-direction: column; gap: var(--e-3); }
+.bn-corpo > .dica, .cj-corpo > .dica, #mf-corpo > .dica { margin: 0; }
+.bn-corpo > .botao:last-child { margin-top: var(--e-2); }
+#mf-corpo .m-espaco { margin-top: 0; }
+
+/* Campos de texto nas janelas ficam à esquerda e no tamanho do texto; só números ficam grandes e no centro. */
+dialog.folha input { font-size: var(--t-corpo); text-align: left; }
+dialog.folha input[type="number"], dialog.folha input[inputmode="numeric"], dialog.folha #ed-valor, dialog.folha .dd-linha input {
+  font-size: var(--t-titulo); text-align: center;
+}
+/* Em grade (vários campos lado a lado) todos ficam iguais: à esquerda, no tamanho do texto. */
+dialog.folha .grade-2 input, dialog.folha .grade-3 input { font-size: var(--t-corpo); text-align: left; }
+dialog.folha h3 { margin: var(--e-1) 0 0; }
+dialog.folha .rl-modos { margin: 0; }
+dialog.folha input[type="checkbox"] { flex: none; }
+
+/* Alvos de toque: o desenho continua do mesmo tamanho, a área que aceita o toque cresce. */
+.dado, .pip, .fechar-x { position: relative; }
+.dado::after, .pip::after { content: ""; position: absolute; inset: -6px; }
+.dado-atr::after { inset: -9px -7px; }
+.botao.pequeno { min-height: 42px; }
+.carac details a { display: inline-block; padding: 10px 0; }
+.item-desc summary { padding: 10px 0; }
+
+/* Título que recolhe o cartão: a faixa tocável tem 40 px, sem mudar o espaço visível. */
+section.recolhivel > h2 { padding-top: 8px; padding-bottom: 8px; margin-top: -8px; margin-bottom: 2px; }
+section.recolhivel.recolhido > h2 { margin-bottom: -8px; }
+
+/* Letras de 10 px viravam borrão: nada abaixo de 12 px na tela. */
+.comp-ca small, .comp-atr small { font-size: var(--t-micro); }
+/* Links de texto nas janelas ficam alinhados à esquerda, junto do conteúdo (não esticados no meio). */
+dialog.folha form .link, #mf-corpo .link { align-self: flex-start; text-align: left; }
+.link.perigo, .link.perigo-texto { color: var(--perigo); }
+
+/* Organizar a página */
+.organizar-pagina { align-self: center; margin-top: var(--e-1); padding: 12px 16px; color: var(--suave); font-size: var(--t-apoio); }
+.or-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-2); padding-bottom: var(--e-2); }
+.or-corpo h3 { margin: var(--e-2) 0 0; }
+.or-corpo .lista-ordem li > span { font-weight: 600; }
+.or-corpo > .link { align-self: flex-start; margin-top: var(--e-2); }
+
+/* Avisos na camada de cima (popover): sem a moldura padrão do navegador. */
+.toasts[popover] { inset: auto; top: calc(env(safe-area-inset-top) + 94px); left: 12px; right: 12px; bottom: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; width: auto; height: auto; }
+.toasts[popover]:not(:popover-open) { display: none; }
+.toasts[popover]:popover-open { display: flex; }

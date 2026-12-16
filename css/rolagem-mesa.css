@@ -1,0 +1,128 @@
+/* ---------- rolagem de dados ---------- */
+
+.lista-pericias li, .lista-prof li { display: flex; align-items: center; gap: 4px; }
+.lista-pericias li > .linha-pericia, .lista-prof li > .linha-prof { flex: 1; min-width: 0; }
+.dado {
+  flex: none; width: 36px; height: 36px; padding: 0;
+  display: inline-grid; place-items: center;
+  border-radius: var(--r-m); border: 1px solid var(--borda); background: var(--cartao-2);
+  font-size: var(--t-corpo); cursor: pointer; line-height: 1;
+}
+.dado:active { transform: scale(0.92); }
+.estat .dado { width: 28px; height: 28px; font-size: var(--t-apoio); margin-left: 4px; vertical-align: middle; }
+.dado-atr { width: 30px; height: 26px; font-size: var(--t-apoio); border-radius: var(--r-s); }
+.botoes-rolar { display: flex; gap: 8px; margin-top: 8px; }
+.botoes-rolar .botao { flex: 1; }
+.morte .botao.largo { margin: 8px 0 4px; }
+
+.rl-modos { justify-content: center; margin: 4px 0 10px; }
+.rl-modos .tag { min-height: 36px; padding: 4px 14px; }
+.rl-resultado { text-align: center; padding: 14px 8px; background: var(--cartao-2); border-radius: var(--r-xl); }
+.rl-total { display: flex; justify-content: center; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rl-total b { font-size: var(--t-placar); line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
+.rl-total b.nat20 { color: var(--destaque); text-shadow: 0 0 18px color-mix(in srgb, var(--destaque) 45%, transparent); }
+.rl-total b.nat1 { color: var(--perigo); }
+.rl-sep { color: var(--suave); font-size: var(--t-numero-m); }
+/* Dado animado: gira com números trocando e "pousa" no resultado. */
+.rl-total { gap: 14px; min-height: 104px; align-items: center; }
+.rl-total b.dado-anim {
+  position: relative; display: grid; place-items: center;
+  width: 96px; height: 96px; font-size: var(--t-numero-g);
+  color: var(--sobre-destaque);
+}
+.rl-total b.dado-anim::before {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--destaque), white 25%), color-mix(in srgb, var(--destaque), black 30%));
+}
+.rl-total b.dado-anim.d20::before { clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+.rl-total b.dado-anim.dano::before { border-radius: var(--r-folha); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18); }
+.rl-total b.dado-anim span { position: relative; z-index: 1; font-variant-numeric: lining-nums tabular-nums; }
+.rl-total b.dado-anim.pequeno { width: 68px; height: 68px; font-size: var(--t-numero-m); }
+.rl-total b.dado-anim.nat20 { color: var(--sobre-destaque); text-shadow: none; }
+.rl-total b.dado-anim.nat1::before { background: linear-gradient(145deg, var(--perigo), color-mix(in srgb, var(--perigo), black 30%)); }
+.rl-total b.dado-anim.nat1 { color: #fff; }
+.rl-resultado.rolando .dado-anim { animation: girar-dado 0.65s cubic-bezier(.3, .7, .4, 1); }
+.rl-total.pousou b.dado-anim { animation: pousar-dado 0.3s ease-out; }
+.rl-total.pousou b.dado-anim.nat20 { animation: pousar-dado 0.3s ease-out, brilho-dado 1.2s ease-out forwards; }
+@keyframes girar-dado {
+  0% { transform: translateY(-40px) rotate(-200deg) scale(0.5); opacity: 0; }
+  35% { opacity: 1; }
+  60% { transform: translateY(6px) rotate(25deg) scale(1.02); }
+  80% { transform: translateY(-4px) rotate(-8deg); }
+  100% { transform: none; }
+}
+@keyframes pousar-dado { 0% { transform: scale(1); } 45% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes brilho-dado {
+  0% { filter: drop-shadow(0 0 0 transparent); }
+  30% { filter: drop-shadow(0 0 18px var(--destaque)); }
+  100% { filter: drop-shadow(0 0 6px var(--destaque)); }
+}
+.rl-resultado .rl-detalhe, .rl-resultado .rl-nota { transition: opacity 0.2s; }
+.rl-resultado.rolando .rl-detalhe, .rl-resultado.rolando .rl-nota { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .rl-resultado.rolando .dado-anim, .rl-total.pousou b.dado-anim { animation: none; } }
+.rl-detalhe { color: var(--suave); font-size: var(--t-apoio); margin: 6px 0 0; word-break: break-word; }
+.rl-nota { margin: 8px 0 0; font-weight: 600; font-size: var(--t-corpo-p); }
+.rl-historico { list-style: none; padding: 0; margin: 0 0 6px; font-size: var(--t-corpo-p); }
+.rl-historico li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 2px; border-top: 1px solid var(--borda); }
+.rl-historico li span { color: var(--suave); }
+#rolagem h3 { margin: 16px 0 4px; font-size: var(--t-apoio); color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ---------- escolhas de classe e raça ---------- */
+
+.escolhas { margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao-2); }
+.escolhas h3 { margin: 0 0 6px; font-size: var(--t-corpo); display: flex; justify-content: space-between; align-items: baseline; }
+.escolhas h3 small { color: var(--suave); font-weight: 600; }
+.escolhas h3 small.excesso { color: var(--aviso); }
+.lista-escolhas { list-style: none; padding: 0; margin: 0; }
+.lista-escolhas li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.lista-escolhas li + li { border-top: 1px solid var(--borda); }
+.lista-escolhas li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.lista-escolhas small { color: var(--suave); font-size: var(--t-apoio); }
+.escolhas .botao.largo { margin-top: 6px; min-height: 40px; }
+.sel-item.bloqueado { opacity: 0.6; }
+
+/* ---------- descrição das magias ---------- */
+
+.icone.livro { font-size: var(--t-corpo); }
+.im-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.im-dados div { background: var(--cartao-2); border-radius: 10px; padding: 6px 10px; }
+.im-dados dt { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.05em; }
+.im-dados dd { margin: 2px 0 0; font-weight: 600; }
+.im-notas { font-size: 14px; }
+#im-acoes { margin: 6px 0 10px; }
+#im-acoes a.botao { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--texto); }
+.im-texto p { line-height: 1.5; margin: 0 0 10px; }
+.im-texto h3 { font-size: 15px; margin: 14px 0 6px; color: var(--destaque); }
+
+/* ---------- modo mesa ---------- */
+
+.mesa-pv .pv-placar { justify-content: center; }
+.mesa-pv .pv-atual { font-size: 64px; }
+.mesa-barra { height: 8px; border-radius: 4px; background: var(--cartao-2); overflow: hidden; margin: 4px 0 12px; }
+.mesa-barra span { display: block; height: 100%; background: var(--sucesso); transition: width 0.3s; }
+.mesa-pv.baixo .mesa-barra span { background: var(--aviso); }
+.mesa-pv.critico .mesa-barra span { background: var(--perigo); }
+.mesa-pv.critico .pv-atual { color: var(--perigo); }
+.mesa-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mesa-num {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 10px 4px; border-radius: var(--r-l); background: var(--cartao-2); border: 1px solid var(--borda);
+  color: var(--texto); font: inherit; min-height: 66px;
+}
+button.mesa-num { cursor: pointer; border-color: var(--destaque); }
+.mesa-num b { font-size: var(--t-numero-p); font-variant-numeric: lining-nums tabular-nums; }
+.mesa-num small { font-size: var(--t-micro); color: var(--suave); text-align: center; }
+.mesa-estado { margin-top: 12px; }
+.mesa-conc { border-color: var(--destaque); }
+.mesa-conc .link { margin-left: 4px; }
+.mesa-ataques, .mesa-recursos, .mesa-magias { list-style: none; padding: 0; margin: 0; }
+.mesa-ataque { display: flex; align-items: center; gap: 8px; padding: 8px 0; }
+.mesa-ataque + .mesa-ataque, .mesa-recurso + .mesa-recurso { border-top: 1px solid var(--borda); }
+.mesa-ataque-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mesa-ataque-nome small { color: var(--suave); font-size: var(--t-apoio); }
+.mesa-ataque .dado { width: 42px; height: 42px; font-size: var(--t-sub); }
+.mesa-recurso { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
+.mesa-magias { display: flex; flex-wrap: wrap; gap: 6px; }
+.mesa-magias .subtitulo { width: 100%; font-size: var(--t-legenda); color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
+.mesa-magia { padding: 8px 12px; border-radius: var(--r-m); border: 1px solid var(--borda); background: var(--cartao-2); color: var(--texto); font: inherit; font-size: var(--t-corpo-p); cursor: pointer; }
+.mesa-magia small { color: var(--destaque); font-weight: 700; }

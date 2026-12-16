@@ -1,0 +1,137 @@
+/* ---------- história e foto ---------- */
+.cartao-foto { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.foto-personagem {
+  width: 168px; height: 168px; padding: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
+  border: 3px solid var(--destaque); background: var(--cartao-2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.foto-personagem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto-personagem.vazia { border-style: dashed; border-color: var(--borda); color: var(--suave); }
+.foto-personagem.vazia span { display: flex; flex-direction: column; align-items: center; font-size: var(--t-numero-g); line-height: 1.1; }
+.foto-personagem.vazia small { font-size: var(--t-apoio); }
+.foto-acoes { display: flex; gap: 8px; }
+.cartao > .campo + .campo { margin-top: 10px; }
+.espaco { margin-top: 10px; }
+.topo-foto {
+  width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--destaque); cursor: pointer;
+}
+.topo-foto[hidden] { display: none; }
+
+/* ---------- recorte da foto ---------- */
+.recorte-area {
+  position: relative; width: min(100%, 320px); aspect-ratio: 1; margin: 4px auto 12px;
+  overflow: hidden; border-radius: 16px; background: #000;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.recorte-area:active { cursor: grabbing; }
+.recorte-img {
+  position: absolute; left: 50%; top: 50%; max-width: none;
+  transform-origin: center; pointer-events: none; will-change: transform;
+}
+.recorte-mascara {
+  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 0 999px rgba(10, 8, 14, 0.62);
+  outline: 2px solid var(--destaque); outline-offset: -2px;
+}
+.recorte-zoom { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--suave); font-size: 20px; }
+.recorte-zoom input { flex: 1; accent-color: var(--destaque); min-height: 32px; }
+
+/* ---------- vários personagens ---------- */
+
+button.topo-nome {
+  background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer;
+}
+.topo-nome strong { display: flex; align-items: center; gap: 4px; }
+#topo-nome { overflow: hidden; text-overflow: ellipsis; }
+.topo-nome .seta {
+  width: 16px; height: 16px; flex: none; fill: none; stroke: var(--suave); stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.lista-personagens { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.personagem { display: flex; align-items: center; gap: 6px; background: var(--cartao-2); border-radius: var(--r-xl); padding: 6px; border: 1px solid transparent; }
+.personagem.atual { border-color: var(--destaque); }
+.pers-abrir {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left;
+  background: none; border: 0; padding: 4px; cursor: pointer;
+}
+.pers-abrir img, .pers-inicial {
+  width: 48px; height: 48px; border-radius: 50%; flex: none; object-fit: cover;
+}
+.pers-inicial {
+  display: grid; place-items: center; background: var(--cartao); border: 1px solid var(--borda);
+  font-weight: 700; font-size: var(--t-titulo); color: var(--destaque);
+}
+.pers-texto { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.pers-texto strong, .pers-texto small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pers-texto small { color: var(--suave); font-size: var(--t-legenda); }
+
+/* ---------- combate: morte, condições, recursos ---------- */
+
+.botao-temp { margin-top: 6px !important; }
+.morte { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--borda); }
+.morte h3 { display: flex; justify-content: space-between; align-items: center; margin-top: 0; }
+.linha-morte { display: flex; align-items: center; gap: 12px; min-height: 42px; }
+.linha-morte > span:first-child { width: 72px; color: var(--suave); font-size: var(--t-corpo-p); }
+.pip-morte { background: transparent; border-color: var(--borda); }
+.pip-morte.sucessos.marcado { background: var(--sucesso); border-color: var(--sucesso); }
+.pip-morte.falhas.marcado { background: var(--perigo); border-color: var(--perigo); }
+
+.concentracao { display: flex; gap: 8px; align-items: center; }
+.concentracao input { flex: 1; min-width: 0; }
+.concentracao.ativa input { border-color: var(--destaque); color: var(--destaque); font-weight: 600; }
+.tags.condicoes .tag::before { display: none; }
+.tags.condicoes .tag[aria-pressed="true"] { border-color: var(--aviso); color: var(--aviso); background: rgba(240, 166, 74, 0.12); }
+.efeitos { margin: 10px 0 0; padding-left: 18px; list-style: disc; font-size: var(--t-apoio); color: var(--suave); }
+.efeitos li { margin: 3px 0; }
+.efeitos b { color: var(--texto); }
+.linha-exaustao { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; }
+.linha-exaustao .dica { margin: 0; }
+.valor-exaustao { text-align: center; font-size: var(--t-titulo); }
+.contador > b { text-align: center; font-size: var(--t-titulo); font-variant-numeric: lining-nums tabular-nums; }
+.icone:disabled, .botao:disabled { opacity: 0.4; cursor: default; }
+
+.lista-recursos { display: flex; flex-direction: column; gap: 12px; }
+.recurso + .recurso { border-top: 1px solid var(--borda); padding-top: 12px; }
+.recurso-uso { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.recurso-uso .contador { width: 170px; }
+.recurso-uso .restam { margin-left: auto; color: var(--suave); font-size: var(--t-apoio); }
+.recurso-uso .restam b { color: var(--texto); }
+.tag.sugestao { background: transparent; border: 1px dashed var(--destaque); color: var(--destaque); cursor: pointer; min-height: 34px; padding: 4px 12px; font: inherit; font-size: var(--t-apoio); }
+.tag.sugestao::before { display: none; }
+
+.botoes-fonte { display: flex; flex-wrap: wrap; gap: 8px; }
+.botao.pequeno { padding: 8px 12px; font-size: var(--t-corpo-p); }
+
+.descanso-dados li { grid-template-columns: 1fr 150px; }
+.descanso-dados .contador { grid-template-columns: 44px 1fr 44px; }
+.descanso-dados { margin-bottom: 14px; }
+
+.sel-separador { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px; border-radius: var(--r-l); border: 1px dashed var(--aviso); }
+.sel-separador b { color: var(--aviso); }
+.sel-separador small { color: var(--suave); font-size: var(--t-legenda); }
+.sel-item.fora-lista { border-left: 3px solid var(--aviso); }
+.aviso-lista { color: var(--aviso) !important; }
+
+/* ---------- subclasses ---------- */
+.classe-sub { margin-top: 10px; }
+.classe-sub .campo + .campo { margin-top: 8px; }
+.lista-caracteristicas li.da-sub { color: var(--destaque); }
+.selo-sub { color: var(--destaque) !important; font-weight: 600; }
+
+/* ---------- aba Características ---------- */
+.lista-carac { display: flex; flex-direction: column; }
+.carac { border-bottom: 1px solid var(--borda); }
+.carac:last-child { border-bottom: 0; }
+.carac summary { display: flex; align-items: baseline; gap: 10px; color: var(--texto); font-size: var(--t-corpo); padding: 10px 0; list-style: none; }
+.carac summary::-webkit-details-marker { display: none; }
+.carac-nivel { min-width: 22px; text-align: right; color: var(--destaque); font-weight: 700; font-size: var(--t-apoio); }
+.carac-nome { flex: 1; }
+.carac.da-sub .carac-nome { color: var(--destaque); }
+.carac-tem-nota { color: var(--suave); font-size: var(--t-apoio); }
+.carac details[open] { padding-bottom: 10px; }
+.carac details[open] + .carac-nota { display: none; }
+.carac-nota { margin: -4px 0 10px 32px; color: var(--suave); font-size: var(--t-apoio); white-space: pre-line; }
+.lista-carac-suas { display: flex; flex-direction: column; gap: 12px; }
+.carac-sua { display: flex; flex-direction: column; gap: 8px; }
+.carac-sua + .carac-sua { border-top: 1px solid var(--borda); padding-top: 12px; }

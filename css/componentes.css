@@ -1,0 +1,201 @@
+/* ---------- SRD, seletor e ajuda ---------- */
+
+input[type="url"], input[type="search"] {
+  width: 100%; min-height: 44px; padding: 9px 11px; border-radius: var(--r-m);
+  border: 1px solid var(--borda); background: var(--fundo); font-size: var(--t-corpo);
+}
+.abas { grid-template-columns: repeat(7, 1fr); }
+.aba { font-size: var(--t-micro); }
+.aba span { font-size: var(--t-titulo); }
+
+.lista-simples { list-style: disc; padding-left: 20px; margin: 0 0 10px; font-size: var(--t-corpo-p); }
+.lista-simples li { margin: 2px 0; }
+.lista-caracteristicas { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-corpo-p); margin-top: 4px; }
+.lista-caracteristicas li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--borda); }
+.lista-caracteristicas small { min-width: 22px; text-align: right; color: var(--destaque); font-weight: 700; }
+.classe .campo { margin-top: 10px; }
+
+dialog.folha.alta { height: 88vh; height: 88dvh; display: none; }
+dialog.folha.alta[open] { display: block; }
+dialog.folha.alta form { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+.sel-cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.sel-cabecalho h2 { margin-bottom: 4px; }
+.sel-cabecalho .dica { margin: 0; }
+#sel-niveis { margin-top: 0; }
+#sel-lista { overflow-y: auto; flex: 1; gap: 6px; padding-bottom: 8px; }
+.sel-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--cartao-2); border-radius: var(--r-l); }
+.sel-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sel-texto small { color: var(--suave); font-size: var(--t-legenda); }
+.sel-texto a, .cartao a { color: var(--link); font-size: var(--t-apoio); }
+.sel-item .botao { min-width: 48px; font-size: var(--t-titulo); padding: 6px 12px; }
+
+.lista-links { display: flex; flex-direction: column; gap: 10px; }
+.link-ajuda { display: flex; gap: 8px; align-items: center; background: var(--cartao-2); border-radius: var(--r-l); padding: 10px; }
+.link-campos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.link-campos input:first-child { font-weight: 600; }
+.link-acoes { display: flex; flex-direction: column; gap: 6px; }
+.link-acoes .botao { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; text-decoration: none; color: var(--texto); font-size: var(--t-sub); }
+.cartao > .botoes { margin-top: 10px; }
+
+.aviso-versao {
+  position: fixed; left: 12px; right: 12px; z-index: 30;
+  bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 12px);
+  min-height: 48px; padding: 12px 16px; border-radius: var(--r-xl); border: 0;
+  background: var(--destaque); color: var(--sobre-destaque); font-weight: 700; font-size: var(--t-corpo);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); cursor: pointer;
+}
+
+/* iPhone: página curta (ex.: Itens) ocupa a tela toda, para a barra inferior não "flutuar" */
+html, body { min-height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; }
+
+/* ---------- avisos (toasts) ---------- */
+
+.toasts {
+  position: fixed; z-index: 40; left: 12px; right: 12px;
+  top: calc(env(safe-area-inset-top) + 70px);
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+  pointer-events: none;
+}
+.toast {
+  --cor-toast: var(--sucesso);
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 10px;
+  width: min(100%, 480px); min-height: 48px; padding: 10px 12px;
+  border-radius: var(--r-xl); border: 1px solid var(--borda); border-left: 4px solid var(--cor-toast);
+  background: var(--toast-fundo); color: var(--texto);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  font-size: var(--t-corpo);
+  animation: toast-entrar 0.22s ease-out;
+}
+.toast-aviso { --cor-toast: var(--aviso); }
+.toast-erro { --cor-toast: var(--perigo); }
+.toast-info { --cor-toast: var(--info); }
+.toast-icone {
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--cor-toast); color: #0f151e; font-weight: 800; font-size: var(--t-corpo-p);
+}
+.toast-texto { flex: 1; }
+.toast-acao {
+  flex: none; min-height: 36px; padding: 6px 12px; border-radius: var(--r-m);
+  border: 1px solid var(--cor-toast); background: transparent; color: var(--cor-toast);
+  font-weight: 700; cursor: pointer;
+}
+.toast.saindo { animation: toast-sair 0.2s ease-in forwards; }
+
+/* ---------- confirmação ---------- */
+
+.botao.perigo-cheio { background: var(--perigo); border-color: var(--perigo); color: #1c0d0b; }
+#confirmar .botoes { margin-top: 6px; }
+#confirmar #cf-texto { margin-bottom: 8px; }
+
+/* ---------- animações ---------- */
+
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes subir { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes surgir { from { opacity: 0; } to { opacity: 1; } }
+@keyframes toast-entrar { from { opacity: 0; transform: translateY(-12px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes toast-sair { to { opacity: 0; transform: translateY(-8px) scale(0.97); } }
+@keyframes novo {
+  0% { opacity: 0; transform: scale(0.97); box-shadow: 0 0 0 0 color-mix(in srgb, var(--destaque) 70%, transparent); }
+  40% { opacity: 1; transform: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--destaque) 45%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--destaque) 0%, transparent); }
+}
+@keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes tremer {
+  0%, 100% { transform: none; color: inherit; }
+  20% { transform: translateX(-6px); color: var(--perigo); }
+  40% { transform: translateX(6px); color: var(--perigo); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes curar { 0% { transform: scale(1); } 40% { transform: scale(1.15); color: var(--sucesso); } 100% { transform: scale(1); } }
+
+/* Troca de aba: o painel inteiro entra numa camada só (mais leve que animar cada cartão).
+   Entre sub-abas ele desliza do lado da aba escolhida; entre grupos, sobe e aparece. */
+.anim-aba { animation: entrar 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-vem-dir { animation: vem-dir 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-vem-esq { animation: vem-esq 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes vem-dir { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes vem-esq { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.anim-novo { animation: novo 0.6s ease-out; }
+.anim-pop { display: inline-block; animation: pop 0.35s ease-out; }
+.pulso-dano { display: inline-block; animation: tremer 0.45s ease-out; }
+.pulso-cura { display: inline-block; animation: curar 0.45s ease-out; }
+.anim-saindo {
+  overflow: hidden;
+  transition: height 0.2s ease, opacity 0.18s ease, margin 0.2s ease, padding 0.2s ease;
+  opacity: 0; margin-top: 0 !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important;
+}
+
+dialog.folha[open] { animation: subir 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
+dialog.folha[open]::backdrop { animation: surgir 0.2s ease-out; }
+/* Só quando a pessoa abre (não a cada redesenho da tela). */
+details.abrindo[open] > :not(summary) { animation: entrar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
+summary::marker, summary::-webkit-details-marker { transition: transform 0.2s ease; }
+details summary::marker { color: var(--destaque); }
+
+.pip { transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease; }
+.pip:active { transform: scale(0.85); }
+.botao, .icone, .tag, .aba, .linha-pericia, .olho { transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.icone:active, .olho:active, .tag[role="button"]:active { transform: scale(0.94); }
+.aba[aria-current="page"] span { animation: pop 0.3s ease-out; }
+.linha-pericia .simbolo { transition: color 0.15s ease, transform 0.15s ease; }
+.linha-pericia:active .simbolo { transform: scale(1.3); }
+.magia.oculta { transition: opacity 0.2s ease; }
+.aviso-versao { animation: entrar 0.3s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+}
+
+/* ---------- inspiração ---------- */
+.contador { display: grid; grid-template-columns: 44px 1fr 44px; gap: 6px; align-items: center; }
+.contador input { text-align: center; font-size: var(--t-titulo); font-weight: 700; padding: 6px 2px; }
+.contador .icone { font-size: var(--t-titulo); }
+.chip-insp { min-width: 48px; border-color: color-mix(in srgb, var(--destaque) 50%, transparent); }
+.chip-insp b { color: var(--destaque); }
+.chip[hidden] { display: none; }
+
+/* ---------- topo e menu inferior (v2) ---------- */
+
+/* Respiro extra abaixo da barra de status do iPhone. */
+.topo { padding-top: calc(env(safe-area-inset-top) + 18px); padding-bottom: 12px; }
+.toasts { top: calc(env(safe-area-inset-top) + 84px); }
+
+.abas { grid-template-columns: repeat(3, 1fr); padding: 0 6px env(safe-area-inset-bottom); }
+.aba {
+  gap: 4px; height: var(--nav); padding: 0;
+  font-size: var(--t-legenda); color: var(--suave);
+}
+.aba span { font-size: var(--t-legenda); filter: none; line-height: 1; white-space: nowrap; }
+.aba svg {
+  width: 24px; height: 24px;
+  fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.aba[data-grupo="mais"] svg circle { fill: currentColor; stroke: none; }
+.aba[aria-current="page"] { color: var(--destaque); font-weight: 700; }
+.aba[aria-current="page"] span { animation: none; filter: none; }
+.aba[aria-current="page"] svg { animation: pop 0.3s ease-out; }
+
+.sub-abas {
+  display: flex; gap: 4px;
+  padding: 4px; border-radius: var(--r-l);
+  background: var(--cartao); border: 1px solid var(--borda);
+}
+.sub-abas button {
+  flex: 1 1 auto; padding: 0 8px; white-space: nowrap;
+  min-height: 40px; border: 0; border-radius: var(--r-s); background: transparent;
+  color: var(--suave); font-weight: 600; font-size: var(--t-corpo-p); cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.sub-abas button[aria-selected="true"] { background: var(--cartao-2); color: var(--destaque); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset; }
+.abas { background: var(--fundo); }
+.topo { background: var(--fundo); backdrop-filter: none; }
+
+/* iPhone: o sistema desfoca a faixa logo abaixo da barra de status.
+   Mais espaço no topo mantém o nome do personagem fora dessa faixa. */
+.topo { padding-top: calc(env(safe-area-inset-top) + 28px); }
+.toasts { top: calc(env(safe-area-inset-top) + 94px); }
+#topo-nome { -webkit-font-smoothing: antialiased; transform: translateZ(0); }
