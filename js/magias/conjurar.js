@@ -8,10 +8,7 @@ import { srdDaMagia } from '../nucleo/catalogo.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { get, calc, expressaoDano, companheiroPorUid } from '../nucleo/calculos.js';
 import { catEfeito, nomeAlvo, valeParaMim, criarEfeito, encerrarEfeito } from '../combate/efeitos-ativos.js';
-
-// A janela de rolagem ainda está no app.js (vai para js/dados-rolagem/ na etapa 8): o app passa a função.
-let abrirRolagem = () => {};
-export const usarRolagem = (fn) => { abrirRolagem = fn; };
+import { abrirRolagem } from '../dados-rolagem/rolagem.js';
 
 /** Truques só têm botão de conjurar se exigirem concentração. */
 // Truque ganha o ✦ quando tem algo a fazer: concentração, duração para contar ou um ataque para rolar.
