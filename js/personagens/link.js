@@ -1,0 +1,138 @@
+// Compartilhar a ficha por link ou QR code, e abrir uma ficha recebida por link.
+// O link em si (compactar, QR) fica em js/compartilhar.js, carregado só quando precisa.
+import { toast, confirmar } from '../interface.js';
+import * as Mestre from '../mestre.js';
+import { importarJSON } from '../armazenamento.js';
+import { ficha, salvarAgora, irPara } from '../nucleo/estado.js';
+import { registrar } from '../nucleo/acoes.js';
+import { magiaPorId } from '../nucleo/catalogo.js';
+import { $, esc } from '../nucleo/utilidades.js';
+import { notasBaseMagia } from '../magias/seletor.js';
+import { trocarPara } from './lista.js';
+
+let linkAtual = '';
+
+// No link, as magias da lista só levam o que mudou em relação aos dados do app; ao abrir, o resto volta.
+const MARCA_NOTAS = '\u0001';
+
+function compactarMagias(f) {
+  const c = structuredClone(f);
+  c.magia.lista = c.magia.lista.map((m) => {
+    const s = m.srd && magiaPorId.get(m.srd);
+    if (!s) return m;
+    const x = { ...m };
+    if (x.nome === s.nome) delete x.nome;
+    if (x.nomeEn === s.en) delete x.nomeEn;
+    if (x.nivel === s.nivel) delete x.nivel;
+    if (!x.preparada) delete x.preparada;
+    if (!x.oculta) delete x.oculta;
+    if (!x.tags?.length) delete x.tags;
+    const base = notasBaseMagia(s);
+    if (x.notas === base) delete x.notas;
+    else if (x.notas?.startsWith(base)) x.notas = MARCA_NOTAS + x.notas.slice(base.length);
+    return x;
+  });
+  return c;
+}
+
+function expandirMagias(dados) {
+  for (const m of dados?.magia?.lista || []) {
+    const s = m.srd && magiaPorId.get(m.srd);
+    if (!s) continue;
+    m.nome ??= s.nome;
+    m.nomeEn ??= s.en;
+    m.nivel ??= s.nivel;
+    m.preparada ??= false;
+    const base = notasBaseMagia(s);
+    if (m.notas == null) m.notas = base;
+    else if (m.notas.startsWith(MARCA_NOTAS)) m.notas = base + m.notas.slice(1);
+  }
+  return dados;
+}
+
+async function gerarCompartilhamento() {
+  const { criarLink, qrSVG } = await import('../compartilhar.js');
+  linkAtual = await criarLink(compactarMagias(ficha), { diario: $('#cp-diario').checked });
+  const svg = qrSVG(linkAtual);
+  $('#cp-qr').innerHTML = svg
+    ? `${svg}<p class="dica">Aponte a câmera do outro celular para o código.</p>`
+    : '<p class="dica">Esta ficha é grande demais para caber num QR code. Use “Copiar link” ou “Enviar…”.' + ($('#cp-diario').checked ? ' Sem o diário ela pode caber.' : '') + '</p>';
+}
+
+async function abrirCompartilhar() {
+  if (!('CompressionStream' in window)) {
+    toast('Este navegador não consegue compartilhar por link. Use “Exportar ficha”.', 'erro');
+    return;
+  }
+  $('#cp-qr').innerHTML = '<p class="dica">Gerando…</p>';
+  $('#cp-enviar').hidden = !navigator.share;
+  $('#compartilhar').showModal();
+  try {
+    await gerarCompartilhamento();
+  } catch (e) {
+    $('#cp-qr').innerHTML = `<p class="dica">Não consegui gerar o link: ${esc(e.message)}</p>`;
+  }
+}
+
+async function copiarLink() {
+  try {
+    await navigator.clipboard.writeText(linkAtual);
+    toast('Link copiado', 'sucesso');
+  } catch {
+    toast('Não consegui copiar. Use “Enviar…”.', 'erro');
+  }
+}
+
+async function enviarLink() {
+  try {
+    await navigator.share({ title: `Ficha de ${ficha.nome || 'personagem'}`, url: linkAtual });
+  } catch (e) {
+    if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento.', 'erro');
+  }
+}
+
+/** Se o app foi aberto por um link de ficha, oferece importar como personagem novo. */
+export async function receberFichaDoLink() {
+  if (!location.hash.startsWith('#ficha=')) return;
+  const hash = location.hash;
+  history.replaceState(null, '', location.pathname + location.search);
+  try {
+    const { lerLink } = await import('../compartilhar.js');
+    const dados = expandirMagias(await lerLink(hash));
+    const nome = String(dados?.nome || '').trim();
+    if (Mestre.ativo()) {
+      const noGrupo = await confirmar({
+        titulo: `Adicionar ${nome || 'esta ficha'} ao grupo?`,
+        texto: `O cartão de ${Mestre.nomeCampanha()} pega CA, PV, passivas e CD. Se já houver alguém com esse nome, os números dele são atualizados.`,
+        botao: 'Adicionar ao grupo',
+        perigo: false,
+      });
+      if (noGrupo) Mestre.adicionarFicha(await importarJSON(new Blob([JSON.stringify(dados)])));
+      return;
+    }
+    const ok = await confirmar({
+      titulo: `Importar a ficha${nome ? ` de ${nome}` : ''}?`,
+      texto: 'Ela entra como um personagem novo neste aparelho, sem apagar nenhum.',
+      botao: 'Importar',
+      perigo: false,
+    });
+    if (!ok) return;
+    const nova = await importarJSON(new Blob([JSON.stringify(dados)]));
+    salvarAgora(ficha);
+    salvarAgora(nova);
+    trocarPara(nova);
+    irPara('ficha');
+    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');
+  } catch (e) {
+    toast(`Não consegui abrir a ficha do link: ${e.message}`, 'erro', { duracao: 6000 });
+  }
+}
+
+registrar('compartilhar', () => abrirCompartilhar());
+registrar('cp-copiar', () => copiarLink());
+registrar('cp-enviar', () => enviarLink());
+
+document.addEventListener('change', (ev) => {
+  if (ev.target.id === 'cp-diario') gerarCompartilhamento();
+});
+window.addEventListener('hashchange', receberFichaDoLink);

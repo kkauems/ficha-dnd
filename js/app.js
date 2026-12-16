@@ -1,64 +1,62 @@
-import {
-  ATRIBUTOS, PERICIAS, MOEDAS, modificador, comSinal, fichaNova, espacosPorNivel, classePorId, novoUid,
-  racaPorId, circuloMaximo, CONDICOES,
-} from './regras.js';
-import { CRIATURAS } from './dados/carregar.js';
-import { SUBCLASSES, TERMO_SUBCLASSE } from './dados/subclasses.js';
-import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
-import { tempoRestante, resumoEfeito } from './efeitos.js';
-
+import { MOEDAS, espacosPorNivel, classePorId } from './regras.js';
+import './dados/carregar.js';
+import './dados/subclasses.js';
+import { guiaHTML } from './guia.js';
+import { resumoEfeito } from './efeitos.js';
 import { toast, confirmar, destacar } from './interface.js';
 import { ic } from './icones.js';
 import * as Mestre from './mestre.js';
 import { recortarFoto } from './recorte.js';
+import { carregar, pedirArmazenamentoPersistente, listarPersonagens } from './armazenamento.js';
 import {
-  carregar, exportarJSON, importarJSON, pedirArmazenamentoPersistente,
-  listarPersonagens, lerPersonagem, definirAtual, adicionarPersonagem, excluirPersonagem,
-  restaurarPersonagem, lerBackup, marcarBackup,
-} from './armazenamento.js';
-import { ficha, definirFicha, abaAtual, definirAba, salvar, salvarAgora, definirDesenho } from './nucleo/estado.js';
+  ficha, definirFicha, abaAtual, definirAba, salvar, salvarAgora, definirDesenho, definirNavegacao, quandoTrocarFicha,
+} from './nucleo/estado.js';
 import { temAcao, executar } from './nucleo/acoes.js';
-import { MAGIAS, magiaPorId, subclasseDe, srdDaMagia } from './nucleo/catalogo.js';
-import { $, $$, esc, lerCaminho, gravarCaminho, nomeAtr, baixarArquivo } from './nucleo/utilidades.js';
+import { magiaPorId } from './nucleo/catalogo.js';
+import { $, $$, esc, lerCaminho, gravarCaminho, baixarArquivo } from './nucleo/utilidades.js';
 import {
-  classePorUid, companheiroPorUid, nomeClasse,
-  maxRecurso, AUTO, degrauTruque,
-  personalizado, get, formatar, TEXTO, KG, rotulo, calc, itemAtivo, catDoItem,
+  maxRecurso, AUTO, personalizado, get, formatar, TEXTO, KG, rotulo, calc, itemAtivo, catDoItem,
 } from './nucleo/calculos.js';
-import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando, pipsEspacos } from './nucleo/campos.js';
+import { campo, ajustarAltura, texto, selecao, marcador, ordenavel } from './nucleo/campos.js';
 import { abaFicha, aplicarRaca, aplicarPresetClasse } from './abas/ficha.js';
 import { abaPericias } from './abas/pericias.js';
-import { abaCaracteristicas, listaCaracteristicas, chaveCarac, editarNotaCarac } from './abas/caracteristicas.js';
-import { gruposDaClasse, grupoPorId } from './abas/escolhas.js';
+import { abaCaracteristicas, editarNotaCarac } from './abas/caracteristicas.js';
+import './abas/escolhas.js';
 import { abaCombate } from './abas/combate.js';
-import { estadoVida, ajustarQueda, secaoMorte, avisoCaido } from './combate/vida.js';
+import { estadoVida, ajustarQueda } from './combate/vida.js';
 import { abrirRegraCondicao } from './combate/condicoes.js';
-import {
-  catEfeito, efeitosDe, caBase, chipsCA, caEfetiva, deslocEfetivo,
-  sincronizarEfeitos, cartaoEfeitos,
-} from './combate/efeitos-ativos.js';
+import { caBase, caEfetiva, sincronizarEfeitos } from './combate/efeitos-ativos.js';
 import './combate/bonus-recebido.js';
-import { controleRecurso } from './combate/recursos.js';
-import { concluirDescansoCurto } from './combate/descansos.js';
-import { dado } from './dados-rolagem/sorteio.js';
-import { registrarLista, abrirEscolha, itemEscolha, buscarEscolha } from './nucleo/janela-escolha.js';
+import './combate/recursos.js';
+import './combate/descansos.js';
+import './nucleo/janela-escolha.js';
 import { abaMagias } from './abas/magias.js';
-import { limparFiltroEtiqueta } from './magias/etiquetas.js';
-import { CLASSES_SEM_PREPARO, magiaPronta } from './magias/lista.js';
-import { LINK_MAGIA_PADRAO, linkMagia, notasBaseMagia, buscarNoSeletor } from './magias/seletor.js';
-import { podeConjurar } from './magias/conjurar.js';
-import { descricoesSRD, carregarDescricoes, textoRico, abrirInfoMagia } from './magias/descricao.js';
+import './magias/etiquetas.js';
+import './magias/lista.js';
+import { LINK_MAGIA_PADRAO, linkMagia } from './magias/seletor.js';
+import './magias/conjurar.js';
+import './magias/descricao.js';
 import './magias/ataques-prontos.js';
 import { prefDados, salvarPrefDados, vibrar } from './dados-rolagem/preferencias.js';
-import { abrirRolagem } from './dados-rolagem/rolagem.js';
+import './dados-rolagem/rolagem.js';
 import { abrirDados } from './dados-rolagem/bandeja.js';
 import './pdf/gerar.js';
 import { esquecerRolagemDaJanela } from './ui/folhas.js';
 import { subsDe, grupoDaAba } from './ui/ordem.js';
-import { prepararCartoes, ordenarCartoes, alternarCartao } from './ui/cartoes.js';
+import { prepararCartoes, ordenarCartoes } from './ui/cartoes.js';
 import { botaoOrganizar } from './ui/organizar.js';
-import { registrarNovoItem } from './ui/listas.js';
+import './ui/listas.js';
 import { iniciarAtualizacao } from './ui/atualizacao.js';
+import { abaDiario } from './abas/diario.js';
+import { abaCompanheiros } from './abas/companheiros.js';
+import { abaMesa } from './abas/mesa.js';
+import { abrirNota } from './ui/nota-rapida.js';
+import './ui/eventos.js';
+import './busca/janela.js';
+import './personagens/subir-nivel.js';
+import { lembrarBackup, textoUltimoBackup } from './personagens/backup.js';
+import { resumoParaMestre, abrirPersonagens, mostrarSecaoPers } from './personagens/lista.js';
+import { receberFichaDoLink } from './personagens/link.js';
 
 definirFicha(carregar());
 {
@@ -66,7 +64,8 @@ definirFicha(carregar());
   definirAba(aba === 'notas' ? 'ajustes' : aba); // Backup virou parte de Ajustes
 }
 definirDesenho(render);
-registrarLista('criatura', linhasCriaturas);
+definirNavegacao(irPara);
+quandoTrocarFicha(() => { estavaAcimaDaCarga = null; });
 
 let estavaAcimaDaCarga = null;
 
@@ -333,48 +332,6 @@ function abaHistoria() {
     </section>`;
 }
 
-// ---------- lembrete de backup ----------
-const DIAS_LEMBRETE = 7;
-
-function diasDesdeBackup(id = ficha.id) {
-  const t = Number(lerBackup(id));
-  return t ? Math.floor((Date.now() - t) / 86400000) : null;
-}
-
-function textoUltimoBackup() {
-  const d = diasDesdeBackup();
-  if (d === null) return 'nenhum ainda';
-  if (d === 0) return 'último: hoje';
-  return `último: há ${d} dia${d > 1 ? 's' : ''}`;
-}
-
-/** Ao abrir o app, lembra de exportar se a ficha tem conteúdo e o último backup é antigo. */
-function lembrarBackup() {
-  const d = diasDesdeBackup();
-  const temConteudo = ficha.nome || ficha.magia.lista.length || ficha.ataques.length || ficha.inventario.length;
-  if (!temConteudo || (d !== null && d < DIAS_LEMBRETE)) return;
-  // No iPhone o app instalado zera a sessão a cada abertura: guarda quando lembrou e
-  // só lembra de novo depois de 3 dias.
-  const chave = `ficha-dnd:lembrouBackup:${ficha.id}`;
-  if (Date.now() - (Number(localStorage.getItem(chave)) || 0) < 3 * 864e5) return;
-  try { localStorage.setItem(chave, String(Date.now())); } catch { /* sem espaço */ }
-  setTimeout(() => toast(d === null ? 'Esta ficha ainda não tem backup.' : `Último backup há ${d} dias.`, 'info', {
-    duracao: 6000,
-    acao: { texto: 'Exportar', aoClicar: () => exportarComAviso() },
-  }), 1500);
-}
-
-function exportarComAviso() {
-  try {
-    exportarJSON(ficha);
-    marcarBackup(ficha.id);
-    toast('Backup baixado', 'sucesso');
-    if (abaAtual === 'ajustes') render();
-  } catch (e) {
-    toast(`Não consegui exportar: ${e.message}`, 'erro');
-  }
-}
-
 function cartaoAparencia() {
   const t = window.FichaTema.ler();
   const p = window.FichaTema.PALETA;
@@ -434,288 +391,6 @@ function abaAjustes() {
       <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
       <button class="botao largo" data-acao="instalar" id="botao-instalar" hidden>Instalar app</button>
     </section>`;
-}
-
-// ---------- diário de campanha: sessões, missões e NPCs ----------
-
-const ATITUDES = [['', 'Não sei'], ['aliado', 'Aliado'], ['neutro', 'Neutro'], ['hostil', 'Hostil']];
-
-const hojeISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-registrarNovoItem('diario.sessoes', () => ({ uid: novoUid(), titulo: '', data: hojeISO(), resumo: '', loot: '' }));
-registrarNovoItem('diario.missoes', () => ({ uid: novoUid(), titulo: '', quem: '', notas: '', feita: false }));
-registrarNovoItem('diario.npcs', () => ({ uid: novoUid(), nome: '', papel: '', local: '', atitude: '', notas: '' }));
-
-function dataCurta(iso) {
-  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
-}
-
-function abaDiario() {
-  const d = ficha.diario;
-
-  // Sessões: a mais recente primeiro.
-  const sessoes = d.sessoes.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => `
-    <li class="diario-item">
-      <details data-chave="sessao-${s.uid}">
-        <summary>
-          <b>Sessão ${i + 1}</b>${s.data ? ` <small>${dataCurta(s.data)}</small>` : ''}
-          <span class="diario-resumo">${esc(s.titulo.trim() || (s.resumo.trim() ? s.resumo.trim().slice(0, 60) : 'Sem título'))}</span>
-        </summary>
-        <div class="diario-corpo">
-          <div class="grade-2">
-            ${campo(`diario.sessoes.${i}.titulo`, { rotulo: 'Título', placeholder: 'Ex.: A emboscada na estrada', classe: 'largo', rerender: true })}
-            ${campo(`diario.sessoes.${i}.data`, { rotulo: 'Data', tipo: 'date', rerender: true })}
-          </div>
-          ${texto(`diario.sessoes.${i}.resumo`, 'O que aconteceu', 6)}
-          ${texto(`diario.sessoes.${i}.loot`, 'Tesouros, XP e itens ganhos', 2)}
-          <button class="link perigo" data-acao="remover" data-lista="diario.sessoes" data-i="${i}">Excluir sessão</button>
-        </div>
-      </details>
-    </li>`).join('');
-
-  // Missões: abertas no topo, concluídas recolhidas embaixo.
-  const missao = (m, i) => `
-    <li class="diario-item${m.feita ? ' feita' : ''}">
-      <label class="marcador diario-check" title="${m.feita ? 'Reabrir missão' : 'Marcar como concluída'}">
-        <input type="checkbox" data-campo="diario.missoes.${i}.feita" data-tipo="bool" data-rerender ${m.feita ? 'checked' : ''}>
-        <span class="sr">Concluída</span>
-      </label>
-      <details data-chave="missao-${m.uid}">
-        <summary>
-          <span class="diario-resumo">${esc(m.titulo.trim() || 'Missão sem nome')}</span>
-          ${m.quem.trim() ? `<small>${esc(m.quem.trim())}</small>` : ''}
-        </summary>
-        <div class="diario-corpo">
-          ${campo(`diario.missoes.${i}.titulo`, { rotulo: 'Missão', placeholder: 'Ex.: Resgatar o ferreiro', rerender: true })}
-          ${campo(`diario.missoes.${i}.quem`, { rotulo: 'Quem pediu / recompensa', placeholder: 'Ex.: Prefeita Lia, 50 po', rerender: true })}
-          ${texto(`diario.missoes.${i}.notas`, 'Pistas e próximos passos', 3)}
-          <button class="link perigo" data-acao="remover" data-lista="diario.missoes" data-i="${i}">Excluir missão</button>
-        </div>
-      </details>
-    </li>`;
-  const abertas = d.missoes.map((m, i) => (m.feita ? '' : missao(m, i))).join('');
-  const feitas = d.missoes.map((m, i) => (m.feita ? missao(m, i) : '')).join('');
-  const nFeitas = d.missoes.filter((m) => m.feita).length;
-
-  // NPCs em ordem alfabética, com busca.
-  const npcs = d.npcs.map((n, i) => ({ n, i }))
-    .sort((a, b) => a.n.nome.localeCompare(b.n.nome, 'pt-BR'))
-    .map(({ n, i }) => `
-    <li class="diario-item npc" data-busca="${esc(`${n.nome} ${n.papel} ${n.local} ${n.notas}`.toLowerCase())}">
-      <details data-chave="npc-${n.uid}">
-        <summary>
-          <span class="diario-resumo">${esc(n.nome.trim() || 'Sem nome')}</span>
-          ${n.papel.trim() ? `<small>${esc(n.papel.trim())}</small>` : ''}
-          ${n.atitude ? `<span class="tag atitude ${n.atitude}">${esc(ATITUDES.find(([v]) => v === n.atitude)?.[1] || '')}</span>` : ''}
-        </summary>
-        <div class="diario-corpo">
-          <div class="grade-2">
-            ${campo(`diario.npcs.${i}.nome`, { rotulo: 'Nome', classe: 'largo', rerender: true })}
-            ${selecao(`diario.npcs.${i}.atitude`, ATITUDES, { rotulo: 'Atitude', rerender: true })}
-          </div>
-          <div class="grade-2">
-            ${campo(`diario.npcs.${i}.papel`, { rotulo: 'Quem é', placeholder: 'Ex.: Taverneiro', rerender: true })}
-            ${campo(`diario.npcs.${i}.local`, { rotulo: 'Onde encontrar', placeholder: 'Ex.: Vila Pedra-Funda', rerender: true })}
-          </div>
-          ${texto(`diario.npcs.${i}.notas`, 'O que sabemos', 3)}
-          <button class="link perigo" data-acao="remover" data-lista="diario.npcs" data-i="${i}">Excluir NPC</button>
-        </div>
-      </details>
-    </li>`).join('');
-
-  return `
-    <section class="cartao">
-      <h2>Campanha</h2>
-      <div class="grade-2">
-        ${campo('diario.campanha', { rotulo: 'Nome da campanha', placeholder: 'Ex.: A Mina Perdida', classe: 'largo' })}
-        ${campo('diario.mestre', { rotulo: 'Mestre', placeholder: 'Quem mestra' })}
-      </div>
-    </section>
-    <section class="cartao">
-      ${texto('notas', 'Anotações gerais', 6)}
-    </section>
-    <section class="cartao">
-      <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small></h2>
-      <ul class="diario-lista">${abertas || '<li class="vazio">Nenhuma missão aberta.</li>'}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="diario.missoes">+ Nova missão</button>
-      ${nFeitas ? `<details class="diario-feitas" data-chave="missoes-feitas"><summary>Concluídas (${nFeitas})</summary><ul class="diario-lista">${feitas}</ul></details>` : ''}
-    </section>
-    <section class="cartao">
-      <h2>Sessões <small>${d.sessoes.length}</small></h2>
-      <button class="botao largo destaque" data-acao="adicionar" data-lista="diario.sessoes">+ Nova sessão</button>
-      <ul class="diario-lista">${sessoes || '<li class="vazio">Anote aqui o resumo de cada sessão de jogo.</li>'}</ul>
-    </section>
-    <section class="cartao">
-      <h2>NPCs conhecidos <small>${d.npcs.length}</small></h2>
-      ${d.npcs.length > 5 ? '<input type="search" id="busca-npc" class="busca" placeholder="Buscar NPC por nome, lugar ou nota" autocomplete="off">' : ''}
-      <ul class="diario-lista" id="lista-npcs">${npcs || '<li class="vazio">Ninguém anotado ainda.</li>'}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="diario.npcs">+ Novo NPC</button>
-    </section>`;
-}
-
-function filtrarNPCs(termo) {
-  const t = termo.trim().toLowerCase();
-  for (const li of $$('#lista-npcs .npc')) li.hidden = Boolean(t) && !li.dataset.busca.includes(t);
-}
-
-// ---------- familiares e companheiros ----------
-
-const PAPEIS = [['familiar', 'Familiar'], ['montaria', 'Montaria'], ['companheiro', 'Companheiro animal'], ['invocacao', 'Invocação'], ['outro', 'Outro']];
-const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro' };
-const criaturaPorId = (id) => CRIATURAS.find((c) => c.id === id);
-const temPactoCorrente = () => ficha.classes.some((c) => Object.values(c.escolhas || {}).flat().includes('corrente'));
-
-function nomeND(nd) {
-  return { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[nd] || String(nd);
-}
-
-function novoCompanheiro(cr) {
-  const base = {
-    uid: novoUid(), criatura: '', nome: '', papel: 'companheiro', ca: 10, pvMax: 4, pv: 4, desloc: '9 m',
-    atr: { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, sentidos: '', acoes: [], notas: '',
-  };
-  if (!cr) return base;
-  return {
-    ...base, criatura: cr.id, nome: cr.nome, papel: PAPEL_DO_GRUPO[cr.grupo] || 'companheiro',
-    ca: cr.ca, pvMax: cr.pv, pv: cr.pv, desloc: cr.desloc, atr: { ...cr.atr },
-    sentidos: [cr.sentidos, cr.pericias].filter(Boolean).join(' · '),
-    acoes: cr.acoes.filter((a) => a.acerto !== undefined).map((a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo })),
-  };
-}
-
-registrarNovoItem('companheiros', () => novoCompanheiro(null));
-
-function abaCompanheiros() {
-  const lista = ficha.companheiros.map((cp, i) => {
-    const cr = criaturaPorId(cp.criatura);
-    const papel = PAPEIS.find(([v]) => v === cp.papel)?.[1] || '';
-    const pct = cp.pvMax > 0 ? Math.max(0, Math.min(100, Math.round((cp.pv / cp.pvMax) * 100))) : 0;
-    const atrs = ATRIBUTOS.map((a) => {
-      const v = Number(cp.atr[a.id]) || 10;
-      return `<button type="button" class="comp-atr" data-acao="comp-teste" data-uid="${cp.uid}" data-atr="${a.id}" aria-label="Teste de ${a.nome}"><small>${a.sigla}</small><b>${v}</b><span>${comSinal(modificador(v))}</span></button>`;
-    }).join('');
-    const ataques = cp.acoes.map((a, k) => `
-      <li class="comp-ataque">
-        <span class="comp-ataque-nome">${esc(a.n || 'Ataque')}</span>
-        <button type="button" class="botao pequeno" data-acao="comp-acerto" data-uid="${cp.uid}" data-k="${k}">${ic('dado')} ${comSinal(Number(a.acerto) || 0)}</button>
-        ${a.dano ? `<button type="button" class="botao pequeno" data-acao="comp-dano" data-uid="${cp.uid}" data-k="${k}">${esc(a.dano)}${a.tipo ? ` <small>${esc(a.tipo)}</small>` : ''}</button>` : ''}
-      </li>`).join('');
-    const editarAtaques = cp.acoes.map((a, k) => `
-      <div class="comp-ed-ataque">
-        ${campo(`companheiros.${i}.acoes.${k}.n`, { rotulo: 'Ataque', classe: 'largo', rerender: true })}
-        ${campo(`companheiros.${i}.acoes.${k}.acerto`, { rotulo: 'Acerto', tipo: 'number', modo: 'numeric', rerender: true })}
-        ${campo(`companheiros.${i}.acoes.${k}.dano`, { rotulo: 'Dano', placeholder: '1d6+2', rerender: true })}
-        ${campo(`companheiros.${i}.acoes.${k}.tipo`, { rotulo: 'Tipo', placeholder: 'perfurante', rerender: true })}
-        <button type="button" class="link perigo" data-acao="comp-tirar-ataque" data-uid="${cp.uid}" data-k="${k}">Tirar ataque</button>
-      </div>`).join('');
-    return `
-    <li class="comp ${cp.pv <= 0 ? 'caido' : ''}">
-      <div class="comp-topo">
-        <div class="comp-nome">
-          ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', rerender: true })}
-          <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}</small>
-        </div>
-        <div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
-      </div>
-      <div class="comp-pv">
-        <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="-1" aria-label="Tirar 1 PV">−</button>
-        <label class="comp-pv-num"><small>PV</small>${campo(`companheiros.${i}.pv`, { tipo: 'number', modo: 'numeric', rerender: true })}<span>/ ${esc(cp.pvMax)}</span></label>
-        <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="1" aria-label="Dar 1 PV">+</button>
-        <div class="comp-barra"><i style="width:${pct}%"></i></div>
-      </div>
-      ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="tag todas" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">${ic('brilho')} ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
-      <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(deslocEfetivo(cp.uid) || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
-      <div class="comp-atrs">${atrs}</div>
-      ${ataques ? `<ul class="comp-ataques">${ataques}</ul>` : ''}
-      ${cr ? `
-      <details data-chave="comp-texto-${cp.uid}">
-        <summary>Traços e ações de ${esc(cr.nome)}</summary>
-        <div class="im-texto">
-          ${cr.tracos.map((t) => `<p><b>${esc(t.n)}.</b> ${esc(t.d)}</p>`).join('')}
-          ${cr.acoes.length ? '<h4>Ações</h4>' : ''}
-          ${cr.acoes.map((a) => `<p><b>${esc(a.n)}.</b> ${esc(a.d)}</p>`).join('')}
-          <p class="dica">Nível de desafio ${nomeND(cr.nd)} · Dados de Vida ${esc(cr.dv)}</p>
-        </div>
-      </details>` : ''}
-      ${cp.notas.trim() ? `<p class="desc-ataque">${esc(cp.notas.trim())}</p>` : ''}
-      <details data-chave="comp-editar-${cp.uid}">
-        <summary>Editar ficha</summary>
-        <div class="comp-editar">
-          <div class="grade-2">
-            ${selecao(`companheiros.${i}.papel`, PAPEIS, { rotulo: 'Papel', rerender: true })}
-            ${campo(`companheiros.${i}.ca`, { rotulo: 'CA', tipo: 'number', modo: 'numeric', rerender: true })}
-            ${campo(`companheiros.${i}.pvMax`, { rotulo: 'PV máximo', tipo: 'number', modo: 'numeric', rerender: true })}
-            ${campo(`companheiros.${i}.desloc`, { rotulo: 'Deslocamento', rerender: true })}
-          </div>
-          <div class="comp-ed-atrs">${ATRIBUTOS.map((a) => campo(`companheiros.${i}.atr.${a.id}`, { rotulo: a.sigla, tipo: 'number', modo: 'numeric', rerender: true })).join('')}</div>
-          ${campo(`companheiros.${i}.sentidos`, { rotulo: 'Sentidos e perícias', rerender: true })}
-          ${editarAtaques}
-          <button type="button" class="botao" data-acao="comp-novo-ataque" data-uid="${cp.uid}">+ Ataque</button>
-          ${texto(`companheiros.${i}.notas`, 'Notas (truques, comandos, de onde veio)', 3)}
-          <button type="button" class="link perigo" data-acao="remover" data-lista="companheiros" data-i="${i}">Excluir companheiro</button>
-        </div>
-      </details>
-    </li>`;
-  }).join('');
-
-  return `
-    <section class="cartao">
-      <h2>Familiares e companheiros</h2>
-      <p class="dica">Familiar, montaria, companheiro animal ou invocação, cada um com CA, PV e ataques para rolar.</p>
-      ${ordenavel('companheiros', `<ul class="lista-comp">${lista || '<li class="vazio">Nenhum companheiro ainda.</li>'}</ul>`)}
-      <div class="botoes">
-        <button class="botao destaque" data-acao="escolher-criatura">+ Da lista</button>
-        <button class="botao" data-acao="adicionar" data-lista="companheiros">+ Personalizado</button>
-      </div>
-    </section>`;
-}
-
-function linhasCriaturas(confere) {
-  const grupos = [
-    ['familiar', 'Encontrar Familiar', ''],
-    ['pacto', 'Pacto da Corrente', temPactoCorrente() ? '' : 'Só bruxos com o Pacto da Corrente.'],
-    ['montaria', 'Encontrar Montaria', ''],
-    ['besta', 'Bestas (companheiro animal, montaria comum, Metamorfose)', ''],
-  ];
-  let html = '';
-  for (const [g, titulo, aviso] of grupos) {
-    const itens = CRIATURAS.filter((c) => c.grupo === g && confere(c.nome, c.en));
-    if (!itens.length) continue;
-    html += `<li class="subtitulo"><span>${titulo}</span></li>`;
-    if (aviso) html += `<li class="vazio">${aviso}</li>`;
-    html += itens.map((c) => itemEscolha('es-criatura', c.id, c.nome,
-      `${c.tamanho} ${c.tipo} · ND ${nomeND(c.nd)} · CA ${c.ca} · ${c.pv} PV · ${c.desloc}`)).join('');
-  }
-  return html;
-}
-
-function adicionarCriatura(id) {
-  const cr = criaturaPorId(id);
-  if (!cr) return;
-  ficha.companheiros.push(novoCompanheiro(cr));
-  salvarAgora(ficha);
-  $('#escolha').close();
-  render();
-  toast(`${cr.nome} adicionado`, 'sucesso');
-}
-
-function rolarCompanheiro(tipo, uid, arg) {
-  const cp = companheiroPorUid(uid);
-  if (!cp) return;
-  const nome = cp.nome || 'Companheiro';
-  if (tipo === 'teste') {
-    const a = ATRIBUTOS.find((x) => x.id === arg);
-    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${nome}: teste de ${a.nome}`, bonus: modificador(Number(cp.atr[arg]) || 10), compUid: uid });
-  }
-  const at = cp.acoes[Number(arg)];
-  if (!at) return;
-  if (tipo === 'acerto') {
-    return abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `${nome}: ${at.n || 'ataque'}`, bonus: Number(at.acerto) || 0, compUid: uid, danoExpr: at.dano ? `${at.dano} ${at.tipo || ''}`.trim() : '', danoTitulo: `Dano: ${at.n || 'ataque'} (${nome})` });
-  }
-  return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.n || 'ataque'} (${nome})`, expr: `${at.dano} ${at.tipo || ''}`.trim(), modo: 'normal', compUid: uid });
 }
 
 // ---------- ajuda (seletor de magias: js/magias/seletor.js) ----------
@@ -915,172 +590,6 @@ function aoEditar(ev) {
 
 // Adicionar, remover, organizar e mover itens das listas: js/ui/listas.js.
 
-// ---------- vários personagens ----------
-
-/** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
-function resumoParaMestre(f) {
-  const antes = ficha;
-  definirFicha(f);
-  try {
-    const cds = [...new Set(f.classes.filter((c) => c.conj !== 'nenhuma').map((c) => get('cdMagia', c.uid)))];
-    const txt = (v) => (v === undefined || v === null ? '' : String(v));
-    return {
-      nome: f.nome || '',
-      classe: f.classes.map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`).join(' / '),
-      ca: txt(caEfetiva()), pvMax: txt(f.pv.max),
-      perc: txt(10 + get('pericia', 'percepcao')), intu: txt(10 + get('pericia', 'intuicao')), inv: txt(10 + get('pericia', 'investigacao')),
-      cd: cds.join(' / '),
-    };
-  } finally {
-    definirFicha(antes);
-  }
-}
-
-function resumoPersonagem(f) {
-  const classes = f.classes.map((c) => `${c.nome || classePorId(c.classe)?.nome || 'Classe'} ${c.nivel}`).join(' / ');
-  return [f.raca, classes].filter(Boolean).join(' · ');
-}
-
-function desenharPersonagens() {
-  const lista = listarPersonagens();
-  $('#pers-lista').innerHTML = lista.map((f) => {
-    const foto = /^data:image\//.test(f.historia.foto) ? f.historia.foto : '';
-    const inicial = esc((f.nome || '?').trim().charAt(0).toUpperCase() || '?');
-    const atual = f.id === ficha.id && !Mestre.ativo();
-    const d = diasDesdeBackup(f.id);
-    return `
-      <li class="personagem ${atual ? 'atual' : ''}">
-        <button type="button" class="pers-abrir" data-acao="abrir-personagem" data-id="${f.id}" ${atual ? 'aria-current="true"' : ''}>
-          ${foto ? `<img src="${foto}" alt="">` : `<span class="pers-inicial">${inicial}</span>`}
-          <span class="pers-texto">
-            <strong>${esc(f.nome || 'Sem nome')}</strong>
-            <small>${esc(resumoPersonagem(f))}</small>
-            <small>${atual ? 'Aberto agora · ' : ''}PV ${f.pv.atual}/${f.pv.max} · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
-          </span>
-        </button>
-        <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${esc(f.nome || 'personagem')}">⧉</button>
-        <button type="button" class="icone perigo" data-acao="excluir-personagem" data-id="${f.id}" aria-label="Excluir ${esc(f.nome || 'personagem')}">✕</button>
-      </li>`;
-  }).join('');
-}
-
-// ---------- nota rápida da sessão ----------
-// Uma linha com o horário no resumo da sessão de hoje (do Diário da ficha, ou do Diário da campanha no modo mestre).
-
-const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-
-/** A sessão de hoje no Diário da ficha; cria uma se ainda não houver. */
-function sessaoDeHoje(criar) {
-  const hoje = hojeISO();
-  let x = [...ficha.diario.sessoes].reverse().find((s2) => s2.data === hoje);
-  if (!x && criar) {
-    x = { uid: novoUid(), titulo: `Sessão ${ficha.diario.sessoes.length + 1}`, data: hoje, resumo: '', loot: '' };
-    ficha.diario.sessoes.push(x);
-  }
-  return x;
-}
-
-function abrirNota() {
-  const alvo = Mestre.ativo() ? Mestre.sessaoDeHoje(false) : sessaoDeHoje(false);
-  $('#nt-onde').textContent = alvo
-    ? `Entra no Diário, em ${alvo.titulo || 'Sessão de hoje'}, com o horário.`
-    : 'Entra no Diário, numa sessão nova com a data de hoje, com o horário.';
-  const linhas = (alvo?.resumo || '').split('\n').filter((l) => /^\[\d\d:\d\d\]/.test(l)).slice(-3).reverse();
-  $('#nt-ultimas').innerHTML = linhas.map((l) => `<li>${esc(l)}</li>`).join('');
-  $('#nt-texto').value = '';
-  $('#nota').showModal();
-  setTimeout(() => $('#nt-texto').focus(), 300);
-}
-
-function salvarNota() {
-  const texto = $('#nt-texto').value.trim();
-  if (!texto) { $('#nt-texto').focus(); return; }
-  const linha = `[${horaAgora()}] ${texto}`;
-  let titulo;
-  if (Mestre.ativo()) titulo = Mestre.anotar(linha);
-  else {
-    const x = sessaoDeHoje(true);
-    x.resumo = x.resumo.trim() ? `${x.resumo.replace(/\s+$/, '')}\n${linha}` : linha;
-    titulo = x.titulo || 'Sessão de hoje';
-    salvarAgora(ficha);
-    render();
-  }
-  $('#nota').close();
-  toast(`Nota salva em ${titulo}`, 'sucesso');
-}
-
-function abrirPersonagens() {
-  salvarAgora(ficha);
-  desenharPersonagens();
-  $('#pers-campanhas').innerHTML = Mestre.htmlCampanhas();
-  mostrarSecaoPers(Mestre.ativo() ? 'campanhas' : 'fichas');
-  $('#personagens').showModal();
-}
-
-/** Seletor Fichas | Campanhas da janela de personagens. */
-function mostrarSecaoPers(qual) {
-  for (const b of document.querySelectorAll('#personagens [data-pers]')) b.setAttribute('aria-selected', String(b.dataset.pers === qual));
-  $('#pers-fichas').hidden = qual !== 'fichas';
-  $('#pers-campanhas').hidden = qual !== 'campanhas';
-}
-
-/** Troca a ficha aberta. */
-function trocarPara(nova) {
-  salvarAgora(ficha);
-  definirFicha(nova);
-  definirAtual(ficha.id);
-  organizando.clear();
-  limparFiltroEtiqueta();
-  estavaAcimaDaCarga = null;
-  esquecerRolagemDaJanela();
-  render();
-  window.scrollTo(0, 0);
-  destacar($('#painel'), 'anim-aba');
-}
-
-async function excluirDaLista(id) {
-  salvarAgora(ficha);
-  const alvo = lerPersonagem(id);
-  if (!alvo) return;
-  const nome = alvo.nome || 'sem nome';
-  const ok = await confirmar({
-    titulo: `Excluir ${nome}?`,
-    texto: 'A ficha será apagada deste aparelho. Exporte um backup antes se quiser guardar.',
-  });
-  if (!ok) return;
-  const backup = lerBackup(id);
-  const eraAtual = id === ficha.id;
-  const pos = excluirPersonagem(id);
-  let criada = '';
-  if (id === ficha.id) {
-    const outro = listarPersonagens()[0];
-    if (outro) definirFicha(outro);
-    else {
-      definirFicha(adicionarPersonagem(fichaNova()));
-      criada = ficha.id;
-    }
-    definirAtual(ficha.id);
-    render();
-  }
-  if ($('#personagens').open) desenharPersonagens();
-  toast(`${nome} excluído`, 'sucesso', {
-    acao: {
-      texto: 'Desfazer',
-      aoClicar: () => {
-        restaurarPersonagem(alvo, pos, backup);
-        if (criada) excluirPersonagem(criada);
-        if (eraAtual) {
-          definirFicha(alvo);
-          definirAtual(ficha.id);
-        }
-        render();
-        if ($('#personagens').open) desenharPersonagens();
-        toast('Exclusão desfeita', 'info');
-      },
-    },
-  });
-}
-
 // ---------- cliques (botões que ainda não estão no registro de ações) ----------
 // Organizar esta página: js/ui/organizar.js.
 
@@ -1118,18 +627,6 @@ async function aoClicar(ev) {
     case 'tema-cor':
       window.FichaTema.salvar({ ...window.FichaTema.ler(), cor: alvo.dataset.cor });
       return render();
-    case 'subir-nivel':
-      return abrirSubida(alvo.dataset.uid);
-    case 'nv-classe':
-      subida = { uid: alvo.dataset.uid, modo: subida.modo, rolado: null, manual: '' };
-      return desenharSubida();
-    case 'nv-modo':
-      subida.modo = alvo.dataset.modo;
-      if (subida.modo === 'rolar' && !subida.rolado) subida.rolado = dado(dadoVidaFaces(classePorUid(subida.uid)));
-      return desenharSubida();
-    case 'nv-rolar':
-      subida.rolado = dado(dadoVidaFaces(classePorUid(subida.uid)));
-      return desenharSubida();
     case 'item-ataque': {
       const it = ficha.inventario[Number(alvo.dataset.i)];
       if (!it) return;
@@ -1148,84 +645,6 @@ async function aoClicar(ev) {
       toast(it.sintonizado ? `${it.nome || 'Item'} sintonizado: os bônus já valem` : `Sintonia com ${it.nome || 'o item'} desfeita`, it.sintonizado ? 'sucesso' : 'info');
       break;
     }
-    case 'abrir-busca':
-      return abrirBusca();
-    case 'bs-ir': {
-      const r = resultadosBusca[Number(alvo.dataset.k)];
-      return r && irParaResultado(r);
-    }
-    case 'bs-mais':
-      buscaAberta.mais.add(alvo.dataset.g);
-      return desenharBusca();
-    case 'bs-recente':
-      $('#bs-texto').value = alvo.dataset.termo;
-      buscaAberta.termo = alvo.dataset.termo;
-      return desenharBusca();
-    case 'escolher-criatura':
-      return abrirEscolha('criatura');
-    case 'es-criatura':
-      return adicionarCriatura(alvo.dataset.id);
-    case 'comp-teste':
-      return rolarCompanheiro('teste', alvo.dataset.uid, alvo.dataset.atr);
-    case 'comp-acerto':
-      return rolarCompanheiro('acerto', alvo.dataset.uid, alvo.dataset.k);
-    case 'comp-dano':
-      return rolarCompanheiro('dano', alvo.dataset.uid, alvo.dataset.k);
-    case 'comp-pv': {
-      const cp = companheiroPorUid(alvo.dataset.uid);
-      if (!cp) return;
-      cp.pv = Math.max(0, Math.min(Number(cp.pvMax) || 0, (Number(cp.pv) || 0) + Number(alvo.dataset.d)));
-      if (cp.pv === 0) toast(`${cp.nome || 'O companheiro'} caiu a 0 PV`, 'aviso');
-      break;
-    }
-    case 'comp-novo-ataque': {
-      const cp = companheiroPorUid(alvo.dataset.uid);
-      cp?.acoes.push({ n: '', acerto: 0, dano: '', tipo: '' });
-      break;
-    }
-    case 'comp-tirar-ataque': {
-      const cp = companheiroPorUid(alvo.dataset.uid);
-      cp?.acoes.splice(Number(alvo.dataset.k), 1);
-      break;
-    }
-    case 'personagens':
-      return abrirPersonagens();
-    case 'abrir-personagem': {
-      const id = alvo.dataset.id;
-      $('#personagens').close();
-      if (Mestre.ativo()) {
-        Mestre.sair();
-        if (id === ficha.id) { render(); window.scrollTo(0, 0); toast(`${ficha.nome || 'Personagem'} aberto`, 'info'); return; }
-      }
-      if (id === ficha.id) return;
-      const f = lerPersonagem(id);
-      if (!f) return toast('Não encontrei esse personagem', 'erro');
-      trocarPara(f);
-      toast(`${f.nome || 'Personagem'} aberto`, 'info');
-      return;
-    }
-    case 'novo-personagem': {
-      if (Mestre.ativo()) Mestre.sair();
-      salvarAgora(ficha);
-      $('#personagens').close();
-      trocarPara(adicionarPersonagem(fichaNova()));
-      irPara('ficha');
-      toast('Personagem novo criado', 'sucesso');
-      return;
-    }
-    case 'duplicar-personagem': {
-      salvarAgora(ficha);
-      const f = lerPersonagem(alvo.dataset.id);
-      if (!f) return;
-      f.nome = `${f.nome || 'Sem nome'} (cópia)`;
-      adicionarPersonagem(f);
-      desenharPersonagens();
-      destacar($$('#pers-lista li').at(-1));
-      toast(`${f.nome} criado`, 'sucesso');
-      return;
-    }
-    case 'excluir-personagem':
-      return excluirDaLista(alvo.dataset.id);
     case 'escolher-foto':
       return $('#arquivo-foto')?.click();
     case 'ajustar-foto':
@@ -1247,16 +666,6 @@ async function aoClicar(ev) {
       });
       return;
     }
-    case 'compartilhar':
-      return abrirCompartilhar();
-    case 'cp-copiar':
-      return copiarLink();
-    case 'cp-enviar':
-      return enviarLink();
-    case 'exportar':
-      return exportarComAviso();
-    case 'importar':
-      return $('#arquivo-importar').click();
     case 'instalar':
       if (eventoInstalar) {
         eventoInstalar.prompt();
@@ -1272,628 +681,13 @@ async function aoClicar(ev) {
   render();
 }
 
-async function aoEscolherArquivo(ev) {
-  const arquivo = ev.target.files?.[0];
-  if (!arquivo) return;
-  try {
-    const nova = await importarJSON(arquivo);
-    salvarAgora(ficha);
-    salvarAgora(nova);
-    if ($('#personagens').open) $('#personagens').close();
-    trocarPara(nova);
-    irPara('ficha');
-    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada como personagem novo`, 'sucesso');
-  } catch (e) {
-    toast(`Não consegui importar: ${e.message}`, 'erro');
-  } finally {
-    ev.target.value = '';
-  }
-}
-
-// ---------- compartilhar por link ou QR code ----------
-
-let linkAtual = '';
-
-// No link, as magias da lista só levam o que mudou em relação aos dados do app; ao abrir, o resto volta.
-const MARCA_NOTAS = '\u0001';
-
-function compactarMagias(f) {
-  const c = structuredClone(f);
-  c.magia.lista = c.magia.lista.map((m) => {
-    const s = m.srd && magiaPorId.get(m.srd);
-    if (!s) return m;
-    const x = { ...m };
-    if (x.nome === s.nome) delete x.nome;
-    if (x.nomeEn === s.en) delete x.nomeEn;
-    if (x.nivel === s.nivel) delete x.nivel;
-    if (!x.preparada) delete x.preparada;
-    if (!x.oculta) delete x.oculta;
-    if (!x.tags?.length) delete x.tags;
-    const base = notasBaseMagia(s);
-    if (x.notas === base) delete x.notas;
-    else if (x.notas?.startsWith(base)) x.notas = MARCA_NOTAS + x.notas.slice(base.length);
-    return x;
-  });
-  return c;
-}
-
-function expandirMagias(dados) {
-  for (const m of dados?.magia?.lista || []) {
-    const s = m.srd && magiaPorId.get(m.srd);
-    if (!s) continue;
-    m.nome ??= s.nome;
-    m.nomeEn ??= s.en;
-    m.nivel ??= s.nivel;
-    m.preparada ??= false;
-    const base = notasBaseMagia(s);
-    if (m.notas == null) m.notas = base;
-    else if (m.notas.startsWith(MARCA_NOTAS)) m.notas = base + m.notas.slice(1);
-  }
-  return dados;
-}
-
-async function gerarCompartilhamento() {
-  const { criarLink, qrSVG } = await import('./compartilhar.js');
-  linkAtual = await criarLink(compactarMagias(ficha), { diario: $('#cp-diario').checked });
-  const svg = qrSVG(linkAtual);
-  $('#cp-qr').innerHTML = svg
-    ? `${svg}<p class="dica">Aponte a câmera do outro celular para o código.</p>`
-    : '<p class="dica">Esta ficha é grande demais para caber num QR code. Use “Copiar link” ou “Enviar…”.' + ($('#cp-diario').checked ? ' Sem o diário ela pode caber.' : '') + '</p>';
-}
-
-async function abrirCompartilhar() {
-  if (!('CompressionStream' in window)) {
-    toast('Este navegador não consegue compartilhar por link. Use “Exportar ficha”.', 'erro');
-    return;
-  }
-  $('#cp-qr').innerHTML = '<p class="dica">Gerando…</p>';
-  $('#cp-enviar').hidden = !navigator.share;
-  $('#compartilhar').showModal();
-  try {
-    await gerarCompartilhamento();
-  } catch (e) {
-    $('#cp-qr').innerHTML = `<p class="dica">Não consegui gerar o link: ${esc(e.message)}</p>`;
-  }
-}
-
-async function copiarLink() {
-  try {
-    await navigator.clipboard.writeText(linkAtual);
-    toast('Link copiado', 'sucesso');
-  } catch {
-    toast('Não consegui copiar. Use “Enviar…”.', 'erro');
-  }
-}
-
-async function enviarLink() {
-  try {
-    await navigator.share({ title: `Ficha de ${ficha.nome || 'personagem'}`, url: linkAtual });
-  } catch (e) {
-    if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento.', 'erro');
-  }
-}
-
-/** Se o app foi aberto por um link de ficha, oferece importar como personagem novo. */
-async function receberFichaDoLink() {
-  if (!location.hash.startsWith('#ficha=')) return;
-  const hash = location.hash;
-  history.replaceState(null, '', location.pathname + location.search);
-  try {
-    const { lerLink } = await import('./compartilhar.js');
-    const dados = expandirMagias(await lerLink(hash));
-    const nome = String(dados?.nome || '').trim();
-    if (Mestre.ativo()) {
-      const noGrupo = await confirmar({
-        titulo: `Adicionar ${nome || 'esta ficha'} ao grupo?`,
-        texto: `O cartão de ${Mestre.nomeCampanha()} pega CA, PV, passivas e CD. Se já houver alguém com esse nome, os números dele são atualizados.`,
-        botao: 'Adicionar ao grupo',
-        perigo: false,
-      });
-      if (noGrupo) Mestre.adicionarFicha(await importarJSON(new Blob([JSON.stringify(dados)])));
-      return;
-    }
-    const ok = await confirmar({
-      titulo: `Importar a ficha${nome ? ` de ${nome}` : ''}?`,
-      texto: 'Ela entra como um personagem novo neste aparelho, sem apagar nenhum.',
-      botao: 'Importar',
-      perigo: false,
-    });
-    if (!ok) return;
-    const nova = await importarJSON(new Blob([JSON.stringify(dados)]));
-    salvarAgora(ficha);
-    salvarAgora(nova);
-    trocarPara(nova);
-    irPara('ficha');
-    toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');
-  } catch (e) {
-    toast(`Não consegui abrir a ficha do link: ${e.message}`, 'erro', { duracao: 6000 });
-  }
-}
-
-
-// ---------- busca na ficha inteira ----------
-
-const CHAVE_BUSCAS = 'ficha-dnd:buscas';
-const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Guia rápido', 'Magias que você pode aprender'];
-let buscaAberta = { termo: '', mais: new Set() };
-
-/** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
-const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
-const textoPuro = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
-
-/**
- * Tudo o que dá para procurar no personagem aberto. Cada entrada:
- * { grupo, titulo, campos: [[seletor, texto]], aba, depois? } — o seletor diz aonde ir quando o texto bate ali.
- */
-function indiceBusca() {
-  const L = [];
-  const add = (grupo, titulo, aba, campos, extra = {}) => L.push({ grupo, titulo: String(titulo || ''), aba, campos: campos.filter(([, t]) => String(t ?? '').trim()), ...extra });
-  const c = (caminho) => `[data-campo="${caminho}"]`;
-
-  for (const a of ATRIBUTOS) add('Ficha', `Resistência de ${a.nome}`, 'ficha', [[`[data-tipo="resist"][data-arg="${a.id}"]`, comSinal(get('resist', a.id))]]);
-  for (const p of PERICIAS) add('Ficha', p.nome, 'pericias', [[`.linha-pericia[data-id="${p.id}"]`, `${comSinal(get('pericia', p.id))} ${nomeAtr(p.atr)}`]]);
-  add('Ficha', 'Outras proficiências e idiomas', 'ficha', [[c('proficiencias'), ficha.proficiencias]]);
-
-  const r = racaPorId(ficha.racaId);
-  if (r) for (const t of r.tracos) { const k = chaveCarac('raca', r.id, t); add('Características', t, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || r.nome]]); }
-  for (const cl of ficha.classes) {
-    const sub = subclasseDe(cl);
-    for (const [, nome, ehSub] of listaCaracteristicas(cl)) {
-      const k = chaveCarac(ehSub ? 'sub' : 'classe', cl.classe, ehSub ? sub.id : '', nome);
-      add('Características', nome, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || nomeClasse(cl)]]);
-    }
-  }
-  ficha.caracteristicas.forEach((x, i) => add('Características', x.nome || 'Característica', 'caracteristicas', [[c(`caracteristicas.${i}.nome`), x.nome], [c(`caracteristicas.${i}.descricao`), x.descricao]]));
-
-  ficha.magia.lista.forEach((m, i) => {
-    if (!(m.nome || '').trim()) return;
-    const sv = srdDaMagia(m);
-    const desc = sv && descricoesSRD?.[sv.id];
-    add('Magias', m.nome, 'magias', [[c(`magia.lista.${i}.nome`), m.nome], [c(`magia.lista.${i}.notas`), m.notas], [c(`magia.lista.${i}.nome`), desc ? textoPuro(textoRico([...desc.d, ...(desc.h || [])])) : '']],
-      { depois: () => abrirInfoMagia(sv, m) });
-  });
-
-  ficha.ataques.forEach((a, i) => add('Combate', a.nome || 'Ataque', 'combate', [[c(`ataques.${i}.nome`), `${a.nome} ${get('dano', a.uid)}`], [c(`ataques.${i}.descricao`), a.descricao]]));
-  ficha.recursos.forEach((x, i) => add('Combate', x.nome || 'Recurso', 'combate', [[c(`recursos.${i}.nome`), x.nome], [c(`recursos.${i}.descricao`), x.descricao]]));
-  for (const ef of ficha.efeitos || []) add('Combate', `Efeito: ${ef.nome}`, 'combate', [['.efeitos-cartao', resumoEfeito(catEfeito(ef)).join(', ') || ef.nome]]);
-  ficha.inventario.forEach((it, i) => add('Itens', it.nome || 'Item', 'itens', [[c(`inventario.${i}.nome`), it.nome], [c(`inventario.${i}.descricao`), it.descricao]]));
-
-  const d = ficha.diario;
-  add('Diário', 'Campanha', 'diario', [[c('diario.campanha'), d.campanha], [c('diario.mestre'), d.mestre]]);
-  add('Diário', 'Anotações gerais', 'diario', [[c('notas'), ficha.notas]]);
-  d.sessoes.forEach((x, i) => add('Diário', x.titulo || `Sessão ${dataCurta(x.data) || i + 1}`, 'diario', [[c(`diario.sessoes.${i}.titulo`), x.titulo], [c(`diario.sessoes.${i}.resumo`), x.resumo], [c(`diario.sessoes.${i}.loot`), x.loot]]));
-  d.missoes.forEach((x, i) => add('Diário', x.titulo || 'Missão', 'diario', [[c(`diario.missoes.${i}.titulo`), x.titulo], [c(`diario.missoes.${i}.quem`), x.quem], [c(`diario.missoes.${i}.notas`), x.notas]]));
-  d.npcs.forEach((x, i) => add('Diário', x.nome || 'NPC', 'diario', [[c(`diario.npcs.${i}.nome`), x.nome], [c(`diario.npcs.${i}.papel`), x.papel], [c(`diario.npcs.${i}.local`), x.local], [c(`diario.npcs.${i}.notas`), x.notas]]));
-
-  const h = ficha.historia;
-  for (const [k, rot] of [['aparencia', 'Aparência'], ['personalidade', 'Traços de personalidade'], ['ideais', 'Ideais'], ['vinculos', 'Vínculos'], ['defeitos', 'Defeitos'], ['historia', 'História do personagem'], ['aliados', 'Aliados e organizações'], ['tesouros', 'Tesouros']]) {
-    add('História', rot, 'historia', [[c(`historia.${k}`), h[k]]]);
-  }
-  add('História', 'Antecedente e alinhamento', 'ficha', [[c('antecedente'), ficha.antecedente], [c('alinhamento'), ficha.alinhamento]]);
-
-  ficha.companheiros.forEach((x, i) => add('Companheiros', x.nome || 'Companheiro', 'companheiros', [[c(`companheiros.${i}.nome`), `${x.nome} ${x.acoes.map((a) => a.n).join(' ')}`], [c(`companheiros.${i}.notas`), x.notas]]));
-
-  for (const [id, titulo, html] of SECOES_GUIA) add('Guia rápido', titulo, 'guia', [[`details[data-chave="guia-${id}"]`, textoPuro(html)]]);
-
-  const minhas = new Set(ficha.magia.lista.map((m) => m.srd).filter(Boolean));
-  for (const sv of MAGIAS) {
-    if (minhas.has(sv.id)) continue;
-    const desc = descricoesSRD?.[sv.id];
-    add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
-  }
-  return L;
-}
-
-/** Procura todos os termos; título vale mais que o texto. Devolve os resultados com o trecho para mostrar. */
-function procurar(termo) {
-  const termos = semAcento(termo.trim()).join('').split(/\s+/).filter((t) => t.length > 0);
-  if (!termos.length) return [];
-  const res = [];
-  for (const e of indiceBusca()) {
-    const tit = semAcento(`${e.titulo} ${e.alt || ''}`).join('');
-    const textos = e.campos.map(([, t]) => semAcento(t).join(''));
-    const tudo = `${tit} ${textos.join(' ')}`;
-    if (!termos.every((t) => tudo.includes(t))) continue;
-    let pontos = termos.filter((t) => tit.includes(t)).length * 10;
-    if (tit.startsWith(termos[0])) pontos += 5;
-    const k = textos.findIndex((t) => termos.some((x) => t.includes(x)));
-    res.push({ e, pontos, campo: k >= 0 ? k : 0, trecho: k >= 0 ? trechoBusca(e.campos[k][1], termos) : '' });
-  }
-  return res.sort((a, b) => b.pontos - a.pontos);
-}
-
-/** Até ~110 caracteres em volta do primeiro termo achado, com os termos marcados. */
-function trechoBusca(texto, termos) {
-  const chars = [...String(texto).replace(/\s+/g, ' ')];
-  const norm = semAcento(chars.join(''));
-  const n = norm.join('');
-  const pos = Math.min(...termos.map((t) => { const p = n.indexOf(t); return p < 0 ? Infinity : p; }));
-  if (!Number.isFinite(pos)) return esc(chars.slice(0, 110).join(''));
-  const ini = Math.max(0, pos - 40);
-  const fim = Math.min(chars.length, ini + 110);
-  const marcado = new Array(chars.length).fill(false);
-  for (const t of termos) {
-    let p = n.indexOf(t);
-    while (p >= 0) { for (let j = p; j < p + t.length; j++) marcado[j] = true; p = n.indexOf(t, p + t.length); }
-  }
-  let html = ini > 0 ? '…' : '';
-  let dentro = false;
-  for (let j = ini; j < fim; j++) {
-    if (marcado[j] && !dentro) { html += '<mark>'; dentro = true; }
-    if (!marcado[j] && dentro) { html += '</mark>'; dentro = false; }
-    html += esc(chars[j]);
-  }
-  if (dentro) html += '</mark>';
-  return html + (fim < chars.length ? '…' : '');
-}
-
-let resultadosBusca = [];
-function desenharBusca() {
-  const termo = buscaAberta.termo;
-  const caixa = $('#bs-resultados');
-  if (!termo.trim()) {
-    const recentes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_BUSCAS)) || []; } catch { return []; } })();
-    caixa.innerHTML = recentes.length
-      ? `<p class="dica">Buscas recentes</p><div class="tags">${recentes.map((t) => `<button type="button" class="tag todas" data-acao="bs-recente" data-termo="${esc(t)}">${esc(t)}</button>`).join('')}</div>`
-      : '<p class="dica">Procure em tudo o que está no personagem: perícias, magias, itens, diário, NPCs, história e suas anotações. Sem acento também acha.</p>';
-    return;
-  }
-  resultadosBusca = procurar(termo);
-  if (!resultadosBusca.length) {
-    caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” neste personagem.</p>`;
-    return;
-  }
-  caixa.innerHTML = GRUPOS_BUSCA.map((g) => {
-    const doGrupo = resultadosBusca.map((r, k) => ({ r, k })).filter(({ r }) => r.e.grupo === g);
-    if (!doGrupo.length) return '';
-    const todos = buscaAberta.mais.has(g);
-    const mostra = todos ? doGrupo : doGrupo.slice(0, 5);
-    return `
-      <section class="bs-grupo ${g === 'Magias que você pode aprender' ? 'bs-fora' : ''}">
-        <h3>${esc(g)} <small>${doGrupo.length}</small></h3>
-        <ul>${mostra.map(({ r, k }) => `
-          <li><button type="button" class="bs-item" data-acao="bs-ir" data-k="${k}">
-            <b>${trechoBusca(r.e.titulo, semAcento(termo).join('').split(/\s+/).filter(Boolean))}</b>
-            ${r.trecho && semAcento(r.e.campos[r.campo]?.[1]).join('') !== semAcento(r.e.titulo).join('') ? `<span>${r.trecho}</span>` : ''}
-          </button></li>`).join('')}</ul>
-        ${doGrupo.length > 5 && !todos ? `<button type="button" class="link" data-acao="bs-mais" data-g="${esc(g)}">Ver mais ${doGrupo.length - 5}</button>` : ''}
-      </section>`;
-  }).join('');
-}
-
-async function abrirBusca() {
-  const dlg = $('#busca');
-  buscaAberta = { termo: '', mais: new Set() };
-  $('#bs-texto').value = '';
-  desenharBusca();
-  ajustarBuscaAoTeclado();
-  if (!dlg.open) dlg.showModal();
-  // No iPhone, focar durante a animação de entrada faz o Safari rolar a tela para o lugar
-  // onde o campo estava no meio do caminho, e a busca some. Foca só depois que ela parou.
-  setTimeout(() => { if (dlg.open) $('#bs-texto').focus({ preventScroll: true }); }, 300);
-  if (!descricoesSRD) {
-    try {
-      await carregarDescricoes();
-      if (buscaAberta.termo) desenharBusca();
-    } catch { /* sem as descrições, procura só nos nomes */ }
-  }
-}
-
-/** A busca fica logo acima do teclado e encolhe para a parte da tela que ele deixa livre. */
-function ajustarBuscaAoTeclado() {
-  const vv = window.visualViewport;
-  const dlg = $('#busca');
-  if (!vv || !dlg) return;
-  dlg.style.setProperty('--vv-altura', `${Math.round(vv.height)}px`);
-  // Parte de baixo da tela coberta pelo teclado (no iPhone a página não encolhe sozinha).
-  dlg.style.setProperty('--vv-baixo', `${Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))}px`);
-}
-window.visualViewport?.addEventListener('resize', ajustarBuscaAoTeclado);
-window.visualViewport?.addEventListener('scroll', ajustarBuscaAoTeclado);
-
-function guardarBusca(termo) {
-  try {
-    const lista = [termo, ...(JSON.parse(localStorage.getItem(CHAVE_BUSCAS)) || []).filter((t) => t !== termo)].slice(0, 5);
-    localStorage.setItem(CHAVE_BUSCAS, JSON.stringify(lista));
-  } catch { /* sem espaço */ }
-}
-
-/** Vai até o resultado: troca de aba, abre a caixa onde ele está, rola até lá e pisca. */
-function irParaResultado(r) {
-  guardarBusca(buscaAberta.termo.trim());
-  const dlg = $('#busca');
-  // Espera a folha fechar de vez: com ela aberta a página não rola.
-  if (dlg.open) { dlg.addEventListener('close', () => irParaResultado2(r), { once: true }); dlg.close(); return; }
-  irParaResultado2(r);
-}
-function irParaResultado2(r) {
-  const { e } = r;
-  if (!e.aba) return e.depois?.();
-  irPara(e.aba);
-  const sel = e.campos[r.campo]?.[0] || e.campos[0]?.[0];
-  const el = sel && $(sel, $('#conteudo'));
-  if (el) {
-    const cartao = el.closest('section.recolhido');
-    if (cartao) alternarCartao(cartao, true);
-    for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
-    if (el.tagName === 'DETAILS') el.open = true;
-    if (el.tagName === 'TEXTAREA') ajustarAltura(el);
-    // Depois do fechamento da folha e da troca de aba, que voltam a página para o topo.
-    setTimeout(() => {
-      el.scrollIntoView({ block: 'center' });
-      destacar(el.closest('li, .carac, .cartao') || el, 'anim-busca');
-    }, 80);
-  }
-  if (e.depois) setTimeout(e.depois, el ? 450 : 0);
-}
-
-// ---------- modo mesa: o essencial da sessão numa tela ----------
-
-
-function abaMesa() {
-  const pv = ficha.pv;
-  const pct = pv.max > 0 ? Math.max(0, Math.min(100, Math.round((pv.atual / pv.max) * 100))) : 0;
-  const estadoPV = pv.atual <= 0 ? 'critico' : pct <= 25 ? 'critico' : pct <= 50 ? 'baixo' : '';
-
-  const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
-  // Classes com a mesma CD e o mesmo ataque mágico aparecem juntas, sem repetir os números.
-  const gruposConj = [];
-  for (const c of conjuradoras) {
-    const chave = `${get('cdMagia', c.uid)}|${get('ataqueMagia', c.uid)}`;
-    const g = gruposConj.find((x) => x.chave === chave);
-    if (g) g.classes.push(c); else gruposConj.push({ chave, classes: [c] });
-  }
-  const cds = gruposConj.map(({ classes }) => {
-    const c = classes[0];
-    const nomes = gruposConj.length > 1 ? ` ${esc(classes.map(nomeClasse).join(' e '))}` : ' de magia';
-    return `
-    <div class="mesa-num"><b data-calc="cdMagia:${c.uid}"></b><small>CD${nomes}</small></div>
-    <div class="mesa-num"><b data-calc="ataqueMagia:${c.uid}"></b><small>Ataque mágico${gruposConj.length > 1 ? nomes : ''}</small></div>`;
-  }).join('');
-
-  const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
-  const estado = [
-    ficha.concentracao ? `<span class="tag todas mesa-conc">Concentrado: ${esc(ficha.concentracao)} <button class="link" data-acao="fim-concentracao" aria-label="Encerrar concentração">✕</button></span>` : '',
-    ...ativas.map((c) => `<button class="tag todas" data-acao="regra-condicao" data-id="${c.id}" title="${esc(c.efeito)}">${esc(c.nome)}</button>`),
-    ficha.exaustao ? `<span class="tag todas">Exaustão ${ficha.exaustao}</span>` : '',
-  ].filter(Boolean).join('');
-
-  // Espaços de magia e de pacto
-  const linhasEspacos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0)
-    .map(({ total, i }) => {
-      const usados = Math.min(ficha.magia.espacos[i].usados, total);
-      return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados}</span></li>`;
-    });
-  const pacto = calc.pacto();
-  if (pacto.total > 0) {
-    const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
-    linhasEspacos.push(`<li><span class="nivel">P${pacto.circulo || ''}</span><span class="pips">${pipsEspacos(pacto.total, usados, 'pacto', '', 'Espaço de pacto')}</span><span class="restam">${pacto.total - usados}</span></li>`);
-  }
-
-  const recursos = ficha.recursos.map((r, i) => `
-    <li class="mesa-recurso"><span>${esc(r.nome || 'Recurso')}</span>${controleRecurso(r, i)}</li>`).join('');
-
-  const ataques = ficha.ataques.map((a) => `
-    <li class="mesa-ataque">
-      <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
-        <small>${a.modo === 'resist' ? `CD <span data-calc="cdAtaque:${a.uid}"></span> ${esc(nomeAtr(a.resistAtr))}` : a.modo === 'auto' ? 'Acerta sempre' : `<span data-calc="acerto:${a.uid}"></span>`} · <span data-calc="dano:${a.uid}"></span></small></div>
-      <div class="mesa-ataque-botoes">
-        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
-        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
-      </div>
-    </li>`).join('');
-
-  const magias = ficha.magia.lista.map((m, i) => ({ m, i })).filter(({ m }) => {
-    if (m.oculta) return false;
-    return magiaPronta(m);
-  }).sort((x, y) => Number(x.m.nivel) - Number(y.m.nivel));
-  const ocultasProntas = ficha.magia.lista.filter((m) => m.oculta && (m.nome || '').trim() && magiaPronta(m)).length;
-  let nivelAnt = null;
-  const listaMagias = magias.map(({ m, i }) => {
-    const cab = Number(m.nivel) !== nivelAnt ? `<li class="subtitulo"><span>${Number(m.nivel) === 0 ? 'Truques' : `${m.nivel}º`}</span></li>` : '';
-    nivelAnt = Number(m.nivel);
-    const s = MAGIAS.find((x) => x.id === m.srd);
-    return `${cab}<li class="mesa-magia-item"><button class="mesa-magia" data-acao="info-magia" data-i="${i}">${esc(m.nome || 'Magia')}${s?.conc ? ' <small>C</small>' : ''}</button>${podeConjurar(m) ? `<button class="mesa-conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}">${ic('brilho')}</button>` : ''}</li>`;
-  }).join('');
-
-  return `
-    ${secaoMorte()}
-    ${avisoCaido()}
-    <section class="cartao mesa-pv ${estadoPV}">
-      <div class="mesa-pv-topo">
-        <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
-          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}</div>
-      </div>
-      <div class="mesa-barra"><span style="width:${pct}%"></span></div>
-      <div class="pv-acoes">
-        <button class="botao perigo" data-acao="dano">− Dano</button>
-        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
-        <button class="botao sucesso" data-acao="cura">+ Cura</button>
-      </div>
-    </section>
-
-    <section class="cartao">
-      <div class="mesa-nums">
-        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
-        <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
-        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
-        <div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
-        <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>
-        <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>
-        ${cds}
-      </div>
-      ${chipsCA()}
-      ${estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}
-    </section>
-
-    ${cartaoEfeitos(true)}
-
-    ${ataques ? `<section class="cartao"><h2>Ataques</h2><ul class="mesa-ataques">${ataques}</ul></section>` : ''}
-
-    ${linhasEspacos.length ? `<section class="cartao"><h2>Espaços de magia</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : ''}
-
-    ${recursos ? `<section class="cartao"><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
-
-    ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
-
-    <section class="cartao">
-      <div class="botoes">
-        <button class="botao" data-acao="descanso-curto">Descanso curto</button>
-        <button class="botao destaque" data-acao="descanso-longo">Descanso longo</button>
-      </div>
-    </section>`;
-}
-
-// ---------- assistente para subir de nível ----------
-
-let subida = null; // { uid, modo: 'media' | 'rolar' | 'manual', rolado, manual }
-
-/** Foto dos números que mudam com o nível, para comparar antes e depois. */
-function fotoNivel(c) {
-  return {
-    prof: get('prof'),
-    espacos: Array.from({ length: 9 }, (_, i) => calc.espaco(i)),
-    pacto: calc.pacto(),
-    truque: degrauTruque(),
-    recursos: ficha.recursos.map((r) => maxRecurso(r)),
-    grupos: Object.fromEntries(gruposDaClasse(c).map((g) => [g.id, g.qtd(Number(c.nivel) || 0, c)])),
-    circulo: c.conj !== 'nenhuma' ? circuloMaximo(c) : 0,
-  };
-}
-
-function nivelSubclasse(classe) {
-  const lista = SUBCLASSES[classe];
-  if (!lista?.length) return 0;
-  return Math.min(...lista[0].caracteristicas.map(([n]) => n));
-}
-
-function dadoVidaFaces(c) {
-  return Number(String(c.dv || 'd8').replace(/\D/g, '')) || 8;
-}
-
-/** PV extras por nível vindos da raça ou da subclasse. */
-function pvExtraPorNivel(c) {
-  const extras = [];
-  if (ficha.racaId === 'anao-colina') extras.push(['Tenacidade Anã', 1]);
-  if (c.classe === 'feiticeiro' && c.subclasse === 'draconica') extras.push(['Resiliência Dracônica', 1]);
-  return extras;
-}
-
-function ganhoPV(c) {
-  const faces = dadoVidaFaces(c);
-  const con = get('mod', 'con');
-  const extra = pvExtraPorNivel(c).reduce((s, [, v]) => s + v, 0);
-  let base = null;
-  if (subida.modo === 'media') base = Math.floor(faces / 2) + 1;
-  else if (subida.modo === 'rolar') base = subida.rolado;
-  else base = subida.manual === '' ? null : Math.floor(Number(subida.manual)) || 0;
-  if (base === null) return null;
-  return subida.modo === 'manual' ? Math.max(0, base) : Math.max(1, base + con + extra);
-}
-
-function abrirSubida(uid) {
-  const c = classePorUid(uid) || ficha.classes[0];
-  if (!c) return toast('Adicione uma classe primeiro.', 'aviso');
-  subida = { uid: c.uid, modo: 'media', rolado: null, manual: '' };
-  desenharSubida();
-  $('#nivel').returnValue = '';
-  $('#nivel').showModal();
-}
-
-function desenharSubida() {
-  const c = classePorUid(subida.uid);
-  const nivel = Number(c.nivel) || 0;
-  const corpo = $('#nv-corpo');
-  if (nivel >= 20) {
-    corpo.innerHTML = `<p class="dica">${esc(nomeClasse(c))} já está no nível 20.</p>`;
-    $('#nv-confirmar').disabled = true;
-    return;
-  }
-  const antes = fotoNivel(c);
-  c.nivel = nivel + 1;
-  const depois = fotoNivel(c);
-  const novas = listaCaracteristicas(c).filter(([n]) => n === nivel + 1);
-  c.nivel = nivel;
-
-  const novidades = [];
-  if (depois.prof !== antes.prof) novidades.push(`Bônus de proficiência vai para <b>+${depois.prof}</b>.`);
-  const sub = subclasseDe(c);
-  const nSub = nivelSubclasse(c.classe);
-  if (!sub && nSub && nivel + 1 >= nSub && c.subclasse !== 'outra') novidades.push(`Escolha sua subclasse (${esc(TERMO_SUBCLASSE[c.classe] || 'subclasse')}) no cartão da classe.`);
-  if (depois.circulo > antes.circulo) novidades.push(`Agora conjura magias de <b>${depois.circulo}º nível</b>.`);
-  const espacos = depois.espacos.map((v, i) => (v > antes.espacos[i] ? `${v - antes.espacos[i]} de ${i + 1}º` : '')).filter(Boolean);
-  if (espacos.length) novidades.push(`Espaços de magia novos: ${espacos.join(', ')}.`);
-  if (depois.pacto.total > antes.pacto.total) novidades.push(`Espaços de pacto: <b>${depois.pacto.total}</b>.`);
-  if (depois.pacto.circulo > antes.pacto.circulo) novidades.push(`Espaços de pacto sobem para o <b>${depois.pacto.circulo}º círculo</b>.`);
-  if (depois.truque > antes.truque) novidades.push('Seus truques de dano ganham mais um dado.');
-  ficha.recursos.forEach((r, i) => {
-    if (depois.recursos[i] !== antes.recursos[i]) novidades.push(`${esc(r.nome)}: ${antes.recursos[i]} → <b>${depois.recursos[i]}</b>.`);
-  });
-  for (const [id, q] of Object.entries(depois.grupos)) {
-    const g = grupoPorId(id);
-    const a = antes.grupos[id] || 0;
-    if (q > a) novidades.push(`${esc(g.nome)}: ${q - a === 1 ? 'mais uma escolha' : `mais ${q - a} escolhas`} (aba Características).`);
-  }
-  if (CLASSES_SEM_PREPARO.has(c.classe) || ['mago'].includes(c.classe)) {
-    if (depois.circulo || antes.circulo) novidades.push(c.classe === 'mago' ? 'Adicione duas magias novas ao grimório.' : 'Veja se aprende uma magia nova (tabela da classe).');
-  }
-
-  const faces = dadoVidaFaces(c);
-  const con = get('mod', 'con');
-  const extras = pvExtraPorNivel(c);
-  const textoExtras = extras.map(([n, v]) => ` + ${v} (${n})`).join('');
-  const ganho = ganhoPV(c);
-
-  const opcoesClasse = ficha.classes.length > 1 ? `
-    <div class="tags nv-classes">${ficha.classes.map((x) => `<button type="button" class="tag todas" data-acao="nv-classe" data-uid="${x.uid}" aria-pressed="${x.uid === c.uid}">${esc(nomeClasse(x))} ${esc(x.nivel)}</button>`).join('')}</div>` : '';
-
-  corpo.innerHTML = `
-    ${opcoesClasse}
-    <p class="nv-titulo">${esc(nomeClasse(c))} <b>${nivel}</b> → <b>${nivel + 1}</b> <small>(nível total ${get('nivelTotal') + 1})</small></p>
-
-    <h3>Pontos de vida</h3>
-    <div class="tags nv-modos">
-      <button type="button" class="tag todas" data-acao="nv-modo" data-modo="media" aria-pressed="${subida.modo === 'media'}">Média (${Math.floor(faces / 2) + 1})</button>
-      <button type="button" class="tag todas" data-acao="nv-modo" data-modo="rolar" aria-pressed="${subida.modo === 'rolar'}">Rolar 1d${faces}</button>
-      <button type="button" class="tag todas" data-acao="nv-modo" data-modo="manual" aria-pressed="${subida.modo === 'manual'}">Digitar</button>
-    </div>
-    ${subida.modo === 'rolar' ? `<button type="button" class="botao largo" data-acao="nv-rolar">${subida.rolado ? `${ic('dado')} Saiu ${subida.rolado}. Rolar de novo` : `${ic('dado')} Rolar 1d${faces}`}</button>` : ''}
-    ${subida.modo === 'manual' ? `<label class="campo"><span>PV ganhos neste nível (total, já com CON)</span><input id="nv-manual" type="number" inputmode="numeric" min="0" value="${esc(subida.manual)}"></label>` : ''}
-    <p class="nv-pv">${ganho === null ? 'Role ou digite os PV.' : subida.modo === 'manual'
-      ? `+<b>${ganho}</b> PV → máximo <b>${ficha.pv.max + ganho}</b>`
-      : `${subida.modo === 'media' ? Math.floor(faces / 2) + 1 : subida.rolado} ${con < 0 ? `− ${-con}` : `+ ${con}`} (CON)${textoExtras} = <b>+${ganho}</b> PV → máximo <b>${ficha.pv.max + ganho}</b>`}</p>
-
-    <h3>O que você ganha</h3>
-    ${novas.length ? `<ul class="lista-caracteristicas">${novas.map(([n, nome, ehSub]) => `<li class="${ehSub ? 'da-sub' : ''}"><small>${n}</small>${esc(nome)}</li>`).join('')}</ul>` : '<p class="dica">Nenhuma característica nova da classe neste nível.</p>'}
-    ${novidades.length ? `<ul class="nv-novidades">${novidades.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}`;
-  $('#nv-confirmar').disabled = ganho === null;
-}
-
-function confirmarSubida() {
-  const c = classePorUid(subida.uid);
-  const ganho = ganhoPV(c);
-  if (ganho === null) return;
-  const copia = structuredClone(ficha);
-  c.nivel = (Number(c.nivel) || 0) + 1;
-  ficha.pv.max = (Number(ficha.pv.max) || 0) + ganho;
-  const pvAntesNivel = Number(ficha.pv.atual) || 0;
-  ficha.pv.atual = pvAntesNivel + ganho;
-  ajustarQueda(pvAntesNivel);
-  salvarAgora(ficha);
-  render();
-  $('#nivel').close();
-  toast(`${nomeClasse(c)} nível ${c.nivel}! +${ganho} PV`, 'sucesso', {
-    acao: { texto: 'Desfazer', aoClicar: () => { definirFicha(copia); salvarAgora(ficha); render(); } },
-  });
-}
-
 // ---------- início ----------
+// Comportamentos gerais (teclado, colar, topo, botões flutuantes): js/ui/eventos.js.
 
 document.addEventListener('input', aoEditar);
 document.addEventListener('change', (ev) => {
-  if (ev.target.id === 'arquivo-importar') return aoEscolherArquivo(ev);
+  if (['arquivo-importar', 'cp-diario'].includes(ev.target.id)) return; // js/personagens/lista.js e link.js
   if (ev.target.id === 'arquivo-foto') return aoEscolherFoto(ev);
-  if (ev.target.id === 'cp-diario') return gerarCompartilhamento();
   if (ev.target.id === 'pref-anim' || ev.target.id === 'pref-vibrar') {
     salvarPrefDados({ ...prefDados(), [ev.target.id === 'pref-anim' ? 'anim' : 'vibrar']: ev.target.checked });
     if (ev.target.id === 'pref-vibrar' && ev.target.checked) vibrar(30);
@@ -1906,74 +700,16 @@ document.addEventListener('change', (ev) => {
   aoEditar(ev);
 });
 document.addEventListener('click', aoClicar);
-window.addEventListener('ficha-erro', (ev) => toast(ev.detail, 'erro', { duracao: 6000 }));
-document.addEventListener('keydown', (ev) => {
-  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('span[role="button"]')) {
-    ev.preventDefault();
-    ev.target.click();
-  }
-});
 $('#editor').addEventListener('submit', (ev) => {
   ev.preventDefault();
   fecharEditor(ev.submitter?.value || 'salvar');
 });
 $('#editor').addEventListener('cancel', () => fecharEditor('cancelar'));
-$('#seletor').addEventListener('close', () => render());
-$('#descanso').addEventListener('submit', (ev) => {
-  if (ev.submitter?.value === 'ok') concluirDescansoCurto();
-});
-$('#nivel').addEventListener('input', (ev) => {
-  if (ev.target.id !== 'nv-manual') return;
-  subida.manual = ev.target.value;
-  const c = classePorUid(subida.uid);
-  const g = ganhoPV(c);
-  $('.nv-pv').innerHTML = g === null ? 'Role ou digite os PV.' : `+<b>${g}</b> PV → máximo <b>${ficha.pv.max + g}</b>`;
-  $('#nv-confirmar').disabled = g === null;
-});
-$('#nivel').addEventListener('close', () => {
-  if ($('#nivel').returnValue === 'ok') confirmarSubida();
-});
-let tempoBusca = 0;
-document.addEventListener('keydown', (ev) => {
-  if (ev.key !== '/' || ev.ctrlKey || ev.metaKey) return;
-  const t = ev.target;
-  if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || t instanceof HTMLSelectElement || document.querySelector('dialog[open]')) return;
-  ev.preventDefault();
-  abrirBusca();
-});
-document.addEventListener('input', (ev) => {
-  if (ev.target.id === 'bs-texto') {
-    buscaAberta.termo = ev.target.value;
-    buscaAberta.mais.clear();
-    clearTimeout(tempoBusca);
-    tempoBusca = setTimeout(desenharBusca, 120);
-  }
-  if (ev.target.id === 'busca-npc') filtrarNPCs(ev.target.value);
-  if (ev.target.tagName === 'TEXTAREA') ajustarAltura(ev.target);
-});
-// Texto colado com espaço duro (comum ao copiar de sites e notas) vira espaço normal.
-document.addEventListener('paste', (ev) => {
-  const el = ev.target;
-  if (!(el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement)) return;
-  const t = ev.clipboardData?.getData('text/plain');
-  if (!t || !/[\u00a0\u2007\u202f]/.test(t)) return;
-  ev.preventDefault();
-  document.execCommand('insertText', false, t.replace(/[\u00a0\u2007\u202f]/g, ' '));
-});
-// Ao abrir um <details>, as caixas de dentro ganham a altura certa.
-document.addEventListener('toggle', (ev) => {
-  if (ev.target.open) for (const t of $$('textarea', ev.target)) ajustarAltura(t);
-}, true);
-$('#es-busca').addEventListener('input', (ev) => buscarEscolha(ev.target.value));
-$('#sel-busca').addEventListener('input', (ev) => buscarNoSeletor(ev.target.value));
 $('#ed-valor').addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter') {
     ev.preventDefault();
     fecharEditor('salvar');
   }
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') salvarAgora(ficha);
 });
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1981,45 +717,6 @@ window.addEventListener('beforeinstallprompt', (e) => {
   const botao = $('#botao-instalar');
   if (botao) botao.hidden = false;
 });
-
-// iPhone: depois que o teclado fecha, o Safari às vezes deixa a tela deslocada e a barra inferior
-// ganha um espaço extra embaixo. Rolar para a mesma posição força o Safari a recalcular a tela.
-document.addEventListener('focusout', () => {
-  setTimeout(() => {
-    const el = document.activeElement;
-    if (el && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)) return;
-    window.scrollTo(window.scrollX, window.scrollY);
-  }, 100);
-});
-
-iniciarAtualizacao(); // js/ui/atualizacao.js
-pedirArmazenamentoPersistente();
-if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
-// Janelas (folhas) descem ao fechar: js/ui/folhas.js.
-
-// As sub-abas grudam logo abaixo do topo; a altura do topo muda com a área segura do aparelho.
-const medirTopo = () => document.documentElement.style.setProperty('--topo-h', `${$('.topo').offsetHeight}px`);
-window.addEventListener('resize', medirTopo);
-medirTopo();
-
-// No fim da página o botão de dados some, para não cobrir o último card.
-// Os botões flutuantes saem do caminho: somem ao rolar para baixo e no fim da página,
-// e voltam assim que a pessoa rola para cima.
-let rolagemAnterior = window.scrollY;
-let fabsEscondidos = false;
-const fabNoFim = () => {
-  const y = window.scrollY;
-  const fim = window.innerHeight + y >= document.documentElement.scrollHeight - 48;
-  const rola = document.documentElement.scrollHeight > window.innerHeight + 4;
-  if (y > rolagemAnterior + 6 && y > 80) fabsEscondidos = true;
-  else if (y < rolagemAnterior - 6 || y <= 80) fabsEscondidos = false;
-  if (Math.abs(y - rolagemAnterior) > 6) rolagemAnterior = y;
-  const esconder = (fim && rola) || fabsEscondidos;
-  $('#chip-dados')?.classList.toggle('no-fim', esconder);
-  $('#chip-busca')?.classList.toggle('no-fim', esconder);
-  $('#chip-nota')?.classList.toggle('no-fim', esconder);
-};
-window.addEventListener('scroll', fabNoFim, { passive: true });
 document.addEventListener('click', (ev) => {
   const bt = ev.target.closest('.ver-mais');
   const p = bt?.previousElementSibling;
@@ -2029,20 +726,12 @@ document.addEventListener('click', (ev) => {
   bt.textContent = abrir ? 'ver menos' : 'ver mais';
   if (abrir) descAbertas.add(p.textContent); else descAbertas.delete(p.textContent);
 });
-// Anima o conteúdo de um <details> só quando a pessoa o abre.
-document.addEventListener('click', (ev) => {
-  const sum = ev.target.closest('summary');
-  const d = sum?.parentElement;
-  if (!d || d.tagName !== 'DETAILS' || d.open) return;
-  d.classList.add('abrindo');
-  setTimeout(() => d.classList.remove('abrindo'), 260);
-}, true);
-window.addEventListener('resize', fabNoFim);
-new MutationObserver(fabNoFim).observe($('main') || document.body, { childList: true, subtree: true });
-$('#nt-salvar').addEventListener('click', salvarNota);
-$('#nt-texto').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); salvarNota(); } });
+
+iniciarAtualizacao(); // js/ui/atualizacao.js
+pedirArmazenamentoPersistente();
+if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
+// Janelas (folhas) descem ao fechar: js/ui/folhas.js.
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 setTimeout(lembrarBackup, 1500);
-receberFichaDoLink();
-window.addEventListener('hashchange', receberFichaDoLink);
+receberFichaDoLink(); // js/personagens/link.js (também ao mudar o endereço)
