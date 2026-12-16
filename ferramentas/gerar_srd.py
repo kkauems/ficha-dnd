@@ -1,10 +1,11 @@
-"""Gera js/dados/srd.js a partir do 5e-database (SRD 5.1, regras de 2014).
-Uso: python3 -I gerar_srd.py <pasta_dos_json> <arquivo_saida>
+"""Gera data/magias.json e data/caracteristicas.json a partir do 5e-database (SRD 5.1, regras de 2014).
+Uso: python3 -I gerar_srd.py <pasta_dos_json> <pasta data>
 """
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nomes_pt import NOMES, NOMES_ANTIGOS
 from caracteristicas_pt import traduzir
+from json_linhas import gravar
 
 pasta, saida = sys.argv[1], sys.argv[2]
 ler = lambda n: json.load(open(os.path.join(pasta, n), encoding='utf-8'))
@@ -74,13 +75,7 @@ for l in ler('5e-SRD-Levels.json'):
 for cid in caracteristicas:
     caracteristicas[cid].sort(key=lambda x: x[0])
 
-js = [
-    '// Gerado por gerar_srd.py a partir do SRD 5.1 (CC-BY-4.0), via 5e-bits/5e-database (MIT).',
-    '// Nomes traduzidos para o português. Não edite à mão: rode o gerador de novo.',
-    'export const MAGIAS_SRD = ' + json.dumps(magias, ensure_ascii=False, separators=(',', ':')) + ';',
-    'export const CARACTERISTICAS_SRD = ' + json.dumps(caracteristicas, ensure_ascii=False, separators=(',', ':')) + ';',
-    '',
-]
-os.makedirs(os.path.dirname(saida), exist_ok=True)
-open(saida, 'w', encoding='utf-8').write('\n'.join(js))
+# SRD 5.1 (CC-BY-4.0), via 5e-bits/5e-database (MIT). Não edite os JSON à mão: rode o gerador de novo.
+gravar(os.path.join(saida, 'magias.json'), magias)
+gravar(os.path.join(saida, 'caracteristicas.json'), caracteristicas)
 print(len(magias), 'magias;', sum(len(v) for v in caracteristicas.values()), 'características')

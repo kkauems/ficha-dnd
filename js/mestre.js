@@ -5,6 +5,7 @@
 import { CONDICOES, novoUid } from './regras.js';
 import { toast, confirmar, destacar } from './interface.js';
 import { ic } from './icones.js';
+import { carregarDados } from './dados/carregar.js';
 
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const $$ = (sel, raiz = document) => [...raiz.querySelectorAll(sel)];
@@ -816,7 +817,7 @@ function desenharFolha() {
 async function carregarMonstros() {
   if (monstros) return;
   try {
-    monstros = (await import('./dados/monstros.js')).MONSTROS;
+    monstros = await carregarDados('monstros');
   } catch {
     monstros = [];
     toast('Não consegui carregar a lista de monstros. Use "Inimigo à mão".', 'erro');

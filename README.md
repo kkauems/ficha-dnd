@@ -70,13 +70,13 @@ Ao mudar qualquer arquivo, aumente `VERSAO` em `sw.js` para os celulares baixare
 
 ## Dados do SRD
 
-As magias (com tempo, alcance, componentes e duração), as características de classe e as raças vêm do SRD 5.1. Os nomes seguem a tradução oficial em português (o nome antigo usado pela ficha continua funcionando na busca). As descrições em `js/dados/descricoes-pt.js` são uma tradução livre feita para esta ficha a partir do texto em inglês do SRD; não são o texto do livro em português. O gerador abaixo recria só o `descricoes.js` em inglês, que fica como referência. Para gerar `js/dados/srd.js` de novo:
+As magias (com tempo, alcance, componentes e duração), as características de classe e as raças vêm do SRD 5.1. Os nomes seguem a tradução oficial em português (o nome antigo usado pela ficha continua funcionando na busca). As descrições em `data/descricoes-pt.json` são uma tradução livre feita para esta ficha a partir do texto em inglês do SRD; não são o texto do livro em português. O gerador abaixo recria só o texto em inglês (`ferramentas/referencia/descricoes-en.json`), que fica como referência. Os dados do jogo ficam em `data/*.json`, um registro por linha. Para gerar `data/magias.json` e `data/caracteristicas.json` de novo:
 
 ```sh
 mkdir -p /tmp/srd && cd /tmp/srd
 for f in Spells Levels; do curl -sO https://raw.githubusercontent.com/5e-bits/5e-database/main/src/2014/en/5e-SRD-$f.json; done
-python3 ferramentas/gerar_srd.py /tmp/srd js/dados/srd.js
-python3 ferramentas/gerar_magias_extra.py /tmp/srd/5e-SRD-Spells.json js/dados  # dano e descrições das magias
+python3 ferramentas/gerar_srd.py /tmp/srd data
+python3 ferramentas/gerar_magias_extra.py /tmp/srd/5e-SRD-Spells.json data  # dano e descrições das magias
 ```
 
 ## Créditos

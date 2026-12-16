@@ -15,7 +15,7 @@
 - `js/regras.js`: regras e tabelas (atributos, perícias, classes, raças, espaços de magia, condições).
 - `js/mestre.js`: modo mestre. `js/armazenamento.js`: salvar/carregar (localStorage), backup JSON, vários personagens.
 - Outros módulos em `js/`: efeitos (magias ativas), compartilhar (link/QR), guia, interface (toasts/confirmação), recorte (foto), icones, tema.
-- `js/dados/*.js`: dados do jogo como módulos JS. ATENÇÃO: srd, descricoes, descricoes-pt, monstros, criaturas, livro e ataques-magia são UMA linha gigante (até 300 KB). Não use grep/cat direto nesses arquivos; use `grep -o '"id":"fireball"[^}]*' arquivo | head -c 2000`.
+- `data/*.json`: dados do jogo, um registro por linha (magias, caracteristicas, livro, armas, ataques-magia, criaturas, monstros, descricoes-pt, subclasses, opcoes). Ex.: `grep '"id":"fireball"' data/magias.json`. `js/dados/carregar.js` carrega os do início (await no módulo) e `carregarDados(nome)` os grandes sob demanda; `js/dados/opcoes.js` e `subclasses.js` montam as funções sobre o JSON. Ao criar um JSON novo, inclua-o no `sw.js`.
 - `js/lib`, `js/vendor`: bibliotecas de terceiros (qrcode, jsPDF, html2canvas). Nunca abrir.
 - `css/*.css`: estilos em 11 arquivos carregados pelo index.html nesta ordem (a ordem importa): base (variáveis, temas, fontes), layout, ficha, componentes, abas, pdf, rolagem-mesa, recursos, topo-janelas, acrescimos, mestre.
 - `ferramentas/*.py`: geradores dos dados a partir do SRD (ver README).

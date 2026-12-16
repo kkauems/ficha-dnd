@@ -5,14 +5,10 @@ import {
   RACAS, racaPorId, RESISTENCIAS_CLASSE, circuloMaximo, listaDaClasse,
   RECURSOS_CLASSE, recursoPreset, FONTE_CRIAR, CONDICOES, EXAUSTAO,
 } from './regras.js';
-import { MAGIAS_SRD, CARACTERISTICAS_SRD } from './dados/srd.js';
-import { MAGIAS_LIVRO } from './dados/livro.js';
+import { MAGIAS_SRD, CARACTERISTICAS_SRD, MAGIAS_LIVRO, ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, carregarDados } from './dados/carregar.js';
 import { SUBCLASSES, TERMO_SUBCLASSE, subclassePorId } from './dados/subclasses.js';
-import { ARMAS } from './dados/armas.js';
 import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
 import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
-import { ATAQUES_MAGIA_SRD } from './dados/ataques-magia.js';
-import { CRIATURAS } from './dados/criaturas.js';
 import { EFEITOS_MAGIA, rodadasDe, ehInstantanea, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
 
 // Lista de magias do seletor: SRD mais as do Livro do Jogador que faltam, por nível e nome.
@@ -2427,7 +2423,7 @@ async function gerarPDF({ descricoes = true } = {}) {
       }
     }
     if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
-      descricoesSRD ||= (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
+      descricoesSRD ||= await carregarDados('descricoes-pt');
       paginar(area, 'Descrição das magias', itensDescricaoMagias());
     }
     const todas = $$('.im-pagina', area);
@@ -5233,7 +5229,7 @@ async function abrirInfoMagia(s, minha) {
   if (!dlg.open) dlg.showModal();
   if (!s || s.livro) return;
   try {
-    descricoesSRD ||= (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
+    descricoesSRD ||= await carregarDados('descricoes-pt');
     const info = descricoesSRD[s.id];
     if (!info) throw new Error('sem texto');
     texto.innerHTML = `
@@ -5409,7 +5405,7 @@ async function abrirBusca() {
   setTimeout(() => { if (dlg.open) $('#bs-texto').focus({ preventScroll: true }); }, 300);
   if (!descricoesSRD) {
     try {
-      descricoesSRD = (await import('./dados/descricoes-pt.js')).DESCRICOES_PT;
+      descricoesSRD = await carregarDados('descricoes-pt');
       if (buscaAberta.termo) desenharBusca();
     } catch { /* sem as descrições, procura só nos nomes */ }
   }

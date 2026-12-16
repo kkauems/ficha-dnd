@@ -1,6 +1,6 @@
-"""Gera js/dados/monstros.js: os monstros do SRD 5.1 (CC-BY-4.0) em formato curto para o modo mestre.
+"""Gera data/monstros.json: os monstros do SRD 5.1 (CC-BY-4.0) em formato curto para o modo mestre.
 
-Uso: python3 ferramentas/gerar_monstros.py /tmp/srd/5e-SRD-Monsters.json js/dados/monstros.js
+Uso: python3 ferramentas/gerar_monstros.py /tmp/srd/5e-SRD-Monsters.json data/monstros.json
 Fonte: 5e-bits/5e-database (src/2014/en/5e-SRD-Monsters.json), CC-BY-4.0.
 """
 import json
@@ -8,6 +8,7 @@ import re
 import sys
 sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from monstros_pt import NOMES, CORES, IDADES, ACOES, TIPOS, TAMANHOS, DANOS, ATRS
+from json_linhas import gravar
 
 
 def nome_pt(en):
@@ -71,10 +72,8 @@ def main(origem, destino):
             item['lend'] = 1
         lista.append(item)
     lista.sort(key=lambda x: x['nome'])
-    js = ('// Monstros do SRD 5.1 (CC-BY-4.0, fonte: 5e-bits/5e-database), em formato curto para o modo mestre.\n'
-          '// Gerado por ferramentas/gerar_monstros.py. Não edite à mão.\n'
-          f'export const MONSTROS = {json.dumps(lista, ensure_ascii=False, separators=(",", ":"))};\n')
-    open(destino, 'w', encoding='utf-8').write(js)
+    # Monstros do SRD 5.1 (CC-BY-4.0). Não edite o JSON à mão: rode o gerador.
+    js = gravar(destino, lista)
     print(len(lista), 'monstros,', len(js) // 1024, 'KB')
 
 

@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v75';
+const VERSAO = 'ficha-v76';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -19,21 +19,25 @@ const ARQUIVOS = [
   './js/app.js',
   './js/regras.js',
   './js/armazenamento.js',
-  './js/dados/srd.js',
-  './js/dados/livro.js',
+  './js/dados/carregar.js',
   './js/dados/subclasses.js',
   './js/dados/opcoes.js',
-  './js/dados/armas.js',
-  './js/dados/ataques-magia.js',
-  './js/dados/descricoes-pt.js',
-  './js/dados/criaturas.js',
+  './data/magias.json',
+  './data/caracteristicas.json',
+  './data/livro.json',
+  './data/armas.json',
+  './data/ataques-magia.json',
+  './data/criaturas.json',
+  './data/subclasses.json',
+  './data/opcoes.json',
+  './data/descricoes-pt.json',
+  './data/monstros.json',
   './js/interface.js',
   './js/guia.js',
   './js/compartilhar.js',
   './js/efeitos.js',
   './js/icones.js',
   './js/mestre.js',
-  './js/dados/monstros.js',
   './js/lib/qrcode.js',
   './js/tema.js',
   './js/recorte.js',
