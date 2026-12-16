@@ -21,10 +21,10 @@ import { temAcao, executar } from './nucleo/acoes.js';
 import { MAGIAS, magiaPorId, subclasseDe, srdDaMagia } from './nucleo/catalogo.js';
 import { $, $$, esc, lerCaminho, gravarCaminho, nomeAtr } from './nucleo/utilidades.js';
 import {
-  ataquePorUid, classePorUid, companheiroPorUid, nomeClasse,
-  maxRecurso, recargaDe, AUTO, degrauTruque, expressaoDano,
+  classePorUid, companheiroPorUid, nomeClasse,
+  maxRecurso, recargaDe, AUTO, degrauTruque,
   personalizado, get, formatar, TEXTO, KG, rotulo, calc, itemAtivo, catDoItem,
-  efeitosItens, temEstilo, usaArmasGrandes,
+  efeitosItens, temEstilo,
 } from './nucleo/calculos.js';
 import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando, pipsEspacos } from './nucleo/campos.js';
 import { abaFicha, aplicarRaca, aplicarPresetClasse } from './abas/ficha.js';
@@ -38,20 +38,21 @@ import {
   catEfeito, efeitosDe, caBase, chipsCA, caEfetiva, deslocEfetivo,
   sincronizarEfeitos, cartaoEfeitos,
 } from './combate/efeitos-ativos.js';
-import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from './combate/efeitos-rolagem.js';
 import './combate/bonus-recebido.js';
 import { TEXTO_RECARGA, controleRecurso } from './combate/recursos.js';
 import { concluirDescansoCurto } from './combate/descansos.js';
-import { dado, rolarExpressao } from './dados-rolagem/sorteio.js';
+import { dado } from './dados-rolagem/sorteio.js';
 import { registrarLista, abrirEscolha, itemEscolha, buscarEscolha } from './nucleo/janela-escolha.js';
 import { abaMagias } from './abas/magias.js';
 import { filtroEtiqueta, limparFiltroEtiqueta } from './magias/etiquetas.js';
 import { CLASSES_SEM_PREPARO, classeSemPreparo, magiaPronta, mostrarNivel } from './magias/lista.js';
 import { LINK_MAGIA_PADRAO, linkMagia, notasBaseMagia, buscarNoSeletor } from './magias/seletor.js';
-import { podeConjurar, usarRolagem } from './magias/conjurar.js';
+import { podeConjurar } from './magias/conjurar.js';
 import { descricoesSRD, carregarDescricoes, textoRico, abrirInfoMagia } from './magias/descricao.js';
 import './magias/ataques-prontos.js';
 import { prefDados, salvarPrefDados, vibrar } from './dados-rolagem/preferencias.js';
+import { abrirRolagem } from './dados-rolagem/rolagem.js';
+import { abrirDados } from './dados-rolagem/bandeja.js';
 
 definirFicha(carregar());
 {
@@ -59,7 +60,6 @@ definirFicha(carregar());
   definirAba(aba === 'notas' ? 'ajustes' : aba); // Backup virou parte de Ajustes
 }
 definirDesenho(render);
-usarRolagem(abrirRolagem); // conjurar oferece rolar o ataque (a rolagem sai do app.js na etapa 8)
 registrarLista('criatura', linhasCriaturas);
 
 let estavaAcimaDaCarga = null;
@@ -1807,8 +1807,6 @@ async function aoClicar(ev) {
   const { acao } = alvo.dataset;
   if (temAcao(acao)) return executar(acao, alvo, ev);
   switch (acao) {
-    case 'rolar':
-      return rolarTeste(alvo.dataset.tipo, alvo.dataset.arg);
     case 'tema-modo':
       window.FichaTema.salvar({ ...window.FichaTema.ler(), modo: alvo.dataset.modo });
       return render();
@@ -1827,22 +1825,6 @@ async function aoClicar(ev) {
     case 'nv-rolar':
       subida.rolado = dado(dadoVidaFaces(classePorUid(subida.uid)));
       return desenharSubida();
-    case 'rolar-ataque': {
-      const a = ataquePorUid(alvo.dataset.uid);
-      if (!a) return;
-      return abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${a.nome || 'ataque'}`, bonus: get('acerto', a.uid), uid: a.uid, vezes: expressaoDano(a).vezes });
-    }
-    case 'rolar-dano': {
-      const a = ataquePorUid(alvo.dataset.uid);
-      if (!a) return;
-      return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a.nome || 'ataque'}`, uid: a.uid });
-    }
-    case 'rl-modo':
-      rolagem.modo = alvo.dataset.modo;
-      rolagem.motivo = '';
-      return rolarAgora();
-    case 'rl-de-novo':
-      return rolarAgora();
     case 'item-ataque': {
       const it = ficha.inventario[Number(alvo.dataset.i)];
       if (!it) return;
@@ -1874,30 +1856,6 @@ async function aoClicar(ev) {
       $('#bs-texto').value = alvo.dataset.termo;
       buscaAberta.termo = alvo.dataset.termo;
       return desenharBusca();
-    case 'rl-extra': {
-      const u = alvo.dataset.uid;
-      if (rolagem.extrasOff.has(u)) rolagem.extrasOff.delete(u); else rolagem.extrasOff.add(u);
-      return rolarAgora();
-    }
-    case 'rl-dano': {
-      const critico = rolagem.naturais?.includes(20);
-      if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, uid: rolagem.uid, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
-      const a = ataquePorUid(rolagem.uid);
-      return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });
-    }
-    case 'rolar-morte':
-      return rolarMorte();
-    case 'dd-add':
-      bandeja.dados[alvo.dataset.f] = (bandeja.dados[alvo.dataset.f] || 0) + 1;
-      return desenharBandeja();
-    case 'dd-mod':
-      bandeja.mod += Number(alvo.dataset.d);
-      return desenharBandeja();
-    case 'dd-limpar':
-      bandeja = { dados: {}, mod: 0 };
-      return desenharBandeja();
-    case 'dd-rolar':
-      return rolarBandeja();
     case 'escolher-criatura':
       return abrirEscolha('criatura');
     case 'es-criatura':
@@ -2224,241 +2182,6 @@ async function receberFichaDoLink() {
     toast(`Não consegui abrir a ficha do link: ${e.message}`, 'erro', { duracao: 6000 });
   }
 }
-
-// ---------- rolagem de dados ----------
-
-let rolagem = null; // { tipo: 'd20' | 'dano' | 'morte', titulo, bonus, uid, vezes, modo, nota }
-const historicoRolagens = [];
-
-/** Desvantagem automática por exaustão e condições. */
-function desvantagemPadrao(r) {
-  const cond = new Set(ficha.condicoes || []);
-  const exaustao = Number(ficha.exaustao) || 0;
-  const teste = r.categoria === 'teste';
-  const ataque = r.categoria === 'ataque';
-  const resist = r.categoria === 'resist';
-  if (teste && exaustao >= 1) return `Exaustão ${exaustao}: desvantagem em testes de atributo.`;
-  if ((ataque || resist) && exaustao >= 3) return `Exaustão ${exaustao}: desvantagem em ataques e resistências.`;
-  if ((ataque || teste) && cond.has('envenenado')) return 'Envenenado: desvantagem em ataques e testes de atributo.';
-  if (ataque && (cond.has('cego') || cond.has('caido') || cond.has('contido'))) return 'Sua condição dá desvantagem nos ataques.';
-  if (resist && r.atr === 'des' && cond.has('contido')) return 'Contido: desvantagem em resistências de Destreza.';
-  return '';
-}
-
-function abrirRolagem(r) {
-  rolagem = { modo: 'normal', vezes: 1, ...r };
-  if (rolagem.tipo === 'd20' && !r.modo) {
-    const motivo = r.compUid ? '' : desvantagemPadrao(rolagem);
-    const van = vantagemPorEfeito(rolagem);
-    if (motivo && van) rolagem.motivo = `${motivo} ${van.texto} Vantagem e desvantagem se anulam.`;
-    else if (motivo) { rolagem.modo = 'des'; rolagem.motivo = motivo; }
-    else if (van) { rolagem.modo = 'van'; rolagem.motivo = van.texto; rolagem.vantEf = van.uid; }
-  }
-  rolagem.extras = extrasDaRolagem(rolagem);
-  rolagem.extrasOff = new Set();
-  rolagem.consumido = false;
-  $('#rl-titulo').textContent = rolagem.titulo;
-  rolarAgora();
-  const dlg = $('#rolagem');
-  if (!dlg.open) dlg.showModal();
-}
-
-function rolarAgora() {
-  const r = rolagem;
-  const totais = [];
-  const linhas = [];
-  let nota = r.motivo || '';
-  r.naturais = [];
-  if (r.tipo === 'dano' || r.tipo === 'livre') {
-    // Usa o texto do dano (já com a escala e o valor que a pessoa digitou por cima, se houver).
-    let texto = r.expr != null ? String(r.expr) : String(get('dano', r.uid));
-    let vezes = 1;
-    const mv = texto.match(/^(\d+)×\s*/);
-    if (mv) { vezes = Number(mv[1]); texto = texto.slice(mv[0].length); }
-    let soma = 0;
-    for (let k = 0; k < vezes; k++) {
-      const res = rolarExpressao(texto, r.modo === 'critico', r.tipo === 'dano' && r.uid && usaArmasGrandes(ataquePorUid(r.uid)));
-      const ex = rolarExtras(r, r.modo === 'critico');
-      const total = Math.max(0, res.total + ex.total);
-      soma += total;
-      linhas.push(`${vezes > 1 ? `Raio ${k + 1}: ` : ''}${res.detalhe}${ex.texto} = ${total}`);
-      if (vezes > 1) totais.push(total);
-    }
-    if (vezes > 1) linhas.push(`Se todos acertarem: ${soma}`);
-    else totais.push(soma);
-    const tipo = texto.replace(/[\d+\-−dD×\s]+/g, ' ').trim();
-    if (r.tipo === 'livre') nota = '';
-    else if (tipo) nota = `Dano ${tipo}${r.modo === 'critico' ? ', crítico (dados dobrados)' : ''}.`;
-    else if (r.modo === 'critico') nota = 'Crítico: dados dobrados.';
-  } else if (r.tipo === 'morte') {
-    totais.push(r.resultado);
-    linhas.push(`d20 [${r.resultado}]`);
-    nota = r.texto;
-  } else {
-    for (let k = 0; k < r.vezes; k++) {
-      const a = dado(20);
-      const b = dado(20);
-      const usa = r.modo === 'van' ? Math.max(a, b) : r.modo === 'des' ? Math.min(a, b) : a;
-      r.naturais.push(usa);
-      const ex = rolarExtras(r, false);
-      totais.push(usa + r.bonus + ex.total);
-      const sinal = r.bonus < 0 ? `− ${-r.bonus}` : `+ ${r.bonus}`;
-      linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal}${ex.texto} = ${usa + r.bonus + ex.total}`);
-    }
-    if (r.naturais.includes(20)) nota = r.categoria === 'ataque' ? 'Acerto crítico! O dano rola com os dados dobrados.' : '20 natural!';
-    else if (r.naturais.includes(1) && r.vezes === 1) nota = r.categoria === 'ataque' ? 'Falha crítica: o ataque erra.' : '1 natural.';
-    if (r.motivo && !nota.includes(r.motivo)) nota = [r.motivo, nota].filter(Boolean).join(' ');
-  }
-
-  const classeNat = (k) => (r.tipo !== 'dano' && r.tipo !== 'morte' ? (r.naturais[k] === 20 ? 'nat20' : r.naturais[k] === 1 ? 'nat1' : '') : '');
-  animarDados(totais, totais.map((_, k) => classeNat(k)), r);
-  $('#rl-detalhe').innerHTML = linhas.map(esc).join('<br>');
-  $('#rl-nota').textContent = nota;
-  $('#rl-nota').hidden = !nota;
-
-  const modos = r.tipo === 'd20'
-    ? [['des', 'Desvantagem'], ['normal', 'Normal'], ['van', 'Vantagem']]
-    : r.tipo === 'dano' ? [['normal', 'Normal'], ['critico', 'Crítico']] : [];
-  $('#rl-modos').innerHTML = modos.map(([id, nome]) =>
-    `<button type="button" class="tag todas" data-acao="rl-modo" data-modo="${id}" aria-pressed="${r.modo === id}">${nome}</button>`).join('');
-  $('#rl-extras').innerHTML = (r.extras || []).map((x) =>
-    `<button type="button" class="tag todas" data-acao="rl-extra" data-uid="${x.uid}" aria-pressed="${!r.extrasOff.has(x.uid)}">${esc(sinalExpr(x.expr))} ${esc(x.nome)}</button>`).join('');
-  $('#rl-extras').hidden = !(r.extras || []).length;
-  consumirUmaVez(r);
-  $('#rl-de-novo').hidden = r.tipo === 'morte';
-  $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
-  $('#rl-dano').innerHTML = `${ic('dado')} ${r.naturais.includes(20) ? 'Dano crítico' : 'Dano'}`;
-
-  historicoRolagens.unshift({ titulo: r.titulo, texto: totais.join(' · ') + (r.modo === 'van' ? ' (vantagem)' : r.modo === 'des' ? ' (desvantagem)' : r.modo === 'critico' ? ' (crítico)' : '') });
-  historicoRolagens.length = Math.min(historicoRolagens.length, 12);
-  $('#rl-historico').innerHTML = historicoRolagens.slice(1).map((h) => `<li><span>${esc(h.titulo)}</span><b>${esc(h.texto)}</b></li>`).join('')
-    || '<li class="vazio">As rolagens anteriores aparecem aqui.</li>';
-}
-
-// ---------- dados animados e vibração ----------
-
-let animacaoDados = 0;
-
-/** Mostra os resultados com dados girando, números trocando e uma vibração curta. */
-function animarDados(totais, classes, r) {
-  const caixa = $('#rl-total');
-  const resultado = caixa.closest('.rl-resultado');
-  const forma = r.tipo === 'dano' ? 'dano' : 'd20';
-  const pequeno = totais.length > 2 ? ' pequeno' : '';
-  caixa.innerHTML = totais.map((t, k) => `<b class="dado-anim ${forma}${pequeno} ${classes[k]}"><span>${t}</span></b>`).join('');
-  const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const nat20 = classes.includes('nat20');
-  const nat1 = classes.includes('nat1');
-  const id = ++animacaoDados;
-  const final = () => {
-    resultado.classList.remove('rolando');
-    caixa.classList.add('pousou');
-    if (nat20) vibrar([40, 60, 40, 60, 160]);
-    else if (nat1) vibrar(300);
-    else vibrar(25);
-  };
-  caixa.classList.remove('pousou');
-  if (!prefDados().anim || reduzir) return final();
-
-  resultado.classList.add('rolando');
-  const numeros = $$('.dado-anim span', caixa);
-  const teto = (t) => (r.tipo === 'dano' ? Math.max(4, Math.round(t * 1.6)) : 20 + Math.max(0, r.bonus || 0));
-  const inicio = performance.now();
-  const duracao = 650;
-  let ultimoTique = 0;
-  vibrar([12, 50, 12, 50, 12]);
-  const passo = (agora) => {
-    if (id !== animacaoDados) return;
-    const fim = agora - inicio >= duracao;
-    // Os números trocam rápido no começo e vão desacelerando.
-    if (!fim && agora - ultimoTique > 40 + ((agora - inicio) / duracao) * 90) {
-      ultimoTique = agora;
-      numeros.forEach((n, k) => { n.textContent = String(1 + Math.floor(Math.random() * teto(totais[k]))); });
-    }
-    if (fim) {
-      numeros.forEach((n, k) => { n.textContent = String(totais[k]); });
-      return final();
-    }
-    requestAnimationFrame(passo);
-  };
-  requestAnimationFrame(passo);
-}
-
-// ---------- bandeja de dados livre ----------
-
-const FACES = [4, 6, 8, 10, 12, 20, 100];
-let bandeja = { dados: {}, mod: 0 };
-
-function textoBandeja() {
-  const partes = FACES.filter((f) => bandeja.dados[f]).map((f) => `${bandeja.dados[f]}d${f}`);
-  if (bandeja.mod) partes.push(String(Math.abs(bandeja.mod)));
-  let t = partes.join('+');
-  if (bandeja.mod < 0) t = t.replace(/\+(\d+)$/, '-$1');
-  return t;
-}
-
-function desenharBandeja() {
-  $('#dd-dados').innerHTML = FACES.map((f) => `
-    <button type="button" class="dd-dado ${f === 20 ? 'd20' : ''}" data-acao="dd-add" data-f="${f}">
-      <b>d${f}</b>${bandeja.dados[f] ? `<span class="dd-qtd">${bandeja.dados[f]}</span>` : ''}
-    </button>`).join('');
-  $('#dd-expr').value = textoBandeja();
-}
-
-function abrirDados() {
-  desenharBandeja();
-  $('#dados').showModal();
-}
-
-function rolarBandeja() {
-  const expr = $('#dd-expr').value.trim() || 'd20';
-  if (!/\d*d\d+/i.test(expr) && !/^\s*[+-]?\d+/.test(expr)) {
-    toast('Escreva algo como 2d6+3.', 'aviso');
-    return;
-  }
-  $('#dados').close();
-  abrirRolagem({ tipo: 'livre', titulo: `Rolagem: ${expr}`, expr, modo: 'normal' });
-}
-
-/** Teste contra a morte: rola e já marca na ficha. */
-function rolarMorte() {
-  const n = dado(20);
-  const m = ficha.morte;
-  let texto;
-  if (n === 20) {
-    const antes = Number(ficha.pv.atual) || 0;
-    ficha.pv.atual = Math.max(1, antes);
-    ajustarQueda(antes);
-    texto = '20 natural! Você recupera 1 PV e acorda (ainda caído).';
-  } else if (n === 1) {
-    m.falhas = Math.min(3, m.falhas + 2);
-    texto = '1 natural: contam duas falhas.';
-  } else if (n >= 10) {
-    m.sucessos = Math.min(3, m.sucessos + 1);
-    texto = m.sucessos >= 3 ? 'Sucesso. Três sucessos: você está estável.' : `Sucesso (${m.sucessos} de 3).`;
-  } else {
-    m.falhas = Math.min(3, m.falhas + 1);
-    texto = `Falha (${m.falhas} de 3).`;
-  }
-  if (n !== 20 && m.falhas >= 3) texto += ' Três falhas: o personagem morreu.';
-  if (n === 20) vibrar([40, 60, 40, 60, 160]);
-  salvarAgora(ficha);
-  render();
-  abrirRolagem({ tipo: 'morte', titulo: 'Teste contra a morte', resultado: n, texto });
-}
-
-function rolarTeste(tipo, arg) {
-  const atr = ATRIBUTOS.find((a) => a.id === arg);
-  if (tipo === 'pericia') {
-    const p = PERICIAS.find((x) => x.id === arg);
-    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${p?.nome || 'Perícia'} (${nomeAtr(p?.atr)})`, bonus: get('pericia', arg) });
-  }
-  if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}`, bonus: get('resist', arg) });
-  if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Iniciativa', bonus: get('iniciativa') });
-  return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg) });
-}
-
-// Ataques prontos, janela de escolher opção e descrição das magias: js/magias/ e js/abas/escolhas.js.
 
 
 // ---------- busca na ficha inteira ----------
