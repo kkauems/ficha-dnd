@@ -11,8 +11,9 @@
 ## Mapa do projeto
 - App web estático (PWA), HTML + CSS + JS puro com ES modules. Sem build, sem npm, sem dependências.
 - `index.html`: casca da página; carrega `js/tema.js` e `js/app.js` (módulo de entrada).
-- `js/app.js` (~5700 linhas, dividir): telas, abas, eventos, PDF, dados, busca, modo mesa, subir de nível. Seções marcadas com `// ---------- nome ----------` (use `grep -n '^// ----------' js/app.js`).
-- `js/nucleo/`: estado.js (`ficha`, `abaAtual`, `definirFicha`, `salvar`, `desenhar`), acoes.js (`registrar('acao', fn)` para botões `data-acao`), calculos.js (`get(tipo, arg)`, AUTO, bônus), catalogo.js (MAGIAS), utilidades.js. Módulos novos importam daqui, nunca do app.js.
+- `js/app.js` (~5300 linhas, dividir): telas, abas, eventos, PDF, dados, busca, modo mesa, subir de nível. Seções marcadas com `// ---------- nome ----------` (use `grep -n '^// ----------' js/app.js`).
+- `js/nucleo/`: estado.js (`ficha`, `abaAtual`, `definirFicha`, `salvar`, `desenhar`), acoes.js (`registrar('acao', fn)` para botões `data-acao`), calculos.js (`get(tipo, arg)`, AUTO, bônus), catalogo.js (MAGIAS), utilidades.js, campos.js (`campo`, `selecao`, `texto`, `marcador`, `ordenavel`). Módulos novos importam daqui, nunca do app.js.
+- `js/abas/`: uma aba por arquivo (ficha, pericias, caracteristicas, escolhas); cada uma exporta `abaX()` e registra suas ações.
 - `js/regras.js`: regras e tabelas (atributos, perícias, classes, raças, espaços de magia, condições).
 - `js/mestre.js`: modo mestre. `js/armazenamento.js`: salvar/carregar (localStorage), backup JSON, vários personagens.
 - Outros módulos em `js/`: efeitos (magias ativas), compartilhar (link/QR), guia, interface (toasts/confirmação), recorte (foto), icones, tema.

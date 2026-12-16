@@ -1,14 +1,14 @@
 import {
-  ATRIBUTOS, PERICIAS, MOEDAS, DADOS_VIDA, CLASSES, TIPOS_CONJURACAO,
+  ATRIBUTOS, PERICIAS, MOEDAS, CLASSES,
   modificador, comSinal, fichaNova, nivelTotal,
   nivelConjurador, espacosPorNivel, novaClasse, classePorId, novoUid,
-  RACAS, racaPorId, RESISTENCIAS_CLASSE, circuloMaximo, listaDaClasse,
+  racaPorId, circuloMaximo, listaDaClasse,
   RECURSOS_CLASSE, FONTE_CRIAR, CONDICOES, EXAUSTAO,
 } from './regras.js';
-import { CARACTERISTICAS_SRD, ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, carregarDados } from './dados/carregar.js';
+import { ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, carregarDados } from './dados/carregar.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from './dados/subclasses.js';
 import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
-import { GRUPOS_OPCOES, ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
+import { ANCESTRAIS, RECURSOS_RACA } from './dados/opcoes.js';
 import { EFEITOS_MAGIA, rodadasDe, ehInstantanea, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
 
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
@@ -31,6 +31,11 @@ import {
   valeNoAtaque, efeitosItens, temEstilo, ataqueDeArmaCorpo,
   usaDuelismo, usaArmasGrandes, defesaAtiva,
 } from './nucleo/calculos.js';
+import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando } from './nucleo/campos.js';
+import { abaFicha, aplicarRaca, aplicarPresetClasse } from './abas/ficha.js';
+import { abaPericias } from './abas/pericias.js';
+import { abaCaracteristicas, listaCaracteristicas, chaveCarac, editarNotaCarac } from './abas/caracteristicas.js';
+import { gruposDaClasse, gruposDaRaca, grupoPorId, escolhasDe, bloqueioOpcao, textoEscolhas } from './abas/escolhas.js';
 
 definirFicha(carregar());
 {
@@ -141,176 +146,7 @@ function atualizarTopo() {
   $('#topo-pv-icone').hidden = vida === 'ok';
 }
 
-// ---------- campos ----------
-
-function campo(caminho, { rotulo, tipo = 'text', min, max, classe = '', placeholder = '', modo, rerender } = {}) {
-  const valor = lerCaminho(ficha, caminho);
-  const attrs = [
-    `data-campo="${caminho}"`,
-    `type="${tipo}"`,
-    `value="${esc(valor)}"`,
-    placeholder ? `placeholder="${esc(placeholder)}"` : '',
-    min !== undefined ? `min="${min}"` : '',
-    max !== undefined ? `max="${max}"` : '',
-    modo ? `inputmode="${modo}"` : '',
-    tipo === 'number' ? 'data-tipo="num"' : '',
-    rerender ? 'data-rerender' : '',
-    'autocomplete="off"',
-  ].filter(Boolean).join(' ');
-  const input = `<input ${attrs}>`;
-  return rotulo ? `<label class="campo ${classe}"><span>${rotulo}</span>${input}</label>` : input;
-}
-
-/** A caixa cresce com o texto (até 60% da tela; depois rola por dentro). */
-function ajustarAltura(t) {
-  if (!t.offsetParent) return;
-  t.style.height = 'auto';
-  const max = Math.round(window.innerHeight * 0.6);
-  const alvo = t.scrollHeight + 2;
-  t.style.height = `${Math.min(alvo, max)}px`;
-  t.classList.toggle('rolando', alvo > max);
-}
-
-function texto(caminho, rotulo, linhas = 5) {
-  return `<label class="campo"><span>${rotulo}</span><textarea data-campo="${caminho}" rows="${linhas}">${esc(lerCaminho(ficha, caminho))}</textarea></label>`;
-}
-
-function selecao(caminho, opcoes, { rotulo, rerender } = {}) {
-  const atual = String(lerCaminho(ficha, caminho));
-  const ops = opcoes.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === atual ? 'selected' : ''}>${esc(t)}</option>`).join('');
-  const sel = `<select data-campo="${caminho}" ${rerender ? 'data-rerender' : ''}>${ops}</select>`;
-  return rotulo ? `<label class="campo"><span>${rotulo}</span>${sel}</label>` : sel;
-}
-
-function marcador(caminho, rotulo) {
-  const v = lerCaminho(ficha, caminho);
-  return `<label class="marcador"><input type="checkbox" data-campo="${caminho}" data-tipo="bool" ${v ? 'checked' : ''}><span>${rotulo}</span></label>`;
-}
-
 // ---------- abas ----------
-
-function abaFicha() {
-  const atributos = ATRIBUTOS.map((a) => `
-    <div class="atributo">
-      <span class="sigla" title="${a.nome}">${a.sigla}</span>
-      <button class="dado dado-atr" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" aria-label="Rolar teste de ${a.nome}">${ic('dado')}</button>
-      <span class="mod" data-calc="mod:${a.id}"></span>
-      ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor' })}
-    </div>`).join('');
-
-  const resist = ATRIBUTOS.map((a) => `
-    <li>
-      <label class="linha-prof">
-        <input type="checkbox" data-campo="resist.${a.id}" data-tipo="bool" ${ficha.resist[a.id] ? 'checked' : ''}>
-        <span class="nome">${a.nome}</span>
-        <span class="bonus" data-calc="resist:${a.id}"></span>
-      </label>
-      <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">${ic('dado')}</button>
-    </li>`).join('');
-
-  return `
-    <section class="cartao">
-      <div class="grade-2">
-        ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
-        ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
-        ${campo('antecedente', { rotulo: 'Antecedente' })}
-        ${campo('alinhamento', { rotulo: 'Alinhamento' })}
-        ${campo('xp', { rotulo: 'Experiência (XP)', tipo: 'number', min: 0, modo: 'numeric' })}
-      </div>
-    </section>
-
-    ${cartaoRaca()}
-
-    <section class="cartao">
-      <h2>Classes <small>Nível total <b data-calc="nivelTotal"></b></small></h2>
-      <ul class="lista-classes">${ficha.classes.map(cartaoClasse).join('')}</ul>
-      <button class="botao destaque largo" data-acao="subir-nivel">${ic('subir')} Subir de nível</button>
-      <button class="botao largo" data-acao="adicionar" data-lista="classes">+ Adicionar classe (multiclasse)</button>
-    </section>
-
-    <section class="cartao">
-      <h2>Atributos <small>Proficiência <b data-calc="prof"></b></small></h2>
-      <div class="atributos">${atributos}</div>
-      <p class="dica abaixo">Toque em qualquer número calculado para colocar um valor seu. Números em dourado estão personalizados.</p>
-    </section>
-
-    <section class="cartao">
-      <h2>Testes de resistência</h2>
-      <ul class="lista-prof">${resist}</ul>
-    </section>`;
-}
-
-const OPCOES_CLASSE = [['', 'Escolha a classe'], ...CLASSES.map((c) => [c.id, c.nome])];
-const OPCOES_ATR_CONJ = ATRIBUTOS.map((a) => [a.id, a.nome]);
-
-function cartaoClasse(c, i) {
-  const podeRemover = ficha.classes.length > 1;
-  return `
-    <li class="classe">
-      <div class="classe-topo">
-        ${selecao(`classes.${i}.classe`, OPCOES_CLASSE, { rerender: true })}
-        <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
-        ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
-      </div>
-      ${campoSubclasse(c, i)}
-      <details data-chave="classe-${c.uid}">
-        <summary>Dado de vida, conjuração e características</summary>
-        <div class="grade-2">
-          ${campo(`classes.${i}.nome`, { rotulo: 'Nome exibido (ex.: Mago Evocador)', classe: 'largo' })}
-          ${selecao(`classes.${i}.dv`, DADOS_VIDA.map((d) => [d, d]), { rotulo: 'Dado de vida' })}
-          ${selecao(`classes.${i}.atrConj`, OPCOES_ATR_CONJ, { rotulo: 'Atributo de conjuração' })}
-          <div class="largo">${selecao(`classes.${i}.conj`, TIPOS_CONJURACAO, { rotulo: 'Conjuração', rerender: true })}</div>
-        </div>
-        ${caracteristicasClasse(c)}
-      </details>
-    </li>`;
-}
-
-function campoSubclasse(c, i) {
-  const opcoes = SUBCLASSES[c.classe];
-  if (!opcoes) {
-    return c.classe ? `<div class="classe-sub">${campo(`classes.${i}.subclasseNome`, { rotulo: 'Subclasse', placeholder: 'Nome da subclasse' })}</div>` : '';
-  }
-  const lista = [['', 'Ainda não escolhida'], ...opcoes.map((s) => [s.id, s.fonte ? `${s.nome} (${s.fonte})` : s.nome]), ['outra', 'Outra (digitar)']];
-  return `
-    <div class="classe-sub">
-      ${selecao(`classes.${i}.subclasse`, lista, { rotulo: TERMO_SUBCLASSE[c.classe] || 'Subclasse', rerender: true })}
-      ${c.subclasse === 'outra' ? campo(`classes.${i}.subclasseNome`, { rotulo: 'Nome da subclasse' }) : ''}
-    </div>`;
-}
-
-const SIMBOLO_PROF = ['○', '●', '◆'];
-const TITULO_PROF = ['Sem proficiência', 'Proficiente', 'Especialista (dobro)'];
-
-function abaPericias() {
-  const linhas = PERICIAS.map((p) => {
-    const nivel = ficha.pericias[p.id] || 0;
-    return `
-      <li>
-        <button class="linha-pericia nivel-${nivel}" data-acao="ciclar-pericia" data-id="${p.id}" aria-label="${p.nome}: ${TITULO_PROF[nivel]}">
-          <span class="simbolo">${SIMBOLO_PROF[nivel]}</span>
-          <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small></span>
-          <span class="bonus" data-calc="pericia:${p.id}"></span>
-        </button>
-        <button class="dado" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" aria-label="Rolar ${p.nome}">${ic('dado')}</button>
-      </li>`;
-  }).join('');
-
-  return `
-    <section class="cartao destaque-linha">
-      <div class="numero-grande"><span data-calc="passiva"></span><small>Percepção passiva</small></div>
-      <div class="numero-grande"><span data-calc="prof"></span><small>Proficiência</small></div>
-    </section>
-    <section class="cartao">
-      <h2>Perícias</h2>
-      <p class="dica">Toque para alternar: ○ nenhuma · ● proficiente · ◆ especialista</p>
-      <ul class="lista-pericias">${linhas}</ul>
-    </section>
-    <section class="cartao">
-      ${texto('proficiencias', 'Outras proficiências e idiomas', 4)}
-    </section>`;
-}
 
 const OPCOES_ATR_ATAQUE = [
   ['for', 'FOR'], ['des', 'DES'], ['acuidade', 'FOR ou DES (acuidade)'],
@@ -1228,8 +1064,7 @@ function pipsEspacos(total, usados, acao, extra, rotulo) {
       aria-label="${rotulo} ${k + 1}: ${k < usados ? 'usado' : 'livre'}"></button>`).join('');
 }
 
-// Estado só da tela (não vai para o backup): cartões em modo de organizar e filtro de etiqueta.
-const organizando = new Set();
+// Estado só da tela (não vai para o backup). Listas em modo de organizar: nucleo/campos.js.
 // Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
 const descAbertas = new Set();
 
@@ -1314,24 +1149,6 @@ document.addEventListener('keydown', (ev) => {
   if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
 });
 
-/**
- * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
- * versão compacta (só o nome, com ↑ ↓). A ordem é a mesma em todo o app e no PDF.
- */
-function ordenavel(lista, html) {
-  const itens = lerCaminho(ficha, lista) || [];
-  if (itens.length < 2) { organizando.delete(lista); return html; }
-  const modo = organizando.has(lista);
-  const nome = (x) => x.nome || x.titulo || x.url || 'Sem nome';
-  const barra = `<div class="barra-lista"><span class="dica">${modo ? 'Use ↑ ↓ para mudar a ordem.' : ''}</span><button class="link" data-acao="organizar" data-chave="${esc(lista)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
-  if (!modo) return barra + html;
-  return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
-    <li><span>${esc(nome(x))}</span>
-      <div class="controles-ordem">
-        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
-        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
-      </div></li>`).join('')}</ul>`;
-}
 let filtroEtiqueta = '';
 
 const corValida = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888');
@@ -2620,113 +2437,6 @@ function linkMagia(nome, nomeEn = '') {
 
 const urlSegura = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
 
-function cartaoRaca() {
-  const r = racaPorId(ficha.racaId);
-  if (!r) return '';
-  const bonus = Object.entries(r.bonus)
-    .map(([a, v]) => `${comSinal(v)} ${nomeAtr(a)}`).join(', ')
-    + (r.escolha ? `, e +1 em ${r.escolha} outros à sua escolha` : '');
-  const aplicado = ficha.racaBonusAplicado === r.id;
-  return `
-    <section class="cartao">
-      <h2>${esc(r.nome)} <small>${esc(r.desloc)}</small></h2>
-      <p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>
-      ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-      <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>
-      <button class="botao largo" data-acao="bonus-raca" ${aplicado ? 'disabled' : ''}>
-        ${aplicado ? 'Bônus já somados aos atributos' : 'Somar bônus aos atributos'}</button>
-    </section>`;
-}
-
-/** Características da classe (SRD) e da subclasse até o nível: [nível, nome, éDaSubclasse]. */
-function listaCaracteristicas(c) {
-  const sub = subclasseDe(c);
-  const nivel = Number(c.nivel) || 0;
-  // Com a subclasse escolhida, os itens genéricos "Característica do ..." dão lugar às dela.
-  const base = (CARACTERISTICAS_SRD[c.classe] || [])
-    .filter(([n, nome]) => n <= nivel && !(sub && /^Característica d/.test(nome)))
-    .map(([n, nome]) => [n, nome, false]);
-  const daSub = (sub?.caracteristicas || []).filter(([n]) => n <= nivel).map(([n, nome]) => [n, nome, true]);
-  return [...base, ...daSub].sort((a, b) => a[0] - b[0]);
-}
-
-function caracteristicasClasse(c) {
-  const sub = subclasseDe(c);
-  const lista = listaCaracteristicas(c);
-  if (!lista.length) return '';
-  return `
-    <div class="campo"><span>Características até o nível ${esc(c.nivel)}${sub ? ` (em dourado: ${esc(sub.nome)})` : ''}</span>
-      <ul class="lista-caracteristicas">${lista.map(([n, nome, ehSub]) => `<li class="${ehSub ? 'da-sub' : ''}"><small>${n}</small>${esc(nome)}</li>`).join('')}</ul>
-    </div>`;
-}
-
-// ---------- aba Características: raça, classe, subclasse e as suas ----------
-
-const chaveCarac = (...partes) => partes.join('|').toLowerCase().replace(/"/g, '');
-const linkCaracteristica = (nome, contexto) =>
-  `https://www.google.com/search?q=${encodeURIComponent(`${nome.replace(/\s*\(.*\)$/, '')} ${contexto} D&D 5e`)}`;
-
-function itemAuto(chave, nivel, nome, contexto, ehSub) {
-  const nota = ficha.notasCarac[chave] || '';
-  return `
-    <li class="carac ${ehSub ? 'da-sub' : ''}">
-      <details data-chave="carac-${esc(chave)}">
-        <summary>${nivel !== null ? `<small class="carac-nivel">${nivel}</small>` : ''}<span class="carac-nome">${esc(nome)}</span>${nota ? '<span class="carac-tem-nota" aria-label="tem anotação">✎</span>' : ''}</summary>
-        <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
-          <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
-        <a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição ↗</a>
-      </details>
-      ${nota ? `<p class="carac-nota">${esc(nota)}</p>` : ''}
-    </li>`;
-}
-
-function abaCaracteristicas() {
-  const blocos = [];
-  const r = racaPorId(ficha.racaId);
-  if (r && (r.tracos.length || gruposDaRaca().length)) {
-    blocos.push(`
-      <section class="cartao">
-        <h2>${esc(r.nome)} <small>Raça</small></h2>
-        ${blocoEscolhas(gruposDaRaca(), null)}
-        <ul class="lista-carac">${r.tracos.map((t) => itemAuto(chaveCarac('raca', r.id, t), null, t, r.nome, false)).join('')}</ul>
-      </section>`);
-  }
-  for (const c of ficha.classes) {
-    const lista = listaCaracteristicas(c);
-    if (!lista.length) continue;
-    const base = classePorId(c.classe);
-    const sub = subclasseDe(c);
-    const nomeSub = sub?.nome || (c.subclasse === 'outra' || !SUBCLASSES[c.classe] ? c.subclasseNome : '');
-    blocos.push(`
-      <section class="cartao">
-        <h2>${esc(nomeClasse(c))} ${esc(c.nivel)} <small>${esc(nomeSub || 'Classe')}</small></h2>
-        ${blocoEscolhas(gruposDaClasse(c), c)}
-        <ul class="lista-carac">${lista.map(([n, nome, ehSub]) =>
-          itemAuto(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)).join('')}</ul>
-        ${sub ? '' : (SUBCLASSES[c.classe] ? '<p class="dica abaixo">Escolha a subclasse na aba Ficha para ver as características dela.</p>' : '')}
-      </section>`);
-  }
-
-  const suas = ficha.caracteristicas.map((x, i) => `
-    <li class="carac-sua">
-      <div class="ataque-topo">
-        ${campo(`caracteristicas.${i}.nome`, { placeholder: 'Nome (ex.: Talento Sortudo)', classe: 'largo' })}
-        <button class="icone perigo" data-acao="remover" data-lista="caracteristicas" data-i="${i}" aria-label="Remover">✕</button>
-      </div>
-      ${campo(`caracteristicas.${i}.origem`, { placeholder: 'Origem (talento, item, antecedente...)' })}
-      <textarea data-campo="caracteristicas.${i}.descricao" rows="2" placeholder="O que faz">${esc(x.descricao)}</textarea>
-    </li>`).join('');
-
-  return `
-    ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
-    <section class="cartao">
-      <h2>Suas características e talentos</h2>
-      ${ordenavel('caracteristicas', `<ul class="lista-carac-suas">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>`)}
-      <button class="botao largo" data-acao="adicionar" data-lista="caracteristicas">+ Adicionar característica</button>
-    </section>
-    <p class="dica fora">Toque numa característica automática para escrever o que ela faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
-}
-
 // Seletor de magias do SRD
 let seletor = { classeUid: '', busca: '', nivel: 'todos' };
 
@@ -3052,14 +2762,7 @@ function irPara(aba) {
 
 function aoEditar(ev) {
   const el = ev.target;
-  if (el.dataset?.notaCarac !== undefined) {
-    const chave = el.dataset.notaCarac;
-    const v = el.value;
-    if (v.trim()) ficha.notasCarac[chave] = v;
-    else Reflect.deleteProperty(ficha.notasCarac, chave);
-    salvar(ficha);
-    return;
-  }
+  if (editarNotaCarac(el)) return;
   if (el.dataset?.restam !== undefined) {
     // Contador de recurso grande: o campo mostra quanto resta.
     if (ev.type !== 'change' || el.value === '') return;
@@ -3118,31 +2821,6 @@ function textoExclusao(lista, item) {
     case 'companheiros': return { titulo: `Excluir${aspas || ' o companheiro'}?`, feito: 'Companheiro excluído' };
     case 'diario.npcs': return { titulo: `Excluir${aspas || ' o NPC'}?`, feito: 'NPC excluído' };
     default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
-  }
-}
-
-/** Ao escolher a raça, preenche nome e deslocamento (se você não tinha mudado o deslocamento). */
-function aplicarRaca(idAnterior) {
-  const r = racaPorId(ficha.racaId);
-  const antes = racaPorId(idAnterior);
-  ficha.raca = r ? r.nome : (ficha.racaId === 'outra' && antes ? '' : ficha.raca);
-  const deslocPadrao = !ficha.deslocamento || ficha.deslocamento === '9 m' || ficha.deslocamento === antes?.desloc;
-  if (r && deslocPadrao) ficha.deslocamento = r.desloc;
-}
-
-/** Ao escolher uma classe, preenche dado de vida e conjuração com os valores do livro. */
-function aplicarPresetClasse(c, idAnterior) {
-  const preset = classePorId(c.classe) || classePorId('outra');
-  const nomeAnterior = classePorId(idAnterior)?.nome;
-  if (!c.nome || c.nome === nomeAnterior) c.nome = c.classe ? preset.nome : '';
-  if (c.classe !== idAnterior && c.subclasse !== 'outra') c.subclasse = '';
-  c.dv = preset.dv;
-  c.conj = preset.conj;
-  c.atrConj = preset.atrConj;
-  // A primeira classe dá proficiência em dois testes de resistência (se nenhum foi marcado ainda).
-  const nenhumMarcado = Object.values(ficha.resist).every((v) => !v);
-  if (c === ficha.classes[0] && nenhumMarcado && RESISTENCIAS_CLASSE[c.classe]) {
-    for (const a of RESISTENCIAS_CLASSE[c.classe]) ficha.resist[a] = true;
   }
 }
 
@@ -3820,19 +3498,6 @@ async function aoClicar(ev) {
     }
     case 'es-opcao':
       return escolherOpcao(alvo.dataset.id);
-    case 'tirar-opcao': {
-      const c = classePorUid(alvo.dataset.classe);
-      const dono = c ? c.escolhas : ficha.escolhasRaca;
-      const lista = dono?.[alvo.dataset.g];
-      if (!lista) return;
-      dono[alvo.dataset.g] = lista.filter((x) => x !== alvo.dataset.id);
-      break;
-    }
-    case 'ciclar-pericia': {
-      const id = alvo.dataset.id;
-      ficha.pericias[id] = ((ficha.pericias[id] || 0) + 1) % 3;
-      break;
-    }
     case 'adicionar': {
       const lista = lerCaminho(ficha, alvo.dataset.lista);
       const item = novoItem(alvo.dataset.lista, alvo);
@@ -4128,14 +3793,6 @@ async function aoClicar(ev) {
       destacar($('[data-campo="inspiracao"]'), 'anim-pop');
       toast(delta > 0 ? `Inspiração: ${ficha.inspiracao}` : `Inspiração usada (restam ${ficha.inspiracao})`, delta > 0 ? 'sucesso' : 'info');
       return;
-    }
-    case 'bonus-raca': {
-      const r = racaPorId(ficha.racaId);
-      if (!r || ficha.racaBonusAplicado === r.id) return;
-      for (const [a, v] of Object.entries(r.bonus)) ficha.atr[a] = (Number(ficha.atr[a]) || 0) + v;
-      ficha.racaBonusAplicado = r.id;
-      toast(`Bônus de ${r.nome} somados aos atributos`, 'sucesso');
-      break;
     }
     case 'magias-subclasse': {
       const c = calc.classe(alvo.dataset.classe);
@@ -4811,57 +4468,7 @@ function adicionarAtaqueMagia(id) {
   toast('Ataque adicionado', 'sucesso');
 }
 
-// ---------- escolhas de classe e raça (invocações, metamagia, estilos...) ----------
-
-/** Grupos de escolha que valem para uma classe da ficha agora. */
-function gruposDaClasse(c) {
-  const n = Number(c.nivel) || 0;
-  return GRUPOS_OPCOES.filter((g) => g.classe === c.classe && (!g.sub || g.sub === c.subclasse) && g.qtd(n, c) > 0);
-}
-const gruposDaRaca = () => GRUPOS_OPCOES.filter((g) => g.raca && g.raca === ficha.racaId);
-const grupoPorId = (id) => GRUPOS_OPCOES.find((g) => g.id === id);
-
-function escolhasDe(grupo, classeUid) {
-  const dono = classeUid ? classePorUid(classeUid)?.escolhas : ficha.escolhasRaca;
-  return dono?.[grupo.id] || [];
-}
-
-/** Por que uma opção ainda não pode ser escolhida (ou '' se pode). */
-function bloqueioOpcao(x, c) {
-  if (!c) return '';
-  const n = Number(c.nivel) || 0;
-  if (x.nivel && n < x.nivel) return `Requer ${nomeClasse(c)} nível ${x.nivel}.`;
-  if (x.pacto && !(c.escolhas?.pacto || []).includes(x.pacto)) {
-    const p = grupoPorId('pacto').itens.find((i) => i.id === x.pacto);
-    return `Requer ${p?.nome || 'Dádiva do Pacto'}.`;
-  }
-  if (x.rajada && !ficha.magia.lista.some((m) => m.srd === 'eldritch-blast')) return 'Requer o truque Rajada Mística.';
-  return '';
-}
-
-function blocoEscolhas(grupos, c) {
-  if (!grupos.length) return '';
-  return grupos.map((g) => {
-    const uid = c?.uid || '';
-    const qtd = c ? g.qtd(Number(c.nivel) || 0, c) : g.qtd(get('nivelTotal'));
-    const atuais = escolhasDe(g, uid);
-    const itens = atuais.map((id) => g.itens.find((x) => x.id === id)).filter(Boolean);
-    const invalidos = itens.filter((x) => bloqueioOpcao(x, c));
-    const falta = qtd - itens.length;
-    return `
-      <div class="escolhas" data-g="${g.id}">
-        <h3>${esc(g.nome)} <small class="${falta < 0 ? 'excesso' : ''}">${itens.length}/${qtd}</small></h3>
-        <ul class="lista-escolhas">${itens.map((x) => `
-          <li>
-            <div><b>${esc(x.nome)}</b><small>${esc(x.efeito)}${x.custo ? ` · ${x.custo} PF` : ''}</small>
-              ${invalidos.includes(x) ? `<small class="aviso-lista">${esc(bloqueioOpcao(x, c))}</small>` : ''}</div>
-            <button class="icone perigo" data-acao="tirar-opcao" data-g="${g.id}" data-classe="${uid}" data-id="${x.id}" aria-label="Remover ${esc(x.nome)}">✕</button>
-          </li>`).join('')}</ul>
-        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}</button>` : ''}
-        ${falta < 0 ? `<p class="dica">Você tem ${-falta} a mais do que o nível permite.</p>` : ''}
-      </div>`;
-  }).join('');
-}
+// ---------- escolher opção de classe ou raça (o resto está em abas/escolhas.js) ----------
 
 function escolherOpcao(id) {
   const { grupo, classeUid } = escolha;
@@ -4887,14 +4494,6 @@ function escolherOpcao(id) {
   if (lista.length >= qtd) $('#escolha').close();
   else desenharEscolha();
   toast(`${grupo.itens.find((x) => x.id === id)?.nome || 'Opção'} escolhida`, 'sucesso');
-}
-
-/** Texto curto das escolhas, para o PDF. */
-function textoEscolhas(grupos, c) {
-  return grupos.map((g) => {
-    const nomes = escolhasDe(g, c?.uid || '').map((id) => g.itens.find((x) => x.id === id)?.nome).filter(Boolean);
-    return nomes.length ? `<li><b>${esc(g.nome)}:</b> ${esc(nomes.join(', '))}</li>` : '';
-  }).join('');
 }
 
 
