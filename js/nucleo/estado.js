@@ -29,3 +29,21 @@ export function definirDesenho(fn) {
 
 /** Redesenha a tela inteira (a aba atual, ou o modo mestre). */
 export const desenhar = () => desenho();
+
+let navegacao = () => {};
+
+/** O app registra aqui a função que troca de aba (com sub-abas, rolagem e animação). */
+export function definirNavegacao(fn) {
+  navegacao = fn;
+}
+
+/** Vai para a aba (ficha, combate, diario...). */
+export const irPara = (aba) => navegacao(aba);
+
+const aoTrocar = [];
+
+/** Quem guarda algo da ficha anterior (ex.: o aviso de carga) se registra para esquecer na troca. */
+export const quandoTrocarFicha = (fn) => { aoTrocar.push(fn); };
+
+/** Avisa que a ficha aberta passou a ser outra personagem. */
+export const avisarTrocaDeFicha = () => { for (const fn of aoTrocar) fn(); };
