@@ -14,12 +14,13 @@ Atualizado em 16/12/2026 (versão do app: ficha-v76).
 ## Etapas concluídas
 - Etapa 1 (16/12/2026): css/estilo.css dividido em 11 arquivos em css/ (todos abaixo de 300 linhas). Estilos calculados idênticos antes e depois em 38 vistas (ficha e mestre, claro e escuro), sem erros no console.
 - Etapa 2 (16/12/2026): dados do jogo de js/dados/*.js movidos para data/*.json (10 arquivos, um registro por linha); a descrição em inglês foi para ferramentas/referencia/. Carregamento em js/dados/carregar.js; opcoes.js e subclasses.js ficaram só com as funções. Geradores em ferramentas/ escrevem JSON (ferramentas/json_linhas.py). Dados idênticos aos antigos (comparação em node, funções avaliadas nos níveis 0 a 20), 38 vistas iguais, sem erros no console, e o app abre e carrega descrições e monstros offline pelo service worker.
+- Etapa 3 (16/12/2026): testes automáticos em testes/*.test.js (node --test, sem dependências), 46 testes passando: modificador, proficiência, nível de conjurador (classe única e multiclasse), tabela de espaços, pacto, círculo máximo, recursos de classe, Fonte de Magia, consistência de ids, efeitos de magia (CA, deslocamento, duração), normalizar() (migração v1, limites, limpeza) e escolhas/subclasses de js/dados/. Nenhum arquivo do app mudou.
 
 ## O que está quebrado
-- Nenhum erro conhecido. Não há testes automatizados, então regressões só aparecem usando o app.
+- Nenhum erro conhecido. Os cálculos que ainda estão dentro de js/app.js (CA, ataques, perícias na tela) não têm testes; ganham na etapa 4, quando forem para js/nucleo/calculos.js.
+- Fúria do bárbaro no nível 20 mostra 6 usos; no Livro do Jogador 2014 é ilimitada (comportamento mantido, só registrado).
 
 ## Pendências (uma por conversa)
-- Criar testes automáticos das regras (node --test, sem dependências) para cálculos e regras.js (etapa 3).
 - Dividir js/app.js: estado compartilhado, cálculos e registro de ações (etapa 4).
 - Dividir js/app.js: abas Ficha, Perícias e Características (etapa 5).
 - Dividir js/app.js: combate, descansos, efeitos ativos e bônus recebidos (etapa 6).

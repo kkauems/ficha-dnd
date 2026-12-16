@@ -21,5 +21,5 @@
 - `ferramentas/*.py`: geradores dos dados a partir do SRD (ver README).
 - `sw.js`: service worker offline. Ao mudar qualquer arquivo do app, aumente `VERSAO` em `sw.js`.
 - Rodar: `python3 -m http.server 8000` e abrir http://localhost:8000.
-- Testar: ainda não há testes automatizados. `node ferramentas/verificar.js saida.json` (com o servidor rodando) passa por todas as abas e lista erros do console e uma assinatura de estilos por aba; rode antes e depois e compare com diff.
+- Testar: `node --test 'testes/*.test.js'` (Node 22, sem dependências) testa regras.js, efeitos.js, normalizar() de armazenamento.js e as funções de js/dados/. Ao mudar uma regra, rode e acrescente o caso. `node ferramentas/verificar.js saida.json` (com o servidor rodando) passa por todas as abas e lista erros do console e uma assinatura de estilos por aba; rode antes e depois e compare com diff.
 - Estado e pendências: `notas/estado.md`.
