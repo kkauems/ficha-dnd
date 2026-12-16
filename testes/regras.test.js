@@ -1,10 +1,12 @@
 // Testes das funções de cálculo de js/regras.js (Livro do Jogador 2014 / SRD 5.1).
+import './apoio/fetch-local.js'; // regras.js lê data/regras.json
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   modificador, bonusProficiencia, nivelTotal, comSinal,
   nivelConjurador, espacosPorNivel, espacosPacto, circuloMaximo, listaDaClasse,
   novaClasse, classePorId, fichaNova, ATRIBUTOS, PERICIAS,
+  CLASSES, RACAS, RESISTENCIAS_CLASSE, CONDICOES, EXAUSTAO, FONTE_CRIAR,
 } from '../js/regras.js';
 
 /** Classe mínima para as funções de conjuração. */
@@ -131,4 +133,19 @@ test('fichaNova tem todos os atributos, perícias e 9 círculos', () => {
   assert.equal(f.magia.espacos.length, 9);
   assert.equal(f.classes.length, 1);
   assert.notEqual(fichaNova().magia.espacos, f.magia.espacos, 'cada ficha tem objetos próprios');
+});
+
+test('tabelas de data/regras.json chegam inteiras', () => {
+  assert.equal(CLASSES.length, 14);
+  assert.ok(CLASSES.every((c) => !('resist' in c)), 'resist sai das classes');
+  assert.deepEqual(RESISTENCIAS_CLASSE.mago, ['int', 'sab']);
+  assert.equal(RESISTENCIAS_CLASSE.outra, undefined);
+  assert.equal(Object.keys(RESISTENCIAS_CLASSE).length, 13);
+  assert.equal(RACAS.length, 9);
+  assert.deepEqual(RACAS.find((r) => r.id === 'meio-elfo').bonus, { car: 2 });
+  assert.equal(CONDICOES.length, 14);
+  assert.equal(EXAUSTAO.length, 7);
+  assert.deepEqual(FONTE_CRIAR.at(-1), { circulo: 5, custo: 7, nivelMin: 9 });
+  assert.deepEqual(espacosPorNivel(20), [4, 3, 3, 3, 3, 2, 2, 1, 1]);
+  assert.deepEqual(espacosPorNivel(0), [0, 0, 0, 0, 0, 0, 0, 0, 0]);
 });

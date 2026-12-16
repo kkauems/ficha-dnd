@@ -1,4 +1,5 @@
 // Testes das tabelas de js/regras.js: recursos de classe, Fonte de Magia e consistência dos ids.
+import './apoio/fetch-local.js'; // regras.js lê data/regras.json
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
