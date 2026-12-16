@@ -19,3 +19,7 @@ export function magiasDaSubclasse(c) {
   const max = circuloMaximo(c);
   return sub.magias.map((n) => magiaPorEn.get(n.toLowerCase())).filter((m) => m && m.nivel <= max);
 }
+
+/** Dados SRD/livro de uma magia da ficha. */
+export const srdDaMagia = (m) => (m?.srd ? magiaPorId.get(m.srd) : null)
+  || MAGIAS.find((x) => x.nome.toLowerCase() === (m?.nome || '').trim().toLowerCase()) || null;

@@ -1,14 +1,11 @@
 import {
-  ATRIBUTOS, PERICIAS, MOEDAS, CLASSES,
-  modificador, comSinal, fichaNova, nivelTotal,
-  nivelConjurador, espacosPorNivel, novaClasse, classePorId, novoUid,
-  racaPorId, circuloMaximo, listaDaClasse, CONDICOES,
+  ATRIBUTOS, PERICIAS, MOEDAS, modificador, comSinal, fichaNova, espacosPorNivel, novaClasse, classePorId, novoUid,
+  racaPorId, circuloMaximo, CONDICOES,
 } from './regras.js';
-import { ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, carregarDados } from './dados/carregar.js';
+import { CRIATURAS } from './dados/carregar.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from './dados/subclasses.js';
 import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
-import { ANCESTRAIS } from './dados/opcoes.js';
-import { EFEITOS_MAGIA, ehInstantanea, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
+import { tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
 
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { ic } from './icones.js';
@@ -21,31 +18,39 @@ import {
 } from './armazenamento.js';
 import { ficha, definirFicha, abaAtual, definirAba, salvar, salvarAgora, definirDesenho } from './nucleo/estado.js';
 import { temAcao, executar } from './nucleo/acoes.js';
-import { MAGIAS, magiaPorId, subclasseDe, magiasDaSubclasse } from './nucleo/catalogo.js';
+import { MAGIAS, magiaPorId, subclasseDe, srdDaMagia } from './nucleo/catalogo.js';
 import { $, $$, esc, lerCaminho, gravarCaminho, nomeAtr } from './nucleo/utilidades.js';
 import {
   ataquePorUid, classePorUid, companheiroPorUid, nomeClasse,
   maxRecurso, recargaDe, AUTO, degrauTruque, expressaoDano,
-  personalizado, get, formatar, rotulo, calc, itemAtivo, catDoItem,
+  personalizado, get, formatar, TEXTO, KG, rotulo, calc, itemAtivo, catDoItem,
   efeitosItens, temEstilo, usaArmasGrandes,
 } from './nucleo/calculos.js';
 import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando, pipsEspacos } from './nucleo/campos.js';
 import { abaFicha, aplicarRaca, aplicarPresetClasse } from './abas/ficha.js';
 import { abaPericias } from './abas/pericias.js';
 import { abaCaracteristicas, listaCaracteristicas, chaveCarac, editarNotaCarac } from './abas/caracteristicas.js';
-import { gruposDaClasse, gruposDaRaca, grupoPorId, escolhasDe, bloqueioOpcao, textoEscolhas } from './abas/escolhas.js';
+import { gruposDaClasse, gruposDaRaca, grupoPorId, textoEscolhas } from './abas/escolhas.js';
 import { abaCombate } from './abas/combate.js';
 import { estadoVida, ajustarQueda, secaoMorte, avisoCaido } from './combate/vida.js';
 import { abrirRegraCondicao } from './combate/condicoes.js';
 import {
-  catEfeito, nomeAlvo, valeParaMim, efeitosDe, caBase, chipsCA, caEfetiva, deslocEfetivo,
-  criarEfeito, encerrarEfeito, sincronizarEfeitos, cartaoEfeitos,
+  catEfeito, efeitosDe, caBase, chipsCA, caEfetiva, deslocEfetivo,
+  sincronizarEfeitos, cartaoEfeitos,
 } from './combate/efeitos-ativos.js';
 import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from './combate/efeitos-rolagem.js';
 import './combate/bonus-recebido.js';
-import { TEXTO_RECARGA, controleRecurso, cartaoFonteMagia } from './combate/recursos.js';
+import { TEXTO_RECARGA, controleRecurso } from './combate/recursos.js';
 import { concluirDescansoCurto } from './combate/descansos.js';
 import { dado, rolarExpressao } from './dados-rolagem/sorteio.js';
+import { registrarLista, abrirEscolha, itemEscolha, buscarEscolha } from './nucleo/janela-escolha.js';
+import { abaMagias } from './abas/magias.js';
+import { filtroEtiqueta, limparFiltroEtiqueta } from './magias/etiquetas.js';
+import { CLASSES_SEM_PREPARO, classeSemPreparo, magiaPronta, mostrarNivel } from './magias/lista.js';
+import { LINK_MAGIA_PADRAO, linkMagia, notasBaseMagia, buscarNoSeletor } from './magias/seletor.js';
+import { podeConjurar, usarRolagem } from './magias/conjurar.js';
+import { descricoesSRD, carregarDescricoes, textoRico, abrirInfoMagia } from './magias/descricao.js';
+import './magias/ataques-prontos.js';
 import { prefDados, salvarPrefDados, vibrar } from './dados-rolagem/preferencias.js';
 
 definirFicha(carregar());
@@ -54,6 +59,8 @@ definirFicha(carregar());
   definirAba(aba === 'notas' ? 'ajustes' : aba); // Backup virou parte de Ajustes
 }
 definirDesenho(render);
+usarRolagem(abrirRolagem); // conjurar oferece rolar o ataque (a rolagem sai do app.js na etapa 8)
+registrarLista('criatura', linhasCriaturas);
 
 let estavaAcimaDaCarga = null;
 
@@ -157,182 +164,7 @@ function atualizarTopo() {
   $('#topo-pv-icone').hidden = vida === 'ok';
 }
 
-// ---------- conjurar magias (vai para js/magias/ na etapa 7) ----------
-
-/** Dados SRD/livro de uma magia da ficha. */
-const srdDaMagia = (m) => (m?.srd ? magiaPorId.get(m.srd) : null)
-  || MAGIAS.find((x) => x.nome.toLowerCase() === (m?.nome || '').trim().toLowerCase()) || null;
-
-/** Truques só têm botão de conjurar se exigirem concentração. */
-// Truque ganha o ✦ quando tem algo a fazer: concentração, duração para contar ou um ataque para rolar.
-const podeConjurar = (m) => {
-  if (!(m?.nome || '').trim()) return false;
-  if (Number(m.nivel) > 0) return true;
-  const s = srdDaMagia(m);
-  return Boolean(s && (s.conc || !ehInstantanea(s.duracao) || ficha.ataques.some((a) => a.origem === `magia:${s.id}`)));
-};
-
-/** Abre a escolha de espaço para conjurar a magia i da lista. */
-function abrirConjurar(i) {
-  const m = ficha.magia.lista[i];
-  if (!m) return;
-  const s = srdDaMagia(m);
-  const nivel = Number(m.nivel) || 0;
-  const durar = s && !ehInstantanea(s.duracao);
-  const cat = s && EFEITOS_MAGIA[s.id];
-  const pessoal = /pessoal/i.test(s?.alcance || '');
-  const outroPadrao = cat?.padrao === 'outro' && !pessoal;
-  conjAlvo = { eu: !outroPadrao, comps: new Set(), outro: outroPadrao };
-  if (nivel === 0 && (!durar || pessoal)) return conjurar(i, 'livre');
-  const chipAlvo = (id, rotulo, ligado) => `<button type="button" class="tag todas" data-acao="cj-alvo" data-alvo="${esc(id)}" aria-pressed="${ligado}">${esc(rotulo)}</button>`;
-  const blocoAlvo = !durar ? '' : pessoal ? '<p class="dica cj-alvo-fixo">Alvo: você (alcance pessoal).</p>' : `
-    <div class="cj-alvos">
-      <b>Em quem?</b>
-      <div class="tags">
-        ${chipAlvo('eu', 'Você', conjAlvo.eu)}
-        ${ficha.companheiros.map((cp) => chipAlvo(cp.uid, cp.nome || 'Companheiro', false)).join('')}
-        ${chipAlvo('outro', 'Outra criatura', conjAlvo.outro)}
-      </div>
-      <input id="cj-outro" placeholder="Quem? (opcional)" autocomplete="off" ${conjAlvo.outro ? '' : 'hidden'}>
-      <p class="dica">${cat?.paraConjurador ? 'O dano extra entra nos seus ataques; marque em quem você lançou.' : cat ? 'Os bônus entram na sua ficha e na dos companheiros marcados. Em outra criatura, o app só conta a duração.' : 'O app conta a duração para você acompanhar.'}</p>
-    </div>`;
-  const opcoes = [];
-  for (let n = nivel - 1; nivel > 0 && n < 9; n++) {
-    const total = calc.espaco(n);
-    if (!total) continue;
-    const livres = total - Math.min(ficha.magia.espacos[n].usados, total);
-    opcoes.push({ fonte: `e${n}`, rotulo: `Espaço de ${n + 1}º nível`, livres, sobe: n + 1 > nivel });
-  }
-  const pacto = calc.pacto();
-  if (nivel > 0 && pacto.total > 0 && pacto.circulo >= nivel) {
-    const livres = pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total);
-    opcoes.push({ fonte: 'pacto', rotulo: `Espaço de pacto (${pacto.circulo}º)`, livres, sobe: pacto.circulo > nivel });
-  }
-  const botoes = opcoes.map((o) => `
-    <button type="button" class="cj-opcao" data-acao="conjurar-com" data-i="${i}" data-fonte="${o.fonte}" ${o.livres ? '' : 'disabled'}>
-      <b>${o.rotulo}</b><small>${o.livres ? `${o.livres} livre${o.livres > 1 ? 's' : ''}` : 'sem espaços livres'}${o.sobe && o.livres ? ' · nível superior' : ''}</small>
-    </button>`).join('');
-  $('#cj-titulo').textContent = `Conjurar ${m.nome.trim()}`;
-  $('#cj-corpo').innerHTML = `
-    <p class="dica">${nivel ? `${nivel}º nível` : 'Truque'}${s?.conc ? ' · <b>Concentração</b>: começa a contar ao conjurar' : ''}${s?.ritual ? ' · Ritual' : ''}</p>
-    ${blocoAlvo}
-    ${nivel === 0 ? '' : botoes || '<p class="dica">Você não tem espaços deste nível ou maiores.</p>'}
-    <button type="button" class="cj-opcao ${nivel === 0 ? '' : 'fantasma'}" data-acao="conjurar-com" data-i="${i}" data-fonte="livre">
-      <b>${nivel === 0 ? 'Conjurar' : s?.ritual ? 'Como ritual, sem gastar espaço' : 'Sem gastar espaço'}</b><small>${nivel === 0 ? 'truque, sem espaço' : s?.ritual ? '+10 minutos de conjuração' : 'por um item, talento ou característica'}</small>
-    </button>`;
-  const dlg = $('#conjurar');
-  if (!dlg.open) dlg.showModal();
-}
-
-/** Gasta o espaço escolhido e, se for de concentração, inicia a concentração. */
-// Dano extra ao conjurar magias do SRD 5.1 com espaço acima do círculo delas.
-// dado: o que soma por passo; cada: quantos círculos por passo; fixo: valor somado por passo; raios: ataques extras.
-const DANO_ACIMA = {
-  'acid-arrow': { dado: '1d4' }, 'burning-hands': { dado: '1d6' }, 'thunderwave': { dado: '1d8' },
-  'magic-missile': { dado: '1d4', fixo: 1 }, 'guiding-bolt': { dado: '1d6' }, 'inflict-wounds': { dado: '1d10' },
-  'hellish-rebuke': { dado: '1d10' }, 'sleep': { dado: '2d8' }, 'shatter': { dado: '1d8' },
-  'scorching-ray': { raios: 1 }, 'flaming-sphere': { dado: '1d6' }, 'spiritual-weapon': { dado: '1d8', cada: 2 },
-  'flame-blade': { dado: '1d6', cada: 2 }, 'heat-metal': { dado: '1d8' }, 'moonbeam': { dado: '1d10' },
-  'branding-smite': { dado: '1d6' }, 'fireball': { dado: '1d6' }, 'lightning-bolt': { dado: '1d6' },
-  'call-lightning': { dado: '1d10' }, 'vampiric-touch': { dado: '1d6' }, 'blight': { dado: '1d8' },
-  'ice-storm': { dado: '1d8' }, 'wall-of-fire': { dado: '1d8' }, 'phantasmal-killer': { dado: '1d10' },
-  'cone-of-cold': { dado: '1d8' }, 'flame-strike': { dado: '1d6' }, 'cloudkill': { dado: '1d8' },
-  'insect-plague': { dado: '1d10' }, 'freezing-sphere': { dado: '1d6' }, 'circle-of-death': { dado: '2d6' },
-  'disintegrate': { dado: '3d6' }, 'wall-of-ice': { dado: '2d6' }, 'wall-of-thorns': { dado: '1d8' },
-  'delayed-blast-fireball': { dado: '1d6' },
-};
-
-/** Texto do dano de um ataque de magia conjurada num círculo acima do dela, ou null se não muda. */
-function danoNoCirculo(at, s, circulo) {
-  const sobe = DANO_ACIMA[s?.id];
-  const base = Number(s?.nivel) || 0;
-  if (!sobe || !base || !at || circulo <= base) return null;
-  const passos = Math.floor((circulo - base) / (sobe.cada || 1));
-  if (passos < 1) return null;
-  let texto = String(get('dano', at.uid));
-  if (sobe.raios) {
-    const m = texto.match(/^(\d+)×\s*/);
-    return `${(m ? Number(m[1]) : 1) + passos * sobe.raios}× ${m ? texto.slice(m[0].length) : texto}`;
-  }
-  const [, q, f] = sobe.dado.match(/^(\d+)d(\d+)$/);
-  const extra = Number(q) * passos;
-  let feito = false;
-  texto = texto.replace(/(\d*)d(\d+)/, (todo, qq, ff) => {
-    feito = true;
-    return ff === f ? `${(Number(qq) || 1) + extra}d${ff}` : `${todo}+${extra}d${f}`;
-  });
-  if (!feito) texto = `${extra}d${f} ${texto}`;
-  if (sobe.fixo) texto = texto.replace(/\d+d\d+(?:\s*[+\-−]\s*\d+(?!d))*/, (t) => `${t}+${sobe.fixo * passos}`);
-  return texto;
-}
-
-function conjurar(i, fonte) {
-  const m = ficha.magia.lista[i];
-  if (!m) return;
-  const s = srdDaMagia(m);
-  const nome = m.nome.trim();
-  let espaco = '';
-  let nivelUsado = Number(m.nivel) || 0;
-  if (fonte === 'pacto') {
-    const pacto = calc.pacto();
-    const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
-    if (usados >= pacto.total) return toast('Sem espaços de pacto livres', 'aviso');
-    ficha.magia.pactoUsados = usados + 1;
-    nivelUsado = pacto.circulo;
-    espaco = ` com espaço de pacto (${pacto.circulo}º)`;
-  } else if (fonte.startsWith('e')) {
-    const n = Number(fonte.slice(1));
-    const e = ficha.magia.espacos[n];
-    const total = calc.espaco(n);
-    const usados = Math.min(e.usados, total);
-    if (usados >= total) return toast(`Sem espaços de ${n + 1}º livres`, 'aviso');
-    e.usados = usados + 1;
-    nivelUsado = n + 1;
-    espaco = ` com espaço de ${n + 1}º`;
-  }
-  let extra = '';
-  if (s?.conc) {
-    const antes = ficha.concentracao.trim();
-    for (const ef of ficha.efeitos.filter((e) => e.conc && e.proprio && e.nome.toLowerCase() !== nome.toLowerCase())) encerrarEfeito(ef, { manterConc: true });
-    ficha.concentracao = nome;
-    ficha.concRodada = 1;
-    extra = antes && antes.toLowerCase() !== nome.toLowerCase()
-      ? ` ${antes} encerrada; concentração agora em ${nome}.`
-      : ' Concentração iniciada.';
-  }
-  if (s && !ehInstantanea(s.duracao)) {
-    const pessoal = /pessoal/i.test(s.alcance || '');
-    const sel = conjAlvo || { eu: true, comps: new Set(), outro: false };
-    const alvos = [];
-    if (pessoal || sel.eu) alvos.push({ tipo: 'eu' });
-    if (!pessoal) {
-      for (const uid of sel.comps) if (companheiroPorUid(uid)) alvos.push({ tipo: 'comp', uid });
-      if (sel.outro || !alvos.length) alvos.push({ tipo: 'outro', nome: ($('#cj-outro')?.value || '').trim() });
-    }
-    const ef = criarEfeito({ nome, srd: s.id, alvos, nivel: nivelUsado, conc: s.conc, proprio: true, duracao: s.duracao });
-    const partes = resumoEfeito(catEfeito(ef), ef.aplicado.pvMax);
-    const aplica = valeParaMim(ef) || alvos.some((a) => a.tipo === 'comp');
-    extra += ` Em ${alvos.map(nomeAlvo).join(', ')}${partes.length && aplica ? `: ${partes.join(', ')}` : ''}.`;
-    if (ef.aplicado.temp) extra += ` +${ef.aplicado.temp} PV temporários.`;
-  }
-  conjAlvo = null;
-  $('#conjurar')?.open && $('#conjurar').close();
-  $('#info-magia')?.open && $('#info-magia').close();
-  salvarAgora(ficha);
-  render();
-  const at = s && ficha.ataques.find((a) => a.origem === `magia:${s.id}`);
-  const acima = at && danoNoCirculo(at, s, nivelUsado);
-  const noCirculo = acima ? ` (${nivelUsado}º círculo)` : '';
-  if (acima) extra += ` Dano no ${nivelUsado}º círculo: ${acima}.`;
-  const rolar = at && { texto: at.modo === 'resist' || at.modo === 'auto' ? 'Rolar dano' : 'Rolar ataque', aoClicar: () => (at.modo === 'resist' || at.modo === 'auto'
-    ? abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.nome}${noCirculo}`, uid: at.uid, ...(acima ? { expr: acima } : {}) })
-    : abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${at.nome}${noCirculo}`, bonus: get('acerto', at.uid), uid: at.uid, vezes: acima ? Number(acima.match(/^(\d+)×/)?.[1] || 1) : expressaoDano(at).vezes, ...(acima ? { danoExpr: acima, danoTitulo: `Dano: ${at.nome}${noCirculo}` } : {}) })) };
-  toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso', rolar ? { acao: rolar, duracao: 9000 } : undefined);
-}
-
-let conjAlvo = null; // alvos marcados no diálogo de conjurar: { eu, comps: Set, outro }
-
-const NIVEIS_MAGIA = [['0', 'Truque'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1}º nível`])];
+// Magias (conjurar, lista, seletor, descrição, ataques prontos): js/magias/ e js/abas/magias.js.
 
 // Estado só da tela (não vai para o backup). Listas em modo de organizar: nucleo/campos.js.
 // Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
@@ -419,236 +251,7 @@ document.addEventListener('keydown', (ev) => {
   if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
 });
 
-let filtroEtiqueta = '';
-
-const corValida = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888');
-const etiquetaPorId = (id) => ficha.etiquetas.find((e) => e.id === id);
-
-function chipEtiqueta(e, extra = '') {
-  return `<span class="tag" style="--cor:${corValida(e.cor)}" ${extra}>${esc(e.nome || 'Etiqueta')}</span>`;
-}
-
-// Classes de magias conhecidas: tudo o que sabem está sempre pronto, sem preparo.
-const CLASSES_SEM_PREPARO = new Set(['bruxo', 'feiticeiro', 'bardo', 'patrulheiro']);
-const classeSemPreparo = (m) => CLASSES_SEM_PREPARO.has(classePorUid(m.classeUid)?.classe);
-/** Pronta para usar na mesa: truque, preparada, de classe sem preparo ou sem classe ligada. */
-const magiaPronta = (m) => Number(m.nivel) === 0 || m.preparada || classeSemPreparo(m) || !classePorUid(m.classeUid);
-
-function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
-  const opcoesClasse = [
-    ...ficha.classes.filter((c) => c.conj !== 'nenhuma' || c.uid === m.classeUid)
-      .map((c) => [c.uid, nomeClasse(c)]),
-    ['', 'Sem classe'],
-  ];
-  const etiquetas = (m.tags || []).map(etiquetaPorId).filter(Boolean);
-  const controles = modoOrganizar ? `
-      <div class="controles-ordem">
-        <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="-1" ${primeiro ? 'disabled' : ''} aria-label="Subir">↑</button>
-        <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="1" ${ultimo ? 'disabled' : ''} aria-label="Descer">↓</button>
-        <button class="icone ${m.oculta ? 'ativo' : ''}" data-acao="ocultar-magia" data-i="${i}" aria-label="${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}" aria-pressed="${m.oculta}">${ic(m.oculta ? 'olho-fechado' : 'olho')}</button>
-      </div>` : '';
-  const seletorEtiquetas = ficha.etiquetas.map((e) => chipEtiqueta(e,
-    `role="button" tabindex="0" data-acao="etiqueta-magia" data-i="${i}" data-tag="${e.id}" aria-pressed="${(m.tags || []).includes(e.id)}"`)).join('');
-
-  return `
-    <li class="magia ${m.oculta ? 'oculta' : ''}">
-      <div class="magia-topo">
-        ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
-        ${!modoOrganizar && podeConjurar(m) ? `<button class="icone conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}" title="Conjurar">${ic('brilho')}</button>` : ''}
-        ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">${ic('livro')}</button>` : ''}
-        ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
-        ${controles}
-      </div>
-      ${etiquetas.length ? `<div class="tags">${etiquetas.map((e) => chipEtiqueta(e)).join('')}</div>` : ''}
-      <details data-chave="magia-${m.uid}">
-        <summary>Detalhes</summary>
-        <div class="grade-2">
-          ${selecao(`magia.lista.${i}.nivel`, NIVEIS_MAGIA, { rotulo: 'Nível', rerender: true })}
-          ${selecao(`magia.lista.${i}.classeUid`, opcoesClasse, { rotulo: 'Classe', rerender: true })}
-        </div>
-        <div class="campo"><span>Etiquetas</span><div class="tags seletor">${seletorEtiquetas || '<small class="dica">Crie etiquetas no fim da página.</small>'}</div></div>
-        ${texto(`magia.lista.${i}.notas`, 'Notas (alcance, duração, efeito)', 3)}
-        ${m.nome ? `<p class="dica abaixo"><a href="${esc(linkMagia(m.nome, m.nomeEn))}" target="_blank" rel="noopener">Ver descrição de ${esc(m.nome)} ↗</a></p>` : ''}
-        <div class="botoes-detalhe">
-          <button class="botao" data-acao="ocultar-magia" data-i="${i}">${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}</button>
-          <button class="botao perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}">Remover</button>
-        </div>
-      </details>
-    </li>`;
-}
-
-// Níveis recolhidos na aba Magias: só muda a tela, a magia continua pronta na Mesa.
-const CHAVE_RECOLHIDOS = 'ficha-dnd:recolhidos';
-const recolhidos = new Set((() => { try { return JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS)) || []; } catch { return []; } })());
-const chaveRecolhido = (chave, nivel) => `${ficha.id}:${chave}:${nivel}`;
-function alternarRecolhido(k) {
-  if (recolhidos.has(k)) recolhidos.delete(k); else recolhidos.add(k);
-  try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify([...recolhidos])); } catch { /* sem espaço */ }
-}
-
-/** Lista de magias de um cartão, agrupada por nível, na ordem escolhida pelo jogador. */
-function listaMagias(itens, modoOrganizar, chave = '') {
-  const filtrados = itens
-    .filter(({ m }) => !filtroEtiqueta || (m.tags || []).includes(filtroEtiqueta))
-    .sort((a, b) => Number(a.m.nivel) - Number(b.m.nivel)); // sort estável: mantém a ordem manual
-  const niveis = [...new Set(filtrados.map(({ m }) => Number(m.nivel)))];
-
-  return niveis.map((nivel) => {
-    const doNivel = filtrados.filter(({ m }) => Number(m.nivel) === nivel);
-    const kRec = chaveRecolhido(chave, nivel);
-    const recolhido = !modoOrganizar && recolhidos.has(kRec);
-    const visiveis = recolhido ? [] : doNivel.filter(({ m }) => modoOrganizar || !m.oculta);
-    const contagem = String(doNivel.length);
-    const cab = `
-      <li class="subtitulo">
-        <span>${nivel === 0 ? 'Truques' : `${nivel}º nível`}</span>
-        <small>${contagem}</small>
-        ${modoOrganizar ? '' : `<button class="olho" data-acao="recolher-nivel" data-k="${esc(kRec)}"
-          aria-label="${recolhido ? 'Mostrar' : 'Recolher'} magias deste nível" aria-expanded="${!recolhido}">
-          ${recolhido ? 'Mostrar' : 'Recolher'}</button>`}
-      </li>`;
-    return cab + visiveis.map(({ m, i }, k) =>
-      itemMagia(m, i, modoOrganizar, k === 0, k === visiveis.length - 1)).join('');
-  }).join('');
-}
-
-function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, botaoAdicionar }) {
-  const modo = organizando.has(chave);
-  const ocultas = itens.filter(({ m }) => m.oculta).length;
-  const lista = listaMagias(itens, modo, chave);
-  const vazio = itens.length
-    ? (filtroEtiqueta ? '<li class="vazio">Nenhuma magia com esta etiqueta.</li>' : '<li class="vazio">Todas as magias estão ocultas.</li>')
-    : '<li class="vazio">Nenhuma magia ainda.</li>';
-  return `
-    <section class="cartao">
-      <h2>${titulo} <small>${subtitulo}</small></h2>
-      ${topo}
-      <div class="barra-lista">
-        <span class="dica">${ocultas && !modo ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">mostrar</button>` : ''}</span>
-        ${itens.length ? `<button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>` : ''}
-      </div>
-      ${modo ? `<p class="dica">Use ↑ ↓ para mudar a ordem dentro do nível e ${ic('olho')} para ocultar ou mostrar.</p>` : ''}
-      <ul class="lista-magias">${lista || vazio}</ul>
-      ${botaoAdicionar}
-    </section>`;
-}
-
-function cartaoEtiquetas() {
-  const linhas = ficha.etiquetas.map((e, i) => `
-    <li class="linha-etiqueta">
-      <input type="color" data-campo="etiquetas.${i}.cor" value="${corValida(e.cor)}" data-rerender aria-label="Cor">
-      ${campo(`etiquetas.${i}.nome`, { placeholder: 'Nome da etiqueta', rerender: true })}
-      <button class="icone perigo" data-acao="remover" data-lista="etiquetas" data-i="${i}" aria-label="Remover etiqueta">✕</button>
-    </li>`).join('');
-  return `
-    <section class="cartao">
-      <details data-chave="etiquetas">
-        <summary>Editar etiquetas</summary>
-        <ul class="lista-etiquetas">${linhas}</ul>
-        <button class="botao largo" data-acao="adicionar" data-lista="etiquetas">+ Nova etiqueta</button>
-      </details>
-    </section>`;
-}
-
-function abaMagias() {
-  const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
-  const ativos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0);
-  const pacto = calc.pacto();
-
-  const linhasEspacos = ativos.map(({ total, i }) => {
-    const usados = Math.min(ficha.magia.espacos[i].usados, total);
-    const extras = ficha.magia.extras[i] || 0;
-    return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados} livre${total - usados === 1 ? '' : 's'}${extras ? `<br><small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''}</span></li>`;
-  }).join('');
-
-  const manual = ficha.magia.espacos.map((_, i) =>
-    campo(`magia.espacos.${i}.total`, { rotulo: `${i + 1}º`, tipo: 'number', min: 0, max: 9, modo: 'numeric', rerender: true })).join('');
-
-  const temCompartilhados = conjuradoras.some((c) => c.conj !== 'pacto') || !ficha.magia.espacosAuto;
-  const cartaoEspacos = temCompartilhados ? `
-    <section class="cartao">
-      <h2>Espaços de magia ${ativos.length ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : ''}</h2>
-      ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador <b data-calc="nivelConjurador"></b>${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
-      ${linhasEspacos ? `<ul class="lista-espacos">${linhasEspacos}</ul>` : '<p class="dica">Nenhum espaço de magia neste nível.</p>'}
-      <details data-chave="espacos">
-        <summary>Ajustar espaços</summary>
-        ${marcador('magia.espacosAuto', 'Calcular automaticamente pelas classes')}
-        ${ficha.magia.espacosAuto ? '' : `<div class="grade-espacos">${manual}</div>`}
-      </details>
-    </section>` : '';
-
-  const cartaoPacto = pacto.total > 0 ? `
-    <section class="cartao">
-      <h2>Magia de pacto <small><b data-calc="pactoTotal"></b> espaço${pacto.total === 1 ? '' : 's'}</small> <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
-      <ul class="lista-espacos"><li>
-        <span class="nivel"><span data-calc="pactoCirculo"></span>º</span>
-        <span class="pips">${pipsEspacos(pacto.total, Math.min(ficha.magia.pactoUsados, pacto.total), 'pacto', '', 'Espaço de pacto')}</span>
-        <span class="restam">${(() => { const n = pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total); return `${n} livre${n === 1 ? '' : 's'}`; })()}</span>
-      </li></ul>
-    </section>` : '';
-
-  if (filtroEtiqueta && !etiquetaPorId(filtroEtiqueta)) filtroEtiqueta = '';
-  const filtro = ficha.etiquetas.length && ficha.magia.lista.length ? `
-    <div class="tags filtro" role="group" aria-label="Filtrar por etiqueta">
-      <span class="tag todas" role="button" tabindex="0" data-acao="filtrar" data-tag="" aria-pressed="${!filtroEtiqueta}">Todas</span>
-      ${ficha.etiquetas.map((e) => chipEtiqueta(e, `role="button" tabindex="0" data-acao="filtrar" data-tag="${e.id}" aria-pressed="${filtroEtiqueta === e.id}"`)).join('')}
-    </div>` : '';
-
-  const todas = ficha.magia.lista.map((m, i) => ({ m, i }));
-  const cartoesClasse = conjuradoras.map((c) => {
-    const nome = nomeClasse(c);
-    const atr = ATRIBUTOS.find((a) => a.id === c.atrConj);
-    return cartaoMagias({
-      chave: c.uid,
-      titulo: esc(nome),
-      subtitulo: esc(atr?.nome || ''),
-      topo: `
-        <div class="destaque-linha">
-          <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>CD de resistência</small></div>
-          <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>Ataque mágico</small></div>
-        </div>`,
-      itens: todas.filter(({ m }) => m.classeUid === c.uid),
-      botaoAdicionar: `
-        <div class="botoes">
-          <button class="botao destaque" data-acao="abrir-seletor" data-classe="${c.uid}">Escolher da lista</button>
-          <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Digitar magia</button>
-        </div>
-        ${magiasSempreFaltando(c).length ? `<button class="botao largo" data-acao="magias-subclasse" data-classe="${c.uid}">+ Magias de ${esc(subclasseDe(c).nome)} (${magiasSempreFaltando(c).length})</button>` : ''}`,
-    });
-  }).join('');
-
-  const uidsConj = new Set(conjuradoras.map((c) => c.uid));
-  const soltas = todas.filter(({ m }) => !uidsConj.has(m.classeUid));
-  const cartaoSoltas = soltas.length || !conjuradoras.length ? cartaoMagias({
-    chave: 'soltas',
-    titulo: conjuradoras.length ? 'Outras magias' : 'Magias',
-    topo: conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em Detalhes.</p>'
-      : '<p class="dica">Nenhuma classe conjura. Para conjurar por classe, ajuste a conjuração da classe na aba Ficha.</p>',
-    itens: soltas,
-    botaoAdicionar: `
-      <div class="botoes">
-        <button class="botao" data-acao="abrir-seletor" data-classe="">Escolher da lista</button>
-        <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Digitar magia</button>
-      </div>`,
-  }) : '';
-
-  return `
-    ${conjuradoras.some((c) => !CLASSES_SEM_PREPARO.has(c.classe)) ? `<p class="dica fora">Marque “Prep.” nas magias preparadas.${conjuradoras.some((c) => CLASSES_SEM_PREPARO.has(c.classe)) ? ' Magias de feiticeiro, bruxo, bardo e patrulheiro estão sempre prontas.' : ''}</p>` : ''}
-    ${cartaoEspacos}${cartaoPacto}${cartaoFonteMagia()}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
-}
-
-/** Troca a magia de lugar com a vizinha da mesma classe e do mesmo nível. */
-function moverMagia(i, dir) {
-  const lista = ficha.magia.lista;
-  const m = lista[i];
-  const grupo = lista
-    .map((x, j) => ({ x, j }))
-    .filter(({ x }) => x.classeUid === m.classeUid && String(x.nivel) === String(m.nivel));
-  const pos = grupo.findIndex(({ j }) => j === i);
-  const vizinho = grupo[pos + dir];
-  if (!vizinho) return;
-  [lista[i], lista[vizinho.j]] = [lista[vizinho.j], lista[i]];
-}
+// Aba Magias: js/abas/magias.js e js/magias/ (lista, etiquetas).
 
 function abaItens() {
   const moedas = MOEDAS.map((m) =>
@@ -1271,7 +874,7 @@ async function gerarPDF({ descricoes = true } = {}) {
       }
     }
     if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
-      descricoesSRD ||= await carregarDados('descricoes-pt');
+      await carregarDescricoes();
       paginar(area, 'Descrição das magias', itensDescricaoMagias());
     }
     const todas = $$('.im-pagina', area);
@@ -1692,163 +1295,9 @@ function rolarCompanheiro(tipo, uid, arg) {
   return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.n || 'ataque'} (${nome})`, expr: `${at.dano} ${at.tipo || ''}`.trim(), modo: 'normal', compUid: uid });
 }
 
-// ---------- SRD: raça, características de classe, seletor de magias e ajuda ----------
-
-const LINK_MAGIA_PADRAO = 'https://www.google.com/search?q={nome}+magia+D%26D+5e';
-
-/** Link para a descrição de uma magia: o modelo da aba Ajuda, com {nome} e {en} trocados. */
-function linkMagia(nome, nomeEn = '') {
-  const modelo = (ficha.ajuda.linkMagia || '').trim() || LINK_MAGIA_PADRAO;
-  return modelo
-    .replaceAll('{nome}', encodeURIComponent(nome))
-    .replaceAll('{en}', encodeURIComponent(nomeEn || nome));
-}
+// ---------- ajuda (seletor de magias: js/magias/seletor.js) ----------
 
 const urlSegura = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
-
-// Seletor de magias do SRD
-let seletor = { classeUid: '', busca: '', nivel: 'todos' };
-
-function magiasDisponiveis(c) {
-  const lista = listaDaClasse(c);
-  const max = c ? circuloMaximo(c) : 9;
-  const daSub = new Set(magiasDaSubclasse(c).map((m) => m.id));
-  return MAGIAS.filter((m) => ((!lista || m.classes.includes(lista)) && m.nivel <= max) || daSub.has(m.id));
-}
-
-function abrirSeletor(classeUid) {
-  seletor = { classeUid, busca: '', nivel: 'todos' };
-  const c = calc.classe(classeUid);
-  const max = c ? circuloMaximo(c) : 9;
-  $('#sel-titulo').textContent = c ? `Magias de ${nomeClasse(c)}` : 'Magias do SRD';
-  $('#sel-sub').textContent = c
-    ? (listaDaClasse(c)
-      ? `Lista de ${nomeClasse({ classe: listaDaClasse(c) })}, até ${max === 0 ? 'truques' : `${max}º nível`}.`
-      : `Sem lista própria no SRD: mostrando todas as magias até ${max}º nível.`)
-    : 'Todas as magias.';
-  $('#sel-busca').value = '';
-  $('#sel-busca').placeholder = c && listaDaClasse(c)
-    ? 'Buscar (também acha magias de outras listas)'
-    : 'Buscar magia (português ou inglês)';
-  desenharSeletor();
-  $('#seletor').showModal();
-}
-
-function itemSeletor(m, jaTem, fora, daSub) {
-  const tem = jaTem.has(m.id);
-  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? 'Livro do Jogador' : ''].filter(Boolean).join(' · ');
-  const selo = daSub ? `<small class="selo-sub">${esc(daSub)}</small>` : '';
-  return `
-      <li class="sel-item ${fora ? 'fora-lista' : ''}">
-        <div class="sel-texto">
-          <b>${esc(m.nome)}</b>
-          ${selo}
-          ${fora ? `<small class="aviso-lista">Não é da lista base: ${esc(fora)}</small>` : ''}
-          <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
-          <button type="button" class="link" data-acao="info-srd" data-id="${m.id}">Ver descrição</button>
-        </div>
-        <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''}>${tem ? '✓' : '+'}</button>
-      </li>`;
-}
-
-/** Itens agrupados por nível, com um cabeçalho para cada nível. */
-function listaPorNivel(magias, jaTem, fora, subs) {
-  let nivelAnterior = null;
-  return magias.map((m) => {
-    const cab = m.nivel !== nivelAnterior ? `<li class="subtitulo"><span>${m.nivel === 0 ? 'Truques' : `${m.nivel}º nível`}</span></li>` : '';
-    nivelAnterior = m.nivel;
-    return cab + itemSeletor(m, jaTem, fora ? fora(m) : '', subs?.get(m.id));
-  }).join('');
-}
-
-const NOMES_LISTA = Object.fromEntries(CLASSES.map((c) => [c.id, c.nome]));
-
-function desenharSeletor() {
-  const c = calc.classe(seletor.classeUid);
-  const disponiveis = magiasDisponiveis(c);
-  const niveis = [...new Set(disponiveis.map((m) => m.nivel))];
-  const busca = seletor.busca.trim().toLowerCase();
-  const jaTem = new Set(ficha.magia.lista.filter((m) => m.classeUid === seletor.classeUid && m.srd).map((m) => m.srd));
-  const confere = (m) => (seletor.nivel === 'todos' || String(m.nivel) === seletor.nivel)
-    && (!busca || m.nome.toLowerCase().includes(busca) || m.en.toLowerCase().includes(busca) || (m.alt || '').toLowerCase().includes(busca));
-  const filtradas = disponiveis.filter(confere);
-
-  // Ao pesquisar, mostra também magias de outras listas (patronos, domínios, talentos...), até o círculo que a classe conjura.
-  const lista = c ? listaDaClasse(c) : null;
-  let outras = [];
-  if (busca && lista) {
-    const max = circuloMaximo(c);
-    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m) && !disponiveis.includes(m));
-  }
-  const sub = subclasseDe(c);
-  const subs = new Map(magiasDaSubclasse(c).map((m) => [m.id, sub.tipoMagias === 'sempre' ? `${sub.nome} · sempre preparada` : `Lista expandida: ${sub.nome}`]));
-
-  $('#sel-niveis').innerHTML = [['todos', 'Todos'], ...niveis.map((n) => [String(n), n === 0 ? 'Truques' : `${n}º`])]
-    .map(([v, t]) => `<span class="tag todas" role="button" tabindex="0" data-acao="sel-nivel" data-nivel="${v}" aria-pressed="${seletor.nivel === v}">${t}</span>`).join('');
-
-  const daClasse = listaPorNivel(filtradas, jaTem, null, subs);
-  const deFora = outras.length ? `
-      <li class="sel-separador">
-        <b>De outras listas</b>
-        <small>Não fazem parte da lista base de ${esc(NOMES_LISTA[lista] || 'sua classe')}. Use se sua subclasse, raça ou talento der acesso a elas.</small>
-      </li>
-      ${listaPorNivel(outras, jaTem, (m) => m.classes.map((x) => NOMES_LISTA[x] || x).join(', ') || 'sem classe')}` : '';
-  $('#sel-lista').innerHTML = (daClasse + deFora) || '<li class="vazio">Nenhuma magia encontrada.</li>';
-}
-
-/** Primeiras linhas das notas de uma magia do SRD: escola, tempo, alcance, componentes e duração. */
-function notasBaseMagia(s) {
-  return [
-    s.escola,
-    `Tempo: ${s.tempo}`,
-    `Alcance: ${s.alcance}`,
-    s.comp ? `Componentes: ${s.comp}` : '',
-    `Duração: ${s.duracao}`,
-  ].filter(Boolean).join('\n');
-}
-
-/** Põe uma magia da lista na ficha, ligada à classe. */
-function incluirMagia(s, classeUid) {
-  const c = calc.classe(classeUid);
-  const sub = subclasseDe(c);
-  const daSub = magiasDaSubclasse(c).some((m) => m.id === s.id);
-  const sempre = daSub && sub.tipoMagias === 'sempre';
-  const tags = [];
-  if (s.ritual && etiquetaPorId('ritual')) tags.push('ritual');
-  ficha.magia.lista.push({
-    uid: novoUid(),
-    srd: s.id,
-    nomeEn: s.en,
-    nome: s.nome,
-    nivel: s.nivel,
-    preparada: sempre,
-    classeUid,
-    oculta: false,
-    tags,
-    notas: [
-      notasBaseMagia(s),
-      daSub ? (sempre ? `${sub.nome}: sempre preparada, não conta no limite` : `Lista expandida: ${sub.nome}`) : '',
-      s.livro ? 'Fonte: Livro do Jogador' : '',
-    ].filter(Boolean).join('\n'),
-  });
-}
-
-function adicionarDoSRD(id) {
-  const s = MAGIAS.find((m) => m.id === id);
-  if (!s) return;
-  incluirMagia(s, seletor.classeUid);
-  salvarAgora(ficha);
-  desenharSeletor();
-  toast(`${s.nome} adicionada`, 'sucesso');
-}
-
-/** Magias de domínio/juramento que ainda faltam na ficha. */
-function magiasSempreFaltando(c) {
-  const sub = subclasseDe(c);
-  if (sub?.tipoMagias !== 'sempre') return [];
-  const tem = new Set(ficha.magia.lista.filter((m) => m.classeUid === c.uid).map((m) => m.srd));
-  return magiasDaSubclasse(c).filter((m) => !tem.has(m.id));
-}
 
 function abaAjuda() {
   const links = ficha.ajuda.links.map((l, i) => {
@@ -2229,7 +1678,7 @@ function trocarPara(nova) {
   definirFicha(nova);
   definirAtual(ficha.id);
   organizando.clear();
-  filtroEtiqueta = '';
+  limparFiltroEtiqueta();
   estavaAcimaDaCarga = null;
   rolagemAntesDaJanela = null;
   render();
@@ -2430,17 +1879,6 @@ async function aoClicar(ev) {
       if (rolagem.extrasOff.has(u)) rolagem.extrasOff.delete(u); else rolagem.extrasOff.add(u);
       return rolarAgora();
     }
-    case 'cj-alvo': {
-      if (!conjAlvo) return;
-      const a = alvo.dataset.alvo;
-      if (a === 'eu') conjAlvo.eu = !conjAlvo.eu;
-      else if (a === 'outro') conjAlvo.outro = !conjAlvo.outro;
-      else if (conjAlvo.comps.has(a)) conjAlvo.comps.delete(a); else conjAlvo.comps.add(a);
-      const ligado = a === 'eu' ? conjAlvo.eu : a === 'outro' ? conjAlvo.outro : conjAlvo.comps.has(a);
-      alvo.setAttribute('aria-pressed', String(ligado));
-      if (a === 'outro') { $('#cj-outro').hidden = !ligado; if (ligado) $('#cj-outro').focus(); }
-      return;
-    }
     case 'rl-dano': {
       const critico = rolagem.naturais?.includes(20);
       if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, uid: rolagem.uid, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
@@ -2449,10 +1887,6 @@ async function aoClicar(ev) {
     }
     case 'rolar-morte':
       return rolarMorte();
-    case 'escolher-arma':
-      return abrirEscolha('arma');
-    case 'escolher-ataque-magia':
-      return abrirEscolha('magia');
     case 'dd-add':
       bandeja.dados[alvo.dataset.f] = (bandeja.dados[alvo.dataset.f] || 0) + 1;
       return desenharBandeja();
@@ -2491,36 +1925,6 @@ async function aoClicar(ev) {
       cp?.acoes.splice(Number(alvo.dataset.k), 1);
       break;
     }
-    case 'es-arma':
-      return adicionarArma(alvo.dataset.id);
-    case 'es-magia':
-      return adicionarAtaqueMagia(alvo.dataset.id);
-    case 'es-magia-info':
-      adicionarAtaqueMagia(alvo.dataset.id);
-      return $('#info-magia').close();
-    case 'info-magia': {
-      const m = ficha.magia.lista[Number(alvo.dataset.i)];
-      if (!m) return;
-      return abrirInfoMagia(MAGIAS.find((x) => x.id === m.srd), m);
-    }
-    case 'conjurar':
-      return abrirConjurar(Number(alvo.dataset.i));
-    case 'conjurar-com':
-      return conjurar(Number(alvo.dataset.i), alvo.dataset.fonte);
-    case 'info-srd':
-      return abrirInfoMagia(MAGIAS.find((x) => x.id === alvo.dataset.id), null);
-    case 'abrir-opcoes': {
-      const g = grupoPorId(alvo.dataset.g);
-      if (!g) return;
-      const c = classePorUid(alvo.dataset.classe);
-      const qtd = c ? g.qtd(Number(c.nivel) || 0, c) : g.qtd(get('nivelTotal'));
-      return abrirEscolha('opcao', {
-        grupo: g, classeUid: alvo.dataset.classe || '', titulo: g.nome,
-        sub: `${c ? `${nomeClasse(c)} nível ${c.nivel}` : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
-      });
-    }
-    case 'es-opcao':
-      return escolherOpcao(alvo.dataset.id);
     case 'adicionar': {
       const lista = lerCaminho(ficha, alvo.dataset.lista);
       const item = novoItem(alvo.dataset.lista, alvo);
@@ -2528,7 +1932,7 @@ async function aoClicar(ev) {
       if (alvo.dataset.lista === 'magia.lista') {
         // A magia nova (em branco) precisa aparecer: abre o nível dela se estiver recolhido
         // e, com um filtro de etiqueta ligado, já nasce com essa etiqueta.
-        for (const k of [...recolhidos]) if (k.startsWith(`${ficha.id}:`) && k.endsWith(`:${item.nivel}`)) alternarRecolhido(k);
+        mostrarNivel(item.nivel);
         if (filtroEtiqueta) item.tags = [filtroEtiqueta];
       }
       salvarAgora(ficha);
@@ -2623,24 +2027,6 @@ async function aoClicar(ev) {
     }
     case 'excluir-personagem':
       return excluirDaLista(alvo.dataset.id);
-    case 'espaco': {
-      const n = Number(alvo.dataset.nivel);
-      const e = ficha.magia.espacos[n];
-      const k = Number(alvo.dataset.k);
-      const usados = Math.min(e.usados, calc.espaco(n));
-      e.usados = k < usados ? k : k + 1;
-      break;
-    }
-    case 'pacto': {
-      const k = Number(alvo.dataset.k);
-      const usados = Math.min(ficha.magia.pactoUsados, calc.pacto().total);
-      ficha.magia.pactoUsados = k < usados ? k : k + 1;
-      break;
-    }
-    case 'recuperar-espacos':
-      for (const e of ficha.magia.espacos) e.usados = 0;
-      toast('Espaços de magia recuperados', 'sucesso');
-      break;
     case 'escolher-foto':
       return $('#arquivo-foto')?.click();
     case 'ajustar-foto':
@@ -2662,20 +2048,6 @@ async function aoClicar(ev) {
       });
       return;
     }
-    case 'magias-subclasse': {
-      const c = calc.classe(alvo.dataset.classe);
-      const faltam = c ? magiasSempreFaltando(c) : [];
-      for (const m of faltam) incluirMagia(m, c.uid);
-      toast(`${faltam.length} magia${faltam.length > 1 ? 's' : ''} de ${subclasseDe(c)?.nome} adicionada${faltam.length > 1 ? 's' : ''}, já preparadas`, 'sucesso');
-      break;
-    }
-    case 'abrir-seletor':
-      return abrirSeletor(alvo.dataset.classe || '');
-    case 'sel-nivel':
-      seletor.nivel = alvo.dataset.nivel;
-      return desenharSeletor();
-    case 'sel-adicionar':
-      return adicionarDoSRD(alvo.dataset.id);
     case 'organizar': {
       const chave = alvo.dataset.chave;
       if (organizando.has(chave)) organizando.delete(chave);
@@ -2690,40 +2062,6 @@ async function aoClicar(ev) {
       [arr[i], arr[j]] = [arr[j], arr[i]];
       break;
     }
-    case 'mover-magia':
-      moverMagia(Number(alvo.dataset.i), Number(alvo.dataset.dir));
-      break;
-    case 'recolher-nivel':
-      alternarRecolhido(alvo.dataset.k);
-      return render();
-    case 'mostrar-ocultas':
-      for (const m of ficha.magia.lista) m.oculta = false;
-      toast('Magias ocultas voltaram a aparecer', 'sucesso');
-      break;
-    case 'ocultar-nivel': {
-      const magias = alvo.dataset.is.split(',').map((j) => ficha.magia.lista[Number(j)]).filter(Boolean);
-      const ocultar = magias.some((m) => !m.oculta);
-      for (const m of magias) m.oculta = ocultar;
-      break;
-    }
-    case 'ocultar-magia': {
-      const m = ficha.magia.lista[Number(alvo.dataset.i)];
-      m.oculta = !m.oculta;
-      break;
-    }
-    case 'etiqueta-magia': {
-      const m = ficha.magia.lista[Number(alvo.dataset.i)];
-      const tag = alvo.dataset.tag;
-      m.tags = (m.tags || []).includes(tag) ? m.tags.filter((t) => t !== tag) : [...(m.tags || []), tag];
-      break;
-    }
-    case 'filtrar':
-      filtroEtiqueta = filtroEtiqueta === alvo.dataset.tag ? '' : alvo.dataset.tag;
-      return render();
-    case 'recuperar-pacto':
-      ficha.magia.pactoUsados = 0;
-      toast('Espaços de pacto recuperados', 'sucesso');
-      break;
     case 'compartilhar':
       return abrirCompartilhar();
     case 'cp-copiar':
@@ -3120,273 +2458,7 @@ function rolarTeste(tipo, arg) {
   return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg) });
 }
 
-// ---------- ataques prontos: armas, magias e sopro ----------
-
-/** Magias do Livro do Jogador que causam dano (fora do SRD): só os números, para montar o ataque. */
-const ATAQUES_LIVRO = {
-  'phb-thorn-whip': { tipo: 'perfurante', ataque: 'corpo', porNivel: { 1: '1d6' } },
-  'phb-witch-bolt': { tipo: 'elétrico', ataque: 'distancia', dano: '1d12' },
-  'phb-chromatic-orb': { tipo: 'à escolha', ataque: 'distancia', dano: '3d8' },
-  'phb-ray-of-sickness': { tipo: 'veneno', ataque: 'distancia', dano: '2d8' },
-  'phb-arms-of-hadar': { tipo: 'necrótico', resist: 'for', dano: '2d6' },
-  'phb-dissonant-whispers': { tipo: 'psíquico', resist: 'sab', dano: '3d6' },
-  'phb-hail-of-thorns': { tipo: 'perfurante', resist: 'des', dano: '1d10' },
-  'phb-searing-smite': { tipo: 'fogo', dano: '1d6' },
-  'phb-thunderous-smite': { tipo: 'trovão', dano: '2d6' },
-  'phb-wrathful-smite': { tipo: 'psíquico', dano: '1d6' },
-  'phb-hex': { tipo: 'necrótico', dano: '1d6' },
-  'phb-cloud-of-daggers': { tipo: 'cortante', dano: '4d4' },
-  'phb-hunger-of-hadar': { tipo: 'frio', dano: '2d6' },
-  'phb-lightning-arrow': { tipo: 'elétrico', ataque: 'distancia', dano: '4d8' },
-  'phb-blinding-smite': { tipo: 'radiante', dano: '3d8' },
-  'phb-crusader-s-mantle': { tipo: 'radiante', dano: '1d4' },
-  'phb-elemental-weapon': { tipo: 'à escolha', dano: '1d4' },
-  'phb-conjure-barrage': { tipo: 'da arma', resist: 'des', dano: '3d8' },
-  'phb-staggering-smite': { tipo: 'psíquico', dano: '4d6' },
-  'phb-destructive-wave': { tipo: 'trovão', resist: 'con', dano: '5d6' },
-  'phb-banishing-smite': { tipo: 'força', dano: '5d10' },
-  'phb-conjure-volley': { tipo: 'da arma', resist: 'des', dano: '8d8' },
-  'phb-tsunami': { tipo: 'contundente', resist: 'for', dano: '6d10' },
-};
-const ataqueDeMagia = (id) => ATAQUES_MAGIA_SRD[id] || ATAQUES_LIVRO[id];
-const CLASSES_MARCIAIS = new Set(['barbaro', 'guerreiro', 'paladino', 'patrulheiro']);
-
-let escolha = { tipo: '', busca: '' };
-
-function abrirEscolha(tipo, extra = {}) {
-  escolha = { tipo, busca: '', ...extra };
-  const titulos = {
-    arma: ['Arma da lista', 'Acerto e dano calculados com seus atributos e proficiência.'],
-    magia: ['Magia ou sopro', 'Magias que causam dano. As suas aparecem primeiro.'],
-    criatura: ['Familiar ou companheiro', 'Criaturas do SRD com CA, PV e ataques prontos. Você pode editar tudo depois.'],
-  };
-  const [t, s] = titulos[tipo] || [extra.titulo, extra.sub];
-  $('#es-titulo').textContent = t;
-  $('#es-sub').textContent = s || '';
-  $('#es-busca').value = '';
-  $('#es-busca').hidden = tipo === 'opcao' && (extra.grupo?.itens.length || 0) < 12;
-  desenharEscolha();
-  $('#escolha').showModal();
-}
-
-function itemEscolha(acao, id, nome, detalhe, { feito = false, bloqueio = '', extra = '' } = {}) {
-  return `
-    <li class="sel-item ${bloqueio ? 'bloqueado' : ''}">
-      <div class="sel-texto">
-        <b>${esc(nome)}</b>
-        ${detalhe ? `<small>${esc(detalhe)}</small>` : ''}
-        ${bloqueio ? `<small class="aviso-lista">${esc(bloqueio)}</small>` : ''}
-        ${extra}
-      </div>
-      <button type="button" class="botao ${feito ? '' : 'destaque'}" data-acao="${acao}" data-id="${esc(id)}" ${feito || bloqueio ? 'disabled' : ''}>${feito ? '✓' : '+'}</button>
-    </li>`;
-}
-
-function desenharEscolha() {
-  const busca = escolha.busca.trim().toLowerCase();
-  const confere = (...textos) => !busca || textos.some((t) => String(t || '').toLowerCase().includes(busca));
-  let html = '';
-  if (escolha.tipo === 'arma') {
-    const grupos = [['Armas simples', (a) => a.simples], ['Armas marciais', (a) => !a.simples]];
-    for (const [titulo, filtro] of grupos) {
-      const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo));
-      if (!itens.length) continue;
-      html += `<li class="subtitulo"><span>${titulo}</span></li>`;
-      html += itens.map((a) => itemEscolha('es-arma', a.id, a.nome,
-        `${a.dano}${a.versatil ? ` (${a.versatil} com as duas mãos)` : ''} ${a.tipo}${a.propriedades ? ` · ${a.propriedades}` : ''}`)).join('');
-    }
-  } else if (escolha.tipo === 'magia') {
-    if (ficha.racaId === 'draconato' && confere('Arma de Sopro', 'sopro')) {
-      const anc = ancestralDraconato();
-      html += '<li class="subtitulo"><span>Raça</span></li>';
-      html += itemEscolha('es-magia', 'sopro', 'Arma de Sopro',
-        anc ? anc.efeito : 'Escolha sua ancestralidade dracônica na aba Características.',
-        { feito: ficha.ataques.some((a) => a.origem === 'sopro') });
-    }
-    const jaTem = new Set(ficha.ataques.map((a) => a.origem));
-    const minhas = ficha.magia.lista.filter((m) => m.srd && ataqueDeMagia(m.srd));
-    const idsMinhas = new Set(minhas.map((m) => m.srd));
-    const linha = (s) => {
-      const d = ataqueDeMagia(s.id);
-      const modo = d.ataque ? `ataque ${d.ataque === 'corpo' ? 'corpo a corpo' : 'à distância'}` : d.resist ? `resistência de ${nomeAtr(d.resist)}` : 'dano extra';
-      const dano = d.porNivel ? d.porNivel[1] : d.dano;
-      return itemEscolha('es-magia', s.id, s.nome, `${s.nivel === 0 ? 'Truque' : `${s.nivel}º nível`} · ${dano} ${d.tipo} · ${modo}`, { feito: jaTem.has(`magia:${s.id}`) });
-    };
-    const suas = MAGIAS.filter((s) => idsMinhas.has(s.id) && confere(s.nome, s.en, s.alt));
-    if (suas.length) html += `<li class="subtitulo"><span>Suas magias</span></li>${suas.map(linha).join('')}`;
-    const outras = busca ? MAGIAS.filter((s) => !idsMinhas.has(s.id) && ataqueDeMagia(s.id) && confere(s.nome, s.en, s.alt)) : [];
-    if (outras.length) html += `<li class="subtitulo"><span>Outras magias</span></li>${outras.map(linha).join('')}`;
-    if (!busca) html += '<li class="vazio">Busque para ver outras magias de dano.</li>';
-  } else if (escolha.tipo === 'criatura') {
-    html = linhasCriaturas(confere);
-  } else if (escolha.tipo === 'opcao') {
-    const { grupo, classeUid } = escolha;
-    const c = classePorUid(classeUid);
-    const atuais = escolhasDe(grupo, classeUid);
-    html = grupo.itens.filter((x) => confere(x.nome, x.efeito)).map((x) => itemEscolha('es-opcao', x.id, x.nome,
-      `${x.efeito}${x.custo ? ` (${x.custo} ${x.custo === 1 ? 'ponto' : 'pontos'} de feitiçaria)` : ''}`,
-      { feito: atuais.includes(x.id), bloqueio: bloqueioOpcao(x, c) })).join('');
-  }
-  $('#es-lista').innerHTML = html || '<li class="vazio">Nada encontrado.</li>';
-}
-
-function adicionarArma(id) {
-  const w = ARMAS.find((a) => a.id === id);
-  if (!w) return;
-  const usaDes = w.distancia || (w.acuidade && get('mod', 'des') > get('mod', 'for'));
-  const prof = w.simples || ficha.classes.some((c) => CLASSES_MARCIAIS.has(c.classe));
-  ficha.ataques.push({
-    uid: novoUid(), nome: w.nome, origem: `arma:${w.id}`, atr: usaDes ? 'des' : 'for', prof, bonus: 0,
-    dano: w.dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,
-    descricao: [w.propriedades, w.versatil ? `Versátil: ${w.versatil} com as duas mãos` : ''].filter(Boolean).join('. '),
-  });
-  salvarAgora(ficha);
-  render();
-  $('#escolha').close();
-  toast(`${w.nome} adicionada aos ataques`, 'sucesso');
-}
-
-function ancestralDraconato() {
-  const id = ficha.escolhasRaca?.['ancestral-draconato']?.[0];
-  return ANCESTRAIS.find((x) => x.id === id) || null;
-}
-
-function adicionarAtaqueMagia(id) {
-  if (id === 'sopro') {
-    const anc = ancestralDraconato();
-    ficha.ataques.push({
-      uid: novoUid(), nome: `Arma de Sopro${anc ? ` (${anc.nome})` : ''}`, origem: 'sopro', atr: 'nenhum', prof: false, bonus: 0,
-      modo: 'resist', resistAtr: anc?.resist || 'des', escala: 'sopro', dano: '2d6', tipoDano: anc?.dano || '',
-      somarMod: false, bonusDano: 0,
-      descricao: `${anc ? (anc.forma === 'linha' ? 'Linha de 1,5 × 9 m' : 'Cone de 4,5 m') : 'Escolha a ancestralidade na aba Características'}. Metade do dano se passar na resistência. Uma vez por descanso curto ou longo.`,
-    });
-  } else {
-    const s = MAGIAS.find((m) => m.id === id);
-    const d = ataqueDeMagia(id);
-    if (!s || !d) return;
-    const minha = ficha.magia.lista.find((m) => m.srd === id);
-    const conj = ficha.classes.find((c) => c.uid === minha?.classeUid) || ficha.classes.find((c) => c.conj !== 'nenhuma') || ficha.classes[0];
-    const valores = d.porNivel ? Object.values(d.porNivel) : [];
-    const raios = valores.length > 1 && new Set(valores).size === 1;
-    const ataque = d.ataque || (id === 'scorching-ray' ? 'distancia' : '');
-    ficha.ataques.push({
-      uid: novoUid(), nome: s.nome, origem: `magia:${id}`, classeUid: conj?.uid || '', atr: 'conj', prof: true, bonus: 0,
-      modo: ataque ? 'ataque' : d.resist ? 'resist' : 'auto', resistAtr: d.resist || 'des',
-      escala: d.porNivel ? (raios ? 'raios' : 'truque') : '', vezes: id === 'scorching-ray' ? 3 : 1,
-      dano: d.porNivel ? d.porNivel[1] : d.dano, tipoDano: d.tipo, somarMod: false, bonusDano: 0, distancia: ataque === 'distancia',
-      descricao: [s.alcance ? `Alcance ${s.alcance}` : '', s.nivel > 0 ? 'Dano no nível mais baixo; veja a descrição para conjurar em nível maior' : ''].filter(Boolean).join('. '),
-    });
-  }
-  salvarAgora(ficha);
-  render();
-  $('#escolha').close();
-  toast('Ataque adicionado', 'sucesso');
-}
-
-// ---------- escolher opção de classe ou raça (o resto está em abas/escolhas.js) ----------
-
-function escolherOpcao(id) {
-  const { grupo, classeUid } = escolha;
-  const c = classePorUid(classeUid);
-  const dono = c ? (c.escolhas ||= {}) : (ficha.escolhasRaca ||= {});
-  const lista = dono[grupo.id] ||= [];
-  const qtd = c ? grupo.qtd(Number(c.nivel) || 0, c) : grupo.qtd(get('nivelTotal'));
-  if (lista.includes(id)) return;
-  if (qtd === 1) lista.length = 0;
-  else if (lista.length >= qtd) return toast(`Você já tem ${qtd}. Remova uma para trocar.`, 'aviso');
-  lista.push(id);
-  // A ancestralidade muda o tipo de dano e a resistência do sopro já adicionado.
-  if (grupo.id === 'ancestral-draconato') {
-    const anc = ancestralDraconato();
-    for (const a of ficha.ataques.filter((x) => x.origem === 'sopro')) {
-      a.nome = `Arma de Sopro (${anc.nome})`;
-      a.tipoDano = anc.dano;
-      a.resistAtr = anc.resist;
-    }
-  }
-  salvarAgora(ficha);
-  render();
-  if (lista.length >= qtd) $('#escolha').close();
-  else desenharEscolha();
-  toast(`${grupo.itens.find((x) => x.id === id)?.nome || 'Opção'} escolhida`, 'sucesso');
-}
-
-
-// ---------- descrição das magias ----------
-
-let descricoesSRD = null;
-
-// Formatação simples das descrições: **negrito**, listas (- ), tabelas (| a | b |) e títulos (#####).
-function realcar(t) {
-  return esc(t).replace(/\*\*\*(.+?)\*\*\*/g, '<b>$1</b>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-}
-
-function textoRico(linhas) {
-  const html = [];
-  let i = 0;
-  while (i < linhas.length) {
-    const l = linhas[i];
-    if (l.startsWith('|')) {
-      const linhasTab = [];
-      while (i < linhas.length && linhas[i].startsWith('|')) linhasTab.push(linhas[i++]);
-      const celulas = (x) => x.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
-      const [cab, ...resto] = linhasTab;
-      const corpo = resto.filter((x) => !/^\|[\s|:-]+\|$/.test(x));
-      html.push(`<div class="im-tabela"><table><thead><tr>${celulas(cab).map((c) => `<th>${realcar(c)}</th>`).join('')}</tr></thead><tbody>${corpo.map((x) => `<tr>${celulas(x).map((c) => `<td>${realcar(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
-    } else if (l.startsWith('- ')) {
-      const itens = [];
-      while (i < linhas.length && linhas[i].startsWith('- ')) itens.push(linhas[i++].slice(2));
-      html.push(`<ul>${itens.map((x) => `<li>${realcar(x)}</li>`).join('')}</ul>`);
-    } else {
-      i++;
-      if (!l.trim()) continue;
-      const tit = l.match(/^#+\s*(.+)$/);
-      html.push(tit ? `<h4>${realcar(tit[1])}</h4>` : `<p>${realcar(l)}</p>`);
-    }
-  }
-  return html.join('');
-}
-
-async function abrirInfoMagia(s, minha) {
-  const dlg = $('#info-magia');
-  const nome = s?.nome || minha?.nome || 'Magia';
-  $('#im-titulo').textContent = nome;
-  const nivel = s ? (s.nivel === 0 ? `Truque de ${s.escola.toLowerCase()}` : `${s.nivel}º nível, ${s.escola.toLowerCase()}`) : '';
-  const meta = s ? [
-    ['Tempo', s.tempo], ['Alcance', s.alcance], ['Componentes', s.comp], ['Duração', s.duracao],
-  ].filter(([, v]) => v) : [];
-  const tags = s ? [s.conc ? 'Concentração' : '', s.ritual ? 'Ritual' : ''].filter(Boolean) : [];
-  const d = s && ataqueDeMagia(s.id);
-  $('#im-meta').innerHTML = `
-    ${nivel ? `<p class="dica">${esc(nivel)}${tags.length ? ` · ${tags.join(' · ')}` : ''}</p>` : ''}
-    ${meta.length ? `<dl class="im-dados">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
-    ${minha?.notas?.trim() ? `<p class="im-notas"><b>Suas notas:</b> ${esc(minha.notas.trim())}</p>` : ''}`;
-  const iMinha = minha ? ficha.magia.lista.indexOf(minha) : -1;
-  $('#im-acoes').innerHTML = `
-    ${iMinha >= 0 && podeConjurar(minha) ? `<button type="button" class="botao destaque" data-acao="conjurar" data-i="${iMinha}">${ic('brilho')} Conjurar</button>` : ''}
-    ${d ? `<button type="button" class="botao destaque" data-acao="es-magia-info" data-id="${s.id}" ${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? 'disabled' : ''}>${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? '✓ Já está nos ataques' : '+ Pôr nos ataques'}</button>` : ''}
-    <a class="botao" href="${esc(linkMagia(nome, s?.en || minha?.nomeEn || ''))}" target="_blank" rel="noopener">Buscar em português ↗</a>`;
-  const texto = $('#im-texto');
-  if (!s || s.livro) {
-    texto.innerHTML = `<p class="dica">${s?.livro ? 'Esta magia é do Livro do Jogador e não está no SRD gratuito, então o texto não vem no app.' : 'Magia digitada por você.'} Use o botão de busca para ler a descrição.</p>`;
-  } else {
-    texto.innerHTML = '<p class="dica">Carregando descrição…</p>';
-  }
-  if (!dlg.open) dlg.showModal();
-  if (!s || s.livro) return;
-  try {
-    descricoesSRD ||= await carregarDados('descricoes-pt');
-    const info = descricoesSRD[s.id];
-    if (!info) throw new Error('sem texto');
-    texto.innerHTML = `
-      ${textoRico(info.d)}
-      ${info.h?.length ? `<h3>Em níveis superiores</h3>${textoRico(info.h)}` : ''}
-      ${info.m ? `<p class="dica">Material: ${esc(info.m)}</p>` : ''}
-      <p class="dica im-fonte">Tradução livre do SRD 5.1 (licença CC-BY-4.0). Os nomes seguem a tradução oficial; o texto pode diferir do livro.</p>`;
-  } catch {
-    texto.innerHTML = '<p class="dica">Não consegui carregar a descrição. Use o botão de busca.</p>';
-  }
-}
+// Ataques prontos, janela de escolher opção e descrição das magias: js/magias/ e js/abas/escolhas.js.
 
 
 // ---------- busca na ficha inteira ----------
@@ -3551,7 +2623,7 @@ async function abrirBusca() {
   setTimeout(() => { if (dlg.open) $('#bs-texto').focus({ preventScroll: true }); }, 300);
   if (!descricoesSRD) {
     try {
-      descricoesSRD = await carregarDados('descricoes-pt');
+      await carregarDescricoes();
       if (buscaAberta.termo) desenharBusca();
     } catch { /* sem as descrições, procura só nos nomes */ }
   }
@@ -3942,14 +3014,8 @@ document.addEventListener('paste', (ev) => {
 document.addEventListener('toggle', (ev) => {
   if (ev.target.open) for (const t of $$('textarea', ev.target)) ajustarAltura(t);
 }, true);
-$('#es-busca').addEventListener('input', (ev) => {
-  escolha.busca = ev.target.value;
-  desenharEscolha();
-});
-$('#sel-busca').addEventListener('input', (ev) => {
-  seletor.busca = ev.target.value;
-  desenharSeletor();
-});
+$('#es-busca').addEventListener('input', (ev) => buscarEscolha(ev.target.value));
+$('#sel-busca').addEventListener('input', (ev) => buscarNoSeletor(ev.target.value));
 $('#ed-valor').addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter') {
     ev.preventDefault();

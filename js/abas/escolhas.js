@@ -1,10 +1,12 @@
 // Escolhas de classe e raça (invocações, metamagia, estilos de luta, ancestralidade...)
-// mostradas na aba Características. A janela de escolher (abrir-opcoes, es-opcao) ainda está no app.js.
-import { GRUPOS_OPCOES } from '../dados/opcoes.js';
+// mostradas na aba Características, e a escolha delas na janela de escolher (abrir-opcoes, es-opcao).
+import { GRUPOS_OPCOES, ANCESTRAIS } from '../dados/opcoes.js';
+import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { classePorUid, nomeClasse, get } from '../nucleo/calculos.js';
-import { esc } from '../nucleo/utilidades.js';
+import { $, esc } from '../nucleo/utilidades.js';
+import { escolha, abrirEscolha, itemEscolha, desenharEscolha, registrarLista } from '../nucleo/janela-escolha.js';
 
 /** Grupos de escolha que valem para uma classe da ficha agora. */
 export function gruposDaClasse(c) {
@@ -73,3 +75,56 @@ registrar('tirar-opcao', (alvo) => {
   salvarAgora(ficha);
   desenhar();
 });
+
+// ---------- janela de escolher opção ----------
+
+export function ancestralDraconato() {
+  const id = ficha.escolhasRaca?.['ancestral-draconato']?.[0];
+  return ANCESTRAIS.find((x) => x.id === id) || null;
+}
+
+registrarLista('opcao', (confere, busca, { grupo, classeUid }) => {
+  const c = classePorUid(classeUid);
+  const atuais = escolhasDe(grupo, classeUid);
+  return grupo.itens.filter((x) => confere(x.nome, x.efeito)).map((x) => itemEscolha('es-opcao', x.id, x.nome,
+    `${x.efeito}${x.custo ? ` (${x.custo} ${x.custo === 1 ? 'ponto' : 'pontos'} de feitiçaria)` : ''}`,
+    { feito: atuais.includes(x.id), bloqueio: bloqueioOpcao(x, c) })).join('');
+});
+
+function escolherOpcao(id) {
+  const { grupo, classeUid } = escolha;
+  const c = classePorUid(classeUid);
+  const dono = c ? (c.escolhas ||= {}) : (ficha.escolhasRaca ||= {});
+  const lista = dono[grupo.id] ||= [];
+  const qtd = c ? grupo.qtd(Number(c.nivel) || 0, c) : grupo.qtd(get('nivelTotal'));
+  if (lista.includes(id)) return;
+  if (qtd === 1) lista.length = 0;
+  else if (lista.length >= qtd) return toast(`Você já tem ${qtd}. Remova uma para trocar.`, 'aviso');
+  lista.push(id);
+  // A ancestralidade muda o tipo de dano e a resistência do sopro já adicionado.
+  if (grupo.id === 'ancestral-draconato') {
+    const anc = ancestralDraconato();
+    for (const a of ficha.ataques.filter((x) => x.origem === 'sopro')) {
+      a.nome = `Arma de Sopro (${anc.nome})`;
+      a.tipoDano = anc.dano;
+      a.resistAtr = anc.resist;
+    }
+  }
+  salvarAgora(ficha);
+  desenhar();
+  if (lista.length >= qtd) $('#escolha').close();
+  else desenharEscolha();
+  toast(`${grupo.itens.find((x) => x.id === id)?.nome || 'Opção'} escolhida`, 'sucesso');
+}
+
+registrar('abrir-opcoes', (alvo) => {
+  const g = grupoPorId(alvo.dataset.g);
+  if (!g) return;
+  const c = classePorUid(alvo.dataset.classe);
+  const qtd = c ? g.qtd(Number(c.nivel) || 0, c) : g.qtd(get('nivelTotal'));
+  return abrirEscolha('opcao', {
+    grupo: g, classeUid: alvo.dataset.classe || '', titulo: g.nome,
+    sub: `${c ? `${nomeClasse(c)} nível ${c.nivel}` : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
+  });
+});
+registrar('es-opcao', (alvo) => escolherOpcao(alvo.dataset.id));
