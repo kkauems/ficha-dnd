@@ -1,0 +1,25 @@
+## Economia de contexto (obrigatório)
+
+- Uma funcionalidade por conversa (ex.: atributos e modificadores, perícias, inventário, magias, rolagem de dados, salvar/carregar). Ao terminar, atualize notas/estado.md e sugira conversa nova.
+- Código dividido em arquivos pequenos por responsabilidade (componentes, lógica de regras, estilos, dados). Nenhum arquivo de código acima de ~300 linhas.
+- Edições pontuais no trecho necessário; nunca reescreva um arquivo inteiro sem pedido explícito.
+- Dados do jogo (classes, raças, magias, itens, tabelas) ficam em arquivos JSON em data/. Nunca leia esses arquivos inteiros: use grep ou leia só a entrada necessária.
+- Verificação por testes e console (erros, valores calculados), não por capturas de tela. Captura só quando o problema for visual, reduzida e uma por vez.
+- Não releia arquivos que já estão no contexto. Saídas de build/test: só as últimas linhas ou os erros (tail/grep).
+- Modelo: Sonnet para interface, estilos, dados e correções simples. Opus só para decisões de arquitetura ou lógica de regras complicada.
+
+## Mapa do projeto
+- App web estático (PWA), HTML + CSS + JS puro com ES modules. Sem build, sem npm, sem dependências.
+- `index.html`: casca da página; carrega `js/tema.js` e `js/app.js` (módulo de entrada).
+- `js/app.js` (~6000 linhas, dividir): telas, abas, eventos, PDF, dados, busca, modo mesa, subir de nível. Seções marcadas com `// ---------- nome ----------` (use `grep -n '^// ----------' js/app.js`).
+- `js/regras.js`: regras e tabelas (atributos, perícias, classes, raças, espaços de magia, condições).
+- `js/mestre.js`: modo mestre. `js/armazenamento.js`: salvar/carregar (localStorage), backup JSON, vários personagens.
+- Outros módulos em `js/`: efeitos (magias ativas), compartilhar (link/QR), guia, interface (toasts/confirmação), recorte (foto), icones, tema.
+- `js/dados/*.js`: dados do jogo como módulos JS. ATENÇÃO: srd, descricoes, descricoes-pt, monstros, criaturas, livro e ataques-magia são UMA linha gigante (até 300 KB). Não use grep/cat direto nesses arquivos; use `grep -o '"id":"fireball"[^}]*' arquivo | head -c 2000`.
+- `js/lib`, `js/vendor`: bibliotecas de terceiros (qrcode, jsPDF, html2canvas). Nunca abrir.
+- `css/estilo.css` (~1900 linhas, dividir): estilos, seções `/* ---------- nome ---------- */`.
+- `ferramentas/*.py`: geradores dos dados a partir do SRD (ver README).
+- `sw.js`: service worker offline. Ao mudar qualquer arquivo do app, aumente `VERSAO` em `sw.js`.
+- Rodar: `python3 -m http.server 8000` e abrir http://localhost:8000.
+- Testar: ainda não há testes automatizados. Por enquanto, abrir com Playwright e checar erros do console (`pageerror` e `console.error`).
+- Estado e pendências: `notas/estado.md`.
