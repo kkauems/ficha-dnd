@@ -1,0 +1,46 @@
+// Aba Perícias: proficiência (nenhuma, proficiente, especialista), percepção passiva e idiomas.
+import { PERICIAS } from '../regras.js';
+import { ic } from '../icones.js';
+import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { registrar } from '../nucleo/acoes.js';
+import { nomeAtr } from '../nucleo/utilidades.js';
+import { texto } from '../nucleo/campos.js';
+
+const SIMBOLO_PROF = ['○', '●', '◆'];
+const TITULO_PROF = ['Sem proficiência', 'Proficiente', 'Especialista (dobro)'];
+
+export function abaPericias() {
+  const linhas = PERICIAS.map((p) => {
+    const nivel = ficha.pericias[p.id] || 0;
+    return `
+      <li>
+        <button class="linha-pericia nivel-${nivel}" data-acao="ciclar-pericia" data-id="${p.id}" aria-label="${p.nome}: ${TITULO_PROF[nivel]}">
+          <span class="simbolo">${SIMBOLO_PROF[nivel]}</span>
+          <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small></span>
+          <span class="bonus" data-calc="pericia:${p.id}"></span>
+        </button>
+        <button class="dado" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" aria-label="Rolar ${p.nome}">${ic('dado')}</button>
+      </li>`;
+  }).join('');
+
+  return `
+    <section class="cartao destaque-linha">
+      <div class="numero-grande"><span data-calc="passiva"></span><small>Percepção passiva</small></div>
+      <div class="numero-grande"><span data-calc="prof"></span><small>Proficiência</small></div>
+    </section>
+    <section class="cartao">
+      <h2>Perícias</h2>
+      <p class="dica">Toque para alternar: ○ nenhuma · ● proficiente · ◆ especialista</p>
+      <ul class="lista-pericias">${linhas}</ul>
+    </section>
+    <section class="cartao">
+      ${texto('proficiencias', 'Outras proficiências e idiomas', 4)}
+    </section>`;
+}
+
+registrar('ciclar-pericia', (alvo) => {
+  const id = alvo.dataset.id;
+  ficha.pericias[id] = ((ficha.pericias[id] || 0) + 1) % 3;
+  salvarAgora(ficha);
+  desenhar();
+});

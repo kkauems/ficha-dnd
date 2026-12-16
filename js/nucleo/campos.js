@@ -1,0 +1,70 @@
+// Campos de formulário ligados à ficha (data-campo="caminho") e listas que mudam de ordem.
+// O app.js trata a edição (aoEditar) e as ações organizar/mover.
+import { ficha } from './estado.js';
+import { esc, lerCaminho } from './utilidades.js';
+
+// Listas em modo de organizar (estado só da tela, não vai para o backup).
+export const organizando = new Set();
+
+export function campo(caminho, { rotulo, tipo = 'text', min, max, classe = '', placeholder = '', modo, rerender } = {}) {
+  const valor = lerCaminho(ficha, caminho);
+  const attrs = [
+    `data-campo="${caminho}"`,
+    `type="${tipo}"`,
+    `value="${esc(valor)}"`,
+    placeholder ? `placeholder="${esc(placeholder)}"` : '',
+    min !== undefined ? `min="${min}"` : '',
+    max !== undefined ? `max="${max}"` : '',
+    modo ? `inputmode="${modo}"` : '',
+    tipo === 'number' ? 'data-tipo="num"' : '',
+    rerender ? 'data-rerender' : '',
+    'autocomplete="off"',
+  ].filter(Boolean).join(' ');
+  const input = `<input ${attrs}>`;
+  return rotulo ? `<label class="campo ${classe}"><span>${rotulo}</span>${input}</label>` : input;
+}
+
+/** A caixa cresce com o texto (até 60% da tela; depois rola por dentro). */
+export function ajustarAltura(t) {
+  if (!t.offsetParent) return;
+  t.style.height = 'auto';
+  const max = Math.round(window.innerHeight * 0.6);
+  const alvo = t.scrollHeight + 2;
+  t.style.height = `${Math.min(alvo, max)}px`;
+  t.classList.toggle('rolando', alvo > max);
+}
+
+export function texto(caminho, rotulo, linhas = 5) {
+  return `<label class="campo"><span>${rotulo}</span><textarea data-campo="${caminho}" rows="${linhas}">${esc(lerCaminho(ficha, caminho))}</textarea></label>`;
+}
+
+export function selecao(caminho, opcoes, { rotulo, rerender } = {}) {
+  const atual = String(lerCaminho(ficha, caminho));
+  const ops = opcoes.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === atual ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const sel = `<select data-campo="${caminho}" ${rerender ? 'data-rerender' : ''}>${ops}</select>`;
+  return rotulo ? `<label class="campo"><span>${rotulo}</span>${sel}</label>` : sel;
+}
+
+export function marcador(caminho, rotulo) {
+  const v = lerCaminho(ficha, caminho);
+  return `<label class="marcador"><input type="checkbox" data-campo="${caminho}" data-tipo="bool" ${v ? 'checked' : ''}><span>${rotulo}</span></label>`;
+}
+
+/**
+ * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
+ * versão compacta (só o nome, com ↑ ↓). A ordem é a mesma em todo o app e no PDF.
+ */
+export function ordenavel(lista, html) {
+  const itens = lerCaminho(ficha, lista) || [];
+  if (itens.length < 2) { organizando.delete(lista); return html; }
+  const modo = organizando.has(lista);
+  const nome = (x) => x.nome || x.titulo || x.url || 'Sem nome';
+  const barra = `<div class="barra-lista"><span class="dica">${modo ? 'Use ↑ ↓ para mudar a ordem.' : ''}</span><button class="link" data-acao="organizar" data-chave="${esc(lista)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
+  if (!modo) return barra + html;
+  return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
+    <li><span>${esc(nome(x))}</span>
+      <div class="controles-ordem">
+        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
+        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
+      </div></li>`).join('')}</ul>`;
+}
