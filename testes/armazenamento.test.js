@@ -1,4 +1,5 @@
 // Testes de normalizar() em js/armazenamento.js: fichas antigas e dados estragados viram fichas válidas.
+import './apoio/fetch-local.js'; // regras.js lê data/regras.json
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizar } from '../js/armazenamento.js';

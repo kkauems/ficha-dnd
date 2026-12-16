@@ -1,4 +1,5 @@
 // Testes do registro de ações (js/nucleo/acoes.js) e do estado compartilhado (js/nucleo/estado.js).
+import './apoio/fetch-local.js'; // regras.js lê data/regras.json
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { registrar, temAcao, executar } from '../js/nucleo/acoes.js';

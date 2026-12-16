@@ -1,4 +1,9 @@
 // Regras e dados de D&D 5e (SRD 5.1) usados pela ficha.
+// As tabelas (classes, raças, espaços de magia, condições, exaustão, Fonte de Magia) ficam em data/regras.json.
+
+import { carregarDados } from './dados/carregar.js';
+
+const T = await carregarDados('regras');
 
 export const ATRIBUTOS = [
   { id: 'for', sigla: 'FOR', nome: 'Força' },
@@ -57,34 +62,13 @@ export const TIPOS_CONJURACAO = [
   ['pacto', 'Magia de pacto (Bruxo)'],
 ];
 
-export const CLASSES = [
-  { id: 'artifice', nome: 'Artífice', dv: 'd8', conj: 'meia-cima', atrConj: 'int' },
-  { id: 'barbaro', nome: 'Bárbaro', dv: 'd12', conj: 'nenhuma', atrConj: 'int' },
-  { id: 'bardo', nome: 'Bardo', dv: 'd8', conj: 'completa', atrConj: 'car' },
-  { id: 'bruxo', nome: 'Bruxo', dv: 'd8', conj: 'pacto', atrConj: 'car' },
-  { id: 'clerigo', nome: 'Clérigo', dv: 'd8', conj: 'completa', atrConj: 'sab' },
-  { id: 'druida', nome: 'Druida', dv: 'd8', conj: 'completa', atrConj: 'sab' },
-  { id: 'feiticeiro', nome: 'Feiticeiro', dv: 'd6', conj: 'completa', atrConj: 'car' },
-  { id: 'guerreiro', nome: 'Guerreiro', dv: 'd10', conj: 'nenhuma', atrConj: 'int' },
-  { id: 'ladino', nome: 'Ladino', dv: 'd8', conj: 'nenhuma', atrConj: 'int' },
-  { id: 'mago', nome: 'Mago', dv: 'd6', conj: 'completa', atrConj: 'int' },
-  { id: 'monge', nome: 'Monge', dv: 'd8', conj: 'nenhuma', atrConj: 'sab' },
-  { id: 'paladino', nome: 'Paladino', dv: 'd10', conj: 'meia', atrConj: 'car' },
-  { id: 'patrulheiro', nome: 'Patrulheiro', dv: 'd10', conj: 'meia', atrConj: 'sab' },
-  { id: 'outra', nome: 'Outra', dv: 'd8', conj: 'nenhuma', atrConj: 'int' },
-];
+/** Classes; resist (testes de resistência da classe) vai para RESISTENCIAS_CLASSE. */
+export const CLASSES = T.classes.map(({ resist, ...c }) => c);
 
 export const classePorId = (id) => CLASSES.find((c) => c.id === id);
 
 /** Espaços de magia por nível de conjurador (1-20), do 1º ao 9º círculo. */
-const TABELA_ESPACOS = [
-  [],
-  [2], [3], [4, 2], [4, 3], [4, 3, 2], [4, 3, 3], [4, 3, 3, 1], [4, 3, 3, 2],
-  [4, 3, 3, 3, 1], [4, 3, 3, 3, 2], [4, 3, 3, 3, 2, 1], [4, 3, 3, 3, 2, 1],
-  [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1],
-  [4, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 2, 1, 1, 1, 1], [4, 3, 3, 3, 3, 1, 1, 1, 1],
-  [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1],
-];
+const TABELA_ESPACOS = T.espacos;
 
 const nivelValido = (n) => Math.min(20, Math.max(0, Math.floor(Number(n) || 0)));
 
@@ -250,45 +234,12 @@ export function fichaNova() {
 // ---------- dados do SRD 5.1: raças e classes ----------
 
 /** Raças do SRD 5.1. bonus: aumentos de atributo; escolha: quantos +1 livres. */
-export const RACAS = [
-  { id: 'anao-colina', nome: 'Anão da Colina', desloc: '7,5 m', bonus: { con: 2, sab: 1 },
-    idiomas: 'Comum, Anão',
-    tracos: ['Visão no Escuro (18 m)', 'Resiliência Anã', 'Treinamento Anão em Combate', 'Proficiência com Ferramentas',
-      'Especialização em Rochas', 'Tenacidade Anã (+1 PV por nível)'] },
-  { id: 'alto-elfo', nome: 'Alto Elfo', desloc: '9 m', bonus: { des: 2, int: 1 },
-    idiomas: 'Comum, Élfico e mais um',
-    tracos: ['Visão no Escuro (18 m)', 'Sentidos Aguçados (proficiência em Percepção)', 'Ancestralidade Feérica', 'Transe',
-      'Treinamento Élfico com Armas', 'Truque (um truque de mago, usa INT)'] },
-  { id: 'halfling-pes-leves', nome: 'Halfling Pés-Leves', desloc: '7,5 m', bonus: { des: 2, car: 1 },
-    idiomas: 'Comum, Halfling',
-    tracos: ['Sortudo', 'Bravura', 'Agilidade Halfling', 'Furtividade Natural'] },
-  { id: 'humano', nome: 'Humano', desloc: '9 m', bonus: { for: 1, des: 1, con: 1, int: 1, sab: 1, car: 1 },
-    idiomas: 'Comum e mais um', tracos: [] },
-  { id: 'draconato', nome: 'Draconato', desloc: '9 m', bonus: { for: 2, car: 1 },
-    idiomas: 'Comum, Dracônico',
-    tracos: ['Ancestralidade Dracônica', 'Arma de Sopro', 'Resistência a Dano'] },
-  { id: 'gnomo-rochas', nome: 'Gnomo das Rochas', desloc: '7,5 m', bonus: { int: 2, con: 1 },
-    idiomas: 'Comum, Gnômico',
-    tracos: ['Visão no Escuro (18 m)', 'Esperteza Gnômica', 'Conhecimento de Artífice', 'Engenhoqueiro'] },
-  { id: 'meio-elfo', nome: 'Meio-Elfo', desloc: '9 m', bonus: { car: 2 }, escolha: 2,
-    idiomas: 'Comum, Élfico e mais um',
-    tracos: ['Visão no Escuro (18 m)', 'Ancestralidade Feérica', 'Versatilidade em Perícias (2 perícias)'] },
-  { id: 'meio-orc', nome: 'Meio-Orc', desloc: '9 m', bonus: { for: 2, con: 1 },
-    idiomas: 'Comum, Orc',
-    tracos: ['Visão no Escuro (18 m)', 'Ameaçador (proficiência em Intimidação)', 'Resistência Implacável', 'Ataques Selvagens'] },
-  { id: 'tiefling', nome: 'Tiefling', desloc: '9 m', bonus: { int: 1, car: 2 },
-    idiomas: 'Comum, Infernal',
-    tracos: ['Visão no Escuro (18 m)', 'Resistência Infernal (fogo)', 'Legado Infernal'] },
-];
+export const RACAS = T.racas;
 
 export const racaPorId = (id) => RACAS.find((r) => r.id === id);
 
 /** Testes de resistência em que a classe dá proficiência (só a primeira classe do personagem). */
-export const RESISTENCIAS_CLASSE = {
-  artifice: ['con', 'int'], barbaro: ['for', 'con'], bardo: ['des', 'car'], bruxo: ['sab', 'car'],
-  clerigo: ['sab', 'car'], druida: ['int', 'sab'], feiticeiro: ['con', 'car'], guerreiro: ['for', 'con'],
-  ladino: ['des', 'int'], mago: ['int', 'sab'], monge: ['for', 'des'], paladino: ['sab', 'car'], patrulheiro: ['for', 'des'],
-};
+export const RESISTENCIAS_CLASSE = Object.fromEntries(T.classes.filter((c) => c.resist).map((c) => [c.id, c.resist]));
 
 /** Maior círculo de magia que uma classe conjura no nível dela (regras de 2014). */
 export function circuloMaximo(classe) {
@@ -347,38 +298,9 @@ export const RECURSOS_CLASSE = [
 export const recursoPreset = (id) => RECURSOS_CLASSE.find((r) => r.id === id);
 
 /** Fonte de Magia: custo em pontos para criar um espaço e nível mínimo de feiticeiro. */
-export const FONTE_CRIAR = [
-  { circulo: 1, custo: 2, nivelMin: 2 },
-  { circulo: 2, custo: 3, nivelMin: 3 },
-  { circulo: 3, custo: 5, nivelMin: 5 },
-  { circulo: 4, custo: 6, nivelMin: 7 },
-  { circulo: 5, custo: 7, nivelMin: 9 },
-];
+export const FONTE_CRIAR = T.fonteCriar;
 
-export const CONDICOES = [
-  { id: 'agarrado', nome: 'Agarrado', efeito: 'Deslocamento 0.', regra: ["Seu deslocamento vira 0 e não pode aumentar por nenhum bônus.", "A condição acaba se quem agarra ficar incapacitado.", "Também acaba se um efeito tirar você do alcance de quem agarra (por exemplo, ser arremessado por Onda Trovejante).", "Para escapar, use sua ação: teste de Atletismo (FOR) ou Acrobacia (DES) contra o Atletismo de quem agarra."] },
-  { id: 'amedrontado', nome: 'Amedrontado', efeito: 'Desvantagem em testes e ataques com a fonte do medo à vista; não pode se aproximar dela.', regra: ["Desvantagem em testes de atributo e jogadas de ataque enquanto a fonte do medo estiver à vista.", "Você não pode se mover por vontade própria para mais perto da fonte do medo."] },
-  { id: 'atordoado', nome: 'Atordoado', efeito: 'Incapacitado, não se move, fala com dificuldade. Falha em resistências de FOR e DES; ataques contra você têm vantagem.', regra: ["Você fica incapacitado: sem ações nem reações.", "Não consegue se mover e só fala com dificuldade.", "Falha automaticamente em testes de resistência de Força e Destreza.", "Jogadas de ataque contra você têm vantagem."] },
-  { id: 'caido', nome: 'Caído', efeito: 'Só rasteja. Desvantagem nos seus ataques. Ataques a até 1,5 m têm vantagem contra você; de longe, desvantagem.', regra: ["Seu único movimento é rastejar, a menos que se levante, o que gasta metade do deslocamento.", "Suas jogadas de ataque têm desvantagem.", "Ataques contra você têm vantagem se o atacante estiver a até 1,5 m; se estiver mais longe, têm desvantagem."] },
-  { id: 'cego', nome: 'Cego', efeito: 'Falha em testes que dependem de visão. Seus ataques têm desvantagem; ataques contra você têm vantagem.', regra: ["Você não enxerga e falha automaticamente em qualquer teste que dependa de visão.", "Jogadas de ataque contra você têm vantagem.", "Suas jogadas de ataque têm desvantagem."] },
-  { id: 'contido', nome: 'Contido', efeito: 'Deslocamento 0. Seus ataques e resistências de DES têm desvantagem; ataques contra você têm vantagem.', regra: ["Seu deslocamento vira 0 e não pode aumentar por nenhum bônus.", "Jogadas de ataque contra você têm vantagem.", "Suas jogadas de ataque têm desvantagem.", "Desvantagem em testes de resistência de Destreza."] },
-  { id: 'enfeiticado', nome: 'Enfeitiçado', efeito: 'Não ataca quem o enfeitiçou; essa criatura tem vantagem em testes sociais com você.', regra: ["Você não pode atacar quem o enfeitiçou nem mirá-lo com habilidades ou magias que causem dano.", "Quem o enfeitiçou tem vantagem em testes de atributo para interagir socialmente com você."] },
-  { id: 'envenenado', nome: 'Envenenado', efeito: 'Desvantagem em jogadas de ataque e testes de atributo.', regra: ["Desvantagem em jogadas de ataque e testes de atributo."] },
-  { id: 'incapacitado', nome: 'Incapacitado', efeito: 'Não pode fazer ações nem reações.', regra: ["Você não pode fazer ações nem reações."] },
-  { id: 'inconsciente', nome: 'Inconsciente', efeito: 'Incapacitado, cai e larga o que segura. Falha em resistências de FOR e DES; ataques a até 1,5 m que acertam são críticos.', regra: ["Você fica incapacitado, não se move nem fala e não percebe o que acontece ao redor.", "Larga o que estiver segurando e cai (condição Caído).", "Falha automaticamente em testes de resistência de Força e Destreza.", "Jogadas de ataque contra você têm vantagem.", "Um ataque que acerta vindo de até 1,5 m é um acerto crítico."] },
-  { id: 'invisivel', nome: 'Invisível', efeito: 'Seus ataques têm vantagem; ataques contra você têm desvantagem.', regra: ["Ninguém consegue ver você sem ajuda de magia ou sentido especial. Para se esconder, você conta como em escuridão total, mas ainda dá para notar onde está pelo barulho ou pelos rastros.", "Jogadas de ataque contra você têm desvantagem.", "Suas jogadas de ataque têm vantagem."] },
-  { id: 'paralisado', nome: 'Paralisado', efeito: 'Incapacitado, não se move nem fala. Falha em resistências de FOR e DES; ataques a até 1,5 m que acertam são críticos.', regra: ["Você fica incapacitado e não consegue se mover nem falar.", "Falha automaticamente em testes de resistência de Força e Destreza.", "Jogadas de ataque contra você têm vantagem.", "Um ataque que acerta vindo de até 1,5 m é um acerto crítico."] },
-  { id: 'petrificado', nome: 'Petrificado', efeito: 'Vira pedra: incapacitado, resistência a todo dano, imune a veneno e doença.', regra: ["Você vira uma substância sólida e inanimada, geralmente pedra, junto com o que veste e carrega que não seja mágico. Seu peso fica dez vezes maior e você para de envelhecer.", "Fica incapacitado, não se move nem fala e não percebe o que acontece ao redor.", "Jogadas de ataque contra você têm vantagem.", "Falha automaticamente em testes de resistência de Força e Destreza.", "Tem resistência a todo tipo de dano.", "É imune a veneno e doença; um veneno ou doença que já estava agindo fica suspenso, mas não é curado."] },
-  { id: 'surdo', nome: 'Surdo', efeito: 'Falha em testes que dependem de audição.', regra: ["Você não ouve e falha automaticamente em qualquer teste que dependa de audição."] },
-];
+export const CONDICOES = T.condicoes;
 
 /** Efeitos acumulados da exaustão, do nível 1 ao 6. */
-export const EXAUSTAO = [
-  'Sem exaustão.',
-  'Desvantagem em testes de atributo.',
-  'Deslocamento reduzido à metade.',
-  'Desvantagem em ataques e testes de resistência.',
-  'PV máximo reduzido à metade.',
-  'Deslocamento 0.',
-  'Morte.',
-];
+export const EXAUSTAO = T.exaustao;
