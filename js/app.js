@@ -5,7 +5,7 @@ import {
 import { CRIATURAS } from './dados/carregar.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from './dados/subclasses.js';
 import { guiaHTML, SECOES as SECOES_GUIA } from './guia.js';
-import { tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from './efeitos.js';
+import { tempoRestante, resumoEfeito } from './efeitos.js';
 
 import { toast, confirmar, animarSaida, destacar } from './interface.js';
 import { ic } from './icones.js';
@@ -19,18 +19,17 @@ import {
 import { ficha, definirFicha, abaAtual, definirAba, salvar, salvarAgora, definirDesenho } from './nucleo/estado.js';
 import { temAcao, executar } from './nucleo/acoes.js';
 import { MAGIAS, magiaPorId, subclasseDe, srdDaMagia } from './nucleo/catalogo.js';
-import { $, $$, esc, lerCaminho, gravarCaminho, nomeAtr } from './nucleo/utilidades.js';
+import { $, $$, esc, lerCaminho, gravarCaminho, nomeAtr, baixarArquivo } from './nucleo/utilidades.js';
 import {
   classePorUid, companheiroPorUid, nomeClasse,
-  maxRecurso, recargaDe, AUTO, degrauTruque,
+  maxRecurso, AUTO, degrauTruque,
   personalizado, get, formatar, TEXTO, KG, rotulo, calc, itemAtivo, catDoItem,
-  efeitosItens, temEstilo,
 } from './nucleo/calculos.js';
 import { campo, ajustarAltura, texto, selecao, marcador, ordenavel, organizando, pipsEspacos } from './nucleo/campos.js';
 import { abaFicha, aplicarRaca, aplicarPresetClasse } from './abas/ficha.js';
 import { abaPericias } from './abas/pericias.js';
 import { abaCaracteristicas, listaCaracteristicas, chaveCarac, editarNotaCarac } from './abas/caracteristicas.js';
-import { gruposDaClasse, gruposDaRaca, grupoPorId, textoEscolhas } from './abas/escolhas.js';
+import { gruposDaClasse, grupoPorId } from './abas/escolhas.js';
 import { abaCombate } from './abas/combate.js';
 import { estadoVida, ajustarQueda, secaoMorte, avisoCaido } from './combate/vida.js';
 import { abrirRegraCondicao } from './combate/condicoes.js';
@@ -39,13 +38,13 @@ import {
   sincronizarEfeitos, cartaoEfeitos,
 } from './combate/efeitos-ativos.js';
 import './combate/bonus-recebido.js';
-import { TEXTO_RECARGA, controleRecurso } from './combate/recursos.js';
+import { controleRecurso } from './combate/recursos.js';
 import { concluirDescansoCurto } from './combate/descansos.js';
 import { dado } from './dados-rolagem/sorteio.js';
 import { registrarLista, abrirEscolha, itemEscolha, buscarEscolha } from './nucleo/janela-escolha.js';
 import { abaMagias } from './abas/magias.js';
 import { filtroEtiqueta, limparFiltroEtiqueta } from './magias/etiquetas.js';
-import { CLASSES_SEM_PREPARO, classeSemPreparo, magiaPronta, mostrarNivel } from './magias/lista.js';
+import { CLASSES_SEM_PREPARO, magiaPronta, mostrarNivel } from './magias/lista.js';
 import { LINK_MAGIA_PADRAO, linkMagia, notasBaseMagia, buscarNoSeletor } from './magias/seletor.js';
 import { podeConjurar } from './magias/conjurar.js';
 import { descricoesSRD, carregarDescricoes, textoRico, abrirInfoMagia } from './magias/descricao.js';
@@ -53,6 +52,7 @@ import './magias/ataques-prontos.js';
 import { prefDados, salvarPrefDados, vibrar } from './dados-rolagem/preferencias.js';
 import { abrirRolagem } from './dados-rolagem/rolagem.js';
 import { abrirDados } from './dados-rolagem/bandeja.js';
+import './pdf/gerar.js';
 
 definirFicha(carregar());
 {
@@ -453,507 +453,6 @@ function exportarComAviso() {
     if (abaAtual === 'ajustes') render();
   } catch (e) {
     toast(`Não consegui exportar: ${e.message}`, 'erro');
-  }
-}
-
-// ---------- impressão / PDF (no estilo da ficha oficial) ----------
-
-// Texto sobre linhas pautadas (o fundo do bloco tem as linhas para escrever à mão).
-// Espaço duro (comum em texto colado) não quebra linha e faz o texto vazar da caixa.
-const pdTexto = (v, linhas = 3) => `<div class="pd-texto" style="min-height:${linhas * 15}px">${esc(String(v || '').replace(/[\u00a0\u2007\u202f]/g, ' ').trim())}</div>`;
-const pdCampo = (rot, v) => `<div class="pd-campo"><div class="pd-campo-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
-/** Caixa da ficha. Se o texto não couber na página, ele vai inteiro para a página de continuação. */
-const pdBloco = (rot, conteudo, cls = 'pautado', cortavel = true) => `<section class="pd-bloco ${cls}" ${cortavel ? `data-cortavel="${esc(rot)}"` : ''}><div class="pd-bloco-c">${conteudo}</div><div class="pd-rot">${rot}</div></section>`;
-const pdCaixa = (rot, v, cls = '') => `<div class="pd-caixa ${cls}"><div class="pd-caixa-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
-const pdCirculos = (n, marcados = 0) => Array.from({ length: n }, (_, k) => `<span class="pd-bola ${k < marcados ? 'cheia' : ''}"></span>`).join('');
-const pdQuadrados = (n) => '<span class="pd-quad"></span>'.repeat(n);
-
-function pdCabecalho(f, extras) {
-  return `
-    <header class="pd-cabecalho">
-      <div class="pd-nome"><div class="pd-nome-v">${esc(f.nome || '')}</div><div class="pd-rot">Nome do personagem</div></div>
-      <div class="pd-cab-campos">${extras}</div>
-    </header>`;
-}
-
-function htmlImpressao() {
-  const f = ficha;
-  const raca = racaPorId(f.racaId)?.nome || f.raca;
-  const classes = f.classes.map((c) => {
-    const sub = subclasseDe(c)?.nome || c.subclasseNome;
-    return `${nomeClasse(c)} ${c.nivel}${sub ? ` (${sub})` : ''}`;
-  }).join(' / ');
-
-  // ----- página 1 -----
-  const atributos = ATRIBUTOS.map((a) => `
-    <div class="pd-atr"><div class="pd-rot">${a.nome}</div><div class="pd-atr-mod">${esc(formatar('mod', get('mod', a.id)))}</div><div class="pd-atr-valor">${esc(f.atr[a.id])}</div></div>`).join('');
-  const linhaProf = (nivel, valor, nome, extra = '') => `<li><span class="pd-bola ${nivel ? 'cheia' : ''} ${nivel === 2 ? 'dupla' : ''}"></span><b>${esc(valor)}</b><span>${nome}${extra}</span></li>`;
-  const resist = ATRIBUTOS.map((a) => linhaProf(f.resist[a.id] ? 1 : 0, formatar('resist', get('resist', a.id)), a.nome)).join('');
-  const pericias = PERICIAS.map((p) => linhaProf(f.pericias[p.id] || 0, formatar('pericia', get('pericia', p.id)), p.nome, ` <small>(${nomeAtr(p.atr)})</small>`)).join('');
-
-  const bonusPDF = (a) => (a.modo === 'resist' ? `CD ${get('cdAtaque', a.uid)} ${nomeAtr(a.resistAtr)}` : a.modo === 'auto' ? '—' : formatar('acerto', get('acerto', a.uid)));
-  const linhasAtaque = f.ataques.map((a) => `<tr><td>${esc(a.nome)}</td><td>${esc(bonusPDF(a))}</td><td>${esc(get('dano', a.uid))}</td></tr>`
-    + (a.descricao?.trim() ? `<tr class="pd-sub-linha"><td colspan="3">${esc(a.descricao.trim())}</td></tr>` : ''));
-  while (linhasAtaque.length < 5) linhasAtaque.push('<tr><td>&nbsp;</td><td></td><td></td></tr>');
-  const conj = f.classes.filter((c) => c.conj !== 'nenhuma');
-  const resumoConj = conj.map((c) => `${esc(nomeClasse(c))}: CD ${get('cdMagia', c.uid)}, ataque ${formatar('ataqueMagia', get('ataqueMagia', c.uid))}`).join(' · ');
-  const ataques = `
-    <table class="pd-tabela"><tr><th>Nome</th><th>Bônus</th><th>Dano/Tipo</th></tr>${linhasAtaque.join('')}</table>
-    <div class="pd-pauta">${resumoConj ? `<p class="pd-peq">${resumoConj}</p>` : ''}</div>`;
-
-  // CA e deslocamento permanentes: itens mágicos ativos e estilo Defesa entram; magias não (passam).
-  const catsItens = efeitosItens().map((e) => e.cat);
-  const caPDF = (valor) => caComEfeitos(Number(valor) + (temEstilo('defesa') ? 1 : 0), catsItens, get('mod', 'des'));
-  const caPrincipal = caPDF(f.ca);
-  const casAlt = (f.caAlt || []).filter((x) => (x.nome || '').trim() || Number(x.valor));
-  const linhaCAs = casAlt.length
-    ? `<p class="pd-peq pd-ca-alt">CA ${esc(caPrincipal)} normal · ${casAlt.map((x) => `${esc(x.nome || 'Alternativa')}: <b>${esc(caPDF(x.valor))}</b>`).join(' · ')}</p>`
-    : '';
-  const moedas = MOEDAS.map((m) => `<div class="pd-moeda"><small>${m.nome}</small><b>${Number(f.moedas?.[m.id]) ? esc(f.moedas[m.id]) : ''}</b></div>`).join('');
-  const itens = f.inventario.length
-    ? `<ul class="pd-itens">${f.inventario.map((i) => {
-      const bon = i.magico ? resumoEfeito(catDoItem(i)) : [];
-      const marca = i.magico ? ` <small class="pd-magico">(${i.sintonia ? (i.sintonizado ? 'mágico, sintonizado' : 'mágico, exige sintonia') : 'mágico'}${bon.length ? `: ${esc(bon.join(', '))}` : ''})</small>` : '';
-      return `<li>${Number(i.qtd) !== 1 ? `${esc(i.qtd)}× ` : ''}${esc(i.nome)}${marca}${i.descricao?.trim() ? ` <small>— ${esc(i.descricao.trim())}</small>` : ''}</li>`;
-    }).join('')}</ul>`
-    : '';
-
-  const r = racaPorId(f.racaId);
-  const itemCarac = (chave, nome, nivel) => {
-    const nota = f.notasCarac[chave];
-    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${nota ? `<span> — ${esc(nota)}</span>` : ''}</li>`;
-  };
-  let carac = '';
-  if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null)).join('')}</ul>`;
-  for (const c of f.classes) {
-    const sub = subclasseDe(c);
-    const lista = listaCaracteristicas(c);
-    if (!lista.length) continue;
-    carac += `<h5>${esc(nomeClasse(c))} ${esc(c.nivel)}${sub ? ` · ${esc(sub.nome)}` : ''}</h5><ul class="pd-carac">${textoEscolhas(gruposDaClasse(c), c)}${lista.map(([n, nome, ehSub]) =>
-      itemCarac(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), nome, n)).join('')}</ul>`;
-  }
-  const h = f.historia;
-  const dv = f.classes.map((c) => `${esc(c.nivel)}${esc(c.dv)}`).join(' + ');
-
-  const pagina1 = `
-    <div class="im-pagina">
-      ${pdCabecalho(f, [
-        pdCampo('Classe e nível', classes), pdCampo('Antecedente', f.antecedente), pdCampo('Nome do jogador', ''),
-        pdCampo('Raça', raca), pdCampo('Alinhamento', f.alinhamento), pdCampo('Pontos de experiência', f.xp),
-      ].join(''))}
-      <div class="pd-colunas">
-        <div class="pd-col">
-          <div class="pd-atr-area">
-            <div class="pd-atributos">${atributos}</div>
-            <div class="pd-col-estreita">
-              <div class="pd-linha-caixa"><span class="pd-mini"></span><span class="pd-rot">Inspiração</span></div>
-              <div class="pd-linha-caixa"><span class="pd-mini">${esc(formatar('prof', get('prof')))}</span><span class="pd-rot">Bônus de proficiência</span></div>
-              ${pdBloco('Testes de resistência', `<ul class="pd-prof">${resist}</ul>`, 'pd-simples', false)}
-              ${pdBloco('Perícias', `<ul class="pd-prof">${pericias}</ul>`, 'pd-simples pd-crescer', false)}
-            </div>
-          </div>
-          <div class="pd-linha-caixa"><span class="pd-mini">${esc(get('passiva'))}</span><span class="pd-rot">Sabedoria passiva (percepção)</span></div>
-          ${pdBloco('Outras proficiências e idiomas', pdTexto(f.proficiencias, 6), 'pautado pd-crescer')}
-        </div>
-        <div class="pd-col">
-          <div class="pd-caixas-3">
-            ${pdCaixa('Classe de armadura', caPrincipal, 'escudo')}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', deslocComEfeitos(f.deslocamento, catsItens))}
-          </div>
-          ${linhaCAs}
-          <section class="pd-bloco pd-pv">
-            <p class="pd-peq">Pontos de vida máximos: <b>${esc(f.pv.max)}</b></p>
-            <div class="pd-pv-atual"></div>
-            <div class="pd-rot">Pontos de vida atuais</div>
-          </section>
-          ${pdBloco('Pontos de vida temporários', '<div class="pd-pv-temp"></div>', 'pd-simples', false)}
-          <div class="pd-caixas-2">
-            ${pdBloco('Dados de vida', `<p class="pd-peq">Total: <b>${dv}</b></p><div class="pd-dv-usados"></div><small>usados</small>`, 'pd-simples', false)}
-            ${pdBloco('Testes contra a morte', `<div class="pd-morte"><span>Sucessos</span><span>${pdCirculos(3)}</span><span>Falhas</span><span>${pdCirculos(3)}</span></div>`, 'pd-simples', false)}
-          </div>
-          ${pdBloco('Ataques e conjuração', ataques, 'pd-simples pd-crescer pd-fica')}
-          ${pdBloco('Equipamento', `<div class="pd-equip"><div class="pd-moedas">${moedas}</div><div class="pd-pauta pd-movel">${itens}</div></div>`, 'pd-simples pd-crescer')}
-        </div>
-        <div class="pd-col">
-          <div class="pd-grupo">
-            ${pdBloco('Traços de personalidade', pdTexto(h.personalidade, 3))}
-            ${pdBloco('Ideais', pdTexto(h.ideais, 2))}
-            ${pdBloco('Vínculos', pdTexto(h.vinculos, 2))}
-            ${pdBloco('Defeitos', pdTexto(h.defeitos, 2))}
-          </div>
-          ${pdBloco('Características e talentos', carac, 'pautado pd-crescer')}
-        </div>
-      </div>
-    </div>`;
-
-  // ----- página 2 -----
-  const foto = /^data:image\//.test(h.foto) ? `<img class="pd-foto" src="${h.foto}" alt="">` : '';
-  const suas = f.caracteristicas.map((x) => `<li><b>${esc(x.nome)}</b>${x.origem ? ` <small>(${esc(x.origem)})</small>` : ''}${x.descricao ? ` — ${esc(x.descricao)}` : ''}</li>`).join('');
-  const recursos = f.recursos.map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
-  const pagina2 = `
-    <div class="im-pagina">
-      ${pdCabecalho(f, [
-        pdCampo('Idade', h.idade), pdCampo('Altura', h.altura), pdCampo('Peso', h.peso),
-        pdCampo('Olhos', h.olhos), pdCampo('Pele', h.pele), pdCampo('Cabelo', h.cabelo),
-      ].join(''))}
-      <div class="pd-colunas pd-2">
-        <div class="pd-col">
-          ${pdBloco('Aparência do personagem', `${foto ? `<div class="pd-foto-area">${foto}</div>` : ''}${pdTexto(h.aparencia, foto ? 3 : 10)}`)}
-          ${pdBloco('História do personagem', pdTexto(h.historia, 20), 'pautado pd-crescer')}
-        </div>
-        <div class="pd-col">
-          ${pdBloco('Aliados e organizações', pdTexto(h.aliados, 7))}
-          ${pdBloco('Características e talentos adicionais', `${suas ? `<ul class="pd-carac">${suas}</ul>` : ''}${suas ? '' : pdTexto('', 8)}`)}
-          ${pdBloco('Recursos de classe', `<ul class="pd-carac" style="min-height:60px">${recursos}</ul>`)}
-          ${pdBloco('Tesouros', pdTexto(h.tesouros, 6))}
-          ${pdBloco('Anotações', pdTexto(f.notas, 6), 'pautado pd-crescer')}
-        </div>
-      </div>
-    </div>`;
-
-  // ----- página 3: magias -----
-  let pagina3 = '';
-  if (conj.length || f.magia.lista.length) {
-    const visiveis = f.magia.lista; // no papel vão todas, inclusive as ocultas no app
-    const pacto = calc.pacto();
-    const nivelBox = (n) => {
-      const magias = visiveis.filter((m) => Number(m.nivel) === n);
-      const total = n ? calc.espaco(n - 1) : 0;
-      const minimo = n === 0 ? 12 : n <= 2 ? 19 : n <= 5 ? 17 : 11; // linhas em branco para preencher à mão
-      const linhas = magias.map((m) => `<li>${n ? `<span class="pd-bola ${m.preparada || classeSemPreparo(m) ? 'cheia' : ''}"></span>` : ''}${esc(m.nome)}${pdMagiaTags(m)}</li>`);
-      while (linhas.length < minimo) linhas.push(`<li>${n ? '<span class="pd-bola"></span>' : ''}&nbsp;</li>`);
-      return `
-        <section class="pd-nivel">
-          <div class="pd-nivel-cab">
-            <span class="pd-nivel-n">${n}</span>
-            ${n ? `<span class="pd-nivel-esp"><b>${total || ''}</b><small>Espaços</small></span><span class="pd-nivel-esp"><b></b><small>Gastos</small></span>` : '<span class="pd-nivel-tit">Truques</span>'}
-          </div>
-          <ul class="pd-magias">${linhas.join('')}</ul>
-        </section>`;
-    };
-    const cabConj = conj.length ? conj.map((c) => [
-      pdCampo('Classe conjuradora', nomeClasse(c)),
-      pdCampo('Atributo de conjuração', ATRIBUTOS.find((a) => a.id === c.atrConj)?.nome || ''),
-      pdCampo('CD de resistência', get('cdMagia', c.uid)),
-      pdCampo('Bônus de ataque mágico', formatar('ataqueMagia', get('ataqueMagia', c.uid))),
-    ].join('')).join('') : [pdCampo('Classe conjuradora', ''), pdCampo('Atributo de conjuração', ''), pdCampo('CD de resistência', ''), pdCampo('Bônus de ataque mágico', '')].join('');
-    pagina3 = `
-      <div class="im-pagina">
-        <header class="pd-cabecalho pd-cab-magia">
-          <div class="pd-nome"><div class="pd-nome-v">${esc(f.nome || '')}</div><div class="pd-rot">Nome do personagem</div></div>
-          <div class="pd-cab-campos pd-4">${cabConj}</div>
-        </header>
-        ${pacto.total > 0 ? `<p class="pd-peq pd-pacto">Magia de pacto: ${pacto.total} espaço${pacto.total > 1 ? 's' : ''} de ${pacto.circulo}º círculo ${pdQuadrados(pacto.total)} (voltam no descanso curto)</p>` : ''}
-        <div class="pd-colunas pd-magias-col">
-          <div class="pd-col">${[0, 1, 2].map(nivelBox).join('')}</div>
-          <div class="pd-col">${[3, 4, 5].map(nivelBox).join('')}</div>
-          <div class="pd-col">${[6, 7, 8, 9].map(nivelBox).join('')}</div>
-        </div>
-        <p class="pd-peq pd-legenda">● preparada · C concentração · R ritual</p>
-      </div>`;
-  }
-  return pagina1 + pagina2 + pagina3;
-}
-
-const ALTURA_A4 = 1103; // 780 px de largura na proporção do A4
-
-/**
- * Faz cada página caber no A4: tira da coluna mais alta o texto de uma caixa e o leva
- * inteiro para a página de continuação; na caixa fica só "Texto completo na pág. X".
- * Prefere a menor caixa que resolve sozinha, para mexer no mínimo. Devolve [{ k, titulo, html }].
- */
-function ajustarPaginas(area) {
-  const continuacao = [];
-  for (const pagina of $$('.im-pagina', area)) {
-    pagina.classList.add('medindo');
-    for (let guarda = 0; guarda < 30 && pagina.scrollHeight > ALTURA_A4 + 1; guarda++) {
-      const excesso = pagina.scrollHeight - ALTURA_A4;
-      const colunas = $$('.pd-col', pagina);
-      if (!colunas.length) break;
-      const alta = colunas.reduce((a, b) => (b.offsetHeight > a.offsetHeight ? b : a));
-      const blocos = $$('[data-cortavel]:not([data-movido])', alta)
-        // .pd-movel marca a parte que sai (no Equipamento, as moedas ficam na caixa).
-        .map((b) => ({ b, c: $('.pd-movel', b) || $('.pd-bloco-c', b) }))
-        .filter(({ c }) => c && c.offsetHeight > 45 && c.textContent.trim());
-      if (!blocos.length) break;
-      // Caixas .pd-fica (a tabela de ataques) só saem se tirar as outras não bastar.
-      const outras = blocos.filter(({ b }) => !b.classList.contains('pd-fica'));
-      if (outras.length) blocos.splice(0, blocos.length, ...outras);
-      const resolve = blocos.filter(({ c }) => c.offsetHeight - 30 >= excesso);
-      const { b, c } = resolve.length
-        ? resolve.reduce((x, y) => (y.c.offsetHeight < x.c.offsetHeight ? y : x))
-        : blocos.reduce((x, y) => (y.c.offsetHeight > x.c.offsetHeight ? y : x));
-      const k = String(continuacao.length);
-      b.dataset.movido = k;
-      continuacao.push({ k, titulo: b.dataset.cortavel, html: htmlContinuacao(c) });
-      c.innerHTML = `<p class="pd-continua">Texto completo na <b data-cont-ref="${k}">continuação</b></p>`;
-    }
-    pagina.classList.remove('medindo');
-  }
-  return continuacao;
-}
-
-/** O texto inteiro de uma caixa, em parágrafos que podem ser divididos entre colunas. */
-function htmlContinuacao(c) {
-  const so = c.children.length === 1 && c.firstElementChild.classList.contains('pd-texto') ? c.firstElementChild : null;
-  if (so) return so.textContent.split('\n').map((l) => (l.trim() ? `<p>${esc(l)}</p>` : '<p class="pd-vazio">&nbsp;</p>')).join('');
-  const copia = c.cloneNode(true);
-  for (const x of $$('.pd-texto', copia)) x.style.minHeight = '0';
-  return `<div class="pd-cont-livre">${copia.innerHTML}</div>`;
-}
-
-/**
- * Cria páginas A4 de duas colunas com os itens (HTML). Item que não cabe vai para a
- * próxima coluna; item maior que uma coluna é dividido pelos filhos (parágrafos, tabelas).
- */
-function paginar(area, titulo, itens) {
-  let pagina;
-  let cols;
-  let c;
-  const nova = () => {
-    pagina = document.createElement('div');
-    pagina.className = 'im-pagina pd-extra';
-    pagina.innerHTML = `<header class="pd-extra-cab"><b>${esc(ficha.nome || '')}</b><span>${esc(titulo)}</span></header><div class="pd-extra-cols"><div class="pd-extra-col"></div><div class="pd-extra-col"></div></div>`;
-    area.appendChild(pagina);
-    cols = $$('.pd-extra-col', pagina);
-    c = 0;
-  };
-  const cabe = () => pagina.scrollHeight <= ALTURA_A4 + 1;
-  const avancar = () => { if (c === 0) c = 1; else nova(); };
-  nova();
-  for (const html of itens) {
-    const tpl = document.createElement('template');
-    tpl.innerHTML = html.trim();
-    let el = tpl.content.firstElementChild;
-    for (let guarda = 0; el && guarda < 200; guarda++) {
-      cols[c].appendChild(el);
-      if (cabe()) break;
-      el.remove();
-      if (cols[c].children.length) { avancar(); continue; }
-      // Coluna vazia e o item ainda não cabe: divide pelos filhos.
-      const filhos = [...el.children];
-      const parte = el.cloneNode(false);
-      cols[c].appendChild(parte);
-      for (const f of filhos) {
-        parte.appendChild(f);
-        if (!cabe()) { f.remove(); break; }
-      }
-      if (!parte.children.length) { parte.appendChild(filhos[0]); } // nem um filho cabe: vai assim mesmo
-      const resto = el.cloneNode(false);
-      resto.classList.add('pd-segue');
-      for (const f of filhos) if (!parte.contains(f)) resto.appendChild(f);
-      if (!resto.children.length) break;
-      el = resto;
-      avancar();
-    }
-  }
-  if (!cols[0].children.length) pagina.remove();
-}
-
-/** Uma seção por magia da lista, na ordem de nível e nome. */
-function itensDescricaoMagias() {
-  const lista = ficha.magia.lista
-    .filter((m) => (m.nome || '').trim())
-    .map((m) => ({ m, s: srdDaMagia(m) }))
-    .sort((a, b) => (Number(a.m.nivel) - Number(b.m.nivel)) || a.m.nome.localeCompare(b.m.nome));
-  const vistos = new Set();
-  return lista.filter(({ m }) => {
-    const k = m.nome.trim().toLowerCase();
-    if (vistos.has(k)) return false;
-    vistos.add(k);
-    return true;
-  }).map(({ m, s }) => {
-    const nivel = Number(m.nivel) || 0;
-    const tipo = s ? (s.nivel === 0 ? `Truque de ${s.escola.toLowerCase()}` : `${s.nivel}º nível, ${s.escola.toLowerCase()}`) : (nivel ? `${nivel}º nível` : 'Truque');
-    const tags = s ? [s.conc ? 'concentração' : '', s.ritual ? 'ritual' : ''].filter(Boolean).join(', ') : '';
-    const meta = s ? [['Tempo', s.tempo], ['Alcance', s.alcance], ['Componentes', s.comp], ['Duração', s.duracao]].filter(([, v]) => v) : [];
-    const info = s && !s.livro ? descricoesSRD?.[s.id] : null;
-    const texto = info
-      ? `${textoRico(info.d)}${info.h?.length ? `<h5>Em níveis superiores</h5>${textoRico(info.h)}` : ''}${info.m ? `<p class="pd-desc-mat">Material: ${esc(info.m)}</p>` : ''}`
-      : `<p class="pd-desc-mat">${s?.livro ? 'Magia do Livro do Jogador: o texto não vem no app.' : 'Magia digitada por você.'}</p>`;
-    const notas = (m.notas || '').trim() && !(s && m.notas.trim() === notasBaseMagia(s).trim()) ? `<p class="pd-desc-notas"><b>Suas notas:</b> ${esc(m.notas.trim())}</p>` : '';
-    return `
-      <section class="pd-desc">
-        <h4>${esc(m.nome.trim())} <small>${esc(tipo)}${tags ? ` · ${tags}` : ''}</small></h4>
-        ${meta.length ? `<p class="pd-desc-meta">${meta.map(([k, v]) => `<b>${k}:</b> ${esc(v)}`).join(' · ')}</p>` : ''}
-        ${texto}${notas}
-      </section>`;
-  });
-}
-
-function pdMagiaTags(m) {
-  const s = MAGIAS.find((x) => x.id === m.srd);
-  const t = [s?.conc ? 'C' : '', s?.ritual ? 'R' : ''].filter(Boolean).join(' ');
-  return t ? ` <small>${t}</small>` : '';
-}
-
-function carregarScript(src) {
-  return new Promise((ok, falha) => {
-    if (document.querySelector(`script[src="${src}"]`)) return ok();
-    const el = document.createElement('script');
-    el.src = src;
-    el.onload = () => ok();
-    el.onerror = () => falha(new Error('sem internet para baixar o gerador de PDF'));
-    document.head.appendChild(el);
-  });
-}
-
-// A fonte embutida do PDF (Helvetica) só tem o alfabeto latino: o resto vira o parecido.
-const TROCA_PDF = { '−': '-', '–': '-', '—': '-', '‘': "'", '’': "'", '“': '"', '”': '"', '…': '...', '•': '-', '✦': '*', '★': '*', '→': '->', '←': '<-', '≥': '>=', '≤': '<=' };
-const textoPDF = (t) => [...t.normalize('NFC')].map((c) => (c.charCodeAt(0) < 256 ? c : TROCA_PDF[c] ?? '')).join('');
-
-/**
- * Onde está cada linha de texto da página, em px a partir do canto dela.
- * Roda na cópia que o html2canvas desenha, então as posições batem com a imagem.
- */
-function linhasDeTexto(pagina) {
-  const base = pagina.getBoundingClientRect();
-  const doc = pagina.ownerDocument;
-  const linhas = [];
-  const andar = doc.createTreeWalker(pagina, NodeFilter.SHOW_TEXT);
-  const faixa = doc.createRange();
-  for (let no = andar.nextNode(); no; no = andar.nextNode()) {
-    const pai = no.parentElement;
-    if (!pai || !no.data.trim()) continue;
-    const estilo = doc.defaultView.getComputedStyle(pai);
-    if (estilo.visibility === 'hidden' || Number(estilo.opacity) === 0) continue;
-    const fonte = parseFloat(estilo.fontSize) || 12;
-    let atual = null;
-    for (const m of no.data.matchAll(/\S+/g)) {
-      faixa.setStart(no, m.index);
-      faixa.setEnd(no, m.index + m[0].length);
-      const r = faixa.getClientRects()[0];
-      if (!r || !r.width) continue;
-      const x = r.left - base.left;
-      const y = r.top - base.top;
-      if (atual && Math.abs(atual.y - y) < 2 && x >= atual.x) {
-        atual.texto += ` ${m[0]}`;
-        atual.w = x + r.width - atual.x;
-      } else {
-        atual = { texto: m[0], x, y, w: r.width, h: r.height, fonte };
-        linhas.push(atual);
-      }
-    }
-  }
-  return { linhas, largura: base.width, altura: base.height };
-}
-
-/** Escreve o texto invisível por cima da imagem: dá para selecionar, copiar e pesquisar. */
-function textoInvisivel(pdf, medida, x0, y0, escala) {
-  pdf.setFont('helvetica', 'normal');
-  for (const l of medida.linhas) {
-    const texto = textoPDF(l.texto);
-    if (!texto.trim()) continue;
-    const tamanho = (l.fonte * escala) / 0.3528; // mm para pt
-    pdf.setFontSize(tamanho);
-    const natural = pdf.getTextWidth(texto);
-    if (!natural) continue;
-    pdf.text(texto, x0 + l.x * escala, y0 + (l.y + l.h * 0.8) * escala, {
-      renderingMode: 'invisible',
-      horizontalScale: (l.w * escala) / natural,
-    });
-  }
-}
-
-/** Desenha cada página da ficha e monta um PDF A4: a imagem da página com o texto selecionável por cima. */
-async function gerarPDF({ descricoes = true } = {}) {
-  await carregarScript('js/vendor/html2canvas.min.js');
-  await carregarScript('js/vendor/jspdf.umd.min.js');
-  const area = $('#impressao');
-  area.innerHTML = htmlImpressao();
-  area.classList.add('renderizando');
-  try {
-    await Promise.all($$('img', area).map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
-    const continuacao = ajustarPaginas(area);
-    if (continuacao.length) {
-      paginar(area, 'Continuação', continuacao.map((c) => `<section class="pd-desc" data-cont="${c.k}"><h4>${esc(c.titulo)}</h4>${c.html}</section>`));
-      const paginas = $$('.im-pagina', area);
-      for (const ref of $$('[data-cont-ref]', area)) {
-        const alvo = $(`[data-cont="${ref.dataset.contRef}"]`, area);
-        const n = paginas.findIndex((pg) => pg.contains(alvo));
-        ref.textContent = n >= 0 ? `pág. ${n + 1}` : 'continuação';
-      }
-    }
-    if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
-      await carregarDescricoes();
-      paginar(area, 'Descrição das magias', itensDescricaoMagias());
-    }
-    const todas = $$('.im-pagina', area);
-    for (const [k, pg] of todas.entries()) pg.insertAdjacentHTML('beforeend', `<footer class="pd-rodape">${esc(ficha.nome || '')} · pág. ${k + 1} de ${todas.length}</footer>`);
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-    const margem = 8;
-    const larguraMax = 210 - 2 * margem;
-    const alturaMax = 297 - 2 * margem;
-    const paginas = $$('.im-pagina', area);
-    for (const [k, pagina] of paginas.entries()) {
-      let medida = null;
-      pagina.dataset.pdfAtual = '1';
-      const canvas = await window.html2canvas(pagina, {
-        scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: 820,
-        onclone: (doc) => { const copia = doc.querySelector('[data-pdf-atual]'); if (copia) medida = linhasDeTexto(copia); },
-      });
-      delete pagina.dataset.pdfAtual;
-      // Se a página cresceu além do A4 (muito texto), ela é reduzida para caber.
-      const proporcao = canvas.height / canvas.width;
-      let largura = larguraMax;
-      let altura = largura * proporcao;
-      if (altura > alturaMax) {
-        altura = alturaMax;
-        largura = altura / proporcao;
-      }
-      if (k > 0) pdf.addPage();
-      const x0 = margem + (larguraMax - largura) / 2;
-      pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x0, margem, largura, altura);
-      if (medida?.largura) textoInvisivel(pdf, medida, x0, margem, largura / medida.largura);
-    }
-    return pdf.output('blob');
-  } finally {
-    area.classList.remove('renderizando');
-  }
-}
-
-function baixarArquivo(arquivo) {
-  const url = URL.createObjectURL(arquivo);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = arquivo.name;
-  document.body.appendChild(link);
-  link.click();
-  link.parentNode.removeChild(link);
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
-
-/** Compartilha (celular) ou baixa o PDF. Precisa ser chamado direto de um toque. */
-async function entregarPDF(arquivo) {
-  if (navigator.canShare?.({ files: [arquivo] })) {
-    try {
-      await navigator.share({ files: [arquivo], title: arquivo.name });
-      return;
-    } catch (e) {
-      if (e.name === 'AbortError') return;
-    }
-  }
-  baixarArquivo(arquivo);
-}
-
-let gerandoPDF = false;
-async function imprimir() {
-  if (gerandoPDF) return;
-  gerandoPDF = true;
-  salvarAgora(ficha);
-  const botao = $('[data-acao="imprimir"]');
-  if (botao) { botao.disabled = true; botao.textContent = 'Gerando PDF...'; }
-  try {
-    const blob = await gerarPDF({ descricoes: $('#pdf-descricoes')?.checked ?? true });
-    const nome = `ficha-${(ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.pdf`;
-    const arquivo = new File([blob], nome, { type: 'application/pdf' });
-    // O compartilhamento do iPhone só abre a partir de um toque, então o PDF pronto vira um botão.
-    toast('PDF pronto', 'sucesso', { duracao: 15000, acao: { texto: 'Abrir', aoClicar: () => entregarPDF(arquivo) } });
-  } catch (e) {
-    toast(`Não consegui gerar o PDF: ${e.message}`, 'erro');
-  } finally {
-    gerandoPDF = false;
-    if (botao) { botao.disabled = false; botao.textContent = 'Gerar PDF'; }
   }
 }
 
@@ -1947,8 +1446,6 @@ async function aoClicar(ev) {
     }
     case 'personagens':
       return abrirPersonagens();
-    case 'imprimir':
-      return imprimir();
     case 'abrir-personagem': {
       const id = alvo.dataset.id;
       $('#personagens').close();

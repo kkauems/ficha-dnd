@@ -22,3 +22,15 @@ export function gravarCaminho(obj, caminho, valor) {
 }
 
 export const nomeAtr = (id) => ATRIBUTOS.find((a) => a.id === id)?.sigla ?? '';
+
+/** Baixa um arquivo (File ou Blob com nome) pelo navegador. */
+export function baixarArquivo(arquivo) {
+  const url = URL.createObjectURL(arquivo);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = arquivo.name;
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
