@@ -1,4 +1,4 @@
-# Proposta de divisão (aguardando aprovação)
+# Proposta de divisão (aprovada em 16/12/2026)
 
 Limite: ~300 linhas por arquivo de código. Hoje passam disso: js/app.js (5971), css/estilo.css (1883), js/mestre.js (1243), js/regras.js (384) e js/armazenamento.js (335, aceitável). js/lib e js/vendor são de terceiros e ficam como estão.
 
