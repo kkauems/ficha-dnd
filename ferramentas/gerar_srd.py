@@ -72,6 +72,8 @@ for l in ler('5e-SRD-Levels.json'):
     cid = CLASSES[l['class']['index']]
     for f in l['features']:
         caracteristicas.setdefault(cid, []).append([l['level'], traduzir(f['name'])])
+# Opcional do Tasha (não está no SRD): Orientação Mágica, feiticeiro nível 5.
+caracteristicas.setdefault('sorcerer' if 'sorcerer' in caracteristicas else 'feiticeiro', []).append([5, 'Orientação Mágica'])
 for cid in caracteristicas:
     caracteristicas[cid].sort(key=lambda x: x[0])
 
