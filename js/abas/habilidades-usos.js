@@ -47,10 +47,13 @@ export function usosHab(chave, nome, nivel, contexto, classeUid, sempre = false)
   const i = recursoDaHab(chave, nome, classeUid);
   if (i < 0) {
     if (!sempre && !info.recarga && !presetDaHab(nome, classeUid)) return '';
+    if (sempre && !String(nome).trim()) return ''; // característica sem nome: nada para controlar ainda
     return `<button type="button" class="botao pequeno" data-acao="hab-usos" ${dadosHab(chave, nome, nivel, contexto, classeUid)}>Controlar usos</button>`;
   }
   const r = ficha.recursos[i];
+  if (sempre && nome.trim() && r.nome !== nome) r.nome = nome; // o recurso acompanha o nome da característica
   const max = maxRecurso(r);
+  if (!max && !recursoIlimitado(r)) return ''; // sem usos: não mostra nada (o máximo se ajusta em Detalhes)
   const livres = max - Math.min(Math.max(0, r.usados), max);
   return `
     <div class="recurso-uso">

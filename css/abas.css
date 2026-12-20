@@ -145,7 +145,8 @@ button.topo-nome {
 .hab-resumo { margin: var(--e-2) 0 0; color: var(--suave); font-size: var(--t-apoio); line-height: 1.4; }
 .hab-resumo.nota { white-space: pre-line; }
 .hab details { margin-top: var(--e-2); }
-.hab .recurso-uso { margin-top: var(--e-2); }
+.hab .recurso-uso { margin-top: var(--e-2); gap: var(--e-3); }
+.hab .recurso-uso .restam { margin-left: 0; }
 .selo-hab { font-size: var(--t-legenda); padding: var(--e-1) var(--e-2); border-radius: var(--r-pilula); border: 1px solid var(--borda); color: var(--suave); white-space: nowrap; line-height: 1.2; }
 .selo-hab.tipo-M { border-style: dashed; }
 .tag small { color: var(--suave); }
