@@ -122,7 +122,7 @@ export function normalizar(dadosBrutos) {
     }));
   ficha.caracteristicas = ficha.caracteristicas
     .filter((c) => c && typeof c === 'object')
-    .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), descricao: String(c.descricao || '') }));
+    .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), tipo: ['A', 'B', 'R', 'E', 'P', 'M'].includes(c.tipo) ? c.tipo : 'P', descricao: String(c.descricao || '') }));
   if (!ficha.notasCarac || typeof ficha.notasCarac !== 'object' || Array.isArray(ficha.notasCarac)) ficha.notasCarac = {};
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
   const txt = (v) => String(v ?? '');
@@ -143,7 +143,7 @@ export function normalizar(dadosBrutos) {
   }));
   // O antigo campo de texto livre de características vira um item da lista (um lugar só).
   if (String(ficha.tracos || '').trim()) {
-    ficha.caracteristicas.push({ uid: novoUid(), nome: 'Outras anotações', origem: '', descricao: String(ficha.tracos).trim() });
+    ficha.caracteristicas.push({ uid: novoUid(), nome: 'Outras anotações', origem: '', tipo: 'P', descricao: String(ficha.tracos).trim() });
     ficha.tracos = '';
   }
   ficha.caAlt = lista(ficha.caAlt).filter((x) => x && typeof x === 'object').map((x) => ({ uid: x.uid || novoUid(), nome: txt(x.nome), valor: num(x.valor, 10) }));

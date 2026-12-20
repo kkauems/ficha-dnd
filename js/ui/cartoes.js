@@ -11,7 +11,6 @@ const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).
 
 /** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
 function comecaRecolhido(aba, titulo, sec) {
-  if (aba === 'caracteristicas') return titulo !== 'Suas características e talentos' && !/faltam/i.test(sec.textContent);
   if (aba === 'ficha') return Boolean(sec.querySelector('h2 small')) && /\d+\s*m$/.test(sec.querySelector('h2 small').textContent.trim()); // raça
   if (aba === 'combate' && titulo === 'Condições') return !sec.querySelector('[aria-pressed="true"]');
   if (aba === 'diario' && (titulo === 'Sessões' || titulo === 'NPCs conhecidos')) return Number(sec.querySelector('h2 small')?.textContent) > 3;

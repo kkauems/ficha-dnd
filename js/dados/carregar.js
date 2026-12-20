@@ -18,6 +18,6 @@ export function carregarDados(nome) {
   return cache[nome];
 }
 
-export const [MAGIAS_SRD, CARACTERISTICAS_SRD, MAGIAS_LIVRO, ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS] = await Promise.all(
-  ['magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas'].map(carregarDados),
+export const [MAGIAS_SRD, CARACTERISTICAS_SRD, MAGIAS_LIVRO, ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, HABILIDADES] = await Promise.all(
+  ['magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades'].map(carregarDados),
 );

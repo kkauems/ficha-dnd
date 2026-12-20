@@ -7,8 +7,10 @@ import { ficha, salvar } from '../nucleo/estado.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { nomeClasse } from '../nucleo/calculos.js';
 import { esc } from '../nucleo/utilidades.js';
-import { campo, ordenavel } from '../nucleo/campos.js';
+import { campo, ordenavel, selecao } from '../nucleo/campos.js';
 import { blocoEscolhas, gruposDaRaca, gruposDaClasse } from './escolhas.js';
+import { itemHab, barraFiltroHab, filtroHab } from './habilidades-lista.js';
+import { infoHabilidade, passaFiltroHab, TIPOS_HAB } from '../nucleo/habilidades.js';
 
 /** Características da classe (SRD) e da subclasse até o nível: [nível, nome, éDaSubclasse]. */
 export function listaCaracteristicas(c) {
@@ -33,61 +35,52 @@ export function caracteristicasClasse(c) {
 }
 
 export const chaveCarac = (...partes) => partes.join('|').toLowerCase().replace(/"/g, '');
-const linkCaracteristica = (nome, contexto) =>
-  `https://www.google.com/search?q=${encodeURIComponent(`${nome.replace(/\s*\(.*\)$/, '')} ${contexto} D&D 5e`)}`;
-
-function itemAuto(chave, nivel, nome, contexto, ehSub) {
-  const nota = ficha.notasCarac[chave] || '';
-  return `
-    <li class="carac ${ehSub ? 'da-sub' : ''}">
-      <details data-chave="carac-${esc(chave)}">
-        <summary>${nivel !== null ? `<small class="carac-nivel">${nivel}</small>` : ''}<span class="carac-nome">${esc(nome)}</span>${nota ? '<span class="carac-tem-nota" aria-label="tem anotação">✎</span>' : ''}</summary>
-        <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
-          <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
-        <a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição ↗</a>
-      </details>
-      ${nota ? `<p class="carac-nota">${esc(nota)}</p>` : ''}
-    </li>`;
-}
-
 export function abaCaracteristicas() {
   const blocos = [];
+  const tipos = [];
   const r = racaPorId(ficha.racaId);
+  if (r) r.tracos.forEach((tr) => tipos.push(infoHabilidade(tr).tipo));
   if (r && (r.tracos.length || gruposDaRaca().length)) {
-    blocos.push(`
+    const itens = r.tracos.map((t) => itemHab(chaveCarac('raca', r.id, t), null, t, r.nome, false)).join('');
+    if (itens || !filtroHab) blocos.push(`
       <section class="cartao">
         <h2>${esc(r.nome)} <small>Raça</small></h2>
-        ${blocoEscolhas(gruposDaRaca(), null)}
-        <ul class="lista-carac">${r.tracos.map((t) => itemAuto(chaveCarac('raca', r.id, t), null, t, r.nome, false)).join('')}</ul>
+        ${filtroHab ? '' : blocoEscolhas(gruposDaRaca(), null)}
+        <ul class="lista-carac">${itens}</ul>
       </section>`);
   }
   for (const c of ficha.classes) {
     const lista = listaCaracteristicas(c);
     if (!lista.length) continue;
+    lista.forEach(([, nome]) => tipos.push(infoHabilidade(nome).tipo));
     const base = classePorId(c.classe);
     const sub = subclasseDe(c);
     const nomeSub = sub?.nome || (c.subclasse === 'outra' || !SUBCLASSES[c.classe] ? c.subclasseNome : '');
-    blocos.push(`
+    const itens = lista.map(([n, nome, ehSub]) =>
+      itemHab(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)).join('');
+    if (itens || !filtroHab) blocos.push(`
       <section class="cartao">
         <h2>${esc(nomeClasse(c))} ${esc(c.nivel)} <small>${esc(nomeSub || 'Classe')}</small></h2>
-        ${blocoEscolhas(gruposDaClasse(c), c)}
-        <ul class="lista-carac">${lista.map(([n, nome, ehSub]) =>
-          itemAuto(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)).join('')}</ul>
+        ${filtroHab ? '' : blocoEscolhas(gruposDaClasse(c), c)}
+        <ul class="lista-carac">${itens}</ul>
         ${sub ? '' : (SUBCLASSES[c.classe] ? '<p class="dica abaixo">Escolha a subclasse na aba Ficha para ver as características dela.</p>' : '')}
       </section>`);
   }
 
-  const suas = ficha.caracteristicas.map((x, i) => `
+  ficha.caracteristicas.forEach((x) => tipos.push(x.tipo || 'P'));
+  const suas = ficha.caracteristicas.map((x, i) => !passaFiltroHab(x.tipo || 'P', filtroHab) ? '' : `
     <li class="carac-sua">
       <div class="ataque-topo">
         ${campo(`caracteristicas.${i}.nome`, { placeholder: 'Nome (ex.: Talento Sortudo)', classe: 'largo' })}
         <button class="icone perigo" data-acao="remover" data-lista="caracteristicas" data-i="${i}" aria-label="Remover">✕</button>
       </div>
       ${campo(`caracteristicas.${i}.origem`, { placeholder: 'Origem (talento, item, antecedente...)' })}
+      ${selecao(`caracteristicas.${i}.tipo`, Object.entries(TIPOS_HAB), { rotulo: 'Tipo', rerender: true })}
       <textarea data-campo="caracteristicas.${i}.descricao" rows="2" placeholder="O que faz">${esc(x.descricao)}</textarea>
     </li>`).join('');
 
   return `
+    ${barraFiltroHab(tipos)}
     ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
     <section class="cartao">
       <h2>Suas características e talentos</h2>
