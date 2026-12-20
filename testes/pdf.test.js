@@ -50,7 +50,10 @@ test('PDF: características de classe levam o resumo, o tipo e a recarga', () =>
   f.classes[0].nivel = 3;
   definirFicha(f);
   const html = htmlImpressao();
-  assert.ok(html.includes('Fúria') && html.includes('ação bônus, descanso longo'));
+  const p5 = html.slice(html.indexOf('Características e talentos adicionais'));
+  assert.ok(p5.includes('Fúria') && p5.includes('ação bônus · descanso longo'), 'ativas vão para a página de talentos');
+  assert.ok(!html.slice(0, html.indexOf('Características e talentos adicionais')).includes('<b>Fúria</b>'), 'e saem da página 1');
+  assert.ok(html.includes('Defesa sem Armadura'), 'passivas ficam na página 1');
   assert.ok(html.includes('resistência a dano contundente'));
   assert.ok(!html.includes('Você ganha a característica da sua subclasse'), 'escolha de subclasse sem texto genérico');
 });
