@@ -36,3 +36,13 @@ test('habilidade sem preset: recurso próprio ligado pela chave, recarga pela ha
   assert.equal(recursoDaHab('classe|x|golpe', 'Golpe de Sorte', c.uid), 0);
   assert.equal(recargaDe(r), 'curto'); // os descansos zeram os usos dos recursos por esta recarga
 });
+
+test('característica própria: usos ligados pelo uid, recarga padrão longo', () => {
+  const { f } = fichaTeste();
+  f.caracteristicas.push({ uid: 'minha', nome: 'Talento Sortudo', origem: 'Talento', tipo: 'R', descricao: '' });
+  assert.equal(recursoDaHab('minha', 'Talento Sortudo', ''), -1);
+  executar('hab-usos', { dataset: { chave: 'minha', nome: 'Talento Sortudo', classe: '' } });
+  assert.equal(f.recursos[0].hab, 'minha');
+  assert.equal(f.recursos[0].recarga, 'longo');
+  assert.equal(recursoDaHab('minha', 'Talento Sortudo', ''), 0);
+});
