@@ -29,6 +29,18 @@ Atualizado em 16/12/2026 (versão do app: ficha-v88).
 - Fúria ilimitada (16/12/2026, ficha-v88): no nível 20 de bárbaro a Fúria não tem mais limite de usos (LdJ 2014). Os presets de RECURSOS_CLASSE aceitam `ilimitado(classe)`; `recursoIlimitado(r)` em js/nucleo/calculos.js (falso se o jogador digitou um máximo). O cartão de recursos mostra "Ilimitado" no lugar dos quadrados, o PDF escreve "ilimitado" e o subir de nível avisa "6 → ilimitado". Testes novos em tabelas e cálculos: 94 passando; 38 vistas sem erros no console.
 - Características como cartões (20/12/2026, ficha-v90): cada habilidade mostra nível, tipo (ação, ação bônus, reação, ativa, passiva, escolha), recarga e resumo, vindos de data/habilidades.json (lookup em js/nucleo/habilidades.js, lista em js/abas/habilidades-lista.js); filtro por tipo no topo; cartões da aba começam abertos (tudo numa página); características próprias ganharam campo Tipo. Feiticeiro nv 5 recebe Orientação Mágica (opcional do Tasha, em data/caracteristicas.json e no gerador). Resumos escritos à mão: habilidades sem registro aparecem como passivas sem resumo. 98 testes passando, 38 vistas sem erros.
 
+## Guia de Xanathar (escopo aprovado em 20/12/2026: tudo, inclusive ferramentas e tabelas)
+Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica resumida em palavras próprias (como o patrono Celestial em data/subclasses.json, `"fonte":"Guia de Xanathar"`), nunca o texto do livro; cada entrada tem campo de anotação para o jogador completar. Marcar tudo com `"fonte":"Guia de Xanathar"` e permitir esconder essa fonte nos Ajustes.
+- Etapa X1: opção nos Ajustes para ligar/desligar o Guia de Xanathar (filtro por `fonte` no seletor de magias, subclasses e opções); testes do filtro.
+- Etapa X2: subclasses de bárbaro, bardo, bruxo (Hexblade), clérigo (Forja, Sepultura) e druida (Sonhos, Pastor) em data/subclasses.json, com características por nível e recursos com usos.
+- Etapa X3: subclasses de guerreiro, monge, paladino e patrulheiro.
+- Etapa X4: subclasses de ladino, feiticeiro e mago (Guerra).
+- Etapa X5: magias do Guia (cerca de 95) em data/magias.json com nível, escola, tempo, alcance, componentes, duração, classes, dano e resumo próprio; ataques e efeitos prontos onde a mecânica já existe (ataques-magia.json, efeitos.js).
+- Etapa X6: talentos raciais (15) como catálogo novo data/talentos.json, com pré-requisito de raça e efeitos simples (bônus de atributo, proficiência); escolha pela aba Características. Incluir no sw.js.
+- Etapa X7: ferramentas: proficiências em ferramentas com resumo do que cada uma dá e as atividades especiais, na aba Perícias.
+- Etapa X8: tabelas de origem do personagem ("Esta é sua vida") como gerador na aba História; tempo livre (atividades, custos e complicações resumidos) e treinamento no Diário.
+- Etapa X9: armadilhas, encontros aleatórios e itens mágicos comuns para o modo mestre; itens comuns também no seletor de itens.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
