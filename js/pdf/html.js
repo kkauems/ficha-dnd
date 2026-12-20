@@ -82,21 +82,28 @@ export function htmlImpressao() {
     : '';
 
   const r = racaPorId(f.racaId);
-  const itemCarac = (chave, nome, nivel) => {
+  const ativas = []; // características com ação, reação ou usos vão para a página de talentos, com o texto
+  const itemCarac = (chave, nome, nivel, origem = '') => {
     const nota = f.notasCarac[chave];
     const info = infoHabilidade(nome);
     const resumo = info.tipo === 'M' ? '' : info.resumo; // "Escolha" só aponta para outra lista: sem texto
     const como = [info.tipo !== 'P' && info.tipo !== 'M' ? TIPOS_HAB[info.tipo].toLowerCase() : '', RECARGAS_HAB[info.recarga]?.toLowerCase()].filter(Boolean).join(', ');
-    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${como ? ` <small>(${esc(como)})</small>` : ''}${resumo ? `<span> — ${esc(resumo)}</span>` : ''}${nota ? `<span> — ${esc(nota)}</span>` : ''}</li>`;
+    const texto = `${resumo ? `<span> — ${esc(resumo)}</span>` : ''}${nota ? `<span> — ${esc(nota)}</span>` : ''}`;
+    if (['A', 'B', 'R', 'E'].includes(info.tipo)) {
+      const rotulo = [origem, TIPOS_HAB[info.tipo].toLowerCase(), RECARGAS_HAB[info.recarga]?.toLowerCase()].filter(Boolean).map(esc).join(' · ');
+      ativas.push(`<li><b>${esc(nome)}</b> <small>(${rotulo})</small>${texto}</li>`);
+      return '';
+    }
+    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${como ? ` <small>(${esc(como)})</small>` : ''}${texto}</li>`;
   };
   let carac = '';
-  if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null)).join('')}</ul>`;
+  if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null, r.nome)).join('')}</ul>`;
   for (const c of f.classes) {
     const sub = subclasseDe(c);
     const lista = listaCaracteristicas(c);
     if (!lista.length) continue;
     carac += `<h5>${esc(nomeClasse(c))} ${esc(c.nivel)}${sub ? ` · ${esc(sub.nome)}` : ''}</h5><ul class="pd-carac">${textoEscolhas(gruposDaClasse(c), c)}${lista.map(([n, nome, ehSub]) =>
-      itemCarac(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), nome, n)).join('')}</ul>`;
+      itemCarac(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), nome, n, ehSub ? sub.nome : nomeClasse(c))).join('')}</ul>`;
   }
   const h = f.historia;
   const dv = f.classes.map((c) => `${esc(c.nivel)}${esc(c.dv)}`).join(' + ');
@@ -176,7 +183,7 @@ export function htmlImpressao() {
         </div>
         <div class="pd-col">
           ${pdBloco('Aliados e organizações', pdTexto(h.aliados, 7))}
-          ${pdBloco('Características e talentos adicionais', `${suas ? `<ul class="pd-carac">${suas}</ul>` : ''}${suas ? '' : pdTexto('', 8)}`)}
+          ${pdBloco('Características e talentos adicionais', `${ativas.join('') + suas ? `<ul class="pd-carac">${ativas.join('')}${suas}</ul>` : ''}${ativas.join('') + suas ? '' : pdTexto('', 8)}`)}
           ${pdBloco('Recursos de classe', `<ul class="pd-carac" style="min-height:60px">${recursos}</ul>`)}
           ${pdBloco('Tesouros', pdTexto(h.tesouros, 6))}
           ${pdBloco('Anotações', pdTexto(f.notas, 6), 'pautado pd-crescer')}
