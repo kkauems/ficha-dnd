@@ -43,3 +43,14 @@ test('PDF: uso de característica própria vai junto dela, não entre os recurso
   assert.ok(html.slice(0, html.indexOf('Recursos de classe')).includes('Talento Sortudo'));
   assert.ok(html.includes('reação'));
 });
+
+test('PDF: características de classe levam o resumo, o tipo e a recarga', () => {
+  const f = fichaNova();
+  f.classes = [novaClasse('barbaro')];
+  f.classes[0].nivel = 3;
+  definirFicha(f);
+  const html = htmlImpressao();
+  assert.ok(html.includes('Fúria') && html.includes('ação bônus, descanso longo'));
+  assert.ok(html.includes('resistência a dano contundente'));
+  assert.ok(!html.includes('Você ganha a característica da sua subclasse'), 'escolha de subclasse sem texto genérico');
+});
