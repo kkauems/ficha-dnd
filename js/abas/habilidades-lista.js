@@ -3,6 +3,7 @@ import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { estaRecolhido, chaveDeRecolher } from '../magias/lista.js';
+import { botaoLivro, usosHab, ajusteUsosHab } from './habilidades-usos.js';
 import { TIPOS_HAB, RECARGAS_HAB, FILTROS_HAB, infoHabilidade, passaFiltroHab } from '../nucleo/habilidades.js';
 
 // Filtro ligado na aba (só da tela).
@@ -27,7 +28,7 @@ export function barraFiltroHab(tipos) {
 }
 
 /** Uma habilidade automática (raça, classe ou subclasse), no mesmo cartão das magias: { tipo, html }. */
-export function itemHab(chave, nivel, nome, contexto, ehSub) {
+export function itemHab(chave, nivel, nome, contexto, ehSub, classeUid = '') {
   const info = infoHabilidade(nome);
   const nota = ficha.notasCarac[chave] || '';
   const html = `
@@ -35,14 +36,17 @@ export function itemHab(chave, nivel, nome, contexto, ehSub) {
       <div class="magia-topo">
         <span class="hab-nome">${esc(nome)}</span>
         ${nivel !== null ? `<small class="hab-nivel">Nv ${nivel}</small>` : ''}
+        ${botaoLivro(chave, nome, nivel, contexto, classeUid)}
       </div>
       <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}</div>
+      ${usosHab(chave, nome, nivel, contexto, classeUid)}
       ${info.resumo ? `<p class="hab-resumo">${esc(info.resumo)}</p>` : ''}
       ${nota ? `<p class="hab-resumo nota">${esc(nota)}</p>` : ''}
       <details data-chave="carac-${esc(chave)}">
         <summary>Detalhes${nota ? ' ✎' : ''}</summary>
         <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
           <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
+        ${ajusteUsosHab(chave, nome, classeUid)}
         <p class="dica abaixo"><a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição de ${esc(nome)} ↗</a></p>
       </details>
     </li>`;
