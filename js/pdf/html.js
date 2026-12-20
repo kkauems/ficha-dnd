@@ -11,6 +11,7 @@ import {
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { gruposDaClasse, gruposDaRaca, textoEscolhas } from '../abas/escolhas.js';
 import { TEXTO_RECARGA } from '../combate/recursos.js';
+import { infoHabilidade, TIPOS_HAB, RECARGAS_HAB } from '../nucleo/habilidades.js';
 const TIPOS_CARAC_PDF = { A: 'ação', B: 'ação bônus', R: 'reação', E: 'ativa', M: 'escolha' }; // passiva fica sem rótulo
 import { classeSemPreparo } from '../magias/lista.js';
 
@@ -83,7 +84,10 @@ export function htmlImpressao() {
   const r = racaPorId(f.racaId);
   const itemCarac = (chave, nome, nivel) => {
     const nota = f.notasCarac[chave];
-    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${nota ? `<span> — ${esc(nota)}</span>` : ''}</li>`;
+    const info = infoHabilidade(nome);
+    const resumo = info.tipo === 'M' ? '' : info.resumo; // "Escolha" só aponta para outra lista: sem texto
+    const como = [info.tipo !== 'P' && info.tipo !== 'M' ? TIPOS_HAB[info.tipo].toLowerCase() : '', RECARGAS_HAB[info.recarga]?.toLowerCase()].filter(Boolean).join(', ');
+    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${como ? ` <small>(${esc(como)})</small>` : ''}${resumo ? `<span> — ${esc(resumo)}</span>` : ''}${nota ? `<span> — ${esc(nota)}</span>` : ''}</li>`;
   };
   let carac = '';
   if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null)).join('')}</ul>`;
