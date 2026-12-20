@@ -65,6 +65,8 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
 const CHAVE_RECOLHIDOS = 'ficha-dnd:recolhidos';
 const recolhidos = new Set((() => { try { return JSON.parse(localStorage.getItem(CHAVE_RECOLHIDOS)) || []; } catch { return []; } })());
 const chaveRecolhido = (chave, nivel) => `${ficha.id}:${chave}:${nivel}`;
+export const estaRecolhido = (chave, nivel) => recolhidos.has(chaveRecolhido(chave, nivel));
+export const chaveDeRecolher = chaveRecolhido;
 function alternarRecolhido(k) {
   if (recolhidos.has(k)) recolhidos.delete(k); else recolhidos.add(k);
   try { localStorage.setItem(CHAVE_RECOLHIDOS, JSON.stringify([...recolhidos])); } catch { /* sem espaço */ }

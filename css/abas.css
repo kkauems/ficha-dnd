@@ -136,9 +136,14 @@ button.topo-nome {
 .carac-sua { display: flex; flex-direction: column; gap: 8px; }
 .carac-sua + .carac-sua { border-top: 1px solid var(--borda); padding-top: 12px; }
 
-/* ---------- habilidades como cartões (aba Características) ---------- */
-.carac summary { flex-wrap: wrap; row-gap: 2px; }
-.carac-resumo { flex-basis: 100%; margin-left: 32px; color: var(--suave); font-size: var(--t-apoio); line-height: 1.4; }
+/* ---------- habilidades no cartão das magias (aba Características) ---------- */
+.hab-nome { flex: 1; font-weight: 600; min-width: 0; }
+.hab-nivel { color: var(--destaque); font-weight: 700; white-space: nowrap; }
+.hab .tags { margin-top: 6px; }
+.hab-resumo { margin: 6px 0 0; color: var(--suave); font-size: var(--t-apoio); line-height: 1.4; }
+.hab-resumo.nota { white-space: pre-line; }
+.hab.da-sub .hab-nome { color: var(--destaque); }
+.hab details { margin-top: 6px; }
 .selo-hab { font-size: var(--t-micro); padding: 1px 8px; border-radius: var(--r-pilula); border: 1px solid var(--borda); color: var(--suave); white-space: nowrap; }
 .selo-hab.tipo-A, .selo-hab.tipo-E { border-color: var(--destaque); color: var(--destaque); }
 .selo-hab.tipo-B { border-color: var(--sucesso); color: var(--sucesso); }

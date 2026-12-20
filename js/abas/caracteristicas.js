@@ -9,7 +9,7 @@ import { nomeClasse } from '../nucleo/calculos.js';
 import { esc } from '../nucleo/utilidades.js';
 import { campo, ordenavel, selecao } from '../nucleo/campos.js';
 import { blocoEscolhas, gruposDaRaca, gruposDaClasse } from './escolhas.js';
-import { itemHab, barraFiltroHab, filtroHab } from './habilidades-lista.js';
+import { itemHab, listaHab, barraFiltroHab, seloTipo, filtroHab } from './habilidades-lista.js';
 import { infoHabilidade, passaFiltroHab, TIPOS_HAB } from '../nucleo/habilidades.js';
 
 /** Características da classe (SRD) e da subclasse até o nível: [nível, nome, éDaSubclasse]. */
@@ -41,12 +41,12 @@ export function abaCaracteristicas() {
   const r = racaPorId(ficha.racaId);
   if (r) r.tracos.forEach((tr) => tipos.push(infoHabilidade(tr).tipo));
   if (r && (r.tracos.length || gruposDaRaca().length)) {
-    const itens = r.tracos.map((t) => itemHab(chaveCarac('raca', r.id, t), null, t, r.nome, false)).join('');
+    const itens = listaHab(`hab-raca`, r.tracos.map((t) => itemHab(chaveCarac('raca', r.id, t), null, t, r.nome, false)));
     if (itens || !filtroHab) blocos.push(`
       <section class="cartao">
         <h2>${esc(r.nome)} <small>Raça</small></h2>
         ${filtroHab ? '' : blocoEscolhas(gruposDaRaca(), null)}
-        <ul class="lista-carac">${itens}</ul>
+        <ul class="lista-magias">${itens}</ul>
       </section>`);
   }
   for (const c of ficha.classes) {
@@ -56,27 +56,32 @@ export function abaCaracteristicas() {
     const base = classePorId(c.classe);
     const sub = subclasseDe(c);
     const nomeSub = sub?.nome || (c.subclasse === 'outra' || !SUBCLASSES[c.classe] ? c.subclasseNome : '');
-    const itens = lista.map(([n, nome, ehSub]) =>
-      itemHab(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)).join('');
+    const itens = listaHab(`hab-${c.uid}`, lista.map(([n, nome, ehSub]) =>
+      itemHab(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)));
     if (itens || !filtroHab) blocos.push(`
       <section class="cartao">
         <h2>${esc(nomeClasse(c))} ${esc(c.nivel)} <small>${esc(nomeSub || 'Classe')}</small></h2>
         ${filtroHab ? '' : blocoEscolhas(gruposDaClasse(c), c)}
-        <ul class="lista-carac">${itens}</ul>
+        <ul class="lista-magias">${itens}</ul>
         ${sub ? '' : (SUBCLASSES[c.classe] ? '<p class="dica abaixo">Escolha a subclasse na aba Ficha para ver as características dela.</p>' : '')}
       </section>`);
   }
 
   ficha.caracteristicas.forEach((x) => tipos.push(x.tipo || 'P'));
   const suas = ficha.caracteristicas.map((x, i) => !passaFiltroHab(x.tipo || 'P', filtroHab) ? '' : `
-    <li class="carac-sua">
-      <div class="ataque-topo">
-        ${campo(`caracteristicas.${i}.nome`, { placeholder: 'Nome (ex.: Talento Sortudo)', classe: 'largo' })}
+    <li class="magia hab">
+      <div class="magia-topo">
+        ${campo(`caracteristicas.${i}.nome`, { placeholder: 'Nome (ex.: Talento Sortudo)' })}
         <button class="icone perigo" data-acao="remover" data-lista="caracteristicas" data-i="${i}" aria-label="Remover">✕</button>
       </div>
-      ${campo(`caracteristicas.${i}.origem`, { placeholder: 'Origem (talento, item, antecedente...)' })}
-      ${selecao(`caracteristicas.${i}.tipo`, Object.entries(TIPOS_HAB), { rotulo: 'Tipo', rerender: true })}
-      <textarea data-campo="caracteristicas.${i}.descricao" rows="2" placeholder="O que faz">${esc(x.descricao)}</textarea>
+      <div class="tags">${seloTipo(x.tipo || 'P')}${x.origem ? `<span class="selo-hab">${esc(x.origem)}</span>` : ''}</div>
+      ${x.descricao ? `<p class="hab-resumo nota">${esc(x.descricao)}</p>` : ''}
+      <details data-chave="sua-${esc(x.uid)}">
+        <summary>Detalhes</summary>
+        ${selecao(`caracteristicas.${i}.tipo`, Object.entries(TIPOS_HAB), { rotulo: 'Tipo', rerender: true })}
+        ${campo(`caracteristicas.${i}.origem`, { placeholder: 'Origem (talento, item, antecedente...)' })}
+        <textarea data-campo="caracteristicas.${i}.descricao" rows="3" placeholder="O que faz">${esc(x.descricao)}</textarea>
+      </details>
     </li>`).join('');
 
   return `
@@ -84,10 +89,10 @@ export function abaCaracteristicas() {
     ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
     <section class="cartao">
       <h2>Suas características e talentos</h2>
-      ${ordenavel('caracteristicas', `<ul class="lista-carac-suas">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>`)}
+      ${ordenavel('caracteristicas', `<ul class="lista-magias">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="caracteristicas">+ Adicionar característica</button>
     </section>
-    <p class="dica fora">Toque numa característica automática para escrever o que ela faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
+    <p class="dica fora">Abra Detalhes para escrever o que a característica faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
 }
 
 /** Edição da anotação de uma característica automática. Devolve true se o campo era uma. */
