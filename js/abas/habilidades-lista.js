@@ -2,6 +2,7 @@
 import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
+import { estaRecolhido, chaveDeRecolher } from '../magias/lista.js';
 import { TIPOS_HAB, RECARGAS_HAB, FILTROS_HAB, infoHabilidade, passaFiltroHab } from '../nucleo/habilidades.js';
 
 // Filtro ligado na aba (só da tela).
@@ -25,23 +26,44 @@ export function barraFiltroHab(tipos) {
   return `<div class="tags filtro" role="group" aria-label="Filtrar por tipo">${botoes}</div>`;
 }
 
-/** Item de uma habilidade automática (raça, classe ou subclasse). Devolve '' se o filtro a esconde. */
+/** Uma habilidade automática (raça, classe ou subclasse), no mesmo cartão das magias: { tipo, html }. */
 export function itemHab(chave, nivel, nome, contexto, ehSub) {
   const info = infoHabilidade(nome);
-  if (!passaFiltroHab(info.tipo, filtroHab)) return '';
   const nota = ficha.notasCarac[chave] || '';
-  return `
-    <li class="carac ${ehSub ? 'da-sub' : ''}">
+  const html = `
+    <li class="magia hab ${ehSub ? 'da-sub' : ''}">
+      <div class="magia-topo">
+        <span class="hab-nome">${esc(nome)}</span>
+        ${nivel !== null ? `<small class="hab-nivel">Nv ${nivel}</small>` : ''}
+      </div>
+      <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}</div>
+      ${info.resumo ? `<p class="hab-resumo">${esc(info.resumo)}</p>` : ''}
+      ${nota ? `<p class="hab-resumo nota">${esc(nota)}</p>` : ''}
       <details data-chave="carac-${esc(chave)}">
-        <summary>
-          ${nivel !== null ? `<small class="carac-nivel">${nivel}</small>` : ''}<span class="carac-nome">${esc(nome)}</span>
-          ${seloTipo(info.tipo)}${seloRecarga(info.recarga)}${nota ? '<span class="carac-tem-nota" aria-label="tem anotação">✎</span>' : ''}
-          ${info.resumo ? `<span class="carac-resumo">${esc(info.resumo)}</span>` : ''}
-        </summary>
+        <summary>Detalhes${nota ? ' ✎' : ''}</summary>
         <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
           <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
-        <a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição ↗</a>
+        <p class="dica abaixo"><a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição de ${esc(nome)} ↗</a></p>
       </details>
-      ${nota ? `<p class="carac-nota">${esc(nota)}</p>` : ''}
     </li>`;
+  return { tipo: info.tipo, html };
+}
+
+const ORDEM_TIPOS = ['A', 'B', 'R', 'E', 'P', 'M'];
+const TITULO_GRUPO = { A: 'Ações', B: 'Ações bônus', R: 'Reações', E: 'Ativas', P: 'Passivas', M: 'Escolhas' };
+
+/** Lista agrupada por tipo, com cabeçalho recolhível igual ao dos níveis das magias. Vazia se o filtro esconde tudo. */
+export function listaHab(chave, entradas) {
+  const lista = entradas.filter((e) => passaFiltroHab(e.tipo, filtroHab));
+  const grupos = ORDEM_TIPOS.map((tp) => [tp, lista.filter((e) => e.tipo === tp)]).filter(([, l]) => l.length);
+  return grupos.map(([tp, l]) => {
+    const rec = estaRecolhido(chave, tp);
+    const k = chaveDeRecolher(chave, tp);
+    return `
+      <li class="subtitulo">
+        <span>${TITULO_GRUPO[tp]}</span><small>${l.length}</small>
+        <button class="olho" data-acao="recolher-nivel" data-k="${esc(k)}" aria-expanded="${!rec}"
+          aria-label="${rec ? 'Mostrar' : 'Recolher'} ${TITULO_GRUPO[tp].toLowerCase()}">${rec ? 'Mostrar' : 'Recolher'}</button>
+      </li>${rec ? '' : l.map((e) => e.html).join('')}`;
+  }).join('');
 }
