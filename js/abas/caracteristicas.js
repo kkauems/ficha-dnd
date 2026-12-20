@@ -10,6 +10,8 @@ import { esc } from '../nucleo/utilidades.js';
 import { campo, ordenavel, selecao } from '../nucleo/campos.js';
 import { blocoEscolhas, gruposDaRaca, gruposDaClasse } from './escolhas.js';
 import { itemHab, listaHab, barraFiltroHab, seloTipo, filtroHab } from './habilidades-lista.js';
+import { usosHab, ajusteUsosHab } from './habilidades-usos.js';
+import { ic } from '../icones.js';
 import { infoHabilidade, passaFiltroHab, TIPOS_HAB } from '../nucleo/habilidades.js';
 
 /** Características da classe (SRD) e da subclasse até o nível: [nível, nome, éDaSubclasse]. */
@@ -72,15 +74,18 @@ export function abaCaracteristicas() {
     <li class="magia hab">
       <div class="magia-topo">
         ${campo(`caracteristicas.${i}.nome`, { placeholder: 'Nome (ex.: Talento Sortudo)' })}
+        <button class="icone livro" data-acao="info-carac" data-i="${i}" aria-label="Ver ${esc(x.nome || 'característica')}">${ic('livro')}</button>
         <button class="icone perigo" data-acao="remover" data-lista="caracteristicas" data-i="${i}" aria-label="Remover">✕</button>
       </div>
       <div class="tags">${seloTipo(x.tipo || 'P')}${x.origem ? `<span class="selo-hab">${esc(x.origem)}</span>` : ''}</div>
+      ${usosHab(x.uid, x.nome || 'Característica', null, x.origem || '', '', true)}
       ${x.descricao ? `<p class="hab-resumo nota">${esc(x.descricao)}</p>` : ''}
       <details data-chave="sua-${esc(x.uid)}">
         <summary>Detalhes</summary>
         ${selecao(`caracteristicas.${i}.tipo`, Object.entries(TIPOS_HAB), { rotulo: 'Tipo', rerender: true })}
         ${campo(`caracteristicas.${i}.origem`, { placeholder: 'Origem (talento, item, antecedente...)' })}
         <textarea data-campo="caracteristicas.${i}.descricao" rows="3" placeholder="O que faz">${esc(x.descricao)}</textarea>
+        ${ajusteUsosHab(x.uid, x.nome, '')}
       </details>
     </li>`).join('');
 

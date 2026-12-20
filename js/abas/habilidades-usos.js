@@ -42,11 +42,11 @@ export function botaoLivro(chave, nome, nivel, contexto, classeUid) {
 }
 
 /** Quadradinhos de usos da habilidade, ou o botão para começar a controlar os usos. '' se ela não tem recarga. */
-export function usosHab(chave, nome, nivel, contexto, classeUid) {
+export function usosHab(chave, nome, nivel, contexto, classeUid, sempre = false) {
   const info = infoHabilidade(nome);
   const i = recursoDaHab(chave, nome, classeUid);
   if (i < 0) {
-    if (!info.recarga && !presetDaHab(nome, classeUid)) return '';
+    if (!sempre && !info.recarga && !presetDaHab(nome, classeUid)) return '';
     return `<button type="button" class="botao pequeno" data-acao="hab-usos" ${dadosHab(chave, nome, nivel, contexto, classeUid)}>Controlar usos</button>`;
   }
   const r = ficha.recursos[i];
@@ -107,5 +107,23 @@ registrar('info-hab', (alvo) => {
   $('#im-texto').innerHTML = info.resumo
     ? `<p>${esc(info.resumo)}</p><p class="dica im-fonte">Resumo curto escrito para o app; confira o texto completo no livro.</p>`
     : '<p class="dica">Sem resumo no app. Use o botão de busca ou escreva sua anotação em Detalhes.</p>';
+  if (!dlg.open) dlg.showModal();
+});
+
+/** "Suas características e talentos": livro de detalhes com a descrição digitada. */
+registrar('info-carac', (alvo) => {
+  const x = ficha.caracteristicas[Number(alvo.dataset.i)];
+  if (!x) return;
+  const i = recursoDaHab(x.uid, x.nome, '');
+  const r = i >= 0 ? ficha.recursos[i] : null;
+  const meta = [['Tipo', TIPOS_HAB[x.tipo] || TIPOS_HAB.P], ['Origem', x.origem], ['Usos', r ? `${maxRecurso(r)} (${TEXTO_RECARGA[recargaDe(r)]})` : '']].filter(([, v]) => v);
+  const dlg = $('#info-magia');
+  $('#im-titulo').textContent = x.nome || 'Característica';
+  $('#im-meta').innerHTML = `<dl class="im-dados">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+  $('#im-acoes').innerHTML = x.nome
+    ? `<a class="botao" href="https://www.google.com/search?q=${encodeURIComponent(`${x.nome} D&D 5e`)}" target="_blank" rel="noopener">Buscar descrição ↗</a>` : '';
+  $('#im-texto').innerHTML = x.descricao?.trim()
+    ? `<p style="white-space:pre-line">${esc(x.descricao.trim())}</p>`
+    : '<p class="dica">Sem descrição. Escreva o que ela faz em Detalhes.</p>';
   if (!dlg.open) dlg.showModal();
 });
