@@ -99,3 +99,12 @@ test('normalizar duas vezes não muda nada', () => {
   const duas = normalizar(structuredClone(uma));
   assert.deepEqual(duas, uma);
 });
+
+test('normalizar tira recursos ligados a característica apagada, sem nome ou sem usos', () => {
+  const rec = (uid, hab, max, nome = 'X', preset = '') => ({ uid, nome, hab, max, preset, usados: 0, recarga: 'longo' });
+  const f = normalizar({
+    caracteristicas: [{ uid: 'a', nome: 'Boa' }, { uid: 'b', nome: '' }, { uid: 'c', nome: 'Zerada' }],
+    recursos: [rec('1', 'a', 1), rec('2', 'b', 1), rec('3', 'c', 0), rec('4', 'sumiu', 1), rec('5', 'classe|x|y', 0), rec('6', '', 0, 'Manual'), rec('7', 'a', 0, 'Fúria', 'furia')],
+  });
+  assert.deepEqual(f.recursos.map((r) => r.uid), ['1', '5', '6', '7']);
+});

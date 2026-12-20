@@ -123,6 +123,13 @@ export function normalizar(dadosBrutos) {
   ficha.caracteristicas = ficha.caracteristicas
     .filter((c) => c && typeof c === 'object')
     .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), tipo: ['A', 'B', 'R', 'E', 'P', 'M'].includes(c.tipo) ? c.tipo : 'P', descricao: String(c.descricao || '') }));
+  // Recursos ligados a uma característica sua que não servem mais: de característica apagada, sem nome ou sem usos.
+  const donos = new Map(ficha.caracteristicas.map((c) => [c.uid, c]));
+  ficha.recursos = ficha.recursos.filter((r) => {
+    if (!r.hab || r.preset || r.hab.includes('|')) return true;
+    const dono = donos.get(r.hab);
+    return Boolean(dono && dono.nome.trim() && r.max > 0);
+  });
   if (!ficha.notasCarac || typeof ficha.notasCarac !== 'object' || Array.isArray(ficha.notasCarac)) ficha.notasCarac = {};
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
   const txt = (v) => String(v ?? '');
