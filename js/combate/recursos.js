@@ -25,8 +25,12 @@ export function controleRecurso(r, i) {
     </div>`;
 }
 
+/** Uso ligado a uma característica própria (aba Características): fica separado dos recursos de classe e raça. */
+export const ehUsoDeCaracteristica = (r) => Boolean(r.hab) && !r.preset && !r.hab.includes('|');
+
 export function cartaoRecursos() {
-  const itens = ficha.recursos.map((r, i) => {
+  const itensDe = (r, i) => ({ r, i });
+  const itens = ficha.recursos.map(itensDe).filter(({ r }) => !ehUsoDeCaracteristica(r)).map(({ r, i }) => {
     const max = maxRecurso(r);
     const livres = max - Math.min(Math.max(0, r.usados), max);
     const temPreset = Boolean(presetAtivo(r));
@@ -78,7 +82,26 @@ export function cartaoRecursos() {
       ${ordenavel('recursos', `<ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>`)}
       ${sugestoes.length ? `<p class="dica abaixo">Sugestões da sua classe e raça:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
       <button class="botao largo" data-acao="adicionar" data-lista="recursos">+ Recurso personalizado</button>
-    </section>`;
+    </section>${cartaoUsosCaracteristicas()}`;
+}
+
+/** Usos das características próprias (talentos, traços de raça, condições...), separados dos recursos de classe. */
+function cartaoUsosCaracteristicas() {
+  const linhas = ficha.recursos.map((r, i) => ({ r, i })).filter(({ r }) => ehUsoDeCaracteristica(r) && maxRecurso(r) > 0).map(({ r, i }) => {
+    const max = maxRecurso(r);
+    const livres = max - Math.min(Math.max(0, r.usados), max);
+    return `
+      <li class="recurso">
+        <div class="ataque-topo"><b>${esc(r.nome || 'Característica')}</b></div>
+        <div class="recurso-uso">${controleRecurso(r, i)}<small class="restam">${livres} de ${max} · ${TEXTO_RECARGA[recargaDe(r)]}</small></div>
+      </li>`;
+  }).join('');
+  return linhas ? `
+    <section class="cartao">
+      <h2>Usos das características <small>Aba Características</small></h2>
+      <ul class="lista-recursos">${linhas}</ul>
+      <p class="dica abaixo">Máximo e recarga ficam em Detalhes, na aba Características.</p>
+    </section>` : '';
 }
 
 /** Fonte de Magia do feiticeiro: troca espaços de magia por pontos de feitiçaria e vice-versa. */

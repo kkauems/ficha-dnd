@@ -11,6 +11,7 @@ import {
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { gruposDaClasse, gruposDaRaca, textoEscolhas } from '../abas/escolhas.js';
 import { TEXTO_RECARGA } from '../combate/recursos.js';
+const TIPOS_CARAC_PDF = { A: 'ação', B: 'ação bônus', R: 'reação', E: 'ativa', M: 'escolha' }; // passiva fica sem rótulo
 import { classeSemPreparo } from '../magias/lista.js';
 
 // Texto sobre linhas pautadas (o fundo do bloco tem as linhas para escrever à mão).
@@ -148,8 +149,16 @@ export function htmlImpressao() {
 
   // ----- página 2 -----
   const foto = /^data:image\//.test(h.foto) ? `<img class="pd-foto" src="${h.foto}" alt="">` : '';
-  const suas = f.caracteristicas.map((x) => `<li><b>${esc(x.nome)}</b>${x.origem ? ` <small>(${esc(x.origem)})</small>` : ''}${x.descricao ? ` — ${esc(x.descricao)}` : ''}</li>`).join('');
-  const recursos = f.recursos.map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
+  const nomeUsos = (rc) => `<small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}`;
+  // Usos de uma característica sua aparecem junto dela, e não entre os recursos de classe e raça.
+  const dosUsos = new Set(f.caracteristicas.map((x) => x.uid));
+  const usosDe = (x) => f.recursos.find((rc) => rc.hab === x.uid && maxRecurso(rc) > 0);
+  const suas = f.caracteristicas.map((x) => {
+    const rc = usosDe(x);
+    const info = [x.origem, TIPOS_CARAC_PDF[x.tipo]].filter(Boolean).map(esc).join(' · ');
+    return `<li><b>${esc(x.nome)}</b>${info ? ` <small>(${info})</small>` : ''}${x.descricao ? ` — ${esc(x.descricao)}` : ''}${rc ? ` ${nomeUsos(rc)}` : ''}</li>`;
+  }).join('');
+  const recursos = f.recursos.filter((rc) => !dosUsos.has(rc.hab)).map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
   const pagina2 = `
     <div class="im-pagina">
       ${pdCabecalho(f, [
