@@ -137,16 +137,15 @@ button.topo-nome {
 .carac-sua + .carac-sua { border-top: 1px solid var(--borda); padding-top: 12px; }
 
 /* ---------- habilidades no cartão das magias (aba Características) ---------- */
-.hab-nome { flex: 1; font-weight: 600; min-width: 0; }
-.hab-nivel { color: var(--destaque); font-weight: 700; white-space: nowrap; }
-.hab .tags { margin-top: 6px; }
-.hab-resumo { margin: 6px 0 0; color: var(--suave); font-size: var(--t-apoio); line-height: 1.4; }
+/* Sistema de design: nome em lista = serifa 19 px; ouro só no que se toca ou está ativo (por isso os selos de tipo são neutros);
+   as cores de estado (aviso, sucesso, info) ficam para PV, condições e cura; espaço em múltiplos de 4. */
+.hab-nome { flex: 1; min-width: 0; font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; color: var(--texto); }
+.hab-nivel { font-family: var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; font-size: var(--t-apoio); font-weight: 700; color: var(--suave); white-space: nowrap; }
+.hab .tags { margin-top: var(--e-2); }
+.hab-resumo { margin: var(--e-2) 0 0; color: var(--suave); font-size: var(--t-apoio); line-height: 1.4; }
 .hab-resumo.nota { white-space: pre-line; }
-.hab.da-sub .hab-nome { color: var(--destaque); }
-.hab details { margin-top: 6px; }
-.selo-hab { font-size: var(--t-micro); padding: 1px 8px; border-radius: var(--r-pilula); border: 1px solid var(--borda); color: var(--suave); white-space: nowrap; }
-.selo-hab.tipo-A, .selo-hab.tipo-E { border-color: var(--destaque); color: var(--destaque); }
-.selo-hab.tipo-B { border-color: var(--sucesso); color: var(--sucesso); }
-.selo-hab.tipo-R { border-color: var(--aviso); color: var(--aviso); }
+.hab details { margin-top: var(--e-2); }
+.hab .recurso-uso { margin-top: var(--e-2); }
+.selo-hab { font-size: var(--t-legenda); padding: var(--e-1) var(--e-2); border-radius: var(--r-pilula); border: 1px solid var(--borda); color: var(--suave); white-space: nowrap; line-height: 1.2; }
 .selo-hab.tipo-M { border-style: dashed; }
 .tag small { color: var(--suave); }

@@ -32,13 +32,13 @@ export function itemHab(chave, nivel, nome, contexto, ehSub, classeUid = '') {
   const info = infoHabilidade(nome);
   const nota = ficha.notasCarac[chave] || '';
   const html = `
-    <li class="magia hab ${ehSub ? 'da-sub' : ''}">
+    <li class="magia hab">
       <div class="magia-topo">
         <span class="hab-nome">${esc(nome)}</span>
         ${nivel !== null ? `<small class="hab-nivel">Nv ${nivel}</small>` : ''}
         ${botaoLivro(chave, nome, nivel, contexto, classeUid)}
       </div>
-      <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}</div>
+      <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}${ehSub ? `<span class="selo-hab">${esc(contexto)}</span>` : ''}</div>
       ${usosHab(chave, nome, nivel, contexto, classeUid)}
       ${info.resumo ? `<p class="hab-resumo">${esc(info.resumo)}</p>` : ''}
       ${nota ? `<p class="hab-resumo nota">${esc(nota)}</p>` : ''}
