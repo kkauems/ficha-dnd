@@ -55,7 +55,7 @@ function novoItem(lista, alvo) {
   if (lista === 'ataques') return { uid: novoUid(), nome: '', atr: 'for', prof: true, bonus: 0, dano: '', tipoDano: '', somarMod: true, bonusDano: 0, descricao: '' };
   if (lista === 'ajuda.links') return { titulo: '', url: '' };
   if (lista === 'caracteristicas') return { uid: novoUid(), nome: '', origem: '', tipo: 'P', descricao: '' };
-  if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo', descricao: '' };
+  if (lista === 'recursos') return { uid: novoUid(), nome: '', preset: '', classeUid: '', max: 1, usados: 0, recarga: 'longo', descricao: '', hab: '' };
   if (lista === 'etiquetas') return { id: novoUid(), nome: '', cor: '#7f8cff' };
   if (lista === 'caAlt') return { uid: novoUid(), nome: '', valor: (Number(ficha.ca) || 10) + 2 };
   if (lista === 'magia.lista') {

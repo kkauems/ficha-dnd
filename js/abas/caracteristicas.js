@@ -57,7 +57,7 @@ export function abaCaracteristicas() {
     const sub = subclasseDe(c);
     const nomeSub = sub?.nome || (c.subclasse === 'outra' || !SUBCLASSES[c.classe] ? c.subclasseNome : '');
     const itens = listaHab(`hab-${c.uid}`, lista.map(([n, nome, ehSub]) =>
-      itemHab(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub)));
+      itemHab(chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? sub.id : '', nome), n, nome, ehSub ? sub.nome : (base?.nome || ''), ehSub, c.uid)));
     if (itens || !filtroHab) blocos.push(`
       <section class="cartao">
         <h2>${esc(nomeClasse(c))} ${esc(c.nivel)} <small>${esc(nomeSub || 'Classe')}</small></h2>
