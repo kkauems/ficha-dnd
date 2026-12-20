@@ -4,11 +4,11 @@ import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
-import { nomeClasse, get, formatar, calc } from '../nucleo/calculos.js';
+import { nomeClasse, get, formatar, calc, maxRecurso } from '../nucleo/calculos.js';
 import { pipsEspacos } from '../nucleo/campos.js';
 import { secaoMorte, avisoCaido } from '../combate/vida.js';
 import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos } from '../combate/efeitos-ativos.js';
-import { controleRecurso } from '../combate/recursos.js';
+import { controleRecurso, ehUsoDeCaracteristica } from '../combate/recursos.js';
 import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
 
@@ -52,8 +52,10 @@ export function abaMesa() {
     linhasEspacos.push(`<li><span class="nivel">P${pacto.circulo || ''}</span><span class="pips">${pipsEspacos(pacto.total, usados, 'pacto', '', 'Espaço de pacto')}</span><span class="restam">${pacto.total - usados}</span></li>`);
   }
 
-  const recursos = ficha.recursos.map((r, i) => `
-    <li class="mesa-recurso"><span>${esc(r.nome || 'Recurso')}</span>${controleRecurso(r, i)}</li>`).join('');
+  const linhaRecurso = (r, i) => `
+    <li class="mesa-recurso"><span>${esc(r.nome || 'Recurso')}</span>${controleRecurso(r, i)}</li>`;
+  const recursos = ficha.recursos.map((r, i) => (ehUsoDeCaracteristica(r) ? '' : linhaRecurso(r, i))).join('');
+  const usosCarac = ficha.recursos.map((r, i) => (ehUsoDeCaracteristica(r) && maxRecurso(r) > 0 ? linhaRecurso(r, i) : '')).join('');
 
   const ataques = ficha.ataques.map((a) => `
     <li class="mesa-ataque">
@@ -115,6 +117,7 @@ export function abaMesa() {
     ${linhasEspacos.length ? `<section class="cartao"><h2>Espaços de magia</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : ''}
 
     ${recursos ? `<section class="cartao"><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
+    ${usosCarac ? `<section class="cartao"><h2>Usos das características</h2><ul class="mesa-recursos">${usosCarac}</ul></section>` : ''}
 
     ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 

@@ -28,3 +28,18 @@ test('ficha sem magia tem 2 páginas; conjurador ganha a página de magias', () 
 test('botão Gerar PDF está no registro de ações', () => {
   assert.ok(temAcao('imprimir'));
 });
+
+test('PDF: uso de característica própria vai junto dela, não entre os recursos de classe', () => {
+  const f = fichaNova();
+  f.caracteristicas = [{ uid: 'c1', nome: 'Talento Sortudo', origem: 'Talento', tipo: 'R', descricao: '' }];
+  f.recursos = [
+    { uid: 'r1', nome: 'Talento Sortudo', preset: '', classeUid: '', hab: 'c1', max: 3, usados: 0, recarga: 'longo', descricao: '' },
+    { uid: 'r2', nome: 'Ki de teste', preset: '', classeUid: '', hab: '', max: 2, usados: 0, recarga: 'curto', descricao: '' },
+  ];
+  definirFicha(f);
+  const html = htmlImpressao();
+  const bloco = html.slice(html.indexOf('Recursos de classe'));
+  assert.ok(bloco.includes('Ki de teste') && !bloco.includes('Talento Sortudo'));
+  assert.ok(html.slice(0, html.indexOf('Recursos de classe')).includes('Talento Sortudo'));
+  assert.ok(html.includes('reação'));
+});
