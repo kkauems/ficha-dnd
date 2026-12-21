@@ -54,7 +54,10 @@
 ],
 "feiticeiro":[
 {"id":"draconica","nome":"Linhagem Dracônica","caracteristicas":[[1,"Ancestral Dracônico"],[1,"Resiliência Dracônica"],[6,"Afinidade Elemental"],[14,"Asas de Dragão"],[18,"Presença Dracônica"]]},
-{"id":"selvagem","nome":"Magia Selvagem","caracteristicas":[[1,"Surto de Magia Selvagem"],[1,"Marés do Caos"],[6,"Sorte Dobrada"],[14,"Caos Controlado"],[18,"Bombardeio Mágico"]]}
+{"id":"selvagem","nome":"Magia Selvagem","caracteristicas":[[1,"Surto de Magia Selvagem"],[1,"Marés do Caos"],[6,"Sorte Dobrada"],[14,"Caos Controlado"],[18,"Bombardeio Mágico"]]},
+{"id":"alma-divina","nome":"Alma Divina","fonte":"Guia de Xanathar","caracteristicas":[[1,"Magia Divina"],[1,"Favorecido pelos Deuses"],[6,"Poder Empático"],[14,"Asas Angelicais"],[18,"Recuperação Sobrenatural"]]},
+{"id":"magia-sombras","nome":"Magia das Sombras","fonte":"Guia de Xanathar","caracteristicas":[[1,"Olhos da Noite"],[1,"Força do Túmulo"],[6,"Cão do Mau Agouro"],[14,"Andar nas Sombras"],[18,"Forma de Sombra"]]},
+{"id":"feiticaria-tempestade","nome":"Feitiçaria da Tempestade","fonte":"Guia de Xanathar","caracteristicas":[[1,"Mago do Vento"],[1,"Magia Tempestuosa"],[6,"Coração da Tempestade"],[6,"Guia da Tempestade"],[14,"Fúria Tempestuosa"],[18,"Alma do Vento"]]}
 ],
 "guerreiro":[
 {"id":"campeao","nome":"Campeão","caracteristicas":[[3,"Crítico Aprimorado (19–20)"],[7,"Atleta Notável"],[10,"Estilo de Luta Adicional"],[15,"Crítico Superior (18–20)"],[18,"Sobrevivente"]]},
@@ -67,7 +70,11 @@
 "ladino":[
 {"id":"ladrao","nome":"Ladrão","caracteristicas":[[3,"Mãos Rápidas"],[3,"Trabalho no Segundo Andar"],[9,"Furtividade Suprema"],[13,"Usar Instrumento Mágico"],[17,"Reflexos de Ladrão"]]},
 {"id":"assassino","nome":"Assassino","caracteristicas":[[3,"Proficiências Adicionais (kit de disfarce e de venenos)"],[3,"Assassinar"],[9,"Especialista em Infiltração"],[13,"Impostor"],[17,"Golpe Mortal"]]},
-{"id":"trapaceiro-arcano","nome":"Trapaceiro Arcano","caracteristicas":[[3,"Conjuração"],[3,"Mãos Mágicas Malabaristas"],[9,"Emboscada Mágica"],[13,"Trapaceiro Versátil"],[17,"Ladrão de Magia"]]}
+{"id":"trapaceiro-arcano","nome":"Trapaceiro Arcano","caracteristicas":[[3,"Conjuração"],[3,"Mãos Mágicas Malabaristas"],[9,"Emboscada Mágica"],[13,"Trapaceiro Versátil"],[17,"Ladrão de Magia"]]},
+{"id":"investigador","nome":"Investigador","fonte":"Guia de Xanathar","caracteristicas":[[3,"Olhar Atento"],[3,"Ouvido para Mentiras"],[3,"Combate Perspicaz"],[9,"Olhar Firme"],[13,"Olho Infalível"],[17,"Olho para Fraquezas"]]},
+{"id":"mestre-intriga","nome":"Mestre da Intriga","fonte":"Guia de Xanathar","caracteristicas":[[3,"Mestre da Intriga"],[3,"Mestre da Tática"],[9,"Manipulador Perspicaz"],[13,"Desvio de Atenção"],[17,"Alma Enganosa"]]},
+{"id":"batedor","nome":"Batedor","fonte":"Guia de Xanathar","caracteristicas":[[3,"Escaramuçador"],[3,"Sobrevivencialista"],[9,"Mobilidade Superior"],[13,"Mestre da Emboscada"],[17,"Golpe Repentino"]]},
+{"id":"duelista","nome":"Duelista","fonte":"Guia de Xanathar","caracteristicas":[[3,"Jogo de Pernas"],[3,"Presença Audaz"],[9,"Panache"],[13,"Manobra Elegante"],[17,"Duelista Mestre"]]}
 ],
 "mago":[
 {"id":"abjuracao","nome":"Escola de Abjuração","caracteristicas":[[2,"Abjurador Prodígio"],[2,"Proteção Arcana"],[6,"Proteção Projetada"],[10,"Abjuração Aprimorada"],[14,"Resistência a Magia"]]},
@@ -77,7 +84,8 @@
 {"id":"evocacao","nome":"Escola de Evocação","caracteristicas":[[2,"Evocador Prodígio"],[2,"Esculpir Magias"],[6,"Truque Potente"],[10,"Evocação Fortalecida"],[14,"Sobrecarga"]]},
 {"id":"ilusao","nome":"Escola de Ilusão","caracteristicas":[[2,"Ilusionista Prodígio"],[2,"Ilusão Menor Aprimorada"],[6,"Ilusões Maleáveis"],[10,"Eu Ilusório"],[14,"Realidade Ilusória"]]},
 {"id":"necromancia","nome":"Escola de Necromancia","caracteristicas":[[2,"Necromante Prodígio"],[2,"Colheita Sinistra"],[6,"Servos Mortos-Vivos"],[10,"Acostumado à Morte-Vida"],[14,"Comandar Mortos-Vivos"]]},
-{"id":"transmutacao","nome":"Escola de Transmutação","caracteristicas":[[2,"Transmutador Prodígio"],[2,"Alquimia Menor"],[6,"Pedra de Transmutação"],[10,"Metamorfo"],[14,"Mestre Transmutador"]]}
+{"id":"transmutacao","nome":"Escola de Transmutação","caracteristicas":[[2,"Transmutador Prodígio"],[2,"Alquimia Menor"],[6,"Pedra de Transmutação"],[10,"Metamorfo"],[14,"Mestre Transmutador"]]},
+{"id":"magia-guerra","nome":"Tradição da Magia de Guerra","fonte":"Guia de Xanathar","caracteristicas":[[2,"Defletir Magia Arcana"],[2,"Perspicácia Tática"],[6,"Surto de Poder"],[10,"Magia Durável"],[14,"Manto Defletor"]]}
 ],
 "monge":[
 {"id":"mao-aberta","nome":"Caminho da Mão Aberta","caracteristicas":[[3,"Técnica da Mão Aberta"],[6,"Integridade Corporal"],[11,"Tranquilidade"],[17,"Palma Vibrante"]]},
