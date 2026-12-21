@@ -3,6 +3,7 @@ import {
   ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE,
   comSinal, racaPorId, classePorId,
 } from '../regras.js';
+import { descricaoRegra } from '../dados/descricoes-regras.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { ic } from '../icones.js';
 import { toast } from '../interface.js';
@@ -76,6 +77,7 @@ function cartaoClasse(c, i) {
         <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
         ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
       </div>
+      ${descricaoRegra('classe', c.classe) ? `<p class="dica">${esc(descricaoRegra('classe', c.classe))}</p>` : ''}
       ${campoSubclasse(c, i)}
       <details data-chave="classe-${c.uid}">
         <summary>Dado de vida, conjuração e características</summary>
@@ -113,6 +115,7 @@ function cartaoRaca() {
   return `
     <section class="cartao">
       <h2>${esc(r.nome)} <small>${esc(r.desloc)}</small></h2>
+      ${descricaoRegra('raca', r.id) ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p>` : ''}
       <p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>
       ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>

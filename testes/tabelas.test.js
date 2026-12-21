@@ -93,3 +93,9 @@ test('condições e exaustão', () => {
   for (const c of CONDICOES) assert.ok(c.efeito && c.regra.length, c.id);
   assert.equal(EXAUSTAO.length, 7, 'sem exaustão + níveis 1 a 6');
 });
+
+test('toda classe e raça tem descrição', async () => {
+  const { descricaoRegra } = await import('../js/dados/descricoes-regras.js');
+  for (const c of CLASSES.filter((x) => x.id !== 'outra')) assert.ok(descricaoRegra('classe', c.id), c.id);
+  for (const r of RACAS.filter((x) => x.id !== 'outra')) assert.ok(descricaoRegra('raca', r.id), r.id);
+});
