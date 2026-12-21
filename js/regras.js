@@ -215,6 +215,7 @@ export function fichaNova() {
       idade: '', altura: '', peso: '', olhos: '', pele: '', cabelo: '',
       aparencia: '', personalidade: '', ideais: '', vinculos: '', defeitos: '',
       historia: '', aliados: '', tesouros: '',
+      origem: [], // sorteios das tabelas de origem: { uid, tabela, texto, nota } (js/nucleo/origens.js)
     },
     sobrescritas: {},
     ajuda: { links: [], linkMagia: '' }, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
@@ -225,7 +226,7 @@ export function fichaNova() {
     notasCarac: {}, // anotações nas características automáticas, por chave
     tracos: '', // texto livre de características e talentos
     notas: '',
-    diario: { campanha: '', mestre: '', sessoes: [], missoes: [], npcs: [] },
+    diario: { campanha: '', mestre: '', sessoes: [], missoes: [], npcs: [], tempoLivre: [], treinos: [] },
     caAlt: [], // CAs alternativas: { uid, nome, valor }
     caAtiva: '', // uid da CA alternativa em uso ('' = base)
     efeitos: [], // efeitos ativos de magias: { uid, nome, srd, alvos, nivel, conc, proprio, total, restam, aplicado }

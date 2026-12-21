@@ -1,0 +1,40 @@
+// Cartão "Origem do personagem" da aba História: tabelas de sorteio (Guia de Xanathar) com anotação própria.
+import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { registrar } from '../nucleo/acoes.js';
+import { esc } from '../nucleo/utilidades.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
+import { ORIGENS, tabelaPorId, sortearOrigem, sortearTodas, removerOrigem } from '../nucleo/origens.js';
+
+export function cartaoOrigens() {
+  const tabelas = filtrarFontes(ORIGENS, ficha.historia.origem.map((x) => x.tabela));
+  const linhas = tabelas.map((t) => {
+    const i = ficha.historia.origem.findIndex((x) => x.tabela === t.id);
+    const x = ficha.historia.origem[i];
+    return `
+      <li class="magia hab">
+        <div class="magia-topo">
+          <b>${esc(t.nome)}</b>
+          <button class="botao" data-acao="origem-sortear" data-id="${t.id}" aria-label="${x ? 'Sortear de novo' : 'Sortear'}: ${esc(t.nome)}">🎲 ${x ? 'Refazer' : 'Sortear'}</button>
+          ${x ? `<button class="icone perigo" data-acao="origem-remover" data-uid="${x.uid}" aria-label="Limpar ${esc(t.nome)}">✕</button>` : ''}
+        </div>
+        ${x ? `<p class="hab-resumo">${esc(x.texto)}</p>
+        <textarea data-campo="historia.origem.${i}.nota" rows="2" placeholder="Detalhes que você inventou a partir disso...">${esc(x.nota)}</textarea>` : '<p class="nota">Sem resultado ainda.</p>'}
+      </li>`;
+  }).join('');
+  return `
+    <section class="cartao">
+      <h2>Origem do personagem <small>Guia de Xanathar</small></h2>
+      <p class="nota">Sorteie ou escolha pontos da vida do seu personagem antes da aventura. Edite as anotações como quiser.</p>
+      <div class="tags">
+        <button class="botao destaque" data-acao="origem-sortear-tudo">🎲 Sortear o que falta</button>
+        <button class="botao" data-acao="origem-refazer-tudo">Refazer tudo</button>
+      </div>
+      <ul class="lista-magias">${linhas}</ul>
+    </section>`;
+}
+
+const gravar = () => { salvarAgora(ficha); desenhar(); };
+registrar('origem-sortear', (alvo) => { if (tabelaPorId(alvo.dataset.id)) { sortearOrigem(ficha, alvo.dataset.id); gravar(); } });
+registrar('origem-sortear-tudo', () => { sortearTodas(ficha); gravar(); });
+registrar('origem-refazer-tudo', () => { sortearTodas(ficha, true); gravar(); });
+registrar('origem-remover', (alvo) => { if (removerOrigem(ficha, alvo.dataset.uid)) gravar(); });

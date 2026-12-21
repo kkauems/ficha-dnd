@@ -4,6 +4,7 @@ import { ficha } from '../nucleo/estado.js';
 import { $$, esc } from '../nucleo/utilidades.js';
 import { campo, selecao, texto } from '../nucleo/campos.js';
 import { registrarNovoItem } from '../ui/listas.js';
+import { cartaoTempoLivre, cartaoTreinamento } from './tempo-livre.js';
 
 const ATITUDES = [['', 'Não sei'], ['aliado', 'Aliado'], ['neutro', 'Neutro'], ['hostil', 'Hostil']];
 
@@ -120,7 +121,9 @@ export function abaDiario() {
       ${d.npcs.length > 5 ? '<input type="search" id="busca-npc" class="busca" placeholder="Buscar NPC por nome, lugar ou nota" autocomplete="off">' : ''}
       <ul class="diario-lista" id="lista-npcs">${npcs || '<li class="vazio">Ninguém anotado ainda.</li>'}</ul>
       <button class="botao largo" data-acao="adicionar" data-lista="diario.npcs">+ Novo NPC</button>
-    </section>`;
+    </section>
+    ${cartaoTempoLivre()}
+    ${cartaoTreinamento()}`;
 }
 
 function filtrarNPCs(termo) {
