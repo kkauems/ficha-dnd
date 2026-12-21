@@ -50,6 +50,7 @@ import './ui/nota-rapida.js';
 import './ui/eventos.js';
 import './busca/janela.js';
 import './personagens/subir-nivel.js';
+import './personagens/guia-criacao.js';
 import { lembrarBackup } from './personagens/backup.js';
 import { resumoParaMestre, abrirPersonagens } from './personagens/lista.js';
 import { receberFichaDoLink } from './personagens/link.js';

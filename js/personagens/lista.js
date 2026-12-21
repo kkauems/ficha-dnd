@@ -15,6 +15,7 @@ import { caEfetiva } from '../combate/efeitos-ativos.js';
 import { limparFiltroEtiqueta } from '../magias/etiquetas.js';
 import { esquecerRolagemDaJanela } from '../ui/folhas.js';
 import { diasDesdeBackup } from './backup.js';
+import { abrirGuiaCriacao } from './guia-criacao.js';
 
 /** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
 export function resumoParaMestre(f) {
@@ -174,6 +175,7 @@ registrar('novo-personagem', () => {
   trocarPara(adicionarPersonagem(fichaNova()));
   irPara('ficha');
   toast('Personagem novo criado', 'sucesso');
+  abrirGuiaCriacao();
 });
 registrar('duplicar-personagem', (alvo) => {
   salvarAgora(ficha);
