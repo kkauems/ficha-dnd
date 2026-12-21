@@ -45,6 +45,7 @@ import './ui/listas.js';
 import { iniciarAtualizacao } from './ui/atualizacao.js';
 import './abas/diario.js';
 import './abas/companheiros.js';
+import './abas/itens-comuns.js';
 import './abas/mesa.js';
 import './ui/nota-rapida.js';
 import './ui/eventos.js';

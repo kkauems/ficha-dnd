@@ -65,6 +65,7 @@ export function abaItens() {
       ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de 3</b></p>` : ''}
       ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
+      <button class="botao largo" data-acao="abrir-item-comum">+ Item mágico comum (Guia de Xanathar)</button>
     </section>`;
 }
 

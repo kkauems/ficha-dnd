@@ -5,7 +5,7 @@ import { ic } from '../icones.js';
 import { $, $$, esc, M, combPorUid, desenhos, acao } from './estado.js';
 
 // Abas de baixo e as sub-abas de cada uma.
-const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
+const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
 // Ordem escolhida pela pessoa: cartões de cada aba e sub-abas de cada grupo (no aparelho todo).
 const CH_ORDEM = 'ficha-dnd:ordem-mestre';
 const ordem = (() => { try { const o = JSON.parse(localStorage.getItem(CH_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();

@@ -1,0 +1,130 @@
+// Tabelas do mestre (Guia de Xanathar, etapa X9): armadilhas, encontros aleatórios e itens mágicos comuns.
+// Tudo é consulta e sorteio; o que interessa pode ir para o Mundo (gancho) ou para o resumo da sessão.
+
+import { novoUid } from '../regras.js';
+import { toast } from '../interface.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
+import { esc, M, acao, editor, desenhos } from './estado.js';
+import { mudou } from './dados.js';
+import { nivelMedio } from './encontros.js';
+import { anotar } from './diario.js';
+import {
+  ARMADILHAS, AMBIENTES, ITENS_COMUNS, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
+  GRAVIDADES, CD_ARMADILHA, ATAQUE_ARMADILHA, FAIXAS_NIVEL, faixaDoNivel,
+} from '../dados/referencia-mestre.js';
+
+const est = { armadilha: '', ambiente: AMBIENTES[0]?.id || '', nivel: 0, sorteio: null, buscaItem: '' };
+const nivelUsado = () => est.nivel || nivelMedio() || 1;
+const nomeGravidade = (id) => GRAVIDADES.find(([g]) => g === id)?.[1] || id;
+
+function cartaoArmadilhas() {
+  const lista = filtrarFontes(ARMADILHAS, []);
+  const a = armadilhaPorId(est.armadilha) || null;
+  const f = faixaDoNivel(nivelUsado());
+  return `
+    <section class="cartao">
+      <h2>Armadilhas <small>Guia de Xanathar</small></h2>
+      <label class="campo"><span>Armadilha</span><select data-m-ref="armadilha"><option value="">Escolha uma</option>${lista.map((x) => `<option value="${x.id}" ${x.id === est.armadilha ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
+      ${a ? `
+      <div class="m-reg">
+        <p><b>Gatilho:</b> ${esc(a.gatilho)}</p>
+        <p>${esc(a.efeito)}</p>
+        <p class="dica">Detectar CD ${a.cdDetectar} · Desarmar CD ${a.cdDesarmar} · Salvaguarda ${esc(a.salva)} · ${nomeGravidade(a.gravidade)}</p>
+        <p class="m-dif"><b>Dano sugerido:</b> ${danoArmadilha(a, nivelUsado())} (nível ${nivelUsado()})</p>
+        <div class="botoes">
+          <button type="button" class="botao" data-m="ref-guardar-armadilha">Guardar no Mundo</button>
+          <button type="button" class="botao" data-m="ref-anotar-armadilha">Anotar na sessão</button>
+        </div>
+      </div>` : '<p class="dica">Escolha uma para ver gatilho, efeito, CDs e dano.</p>'}
+      <details class="m-espaco"><summary>Tabela de dano e CD por nível</summary>
+        <table class="tabela-ref"><thead><tr><th>Nível</th>${GRAVIDADES.map(([, n]) => `<th>${n}</th>`).join('')}<th>CD</th><th>Ataque</th></tr></thead>
+        <tbody>${FAIXAS_NIVEL.map(([x, y], i) => `<tr ${i === f ? 'class="atual"' : ''}><td>${x}-${y}</td>${GRAVIDADES.map(([, , d]) => `<td>${d[i]}</td>`).join('')}<td>${CD_ARMADILHA[i]}</td><td>${ATAQUE_ARMADILHA[i]}</td></tr>`).join('')}</tbody></table>
+      </details>
+    </section>`;
+}
+
+function cartaoEncontros() {
+  const amb = ambientePorId(est.ambiente);
+  const r = est.sorteio;
+  return `
+    <section class="cartao">
+      <h2>Encontros aleatórios <small>Guia de Xanathar</small></h2>
+      <div class="grade-2">
+        <label class="campo"><span>Ambiente</span><select data-m-ref="ambiente">${AMBIENTES.map((x) => `<option value="${x.id}" ${x.id === est.ambiente ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
+        <label class="campo"><span>Nível do grupo</span><input type="number" inputmode="numeric" min="1" max="20" data-m-ref="nivel" value="${est.nivel || ''}" placeholder="${nivelMedio() || 1}"></label>
+      </div>
+      <button type="button" class="botao largo destaque m-espaco" data-m="ref-sortear">🎲 Sortear encontro</button>
+      ${r ? `<div class="m-reg"><p class="m-dif"><b>${esc(amb?.nome || '')} · níveis ${esc(r.faixa)} · ${r.indice}:</b> ${esc(r.texto)}</p>
+        <div class="botoes"><button type="button" class="botao" data-m="ref-guardar-encontro">Guardar no Mundo</button><button type="button" class="botao" data-m="ref-anotar-encontro">Anotar na sessão</button></div></div>` : ''}
+      <p class="dica">As entradas são ideias curtas; escolha os monstros e a dificuldade em Preparação.</p>
+    </section>`;
+}
+
+function listaItens() {
+  const termo = est.buscaItem.trim().toLowerCase();
+  const itens = filtrarFontes(ITENS_COMUNS, []).filter((i) => !termo || `${i.nome} ${i.en} ${i.resumo}`.toLowerCase().includes(termo));
+  return itens.map((i) => `<li><b>${esc(i.nome)}</b> <small>${esc(i.tipo)}${i.sintonia ? ' · sintonização' : ''}</small><br><small>${esc(i.resumo)}</small></li>`).join('') || '<li class="vazio">Nada encontrado.</li>';
+}
+
+function cartaoItens() {
+  return `
+    <section class="cartao">
+      <h2>Itens mágicos comuns <small>${ITENS_COMUNS.length}</small></h2>
+      <input type="search" data-m-ref="busca-item" value="${esc(est.buscaItem)}" placeholder="Buscar item" autocomplete="off">
+      <ul id="m-ref-itens" class="m-lista m-espaco">${listaItens()}</ul>
+      <button type="button" class="botao m-espaco" data-m="ref-sortear-item">🎲 Item aleatório</button>
+      <p class="dica">Os jogadores podem acrescentar estes itens no inventário (Itens › Item mágico comum).</p>
+    </section>`;
+}
+
+desenhos.referencia = () => `${cartaoArmadilhas()}${cartaoEncontros()}${cartaoItens()}`;
+
+function guardar(nome, texto, etiquetas) {
+  M.camp.mundo.unshift({ uid: novoUid(), tipo: 'gancho', nome, texto, etiquetas, feita: false });
+  mudou();
+  toast('Guardado no Mundo', 'sucesso');
+}
+
+acao('ref-guardar-armadilha', () => {
+  const a = armadilhaPorId(est.armadilha);
+  if (a) guardar(a.nome, `${a.gatilho} ${a.efeito} Detectar CD ${a.cdDetectar}, desarmar CD ${a.cdDesarmar}, dano ${danoArmadilha(a, nivelUsado())}.`, 'armadilha');
+});
+acao('ref-anotar-armadilha', () => {
+  const a = armadilhaPorId(est.armadilha);
+  if (a) toast(`Anotado em ${anotar(`Armadilha: ${a.nome} (detectar CD ${a.cdDetectar}, desarmar CD ${a.cdDesarmar}).`)}`, 'sucesso');
+});
+acao('ref-sortear', () => {
+  const amb = ambientePorId(est.ambiente);
+  if (!amb) return;
+  est.sorteio = sortearEncontro(amb, nivelUsado());
+  M.ctx.render();
+});
+acao('ref-guardar-encontro', () => {
+  if (est.sorteio) guardar(`Encontro: ${ambientePorId(est.ambiente).nome}`, est.sorteio.texto, 'encontro');
+});
+acao('ref-anotar-encontro', () => {
+  if (est.sorteio) toast(`Anotado em ${anotar(`Encontro aleatório (${ambientePorId(est.ambiente).nome}): ${est.sorteio.texto}.`)}`, 'sucesso');
+});
+acao('ref-sortear-item', () => {
+  const lista = filtrarFontes(ITENS_COMUNS, []);
+  if (!lista.length) return;
+  est.buscaItem = lista[Math.floor(Math.random() * lista.length)].nome;
+  M.ctx.render();
+});
+
+editor((el, ev) => {
+  const k = el.dataset?.mRef;
+  if (!k) return false;
+  if (k === 'busca-item') {
+    est.buscaItem = el.value;
+    const ul = document.querySelector('#m-ref-itens');
+    if (ul) ul.innerHTML = listaItens();
+    return true;
+  }
+  if (ev.type !== 'change') return true;
+  if (k === 'armadilha') est.armadilha = el.value;
+  else if (k === 'ambiente') { est.ambiente = el.value; est.sorteio = null; }
+  else if (k === 'nivel') est.nivel = Math.max(0, Math.min(20, Math.round(Number(el.value)) || 0));
+  M.ctx.render();
+  return true;
+});
