@@ -1,4 +1,4 @@
-// Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento nível e PV.
+// Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento, nível e PV.
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
@@ -55,67 +55,97 @@ function podeAvancar() {
 
 function htmlPasso() {
   if (g.passo === 'nome') {
-    return `<label class="campo"><span>Nome (pode deixar para depois)</span><input id="gc-nome" type="text" value="${esc(g.nome)}" autocomplete="off"></label>`;
+    return `<label class="campo"><span>Nome (pode deixar para depois)</span><input id="gc-nome" type="text" value="${esc(g.nome)}" autocomplete="off" enterkeyhint="next"></label>
+      <p class="dica">O guia é opcional: toque no X para pular e preencher a ficha à mão. Nada muda na ficha antes do último passo.</p>`;
   }
   if (g.passo === 'raca') {
     const r = racaPorId(g.racaId);
     const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} atributos para +1:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
-    return `<div class="tags">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}</button>`).join('')}</div>
-      ${r ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? ` e +1 em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}` : ''}`;
+    return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}</button>`).join('')}</div>
+      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? ` e +1 em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
   }
   if (g.passo === 'classe') {
     const c = classePorId(g.classe);
-    return `<div class="tags">${classesLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-classe" data-id="${x.id}" aria-pressed="${x.id === g.classe}">${esc(x.nome)}</button>`).join('')}</div>
-      ${c ? `<p class="dica">${esc(descricaoRegra('classe', c.id))}</p><p class="dica">Dado de vida <b>${esc(c.dv)}</b>${c.conj !== 'nenhuma' ? ' · conjuradora' : ''}. Resistências: ${(c.resist || []).map((a) => a.toUpperCase()).join(', ') || '—'}.</p>` : ''}`;
+    return `<div class="tags gc-lista">${classesLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-classe" data-id="${x.id}" aria-pressed="${x.id === g.classe}">${esc(x.nome)}</button>`).join('')}</div>
+      ${c ? `<div class="gc-info"><p>${esc(descricaoRegra('classe', c.id))}</p><p class="dica">Dado de vida <b>${esc(c.dv)}</b>${c.conj !== 'nenhuma' ? ' · conjuradora' : ''}. Resistências: ${(c.resist || []).map((a) => a.toUpperCase()).join(', ') || '—'}.</p></div>` : ''}`;
   }
   if (g.passo === 'nivel') {
     return `<p class="dica">Para começar do 1º nível, deixe 1. Os PV usam a média do dado de vida em cada nível.</p>
-      <div class="tags">${Array.from({ length: 20 }, (_, i) => i + 1).map((n) => `<button type="button" class="tag todas" data-acao="gc-nivel" data-n="${n}" aria-pressed="${n === g.nivel}">${n}</button>`).join('')}</div>
+      <div class="tags gc-niveis">${Array.from({ length: 20 }, (_, i) => i + 1).map((n) => `<button type="button" class="tag todas" data-acao="gc-nivel" data-n="${n}" aria-pressed="${n === g.nivel}">${n}</button>`).join('')}</div>
       ${g.nivel >= 4 ? '<p class="dica">Aumentos de atributo, talentos e subclasse dos níveis mais altos você completa depois nas abas Ficha e Características.</p>' : ''}`;
   }
   if (g.passo === 'atributos') {
     const usados = Object.values(g.atr).filter((v) => v !== '').map(Number);
     return `<p class="dica">Conjunto padrão: 15, 14, 13, 12, 10 e 8, um para cada atributo. O bônus da raça é somado depois.</p>
-      ${ATRIBUTOS.map((a) => {
+      <div class="gc-atrs">${ATRIBUTOS.map((a) => {
         const dispo = CONJUNTO.filter((v) => !usados.includes(v) || Number(g.atr[a.id]) === v);
-        return `<label class="campo"><span>${a.nome} ${bonusRaca()[a.id] ? `(${comSinal(bonusRaca()[a.id])} da raça)` : ''}</span>
-          <select data-gc-atr="${a.id}"><option value="">—</option>${dispo.map((v) => `<option value="${v}" ${Number(g.atr[a.id]) === v && g.atr[a.id] !== '' ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
-      }).join('')}`;
+        return `<label class="campo"><span>${a.nome}${bonusRaca()[a.id] ? ` <small>${comSinal(bonusRaca()[a.id])} da raça</small>` : ''}</span>
+          <select data-gc-atr="${a.id}"><option value="">—</option>${dispo.map((v) => `<option value="${v}" ${Number(g.atr[a.id]) === v && g.atr[a.id] !== '' ? 'selected' : ''}>${v}</option>`).join('')}</select>${g.atr[a.id] !== '' ? `<small>Total ${valorFinal(a.id)} (${comSinal(modificador(valorFinal(a.id)))})</small>` : ''}</label>`;
+      }).join('')}</div>`;
   }
   if (g.passo === 'antecedente') {
-    return `<p class="dica">Dá duas perícias. Pode pular e preencher depois.</p><div class="tags">${antecedentes().map((a) => `<button type="button" class="tag todas" data-acao="gc-antecedente" data-nome="${esc(a.nome)}" aria-pressed="${a.nome === g.antecedente}">${esc(a.nome)}</button>`).join('')}</div>
+    return `<p class="dica">Dá duas perícias. Pode pular e preencher depois.</p><div class="tags gc-lista">${antecedentes().map((a) => `<button type="button" class="tag todas" data-acao="gc-antecedente" data-nome="${esc(a.nome)}" aria-pressed="${a.nome === g.antecedente}">${esc(a.nome)}</button>`).join('')}</div>
       ${g.antecedente ? `<p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.</p>` : ''}`;
   }
   if (g.passo === 'pericias') {
     const qtd = dadosClasse()?.qtd || 0;
     return `<p class="dica">Escolha ${qtd} da classe (${g.pericias.length}/${qtd}).${periciasAnt().length ? ` Do antecedente você já tem ${periciasAnt().map(nomePericia).join(' e ')}.` : ''}</p>
-      <div class="tags">${periciasOpcoes().map((id) => `<button type="button" class="tag todas" data-acao="gc-pericia" data-id="${id}" aria-pressed="${g.pericias.includes(id)}">${esc(nomePericia(id))}</button>`).join('')}</div>`;
+      <div class="tags gc-lista">${periciasOpcoes().map((id) => `<button type="button" class="tag todas" data-acao="gc-pericia" data-id="${id}" aria-pressed="${g.pericias.includes(id)}">${esc(nomePericia(id))}</button>`).join('')}</div>`;
   }
   if (g.passo === 'equipamento') {
     const itens = dadosClasse()?.equip || [];
     return `<p class="dica">Kit comum da classe, para começar rápido. Você pode editar tudo na aba Itens.</p>
-      <label><input type="checkbox" id="gc-equip" ${g.equip ? 'checked' : ''}> Adicionar este equipamento ao inventário</label>
-      <ul class="lista-simples">${itens.map(([n, q]) => `<li>${q > 1 ? `${q}× ` : ''}${esc(n)}</li>`).join('')}</ul>`;
+      <label class="marcador"><input type="checkbox" id="gc-equip" ${g.equip ? 'checked' : ''}> <span>Adicionar este equipamento ao inventário</span></label>
+      <div class="gc-info"><ul class="lista-simples">${itens.map(([n, q]) => `<li>${q > 1 ? `${q}× ` : ''}${esc(n)}</li>`).join('')}</ul></div>`;
   }
   const r = racaPorId(g.racaId);
   const c = classePorId(g.classe);
   return `<p class="nv-titulo">${esc(g.nome || 'Sem nome')} — ${esc(r?.nome || '')} ${esc(c?.nome || '')} ${g.nivel}</p>
-    <ul class="lista-simples">${ATRIBUTOS.map((a) => `<li>${a.sigla} <b>${valorFinal(a.id)}</b> (${comSinal(modificador(valorFinal(a.id)))})</li>`).join('')}</ul>
-    <p class="nv-pv">PV no nível ${g.nivel}: <b>${pvInicial()}</b></p>
-    ${g.antecedente ? `<p class="dica"><b>Antecedente:</b> ${esc(g.antecedente)}</p>` : ''}
-    <p class="dica"><b>Perícias:</b> ${[...periciasAnt(), ...g.pericias].map(nomePericia).join(', ') || '—'}</p>
-    <p class="dica">${g.equip ? 'Equipamento do kit será adicionado.' : 'Sem equipamento inicial.'} Magias e detalhes você completa depois na ficha.</p>`;
+    <div class="gc-numeros">${ATRIBUTOS.map((a) => `<div class="gc-numero"><small>${a.sigla}</small><b>${valorFinal(a.id)}</b><small>${comSinal(modificador(valorFinal(a.id)))}</small></div>`).join('')}
+      <div class="gc-numero"><small>PV</small><b>${pvInicial()}</b><small>nível ${g.nivel}</small></div></div>
+    <div class="gc-info">
+    ${g.antecedente ? `<p><b>Antecedente:</b> ${esc(g.antecedente)}</p>` : ''}
+    <p><b>Perícias:</b> ${[...periciasAnt(), ...g.pericias].map(nomePericia).join(', ') || '—'}</p>
+    <p class="dica">${g.equip ? 'Equipamento do kit será adicionado.' : 'Sem equipamento inicial.'} Magias e detalhes você completa depois na ficha.</p></div>`;
+}
+
+/** O que falta para o botão Avançar liberar, em linguagem de gente. */
+function faltaTexto() {
+  if (podeAvancar()) return '';
+  if (g.passo === 'raca') return g.racaId ? `Escolha mais ${(racaPorId(g.racaId)?.escolha || 0) - g.extras.length} atributo(s) para o +1.` : 'Escolha uma raça para continuar.';
+  if (g.passo === 'classe') return 'Escolha uma classe para continuar.';
+  if (g.passo === 'atributos') return `Faltam ${Object.values(g.atr).filter((v) => v === '').length} atributo(s) sem valor.`;
+  return `Escolha mais ${(dadosClasse()?.qtd || 0) - g.pericias.length} perícia(s).`;
+}
+
+function chaveFoco() {
+  const el = document.activeElement;
+  if (!el || !$('#gc-corpo').contains(el)) return null;
+  if (el.id) return `#${el.id}`;
+  const { acao, id, nome, n } = el.dataset;
+  const attr = (k, v) => (v === undefined ? '' : `[data-${k}="${CSS.escape(v)}"]`);
+  return acao ? `[data-acao="${acao}"]${attr('id', id)}${attr('nome', nome)}${attr('n', n)}` : (el.dataset.gcAtr ? `[data-gc-atr="${el.dataset.gcAtr}"]` : null);
 }
 
 function desenharGuia() {
   const i = PASSOS.indexOf(g.passo);
   const ultimo = i === PASSOS.length - 1;
-  $('#gc-titulo').textContent = `${TITULOS[g.passo]} (${i + 1}/${PASSOS.length})`;
-  $('#gc-corpo').innerHTML = htmlPasso();
+  const corpo = $('#gc-corpo');
+  const foco = chaveFoco();
+  const mudouPasso = corpo.dataset.passo !== g.passo;
+  corpo.dataset.passo = g.passo;
+  $('#gc-titulo').textContent = TITULOS[g.passo];
+  $('#gc-passo').textContent = `Passo ${i + 1} de ${PASSOS.length}`;
+  $('#gc-barra').style.width = `${((i + 1) / PASSOS.length) * 100}%`;
+  corpo.innerHTML = htmlPasso();
+  if (mudouPasso) corpo.scrollTop = 0;
+  else if (foco) corpo.querySelector(foco)?.focus({ preventScroll: true });
+  if (mudouPasso && g.passo === 'nome') $('#gc-nome')?.focus();
   $('#gc-voltar').hidden = i === 0;
   const prox = $('#gc-proximo');
   prox.textContent = ultimo ? 'Criar ficha' : 'Avançar';
   prox.disabled = !podeAvancar();
+  $('#gc-falta').textContent = faltaTexto();
 }
 
 function terminar() {
@@ -146,8 +176,9 @@ function terminar() {
 export async function abrirGuiaCriacao() {
   try { dados = await carregarDados('guia-criacao'); } catch { dados = []; }
   g = { passo: 'nome', nivel: 1, antecedente: '', pericias: [], equip: true, nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
-  desenharGuia();
+  $('#gc-corpo').dataset.passo = '';
   $('#guia-criacao').showModal();
+  desenharGuia();
 }
 
 registrar('guia-criacao', abrirGuiaCriacao);
@@ -185,6 +216,9 @@ const dlg = $('#guia-criacao');
 dlg.addEventListener('input', (ev) => {
   if (ev.target.id === 'gc-nome') g.nome = ev.target.value;
   if (ev.target.id === 'gc-equip') g.equip = ev.target.checked;
+});
+dlg.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.id === 'gc-nome') { ev.preventDefault(); $('#gc-proximo').click(); }
 });
 dlg.addEventListener('change', (ev) => {
   const a = ev.target.dataset?.gcAtr;
