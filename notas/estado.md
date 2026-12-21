@@ -34,6 +34,18 @@ Atualizado em 16/12/2026 (versão do app: ficha-v88).
 - PDF com descrição das características (20/12/2026, ficha-v98): na página 1, cada característica de raça, classe e subclasse leva o resumo de data/habilidades.json, o tipo e a recarga ("ação bônus, descanso longo"), mais a anotação do jogador. Escolhas ("Característica do Caminho") ficam sem texto. Se não couber, o texto vai para a continuação como antes. 104 testes passando.
 - PDF: ativas na página de talentos (20/12/2026, ficha-v98): características de raça, classe e subclasse com ação, ação bônus, reação ou ativa saem da página 1 e vão para "Características e talentos adicionais" (antes das do jogador), com origem, tipo, recarga, resumo e anotação. As passivas ficam na página 1. 104 testes passando.
 
+## Guia de Xanathar (escopo aprovado em 20/12/2026: tudo, inclusive ferramentas e tabelas)
+Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica resumida em palavras próprias (como o patrono Celestial em data/subclasses.json, `"fonte":"Guia de Xanathar"`), nunca o texto do livro; cada entrada tem campo de anotação para o jogador completar. Marcar tudo com `"fonte":"Guia de Xanathar"` e permitir esconder essa fonte nos Ajustes.
+- Etapa X1: opção nos Ajustes para ligar/desligar o Guia de Xanathar (filtro por `fonte` no seletor de magias, subclasses e opções); testes do filtro.
+- Etapa X2: subclasses de bárbaro, bardo, bruxo (Hexblade), clérigo (Forja, Sepultura) e druida (Sonhos, Pastor) em data/subclasses.json, com características por nível e recursos com usos.
+- Etapa X3: subclasses de guerreiro, monge, paladino e patrulheiro.
+- Etapa X4: subclasses de ladino, feiticeiro e mago (Guerra).
+- Etapa X5: magias do Guia (cerca de 95) em data/magias.json com nível, escola, tempo, alcance, componentes, duração, classes, dano e resumo próprio; ataques e efeitos prontos onde a mecânica já existe (ataques-magia.json, efeitos.js).
+- Etapa X6: talentos raciais (15) como catálogo novo data/talentos.json, com pré-requisito de raça e efeitos simples (bônus de atributo, proficiência); escolha pela aba Características. Incluir no sw.js.
+- Etapa X7: ferramentas: proficiências em ferramentas com resumo do que cada uma dá e as atividades especiais, na aba Perícias.
+- Etapa X8: tabelas de origem do personagem ("Esta é sua vida") como gerador na aba História; tempo livre (atividades, custos e complicações resumidos) e treinamento no Diário.
+- Etapa X9: armadilhas, encontros aleatórios e itens mágicos comuns para o modo mestre; itens comuns também no seletor de itens.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
