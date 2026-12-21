@@ -49,6 +49,12 @@ Ficha de personagem de D&D 5ª edição feita para celular. É um app web instal
 - Tema escuro, claro ou igual ao aparelho, com cor de destaque à escolha
 - Salvamento automático e backup por arquivo JSON
 
+## Personagens prontos
+
+A pasta `personagens/` guarda fichas em JSON para importar no app (Personagens → Importar):
+
+- `aurelius-vael.json`: Aurelius Vael, humano Artífice 15 (Artilheiro) para o one-shot de Scandrial. Pecado capital: Luxúria.
+
 ## Rodar no computador
 
 ```sh

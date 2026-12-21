@@ -1,0 +1,784 @@
+{
+  "versao": 7,
+  "id": "aurelius-vael",
+  "nome": "Aurelius Vael",
+  "classes": [
+    {
+      "uid": "h16o2xv",
+      "classe": "artifice",
+      "nome": "Artífice",
+      "subclasse": "outra",
+      "subclasseNome": "Artilheiro",
+      "nivel": 15,
+      "dv": "d8",
+      "dvUsados": 0,
+      "conj": "meia-cima",
+      "atrConj": "int",
+      "escolhas": {
+        "infusoes": [
+          "foco-aprimorado",
+          "defesa-aprimorada",
+          "escudo-repulsao",
+          "anel-magia",
+          "elmo-alerta",
+          "botas-caminho",
+          "afiador-mente",
+          "armadura-resistente",
+          "servo-homunculo",
+          "replicar-item"
+        ]
+      }
+    }
+  ],
+  "racaId": "outra",
+  "raca": "Humano (variante)",
+  "racaBonusAplicado": "",
+  "antecedente": "Artesão de Guilda",
+  "alinhamento": "Caótico e Bom",
+  "xp": 0,
+  "atr": {
+    "for": 8,
+    "des": 14,
+    "con": 16,
+    "int": 20,
+    "sab": 10,
+    "car": 8
+  },
+  "resist": {
+    "for": false,
+    "des": false,
+    "con": true,
+    "int": true,
+    "sab": false,
+    "car": false
+  },
+  "pericias": {
+    "acrobacia": 0,
+    "adestrar": 0,
+    "arcanismo": 1,
+    "atletismo": 0,
+    "atuacao": 0,
+    "enganacao": 0,
+    "furtividade": 0,
+    "historia": 0,
+    "intimidacao": 0,
+    "intuicao": 1,
+    "investigacao": 1,
+    "medicina": 0,
+    "natureza": 0,
+    "percepcao": 1,
+    "persuasao": 1,
+    "prestidigitacao": 0,
+    "religiao": 0,
+    "sobrevivencia": 0
+  },
+  "inspiracao": 0,
+  "pv": {
+    "atual": 153,
+    "max": 153,
+    "temp": 0
+  },
+  "morte": {
+    "sucessos": 0,
+    "falhas": 0
+  },
+  "condicoes": [],
+  "exaustao": 0,
+  "escolhasRaca": {},
+  "concentracao": "",
+  "concRodada": 1,
+  "recursos": [],
+  "ca": 22,
+  "iniciativaBonus": 0,
+  "deslocamento": "9 m",
+  "ataques": [
+    {
+      "descricao": "Acuidade, leve, arremesso (6/18 m)",
+      "uid": "dptfbwa",
+      "nome": "Adaga",
+      "origem": "arma:dagger",
+      "atr": "des",
+      "prof": true,
+      "bonus": 0,
+      "dano": "1d4",
+      "tipoDano": "Perfurante",
+      "somarMod": true,
+      "bonusDano": 0,
+      "distancia": false
+    }
+  ],
+  "magia": {
+    "espacosAuto": true,
+    "espacos": [
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      },
+      {
+        "total": 0,
+        "usados": 0
+      }
+    ],
+    "pactoUsados": 0,
+    "extras": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "lista": [
+      {
+        "uid": "1brv182",
+        "srd": "fire-bolt",
+        "nomeEn": "Fire Bolt",
+        "nome": "Raio de Fogo",
+        "nivel": 0,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "gg40icl",
+        "srd": "guidance",
+        "nomeEn": "Guidance",
+        "nome": "Orientação",
+        "nivel": 0,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "lh8c8ev",
+        "srd": "mending",
+        "nomeEn": "Mending",
+        "nome": "Consertar",
+        "nivel": 0,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "a1ml4uo",
+        "srd": "prestidigitation",
+        "nomeEn": "Prestidigitation",
+        "nome": "Prestidigitação",
+        "nivel": 0,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "wejo7w3",
+        "srd": "shield",
+        "nomeEn": "Shield",
+        "nome": "Escudo Arcano",
+        "nivel": 1,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "xqezlwm",
+        "srd": "thunderwave",
+        "nomeEn": "Thunderwave",
+        "nome": "Onda Trovejante",
+        "nivel": 1,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "kg2d8x1",
+        "srd": "scorching-ray",
+        "nomeEn": "Scorching Ray",
+        "nome": "Raio Ardente",
+        "nivel": 2,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "mkphqcp",
+        "srd": "shatter",
+        "nomeEn": "Shatter",
+        "nome": "Despedaçar",
+        "nivel": 2,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "b2lmy1x",
+        "srd": "fireball",
+        "nomeEn": "Fireball",
+        "nome": "Bola de Fogo",
+        "nivel": 3,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "wbqwhp9",
+        "srd": "wind-wall",
+        "nomeEn": "Wind Wall",
+        "nome": "Muralha de Vento",
+        "nivel": 3,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "il1bscb",
+        "srd": "ice-storm",
+        "nomeEn": "Ice Storm",
+        "nome": "Tempestade de Gelo",
+        "nivel": 4,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "b25u8po",
+        "srd": "wall-of-fire",
+        "nomeEn": "Wall of Fire",
+        "nome": "Muralha de Fogo",
+        "nivel": 4,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": "Artilheiro: sempre preparada, não conta no limite"
+      },
+      {
+        "uid": "c7m64cx",
+        "srd": "xge-absorb-elements",
+        "nomeEn": "Absorb Elements",
+        "nome": "Absorver Elementos",
+        "nivel": 1,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "ohjcb6e",
+        "srd": "cure-wounds",
+        "nomeEn": "Cure Wounds",
+        "nome": "Curar Ferimentos",
+        "nivel": 1,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "jyjrexn",
+        "srd": "faerie-fire",
+        "nomeEn": "Faerie Fire",
+        "nome": "Fogo das Fadas",
+        "nivel": 1,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "3umja01",
+        "srd": "heat-metal",
+        "nomeEn": "Heat Metal",
+        "nome": "Esquentar Metal",
+        "nivel": 2,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "3epvhqv",
+        "srd": "aid",
+        "nomeEn": "Aid",
+        "nome": "Ajuda",
+        "nivel": 2,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "pm2p5xs",
+        "srd": "web",
+        "nomeEn": "Web",
+        "nome": "Teia",
+        "nivel": 2,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "awm09oi",
+        "srd": "dispel-magic",
+        "nomeEn": "Dispel Magic",
+        "nome": "Dissipar Magia",
+        "nivel": 3,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "kt5pqxl",
+        "srd": "haste",
+        "nomeEn": "Haste",
+        "nome": "Velocidade",
+        "nivel": 3,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "e3b4hrl",
+        "srd": "revivify",
+        "nomeEn": "Revivify",
+        "nome": "Revivificar",
+        "nivel": 3,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "4sg9ufa",
+        "srd": "freedom-of-movement",
+        "nomeEn": "Freedom of Movement",
+        "nome": "Movimentação Livre",
+        "nivel": 4,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "v2xfagr",
+        "srd": "stoneskin",
+        "nomeEn": "Stoneskin",
+        "nome": "Pele de Pedra",
+        "nivel": 4,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      },
+      {
+        "uid": "7w3ctm4",
+        "srd": "fabricate",
+        "nomeEn": "Fabricate",
+        "nome": "Fabricar",
+        "nivel": 4,
+        "preparada": true,
+        "classeUid": "h16o2xv",
+        "oculta": false,
+        "tags": [],
+        "notas": ""
+      }
+    ]
+  },
+  "inventario": [
+    {
+      "uid": "t32q23o",
+      "nome": "Meia-Armadura (Half Plate)",
+      "qtd": 1,
+      "peso": 18,
+      "descricao": "CA 15 + Des (máx. +2). Desvantagem em Furtividade. Infusão Defesa Aprimorada: +2 CA.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "kfzth1h",
+      "nome": "Escudo",
+      "qtd": 1,
+      "peso": 3,
+      "descricao": "CA +2. Infusão Escudo de Repulsão: +1 CA e reação para empurrar o atacante 4,5 m.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "ctp4vpo",
+      "nome": "Varinha inscrita (Arma de Fogo Arcana)",
+      "qtd": 1,
+      "peso": 0,
+      "descricao": "Foco e Arma de Fogo Arcana. Infusão Foco Arcano Aprimorado: +2 em ataques com magia, ignora meia cobertura. +1d8 de dano em uma magia por turno.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "9resdn7",
+      "nome": "Pedra de Ioun da Maestria",
+      "qtd": 1,
+      "peso": 0,
+      "descricao": "Item lendário. +1 no bônus de proficiência (+5 vira +6). Sintonia já feita.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "l4w4ivi",
+      "nome": "Anel Recarregador de Magia",
+      "qtd": 1,
+      "peso": 0,
+      "descricao": "Infusão. Recupera um espaço de até 3º nível, uma vez por dia.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "41n51w6",
+      "nome": "Elmo da Percepção",
+      "qtd": 1,
+      "peso": 2,
+      "descricao": "Infusão. Vantagem em iniciativa e não pode ser surpreendido.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "vtpkss4",
+      "nome": "Besta leve e 20 virotes",
+      "qtd": 1,
+      "peso": 5,
+      "descricao": "Simples, 24/96 m, 1d8 perfurante.",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    },
+    {
+      "uid": "54iy3jh",
+      "nome": "Pacote de explorador",
+      "qtd": 1,
+      "peso": 5,
+      "descricao": "",
+      "magico": false,
+      "sintonia": false,
+      "sintonizado": false,
+      "bonus": {
+        "ca": 0,
+        "desloc": 0,
+        "ataque": "",
+        "dano": "",
+        "resist": "",
+        "alcance": "todos",
+        "ataques": []
+      }
+    }
+  ],
+  "moedas": {
+    "pc": 0,
+    "pp": 0,
+    "pe": 0,
+    "po": 0,
+    "pl": 0
+  },
+  "etiquetas": [
+    {
+      "id": "combate",
+      "nome": "Combate",
+      "cor": "#e5675b"
+    },
+    {
+      "id": "cura",
+      "nome": "Cura",
+      "cor": "#5cc28a"
+    },
+    {
+      "id": "controle",
+      "nome": "Controle",
+      "cor": "#b78cff"
+    },
+    {
+      "id": "utilidade",
+      "nome": "Utilidade",
+      "cor": "#5aa9e6"
+    },
+    {
+      "id": "reacao",
+      "nome": "Reação",
+      "cor": "#f0a64a"
+    },
+    {
+      "id": "ritual",
+      "nome": "Ritual",
+      "cor": "#c9c3d3"
+    }
+  ],
+  "historia": {
+    "foto": "",
+    "idade": "41",
+    "altura": "",
+    "peso": "",
+    "olhos": "",
+    "pele": "",
+    "cabelo": "",
+    "aparencia": "",
+    "personalidade": "Deseja demais: vinho, joias, boa companhia e cada invenção melhor que a anterior. Nunca se satisfaz com o que tem.",
+    "ideais": "",
+    "vinculos": "",
+    "defeitos": "Pecado capital: Luxúria. Confunde vontade com direito e nunca soube dizer não a um prazer.",
+    "historia": "Aurelius Vael nasceu em Scandrial, onde ninguém reza em dia de sol. Filho de um ferreiro, aprendeu cedo que o trovão é a fala do Pai das Tempestades e o relâmpago, a sua escrita. Em vez de rezar, decidiu escutar: entrou numa guilda de artesãos e passou a gravar runas em cobre e cristal, para que um canhão repetisse em pequeno o estrondo do deus.\n\nSua vida sempre foi feita de desejo. Queria o melhor vinho, as joias mais raras, as companhias mais calorosas e cada invenção melhor que a anterior. Nunca soube dizer não a um prazer nem conheceu a medida certa. Quem o conheceu o descreve do mesmo jeito: alguém que ama com força e nunca fica.\n\nQuando a Calmaria engoliu a cidade vizinha, ele foi ver de perto. As pessoas não choravam nem riam, só obedeciam. Entre elas estava alguém que ele desejou e perdeu, e que já não o olhava com raiva, saudade ou coisa alguma. Aurelius entendeu que o pior que podia lhe acontecer não era morrer, era parar de querer.\n\nA Pedra de Ioun da Maestria, que orbita sua cabeça, caiu aos seus pés numa noite de tempestade, ainda faiscando. Ele a tomou como um chamado. As Sete Virtudes acreditam que salvam o mundo, e Aurelius acha que sabe do que elas têm medo. Nesta noite o trovão chama o nome dele, e ele vai atender com o canhão carregado.",
+    "aliados": "",
+    "tesouros": "",
+    "origem": []
+  },
+  "sobrescritas": {
+    "prof": 6
+  },
+  "ajuda": {
+    "links": [],
+    "linkMagia": ""
+  },
+  "proficiencias": "Idiomas: Comum, Anão, Gnômico. Armas simples. Armaduras leves e médias, escudos.",
+  "caracteristicas": [
+    {
+      "uid": "xd2isgj",
+      "nome": "Canhão Místico",
+      "origem": "Artilheiro 3",
+      "tipo": "B",
+      "descricao": "PV 75, CA 18. Lança-chamas (cone 4,5 m, Des CD 19, 3d8 fogo), Balista de Força (ataque mágico +11, 36 m, 3d8 força, empurra 1,5 m) ou Protetor (1d8 + 5 PV temporários a 3 m). Detonação: 3d8 força em 6 m, Des CD 19."
+    },
+    {
+      "uid": "iy3lkbj",
+      "nome": "Arma de Fogo Arcana",
+      "origem": "Artilheiro 5",
+      "tipo": "P",
+      "descricao": "+1d8 de dano em uma magia de Artífice lançada pela varinha."
+    },
+    {
+      "uid": "jajg07y",
+      "nome": "Posição Fortificada",
+      "origem": "Artilheiro 15",
+      "tipo": "P",
+      "descricao": "Você e aliados a 3 m de um canhão têm meia cobertura. Dois canhões ao mesmo tempo, ativados com a mesma ação bônus."
+    },
+    {
+      "uid": "e8zx5ae",
+      "nome": "Lampejo de Gênio",
+      "origem": "Artífice 7",
+      "tipo": "R",
+      "descricao": "Reação: soma +5 a teste de habilidade ou resistência seu ou de aliado a 9 m. 5 usos por descanso longo."
+    },
+    {
+      "uid": "59j805i",
+      "nome": "Item Armazenador de Magia",
+      "origem": "Artífice 11",
+      "tipo": "A",
+      "descricao": "Guarda uma magia de 1º ou 2º nível (por exemplo Curar Ferimentos ou Teia), com 10 usos."
+    },
+    {
+      "uid": "js7itdd",
+      "nome": "Sábio dos Itens Mágicos",
+      "origem": "Artífice 14",
+      "tipo": "P",
+      "descricao": "Sintonia com até 5 itens, ignorando requisitos de classe, raça e nível. Ele usa 4: pedra, varinha, escudo e anel."
+    },
+    {
+      "uid": "jcj3d30",
+      "nome": "Conjurador de Guerra (War Caster)",
+      "origem": "Talento (humano variante)",
+      "tipo": "P",
+      "descricao": "Vantagem em concentração, gestos de magia com varinha ou escudo na mão, magia como ataque de oportunidade."
+    },
+    {
+      "uid": "4iw7c46",
+      "nome": "Sortudo (Lucky)",
+      "origem": "Talento (nível 8)",
+      "tipo": "P",
+      "descricao": "3 pontos de sorte por descanso longo para rolar de novo um d20."
+    },
+    {
+      "uid": "7n3b8g7",
+      "nome": "Durão (Tough)",
+      "origem": "Talento (nível 12)",
+      "tipo": "P",
+      "descricao": "+2 PV por nível (+30 PV, já somados ao máximo)."
+    }
+  ],
+  "talentos": [],
+  "ferramentas": [
+    {
+      "uid": "k9tbuw3",
+      "id": "xge-ferramentas-ladrao",
+      "nivel": 2,
+      "atr": "",
+      "nota": "Perícia em Ferramentas (nível 6)"
+    },
+    {
+      "uid": "nif9uve",
+      "id": "xge-ferramentas-funileiro",
+      "nivel": 2,
+      "atr": "",
+      "nota": "Perícia em Ferramentas (nível 6)"
+    },
+    {
+      "uid": "v19ebdx",
+      "id": "xge-ferramentas-ferreiro",
+      "nivel": 2,
+      "atr": "",
+      "nota": "Perícia em Ferramentas (nível 6)"
+    },
+    {
+      "uid": "y3yfugo",
+      "id": "xge-ferramentas-joalheiro",
+      "nivel": 2,
+      "atr": "",
+      "nota": "Perícia em Ferramentas (nível 6)"
+    }
+  ],
+  "notasCarac": {},
+  "tracos": "",
+  "notas": "PV 153 = 8 + 14×5 + 15×3 (Con) + 30 (Durão). CA 22 = Meia-Armadura 15 + Des 2 + escudo 2 + Defesa Aprimorada 2 + Escudo de Repulsão 1 (valor total digitado em CA). Bônus de proficiência +6 pela Pedra de Ioun (valor personalizado). Pecado capital: Luxúria.",
+  "diario": {
+    "campanha": "",
+    "mestre": "",
+    "sessoes": [],
+    "missoes": [],
+    "npcs": [],
+    "tempoLivre": [],
+    "treinos": []
+  },
+  "caAlt": [],
+  "caAtiva": "",
+  "efeitos": [],
+  "companheiros": []
+}
