@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 16/12/2026 (versão do app: ficha-v88).
+Atualizado em 21/12/2026 (versão do app: ficha-v91).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -36,7 +36,7 @@ Atualizado em 16/12/2026 (versão do app: ficha-v88).
 
 ## Guia de Xanathar (escopo aprovado em 20/12/2026: tudo, inclusive ferramentas e tabelas)
 Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica resumida em palavras próprias (como o patrono Celestial em data/subclasses.json, `"fonte":"Guia de Xanathar"`), nunca o texto do livro; cada entrada tem campo de anotação para o jogador completar. Marcar tudo com `"fonte":"Guia de Xanathar"` e permitir esconder essa fonte nos Ajustes.
-- Etapa X1: opção nos Ajustes para ligar/desligar o Guia de Xanathar (filtro por `fonte` no seletor de magias, subclasses e opções); testes do filtro.
+- Etapa X1 (21/12/2026, feita): cartão Livros nos Ajustes liga e desliga o Guia de Xanathar (guardado no aparelho, chave `ficha-dnd:fontes`). js/nucleo/fontes.js: `LIVROS`, `livroLigado(fonte)`, `ligarLivro`, `filtrarFontes(lista, manter)`. Filtra pelo campo `fonte` a lista de subclasses (aba Ficha), o seletor de magias, a busca e as opções de classe; o que a ficha já usa continua aparecendo. Para um livro novo, acrescentar em `LIVROS` e pôr `fonte` nos dados. Testes em testes/fontes.test.js (109 passando). ficha-v91.
 - Etapa X2: subclasses de bárbaro, bardo, bruxo (Hexblade), clérigo (Forja, Sepultura) e druida (Sonhos, Pastor) em data/subclasses.json, com características por nível e recursos com usos.
 - Etapa X3: subclasses de guerreiro, monge, paladino e patrulheiro.
 - Etapa X4: subclasses de ladino, feiticeiro e mago (Guerra).

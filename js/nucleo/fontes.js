@@ -1,0 +1,28 @@
+// Livros opcionais (além do Livro do Jogador): ligar ou desligar o conteúdo de cada um.
+// Fica guardado no aparelho. Um item sem `fonte` é do Livro do Jogador/SRD e aparece sempre.
+
+const CHAVE = 'ficha-dnd:fontes';
+
+/** Livros que dá para desligar nos Ajustes: `fonte` é o valor do campo "fonte" nos dados. */
+export const LIVROS = [
+  { fonte: 'Guia de Xanathar', nome: 'Guia de Xanathar para Tudo' },
+];
+
+function desligados() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch { return []; }
+}
+
+/** O conteúdo desta fonte aparece nas listas? */
+export const livroLigado = (fonte) => !fonte || !desligados().includes(fonte);
+
+export function ligarLivro(fonte, ligado) {
+  const lista = desligados().filter((f) => f !== fonte);
+  if (!ligado) lista.push(fonte);
+  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch { /* sem espaço: segue como estava */ }
+}
+
+/** Tira da lista os itens de livros desligados, mas mantém os ids em `manter` (o que a ficha já usa). */
+export const filtrarFontes = (lista, manter = []) => lista.filter((x) => livroLigado(x.fonte) || manter.includes(x.id));
