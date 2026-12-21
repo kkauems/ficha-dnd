@@ -18,6 +18,9 @@ export function carregarDados(nome) {
   return cache[nome];
 }
 
-export const [MAGIAS_SRD, CARACTERISTICAS_SRD, MAGIAS_LIVRO, ARMAS, ATAQUES_MAGIA_SRD, CRIATURAS, HABILIDADES] = await Promise.all(
-  ['magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades'].map(carregarDados),
+const [magiasSrd, caracteristicas, livro, armas, ataquesMagia, criaturas, habilidades, magiasXge] = await Promise.all(
+  ['magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades', 'magias-xge'].map(carregarDados),
 );
+// Magias do Livro do Jogador (fora do SRD) e do Guia de Xanathar (campo `fonte`, resumo próprio).
+export const MAGIAS_SRD = magiasSrd, CARACTERISTICAS_SRD = caracteristicas, ARMAS = armas, ATAQUES_MAGIA_SRD = ataquesMagia;
+export const CRIATURAS = criaturas, HABILIDADES = habilidades, MAGIAS_LIVRO = [...livro, ...magiasXge];

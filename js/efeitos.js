@@ -75,6 +75,14 @@ export const EFEITOS_MAGIA = {
   'phb-elemental-weapon': { ataque: '1', dano: '1d4', nota: 'Arma elemental: +1 no ataque e +1d4 de dano do tipo escolhido.' },
   'mind-blank': { nota: 'Imune a dano psíquico, leitura de mente e adivinhação.' },
   etherealness: { nota: 'No plano Etéreo.' },
+  'xge-zephyr-strike': { desloc: 9, nota: 'Sem ataques de oportunidade; um ataque com vantagem e +1d8 de força.' },
+  'xge-absorb-elements': { nota: 'Resistência ao tipo recebido; +1d6 do tipo no próximo ataque corpo a corpo.' },
+  'xge-earthbind': { padrao: 'outro', nota: 'Deslocamento de voo cai a 0; o alvo desce devagar.' },
+  'xge-shadow-of-moil': { nota: 'Resistência a radiante; quem ataca você sofre 2d8 necrótico.' },
+  'xge-warding-wind': { nota: 'Desvantagem em ataques à distância contra você; vantagem contra vento e gás.' },
+  'xge-guardian-of-nature': { nota: 'Fera Primal (+9 m, vantagem em ataques de arma) ou Árvore Grande (PV temporários, vantagem em Des).' },
+  'xge-invulnerability': { nota: 'Imune a todo dano.' },
+  'xge-primordial-ward': { nota: 'Resistência a ácido, frio, fogo, elétrico e trovão.' },
 };
 
 /** Rodadas (6 s) que cabem na duração de uma magia. 0 = sem limite ou instantânea. */

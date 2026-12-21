@@ -68,13 +68,15 @@ export async function abrirInfoMagia(s, minha) {
     ${d ? `<button type="button" class="botao destaque" data-acao="es-magia-info" data-id="${s.id}" ${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? 'disabled' : ''}>${ficha.ataques.some((a) => a.origem === `magia:${s.id}`) ? '✓ Já está nos ataques' : '+ Pôr nos ataques'}</button>` : ''}
     <a class="botao" href="${esc(linkMagia(nome, s?.en || minha?.nomeEn || ''))}" target="_blank" rel="noopener">Buscar em português ↗</a>`;
   const texto = $('#im-texto');
-  if (!s || s.livro) {
+  if (s?.resumo) {
+    texto.innerHTML = `<p>${esc(s.resumo)}</p><p class="dica im-fonte">Resumo próprio (${esc(s.fonte || 'livro')}); o texto completo está no livro. Use o botão de busca para ler a descrição.</p>`;
+  } else if (!s || s.livro) {
     texto.innerHTML = `<p class="dica">${s?.livro ? 'Esta magia é do Livro do Jogador e não está no SRD gratuito, então o texto não vem no app.' : 'Magia digitada por você.'} Use o botão de busca para ler a descrição.</p>`;
   } else {
     texto.innerHTML = '<p class="dica">Carregando descrição…</p>';
   }
   if (!dlg.open) dlg.showModal();
-  if (!s || s.livro) return;
+  if (!s || s.livro || s.resumo) return;
   try {
     await carregarDescricoes();
     const info = descricoesSRD[s.id];

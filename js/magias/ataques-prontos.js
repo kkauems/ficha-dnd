@@ -4,7 +4,7 @@ import { ARMAS, ATAQUES_MAGIA_SRD } from '../dados/carregar.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
-import { MAGIAS } from '../nucleo/catalogo.js';
+import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
 import { $, nomeAtr } from '../nucleo/utilidades.js';
 import { get } from '../nucleo/calculos.js';
 import { abrirEscolha, itemEscolha, registrarLista } from '../nucleo/janela-escolha.js';
@@ -36,7 +36,7 @@ const ATAQUES_LIVRO = {
   'phb-conjure-volley': { tipo: 'da arma', resist: 'des', dano: '8d8' },
   'phb-tsunami': { tipo: 'contundente', resist: 'for', dano: '6d10' },
 };
-export const ataqueDeMagia = (id) => ATAQUES_MAGIA_SRD[id] || ATAQUES_LIVRO[id];
+export const ataqueDeMagia = (id) => ATAQUES_MAGIA_SRD[id] || ATAQUES_LIVRO[id] || magiaPorId.get(id)?.ataque;
 const CLASSES_MARCIAIS = new Set(['barbaro', 'guerreiro', 'paladino', 'patrulheiro']);
 
 registrarLista('arma', (confere) => {
