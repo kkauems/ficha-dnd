@@ -1,5 +1,5 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
-import { fichaNova, novaClasse, novoUid, CLASSES, RACAS } from './regras.js';
+import { fichaNova, novaClasse, novoUid, CLASSES, RACAS, ATRIBUTOS } from './regras.js';
 
 // Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
 const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
@@ -123,6 +123,9 @@ export function normalizar(dadosBrutos) {
   ficha.talentos = ficha.talentos
     .filter((x) => x && typeof x === 'object' && x.id)
     .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), atr: String(x.atr || ''), pericia: String(x.pericia || ''), nota: String(x.nota || '') }));
+  ficha.ferramentas = ficha.ferramentas
+    .filter((x) => x && typeof x === 'object' && x.id)
+    .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), nivel: x.nivel === 2 ? 2 : 1, atr: ATRIBUTOS.some((a) => a.id === x.atr) ? x.atr : '', nota: String(x.nota || '') }));
   ficha.caracteristicas = ficha.caracteristicas
     .filter((c) => c && typeof c === 'object')
     .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), tipo: ['A', 'B', 'R', 'E', 'P', 'M'].includes(c.tipo) ? c.tipo : 'P', descricao: String(c.descricao || '') }));

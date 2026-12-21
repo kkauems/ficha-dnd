@@ -221,6 +221,7 @@ export function fichaNova() {
     proficiencias: '',
     caracteristicas: [], // suas: { uid, nome, origem, descricao }
     talentos: [], // talentos raciais: { uid, id, atr, pericia, nota } (js/nucleo/talentos.js)
+    ferramentas: [], // proficiências em ferramentas: { uid, id, nivel, atr, nota } (js/nucleo/ferramentas.js)
     notasCarac: {}, // anotações nas características automáticas, por chave
     tracos: '', // texto livre de características e talentos
     notas: '',
