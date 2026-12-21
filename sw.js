@@ -24,6 +24,7 @@ const ARQUIVOS = [
   './js/dados/subclasses.js',
   './js/dados/opcoes.js',
   './data/magias.json',
+  './data/guia-criacao.json',
   './data/caracteristicas.json',
   './data/habilidades.json',
   './data/livro.json',

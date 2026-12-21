@@ -1,6 +1,7 @@
-// Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão) e PV do 1º nível.
+// Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento e PV do 1º nível.
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
-import { ATRIBUTOS, CLASSES, RACAS, racaPorId, classePorId, novaClasse, modificador, comSinal } from '../regras.js';
+import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
+import { carregarDados } from '../dados/carregar.js';
 import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
 import { descricaoRegra } from '../dados/descricoes-regras.js';
 import { toast } from '../interface.js';
@@ -9,10 +10,20 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 
 const CONJUNTO = [15, 14, 13, 12, 10, 8];
-const PASSOS = ['nome', 'raca', 'classe', 'atributos', 'resumo'];
-const TITULOS = { nome: 'Quem é o personagem?', raca: 'Escolha a raça', classe: 'Escolha a classe', atributos: 'Distribua os atributos', resumo: 'Confira e termine' };
+const PASSOS = ['nome', 'raca', 'classe', 'atributos', 'antecedente', 'pericias', 'equipamento', 'resumo'];
+const TITULOS = { nome: 'Quem é o personagem?', raca: 'Escolha a raça', classe: 'Escolha a classe', atributos: 'Distribua os atributos', antecedente: 'Escolha o antecedente', pericias: 'Escolha as perícias', equipamento: 'Equipamento inicial', resumo: 'Confira e termine' };
 
+let dados = []; // data/guia-criacao.json: classes (perícias, equipamento) e antecedentes
 let g = null; // { passo, nome, racaId, classe, atr: {id: valor|''}, extras: [ids] }
+
+const dadosClasse = () => dados.find((d) => d.tipo === 'classe' && d.id === g.classe);
+const antecedentes = () => dados.filter((d) => d.tipo === 'antecedente');
+const periciasAnt = () => antecedentes().find((a) => a.nome === g.antecedente)?.pericias || [];
+const periciasOpcoes = () => {
+  const o = dadosClasse()?.pericias || [];
+  return (o.length ? o : PERICIAS.map((p) => p.id)).filter((id) => !periciasAnt().includes(id));
+};
+const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
 
 const classesLista = () => CLASSES.filter((c) => c.id !== 'outra');
 const racasLista = () => RACAS.filter((r) => r.id !== 'outra');
@@ -35,6 +46,7 @@ function podeAvancar() {
   if (g.passo === 'raca') return !!g.racaId && g.extras.length === (racaPorId(g.racaId)?.escolha || 0);
   if (g.passo === 'classe') return !!g.classe;
   if (g.passo === 'atributos') return Object.values(g.atr).every((v) => v !== '');
+  if (g.passo === 'pericias') return g.pericias.length === (dadosClasse()?.qtd || 0);
   return true;
 }
 
@@ -62,12 +74,29 @@ function htmlPasso() {
           <select data-gc-atr="${a.id}"><option value="">—</option>${dispo.map((v) => `<option value="${v}" ${Number(g.atr[a.id]) === v && g.atr[a.id] !== '' ? 'selected' : ''}>${v}</option>`).join('')}</select></label>`;
       }).join('')}`;
   }
+  if (g.passo === 'antecedente') {
+    return `<p class="dica">Dá duas perícias. Pode pular e preencher depois.</p><div class="tags">${antecedentes().map((a) => `<button type="button" class="tag todas" data-acao="gc-antecedente" data-nome="${esc(a.nome)}" aria-pressed="${a.nome === g.antecedente}">${esc(a.nome)}</button>`).join('')}</div>
+      ${g.antecedente ? `<p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.</p>` : ''}`;
+  }
+  if (g.passo === 'pericias') {
+    const qtd = dadosClasse()?.qtd || 0;
+    return `<p class="dica">Escolha ${qtd} da classe (${g.pericias.length}/${qtd}).${periciasAnt().length ? ` Do antecedente você já tem ${periciasAnt().map(nomePericia).join(' e ')}.` : ''}</p>
+      <div class="tags">${periciasOpcoes().map((id) => `<button type="button" class="tag todas" data-acao="gc-pericia" data-id="${id}" aria-pressed="${g.pericias.includes(id)}">${esc(nomePericia(id))}</button>`).join('')}</div>`;
+  }
+  if (g.passo === 'equipamento') {
+    const itens = dadosClasse()?.equip || [];
+    return `<p class="dica">Kit comum da classe, para começar rápido. Você pode editar tudo na aba Itens.</p>
+      <label><input type="checkbox" id="gc-equip" ${g.equip ? 'checked' : ''}> Adicionar este equipamento ao inventário</label>
+      <ul class="lista-simples">${itens.map(([n, q]) => `<li>${q > 1 ? `${q}× ` : ''}${esc(n)}</li>`).join('')}</ul>`;
+  }
   const r = racaPorId(g.racaId);
   const c = classePorId(g.classe);
   return `<p class="nv-titulo">${esc(g.nome || 'Sem nome')} — ${esc(r?.nome || '')} ${esc(c?.nome || '')} 1</p>
     <ul class="lista-simples">${ATRIBUTOS.map((a) => `<li>${a.sigla} <b>${valorFinal(a.id)}</b> (${comSinal(modificador(valorFinal(a.id)))})</li>`).join('')}</ul>
     <p class="nv-pv">PV no 1º nível: <b>${pvInicial()}</b></p>
-    <p class="dica">Depois, na ficha: marque as perícias da classe e do antecedente, adicione equipamento e magias.</p>`;
+    ${g.antecedente ? `<p class="dica"><b>Antecedente:</b> ${esc(g.antecedente)}</p>` : ''}
+    <p class="dica"><b>Perícias:</b> ${[...periciasAnt(), ...g.pericias].map(nomePericia).join(', ') || '—'}</p>
+    <p class="dica">${g.equip ? 'Equipamento do kit será adicionado.' : 'Sem equipamento inicial.'} Magias e detalhes você completa depois na ficha.</p>`;
 }
 
 function desenharGuia() {
@@ -90,6 +119,13 @@ function terminar() {
   aplicarPresetClasse(c, '');
   for (const a of ATRIBUTOS) ficha.atr[a.id] = valorFinal(a.id);
   ficha.racaBonusAplicado = g.racaId;
+  ficha.antecedente = g.antecedente;
+  for (const id of [...periciasAnt(), ...g.pericias]) ficha.pericias[id] = 1;
+  if (g.equip) {
+    for (const [nome, qtd, peso, descricao] of dadosClasse()?.equip || []) {
+      ficha.inventario.push({ uid: novoUid(), nome, qtd, peso, descricao, magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } });
+    }
+  }
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
   salvarAgora(ficha);
@@ -98,8 +134,9 @@ function terminar() {
   toast('Ficha criada pelo guia', 'sucesso');
 }
 
-export function abrirGuiaCriacao() {
-  g = { passo: 'nome', nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
+export async function abrirGuiaCriacao() {
+  try { dados = await carregarDados('guia-criacao'); } catch { dados = []; }
+  g = { passo: 'nome', antecedente: '', pericias: [], equip: true, nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
   desenharGuia();
   $('#guia-criacao').showModal();
 }
@@ -121,11 +158,23 @@ registrar('gc-extra', (alvo) => {
   else if (g.extras.length < max) g.extras.push(id);
   desenharGuia();
 });
-registrar('gc-classe', (alvo) => { g.classe = alvo.dataset.id; desenharGuia(); });
+registrar('gc-classe', (alvo) => { g.classe = alvo.dataset.id; g.pericias = []; desenharGuia(); });
+registrar('gc-antecedente', (alvo) => {
+  g.antecedente = g.antecedente === alvo.dataset.nome ? '' : alvo.dataset.nome;
+  g.pericias = g.pericias.filter((id) => !periciasAnt().includes(id));
+  desenharGuia();
+});
+registrar('gc-pericia', (alvo) => {
+  const id = alvo.dataset.id;
+  if (g.pericias.includes(id)) g.pericias = g.pericias.filter((x) => x !== id);
+  else if (g.pericias.length < (dadosClasse()?.qtd || 0)) g.pericias.push(id);
+  desenharGuia();
+});
 
 const dlg = $('#guia-criacao');
 dlg.addEventListener('input', (ev) => {
   if (ev.target.id === 'gc-nome') g.nome = ev.target.value;
+  if (ev.target.id === 'gc-equip') g.equip = ev.target.checked;
 });
 dlg.addEventListener('change', (ev) => {
   const a = ev.target.dataset?.gcAtr;

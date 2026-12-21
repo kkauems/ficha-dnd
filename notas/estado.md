@@ -40,3 +40,4 @@ Atualizado em 16/12/2026 (versão do app: ficha-v88).
 ## Pendências (uma por conversa)
 - Divisão concluída. Único arquivo de código acima de ~300 linhas: js/armazenamento.js (335, aceito na proposta); js/regras.js ficou com 307.
 - Etapa 13 (21/12/2026): guia opcional de criação (js/personagens/guia-criacao.js, janela #guia-criacao): ao criar personagem abre nome, raça (com +1 livres do meio-elfo), classe, atributos pelo conjunto padrão e PV do 1º nível; "Pular guia" deixa a ficha em branco. Nada muda na ficha até o último passo. Pendente: perícias, antecedente e equipamento no guia.
+- Etapa 13b (21/12/2026): o guia ganhou antecedente, perícias (da classe e do antecedente) e equipamento inicial; dados em data/guia-criacao.json (uma linha por classe ou antecedente). Pendente: magias iniciais no guia.
