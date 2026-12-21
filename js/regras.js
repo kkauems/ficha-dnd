@@ -220,6 +220,7 @@ export function fichaNova() {
     ajuda: { links: [], linkMagia: '' }, // valores personalizados: { 'mod:for': 4, 'dano:<uid>': '2d6+3' }
     proficiencias: '',
     caracteristicas: [], // suas: { uid, nome, origem, descricao }
+    talentos: [], // talentos raciais: { uid, id, atr, pericia, nota } (js/nucleo/talentos.js)
     notasCarac: {}, // anotações nas características automáticas, por chave
     tracos: '', // texto livre de características e talentos
     notas: '',
