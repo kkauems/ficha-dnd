@@ -11,7 +11,7 @@ export function cartaoOrigens() {
     const i = ficha.historia.origem.findIndex((x) => x.tabela === t.id);
     const x = ficha.historia.origem[i];
     return `
-      <li class="magia hab">
+      <li class="magia hab origem-linha">
         <div class="magia-topo">
           <b>${esc(t.nome)}</b>
           <button class="botao" data-acao="origem-sortear" data-id="${t.id}" aria-label="${x ? 'Sortear de novo' : 'Sortear'}: ${esc(t.nome)}">🎲 ${x ? 'Refazer' : 'Sortear'}</button>
@@ -24,7 +24,7 @@ export function cartaoOrigens() {
   return `
     <section class="cartao">
       <h2>Origem do personagem <small>Guia de Xanathar</small></h2>
-      <p class="nota">Sorteie ou escolha pontos da vida do seu personagem antes da aventura. Edite as anotações como quiser.</p>
+      <p class="dica">Sorteie ou escolha pontos da vida do seu personagem antes da aventura. Edite as anotações como quiser.</p>
       <div class="tags">
         <button class="botao destaque" data-acao="origem-sortear-tudo">🎲 Sortear o que falta</button>
         <button class="botao" data-acao="origem-refazer-tudo">Refazer tudo</button>

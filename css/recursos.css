@@ -114,3 +114,11 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-ed-ataque .largo { grid-column: 1 / -1; }
 .comp-ed-ataque .link { grid-column: 1 / -1; justify-self: start; color: var(--perigo); }
 .comp-editar > .link.perigo { align-self: flex-start; color: var(--perigo); }
+.diario-item > .diario-corpo { flex: 1; min-width: 0; }
+.diario-corpo .magia-topo { flex-wrap: wrap; min-height: 44px; }
+.diario-corpo .magia-topo > b { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.diario-corpo .magia-topo > .nota { white-space: nowrap; }
+.diario-corpo .tags .botao { flex: 1 1 auto; }
+.diario-corpo progress { width: 100%; }
+.origem-linha .magia-topo > b { flex: 1; min-width: 0; }
+.tabela-ref { display: block; overflow-x: auto; }
