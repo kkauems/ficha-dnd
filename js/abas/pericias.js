@@ -5,6 +5,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { nomeAtr } from '../nucleo/utilidades.js';
 import { texto } from '../nucleo/campos.js';
+import { cartaoFerramentas } from './ferramentas.js';
 
 const SIMBOLO_PROF = ['○', '●', '◆'];
 const TITULO_PROF = ['Sem proficiência', 'Proficiente', 'Especialista (dobro)'];
@@ -33,6 +34,7 @@ export function abaPericias() {
       <p class="dica">Toque para alternar: ○ nenhuma · ● proficiente · ◆ especialista</p>
       <ul class="lista-pericias">${linhas}</ul>
     </section>
+    ${cartaoFerramentas()}
     <section class="cartao">
       ${texto('proficiencias', 'Outras proficiências e idiomas', 4)}
     </section>`;
