@@ -59,7 +59,10 @@
 "guerreiro":[
 {"id":"campeao","nome":"Campeão","caracteristicas":[[3,"Crítico Aprimorado (19–20)"],[7,"Atleta Notável"],[10,"Estilo de Luta Adicional"],[15,"Crítico Superior (18–20)"],[18,"Sobrevivente"]]},
 {"id":"mestre-batalha","nome":"Mestre de Batalha","caracteristicas":[[3,"Superioridade em Combate (4 dados d8)"],[3,"Estudante da Guerra"],[7,"Conheça seu Inimigo"],[7,"Superioridade em Combate (5 dados)"],[10,"Superioridade em Combate Aprimorada (d10)"],[15,"Implacável"],[15,"Superioridade em Combate (6 dados)"],[18,"Superioridade em Combate Aprimorada (d12)"]]},
-{"id":"cavaleiro-arcano","nome":"Cavaleiro Arcano","caracteristicas":[[3,"Conjuração"],[3,"Vínculo com Arma"],[7,"Magia de Guerra"],[10,"Golpe Místico"],[15,"Investida Arcana"],[18,"Magia de Guerra Aprimorada"]]}
+{"id":"cavaleiro-arcano","nome":"Cavaleiro Arcano","caracteristicas":[[3,"Conjuração"],[3,"Vínculo com Arma"],[7,"Magia de Guerra"],[10,"Golpe Místico"],[15,"Investida Arcana"],[18,"Magia de Guerra Aprimorada"]]},
+{"id":"arqueiro-arcano","nome":"Arqueiro Arcano","fonte":"Guia de Xanathar","caracteristicas":[[3,"Conhecimento do Arqueiro Arcano"],[3,"Tiro Arcano"],[7,"Flecha Mágica"],[7,"Tiro Curvo"],[15,"Tiro Sempre Pronto"],[18,"Tiro Arcano Superior"]]},
+{"id":"cavaleiro","nome":"Cavaleiro","fonte":"Guia de Xanathar","caracteristicas":[[3,"Proficiência Adicional (Cavaleiro)"],[3,"Nascido na Sela"],[3,"Marca Inabalável"],[7,"Manobra de Proteção"],[10,"Manter a Linha"],[15,"Carga Feroz"],[18,"Defensor Vigilante"]]},
+{"id":"samurai","nome":"Samurai","fonte":"Guia de Xanathar","caracteristicas":[[3,"Proficiência Adicional (Samurai)"],[3,"Espírito de Luta"],[7,"Cortesão Elegante"],[10,"Espírito Incansável"],[15,"Golpe Rápido"],[18,"Força Antes da Morte"]]}
 ],
 "ladino":[
 {"id":"ladrao","nome":"Ladrão","caracteristicas":[[3,"Mãos Rápidas"],[3,"Trabalho no Segundo Andar"],[9,"Furtividade Suprema"],[13,"Usar Instrumento Mágico"],[17,"Reflexos de Ladrão"]]},
@@ -79,16 +82,24 @@
 "monge":[
 {"id":"mao-aberta","nome":"Caminho da Mão Aberta","caracteristicas":[[3,"Técnica da Mão Aberta"],[6,"Integridade Corporal"],[11,"Tranquilidade"],[17,"Palma Vibrante"]]},
 {"id":"sombra","nome":"Caminho da Sombra","caracteristicas":[[3,"Artes das Sombras"],[6,"Passo das Sombras"],[11,"Manto das Sombras"],[17,"Oportunista"]]},
-{"id":"quatro-elementos","nome":"Caminho dos Quatro Elementos","caracteristicas":[[3,"Discípulo dos Elementos"],[6,"Disciplina Elemental adicional"],[11,"Disciplina Elemental adicional"],[17,"Disciplina Elemental adicional"]]}
+{"id":"quatro-elementos","nome":"Caminho dos Quatro Elementos","caracteristicas":[[3,"Discípulo dos Elementos"],[6,"Disciplina Elemental adicional"],[11,"Disciplina Elemental adicional"],[17,"Disciplina Elemental adicional"]]},
+{"id":"mestre-bebado","nome":"Caminho do Mestre Bêbado","fonte":"Guia de Xanathar","caracteristicas":[[3,"Proficiências Adicionais (Mestre Bêbado)"],[3,"Técnica do Bêbado"],[6,"Balanço Cambaleante"],[11,"Sorte do Bêbado"],[17,"Frenesi Embriagado"]]},
+{"id":"kensei","nome":"Caminho do Kensei","fonte":"Guia de Xanathar","caracteristicas":[[3,"Caminho do Kensei"],[6,"Um com a Lâmina"],[11,"Afiar a Lâmina"],[17,"Precisão Infalível"]]},
+{"id":"alma-solar","nome":"Caminho da Alma Solar","fonte":"Guia de Xanathar","caracteristicas":[[3,"Raio Radiante"],[6,"Golpe de Arco Ardente"],[11,"Explosão Solar Ardente"],[17,"Escudo Solar"]]}
 ],
 "paladino":[
 {"id":"devocao","nome":"Juramento de Devoção","tipoMagias":"sempre","caracteristicas":[[3,"Canalizar Divindade: Arma Sagrada"],[3,"Canalizar Divindade: Repelir o Profano"],[7,"Aura de Devoção"],[15,"Pureza de Espírito"],[20,"Halo Sagrado"]],"magias":["Protection from Evil and Good","Sanctuary","Lesser Restoration","Zone of Truth","Beacon of Hope","Dispel Magic","Freedom of Movement","Guardian of Faith","Commune","Flame Strike"]},
 {"id":"anciaos","nome":"Juramento dos Anciões","tipoMagias":"sempre","caracteristicas":[[3,"Canalizar Divindade: Fúria da Natureza"],[3,"Canalizar Divindade: Expulsar os Infiéis"],[7,"Aura de Proteção"],[15,"Sentinela Imortal"],[20,"Campeão Ancião"]],"magias":["Ensnaring Strike","Speak with Animals","Moonbeam","Misty Step","Plant Growth","Protection from Energy","Ice Storm","Stoneskin","Commune with Nature","Tree Stride"]},
-{"id":"vinganca","nome":"Juramento de Vingança","tipoMagias":"sempre","caracteristicas":[[3,"Canalizar Divindade: Abjurar Inimigo"],[3,"Canalizar Divindade: Voto de Inimizade"],[7,"Vingador Implacável"],[15,"Alma da Vingança"],[20,"Anjo Vingador"]],"magias":["Bane","Hunter's Mark","Hold Person","Misty Step","Haste","Protection from Energy","Banishment","Dimension Door","Hold Monster","Scrying"]}
+{"id":"vinganca","nome":"Juramento de Vingança","tipoMagias":"sempre","caracteristicas":[[3,"Canalizar Divindade: Abjurar Inimigo"],[3,"Canalizar Divindade: Voto de Inimizade"],[7,"Vingador Implacável"],[15,"Alma da Vingança"],[20,"Anjo Vingador"]],"magias":["Bane","Hunter's Mark","Hold Person","Misty Step","Haste","Protection from Energy","Banishment","Dimension Door","Hold Monster","Scrying"]},
+{"id":"conquista","nome":"Juramento de Conquista","fonte":"Guia de Xanathar","tipoMagias":"sempre","caracteristicas":[[3,"Canalizar Divindade: Presença Conquistadora"],[3,"Canalizar Divindade: Golpe Direcionado"],[7,"Aura de Conquista"],[15,"Desprezo Aniquilador"],[20,"Conquistador Invicto"]],"magias":["Armor of Agathys","Command","Hold Person","Spiritual Weapon","Bestow Curse","Fear","Dominate Beast","Stone Shape","Cloudkill","Dominate Person"]},
+{"id":"redencao","nome":"Juramento de Redenção","fonte":"Guia de Xanathar","tipoMagias":"sempre","caracteristicas":[[3,"Canalizar Divindade: Emissário da Paz"],[3,"Canalizar Divindade: Repreender o Agressor"],[7,"Aura do Guardião"],[15,"Espírito Protetor"],[20,"Emissário da Redenção"]],"magias":["Sanctuary","Sleep","Calm Emotions","Hold Person","Counterspell","Hypnotic Pattern","Resilient Sphere","Stoneskin","Hold Monster","Wall of Force"]}
 ],
 "patrulheiro":[
 {"id":"cacador","nome":"Caçador","caracteristicas":[[3,"Presa do Caçador"],[7,"Táticas Defensivas"],[11,"Ataque Múltiplo"],[15,"Defesa Superior do Caçador"]]},
-{"id":"mestre-feras","nome":"Mestre das Feras","caracteristicas":[[3,"Companheiro do Patrulheiro"],[7,"Treinamento Excepcional"],[11,"Fúria Bestial"],[15,"Compartilhar Magias"]]}
+{"id":"mestre-feras","nome":"Mestre das Feras","caracteristicas":[[3,"Companheiro do Patrulheiro"],[7,"Treinamento Excepcional"],[11,"Fúria Bestial"],[15,"Compartilhar Magias"]]},
+{"id":"andarilho-horizonte","nome":"Andarilho do Horizonte","fonte":"Guia de Xanathar","tipoMagias":"sempre","caracteristicas":[[3,"Magia do Andarilho do Horizonte"],[3,"Detectar Portal"],[3,"Golpe Planar"],[7,"Passo Etéreo"],[11,"Ataque Distante"],[15,"Defesa Espectral"]],"magias":["Protection from Evil and Good","Misty Step","Haste","Banishment","Teleportation Circle"]},
+{"id":"cacador-sombras","nome":"Caçador das Sombras","fonte":"Guia de Xanathar","tipoMagias":"sempre","caracteristicas":[[3,"Magia do Caçador das Sombras"],[3,"Emboscador Aterrorizante"],[3,"Visão Umbral"],[7,"Mente de Ferro"],[11,"Rajada do Caçador das Sombras"],[15,"Esquiva Sombria"]],"magias":["Disguise Self","Rope Trick","Fear","Greater Invisibility","Seeming"]},
+{"id":"matador-monstros","nome":"Matador de Monstros","fonte":"Guia de Xanathar","tipoMagias":"sempre","caracteristicas":[[3,"Magia do Matador de Monstros"],[3,"Sentidos do Caçador"],[3,"Presa do Matador"],[7,"Defesa Sobrenatural"],[11,"Nêmesis dos Magos"],[15,"Contra-ataque do Matador"]],"magias":["Protection from Evil and Good","Zone of Truth","Magic Circle","Banishment","Hold Monster"]}
 ]
 }
 }
