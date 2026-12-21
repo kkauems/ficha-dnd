@@ -10,6 +10,7 @@ import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { dataCurta } from '../abas/diario.js';
 import { catEfeito } from '../combate/efeitos-ativos.js';
 import { descricoesSRD, textoRico, abrirInfoMagia } from '../magias/descricao.js';
+import { livroLigado } from '../nucleo/fontes.js';
 
 /** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
 export const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
@@ -71,7 +72,7 @@ function indiceBusca() {
 
   const minhas = new Set(ficha.magia.lista.map((m) => m.srd).filter(Boolean));
   for (const sv of MAGIAS) {
-    if (minhas.has(sv.id)) continue;
+    if (minhas.has(sv.id) || !livroLigado(sv.fonte)) continue;
     const desc = descricoesSRD?.[sv.id];
     add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
   }

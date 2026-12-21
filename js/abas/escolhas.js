@@ -7,6 +7,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { classePorUid, nomeClasse, get } from '../nucleo/calculos.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { escolha, abrirEscolha, itemEscolha, desenharEscolha, registrarLista } from '../nucleo/janela-escolha.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
 
 /** Grupos de escolha que valem para uma classe da ficha agora. */
 export function gruposDaClasse(c) {
@@ -86,7 +87,7 @@ export function ancestralDraconato() {
 registrarLista('opcao', (confere, busca, { grupo, classeUid }) => {
   const c = classePorUid(classeUid);
   const atuais = escolhasDe(grupo, classeUid);
-  return grupo.itens.filter((x) => confere(x.nome, x.efeito)).map((x) => itemEscolha('es-opcao', x.id, x.nome,
+  return filtrarFontes(grupo.itens, atuais).filter((x) => confere(x.nome, x.efeito)).map((x) => itemEscolha('es-opcao', x.id, x.nome,
     `${x.efeito}${x.custo ? ` (${x.custo} ${x.custo === 1 ? 'ponto' : 'pontos'} de feitiçaria)` : ''}`,
     { feito: atuais.includes(x.id), bloqueio: bloqueioOpcao(x, c) })).join('');
 });

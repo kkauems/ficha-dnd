@@ -12,6 +12,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import { campo, selecao } from '../nucleo/campos.js';
 import { caracteristicasClasse } from './caracteristicas.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
 
 export function abaFicha() {
   const atributos = ATRIBUTOS.map((a) => `
@@ -93,7 +94,7 @@ function cartaoClasse(c, i) {
 }
 
 function campoSubclasse(c, i) {
-  const opcoes = SUBCLASSES[c.classe];
+  const opcoes = SUBCLASSES[c.classe] && filtrarFontes(SUBCLASSES[c.classe], [c.subclasse]);
   if (!opcoes) {
     return c.classe ? `<div class="classe-sub">${campo(`classes.${i}.subclasseNome`, { rotulo: 'Subclasse', placeholder: 'Nome da subclasse' })}</div>` : '';
   }

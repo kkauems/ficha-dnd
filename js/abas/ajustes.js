@@ -4,6 +4,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
 import { textoUltimoBackup } from '../personagens/backup.js';
+import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
 
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
 let eventoInstalar = null;
@@ -31,6 +32,15 @@ function cartaoAparencia() {
       <p class="dica abaixo">Dados</p>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
+    </section>`;
+}
+
+function cartaoLivros() {
+  return `
+    <section class="cartao">
+      <h2>Livros</h2>
+      <p class="dica">O Livro do Jogador está sempre ligado. Desligue um livro que a sua mesa não usa para tirar as subclasses, magias e opções dele das listas. O que a ficha já tem continua nela.</p>
+      ${LIVROS.map((l, i) => `<label class="marcador"><input type="checkbox" id="livro-${i}" ${livroLigado(l.fonte) ? 'checked' : ''}><span>${esc(l.nome)}</span></label>`).join('')}
     </section>`;
 }
 
@@ -62,6 +72,7 @@ export function abaAjustes() {
   return `
     ${cartoesBackup()}
     ${cartaoAparencia()}
+    ${cartaoLivros()}
     <section class="cartao">
       <h2>Instalar no celular</h2>
       <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
@@ -96,5 +107,8 @@ document.addEventListener('change', (ev) => {
   if (id === 'pref-anim' || id === 'pref-vibrar') {
     salvarPrefDados({ ...prefDados(), [id === 'pref-anim' ? 'anim' : 'vibrar']: ev.target.checked });
     if (id === 'pref-vibrar' && ev.target.checked) vibrar(30);
+  } else if (id.startsWith('livro-')) {
+    const livro = LIVROS[Number(id.slice(6))];
+    if (livro) ligarLivro(livro.fonte, ev.target.checked);
   } else if (id === 'tema-cor-livre') mudarTema({ cor: ev.target.value });
 });

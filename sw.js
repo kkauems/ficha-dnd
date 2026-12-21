@@ -44,6 +44,7 @@ const ARQUIVOS = [
   './js/nucleo/estado.js',
   './js/nucleo/acoes.js',
   './js/nucleo/catalogo.js',
+  './js/nucleo/fontes.js',
   './js/nucleo/utilidades.js',
   './js/nucleo/calculos.js',
   './js/nucleo/campos.js',

@@ -8,6 +8,7 @@ import { MAGIAS, subclasseDe, magiasDaSubclasse } from '../nucleo/catalogo.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
 import { etiquetaPorId } from './etiquetas.js';
+import { livroLigado } from '../nucleo/fontes.js';
 
 export const LINK_MAGIA_PADRAO = 'https://www.google.com/search?q={nome}+magia+D%26D+5e';
 
@@ -26,7 +27,7 @@ function magiasDisponiveis(c) {
   const lista = listaDaClasse(c);
   const max = c ? circuloMaximo(c) : 9;
   const daSub = new Set(magiasDaSubclasse(c).map((m) => m.id));
-  return MAGIAS.filter((m) => ((!lista || m.classes.includes(lista)) && m.nivel <= max) || daSub.has(m.id));
+  return MAGIAS.filter((m) => ((!lista || m.classes.includes(lista)) && m.nivel <= max && livroLigado(m.fonte)) || daSub.has(m.id));
 }
 
 export function abrirSeletor(classeUid) {
@@ -91,7 +92,7 @@ export function desenharSeletor() {
   let outras = [];
   if (busca && lista) {
     const max = circuloMaximo(c);
-    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && confere(m) && !disponiveis.includes(m));
+    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && livroLigado(m.fonte) && confere(m) && !disponiveis.includes(m));
   }
   const sub = subclasseDe(c);
   const subs = new Map(magiasDaSubclasse(c).map((m) => [m.id, sub.tipoMagias === 'sempre' ? `${sub.nome} · sempre preparada` : `Lista expandida: ${sub.nome}`]));
