@@ -1,4 +1,4 @@
-// Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento e PV do 1º nível.
+// Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento nível e PV.
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
@@ -10,8 +10,8 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 
 const CONJUNTO = [15, 14, 13, 12, 10, 8];
-const PASSOS = ['nome', 'raca', 'classe', 'atributos', 'antecedente', 'pericias', 'equipamento', 'resumo'];
-const TITULOS = { nome: 'Quem é o personagem?', raca: 'Escolha a raça', classe: 'Escolha a classe', atributos: 'Distribua os atributos', antecedente: 'Escolha o antecedente', pericias: 'Escolha as perícias', equipamento: 'Equipamento inicial', resumo: 'Confira e termine' };
+const PASSOS = ['nome', 'raca', 'classe', 'nivel', 'atributos', 'antecedente', 'pericias', 'equipamento', 'resumo'];
+const TITULOS = { nome: 'Quem é o personagem?', raca: 'Escolha a raça', classe: 'Escolha a classe', nivel: 'Qual o nível?', atributos: 'Distribua os atributos', antecedente: 'Escolha o antecedente', pericias: 'Escolha as perícias', equipamento: 'Equipamento inicial', resumo: 'Confira e termine' };
 
 let dados = []; // data/guia-criacao.json: classes (perícias, equipamento) e antecedentes
 let g = null; // { passo, nome, racaId, classe, atr: {id: valor|''}, extras: [ids] }
@@ -39,7 +39,10 @@ const valorFinal = (a) => (Number(g.atr[a]) || 10) + (bonusRaca()[a] || 0);
 function pvInicial() {
   const c = classePorId(g.classe);
   const faces = Number(String(c?.dv || 'd8').replace(/\D/g, '')) || 8;
-  return Math.max(1, faces + modificador(valorFinal('con')) + (g.racaId === 'anao-colina' ? 1 : 0));
+  const extra = g.racaId === 'anao-colina' ? 1 : 0; // Tenacidade Anã: +1 PV por nível
+  const con = modificador(valorFinal('con'));
+  const subidas = (g.nivel - 1) * Math.max(1, Math.floor(faces / 2) + 1 + con + extra); // média por nível acima do 1º
+  return Math.max(1, faces + con + extra) + subidas;
 }
 
 function podeAvancar() {
@@ -64,6 +67,11 @@ function htmlPasso() {
     const c = classePorId(g.classe);
     return `<div class="tags">${classesLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-classe" data-id="${x.id}" aria-pressed="${x.id === g.classe}">${esc(x.nome)}</button>`).join('')}</div>
       ${c ? `<p class="dica">${esc(descricaoRegra('classe', c.id))}</p><p class="dica">Dado de vida <b>${esc(c.dv)}</b>${c.conj !== 'nenhuma' ? ' · conjuradora' : ''}. Resistências: ${(c.resist || []).map((a) => a.toUpperCase()).join(', ') || '—'}.</p>` : ''}`;
+  }
+  if (g.passo === 'nivel') {
+    return `<p class="dica">Para começar do 1º nível, deixe 1. Os PV usam a média do dado de vida em cada nível.</p>
+      <div class="tags">${Array.from({ length: 20 }, (_, i) => i + 1).map((n) => `<button type="button" class="tag todas" data-acao="gc-nivel" data-n="${n}" aria-pressed="${n === g.nivel}">${n}</button>`).join('')}</div>
+      ${g.nivel >= 4 ? '<p class="dica">Aumentos de atributo, talentos e subclasse dos níveis mais altos você completa depois nas abas Ficha e Características.</p>' : ''}`;
   }
   if (g.passo === 'atributos') {
     const usados = Object.values(g.atr).filter((v) => v !== '').map(Number);
@@ -91,9 +99,9 @@ function htmlPasso() {
   }
   const r = racaPorId(g.racaId);
   const c = classePorId(g.classe);
-  return `<p class="nv-titulo">${esc(g.nome || 'Sem nome')} — ${esc(r?.nome || '')} ${esc(c?.nome || '')} 1</p>
+  return `<p class="nv-titulo">${esc(g.nome || 'Sem nome')} — ${esc(r?.nome || '')} ${esc(c?.nome || '')} ${g.nivel}</p>
     <ul class="lista-simples">${ATRIBUTOS.map((a) => `<li>${a.sigla} <b>${valorFinal(a.id)}</b> (${comSinal(modificador(valorFinal(a.id)))})</li>`).join('')}</ul>
-    <p class="nv-pv">PV no 1º nível: <b>${pvInicial()}</b></p>
+    <p class="nv-pv">PV no nível ${g.nivel}: <b>${pvInicial()}</b></p>
     ${g.antecedente ? `<p class="dica"><b>Antecedente:</b> ${esc(g.antecedente)}</p>` : ''}
     <p class="dica"><b>Perícias:</b> ${[...periciasAnt(), ...g.pericias].map(nomePericia).join(', ') || '—'}</p>
     <p class="dica">${g.equip ? 'Equipamento do kit será adicionado.' : 'Sem equipamento inicial.'} Magias e detalhes você completa depois na ficha.</p>`;
@@ -119,6 +127,7 @@ function terminar() {
   aplicarPresetClasse(c, '');
   for (const a of ATRIBUTOS) ficha.atr[a.id] = valorFinal(a.id);
   ficha.racaBonusAplicado = g.racaId;
+  c.nivel = g.nivel;
   ficha.antecedente = g.antecedente;
   for (const id of [...periciasAnt(), ...g.pericias]) ficha.pericias[id] = 1;
   if (g.equip) {
@@ -136,7 +145,7 @@ function terminar() {
 
 export async function abrirGuiaCriacao() {
   try { dados = await carregarDados('guia-criacao'); } catch { dados = []; }
-  g = { passo: 'nome', antecedente: '', pericias: [], equip: true, nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
+  g = { passo: 'nome', nivel: 1, antecedente: '', pericias: [], equip: true, nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
   desenharGuia();
   $('#guia-criacao').showModal();
 }
@@ -158,6 +167,7 @@ registrar('gc-extra', (alvo) => {
   else if (g.extras.length < max) g.extras.push(id);
   desenharGuia();
 });
+registrar('gc-nivel', (alvo) => { g.nivel = Number(alvo.dataset.n); desenharGuia(); });
 registrar('gc-classe', (alvo) => { g.classe = alvo.dataset.id; g.pericias = []; desenharGuia(); });
 registrar('gc-antecedente', (alvo) => {
   g.antecedente = g.antecedente === alvo.dataset.nome ? '' : alvo.dataset.nome;
