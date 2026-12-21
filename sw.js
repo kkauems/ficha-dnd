@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v107';
+const VERSAO = 'ficha-v108';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -32,6 +32,9 @@ const ARQUIVOS = [
   './data/talentos.json',
   './data/ferramentas.json',
   './data/origens.json',
+  './data/armadilhas.json',
+  './data/encontros-aleatorios.json',
+  './data/itens-comuns.json',
   './data/tempo-livre.json',
   './data/armas.json',
   './data/ataques-magia.json',
@@ -67,6 +70,8 @@ const ARQUIVOS = [
   './js/abas/talentos.js',
   './js/abas/ferramentas.js',
   './js/abas/origens.js',
+  './js/abas/itens-comuns.js',
+  './js/dados/referencia-mestre.js',
   './js/abas/tempo-livre.js',
   './js/abas/combate.js',
   './js/abas/magias.js',
@@ -129,6 +134,7 @@ const ARQUIVOS = [
   './js/mestre/grupo.js',
   './js/mestre/preparo.js',
   './js/mestre/mundo.js',
+  './js/mestre/referencia.js',
   './js/mestre/diario.js',
   './js/mestre/campanha.js',
   './js/mestre/eventos.js',

@@ -6,6 +6,7 @@
 import './mestre/combate.js';
 import './mestre/preparo.js';
 import './mestre/mundo.js';
+import './mestre/referencia.js';
 
 export { iniciar } from './mestre/eventos.js';
 export { listarCampanhas } from './mestre/dados.js';

@@ -276,3 +276,6 @@ dialog.folha form .link, #mf-corpo .link { align-self: flex-start; text-align: l
 .toasts[popover] { inset: auto; top: calc(env(safe-area-inset-top) + 94px); left: 12px; right: 12px; bottom: auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; width: auto; height: auto; }
 .toasts[popover]:not(:popover-open) { display: none; }
 .toasts[popover]:popover-open { display: flex; }
+.tabela-ref { width: 100%; border-collapse: collapse; font-size: var(--t-apoio); margin-top: 8px; }
+.tabela-ref th, .tabela-ref td { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--borda, rgba(128,128,128,.3)); }
+.tabela-ref tr.atual td { font-weight: 600; color: var(--texto); }
