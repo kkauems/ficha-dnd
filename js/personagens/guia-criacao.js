@@ -2,6 +2,7 @@
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
 import { ATRIBUTOS, CLASSES, RACAS, racaPorId, classePorId, novaClasse, modificador, comSinal } from '../regras.js';
 import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
+import { descricaoRegra } from '../dados/descricoes-regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -45,12 +46,12 @@ function htmlPasso() {
     const r = racaPorId(g.racaId);
     const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} atributos para +1:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
     return `<div class="tags">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}</button>`).join('')}</div>
-      ${r ? `<p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? ` e +1 em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}` : ''}`;
+      ${r ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? ` e +1 em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}` : ''}`;
   }
   if (g.passo === 'classe') {
     const c = classePorId(g.classe);
     return `<div class="tags">${classesLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-classe" data-id="${x.id}" aria-pressed="${x.id === g.classe}">${esc(x.nome)}</button>`).join('')}</div>
-      ${c ? `<p class="dica">Dado de vida <b>${esc(c.dv)}</b>${c.conj !== 'nenhuma' ? ' · conjuradora' : ''}. Resistências: ${(c.resist || []).map((a) => a.toUpperCase()).join(', ') || '—'}.</p>` : ''}`;
+      ${c ? `<p class="dica">${esc(descricaoRegra('classe', c.id))}</p><p class="dica">Dado de vida <b>${esc(c.dv)}</b>${c.conj !== 'nenhuma' ? ' · conjuradora' : ''}. Resistências: ${(c.resist || []).map((a) => a.toUpperCase()).join(', ') || '—'}.</p>` : ''}`;
   }
   if (g.passo === 'atributos') {
     const usados = Object.values(g.atr).filter((v) => v !== '').map(Number);
