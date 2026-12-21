@@ -1,0 +1,78 @@
+// Talentos raciais na aba Características: lista, janela de escolher e escolha do bônus (atributo, perícia).
+import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { registrar } from '../nucleo/acoes.js';
+import { esc } from '../nucleo/utilidades.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
+import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
+import { ATRIBUTOS, PERICIAS } from '../regras.js';
+import { toast } from '../interface.js';
+import {
+  TALENTOS, talentoPorId, bloqueioTalento, adicionarTalento, definirAtrTalento, definirPericiaTalento, removerTalento,
+} from '../nucleo/talentos.js';
+
+const nomeAtr = (id) => (ATRIBUTOS.find((a) => a.id === id)?.sigla || id).toUpperCase();
+const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
+
+function opcoes(acao, uid, ids, atual, nome) {
+  return `
+    <div class="tags talento-opcoes" role="group" aria-label="${esc(nome)}">
+      ${ids.map((id) => `<button type="button" class="botao ${atual === id ? 'destaque' : ''}" data-acao="${acao}" data-uid="${uid}" data-id="${id}" aria-pressed="${atual === id}">${atual === id ? '✓ ' : ''}${esc(acao === 'talento-atr' ? `+1 ${nomeAtr(id)}` : nomePericia(id))}</button>`).join('')}
+    </div>`;
+}
+
+/** Cartão "Talentos raciais" da aba Características. */
+export function cartaoTalentos() {
+  const itens = ficha.talentos.map((x, i) => {
+    const t = talentoPorId(x.id);
+    if (!t) return '';
+    return `
+      <li class="magia hab">
+        <div class="magia-topo">
+          <b>${esc(t.nome)}</b>
+          <button class="icone perigo" data-acao="talento-remover" data-uid="${x.uid}" aria-label="Remover ${esc(t.nome)}">✕</button>
+        </div>
+        <div class="tags"><span class="selo-hab">${esc(t.fonte)}</span><span class="selo-hab">${esc(t.req)}</span></div>
+        <p class="hab-resumo nota">${esc(t.resumo)}</p>
+        ${t.atr ? opcoes('talento-atr', x.uid, t.atr, x.atr, 'Atributo aumentado') : ''}
+        ${t.pericias ? opcoes('talento-pericia', x.uid, t.pericias, x.pericia, 'Perícia') : ''}
+        <textarea data-campo="talentos.${i}.nota" rows="2" placeholder="Anotações (escolhas, dados do livro...)">${esc(x.nota)}</textarea>
+      </li>`;
+  }).join('');
+  return `
+    <section class="cartao">
+      <h2>Talentos raciais <small>Guia de Xanathar</small></h2>
+      <ul class="lista-magias">${itens || '<li class="vazio">Nenhum talento. O bônus de atributo é somado ao escolher o atributo.</li>'}</ul>
+      <button class="botao largo" data-acao="abrir-talentos">+ Escolher talento</button>
+    </section>`;
+}
+
+registrarLista('talento', (confere) => {
+  const meus = ficha.talentos.map((x) => x.id);
+  return filtrarFontes(TALENTOS, meus).filter((t) => confere(t.nome, t.en, t.req, t.resumo)).map((t) => itemEscolha(
+    'es-talento', t.id, t.nome, `${t.req}. ${t.resumo}`, { feito: meus.includes(t.id), bloqueio: bloqueioTalento(t, ficha) })).join('');
+});
+
+registrar('abrir-talentos', () => abrirEscolha('talento', {
+  titulo: 'Talento racial', sub: 'Talentos do Guia de Xanathar com pré-requisito de raça. Os que não servem para sua raça ficam bloqueados.',
+}));
+registrar('es-talento', (alvo) => {
+  const x = adicionarTalento(ficha, alvo.dataset.id);
+  if (!x) return;
+  salvarAgora(ficha);
+  desenhar();
+  document.querySelector('#escolha')?.close();
+  toast(`${talentoPorId(x.id).nome} adicionado`, 'sucesso');
+});
+registrar('talento-atr', (alvo) => {
+  const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
+  if (definirAtrTalento(ficha, alvo.dataset.uid, x?.atr === alvo.dataset.id ? '' : alvo.dataset.id)) { salvarAgora(ficha); desenhar(); }
+});
+registrar('talento-pericia', (alvo) => {
+  const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
+  if (definirPericiaTalento(ficha, alvo.dataset.uid, x?.pericia === alvo.dataset.id ? '' : alvo.dataset.id)) { salvarAgora(ficha); desenhar(); }
+});
+registrar('talento-remover', (alvo) => {
+  removerTalento(ficha, alvo.dataset.uid);
+  salvarAgora(ficha);
+  desenhar();
+});

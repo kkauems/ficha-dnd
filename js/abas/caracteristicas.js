@@ -11,6 +11,7 @@ import { campo, ordenavel, selecao } from '../nucleo/campos.js';
 import { blocoEscolhas, gruposDaRaca, gruposDaClasse } from './escolhas.js';
 import { itemHab, listaHab, barraFiltroHab, seloTipo, filtroHab } from './habilidades-lista.js';
 import { usosHab, ajusteUsosHab } from './habilidades-usos.js';
+import { cartaoTalentos } from './talentos.js';
 import { ic } from '../icones.js';
 import { infoHabilidade, passaFiltroHab, TIPOS_HAB } from '../nucleo/habilidades.js';
 
@@ -92,6 +93,7 @@ export function abaCaracteristicas() {
   return `
     ${barraFiltroHab(tipos)}
     ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
+    ${cartaoTalentos()}
     <section class="cartao">
       <h2>Suas características e talentos</h2>
       ${ordenavel('caracteristicas', `<ul class="lista-magias">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>`)}

@@ -168,7 +168,7 @@ const CHAVES = [
   'n', 'sintonia', 'sintonizado', 'titulo', 'alcance', 'alvos', 'aplicado', 'atitude', 'caAtiva', 'comp',
   'conc', 'concRodada', 'cond', 'data', 'efeitos', 'feita', 'local', 'loot', 'origem', 'preset', 'proprio',
   'quem', 'recarga', 'restam', 'resumo', 'url', 'somarMod', 'escala', 'modo', 'bonusDano', 'vezes', 'tipoDano',
-  'duracao', 'cat', 'rodadas', '_u'
+  'duracao', 'cat', 'rodadas', '_u', 'talentos', 'pericia'
 ];
 const CODIGO = new Map(CHAVES.map((k, i) => [k, i.toString(36)]));
 function renomear(v, trocar) {

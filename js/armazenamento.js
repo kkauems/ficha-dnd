@@ -120,6 +120,9 @@ export function normalizar(dadosBrutos) {
       recarga: ['auto', 'curto', 'longo', 'nenhum'].includes(r.recarga) ? r.recarga : 'longo',
       descricao: String(r.descricao || ''), hab: String(r.hab || ''),
     }));
+  ficha.talentos = ficha.talentos
+    .filter((x) => x && typeof x === 'object' && x.id)
+    .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), atr: String(x.atr || ''), pericia: String(x.pericia || ''), nota: String(x.nota || '') }));
   ficha.caracteristicas = ficha.caracteristicas
     .filter((c) => c && typeof c === 'object')
     .map((c) => ({ uid: c.uid || novoUid(), nome: String(c.nome || ''), origem: String(c.origem || ''), tipo: ['A', 'B', 'R', 'E', 'P', 'M'].includes(c.tipo) ? c.tipo : 'P', descricao: String(c.descricao || '') }));
