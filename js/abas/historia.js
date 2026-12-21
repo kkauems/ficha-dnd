@@ -5,6 +5,7 @@ import { campo, texto } from '../nucleo/campos.js';
 import { registrar } from '../nucleo/acoes.js';
 import { toast, confirmar, destacar } from '../interface.js';
 import { recortarFoto } from '../recorte.js';
+import { cartaoOrigens } from './origens.js';
 
 const TAMANHO_FOTO = 1600; // maior lado da imagem usada no recorte, em pixels
 
@@ -103,7 +104,8 @@ export function abaHistoria() {
     <section class="cartao">
       ${texto('historia.aliados', 'Aliados e organizações', 4)}
       ${texto('historia.tesouros', 'Tesouros', 3)}
-    </section>`;
+    </section>
+    ${cartaoOrigens()}`;
 }
 
 document.addEventListener('change', (ev) => {

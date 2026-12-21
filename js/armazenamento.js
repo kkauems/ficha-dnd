@@ -145,7 +145,13 @@ export function normalizar(dadosBrutos) {
     sessoes: lista(dia.sessoes).map((x) => ({ uid: x.uid || novoUid(), titulo: txt(x.titulo), data: txt(x.data), resumo: txt(x.resumo), loot: txt(x.loot) })),
     missoes: lista(dia.missoes).map((x) => ({ uid: x.uid || novoUid(), titulo: txt(x.titulo), quem: txt(x.quem), notas: txt(x.notas), feita: Boolean(x.feita) })),
     npcs: lista(dia.npcs).map((x) => ({ uid: x.uid || novoUid(), nome: txt(x.nome), papel: txt(x.papel), local: txt(x.local), atitude: ['aliado', 'neutro', 'hostil'].includes(x.atitude) ? x.atitude : '', notas: txt(x.notas) })),
+    tempoLivre: lista(dia.tempoLivre).filter((x) => x.atividade).map((x) => ({ uid: x.uid || novoUid(), atividade: txt(x.atividade), data: txt(x.data), dias: Math.max(0, Number(x.dias) || 0), custo: Math.max(0, Number(x.custo) || 0), complicacao: txt(x.complicacao), resultado: txt(x.resultado) })),
+    treinos: lista(dia.treinos).map((x) => {
+      const meta = Math.max(1, Number(x.meta) || 250), dias = Math.min(meta, Math.max(0, Number(x.dias) || 0));
+      return { uid: x.uid || novoUid(), alvo: txt(x.alvo), meta, custoDia: Math.max(0, Number(x.custoDia) || 0), dias, feito: dias >= meta };
+    }),
   };
+  ficha.historia.origem = lista(ficha.historia.origem).filter((x) => x.tabela).map((x) => ({ uid: x.uid || novoUid(), tabela: txt(x.tabela), texto: txt(x.texto), nota: txt(x.nota) }));
   const num = (v, padrao = 0) => (Number.isFinite(Number(v)) ? Number(v) : padrao);
   ficha.companheiros = lista(ficha.companheiros).map((x) => ({
     uid: x.uid || novoUid(), criatura: txt(x.criatura), nome: txt(x.nome), papel: txt(x.papel) || 'companheiro',
