@@ -24,3 +24,5 @@ export function ordenarPor(itens, chave, salva) {
 }
 export const subsDe = (g) => ordenarPor(GRUPOS[g] || [], ([id]) => id, ordemSalva.subs[g]);
 export const grupoDaAba = (aba) => Object.keys(GRUPOS).find((g) => GRUPOS[g].some(([id]) => id === aba));
+/** Aba que o botão do menu abre: a última usada, se ainda for do grupo (abas mudam de grupo entre versões). */
+export const abaDoGrupo = (g, ultima) => (grupoDaAba(ultima) === g ? ultima : subsDe(g)[0][0]);

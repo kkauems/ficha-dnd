@@ -1,7 +1,7 @@
 // Testes da ordem escolhida pela pessoa (js/ui/ordem.js): cartões e sub-abas.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ordenarPor, subsDe, grupoDaAba, ordemSalva } from '../js/ui/ordem.js';
+import { ordenarPor, subsDe, grupoDaAba, abaDoGrupo, ordemSalva } from '../js/ui/ordem.js';
 
 const id = (x) => x;
 
@@ -26,4 +26,11 @@ test('grupoDaAba e subsDe', () => {
   assert.deepEqual(subsDe('aventura').map(([aba]) => aba), ['mesa', 'itens', 'sessao', 'diario']);
   Reflect.deleteProperty(ordemSalva.subs, 'aventura');
   assert.deepEqual(subsDe('aventura').map(([aba]) => aba), ['mesa', 'diario', 'itens', 'sessao']);
+});
+
+test('abaDoGrupo: aba guardada que mudou de grupo ou sumiu não leva para outro lugar', () => {
+  assert.equal(abaDoGrupo('acoes', 'magias'), 'magias');
+  assert.equal(abaDoGrupo('acoes', 'mesa'), 'combate'); // a Mesa morava em Ações
+  assert.equal(abaDoGrupo('mais', 'notas'), 'ajustes');
+  assert.equal(abaDoGrupo('aventura', undefined), 'mesa');
 });
