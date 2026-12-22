@@ -24,7 +24,7 @@ function nomeND(nd) {
   return { 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[nd] || String(nd);
 }
 
-function novoCompanheiro(cr) {
+export function novoCompanheiro(cr) {
   const base = {
     uid: novoUid(), criatura: '', nome: '', papel: 'companheiro', ca: 10, pvMax: 4, pv: 4, desloc: '9 m',
     atr: { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, sentidos: '', acoes: [], notas: '',
@@ -34,7 +34,7 @@ function novoCompanheiro(cr) {
     ...base, criatura: cr.id, nome: cr.nome, papel: PAPEL_DO_GRUPO[cr.grupo] || 'companheiro',
     ca: cr.ca, pvMax: cr.pv, pv: cr.pv, desloc: cr.desloc, atr: { ...cr.atr },
     sentidos: [cr.sentidos, cr.pericias].filter(Boolean).join(' · '),
-    acoes: cr.acoes.filter((a) => a.acerto !== undefined).map((a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo })),
+    acoes: cr.acoes.filter((a) => a.acerto !== undefined && a.acerto !== null).map((a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo })),
   };
 }
 

@@ -57,7 +57,7 @@ const EXPR = new RegExp(`^(?:${DADO}|\\d{1,3})(?:[+-](?:${DADO}|\\d{1,3})){0,4}$
 /** Dano ou bônus em dados: "2d6+3", "1d4", "2". O que não for isso vira ''. */
 export function dados(v) {
   const t = linha(40)(v).toLowerCase().replace(/[−–]/g, '-').replace(/\s+/g, '').replace(/(^|[+-])d/g, '$11d').replace(/^\+/, '');
-  return EXPR.test(t) ? t : '';
+  return EXPR.test(t) && !/^0+$/.test(t) ? t : '';
 }
 const DADO_SIMPLES = /^[1-9]\d?d(?:100|20|12|10|8|6|4)$/;
 /** Um grupo de dados só, sem soma ("1d6"): o que cresce por nível ou por círculo. */

@@ -9,6 +9,7 @@ import { $, nomeAtr } from '../nucleo/utilidades.js';
 import { get } from '../nucleo/calculos.js';
 import { abrirEscolha, itemEscolha, registrarLista } from '../nucleo/janela-escolha.js';
 import { ancestralDraconato } from '../abas/escolhas.js';
+import { porItemProprio } from '../proprio/uso.js';
 
 /** Magias do Livro do Jogador que causam dano (fora do SRD): só os números, para montar o ataque. */
 const ATAQUES_LIVRO = {
@@ -89,20 +90,44 @@ registrarLista('magia', (confere, busca) => {
   return html;
 });
 
+/** O ataque desta arma para a ficha aberta (sem uid). */
+export function ataqueDaArma(w) {
+  const usaDes = w.distancia || (w.acuidade && get('mod', 'des') > get('mod', 'for'));
+  const prof = proficienteComArma(w, ficha.classes);
+  return {
+    nome: w.nome, origem: `arma:${w.id}`, atr: usaDes ? 'des' : 'for', prof, bonus: 0,
+    dano: w.dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,
+    descricao: [w.propriedades, w.versatil ? `Versátil: ${w.versatil} com as duas mãos` : ''].filter(Boolean).join('. '),
+  };
+}
+
 function adicionarArma(id) {
   const w = ARMAS.find((a) => a.id === id);
   if (!w) return;
-  const usaDes = w.distancia || (w.acuidade && get('mod', 'des') > get('mod', 'for'));
-  const prof = proficienteComArma(w, ficha.classes);
-  ficha.ataques.push({
-    uid: novoUid(), nome: w.nome, origem: `arma:${w.id}`, atr: usaDes ? 'des' : 'for', prof, bonus: 0,
-    dano: w.dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,
-    descricao: [w.propriedades, w.versatil ? `Versátil: ${w.versatil} com as duas mãos` : ''].filter(Boolean).join('. '),
-  });
+  if (w.proprio) return porItemProprio(w.id); // arma própria: entra também no inventário, com os bônus
+  ficha.ataques.push({ uid: novoUid(), ...ataqueDaArma(w) });
   salvarAgora(ficha);
   desenhar();
   $('#escolha').close();
   toast(`${w.nome} adicionada aos ataques`, 'sucesso');
+}
+
+/** O ataque desta magia para a ficha aberta (sem uid), ou null se ela não causa dano. */
+export function ataqueDaMagia(s) {
+  const d = s?.proprio ? s.ataque : ataqueDeMagia(s?.id);
+  if (!d) return null;
+  const minha = ficha.magia.lista.find((m) => m.srd === s.id);
+  const conj = ficha.classes.find((c) => c.uid === minha?.classeUid) || ficha.classes.find((c) => c.conj !== 'nenhuma') || ficha.classes[0];
+  const valores = d.porNivel ? Object.values(d.porNivel) : [];
+  const raios = valores.length > 1 && new Set(valores).size === 1;
+  const ataque = d.ataque || (s.id === 'scorching-ray' ? 'distancia' : '');
+  return {
+    nome: s.nome, origem: `magia:${s.id}`, classeUid: conj?.uid || '', atr: 'conj', prof: true, bonus: 0,
+    modo: ataque ? 'ataque' : d.resist ? 'resist' : 'auto', resistAtr: d.resist || 'des',
+    escala: d.porNivel ? (raios ? 'raios' : 'truque') : '', vezes: s.id === 'scorching-ray' ? 3 : 1,
+    dano: d.porNivel ? d.porNivel[1] : d.dano, tipoDano: d.tipo, somarMod: false, bonusDano: 0, distancia: ataque === 'distancia',
+    descricao: [s.alcance ? `Alcance ${s.alcance}` : '', s.nivel > 0 ? 'Dano no nível mais baixo; veja a descrição para conjurar em nível maior' : ''].filter(Boolean).join('. '),
+  };
 }
 
 function adicionarAtaqueMagia(id) {
@@ -115,21 +140,9 @@ function adicionarAtaqueMagia(id) {
       descricao: `${anc ? (anc.forma === 'linha' ? 'Linha de 1,5 × 9 m' : 'Cone de 4,5 m') : 'Escolha a ancestralidade na aba Características'}. Metade do dano se passar na resistência. Uma vez por descanso curto ou longo.`,
     });
   } else {
-    const s = MAGIAS.find((m) => m.id === id);
-    const d = ataqueDeMagia(id);
-    if (!s || !d) return;
-    const minha = ficha.magia.lista.find((m) => m.srd === id);
-    const conj = ficha.classes.find((c) => c.uid === minha?.classeUid) || ficha.classes.find((c) => c.conj !== 'nenhuma') || ficha.classes[0];
-    const valores = d.porNivel ? Object.values(d.porNivel) : [];
-    const raios = valores.length > 1 && new Set(valores).size === 1;
-    const ataque = d.ataque || (id === 'scorching-ray' ? 'distancia' : '');
-    ficha.ataques.push({
-      uid: novoUid(), nome: s.nome, origem: `magia:${id}`, classeUid: conj?.uid || '', atr: 'conj', prof: true, bonus: 0,
-      modo: ataque ? 'ataque' : d.resist ? 'resist' : 'auto', resistAtr: d.resist || 'des',
-      escala: d.porNivel ? (raios ? 'raios' : 'truque') : '', vezes: id === 'scorching-ray' ? 3 : 1,
-      dano: d.porNivel ? d.porNivel[1] : d.dano, tipoDano: d.tipo, somarMod: false, bonusDano: 0, distancia: ataque === 'distancia',
-      descricao: [s.alcance ? `Alcance ${s.alcance}` : '', s.nivel > 0 ? 'Dano no nível mais baixo; veja a descrição para conjurar em nível maior' : ''].filter(Boolean).join('. '),
-    });
+    const novo = ataqueDaMagia(MAGIAS.find((m) => m.id === id));
+    if (!novo) return;
+    ficha.ataques.push({ uid: novoUid(), ...novo });
   }
   salvarAgora(ficha);
   desenhar();
