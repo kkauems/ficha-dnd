@@ -4,7 +4,7 @@ import './apoio/dom-minimo.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { pontosAumento, nivelSubclasse, limitesMagia, magiasDisponiveis } from '../js/personagens/guia-extras.js';
+import { pontosAumento, nivelSubclasse, limitesMagia, magiasDisponiveis, calcularCA } from '../js/personagens/guia-extras.js';
 import { classePorId } from '../js/regras.js';
 
 const dados = JSON.parse(readFileSync(new URL('../data/guia-criacao.json', import.meta.url), 'utf8'));
@@ -42,4 +42,14 @@ test('limites de magia: conhecidas, preparadas e grimório', () => {
 test('magias disponíveis respeitam a classe e o círculo máximo', () => {
   const lista = magiasDisponiveis('mago', 1);
   assert.ok(lista.length > 0 && lista.every((m) => m.classes.includes('mago') && m.nivel <= 1));
+});
+
+test('CA inicial: armadura e escudo do kit, ou sem armadura', () => {
+  const mod = { des: 3, con: 2, sab: 1 };
+  assert.equal(calcularCA('ladino', [['Armadura de couro', 1]], mod), 14);
+  assert.equal(calcularCA('clerigo', [['Cota de escamas', 1], ['Escudo', 1]], mod), 18); // 14 + DES máx. 2 + escudo
+  assert.equal(calcularCA('guerreiro', [['Cota de malha', 1], ['Escudo', 1]], mod), 18);
+  assert.equal(calcularCA('barbaro', [['Machado grande', 1]], mod), 15); // 10 + DES + CON
+  assert.equal(calcularCA('monge', [], mod), 14); // 10 + DES + SAB
+  assert.equal(calcularCA('mago', [], mod), 13);
 });
