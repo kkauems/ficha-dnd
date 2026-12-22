@@ -1,6 +1,6 @@
 // Botões genéricos das listas da ficha: adicionar, remover (com desfazer), organizar e mover.
 // Os botões indicam a lista em data-lista (caminho dentro da ficha, ex.: "magia.lista").
-import { novaClasse, novoUid } from '../regras.js';
+import { novaClasse, novoUid, bonusVazio } from '../regras.js';
 import { ficha, definirFicha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, lerCaminho } from '../nucleo/utilidades.js';
@@ -64,7 +64,7 @@ function novoItem(lista, alvo) {
     const nivel = calc.classe(classeUid)?.conj === 'meia' ? 1 : 0;
     return { uid: novoUid(), nome: '', nivel, preparada: false, notas: '', classeUid, oculta: false, tags: [] };
   }
-  return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } };
+  return { uid: novoUid(), nome: '', qtd: 1, peso: 0, descricao: '', magico: false, sintonia: false, sintonizado: false, bonus: bonusVazio() };
 }
 
 registrar('adicionar', (alvo) => {

@@ -43,9 +43,9 @@ test('itens comuns: catálogo e adição ao inventário', () => {
   assert.ok(R.ITENS_COMUNS.length >= 40 && unicos(R.ITENS_COMUNS));
   for (const i of R.ITENS_COMUNS) assert.ok(i.fonte === 'Guia de Xanathar' && i.nome && i.resumo, i.id);
   const f = fichaNova();
-  const x = R.adicionarItemComum(f, 'espada-lunar');
+  const x = R.adicionarItemMagico(f, 'espada-lunar');
   assert.equal(f.inventario.length, 1);
   assert.ok(x.magico && !x.sintonizado && x.descricao);
-  assert.equal(R.adicionarItemComum(f, 'nada'), null);
-  assert.equal(R.adicionarItemComum(f, 'amuleto-estilhaco-sombrio').sintonia, true);
+  assert.equal(R.adicionarItemMagico(f, 'nada'), null);
+  assert.equal(R.adicionarItemMagico(f, 'amuleto-estilhaco-sombrio').sintonia, true);
 });

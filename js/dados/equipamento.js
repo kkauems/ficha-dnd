@@ -1,6 +1,6 @@
 // Equipamento do Livro do Jogador (data/equipamento.json): armaduras, itens de aventura, pacotes, montarias, veículos e serviços.
 import { carregarDados } from './carregar.js';
-import { novoUid } from '../regras.js';
+import { novoUid, bonusVazio } from '../regras.js';
 
 export const EQUIPAMENTO = await carregarDados('equipamento');
 
@@ -44,7 +44,7 @@ export function novoItemEquip(e) {
   return {
     uid: novoUid(), nome: e.nome, qtd: 1, peso: e.cat === 'montaria' ? 0 : e.peso || 0, descricao: resumoEquip(e),
     magico: false, sintonia: false, sintonizado: false,
-    bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] },
+    bonus: bonusVazio(),
   };
 }
 
