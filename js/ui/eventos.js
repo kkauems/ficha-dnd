@@ -4,7 +4,7 @@
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
-import { ajustarAltura } from '../nucleo/campos.js';
+import { ajustarAltura, ajustarAlturas } from '../nucleo/campos.js';
 import { buscarEscolha } from '../nucleo/janela-escolha.js';
 import { concluirDescansoCurto } from '../combate/descansos.js';
 import { buscarNoSeletor } from '../magias/seletor.js';
@@ -34,7 +34,7 @@ document.addEventListener('paste', (ev) => {
 });
 // Ao abrir um <details>, as caixas de dentro ganham a altura certa.
 document.addEventListener('toggle', (ev) => {
-  if (ev.target.open) for (const t of $$('textarea', ev.target)) ajustarAltura(t);
+  if (ev.target.open) ajustarAlturas($$('textarea', ev.target));
 }, true);
 $('#es-busca').addEventListener('input', (ev) => buscarEscolha(ev.target.value));
 $('#sel-busca').addEventListener('input', (ev) => buscarNoSeletor(ev.target.value));

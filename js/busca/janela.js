@@ -8,7 +8,7 @@ import { descricoesSRD, carregarDescricoes } from '../magias/descricao.js';
 import { alternarCartao } from '../ui/cartoes.js';
 import * as Mestre from '../mestre.js';
 import { anunciarContagem } from '../ui/anunciar.js';
-import { semAcento, procurar, trechoBusca, GRUPOS_BUSCA } from './indice.js';
+import { semAcento, procurar, indiceBusca, trechoBusca, GRUPOS_BUSCA } from './indice.js';
 
 // A mesma janela procura na ficha ou, no modo mestre, na campanha (js/mestre/busca.js).
 const NA_FICHA = {
@@ -20,7 +20,7 @@ const NA_CAMPANHA = {
   ajuda: 'Procure em tudo: combate, grupo, mundo, sessões, diário, criaturas, armadilhas, itens, condições, regras e magias. Sem acento também acha.',
 };
 let modo = NA_FICHA;
-let buscaAberta = { termo: '', mais: new Set() };
+let buscaAberta = { termo: '', mais: new Set(), lista: null }; // lista: o índice, montado uma vez por abertura
 
 let resultadosBusca = [];
 function desenharBusca() {
@@ -33,7 +33,8 @@ function desenharBusca() {
       : `<p class="dica">${modo.ajuda}</p>`;
     return;
   }
-  resultadosBusca = procurar(termo, modo === NA_CAMPANHA ? Mestre.indiceBusca() : undefined);
+  buscaAberta.lista ||= modo === NA_CAMPANHA ? Mestre.indiceBusca() : indiceBusca();
+  resultadosBusca = procurar(termo, buscaAberta.lista);
   anunciarContagem(resultadosBusca.length);
   if (!resultadosBusca.length) {
     caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” ${modo.onde}.</p>`;
@@ -57,9 +58,15 @@ function desenharBusca() {
   }).join('');
 }
 
+/** Chegaram dados que o índice não tinha (descrições das magias, criaturas). */
+function refazerIndice() {
+  buscaAberta.lista = null;
+  if (buscaAberta.termo) desenharBusca();
+}
+
 async function abrirBusca() {
   const dlg = $('#busca');
-  buscaAberta = { termo: '', mais: new Set() };
+  buscaAberta = { termo: '', mais: new Set(), lista: null };
   modo = Mestre.ativo() ? NA_CAMPANHA : NA_FICHA;
   $('#bs-titulo').textContent = modo.titulo;
   $('#bs-texto').placeholder = modo.dica;
@@ -71,13 +78,13 @@ async function abrirBusca() {
   // onde o campo estava no meio do caminho, e a busca some. Foca só depois que ela parou.
   setTimeout(() => { if (dlg.open) $('#bs-texto').focus({ preventScroll: true }); }, 300);
   if (modo === NA_CAMPANHA) {
-    if (await Mestre.prepararBusca() && buscaAberta.termo) desenharBusca();
+    if (await Mestre.prepararBusca()) refazerIndice();
     return;
   }
   if (!descricoesSRD) {
     try {
       await carregarDescricoes();
-      if (buscaAberta.termo) desenharBusca();
+      refazerIndice();
     } catch { /* sem as descrições, procura só nos nomes */ }
   }
 }

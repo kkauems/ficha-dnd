@@ -1,7 +1,7 @@
 // Cartões recolhíveis: toque no título mostra ou esconde o conteúdo. Também põe os cartões na ordem salva.
 import { abaAtual } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
-import { ajustarAltura } from '../nucleo/campos.js';
+import { ajustarAlturas } from '../nucleo/campos.js';
 import { destacar } from '../interface.js';
 import { ordemSalva, ordenarPor } from './ordem.js';
 
@@ -73,7 +73,7 @@ export function alternarCartao(sec, abrir = sec.classList.contains('recolhido'))
   if (abrir) destacar(sec, 'anim-cartao');
   estadoCartoes[sec.dataset.cartao] = !abrir;
   try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
-  for (const t of $$('textarea', sec)) ajustarAltura(t);
+  ajustarAlturas($$('textarea', sec));
 }
 
 document.addEventListener('click', (ev) => {

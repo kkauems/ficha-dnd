@@ -26,15 +26,22 @@ export function campo(caminho, { rotulo, aria = '', tipo = 'text', min, max, cla
   return rotulo ? `<label class="campo ${classe}"><span>${rotulo}</span>${input}</label>` : input;
 }
 
-/** A caixa cresce com o texto (até 60% da tela; depois rola por dentro). */
-export function ajustarAltura(t) {
-  if (!t.offsetParent) return;
-  t.style.height = 'auto';
+/**
+ * As caixas crescem com o texto (até 60% da tela; depois rolam por dentro).
+ * Primeiro solta todas, depois mede todas e só então muda: medir e mudar uma por uma
+ * faz o navegador recalcular a página inteira a cada caixa.
+ */
+export function ajustarAlturas(caixas) {
+  const visiveis = [...caixas].filter((t) => t.offsetParent);
+  for (const t of visiveis) t.style.height = 'auto';
   const max = Math.round(window.innerHeight * 0.6);
-  const alvo = t.scrollHeight + 2;
-  t.style.height = `${Math.min(alvo, max)}px`;
-  t.classList.toggle('rolando', alvo > max);
+  const alvos = visiveis.map((t) => t.scrollHeight + 2);
+  visiveis.forEach((t, i) => {
+    t.style.height = `${Math.min(alvos[i], max)}px`;
+    t.classList.toggle('rolando', alvos[i] > max);
+  });
 }
+export const ajustarAltura = (t) => ajustarAlturas([t]);
 
 export function texto(caminho, rotulo, linhas = 5) {
   return `<label class="campo"><span>${rotulo}</span><textarea data-campo="${caminho}" rows="${linhas}">${esc(lerCaminho(ficha, caminho))}</textarea></label>`;

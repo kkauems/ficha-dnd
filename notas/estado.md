@@ -176,3 +176,10 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
   - Entregas e pistas (22/12/2026, ficha-v148): dinheiro e itens são um pedido do tipo `item` em `avisos/{uid}` e só entram na ficha quando o jogador toca. Cartas e pistas vão no campo `p` do mesmo documento (até 10), e a imagem em `imagens/pista-{id}` com `para`. Quem entra depois recebe as que foram para a mesa toda. Tirar a pista apaga a imagem.
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).
+
+## Velocidade e tamanho (22/12/2026)
+- O app abre pelo que está guardado no aparelho (antes conferia cerca de 240 arquivos na internet a cada abertura). Versão nova em segundo plano, só o que mudou, com aviso para atualizar. `VERSAO` manual acabou: `node ferramentas/versao.js`.
+- Primeira visita: `js/antecipar.js` pede módulos e dados de uma vez.
+- Abas com muitas caixas de texto medem todas antes de mudar (`ajustarAlturas`); a busca monta o índice uma vez por abertura.
+- Medido com processador 6x mais lento e rede simulada, não em aparelho real.
+- Ficou de fora: separar o modo mestre (só pesaria na primeira visita) e a aba Magias, que ainda leva perto de 0,4 s nesse processador para desenhar 45 magias (`content-visibility` ajudaria, mas mexe na rolagem).

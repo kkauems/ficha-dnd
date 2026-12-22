@@ -6,7 +6,7 @@ import { ficha, abaAtual, quandoTrocarFicha } from '../nucleo/estado.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
 import { $, $$ } from '../nucleo/utilidades.js';
 import { AUTO, personalizado, get, formatar, rotulo } from '../nucleo/calculos.js';
-import { ajustarAltura } from '../nucleo/campos.js';
+import { ajustarAlturas } from '../nucleo/campos.js';
 import { sincronizarEfeitos } from '../combate/efeitos-ativos.js';
 import { abaFicha } from '../abas/ficha.js';
 import { abaPericias } from '../abas/pericias.js';
@@ -153,12 +153,16 @@ export function render() {
   tirarRepetidos($('#painel', main));
   botaoOrganizar($('#painel', main), grupo);
   emColunas($('#painel', main));
-  for (const t of $$('textarea', main)) ajustarAltura(t);
+  ajustarAlturas($$('textarea', main));
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
-  for (const p of $$('.desc-ataque', main)) {
+  // Mede todas antes de pôr os botões, para a página ser recalculada uma vez só.
+  const descricoes = $$('.desc-ataque', main).map((p) => {
     const aberta = descAbertas.has(p.textContent);
+    return { p, aberta, comBotao: aberta || p.scrollHeight > p.clientHeight + 2 };
+  });
+  for (const { p, aberta, comBotao } of descricoes) {
     if (aberta) p.classList.add('aberta');
-    if (aberta || p.scrollHeight > p.clientHeight + 2) p.insertAdjacentHTML('afterend', `<button type="button" class="link ver-mais" aria-expanded="${aberta}">${aberta ? 'ver menos' : 'ver mais'}</button>`);
+    if (comBotao) p.insertAdjacentHTML('afterend', `<button type="button" class="link ver-mais" aria-expanded="${aberta}">${aberta ? 'ver menos' : 'ver mais'}</button>`);
   }
   devolverFoco();
   window.scrollTo(0, rolagem);
