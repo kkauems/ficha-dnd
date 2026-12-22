@@ -9,6 +9,7 @@ import { emprestar } from '../proprio/catalogo.js';
 import { cartaoAcessibilidade } from '../abas/acessibilidade.js';
 import { guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 import { soltarImagem, textoDaConta } from './conta.js';
+import { cenasDe, imagensDe } from './cenas-regras.js';
 import { apagarSalaDe } from './convite.js';
 
 export const ativo = () => Boolean(M.camp);
@@ -129,10 +130,21 @@ acao('excluir-campanha', async () => {
   toast('Campanha excluída', 'info');
 });
 acao('exportar', async () => {
-  const imagem = await textoDaImagem(M.camp.combate.mapa?.fundo); // a imagem do mapa fica fora da campanha
+  const imagens = {}; // as imagens dos mapas (mesa e cenas) ficam fora da campanha
+  for (const id of imagensDe(M.camp)) { const texto = await textoDaImagem(id); if (texto) imagens[id] = texto; }
   const nome = `campanha-${M.camp.nome.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.json`;
-  return M.ctx.baixarArquivo(new File([JSON.stringify({ tipo: 'campanha-ficha-dnd', ...M.camp, ...(imagem && { mapaImagem: imagem }) }, null, 2)], nome, { type: 'application/json' }));
+  return M.ctx.baixarArquivo(new File([JSON.stringify({ tipo: 'campanha-ficha-dnd', ...M.camp, ...(Object.keys(imagens).length && { imagens }) }, null, 2)], nome, { type: 'application/json' }));
 });
+/** Guarda as imagens do arquivo com ids novos: cada campanha com a sua cópia. */
+async function trazerImagens(c, dados) {
+  const novos = new Map();
+  for (const mapa of [c.combate.mapa, ...cenasDe(c).map((x) => x.mapa)].filter((m) => m?.fundo)) {
+    // `mapaImagem`: backups de antes das cenas, só com o mapa da mesa.
+    const texto = dados.imagens?.[mapa.fundo] || (mapa === c.combate.mapa ? dados.mapaImagem : '');
+    if (!novos.has(mapa.fundo)) novos.set(mapa.fundo, await guardarTexto(texto));
+    mapa.fundo = novos.get(mapa.fundo);
+  }
+}
 acao('importar', () => {
   const entrada = document.createElement('input');
   entrada.type = 'file';
@@ -142,7 +154,7 @@ acao('importar', () => {
       const dados = JSON.parse(await entrada.files[0].text());
       if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
       const c = normalizarCamp({ ...dados, id: novoId() });
-      if (c.combate.mapa) c.combate.mapa.fundo = await guardarTexto(dados.mapaImagem); // id novo: cada campanha com a sua cópia
+      await trazerImagens(c, dados);
       gravarCamp(c);
       salvarCamp();
       entrar(c.id);

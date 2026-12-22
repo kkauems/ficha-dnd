@@ -2,7 +2,7 @@
 // Aqui eles perdem os caracteres que fechariam o atributo; o app nunca usa nenhum deles num id.
 const DA_FICHA = new Set(['uid', 'id', 'classeUid', 'ataqueUid', 'ataques', 'ref', 'srd', 'preset', 'criatura', 'racaId', 'racaBonusAplicado',
   'caAtiva', 'classe', 'subclasse', 'conj', 'atrConj', 'dv', 'atr', 'resistAtr', 'tags', 'cor', 'vez', 'pericia', 'atividade', 'tabela']);
-export const DA_CAMPANHA = new Set(['uid', 'id', 'ref', 'srd', 'vez', 'sessao', 'sessaoAtual']);
+export const DA_CAMPANHA = new Set(['uid', 'id', 'ref', 'srd', 'vez', 'sessao', 'sessaoAtual', 'encontro', 'cena', 'npcs']);
 const PROIBIDOS = /["'<>&`]/g;
 
 const limpar = (v) => (typeof v === 'string' ? v.replace(PROIBIDOS, '') : Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? limpar(x) : x)) : v);

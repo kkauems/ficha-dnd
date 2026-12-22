@@ -9,6 +9,7 @@ import './combate.js';
 import { mudou } from './dados.js';
 import { entradas, entradaDe, daVez, escolhido, fora } from './entradas.js';
 import { dificuldade } from './encontros.js';
+import { htmlRoteiro, sessaoDaMesa } from './roteiro.js';
 import { sessaoDeHoje } from './diario.js';
 import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
@@ -112,13 +113,6 @@ function cartaoGrade(vez, sel) {
 }
 
 // ---- sessão e notas ----
-/** A sessão em jogo: a escolhida, a de hoje ou a mais recente ainda não jogada. */
-export function sessaoDaMesa() {
-  const abertas = M.camp.sessoes.filter((x) => !x.jogada);
-  const hoje = sessaoDeHoje(false)?.data;
-  return abertas.find((x) => x.uid === M.camp.sessaoAtual) || (hoje && abertas.find((x) => x.data === hoje)) || abertas[0] || null;
-}
-
 function cartaoSessao() {
   const x = sessaoDaMesa();
   const abertas = M.camp.sessoes.filter((y) => !y.jogada);
@@ -133,7 +127,7 @@ function cartaoSessao() {
       <h2>${esc(x.titulo || 'Sessão')} <button type="button" class="link" data-m="abrir-sessao" data-uid="${x.uid}">Editar</button></h2>
       ${abertas.length > 1 ? `<label class="campo"><span>Sessão em jogo</span><select data-m-mesa="sessao">${abertas.map((y) => `<option value="${y.uid}" ${y === x ? 'selected' : ''}>${esc(y.titulo || 'Sessão')}</option>`).join('')}</select></label>` : ''}
       ${x.objetivo.trim() ? `<p class="mm-notas">${esc(x.objetivo.trim())}</p>` : ''}
-      ${x.cenas.length ? `<ul class="mm-cenas">${x.cenas.map((c) => `<li><label class="${c.feita ? 'feita' : ''}"><input type="checkbox" data-m-cena="${c.uid}" ${c.feita ? 'checked' : ''}><span>${esc(c.t || 'Cena sem texto')}</span></label></li>`).join('')}</ul>` : ''}
+      ${htmlRoteiro(x)}
       ${x.encontros.length ? `<h3>Encontros</h3><ul class="mm-encontros">${x.encontros.map((e) => { const d = dificuldade(e); return `<li><span><b>${esc(e.nome)}</b><small>${e.inimigos.map((i) => `${i.qtd}× ${esc(i.nome)}`).join(', ') || 'Sem inimigos'}${d?.nivel ? ` · ${d.nivel}` : ''}</small></span><button type="button" class="botao pequeno" data-m="encontro-combate" data-uid="${e.uid}" ${e.inimigos.length ? '' : 'disabled'}>Ao combate</button></li>`; }).join('')}</ul>` : ''}
       ${x.tesouros.trim() ? `<h3>Tesouros a entregar</h3><p class="mm-notas">${esc(x.tesouros.trim())}</p>` : ''}
       <div class="mm-links"><button type="button" class="link" data-m="sessao-jogada" data-uid="${x.uid}">Sessão jogada: ir ao diário</button></div>

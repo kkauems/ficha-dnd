@@ -4,8 +4,10 @@ import { toast } from '../interface.js';
 import { haQuanto } from '../nucleo/utilidades.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { conta, contaAtiva, metaCom, registrarPasta, agendar, aoMudarConta } from '../nuvem/conta.js';
-import { apagarImagem, guardarTexto, textoDaImagem } from '../mapa/imagem.js';
+import { guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 import { emprestar } from '../proprio/catalogo.js';
+import { imagensDe } from './cenas-regras.js';
+import { soltarImagens } from './imagens.js';
 import { M, esc, novoId, redesenhar } from './estado.js';
 import { apagarCamp, chCamp, gravarCamp, indice, lerCamp, lerJSON, gravar, listarCampanhas, normalizarCamp } from './dados.js';
 
@@ -31,16 +33,15 @@ function semDevolver(fn) {
   try { fn(); } finally { recebendo = false; }
 }
 
-/** Apaga a imagem do mapa, se nenhuma outra campanha usa a mesma (a "cópia da nuvem" usa). */
+/** Apaga as imagens de mapa da campanha excluída, se nenhuma outra usa (a "cópia da nuvem" usa). */
 export function soltarImagem(camp) {
-  const fundo = camp?.combate.mapa?.fundo;
-  if (fundo && !listarCampanhas().some((c) => c.id !== camp.id && c.combate.mapa?.fundo === fundo)) apagarImagem(fundo);
+  if (camp) soltarImagens(imagensDe(camp), camp.id);
 }
 
 /** Manda as imagens de mapa que faltam na nuvem, traz as que faltam aqui e apaga as que ninguém usa mais. */
 async function acertarImagens({ imagens }) {
   const naConta = new Set(lerJSON(CH_IMAGENS) || []);
-  const usadas = new Set(listarCampanhas().map((c) => c.combate.mapa?.fundo).filter(Boolean));
+  const usadas = new Set(listarCampanhas().flatMap(imagensDe));
   let chegou = false;
   for (const id of usadas) {
     const aqui = await textoDaImagem(id);
