@@ -297,7 +297,7 @@ const SOB_DEMANDA = {
   './data/idioma/en-magias-srd.json': 'fbbfe2865d',
   './data/monstros-fichas-en.json': '1ce990172e',
   './data/idioma/en-monstros.json': 'b0fe6ae9c3',
-  './data/idioma/en-mestre.json': '412244c270',
+  './data/idioma/en-mestre.json': 'a63032f3ba',
   './js/guia-en.js': '56b3a16141',
 }; // fim de SOB_DEMANDA
 
