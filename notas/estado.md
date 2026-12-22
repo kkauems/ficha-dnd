@@ -57,7 +57,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Pendente: testar o login no app da tela de início do iPhone (popup em modo standalone); se falhar, plano B = Google Identity Services. Campanha do mestre não sincroniza. Ordem das fichas não sincroniza.
 
 ## Modo mestre no computador (22/12/2026, ficha-v128)
-- A partir de 1024 px o modo mestre usa a tela toda; abaixo disso nada mudou (24 telas do celular iguais às da main, pixel a pixel, claro e escuro). A parte comum com a ficha (menu à esquerda, topo, janelas no centro) está em css/computador.css; a do mestre em css/mestre-computador.css, sob `body.mestre-largo` e `body.mestre-mesa`.
+- A partir de 1024 px o modo mestre usa a tela toda; abaixo disso nada mudou (21 telas do celular iguais às da main, pixel a pixel, claro e escuro). A parte comum com a ficha (menu à esquerda, topo, janelas no centro) está em css/computador.css; a do mestre em css/mestre-computador.css, sob `body.mestre-largo` e `body.mestre-mesa`.
 - Mesa (js/mestre/mesa.js): ordem de iniciativa, grade de cartões (personagens e inimigos com retrato, CA, PV, condições), sessão em jogo, notas de hoje e a ficha de quem está na vez ou do escolhido (painel.js). Turno no topo em todas as abas. O menu mostra as 7 áreas, sem sub-abas.
 - Inimigos iguais com a mesma iniciativa são uma entrada só (entradas.js) e jogam juntos; mudar a iniciativa de um o separa. Nada novo no modelo: no celular a lista continua um a um.
 - Dano em área (area.js): marcar inimigos ou o grupo, Dano, Metade ou Cura, com Desfazer. Teclas (atalhos.js): N próximo, P voltar, A área, D campo de dano, Enter aplica, Tab ou Enter passa para a próxima iniciativa, / busca.
