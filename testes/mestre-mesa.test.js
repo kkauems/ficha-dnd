@@ -185,7 +185,7 @@ test('teclas da mesa: começar, próximo, voltar e dano em área', () => {
   M.camp.combate.vez = 'g1';
   assert.equal(acaoDaTecla('n'), 'proximo');
   assert.equal(acaoDaTecla('p'), 'voltar-turno');
-  assert.equal(acaoDaTecla('m'), 'mesa-visao');
+  assert.equal(acaoDaTecla('m'), 'mapa-ver');
 });
 
 test('a mesa do computador desenha o combate e só usa ações registradas', () => {

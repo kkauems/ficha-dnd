@@ -10,7 +10,8 @@ import { mudou } from './dados.js';
 import { soltarImagens } from './imagens.js';
 import { ordenados } from './entradas.js';
 import { carregarMonstros } from './folha.js';
-import { botaoArea, htmlArea } from './area.js';
+import { botaoArea } from './area.js';
+import { abrirCartaoDe } from '../ui/cartoes.js';
 import { linhaMapaAoVivo } from './cartao-sessao.js';
 
 const est = { ferramenta: 'mover', zoom: 1, ajustes: false, amplo: false, ocupado: false };
@@ -26,15 +27,10 @@ export function ladoDe(x) {
 }
 const foto = (x) => (x.tipo === 'pj' && pjPorUid(x.ref)?.foto) || '';
 
-export const trocaVisao = () => `
-  <span class="sub-abas mm-visao" role="tablist" aria-label="Centro da mesa">
-    ${[['cartoes', 'Cartões'], ['mapa', 'Mapa']].map(([id, nome]) => `<button type="button" role="tab" data-m="mesa-visao" data-v="${id}" aria-selected="${M.visao === id}">${nome}</button>`).join('')}
-  </span>`;
-
 function vazio() {
   return `
     <section class="cartao mapa-cartao">
-      <h2>Mapa ${trocaVisao()}</h2>
+      <h2>Mapa</h2>
       <p class="dica">Um quadriculado para pôr os personagens e os inimigos do combate. Cada quadrado vale 1,5 m. Com a imagem de um mapa seu, a névoa esconde o que o grupo ainda não viu.</p>
       <div class="botoes">
         <button type="button" class="botao destaque" data-m="mapa-imagem">${est.ocupado ? 'Preparando a imagem…' : 'Usar uma imagem'}</button>
@@ -61,7 +57,6 @@ function barra(mapa) {
         <button type="button" class="botao pequeno" data-m="mapa-ajustes" aria-expanded="${est.ajustes}">Ajustes</button>
       </div>
     </div>
-    ${htmlArea()}
     ${naNevoa() && !M.area ? `
     <div class="mapa-barra">
       ${mapa.nevoa === null
@@ -94,7 +89,7 @@ export function cartaoMapa(vez, sel) {
   const foraDoMapa = lista.filter((x) => !mapa.pecas[x.uid]);
   return `
     <section class="cartao mapa-cartao">
-      <h2>Mapa ${trocaVisao()}</h2>
+      <h2>Mapa</h2>
       ${barra(mapa)}
       ${linhaMapaAoVivo()}
       ${htmlMapa(mapa, lista, op)}
@@ -137,12 +132,14 @@ export function darZoom(novo, clienteX, clienteY) {
 }
 export const zoomAtual = () => est.zoom;
 
-export function mudarVisao(v) {
-  M.visao = v;
-  sessionStorage.setItem('ficha-dnd:mesa-visao', v);
-  M.ctx.render();
+/** Abre o cartão do mapa, se estiver recolhido, e leva a coluna do centro até ele. */
+export function mostrarMapa() {
+  const cartao = $('.mapa-cartao');
+  if (!cartao) return;
+  abrirCartaoDe(cartao.querySelector('h2'));
+  cartao.scrollIntoView({ block: 'nearest' });
 }
-acao('mesa-visao', (alvo) => mudarVisao(alvo.dataset.v));
+acao('mapa-ver', mostrarMapa);
 acao('mapa-novo', () => { M.camp.combate.mapa = novoMapa(20, 18); est.zoom = 1; mudou(); });
 acao('mapa-ferramenta', (alvo) => {
   if (M.area) M.area = null;

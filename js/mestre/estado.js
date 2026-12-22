@@ -17,7 +17,7 @@ export const M = {
   verFicha: sessionStorage.getItem('ficha-dnd:mesa-ficha') === 'completa', // a ficha do inimigo inteira ou só o resumo
   larga: false, // tela de computador (a mesa em colunas); no celular nada muda
   sel: null, // combatente escolhido na mesa do computador (vazio: quem está na vez)
-  visao: sessionStorage.getItem('ficha-dnd:mesa-visao') === 'mapa' ? 'mapa' : 'cartoes', // o centro da mesa do computador
+
   arraste: false, // peça do mapa sendo arrastada: o redesenho espera soltar
   aoVivo: null, // sessão ao vivo: (uid do cartão do Grupo) => {pv, pvMax, temp, ca, cond} | null
   area: null, // dano em área: Set com os inimigos marcados, ou null quando desligado

@@ -252,3 +252,6 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Cartão do alto (js/mestre/agora.js) com o momento e a próxima ação; avisos de quem os jogadores não veem saíram da Sessão ao vivo para ele.
 - Colunas vazias somem no computador; no celular o turno vem antes da sessão ao vivo.
 - Falta: confirmação de ataques e "Terminar turno" (outra conversa) logo abaixo desse cartão.
+
+## Mapa em cartão próprio (22/12/2026)
+- Sem o alternador Cartões/Mapa: o mapa e os cartões aparecem juntos na Mesa (computador). "Ações dos jogadores" e dano em área ficam presos no alto do centro.
