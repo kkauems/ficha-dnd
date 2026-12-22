@@ -1,6 +1,7 @@
 // O conteúdo próprio dentro das fichas: pôr um item na mochila, levar para as fichas o que mudou
 // no editor e excluir sem estragar a ficha que usa.
-import { ATRIBUTOS, novoUid } from '../regras.js';
+import { novoUid } from '../regras.js';
+import { trocarBonusDaRaca } from '../nucleo/origem.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { $ } from '../nucleo/utilidades.js';
@@ -61,9 +62,7 @@ function mudarRaca(f, antes, depois) {
   const a = paraRaca(antes), d = paraRaca(depois);
   if (f.raca === a.nome) f.raca = d.nome;
   if (f.deslocamento === a.desloc) f.deslocamento = d.desloc;
-  if (f.racaBonusAplicado === depois.id) {
-    for (const { id } of ATRIBUTOS) f.atr[id] = (Number(f.atr[id]) || 0) + (d.bonus[id] || 0) - (a.bonus[id] || 0);
-  }
+  trocarBonusDaRaca(f, a, d);
   for (const t of depois.tracos) {
     const velho = antes.tracos.find((v) => v.t === t.t);
     if (!velho || velho.n === t.n) continue;

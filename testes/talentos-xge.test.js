@@ -11,7 +11,7 @@ const { normalizar } = await import('../js/armazenamento.js');
 const { filtrarFontes } = await import('../js/nucleo/fontes.js');
 
 test('15 talentos com dados completos, raças e perícias válidas', () => {
-  const xge = TALENTOS.filter((t) => t.fonte);
+  const xge = TALENTOS.filter((t) => t.fonte === 'Guia de Xanathar');
   assert.equal(xge.length, 15);
   assert.equal(new Set(TALENTOS.map((t) => t.id)).size, TALENTOS.length);
   for (const t of xge) {

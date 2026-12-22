@@ -15,6 +15,7 @@ const C = await import('../js/proprio/catalogo.js');
 const U = await import('../js/proprio/uso.js');
 const { ataqueDaArma } = await import('../js/magias/ataques-prontos.js');
 const { fichaNova } = await import('../js/regras.js');
+const { aplicarBonusDaRaca } = await import('../js/nucleo/origem.js');
 const { definirFicha } = await import('../js/nucleo/estado.js');
 const { normalizar } = await import('../js/armazenamento.js');
 const { bonusSeguro, fotoSegura, limparIds } = await import('../js/nucleo/ids.js');
@@ -59,6 +60,17 @@ test('editar o bônus de uma raça própria corrige os atributos já somados', (
   U.levarMudanca(f, antes, depois);
   assert.equal(f.atr.des, 15);
   assert.equal(f.atr.car, 11);
+});
+
+test('o bônus de raça que a pessoa mudou de atributo continua onde ela pôs', () => {
+  const antes = novo('raca', { nome: 'Povo-raposa', bonus: { des: 2, car: 1 }, escolha: 1 });
+  const atr = { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 };
+  const f = normalizar({ ...fichaNova(), proprio: [antes], racaId: antes.id, raca: antes.nome, atr });
+  f.racaBonusEm = { raca: antes.id, em: ['int', 'car', 'con'] }; // o +2 de DES foi para INT; o livre, para CON
+  aplicarBonusDaRaca(f, C.paraRaca(antes));
+  assert.deepEqual([f.atr.int, f.atr.car, f.atr.con, f.atr.des], [12, 11, 11, 10]);
+  U.levarMudanca(f, antes, F.normalizarConteudo({ ...antes, bonus: { des: 1, sab: 1 } }));
+  assert.deepEqual([f.atr.int, f.atr.car, f.atr.con, f.atr.des, f.atr.sab], [11, 10, 11, 10, 11]);
 });
 
 test('a campanha leva os monstros próprios que usa e abre em aparelho sem o acervo', () => {

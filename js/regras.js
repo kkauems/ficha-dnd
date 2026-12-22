@@ -181,6 +181,7 @@ export function fichaNova() {
     racaId: '',
     raca: '',
     racaBonusAplicado: '',
+    racaBonusEm: { raca: '', em: [] }, // em que atributo entra cada bônus da raça (js/nucleo/origem.js)
     antecedente: '',
     alinhamento: '',
     xp: 0,

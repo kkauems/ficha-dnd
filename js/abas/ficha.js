@@ -1,19 +1,16 @@
 // Aba Ficha: dados básicos, raça, classes (multiclasse e subclasse), atributos e testes de resistência.
 import {
-  ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE,
-  comSinal, racaPorId, classePorId,
+  ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE, racaPorId, classePorId,
 } from '../regras.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { ic } from '../icones.js';
-import { toast } from '../interface.js';
-import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
-import { registrar } from '../nucleo/acoes.js';
-import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { ficha } from '../nucleo/estado.js';
+import { esc } from '../nucleo/utilidades.js';
 import { campo, selecao } from '../nucleo/campos.js';
 import { caracteristicasClasse } from './caracteristicas.js';
+import { cartaoRaca } from './raca.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
-import { seloProprio } from '../proprio/marcas.js';
 
 export function abaFicha() {
   const atributos = ATRIBUTOS.map((a) => `
@@ -38,7 +35,7 @@ export function abaFicha() {
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.proprio ? `${r.nome} (própria)` : r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
+        ${selecao('racaId', [['', 'Escolha a raça'], ...filtrarFontes(RACAS, [ficha.racaId]).map((r) => [r.id, r.proprio ? `${r.nome} (própria)` : r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
         ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
         ${campo('antecedente', { rotulo: 'Antecedente', rerender: true })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
@@ -109,26 +106,6 @@ function campoSubclasse(c, i) {
     </div>`;
 }
 
-function cartaoRaca() {
-  const r = racaPorId(ficha.racaId);
-  if (!r) return '';
-  const bonus = Object.entries(r.bonus)
-    .map(([a, v]) => `${comSinal(v)} ${nomeAtr(a)}`).join(', ')
-    + (r.escolha ? `${Object.keys(r.bonus).length ? ', e ' : ''}+1 em ${r.escolha} outros à sua escolha` : '');
-  const aplicado = ficha.racaBonusAplicado === r.id;
-  return `
-    <section class="cartao">
-      <h2>${esc(r.nome)} <small>${r.proprio ? `${seloProprio('Própria')} ` : ''}${esc(r.desloc)}</small></h2>
-      ${descricaoRegra('raca', r.id) ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p>` : ''}
-      ${bonus ? `<p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>` : ''}
-      ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-      <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>
-      <button class="botao largo" data-acao="bonus-raca" ${aplicado ? 'disabled' : ''}>
-        ${aplicado ? 'Bônus já somados aos atributos' : 'Somar bônus aos atributos'}</button>
-      ${r.proprio ? `<button type="button" class="link" data-acao="proprio-editar" data-id="${r.id}">Editar raça</button>` : ''}
-    </section>`;
-}
-
 /** Ao escolher a raça, preenche nome e deslocamento (se você não tinha mudado o deslocamento). */
 export function aplicarRaca(idAnterior) {
   const r = racaPorId(ficha.racaId);
@@ -165,13 +142,3 @@ export function aplicarSubclasseConjuradora(c) {
     c.atrConj = preset.atrConj;
   }
 }
-
-registrar('bonus-raca', () => {
-  const r = racaPorId(ficha.racaId);
-  if (!r || ficha.racaBonusAplicado === r.id) return;
-  for (const [a, v] of Object.entries(r.bonus)) ficha.atr[a] = (Number(ficha.atr[a]) || 0) + v;
-  ficha.racaBonusAplicado = r.id;
-  toast(`Bônus de ${r.nome} somados aos atributos`, 'sucesso');
-  salvarAgora(ficha);
-  desenhar();
-});
