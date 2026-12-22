@@ -43,11 +43,12 @@ function desvantagemPadrao(r) {
 export function abrirRolagem(r) {
   rolagem = { modo: 'normal', vezes: 1, ...r };
   if (rolagem.tipo === 'd20' && !r.modo) {
-    const motivo = r.compUid ? '' : desvantagemPadrao(rolagem);
+    const contra = [r.compUid ? '' : desvantagemPadrao(rolagem), r.doMestre === 'des' ? 'O mestre pediu com desvantagem.' : ''].filter(Boolean).join(' ');
     const van = vantagemPorEfeito(rolagem);
-    if (motivo && van) rolagem.motivo = `${motivo} ${van.texto} Vantagem e desvantagem se anulam.`;
-    else if (motivo) { rolagem.modo = 'des'; rolagem.motivo = motivo; }
-    else if (van) { rolagem.modo = 'van'; rolagem.motivo = van.texto; rolagem.vantEf = van.uid; }
+    const aFavor = [van?.texto, r.doMestre === 'van' ? 'O mestre pediu com vantagem.' : ''].filter(Boolean).join(' ');
+    if (contra && aFavor) rolagem.motivo = `${contra} ${aFavor} Vantagem e desvantagem se anulam.`;
+    else if (contra) { rolagem.modo = 'des'; rolagem.motivo = contra; }
+    else if (aFavor) { rolagem.modo = 'van'; rolagem.motivo = aFavor; rolagem.vantEf = van?.uid; }
   }
   rolagem.extras = extrasDaRolagem(rolagem);
   rolagem.extrasOff = new Set();
@@ -159,15 +160,16 @@ function rolarMorte() {
   abrirRolagem({ tipo: 'morte', titulo: 'Teste contra a morte', resultado: n, texto });
 }
 
-export function rolarTeste(tipo, arg) {
+/** `doPedido`: { pedido: id, doMestre: 'van' | 'des' | '', segredo } quando o mestre pediu o teste na sessão ao vivo. */
+export function rolarTeste(tipo, arg, doPedido = {}) {
   const atr = ATRIBUTOS.find((a) => a.id === arg);
   if (tipo === 'pericia') {
     const p = PERICIAS.find((x) => x.id === arg);
-    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${p?.nome || 'Perícia'} (${nomeAtr(p?.atr)})`, bonus: get('pericia', arg) });
+    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${p?.nome || 'Perícia'} (${nomeAtr(p?.atr)})`, bonus: get('pericia', arg), ...doPedido });
   }
-  if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}`, bonus: get('resist', arg) });
-  if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Iniciativa', bonus: get('iniciativa') });
-  return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg) });
+  if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}`, bonus: get('resist', arg), ...doPedido });
+  if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Iniciativa', bonus: get('iniciativa'), ...doPedido });
+  return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg), ...doPedido });
 }
 
 registrar('rolar', (alvo) => rolarTeste(alvo.dataset.tipo, alvo.dataset.arg));

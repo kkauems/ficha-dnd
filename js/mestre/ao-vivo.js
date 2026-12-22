@@ -13,6 +13,7 @@ import { notarQuedas } from './registro-texto.js';
 import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
 import { abrirRolagens, esquecerRolagens, receberRolagens } from './ao-vivo-rolagens.js';
+import { abrirPedidos, esquecerPedidos } from './ao-vivo-pedidos.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 import { anunciarSessao } from './convite.js';
 
@@ -143,15 +144,17 @@ function esquecer(msg = '') {
   ultimo = '';
   esquecerMapa();
   esquecerRolagens();
+  esquecerPedidos();
   Object.assign(AV, { fase: 'fechada', sess: null, participantes: [], recebeu: false, msg });
   guardar();
 }
 async function ligarNaNuvem() {
   const tr = await TR();
   parar?.();
-  const { sala } = AV.sess;
+  const { sess } = AV;
   AV.recebeu = false;
-  abrirRolagens({ sess: AV.sess, conta: q.uid, guardar, enviar: (textos) => tr.gravarRolagens(q, sala, 'Mestre', textos) });
+  abrirRolagens({ sess: AV.sess, conta: q.uid, guardar, enviar: (textos) => tr.gravarRolagens(q, sess.sala, 'Mestre', textos) });
+  abrirPedidos({ sess, guardar, enviar: (conta, texto) => tr.mestre.avisar(q, sess, conta, texto) });
   parar = tr.mestre.ouvir(q, AV.sess, {
     aoGrupo: receber,
     aoRolagens: receberRolagens,

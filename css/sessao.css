@@ -49,6 +49,29 @@ dialog .rl-quem { justify-content: center; margin: 0 0 var(--e-3); }
 .rl-quem-rotulo { color: var(--suave); font-size: var(--t-apoio); }
 .rl-quem .tag { min-height: 36px; padding: 4px 14px; }
 
+/* ---------- pedidos: cartão do jogador, grupos na lista do mestre e a janela de dano ---------- */
+.sv-pedidos { border-color: var(--destaque); }
+.sv-pedidos ul { list-style: none; margin: 0; padding: 0; }
+.sv-pedidos li + li { margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--borda); }
+.sv-pedidos p { margin: 0; }
+.sv-pedidos li b { font-family: var(--fonte-livro); font-size: var(--t-titulo); }
+.sv-pedidos li small { color: var(--suave); font-size: var(--t-apoio); }
+.sv-pedidos .botoes { margin-top: var(--e-3); }
+.sv-pedidos .dica { margin-top: var(--e-3); }
+.sv-rolagens .mv-pedido { display: block; }
+.mv-pedido-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); }
+.mv-pedido-topo small { color: var(--suave); font-size: var(--t-apoio); }
+.mv-pedido ul { list-style: none; margin: 0 0 var(--e-1); padding: 0 0 0 var(--e-3); border-left: 3px solid var(--borda); }
+.mv-pedido ul li { display: flex; justify-content: space-between; gap: var(--e-3); min-height: 0; padding: 2px 0; border: 0; color: var(--suave); }
+.mv-pedido ul b { color: var(--texto); font-family: var(--fonte-livro); font-size: var(--t-sub); font-variant-numeric: lining-nums tabular-nums; }
+.mv-pedido .passou span:last-child { color: var(--sucesso); }
+.mv-pedido .falhou span:last-child { color: var(--perigo); }
+#mv-rolagens > .botoes { margin: 0 0 var(--e-2); }
+.mv-quanto { list-style: none; margin-bottom: 0; padding: 0; }
+.mv-quanto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); min-height: 48px; padding: var(--e-1) 0; border-top: 1px solid var(--borda); }
+.mv-quanto .tags { margin: 0; }
+.mv-quanto .tag { min-height: 36px; padding: 4px 12px; }
+
 /* ---------- jogador: mapa ---------- */
 /* O dedo sobre o mapa inteiro ou sobre uma peça continua rolando a página. */
 .sv-mapa .mapa-area { max-height: 60vh; max-height: 60svh; overscroll-behavior: auto; }
@@ -81,6 +104,7 @@ dialog .rl-quem { justify-content: center; margin: 0 0 var(--e-3); }
 .mv-quem small b, .m-info b { color: var(--texto); }
 .mv-quem small b.meio, .m-info b.meio { color: var(--aviso); }
 .mv-quem small b.zero, .m-info b.zero { color: var(--perigo); }
+p.m-info { display: block; }
 .mapa-cartao > .mv-mapa { margin: 0; }
 .mv-mapa .link { margin-left: var(--e-2); }
 .mv-escondidos { margin: 0 0 var(--e-2); font-size: var(--t-corpo-p); color: var(--suave); }

@@ -12,6 +12,9 @@ import { resumoParaMestre } from '../personagens/lista.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
 import { esquecerMapa, receberMapa } from './mapa-jogador.js';
 import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } from './rolagens-jogador.js';
+import { aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido } from './pedidos-jogador.js';
+import { fraseDoPedido } from './pedidos.js';
+import { vibrar } from '../dados-rolagem/preferencias.js';
 
 const CHAVE = 'ficha-dnd:sessao'; // {codigo, sala, via, ficha, nome}
 const HASH = '#sessao=';
@@ -67,6 +70,7 @@ function limpar() {
   ultimo = '';
   esquecerMapa();
   esquecerRolagens();
+  esquecerPedidos();
   guardar(null);
 }
 function terminou() {
@@ -92,6 +96,21 @@ aoMudarRolagens((novas) => {
   if (novas.length) anunciar(novas.join('. '));
 });
 
+aoMudarPedidos((novos) => {
+  mudou({});
+  if (!novos.length) return;
+  vibrar([60, 60, 60]);
+  const frase = `O mestre pede: ${novos.map(fraseDoPedido).join('. ')}`;
+  if (naAba()) return anunciar(frase);
+  const [p] = novos;
+  const direto = novos.length === 1 && p.tipo === 'teste' && !Mestre.ativo() && ficha.id === S.dados?.ficha;
+  toast(frase, 'aviso', { duracao: 9000, acao: direto ? { texto: 'Rolar', aoClicar: () => rolarPedido(p.id) } : { texto: 'Ver', aoClicar: abrirAba } });
+});
+function abrirAba() {
+  if (Mestre.ativo()) Mestre.sair();
+  irPara('sessao');
+}
+
 async function conectar(dados) {
   const tr = await TR();
   q = await tr.quem({ via: dados.via });
@@ -104,7 +123,7 @@ async function conectar(dados) {
   abrirRolagens({ sala: dados.sala, conta: q.uid, ficha: () => S.dados?.ficha, enviar: (nome, textos) => tr.gravarRolagens(q, dados.sala, nome, textos) });
   parar = tr.jogador.ouvir(q, dados.sala, {
     aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')),
-    aoRolagens: receberRolagens, aoSair: terminou, aoErro: () => {},
+    aoRolagens: receberRolagens, aoPedidos: receberPedidos, aoSair: terminou, aoErro: () => {},
   });
   mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
 }
@@ -173,9 +192,8 @@ function receberLink() {
   const codigo = lerCodigo(location.hash.slice(HASH.length));
   history.replaceState(null, '', location.pathname + location.search);
   if (!codigo) return toast('Link de sessão inválido.', 'erro');
-  if (Mestre.ativo()) Mestre.sair();
   if (S.fase === 'fora') S.codigo = codigo;
-  irPara('sessao');
+  abrirAba();
 }
 
 export function iniciarSessao() {

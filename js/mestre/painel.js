@@ -8,6 +8,7 @@ import { entradaDe, fora } from './entradas.js';
 import { retrato } from './retrato.js';
 import { nivelDoPj } from './encontros.js';
 import { htmlParaJogadores } from './cartao-sessao.js';
+import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { botaoVerFicha } from './cartao-convite.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
@@ -61,6 +62,7 @@ function painelPersonagem(x) {
     <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
     ${p ? `
     <div class="mm-nums">${pv}${numero(esc(vivo?.ca || p.ca) || '–', 'CA')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
+    ${htmlPvDoJogador(x.ref, 'mm-pv')}
     <h3>Passivas</h3>
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
     ${condicoes(x)}

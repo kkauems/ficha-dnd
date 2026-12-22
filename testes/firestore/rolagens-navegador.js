@@ -22,8 +22,8 @@ roteiro('rolagens', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   for (const p of [ana, bia]) { await abaSessao(p); await entrar(p, codigo); await p.getByText('Fora de combate').first().waitFor(); }
   const sala = (await admin('salas')).documents[0].name.split('/').pop();
   const nuvem = async (colecao) => JSON.stringify((await admin(`salas/${sala}/${colecao}`)).documents || []);
-  assert.equal(await m.locator('#mv-rolagens').count(), 0);
-  ok('fora da sessão não há "Quem vê"; sem rolagens, o cartão do mestre não ocupa a tela');
+  assert.equal(await m.locator('#mv-rolagens .sv-rolagens').count(), 0);
+  ok('fora da sessão não há "Quem vê", e a lista do mestre começa vazia');
 
   await viciar(ana, 10);
   await rolar(ana, 'Percepção');

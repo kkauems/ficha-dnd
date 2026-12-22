@@ -7,10 +7,11 @@ const ESPERA = 700; // a animação do dado leva 650 ms: ninguém vê o resultad
 export function criarMinhas(chave) {
   let sessao = null; // { sala, enviar({ mesa, segredos }) }: só vem o que mudou
   let lista = [];
+  let respostas = []; // aos pedidos do mestre: { id, f, v, n, k }
   let enviado = {};
   let timer = null;
 
-  const textos = () => ({ mesa: textoDas(lista, false), segredos: textoDas(lista, true) });
+  const textos = () => ({ mesa: textoDas(lista, false), segredos: textoDas(lista, true, respostas) });
   async function enviar() {
     clearTimeout(timer);
     timer = null;
@@ -23,7 +24,7 @@ export function criarMinhas(chave) {
   }
   function mudar(nova) {
     lista = nova.slice(0, 30);
-    localStorage.setItem(chave, JSON.stringify({ sala: sessao.sala, lista }));
+    localStorage.setItem(chave, JSON.stringify({ sala: sessao.sala, lista, respostas }));
     clearTimeout(timer);
     timer = setTimeout(enviar, ESPERA);
   }
@@ -31,11 +32,14 @@ export function criarMinhas(chave) {
 
   return {
     lista: () => lista,
+    respondeu: (id) => respostas.some((r) => r.id === id),
     abrir(nova) {
       sessao = nova;
       let g = null;
       try { g = JSON.parse(localStorage.getItem(chave)); } catch { /* recomeça vazia */ }
-      lista = g?.sala === nova.sala && Array.isArray(g.lista) ? g.lista : [];
+      const daqui = g?.sala === nova.sala;
+      lista = daqui && Array.isArray(g.lista) ? g.lista : [];
+      respostas = daqui && Array.isArray(g.respostas) ? g.respostas : [];
       enviado = textos();
     },
     fechar() {
@@ -43,9 +47,16 @@ export function criarMinhas(chave) {
       timer = null;
       sessao = null;
       lista = [];
+      respostas = [];
       localStorage.removeItem(chave);
     },
     nova: (r, secreta) => mudar([{ ...novaRolagem(r), s: secreta }, ...lista]),
+    /** Responde a um pedido do mestre: f 'sim' ou 'nao', v o resultado. Rolar de novo troca o resultado e conta mais uma. */
+    responder(id, f, { v = '', n = 0 } = {}) {
+      const k = (respostas.find((r) => r.id === id)?.k || 0) + 1;
+      respostas = [{ id, f, v: String(v), n, k }, ...respostas.filter((r) => r.id !== id)].slice(0, 20);
+      mudar(lista);
+    },
     /** A última rolagem passa a ser secreta, ou deixa de ser. */
     trocarUltima: (secreta) => { if (lista.length) mudar([{ ...lista[0], s: secreta }, ...lista.slice(1)]); },
   };
