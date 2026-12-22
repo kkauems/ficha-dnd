@@ -16,6 +16,7 @@ const ARQUIVOS = [
   './css/topo-janelas.css',
   './css/acrescimos.css',
   './css/mestre.css',
+  './css/computador.css',
   './js/app.js',
   './js/regras.js',
   './js/armazenamento.js',

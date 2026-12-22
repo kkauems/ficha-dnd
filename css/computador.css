@@ -1,0 +1,93 @@
+/* =====================================================================
+   Tela de computador, parte comum da ficha e do modo mestre (a partir de 1024 px).
+   Menu à esquerda, topo na largura toda e janelas no centro da tela.
+   Abaixo de 1024 px nada daqui vale: o celular fica como sempre foi.
+   Colunas da ficha: css/ficha-computador.css. Colunas do mestre: css/mestre-computador.css.
+   ===================================================================== */
+
+/* Só existem no computador (ex.: o botão Personagem do menu, que no celular é o retrato). */
+.so-computador { display: none; }
+
+@media (min-width: 1024px) {
+  :root {
+    --trilho: 84px;     /* menu da esquerda */
+    --lado-esq: 300px;  /* coluna fixa da esquerda */
+    --lado-dir: 340px;  /* coluna fixa da direita (a partir de 1280 px) */
+    --topo-busca: 260px;
+  }
+  .aba.so-computador { display: flex; }
+  span.so-computador, kbd.so-computador { display: inline; }
+
+  /* ---------- topo ---------- */
+  .topo {
+    height: 70px; gap: var(--e-3);
+    padding: var(--e-3) calc(var(--e-4) * 2 + var(--topo-busca) + 120px) var(--e-3) 20px;
+  }
+  .topo-nome { flex: 0 1 auto; }
+  .topo-status { margin-left: var(--e-2); }
+  .topo-abrir { display: none; } /* o menu já tem Personagem */
+
+  /* Dados, nota e busca saem do canto de baixo e entram no topo. */
+  .fab-dados, .fab-busca, .fab-nota, body.modo-mestre .fab-nota {
+    z-index: 11; top: 14px; bottom: auto; width: 44px; height: 44px;
+    border-radius: var(--r-l); box-shadow: none;
+  }
+  .fab-dados.no-fim { opacity: 1; transform: none; pointer-events: auto; }
+  .fab-dados:active { transform: scale(0.97); }
+  .fab-dados svg { width: 22px; height: 22px; }
+  .fab-dados { right: calc(var(--e-4) + var(--topo-busca) + 60px); }
+  .fab-nota, body.modo-mestre .fab-nota { right: calc(var(--e-4) + var(--topo-busca) + 8px); }
+  #chip-busca {
+    right: var(--e-4); width: var(--topo-busca); padding: 0 12px;
+    display: flex; align-items: center; gap: 10px;
+    background: var(--fundo); color: var(--suave); font-size: var(--t-corpo-p); text-align: left;
+  }
+  #chip-busca span { flex: 1; }
+  kbd {
+    min-width: 22px; padding: 1px 6px; border: 1px solid var(--borda); border-radius: 6px;
+    font: 600 var(--t-micro)/1.4 var(--fonte-ui); color: var(--suave); text-align: center;
+  }
+
+  /* ---------- menu da esquerda ---------- */
+  body { padding-bottom: var(--e-5); }
+  .abas, body.modo-mestre .abas {
+    top: var(--topo-h, 70px); right: auto; width: var(--trilho);
+    display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-3) 6px;
+    border-top: 0; border-right: 1px solid var(--borda); overflow-y: auto; scrollbar-width: none;
+  }
+  .aba { flex: none; height: 66px; border-radius: var(--r-l); }
+  .aba[aria-current="page"] { background: var(--cartao); }
+
+  /* ---------- conteúdo ---------- */
+  main { padding: var(--e-4); gap: var(--e-4); }
+  #painel { gap: var(--e-4); }
+  .sub-abas-fixas { margin: calc(var(--e-4) * -1) 0 0; padding: var(--e-4) 0 var(--e-2); }
+
+  /* ---------- janelas: no centro, em vez de subirem de baixo ---------- */
+  dialog.folha { margin: auto; width: min(100% - 48px, 560px); max-height: calc(100dvh - 64px); padding: 20px; border-radius: var(--r-folha); }
+  dialog.folha.alta { height: min(88dvh, 860px); width: min(100% - 48px, 680px); }
+  dialog.folha[open] { animation-name: janela-abrir; }
+  dialog.folha.fechando { animation-name: janela-fechar; }
+  dialog#busca { margin: 12vh auto auto; width: min(100% - 48px, 640px); max-height: 74dvh; }
+
+  /* ---------- avisos: no canto, longe do que está sendo lido ---------- */
+  .toasts, .toasts[popover] { left: auto; right: var(--e-4); top: calc(var(--topo-h, 70px) + var(--e-3)); width: 380px; align-items: flex-end; }
+  dialog .toasts[popover], dialog .toasts { bottom: var(--e-4); }
+  .aviso-versao { left: auto; right: var(--e-4); bottom: var(--e-4); width: 380px; }
+}
+
+@keyframes janela-abrir { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes janela-fechar { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
+
+/* ---------- mouse: mostra o que dá para clicar ---------- */
+@media (min-width: 1024px) and (hover: hover) {
+  .botao:hover, .icone:hover, .fechar-x:hover, .dado:hover, .mesa-magia:hover, .mesa-conjurar:hover, button.mesa-num:hover, .bs-item:hover {
+    border-color: color-mix(in srgb, var(--destaque) 55%, var(--borda));
+  }
+  .botao.destaque:hover { background: color-mix(in srgb, var(--destaque) 88%, var(--texto)); }
+  .aba:hover, .sub-abas button:hover, .topo-nome:hover #topo-nome, #chip-busca:hover { color: var(--texto); }
+  .aba[aria-current="page"]:hover, .sub-abas button[aria-selected="true"]:hover { color: var(--destaque); }
+  .aba:hover { background: var(--cartao); }
+  .linha-pericia:hover, .linha-prof:hover { background: color-mix(in srgb, var(--destaque) 7%, transparent); border-radius: var(--r-s); }
+  .link:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
