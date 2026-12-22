@@ -1,4 +1,6 @@
 // Aba Mesa (modo mesa): o essencial da sessão numa tela.
+// PV, números, espaços e recursos também formam a coluna de estado do computador (js/abas/lados.js);
+// lá, os cartões com data-lado saem desta aba para não aparecerem duas vezes.
 import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
@@ -12,11 +14,27 @@ import { controleRecurso, ehUsoDeCaracteristica } from '../combate/recursos.js';
 import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
 
-export function abaMesa() {
+export function mesaPV(ajuste = '') {
   const pv = ficha.pv;
   const pct = pv.max > 0 ? Math.max(0, Math.min(100, Math.round((pv.atual / pv.max) * 100))) : 0;
   const estadoPV = pv.atual <= 0 ? 'critico' : pct <= 25 ? 'critico' : pct <= 50 ? 'baixo' : '';
+  return `
+    <section class="cartao mesa-pv ${estadoPV}" data-lado>
+      <div class="mesa-pv-topo">
+        <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
+          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}</div>
+      </div>
+      <div class="mesa-barra"><span style="width:${pct}%"></span></div>
+      <div class="pv-acoes">
+        <button class="botao perigo" data-acao="dano">− Dano</button>
+        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
+        <button class="botao sucesso" data-acao="cura">+ Cura</button>
+      </div>${ajuste}
+    </section>`;
+}
 
+/** CA, iniciativa, deslocamento, magia e as condições ativas. `comTestes`: proficiência e percepção passiva. */
+export function mesaNumeros({ comTestes = true, extra = '' } = {}) {
   const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
   // Classes com a mesma CD e o mesmo ataque mágico aparecem juntas, sem repetir os números.
   const gruposConj = [];
@@ -40,7 +58,24 @@ export function abaMesa() {
     ficha.exaustao ? `<span class="tag todas">Exaustão ${ficha.exaustao}</span>` : '',
   ].filter(Boolean).join('');
 
-  // Espaços de magia e de pacto
+  return `
+    <section class="cartao" data-lado>
+      <div class="mesa-nums">
+        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
+        <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
+        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
+        ${comTestes ? `<div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
+        <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>` : ''}
+        <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>
+        ${cds}
+      </div>
+      ${chipsCA()}
+      ${estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}${extra}
+    </section>`;
+}
+
+/** Espaços de magia e de pacto. */
+export function mesaEspacos() {
   const linhasEspacos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0)
     .map(({ total, i }) => {
       const usados = Math.min(ficha.magia.espacos[i].usados, total);
@@ -51,12 +86,21 @@ export function abaMesa() {
     const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
     linhasEspacos.push(`<li><span class="nivel">P${pacto.circulo || ''}</span><span class="pips">${pipsEspacos(pacto.total, usados, 'pacto', '', 'Espaço de pacto')}</span><span class="restam">${pacto.total - usados}</span></li>`);
   }
+  return linhasEspacos.length ? `<section class="cartao" data-lado><h2>Espaços de magia</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : '';
+}
 
+/** Recursos de classe e raça e usos das características. */
+export function mesaRecursos() {
   const linhaRecurso = (r, i) => `
     <li class="mesa-recurso"><span>${esc(r.nome || 'Recurso')}</span>${controleRecurso(r, i)}</li>`;
   const recursos = ficha.recursos.map((r, i) => (ehUsoDeCaracteristica(r) ? '' : linhaRecurso(r, i))).join('');
   const usosCarac = ficha.recursos.map((r, i) => (ehUsoDeCaracteristica(r) && maxRecurso(r) > 0 ? linhaRecurso(r, i) : '')).join('');
+  return `
+    ${recursos ? `<section class="cartao" data-lado><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
+    ${usosCarac ? `<section class="cartao" data-lado><h2>Usos das características</h2><ul class="mesa-recursos">${usosCarac}</ul></section>` : ''}`;
+}
 
+export function abaMesa() {
   const ataques = ficha.ataques.map((a) => `
     <li class="mesa-ataque">
       <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
@@ -83,41 +127,16 @@ export function abaMesa() {
   return `
     ${secaoMorte()}
     ${avisoCaido()}
-    <section class="cartao mesa-pv ${estadoPV}">
-      <div class="mesa-pv-topo">
-        <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
-          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}</div>
-      </div>
-      <div class="mesa-barra"><span style="width:${pct}%"></span></div>
-      <div class="pv-acoes">
-        <button class="botao perigo" data-acao="dano">− Dano</button>
-        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
-        <button class="botao sucesso" data-acao="cura">+ Cura</button>
-      </div>
-    </section>
+    ${mesaPV()}
 
-    <section class="cartao">
-      <div class="mesa-nums">
-        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
-        <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
-        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
-        <div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
-        <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>
-        <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>
-        ${cds}
-      </div>
-      ${chipsCA()}
-      ${estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}
-    </section>
+    ${mesaNumeros()}
 
     ${cartaoEfeitos(true)}
 
     ${ataques ? `<section class="cartao"><h2>Ataques</h2><ul class="mesa-ataques">${ataques}</ul></section>` : ''}
 
-    ${linhasEspacos.length ? `<section class="cartao"><h2>Espaços de magia</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : ''}
-
-    ${recursos ? `<section class="cartao"><h2>Recursos</h2><ul class="mesa-recursos">${recursos}</ul></section>` : ''}
-    ${usosCarac ? `<section class="cartao"><h2>Usos das características</h2><ul class="mesa-recursos">${usosCarac}</ul></section>` : ''}
+    ${mesaEspacos()}
+    ${mesaRecursos()}
 
     ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 

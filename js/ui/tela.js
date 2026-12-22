@@ -24,6 +24,7 @@ import { subsDe, grupoDaAba } from './ordem.js';
 import { prepararCartoes, ordenarCartoes } from './cartoes.js';
 import { botaoOrganizar } from './organizar.js';
 import { atualizarTopo } from './topo.js';
+import { desenharLados, tirarRepetidos, emColunas } from './computador.js';
 
 export const ABAS = {
   ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
@@ -39,6 +40,11 @@ export function atualizarCalculos() {
     if (!AUTO[tipo]) continue;
     el.textContent = formatar(tipo, get(tipo, arg));
     el.classList.toggle('personalizado', personalizado(tipo, arg));
+  }
+  // Mesmo número só para ver (as colunas do computador): o clique rola em vez de abrir o editor.
+  for (const el of $$('[data-mostra]')) {
+    const [tipo, arg] = el.dataset.mostra.split(':');
+    el.textContent = formatar(tipo, get(tipo, arg));
   }
   const pesoEl = $('[data-calc="peso"]');
   const acima = get('peso') > get('carga');
@@ -112,17 +118,20 @@ export function render() {
   const rolagem = window.scrollY;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
+  const grupo = grupoDaAba(abaAtual);
+  desenharLados(grupo); // antes do resto: as colunas do computador mudam a largura do meio
   atualizarSubAbas($('#barra-sub', main));
   $('#painel', main).innerHTML = ABAS[abaAtual]();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
-  const grupo = grupoDaAba(abaAtual);
   for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
   $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
   atualizarCalculos();
-  for (const t of $$('textarea', main)) ajustarAltura(t);
   prepararCartoes($('#painel', main));
   ordenarCartoes($('#painel', main));
+  tirarRepetidos($('#painel', main));
   botaoOrganizar($('#painel', main), grupo);
+  emColunas($('#painel', main));
+  for (const t of $$('textarea', main)) ajustarAltura(t);
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
   for (const p of $$('.desc-ataque', main)) {
     const aberta = descAbertas.has(p.textContent);
