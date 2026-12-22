@@ -124,6 +124,7 @@ function sessao(chamando) {
     <section class="cartao sv-placar">
       <h2>${esc(m?.nome || S.dados.nome || 'Sessão')} <small>${esc(S.dados.codigo)}</small></h2>
       ${placar(m)}
+      ${S.semRede ? '<p class="dica erro">Sem internet. A mesa pode estar atrasada; o que você fizer vai quando a conexão voltar.</p>' : ''}
     </section>
     ${cartaoPistas()}
     ${cartaoMapaSessao()}

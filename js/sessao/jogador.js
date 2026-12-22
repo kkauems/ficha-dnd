@@ -9,6 +9,7 @@ import { ficha, abaAtual, desenhar, irPara, salvarAgora } from '../nucleo/estado
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { DE_CAMPANHA } from '../nuvem/salas.js';
 import { resumoParaMestre } from '../personagens/lista.js';
+import { vigiarRede } from './conexao.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
 import { esquecerMapa, receberMapa } from './mapa-jogador.js';
 import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } from './rolagens-jogador.js';
@@ -22,12 +23,14 @@ const HASH = '#sessao=';
 const TR = () => import('../nuvem/tempo-real.js');
 
 /** fase: fora | entrando | dentro | caiu (sem conexão ao reabrir) */
-export const S = { fase: 'fora', dados: null, conta: '', mesa: null, em: 0, msg: '', codigo: '' };
+export const S = { fase: 'fora', dados: null, conta: '', mesa: null, em: 0, msg: '', codigo: '', semRede: false };
 
 let q = null; // conexão com a nuvem
 let parar = null;
 let ultimo = ''; // último resumo enviado, para não gravar igual
 let timer = null;
+let rede = null;
+const ESPERA_ENTRAR = 15000; // sem internet o Firestore não desiste sozinho
 
 const guardar = (d) => (d ? localStorage.setItem(CHAVE, JSON.stringify(d)) : localStorage.removeItem(CHAVE));
 const guardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } };
@@ -66,6 +69,8 @@ function agendarResumo() {
 
 function limpar() {
   clearTimeout(timer);
+  rede?.parar();
+  rede = null;
   parar?.();
   parar = null;
   ultimo = '';
@@ -121,20 +126,29 @@ function abrirAba() {
   irPara('sessao');
 }
 
-async function conectar(dados) {
+/** `novo`: entrada com código, que espera o servidor aceitar. Ao voltar, a gravação vai sozinha quando der. */
+async function conectar(dados, { novo = false } = {}) {
   const tr = await TR();
   q = await tr.quem({ via: dados.via });
   const r = resumoDe(dados.ficha);
-  await tr.jogador.gravar(q, dados.sala, r);
+  const gravado = tr.jogador.gravar(q, dados.sala, r);
+  if (novo) await gravado;
+  else gravado.catch((e) => { ultimo = ''; if (e.code === 'permission-denied') terminou(); });
   ultimo = r.resumo;
   const completo = { ...dados, via: q.via };
   guardar(completo);
   parar?.();
+  rede?.parar();
+  rede = vigiarRede((semRede) => {
+    mudou({ semRede });
+    if (naAba()) anunciar(semRede ? 'Sem internet' : 'A internet voltou');
+  });
   abrirRolagens({ sala: dados.sala, conta: q.uid, ficha: () => S.dados?.ficha, enviar: (nome, textos) => tr.gravarRolagens(q, dados.sala, nome, textos) });
   abrirPedidos((id) => tr.jogador.imagem(q, dados.sala, `pista-${id}`));
   parar = tr.jogador.ouvir(q, dados.sala, {
     aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')),
     aoRolagens: receberRolagens, aoPedidos: receberPedidos, aoSair: terminou, aoErro: () => {},
+    aoServidor: (ok) => rede?.servidor(ok),
   });
   mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
 }
@@ -143,19 +157,21 @@ async function conectar(dados) {
 export async function entrar(texto, { ficha: qual = ficha.id } = {}) {
   const codigo = lerCodigo(texto);
   if (!codigo) return mudou({ msg: 'O código tem 4 letras.', codigo: String(texto || '') });
+  if (globalThis.navigator?.onLine === false) return mudou({ msg: 'Sem internet. Conecte o aparelho e toque em Entrar de novo.', codigo });
   salvarAgora(ficha);
   mudou({ fase: 'entrando', msg: '', codigo });
+  const desistir = (promessa) => Promise.race([promessa, new Promise((_, falhar) => setTimeout(falhar, ESPERA_ENTRAR, Object.assign(new Error('sem resposta'), { code: 'unavailable' })))]);
   try {
     const tr = await TR();
-    const eu = await tr.quem();
-    const achou = await tr.jogador.achar(eu, codigo);
+    const eu = await desistir(tr.quem());
+    const achou = await desistir(tr.jogador.achar(eu, codigo));
     if (!achou) return mudou({ fase: 'fora', msg: 'Não encontrei essa sessão. Confira o código com o mestre: o da sessão vale enquanto ela está aberta, e o da campanha, por um dia.' });
     if (achou.sala.startsWith(DE_CAMPANHA)) {
       mudou({ fase: 'fora', codigo: '' });
       return (await import('./campanhas.js')).convidar(achou);
     }
     try {
-      await conectar({ codigo, sala: achou.sala, nome: achou.nome, via: eu.via, ficha: qual });
+      await conectar({ codigo, sala: achou.sala, nome: achou.nome, via: eu.via, ficha: qual }, { novo: true });
     } catch (e) {
       if (e.code !== 'permission-denied') throw e;
       return mudou({ fase: 'fora', msg: 'O mestre fechou a entrada desta sessão. Peça para ele abrir.' });
@@ -171,8 +187,8 @@ export async function sair() {
   const { dados } = S;
   limpar();
   mudou({ fase: 'fora', dados: null, mesa: null, msg: '' });
+  toast('Você saiu da sessão', 'info'); // sem internet, a gravação abaixo só termina quando ela voltar
   try { await (await TR()).jogador.sair(q, dados.sala); } catch { /* sem internet: some quando o mestre encerrar */ }
-  toast('Você saiu da sessão', 'info');
 }
 
 /** Passa a mandar a ficha aberta no lugar da que entrou. */
