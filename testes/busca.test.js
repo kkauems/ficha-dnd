@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fichaNova } from '../js/regras.js';
 import { definirFicha } from '../js/nucleo/estado.js';
-import { semAcento, trechoBusca, procurar } from '../js/busca/indice.js';
+import { semAcento, trechoBusca, procurar, GRUPOS_BUSCA } from '../js/busca/indice.js';
 
 test('semAcento: tira acentos e maiúsculas sem mudar o tamanho', () => {
   const t = semAcento('Ação Mágica');
@@ -29,4 +29,24 @@ test('procurar: acha NPC do diário e título vale mais que o texto', () => {
   const res = procurar('bartolo').filter((r) => r.e.grupo === 'Diário');
   assert.deepEqual(res.map((r) => r.e.titulo), ['Bartolo', 'Lia']);
   assert.equal(procurar('   ').length, 0);
+});
+
+test('procurar: acha talento, ferramenta, origem, tempo livre e treino do Guia de Xanathar', () => {
+  const f = fichaNova();
+  f.talentos.push({ uid: 't1', id: 'xge-bountiful-luck', atr: '', pericia: '', nota: '' });
+  f.ferramentas.push({ uid: 'f1', id: 'xge-suprimentos-alquimista', nivel: 1, atr: '', nota: '' });
+  f.historia.origem.push({ uid: 'o1', tabela: 'pais', texto: 'Só a mãe criou você', nota: '' });
+  f.diario.tempoLivre.push({ uid: 'l1', atividade: 'trabalho', data: '', dias: 1, custo: 0, complicacao: '', resultado: 'Fui ferreiro' });
+  f.diario.treinos.push({ uid: 'r1', alvo: 'Língua Anã', meta: 250, custoDia: 1, dias: 0, feito: false });
+  definirFicha(f);
+  const acha = (q, grupo, aba) => assert.ok(procurar(q).some((r) => r.e.grupo === grupo && r.e.aba === aba), q);
+  acha('sorte abundante', 'Características', 'caracteristicas');
+  acha('alquimista', 'Ficha', 'pericias');
+  acha('mãe criou', 'História', 'historia');
+  acha('ferreiro', 'Diário', 'diario');
+  acha('anã', 'Diário', 'diario');
+});
+
+test('procurar: todo resultado cai num grupo que a janela de busca mostra', () => {
+  for (const r of procurar('a')) assert.ok(GRUPOS_BUSCA.includes(r.e.grupo), r.e.grupo);
 });

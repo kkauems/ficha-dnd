@@ -231,5 +231,11 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
 button.tag.todas { font: inherit; cursor: pointer; }
 #rg-texto ul { list-style: disc; }
 
+/* Com uma janela aberta o aviso fica embaixo, para não cobrir título nem campo de busca. */
+dialog .toasts[popover], dialog .toasts { top: auto !important; bottom: calc(env(safe-area-inset-bottom) + 16px); }
+/* Cabeçalho do treinamento: o nome cresce, o resto não quebra e o ✕ fica na mesma linha. */
+.diario-corpo > .magia-topo { flex-wrap: nowrap; }
+.diario-corpo > .magia-topo > b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.diario-corpo > .magia-topo > .nota { white-space: nowrap; font-size: var(--t-legenda); }
 /* Link "Buscar descrição" nas características: área de toque de 40 px. */
 .dica.abaixo a { display: inline-flex; align-items: center; min-height: 40px; }

@@ -65,3 +65,19 @@ test('todo botão do modo mestre tem ação registrada e toda sub-aba tem desenh
   assert.deepEqual(Object.keys(desenhos).sort(), ['campanha', 'combate', 'diario', 'grupo', 'mundo', 'preparo', 'referencia']);
   assert.equal(editores.length, 12);
 });
+
+test('campos de busca do mestre não redesenham a lista no "change" (o toque no resultado se perdia ao sair do campo)', () => {
+  M.folha = { tipo: 'monstro', busca: 'gob', qtd: 1 };
+  const tratar = (el, ev) => editores.some((fn) => fn(el, ev));
+  const antes = { chamadas: 0 };
+  const lista = { set innerHTML(_) { antes.chamadas++; } };
+  const consulta = document.querySelector;
+  document.querySelector = () => lista;
+  try {
+    assert.ok(tratar({ id: 'mf-busca', value: 'goblin' }, { type: 'change' }));
+    assert.equal(M.folha.busca, 'gob', 'change não troca a busca');
+    assert.ok(tratar({ id: 'm-busca-mundo', value: 'x' }, { type: 'change' }));
+    assert.ok(tratar({ dataset: { mRef: 'busca-item' }, value: 'x' }, { type: 'change' }));
+    assert.equal(antes.chamadas, 0, 'nenhuma lista foi redesenhada');
+  } finally { document.querySelector = consulta; M.folha = null; }
+});
