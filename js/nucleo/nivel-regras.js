@@ -1,6 +1,7 @@
 // Regras de subir de nível que não dependem de tela: níveis de aumento de atributo, truques e magias novas,
 // aplicar +2 ou +1/+1 e achar as magias da lista da classe. Tabelas em data/subir-nivel.json (conferir com o livro).
 import { carregarDados } from '../dados/carregar.js';
+import { naLista } from './catalogo.js';
 
 const tabelas = await carregarDados('subir-nivel');
 const tabela = (id) => tabelas.find((t) => t.id === id) || {};
@@ -48,5 +49,5 @@ export function aplicarAumento(f, escolha) {
 
 /** Magias da lista da classe até o círculo dado, ainda fora da ficha. */
 export function magiasDisponiveis(magias, classe, circuloMax, jaTem, truque) {
-  return magias.filter((m) => m.classes?.includes(classe) && (truque ? m.nivel === 0 : m.nivel >= 1 && m.nivel <= circuloMax) && !jaTem.has(m.id));
+  return magias.filter((m) => naLista(m, classe) && (truque ? m.nivel === 0 : m.nivel >= 1 && m.nivel <= circuloMax) && !jaTem.has(m.id));
 }

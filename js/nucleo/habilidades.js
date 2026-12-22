@@ -19,11 +19,11 @@ export const FILTROS_HAB = [
 /** Nome sem o que vem entre parênteses: "Fúria (3 usos)" → "Fúria". */
 const base = (nome) => String(nome).replace(/\s*\(.*\)\s*$/, '').trim();
 
-/** { tipo, recarga, resumo } de uma habilidade pelo nome; sem registro vale passiva sem resumo. */
+/** { tipo, recarga, resumo, usos? } de uma habilidade pelo nome (usos: fórmula de js/nucleo/usos.js); sem registro vale passiva sem resumo. */
 export function infoHabilidade(nome) {
   const n = base(nome);
   const r = HABILIDADES[n];
-  if (r) return { tipo: r[0], recarga: r[1], resumo: r[2] };
+  if (r) return { tipo: r[0], recarga: r[1], resumo: r[2], usos: r[3] || '' };
   if (/^Canalizar Divindade:/.test(n)) return { tipo: 'A', recarga: 'cl', resumo: 'Opção de Canalizar Divindade.' };
   if (/^Característica d/.test(n)) return { tipo: 'M', recarga: '', resumo: 'Você ganha a característica da sua subclasse neste nível.' };
   if (/^Proficiência/.test(n)) return { tipo: 'P', recarga: '', resumo: '' };

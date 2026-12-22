@@ -5,8 +5,10 @@ import { toast, destacar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $$, esc } from '../nucleo/utilidades.js';
-import { get, calc, classePorUid, presetDe, presetAtivo, maxRecurso, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
+import { get, calc, classePorUid, presetDe, presetAtivo, maxRecurso, maximoAutomatico, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { campo, texto, selecao, ordenavel, pipsEspacos } from '../nucleo/campos.js';
+import { infoHabilidade } from '../nucleo/habilidades.js';
+import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 
 export const TEXTO_RECARGA = { curto: 'descanso curto', longo: 'descanso longo', nenhum: 'sem recarga' };
 
@@ -34,6 +36,7 @@ export function cartaoRecursos() {
     const max = maxRecurso(r);
     const livres = max - Math.min(Math.max(0, r.usados), max);
     const temPreset = Boolean(presetAtivo(r));
+    const auto = maximoAutomatico(r);
     const recargaPreset = temPreset ? presetAtivo(r).recarga(classePorUid(r.classeUid)) : '';
     const opcoes = [
       ...(temPreset ? [['auto', `Automática (${TEXTO_RECARGA[recargaPreset]})`]] : []),
@@ -47,17 +50,17 @@ export function cartaoRecursos() {
         </div>
         <div class="recurso-uso">
           ${controleRecurso(r, i)}
-          <small class="restam">${recursoIlimitado(r) ? 'Usos ilimitados' : `${livres} de ${temPreset ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}`}</small>
+          <small class="restam">${recursoIlimitado(r) ? 'Usos ilimitados' : `${livres} de ${auto ? `<b data-calc="recursoMax:${r.uid}"></b>` : max} · ${TEXTO_RECARGA[recargaDe(r)]}`}</small>
         </div>
         ${r.descricao?.trim() ? `<p class="desc-ataque">${esc(r.descricao.trim())}</p>` : ''}
         <details data-chave="recurso-${r.uid}">
           <summary>${r.descricao?.trim() ? 'Editar' : 'Editar ou adicionar descrição'}</summary>
           ${texto(`recursos.${i}.descricao`, 'Descrição (o que faz, como usar, custo)', 3)}
           <div class="grade-2">
-            ${temPreset ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
+            ${auto ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
             ${selecao(`recursos.${i}.recarga`, opcoes, { rotulo: 'Recupera no', rerender: true })}
           </div>
-          ${temPreset ? '<p class="dica">O máximo segue o nível da classe. Toque no número para colocar um valor seu.</p>' : ''}
+          ${auto ? '<p class="dica">O máximo segue o nível da classe. Toque no número para colocar um valor seu.</p>' : ''}
         </details>
       </li>`;
   }).join('');
@@ -68,6 +71,12 @@ export function cartaoRecursos() {
       if (p.classe !== c.classe || (Number(c.nivel) || 0) < p.min) continue;
       if (ficha.recursos.some((r) => r.preset === p.id && r.classeUid === c.uid)) continue;
       sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="${c.uid}">+ ${p.nome}</button>`);
+    }
+    // Habilidades da classe e da subclasse com máximo por fórmula (data/habilidades.json).
+    for (const [n, nome, ehSub] of listaCaracteristicas(c)) {
+      const chave = chaveCarac(ehSub ? 'sub' : 'classe', c.classe, ehSub ? c.subclasse : '', nome);
+      if (!infoHabilidade(nome).usos || ficha.recursos.some((r) => r.hab === chave)) continue;
+      sugestoes.push(`<button class="tag sugestao" data-acao="hab-usos" data-chave="${esc(chave)}" data-nome="${esc(nome)}" data-nivel="${n}" data-classe="${c.uid}">+ ${esc(nome)}</button>`);
     }
   }
   for (const p of RECURSOS_RACA) {

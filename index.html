@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="css/acrescimos.css">
   <link rel="stylesheet" href="css/mestre.css">
   <link rel="stylesheet" href="css/computador.css">
+  <link rel="stylesheet" href="css/ficha-computador.css">
   <link rel="stylesheet" href="css/mestre-computador.css">
   <link rel="stylesheet" href="css/sessao.css">
   <script src="js/tema.js"></script>
@@ -62,6 +63,9 @@
   </header>
 
   <main id="conteudo"></main>
+  <!-- Colunas fixas, só no computador: js/abas/lados.js. -->
+  <aside class="lado lado-esq" id="lado-testes" aria-label="Testes e perícias" hidden></aside>
+  <aside class="lado lado-dir" id="lado-estado" aria-label="Pontos de vida, defesa e recursos" hidden></aside>
 
   <button class="fab-dados fab-busca fab-nota" id="chip-nota" aria-label="Nota rápida da sessão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
   <button class="fab-dados fab-busca" id="chip-busca" data-acao="abrir-busca" aria-label="Buscar na ficha"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="so-computador">Buscar</span><kbd class="so-computador" aria-hidden="true">/</kbd></button>

@@ -4,7 +4,7 @@ import { CLASSES, novoUid, circuloMaximo, listaDaClasse } from '../regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
-import { MAGIAS, subclasseDe, magiasDaSubclasse } from '../nucleo/catalogo.js';
+import { MAGIAS, naLista, ampliadaNaLista, subclasseDe, magiasDaSubclasse } from '../nucleo/catalogo.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
 import { etiquetaPorId } from './etiquetas.js';
@@ -27,7 +27,7 @@ function magiasDisponiveis(c) {
   const lista = listaDaClasse(c);
   const max = c ? circuloMaximo(c) : 9;
   const daSub = new Set(magiasDaSubclasse(c).map((m) => m.id));
-  return MAGIAS.filter((m) => ((!lista || m.classes.includes(lista)) && m.nivel <= max && livroLigado(m.fonte)) || daSub.has(m.id));
+  return MAGIAS.filter((m) => ((!lista || naLista(m, lista)) && m.nivel <= max && livroLigado(m.fonte)) || daSub.has(m.id));
 }
 
 export function abrirSeletor(classeUid) {
@@ -48,10 +48,11 @@ export function abrirSeletor(classeUid) {
   $('#seletor').showModal();
 }
 
-function itemSeletor(m, jaTem, fora, daSub) {
+function itemSeletor(m, jaTem, fora, daSub, lista) {
   const tem = jaTem.has(m.id);
-  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? 'Livro do Jogador' : ''].filter(Boolean).join(' · ');
-  const selo = daSub ? `<small class="selo-sub">${esc(daSub)}</small>` : '';
+  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? m.fonte || 'Livro do Jogador' : ''].filter(Boolean).join(' · ');
+  const origem = daSub || (lista && ampliadaNaLista(m, lista) ? 'Lista ampliada: Caldeirão de Tasha' : '');
+  const selo = origem ? `<small class="selo-sub">${esc(origem)}</small>` : '';
   return `
       <li class="sel-item ${fora ? 'fora-lista' : ''}">
         <div class="sel-texto">
@@ -66,12 +67,12 @@ function itemSeletor(m, jaTem, fora, daSub) {
 }
 
 /** Itens agrupados por nível, com um cabeçalho para cada nível. */
-function listaPorNivel(magias, jaTem, fora, subs) {
+function listaPorNivel(magias, jaTem, fora, subs, lista) {
   let nivelAnterior = null;
   return magias.map((m) => {
     const cab = m.nivel !== nivelAnterior ? `<li class="subtitulo"><span>${m.nivel === 0 ? 'Truques' : `${m.nivel}º nível`}</span></li>` : '';
     nivelAnterior = m.nivel;
-    return cab + itemSeletor(m, jaTem, fora ? fora(m) : '', subs?.get(m.id));
+    return cab + itemSeletor(m, jaTem, fora ? fora(m) : '', subs?.get(m.id), lista);
   }).join('');
 }
 
@@ -92,7 +93,7 @@ export function desenharSeletor() {
   let outras = [];
   if (busca && lista) {
     const max = circuloMaximo(c);
-    outras = MAGIAS.filter((m) => !m.classes.includes(lista) && m.nivel <= max && livroLigado(m.fonte) && confere(m) && !disponiveis.includes(m));
+    outras = MAGIAS.filter((m) => !naLista(m, lista) && m.nivel <= max && livroLigado(m.fonte) && confere(m) && !disponiveis.includes(m));
   }
   const sub = subclasseDe(c);
   const subs = new Map(magiasDaSubclasse(c).map((m) => [m.id, sub.tipoMagias === 'sempre' ? `${sub.nome} · sempre preparada` : `Lista expandida: ${sub.nome}`]));
@@ -100,7 +101,7 @@ export function desenharSeletor() {
   $('#sel-niveis').innerHTML = [['todos', 'Todos'], ...niveis.map((n) => [String(n), n === 0 ? 'Truques' : `${n}º`])]
     .map(([v, t]) => `<span class="tag todas" role="button" tabindex="0" data-acao="sel-nivel" data-nivel="${v}" aria-pressed="${seletor.nivel === v}">${t}</span>`).join('');
 
-  const daClasse = listaPorNivel(filtradas, jaTem, null, subs);
+  const daClasse = listaPorNivel(filtradas, jaTem, null, subs, lista);
   const deFora = outras.length ? `
       <li class="sel-separador">
         <b>De outras listas</b>
@@ -142,7 +143,7 @@ export function incluirMagia(s, classeUid) {
     notas: [
       notasBaseMagia(s),
       daSub ? (sempre ? `${sub.nome}: sempre preparada, não conta no limite` : `Lista expandida: ${sub.nome}`) : '',
-      s.livro ? 'Fonte: Livro do Jogador' : '',
+      s.livro ? `Fonte: ${s.fonte || 'Livro do Jogador'}` : '',
     ].filter(Boolean).join('\n'),
   });
 }

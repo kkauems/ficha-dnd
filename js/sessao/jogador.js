@@ -73,7 +73,7 @@ function receber(texto, em) {
   const antes = minhaVez(S.mesa, S.conta);
   const mesa = lerPublico(texto);
   mudou({ mesa, em });
-  if (minhaVez(mesa, S.conta) === 'agora' && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 });
+  if (minhaVez(mesa, S.conta) === 'agora' && antes !== 'agora' && (abaAtual !== 'sessao' || Mestre.ativo())) toast('É a sua vez!', 'aviso', { duracao: 5000 });
 }
 
 async function conectar(dados) {

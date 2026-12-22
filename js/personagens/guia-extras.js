@@ -1,6 +1,7 @@
 // Passos opcionais do guia de criação que dependem do nível: subclasse, aumentos de atributo e magias.
 // Funções puras (recebem o estado `g` do guia); as ações e a gravação na ficha ficam em guia-criacao.js.
-import { MAGIAS } from '../nucleo/catalogo.js';
+import { MAGIAS, naLista } from '../nucleo/catalogo.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { circuloMaximo, modificador, ATRIBUTOS, comSinal } from '../regras.js';
 import { esc } from '../nucleo/utilidades.js';
@@ -13,7 +14,7 @@ export function nivelSubclasse(classe) {
   if (!lista?.length) return 0;
   return Math.min(...lista[0].caracteristicas.map(([n]) => n));
 }
-export const subclassesDe = (classe) => SUBCLASSES[classe] || [];
+export const subclassesDe = (classe) => filtrarFontes(SUBCLASSES[classe] || []);
 
 /** Pontos de atributo (+2 por aumento) que o nível dá. */
 export const pontosAumento = (classe, nivel) => 2 * (NIVEIS_ASI[classe] || NIVEIS_ASI.padrao).filter((n) => n <= nivel).length;
@@ -42,7 +43,7 @@ export function conjuracaoDe(g, classeRegras) {
   return { id: g.subclasse, c: { ...classeRegras, conj: 'terco', atrConj: 'int' } };
 }
 
-export const magiasDisponiveis = (classe, circulo) => MAGIAS.filter((m) => m.classes.includes(classe) && m.nivel <= circulo);
+export const magiasDisponiveis = (classe, circulo) => filtrarFontes(MAGIAS).filter((m) => naLista(m, classe) && m.nivel <= circulo);
 
 const tag = (acao, atr, ativo, texto) => `<button type="button" class="tag todas" data-acao="${acao}" ${atr} aria-pressed="${ativo}">${texto}</button>`;
 

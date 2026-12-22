@@ -69,7 +69,7 @@ export function abaCombate() {
   return `
     ${secaoMorte()}
     ${avisoCaido()}
-    <section class="cartao pv">
+    <section class="cartao pv" data-lado>
       <h2>Pontos de vida</h2>
       <div class="pv-placar">
         <span class="pv-atual">${ficha.pv.atual}</span><span class="pv-max">/ ${ficha.pv.max}</span>

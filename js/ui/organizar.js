@@ -12,8 +12,9 @@ export function botaoOrganizar(painel, grupo) {
   }
 }
 
+/** Na ordem escolhida (data-pos), que no computador não é a do HTML: lá os cartões ficam divididos em colunas. */
 function cartoesDaPagina() {
-  return $$('#painel > section.cartao').map((sec) => ({ id: sec.dataset.ordem, nome: sec.dataset.nomeOrdem }));
+  return $$('#painel section.cartao[data-pos]').sort((a, b) => a.dataset.pos - b.dataset.pos).map((sec) => ({ id: sec.dataset.ordem, nome: sec.dataset.nomeOrdem }));
 }
 
 function desenharOrdem() {
