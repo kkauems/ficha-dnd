@@ -20,7 +20,7 @@ export async function iniciar() {
 }
 
 export const usuarioAtual = () => auth?.currentUser || null;
-/** Para js/nuvem/tempo-real.js usar o mesmo login. Só depois de iniciar(). */
+/** Para js/nuvem/identidade.js usar o mesmo login. Só depois de iniciar(). */
 export const conexao = () => ({ app, auth });
 
 /** Chama `fn(usuario|null)` agora e a cada entrada ou saída. */
@@ -72,6 +72,8 @@ export async function apagarContaEDados() {
   for (const l of meusLinks) await links.desligar(l.token);
   const { apagarMinhasSalas } = await import('./tempo-real.js');
   await apagarMinhasSalas().catch((e) => { if (e.code !== 'permission-denied') throw e; });
+  const { sairDeTodas } = await import('./campanha.js');
+  await sairDeTodas().catch((e) => { if (e.code !== 'permission-denied') throw e; });
   const todas = await sdk.getDocs(sdk.collection(db, ...pasta()));
   for (let i = 0; i < todas.docs.length; i += 400) {
     const lote = sdk.writeBatch(db);
@@ -85,7 +87,7 @@ export async function apagarContaEDados() {
 const doDoc = (d) => ({ id: d.id, rev: Number(d.data().rev) || 0, dados: d.data().dados ?? null, excluido: Boolean(d.data().excluido) });
 
 /** Dados da ficha, reduzindo a foto se o texto passar do limite do documento. */
-function caber(texto) {
+export function caber(texto) {
   if (new TextEncoder().encode(texto).length < LIMITE_BYTES) return texto;
   try {
     const f = JSON.parse(texto);

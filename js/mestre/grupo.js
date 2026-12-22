@@ -5,6 +5,7 @@ import { $, esc, M, pjPorUid, acao, editor, desenhos } from './estado.js';
 import { pjNovo, salvarCamp, mudou } from './dados.js';
 import { abrirFolha, fecharFolha } from './folha.js';
 import { copiarFoto } from './retrato.js';
+import { cartaoConvite, botaoVerFicha } from './cartao-convite.js';
 
 const CAMPOS_PJ = [['ca', 'CA'], ['pvMax', 'PV máximo'], ['cd', 'CD de magia'], ['perc', 'Percepção passiva'], ['intu', 'Intuição passiva'], ['inv', 'Investigação passiva']];
 
@@ -22,8 +23,9 @@ function abaGrupo() {
         <button type="button" class="botao destaque" data-m="novo-pj">+ Personagem</button>
         <button type="button" class="botao" data-m="pj-local">Copiar de uma ficha</button>
       </div>
-      <p class="dica abaixo">Opcional: quem usa o app pode mandar a ficha pelo link de "Compartilhar ficha". Aberto aqui, o link preenche o cartão sozinho.</p>
+      <p class="dica abaixo">Quem não quer ligar a ficha à campanha pode mandar uma vez só, pelo link de "Compartilhar ficha". Aberto aqui, o link preenche o cartão sozinho.</p>
     </section>
+    ${cartaoConvite()}
     ${pjs.map((p) => `
     <section class="cartao m-pj m-reg" id="pj-${p.uid}">
       <details data-chave="pj:${p.uid}" ${M.abertas.has(p.uid) ? 'open' : ''}>
@@ -38,7 +40,7 @@ function abaGrupo() {
       </div>
       <label class="campo m-espaco"><span>Notas (idiomas, vínculos, segredos)</span><textarea data-m-pj="${p.uid}" data-k="notas" rows="2">${esc(p.notas)}</textarea></label>
       ${p.atualizado ? `<p class="dica abaixo">Copiado da ficha em ${esc(p.atualizado)}.</p>` : ''}
-      <button type="button" class="link perigo-texto m-espaco" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button>
+      <div class="mv-acoes m-espaco">${botaoVerFicha(p.uid)}<button type="button" class="link perigo-texto" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button></div>
       </details>
     </section>`).join('')}`;
 }

@@ -2,10 +2,12 @@
 // e receber o combate do mestre. A tela fica em js/abas/sessao.js.
 // Nada aqui muda a ficha: o caminho é só da ficha para o mestre.
 import { toast } from '../interface.js';
+import { anunciar } from '../ui/anunciar.js';
 import * as Mestre from '../mestre.js';
 import { lerPersonagem, idsPersonagens } from '../armazenamento.js';
 import { ficha, abaAtual, desenhar, irPara, salvarAgora } from '../nucleo/estado.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
+import { DE_CAMPANHA } from '../nuvem/salas.js';
 import { resumoParaMestre } from '../personagens/lista.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
 import { esquecerMapa, receberMapa } from './mapa-jogador.js';
@@ -74,8 +76,11 @@ function terminou() {
 function receber(texto, em) {
   const antes = minhaVez(S.mesa, S.conta);
   const mesa = lerPublico(texto);
+  const trocou = mesa.vez && mesa.vez !== S.mesa?.vez;
   mudou({ mesa, em });
-  if (minhaVez(mesa, S.conta) === 'agora' && antes !== 'agora' && (abaAtual !== 'sessao' || Mestre.ativo())) toast('É a sua vez!', 'aviso', { duracao: 5000 });
+  const minha = minhaVez(mesa, S.conta) === 'agora';
+  if (abaAtual !== 'sessao' || Mestre.ativo()) { if (minha && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 }); }
+  else if (trocou) anunciar(minha ? 'É a sua vez' : `Vez de ${mesa.lista.find((x) => x.id === mesa.vez)?.nome || 'outra pessoa'}`);
 }
 
 async function conectar(dados) {
@@ -93,7 +98,8 @@ async function conectar(dados) {
   mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
 }
 
-export async function entrar(texto) {
+/** Entra com o código, mandando a ficha aberta ou a do id dado. Código de campanha abre o convite dela. */
+export async function entrar(texto, { ficha: qual = ficha.id } = {}) {
   const codigo = lerCodigo(texto);
   if (!codigo) return mudou({ msg: 'O código tem 4 letras.', codigo: String(texto || '') });
   salvarAgora(ficha);
@@ -102,9 +108,13 @@ export async function entrar(texto) {
     const tr = await TR();
     const eu = await tr.quem();
     const achou = await tr.jogador.achar(eu, codigo);
-    if (!achou) return mudou({ fase: 'fora', msg: 'Não encontrei essa sessão. Confira o código com o mestre: ele só vale enquanto a sessão está aberta.' });
+    if (!achou) return mudou({ fase: 'fora', msg: 'Não encontrei essa sessão. Confira o código com o mestre: o da sessão vale enquanto ela está aberta, e o da campanha, por um dia.' });
+    if (achou.sala.startsWith(DE_CAMPANHA)) {
+      mudou({ fase: 'fora', codigo: '' });
+      return (await import('./campanhas.js')).convidar(achou);
+    }
     try {
-      await conectar({ codigo, sala: achou.sala, nome: achou.nome, via: eu.via, ficha: ficha.id });
+      await conectar({ codigo, sala: achou.sala, nome: achou.nome, via: eu.via, ficha: qual });
     } catch (e) {
       if (e.code !== 'permission-denied') throw e;
       return mudou({ fase: 'fora', msg: 'O mestre fechou a entrada desta sessão. Peça para ele abrir.' });

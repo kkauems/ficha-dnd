@@ -5,12 +5,15 @@ import * as Mestre from '../mestre.js';
 import { ficha, abaAtual, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { sinal } from '../nucleo/sinais.js';
 import { confirmar } from '../interface.js';
 import { lerPersonagem } from '../armazenamento.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { S, entrar, sair, usarFichaAberta, voltar, aoMudarSessao } from '../sessao/jogador.js';
 import { ESTADOS, minhaVez } from '../sessao/publico.js';
 import { cartaoMapaSessao } from './sessao-mapa.js';
+import { cartaoCampanhas, cartaoConviteCampanha } from './sessao-campanhas.js';
+import { C } from '../sessao/campanhas.js';
 
 const nomeCond = (id) => CONDICOES.find((c) => c.id === id)?.nome || id;
 
@@ -30,20 +33,20 @@ function linha(x, { vez = false } = {}) {
   const eu = x.conta && x.conta === S.conta;
   return `
     <li class="sv-linha ${vez ? 'vez' : ''} ${x.estado === 'caido' ? 'fora' : ''} ${x.tipo}" ${vez ? 'aria-current="true"' : ''}>
-      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ' <small>inimigo</small>' : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
+      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ' <small>inimigo</small>' : ''}${vez ? ` ${sinal('Na vez', 'sinal-vez')}` : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
       ${vida(x)}${etiquetas(x)}
     </li>`;
 }
 
-function fora() {
+function fora(chamando) {
   const entrando = S.fase === 'entrando';
   return `
     <section class="cartao">
-      <h2>Entrar numa sessão</h2>
-      <p class="dica">Peça ao mestre o código de 4 letras. Você acompanha a rodada, a vez e as condições de todos. O mestre vê os PV, a CA e as condições de <strong>${esc(ficha.nome || 'seu personagem')}</strong>, sem poder mudar a sua ficha.</p>
+      <h2>Entrar com um código</h2>
+      <p class="dica">Peça ao mestre o código de 4 letras. O da sessão vale para hoje: você acompanha a rodada, a vez e as condições de todos. O mestre vê os PV, a CA e as condições de <strong>${esc(ficha.nome || 'seu personagem')}</strong>, sem poder mudar a sua ficha. O da campanha deixa o mestre com a sua ficha sempre em dia.</p>
       <div class="sv-entrar">
         <input id="sv-codigo" class="sv-codigo" value="${esc(S.codigo)}" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da sessão" ${entrando ? 'disabled' : ''}>
-        <button type="button" class="botao destaque" data-acao="sessao-entrar" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar'}</button>
+        <button type="button" class="botao ${chamando ? '' : 'destaque'}" data-acao="sessao-entrar" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar'}</button>
       </div>
       ${S.msg ? `<p class="dica erro" role="alert">${esc(S.msg)}</p>` : ''}
       <p class="dica abaixo">É o mestre? Toque no nome no alto da tela, abra a campanha e use “Abrir sessão” no Combate.</p>
@@ -63,6 +66,11 @@ function placar(m) {
 
 export function abaSessao() {
   if (!nuvemConfigurada()) return '<section class="cartao"><h2>Sessão</h2><p class="dica">A sessão ao vivo precisa da nuvem, que não está configurada nesta cópia do app.</p></section>';
+  const chamando = S.fase === 'fora' && C.lista.some((m) => C.abertas[m.sala]); // o mestre abriu a sessão: ela vem primeiro
+  return `${cartaoConviteCampanha()}${chamando ? cartaoCampanhas() : ''}${C.convite && S.fase === 'fora' ? '' : sessao(chamando)}${chamando ? '' : cartaoCampanhas()}`;
+}
+
+function sessao(chamando) {
   if (S.fase === 'caiu') {
     return `
     <section class="cartao">
@@ -74,7 +82,7 @@ export function abaSessao() {
       </div>
     </section>`;
   }
-  if (S.fase !== 'dentro') return fora();
+  if (S.fase !== 'dentro') return fora(chamando);
   const m = S.mesa;
   const minha = lerPersonagem(S.dados.ficha);
   const outra = S.dados.ficha !== ficha.id;
