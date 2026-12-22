@@ -121,6 +121,8 @@ export const ETIQUETAS_PADRAO = [
   { id: 'ritual', nome: 'Ritual', cor: '#c9c3d3' },
 ];
 
+/** Bônus de um item mágico ainda sem nada (o modelo está em js/nucleo/calculos.js, catDoItem). */
+export const bonusVazio = () => ({ ca: 0, ataque: '', dano: '', resist: '', desloc: 0, ataqueMagia: 0, cdMagia: 0, alcance: 'todos', ataques: [] });
 export const novoUid = () => Math.random().toString(36).slice(2, 9);
 
 export function novaClasse(id = '') {

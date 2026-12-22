@@ -35,6 +35,9 @@ test('item próprio na mochila: arma leva o bônus só para o ataque dela', () =
   assert.equal(it.bonus.alcance, 'alguns');
   assert.match(it.descricao, /raro/);
   assert.equal(U.itemDaMochila(novo('item', { nome: 'Anel', bonus: { ca: 1 } })).bonus.alcance, 'todos');
+  const cajado = U.itemDaMochila(novo('item', { nome: 'Cajado', bonus: { ataqueMagia: 2, cdMagia: 99 } }));
+  assert.ok(cajado.magico, 'bônus de magia também faz o item ser mágico');
+  assert.deepEqual([cajado.bonus.ataqueMagia, cajado.bonus.cdMagia], [2, 10]);
 });
 
 test('editar um item próprio muda as fichas, menos o que a pessoa mudou à mão', () => {

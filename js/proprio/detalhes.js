@@ -38,7 +38,7 @@ const TEXTOS = {
     <div class="im-texto">${paragrafos(x.descricao)}${x.superior.trim() ? `<h4>Em níveis superiores</h4>${paragrafos(x.superior)}` : ''}</div>`,
   item: (x) => {
     const b = x.bonus;
-    const soma = [b.ca ? `CA ${comSinal(b.ca)}` : '', b.desloc ? `deslocamento ${comSinal(b.desloc)} m` : '', b.ataque ? `ataque ${b.ataque}` : '', b.dano ? `dano ${b.dano}` : '', b.resist ? `resistências ${b.resist}` : ''].filter(Boolean).join(', ');
+    const soma = [b.ca ? `CA ${comSinal(b.ca)}` : '', b.desloc ? `deslocamento ${comSinal(b.desloc)} m` : '', b.ataque ? `ataque ${b.ataque}` : '', b.dano ? `dano ${b.dano}` : '', b.resist ? `resistências ${b.resist}` : '', b.ataqueMagia ? `ataque mágico ${comSinal(b.ataqueMagia)}` : '', b.cdMagia ? `CD de magia ${comSinal(b.cdMagia)}` : ''].filter(Boolean).join(', ');
     return `${dados([['Bônus', soma], ['Sintonização', x.sintonia ? 'Exige' : ''], ['Peso', x.peso ? `${String(x.peso).replace('.', ',')} kg` : '']])}
       <div class="im-texto">${paragrafos(itemDaMochila(x).descricao)}</div>`;
   },

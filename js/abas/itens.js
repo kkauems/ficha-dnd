@@ -8,7 +8,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { resumoEfeito } from '../efeitos.js';
 import { toast } from '../interface.js';
 import { ic } from '../icones.js';
-import { livroLigado } from '../nucleo/fontes.js';
+import { XANATHAR, TASHA, livroLigado } from '../nucleo/fontes.js';
 import { seloProprio } from '../proprio/marcas.js';
 
 export function abaItens() {
@@ -50,6 +50,8 @@ export function abaItens() {
             ${campo(`inventario.${i}.bonus.ataque`, { rotulo: 'Ataque', placeholder: '1', rerender: true })}
             ${campo(`inventario.${i}.bonus.dano`, { rotulo: 'Dano', placeholder: '1', rerender: true })}
             ${campo(`inventario.${i}.bonus.resist`, { rotulo: 'Resistências', placeholder: '1', rerender: true })}
+            ${campo(`inventario.${i}.bonus.ataqueMagia`, { rotulo: 'Ataque mágico', tipo: 'number', modo: 'numeric', rerender: true })}
+            ${campo(`inventario.${i}.bonus.cdMagia`, { rotulo: 'CD de magia', tipo: 'number', modo: 'numeric', rerender: true })}
             ${selecao(`inventario.${i}.bonus.alcance`, opcoesAlcance, { rotulo: 'Ataque e dano valem em', rerender: true })}
           </div>
           ${escolhaAtaques(it, i)}` : ''}
@@ -68,7 +70,7 @@ export function abaItens() {
       ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de ${limiteSintonia()}</b></p>` : ''}
       ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
-      ${livroLigado('Guia de Xanathar') ? '<button class="botao largo" data-acao="abrir-item-comum">+ Item mágico comum (Guia de Xanathar)</button>' : ''}
+      ${livroLigado(XANATHAR) || livroLigado(TASHA) ? '<button class="botao largo" data-acao="abrir-item-magico">+ Item mágico da lista</button>' : ''}
       <button class="botao largo" data-acao="abrir-equipamento">+ Equipamento da lista</button>
     </section>`;
 }

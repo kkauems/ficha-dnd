@@ -105,6 +105,8 @@ function item(x) {
       ${dado(x, 'Ataque', 'bonus.ataque', { exemplo: '0' })}
       ${dado(x, 'Dano', 'bonus.dano', { exemplo: '0' })}
       ${dado(x, 'Resistências', 'bonus.resist', { exemplo: '0' })}
+      ${numero(x, 'Ataque mágico', 'bonus.ataqueMagia', { min: -10, max: 10, vazio: true, exemplo: '0' })}
+      ${numero(x, 'CD de magia', 'bonus.cdMagia', { min: -10, max: 10, vazio: true, exemplo: '0' })}
     </div>`;
 }
 

@@ -26,7 +26,7 @@ export function itemDaMochila(x) {
   const b = x.bonus;
   return {
     nome: nomeConteudo(x), peso: x.peso, descricao: [linha, x.descricao.trim()].filter(Boolean).join('\n'),
-    magico: x.magico || x.sintonia || Boolean(b.ca || b.desloc || b.ataque || b.dano || b.resist), sintonia: x.sintonia,
+    magico: x.magico || x.sintonia || Boolean(b.ca || b.desloc || b.ataque || b.dano || b.resist || b.ataqueMagia || b.cdMagia), sintonia: x.sintonia,
     bonus: { ...b, alcance: x.tipo === 'Arma' && x.arma.dano ? 'alguns' : 'todos', ataques: [] },
   };
 }
@@ -97,7 +97,7 @@ export function levarMudanca(f, antes, depois) {
     for (const it of f.inventario) {
       if (it.proprio !== depois.id) continue;
       acompanhar(it, a, d, ['nome', 'peso', 'descricao', 'magico', 'sintonia']);
-      acompanhar(it.bonus, a.bonus, d.bonus, ['ca', 'desloc', 'ataque', 'dano', 'resist']);
+      acompanhar(it.bonus, a.bonus, d.bonus, ['ca', 'desloc', 'ataque', 'dano', 'resist', 'ataqueMagia', 'cdMagia']);
     }
     mudarAtaques(f, `arma:${depois.id}`, ataqueDaArma(paraArma(antes)), ataqueDaArma(paraArma(depois)));
   } else {

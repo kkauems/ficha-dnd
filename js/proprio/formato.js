@@ -97,7 +97,7 @@ const MOLDES = {
   },
   item: {
     tipo: um(TIPOS_ITEM), raridade: um(RARIDADES), magico: sim, sintonia: sim, peso: numero(0, 5000, 0, 2), preco: linha(60), descricao: texto(5000),
-    bonus: grupo({ ca: numero(-10, 10), desloc: numero(-30, 60, 0, 1), ataque: bonus, dano: bonus, resist: bonus }),
+    bonus: grupo({ ca: numero(-10, 10), desloc: numero(-30, 60, 0, 1), ataque: bonus, dano: bonus, resist: bonus, ataqueMagia: numero(-10, 10), cdMagia: numero(-10, 10) }),
     arma: grupo({ dano: dados, versatil: dados, tipo: um(TIPOS_DANO, 'cortante'), distancia: sim, acuidade: sim, marcial: sim, propriedades: linha(200) }),
     armadura: grupo({ ca: numero(0, 30, 11), dex: um(['total', 'max2', 'nenhum']), furt: sim }),
   },

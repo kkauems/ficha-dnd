@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v141).
+Atualizado em 22/12/2026 (versão do app: ficha-v142).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -95,7 +95,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
 - Testes: testes/acessibilidade.test.js.
 
-## Conteúdo próprio (22/12/2026, ficha-v141)
+## Conteúdo próprio (22/12/2026, ficha-v142)
 - Criar raças, magias, itens e monstros: Mais → Ajustes, aba Campanha do modo mestre, ou o link "Criar ... própria" no fim de cada lista. Aparecem nas listas, no guia de criação, no seletor de magias, na busca, no PDF e em "+ Inimigo", com a etiqueta "Próprio".
 - Onde fica: chave `ficha-dnd:proprio` no aparelho; na conta Google, o documento reservado `conteudo-proprio` junto das fichas (não muda as regras do Firestore; dois aparelhos se juntam item a item, vale o mais novo).
 - A ficha leva dentro dela uma cópia do que usa (`ficha.proprio`), e a campanha também (`camp.proprio`). Por isso backup, link e QR abrem inteiros em outro aparelho. Se a pessoa tem o mesmo item no conteúdo dela, vale a versão dela.
@@ -130,7 +130,9 @@ T5: 21 magias em `data/magias-tce.json` (ids `tce-`), com ataque pronto e efeito
 
 T6: 15 talentos em `data/talentos.json` (ids `tce-`); os que têm usos por descanso têm registro de mesmo nome em `data/habilidades.json`, e o cartão mostra "Controlar usos" (sai junto ao remover o talento). O cartão Talentos agora aparece sempre, por causa dos do Livro do Jogador. Raça "Linhagem Personalizada" em `data/regras.json` (`valorEscolha`: 2). O cartão da raça saiu de ficha.js para `js/abas/raca.js`, e a conta dos bônus ficou em `js/nucleo/origem.js`: `ficha.racaBonusEm` guarda em que atributo entrou cada bônus, dá para mover mesmo depois de somado, e os "+1 à escolha" (Meio-Elfo, Humano Variante) agora também se escolhem ali. Teste: testes/tasha-origem.test.js.
 
-Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm); a tabela de troca de proficiências da origem personalizada (o app só descreve por alto, no cartão da raça).
+T7: 47 itens em `data/itens-tasha.json`. Item com três raridades leva `graus` e vira três entradas (+1, +2, +3) ao carregar; `ITENS_MAGICOS` (js/dados/referencia-mestre.js) junta os comuns do Xanathar e os do Tasha, por raridade. Item do inventário ganhou os bônus `ataqueMagia` e `cdMagia`, que entram em get('ataqueMagia') e get('cdMagia'); o modelo vazio é `bonusVazio()` em regras.js. A janela "Item mágico da lista" (js/abas/itens-magicos.js, antes itens-comuns.js) e a tabela do mestre têm todos, com filtro de raridade no mestre. Teste: testes/tasha-itens.test.js.
+
+Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm); a tabela de troca de proficiências da origem personalizada (o app só descreve por alto, no cartão da raça); as histórias dos 20 Dentes de Dahlver-Nar e a tabela de falhas do Cajado de Rao, que o app só resume.
 
 ## Livro do Jogador (iniciado em 22/12/2026; regra: só nomes, números e resumos próprios, `"fonte":"Livro do Jogador"` quando for conteúdo do livro; o que não é SRD vai marcado "conferir com o livro")
 - Etapa L1 (22/12/2026, feita, ficha-v112): 6 sub-raças em data/regras.json (Anão da Montanha, Elfo da Floresta, Drow, Halfling Robusto, Gnomo da Floresta, Humano Variante com `escolha: 2`), descrições em data/descricoes-regras.json, 11 habilidades em data/habilidades.json e talentos raciais do Guia de Xanathar apontando para as sub-raças certas (Alta Magia Drow só para drow etc.). Não SRD, de memória: conferir com o livro. Pendente: magias inatas (Magia Drow, Ilusionista Nato) ainda não viram magias na ficha; talento e perícia do Humano Variante são escolhidos à mão. Teste: testes/racas-livro.test.js (145 passando).
