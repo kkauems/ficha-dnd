@@ -4,7 +4,7 @@ import { ic } from '../icones.js';
 import * as Mestre from '../mestre.js';
 import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
-import { $, $$, esc } from '../nucleo/utilidades.js';
+import { $, $$, esc, nomeAtr } from '../nucleo/utilidades.js';
 import { get, ataquePorUid } from '../nucleo/calculos.js';
 import { abrirRolagem, limiteCritico } from '../dados-rolagem/rolagem.js';
 import { aoRolar } from '../dados-rolagem/mesa.js';
@@ -21,9 +21,9 @@ let atual = null; // { uid do ataque, alvo, natural, critico }
 const alvos = () => (S.mesa?.lista || []).filter((x) => x.conta !== S.conta && !(x.tipo === 'mon' && x.estado === 'caido'));
 const jogando = () => S.fase === 'dentro' && !Mestre.ativo() && ficha.id === S.dados.ficha;
 
-/** Só em combate numa sessão. Ataque que pede resistência continua na conversa. */
+/** Só em combate numa sessão. */
 export function botaoAtacar(a) {
-  if (!jogando() || a.modo === 'resist' || !alvos().length) return '';
+  if (!jogando() || !alvos().length) return '';
   return `<button class="botao pequeno destaque" data-acao="atacar" data-uid="${a.uid}">${ic('brilho')} Alvo</button>`;
 }
 
@@ -35,18 +35,22 @@ const numero = (id, rotulo, rolar) => `
   </div>`;
 
 /** `pedido`: o mestre pediu uma rolagem de acerto ou de dano; o alvo, se houver, é o dele. */
-function abrir(uid, pedido = null) {
+export function abrir(uid, pedido = null, { expr = '' } = {}) {
   const a = ataquePorUid(uid);
   if (!a || !jogando()) return;
   const lista = alvos();
   const parte = pedido?.q || '';
-  atual = { uid, pedido, natural: 0, certo: parte === 'dano' || a.modo === 'auto', alvo: pedido ? pedido.alvo || '' : lista.length === 1 ? lista[0].id : '' };
-  const acerto = !atual.certo && parte !== 'dano';
+  // Ataque que pede resistência pode pegar vários: o teste é de cada alvo, e quem decide é o mestre.
+  const resist = !pedido && a.modo === 'resist';
+  atual = { uid, pedido, expr, natural: 0, resist, certo: parte === 'dano' || a.modo === 'auto', alvo: pedido ? pedido.alvo || '' : lista.length === 1 ? lista[0].id : '' };
+  atual.alvos = new Set(atual.alvo ? [atual.alvo] : []);
+  const acerto = !atual.certo && !resist && parte !== 'dano';
   $('#at-titulo').textContent = a.nome || 'Ataque';
   $('#at-corpo').innerHTML = `
-    ${pedido ? `<p class="dica">${esc(fraseDoPedido(pedido))}.</p>` : `<div class="cj-alvos"><b>Em quem?</b>
+    ${pedido ? `<p class="dica">${esc(fraseDoPedido(pedido))}.</p>` : `<div class="cj-alvos"><b>Em quem?${resist ? ' <small>pode marcar vários</small>' : ''}</b>
       <div class="tags" role="group" aria-label="Alvo">${lista.map((x) => chip('at-alvo', x.id, x.nome, x.id === atual.alvo)).join('')}</div></div>`}
     ${atual.certo && !pedido ? '<p class="dica">Acerta sempre.</p>' : ''}
+    ${resist ? `<p class="dica">Resistência de ${esc(nomeAtr(a.resistAtr))}, CD ${esc(String(get('cdAtaque', uid)))}.</p>` : ''}
     ${acerto ? `${numero('at-acerto', 'Total do ataque', 'at-rolar')}
     <div class="tags" role="group" aria-label="Dado natural">${chip('at-natural', 20, '20 natural', false)}${chip('at-natural', 1, '1 natural', false)}</div>` : ''}
     ${parte === 'acerto' ? '' : numero('at-dano', 'Dano', 'at-rolar-dano')}
@@ -86,7 +90,12 @@ aoRolar((r, totais) => {
 registrar('atacar', (alvo) => abrir(alvo.dataset.uid));
 registrar('at-com', (alvo) => abrir(alvo.dataset.uid, atual.pedido));
 registrar('at-alvo', (alvo) => {
-  atual.alvo = alvo.dataset.v;
+  const v = alvo.dataset.v;
+  if (atual.resist) {
+    if (atual.alvos.has(v)) atual.alvos.delete(v); else atual.alvos.add(v);
+    return alvo.setAttribute('aria-pressed', String(atual.alvos.has(v)));
+  }
+  atual.alvo = v;
   $$('[data-acao="at-alvo"]').forEach((b) => b.setAttribute('aria-pressed', String(b === alvo)));
 });
 registrar('at-natural', (alvo) => marcarNatural(atual.natural === Number(alvo.dataset.v) ? 0 : Number(alvo.dataset.v)));
@@ -97,12 +106,13 @@ registrar('at-rolar', () => {
 registrar('at-rolar-dano', () => {
   const a = ataquePorUid(atual.uid);
   // Um raio por vez: cada um é um ataque com o seu alvo.
-  abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a.nome || 'ataque'}`, uid: a.uid, expr: String(get('dano', a.uid)).replace(/^\d+×\s*/, ''), modo: atual.natural === 20 ? 'critico' : 'normal' });
+  abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a.nome || 'ataque'}`, uid: a.uid, expr: String(atual.expr || get('dano', a.uid)).replace(/^\d+×\s*/, ''), modo: atual.natural === 20 ? 'critico' : 'normal' });
 });
 registrar('at-mandar', () => {
   const { pedido } = atual;
-  const x = pedido ? pedido.alvo && { id: pedido.alvo, nome: pedido.alvoNome } : alvos().find((y) => y.id === atual.alvo);
-  if (!x && !pedido) return toast('Escolha o alvo.', 'aviso');
+  const marcados = pedido ? (pedido.alvo ? [{ id: pedido.alvo, nome: pedido.alvoNome }] : [])
+    : alvos().filter((y) => (atual.resist ? atual.alvos.has(y.id) : y.id === atual.alvo));
+  if (!marcados.length && !pedido) return toast('Escolha o alvo.', 'aviso');
   const a = ataquePorUid(atual.uid);
   const acerto = $('#at-acerto')?.value ?? '';
   const dano = $('#at-dano')?.value ?? '';
@@ -111,17 +121,19 @@ registrar('at-mandar', () => {
     if (valor === '') return toast('Role ou digite o resultado.', 'aviso');
     responderTeste(pedido.id, valor, atual.natural);
   }
-  if (x) mandarAcao({ alvo: x.id, alvoNome: x.nome, nome: a.nome || 'Ataque', dt: a.tipoDano || '', certo: atual.certo, acerto, natural: atual.natural, dano });
-  if (x && minhaAgora() && !turnoAtual().acao) mudarTurno({ acao: 'ação' });
+  const resist = atual.resist ? { cd: get('cdAtaque', a.uid), atr: a.resistAtr } : {};
+  for (const x of marcados) mandarAcao({ alvo: x.id, alvoNome: x.nome, nome: a.nome || 'Ataque', dt: a.tipoDano || '', certo: atual.certo, acerto, natural: atual.natural, dano, ...resist });
+  if (marcados.length && minhaAgora() && !turnoAtual().acao) mudarTurno({ acao: 'ação' });
   atual = null;
   $('#atacar').close();
   desenhar();
-  toast(x ? `Mandado ao mestre: ${a.nome || 'ataque'} em ${x.nome}` : 'Resultado mandado ao mestre', 'sucesso');
+  const nomes = marcados.map((x) => x.nome).join(', ');
+  toast(nomes ? `Mandado ao mestre: ${a.nome || 'ataque'} em ${nomes}` : 'Resultado mandado ao mestre', 'sucesso');
 });
 
 /** O que foi mandado ao mestre e o que ele respondeu. */
 export function cartaoAcoesEnviadas() {
-  const lista = jogando() ? acoesEnviadas().filter((a) => !a.tipo).slice(0, 3) : [];
+  const lista = jogando() ? acoesEnviadas().filter((a) => a.tipo !== 'mover' && a.tipo !== 'fim').slice(0, 5) : [];
   if (!lista.length) return '';
   return `
     <section class="cartao">

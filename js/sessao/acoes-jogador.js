@@ -14,6 +14,8 @@ export function mandarAcao(dados) {
 /** As ações mandadas, da mais nova para a mais antiga, com `res` quando o mestre já respondeu. */
 export const acoesEnviadas = () => minhas.acoes().map(lerAcao).filter(Boolean).map((a) => ({ ...a, res: resultados.get(a.id) || '' }));
 
+export const chegouAoServidor = (id) => minhas.chegou(id);
+
 /** Devolve as frases dos resultados novos. */
 export function receberResultados(lista) {
   const novos = lista.filter((r) => !resultados.has(r.id));

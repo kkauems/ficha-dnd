@@ -167,3 +167,8 @@ p.m-info { display: block; }
 .sv-comuns .tags { margin: var(--e-2) 0 0; }
 .sv-mapa.movendo .mapa-quadro { cursor: crosshair; outline: 2px solid var(--destaque); }
 .mv-acao p small { color: var(--suave); }
+.sv-turno > .botao.largo + .botao.largo { margin-top: var(--e-2); }
+.sv-mapa .mapa-peca.pendente { opacity: .6; }
+.sv-mapa .mapa-peca.pendente .mapa-rosto { outline: 2px dashed var(--ouro); outline-offset: 2px; }
+.cartao p.sv-mov-aviso { margin: var(--e-2) 0; color: var(--ouro); }
+.cartao p.sv-mov-aviso.nao { color: var(--perigo); }

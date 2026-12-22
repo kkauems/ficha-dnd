@@ -71,6 +71,10 @@ export function abrirConjurar(i) {
   if (!dlg.open) dlg.showModal();
 }
 
+let ouvinte = () => {};
+/** fn({ nome, srd, circulo, ataque, expr }) depois de cada magia conjurada (a sessão ao vivo pergunta os alvos). */
+export const aoConjurar = (fn) => { ouvinte = fn; };
+
 /** Gasta o espaço escolhido e, se for de concentração, inicia a concentração. */
 // Dano extra ao conjurar magias do SRD 5.1 com espaço acima do círculo delas.
 // dado: o que soma por passo; cada: quantos círculos por passo; fixo: valor somado por passo; raios: ataques extras.
@@ -175,6 +179,7 @@ export function conjurar(i, fonte) {
     ? abrirRolagem({ tipo: 'dano', titulo: `Dano: ${at.nome}${noCirculo}`, uid: at.uid, ...(acima ? { expr: acima } : {}) })
     : abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `Ataque: ${at.nome}${noCirculo}`, bonus: get('acerto', at.uid), uid: at.uid, vezes: acima ? Number(acima.match(/^(\d+)×/)?.[1] || 1) : expressaoDano(at).vezes, ...(acima ? { danoExpr: acima, danoTitulo: `Dano: ${at.nome}${noCirculo}` } : {}) })) };
   toast(`${nome} conjurada${espaco}.${extra}`, 'sucesso', rolar ? { acao: rolar, duracao: 9000 } : undefined);
+  ouvinte({ nome, srd: s, circulo: nivelUsado, ataque: at, expr: acima || '' });
 }
 
 let conjAlvo = null; // alvos marcados no diálogo de conjurar: { eu, comps: Set, outro }

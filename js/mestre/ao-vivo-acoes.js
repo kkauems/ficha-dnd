@@ -1,16 +1,18 @@
 // Ações com alvo que os jogadores mandam na sessão ao vivo: o mestre vê se acertou, aplica o dano (ou não) e a
-// resposta volta a quem agiu. Dano num personagem vira um pedido comum, que o jogador dele confirma.
+// resposta volta a quem agiu. Dano, cura e condição num personagem entram direto na ficha dele.
+import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { julgarAtaque } from '../sessao/acoes.js';
 import { colocar } from '../mapa/regras.js';
 import { emMetros, METROS } from '../sessao/turno.js';
 import { $, esc, M, combPorUid, pjPorUid, acao, redesenhar } from './estado.js';
+import { nomeAtr } from '../nucleo/utilidades.js';
 import { aplicarComAviso } from './area.js';
 import { notarQuedas } from './registro-texto.js';
 import { mudou, salvarCamp } from './dados.js';
 import { proximoTurno } from './combate.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
-import { avisar, pedir } from './ao-vivo-pedidos.js';
+import { avisar, condicaoAoVivo, pedir } from './ao-vivo-pedidos.js';
 
 const GUARDADAS = 60; // mais que o que cabe nos documentos de todos: resolvida não volta como nova
 let sessao = null; // { sess (a de ao-vivo.js: acoes = [{ conta, quem, res, ...ação }]), guardar() }
@@ -28,21 +30,51 @@ function caDe(x) {
   return M.aoVivo?.(x.ref)?.ca || pjPorUid(x.ref)?.ca || '';
 }
 
-/** Fecha a ação. `tipo`: aplicar, metade ou errou. */
-export function resolver(a, tipo, dano = a.dano) {
-  const x = combPorUid(a.alvo);
-  const qtd = tipo === 'errou' ? 0 : Math.max(0, tipo === 'metade' ? Math.floor((dano || 0) / 2) : dano || 0);
-  let texto = tipo === 'errou' ? 'Errou' : qtd ? `Acertou: ${qtd} de dano` : 'Acertou';
-  if (qtd && x?.tipo === 'mon') {
-    if (aplicarComAviso([x.uid], 'dano', qtd)) { notarQuedas(); salvarCamp(); }
-    if (x.pvMax && x.pv <= 0) texto += '. Caiu';
-  } else if (qtd && x?.tipo === 'pj') {
-    const conta = contaDoCartao(x.ref);
-    if (conta && AV.participantes.some((p) => p.conta === conta)) pedir([{ conta, nome: x.nome }], { tipo: 'dano', qtd, dt: a.dt });
+const nomeCond = (id) => CONDICOES.find((c) => c.id === id)?.nome || id;
+/** A conta de quem joga com o personagem, se está na sessão. */
+function naSessao(x) {
+  const conta = x?.tipo === 'pj' && contaDoCartao(x.ref);
+  return conta && AV.participantes.some((p) => p.conta === conta) ? conta : '';
+}
+
+/** PV no alvo: criatura muda aqui; personagem recebe na ficha. */
+function darPv(x, tipo, qtd, dt = '') {
+  if (!qtd || !x) return;
+  if (x.tipo === 'mon') {
+    if (aplicarComAviso([x.uid], tipo, qtd)) { notarQuedas(); salvarCamp(); }
+    return;
   }
-  a.res = texto;
-  sessao.guardar();
-  avisar(a.conta);
+  const conta = naSessao(x);
+  if (conta) pedir([{ conta, nome: x.nome }], { tipo, qtd, dt });
+}
+
+/**
+ * Fecha a ação. `tipo`: aplicar, metade ou errou (no teste de resistência: falhou, passou com metade, passou).
+ * `valor`: o dano ou a cura que o mestre deixou no campo.
+ */
+export function resolver(a, tipo, valor = a.tipo === 'cura' ? a.qtd : a.dano) {
+  const x = combPorUid(a.alvo);
+  const nao = tipo === 'errou';
+  if (a.tipo === 'cura') {
+    const qtd = nao ? 0 : Math.max(0, valor || 0);
+    darPv(x, 'cura', qtd);
+    return responder(a, nao ? 'Não funcionou' : `Curou ${qtd}`);
+  }
+  if (a.tipo === 'cond') {
+    if (!nao && x) {
+      if (!x.cond.includes(a.cond)) x.cond = [...x.cond, a.cond];
+      if (x.tipo === 'pj') condicaoAoVivo(x.ref, x.nome, a.cond, true);
+      mudou();
+    }
+    return responder(a, nao ? 'Resistiu' : `Condição: ${nomeCond(a.cond)}`);
+  }
+  if (a.tipo === 'aviso') return responder(a, 'O mestre viu');
+  const qtd = nao ? 0 : Math.max(0, tipo === 'metade' ? Math.floor((valor || 0) / 2) : valor || 0);
+  const antes = a.cd ? (tipo === 'aplicar' ? 'Falhou' : 'Passou') : nao ? 'Errou' : 'Acertou';
+  darPv(x, 'dano', qtd, a.dt);
+  let texto = qtd ? `${antes}: ${qtd} de dano` : antes;
+  if (qtd && x?.tipo === 'mon' && x.pvMax && x.pv <= 0) texto += '. Caiu';
+  return responder(a, texto);
 }
 
 function responder(a, texto) {
@@ -92,7 +124,7 @@ export function receberAcoes(conta, quem, lista, primeira) {
     const x = combPorUid(a.alvo);
     const juizo = julgarAtaque(a, caDe(x));
     // Ao reabrir o app nada se aplica sozinho: o mestre confere.
-    if (!primeira && sessao.sess.opcoes.acoes === 'auto' && x?.tipo === 'mon' && juizo && (juizo === 'errou' || a.dano !== null)) {
+    if (!primeira && !a.tipo && sessao.sess.opcoes.acoes === 'auto' && x?.tipo === 'mon' && juizo && (juizo === 'errou' || a.dano !== null)) {
       resolver(nova, juizo === 'errou' ? 'errou' : 'aplicar');
     }
   }
@@ -111,21 +143,32 @@ function htmlFim(a) {
     </li>`;
 }
 
+const botao = (a, t, rotulo, classe = '') => `<button type="button" class="botao ${classe}" data-m="vivo-acao" data-t="${t}" data-id="${esc(a.id)}">${rotulo}</button>`;
+const quemEmQuem = (a, x) => `<p><b>${esc(a.quem)}</b>: ${esc(a.nome)} em <b>${esc(x?.nome || a.alvoNome)}</b></p>`;
+const campoValor = (rotulo, v) => `<label class="campo mv-dano"><span>${rotulo}</span><input type="number" inputmode="numeric" min="0" value="${v ?? ''}"></label>`;
+
+/** Cura, condição ou só um aviso. */
+function htmlEfeito(a, x) {
+  const corpo = a.tipo === 'cura' ? `${campoValor('Cura', a.qtd || '')}<div class="botoes">${botao(a, 'aplicar', 'Curar', 'sucesso')}${botao(a, 'errou', 'Não')}</div>`
+    : a.tipo === 'cond' ? `<p class="mv-juizo">${esc(nomeCond(a.cond))}</p><div class="botoes">${botao(a, 'aplicar', 'Aplicar', 'perigo')}${botao(a, 'errou', 'Resistiu')}</div>`
+      : `<div class="botoes">${botao(a, 'aplicar', 'Visto')}</div>`;
+  return `<li class="mv-acao">${quemEmQuem(a, x)}${corpo}</li>`;
+}
+
 function htmlAcao(a) {
   const x = combPorUid(a.alvo);
+  if (a.tipo) return htmlEfeito(a, x);
   const ca = caDe(x);
   const juizo = julgarAtaque(a, ca);
-  const dado = [a.acerto !== null && `ataque ${a.acerto}`, a.natural && `${a.natural} natural`, a.certo && 'acerta sempre', ca && `CA ${esc(ca)}`].filter(Boolean).join(' · ');
+  const dado = [a.acerto !== null && `ataque ${a.acerto}`, a.natural && `${a.natural} natural`, a.certo && 'acerta sempre', !a.cd && ca && `CA ${esc(ca)}`].filter(Boolean).join(' · ');
+  const titulo = a.cd ? `Resistência de ${esc(nomeAtr(a.atr))}, CD ${a.cd}` : juizo === 'acertou' ? 'Acertou' : juizo === 'errou' ? 'Errou' : 'Você decide se acertou';
   return `
-    <li class="mv-acao" data-acao-id="${esc(a.id)}">
-      <p><b>${esc(a.quem)}</b>: ${esc(a.nome)} em <b>${esc(x?.nome || a.alvoNome)}</b></p>
-      <p class="mv-juizo ${juizo || ''}">${juizo === 'acertou' ? 'Acertou' : juizo === 'errou' ? 'Errou' : 'Você decide se acertou'}${dado ? ` <small>${dado}</small>` : ''}</p>
-      <label class="campo mv-dano"><span>Dano${a.dt ? ` (${esc(a.dt)})` : ''}</span><input type="number" inputmode="numeric" min="0" value="${a.dano ?? ''}"></label>
-      <div class="botoes">
-        <button type="button" class="botao ${juizo === 'errou' ? '' : 'perigo'}" data-m="vivo-acao" data-t="aplicar" data-id="${esc(a.id)}">Aplicar</button>
-        <button type="button" class="botao" data-m="vivo-acao" data-t="metade" data-id="${esc(a.id)}">Metade</button>
-        <button type="button" class="botao" data-m="vivo-acao" data-t="errou" data-id="${esc(a.id)}">Errou</button>
-      </div>
+    <li class="mv-acao">
+      ${quemEmQuem(a, x)}
+      <p class="mv-juizo ${juizo || ''}">${titulo}${dado ? ` <small>${dado}</small>` : ''}</p>
+      ${campoValor(`Dano${a.dt ? ` (${esc(a.dt)})` : ''}`, a.dano)}
+      <div class="botoes">${a.cd ? `${botao(a, 'aplicar', 'Falhou', 'perigo')}${botao(a, 'metade', 'Passou: metade')}${botao(a, 'errou', 'Passou: nada')}`
+    : `${botao(a, 'aplicar', 'Aplicar', juizo === 'errou' ? '' : 'perigo')}${botao(a, 'metade', 'Metade')}${botao(a, 'errou', 'Errou')}`}</div>
     </li>`;
 }
 
@@ -145,8 +188,8 @@ export function cartaoAcoes() {
 acao('vivo-acao', (alvo) => {
   const a = acoes().find((x) => x.id === alvo.dataset.id && !x.res);
   if (!a) return;
-  const valor = $('input', alvo.closest('.mv-acao'))?.value;
-  resolver(a, alvo.dataset.t, Math.max(0, Math.floor(Number(valor)) || 0));
+  const campo = $('input', alvo.closest('.mv-acao'));
+  resolver(a, alvo.dataset.t, campo ? Math.max(0, Math.floor(Number(campo.value)) || 0) : undefined);
   redesenhar();
 });
 acao('vivo-fim', (alvo) => {

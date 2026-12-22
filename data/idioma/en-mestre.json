@@ -1027,5 +1027,13 @@
 "Rolar a dos inimigos": "Roll the enemies'",
 "Plano da sessão": "Session plan",
 "Vez de": "Turn:",
-"Falta a iniciativa de # combatentes. Digite na ordem de iniciativa o que saiu no dado.": "# combatants still need initiative. Type what came up on the die in the initiative order."
+"Falta a iniciativa de # combatentes. Digite na ordem de iniciativa o que saiu no dado.": "# combatants still need initiative. Type what came up on the die in the initiative order.",
+"Curar": "Heal",
+"Não": "No",
+"Visto": "Seen",
+"Resistiu": "Resisted",
+"Falhou": "Failed",
+"Passou: metade": "Passed: half",
+"Passou: nada": "Passed: nothing",
+"Cura": "Healing"
 }
