@@ -1,0 +1,81 @@
+// Apoio dos roteiros com navegadores separados contra os emuladores do Firebase (nada vai para o projeto de verdade).
+// Cada roteiro usa um projeto próprio no emulador: dá para rodar vários ao mesmo tempo.
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const assert = require('node:assert/strict');
+
+const [SDK, CAPTURAS] = process.argv.slice(2);
+const APP = process.env.APP || 'http://localhost:8000/';
+const FS = 'http://127.0.0.1:8085';
+const LARGURA = Number(process.env.LARGURA) || 1366; // tela do mestre
+const T = 8000;
+
+/** Roda `passos(ajuda)` num projeto limpo e sai com erro se algum passo falhar ou se aparecer erro no console. */
+exports.roteiro = async (nome, passos) => {
+  const projeto = `demo-${nome}-${LARGURA}`;
+  const raiz = `projects/${projeto}/databases/(default)/documents`;
+  const erros = [];
+  let n = 0;
+  const ok = (texto) => console.log(`✓ ${++n}. ${texto}`);
+  const admin = async (caminho) => (await fetch(`${FS}/v1/${raiz}/${caminho}`, { headers: { authorization: 'Bearer owner' } })).json();
+  const regras = fs.readFileSync(path.join(__dirname, '../../firestore.rules'), 'utf8');
+  const r = await fetch(`${FS}/emulator/v1/projects/${projeto}:securityRules`, { method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: regras }] } }) });
+  assert.equal(r.status, 200);
+  await fetch(`${FS}/emulator/v1/${raiz}`, { method: 'DELETE' });
+
+  const b = await chromium.launch();
+  /** Um navegador novo. `antes` roda uma vez só, antes do app abrir. */
+  async function pessoa(quem, { largura = 390, altura = 844, antes } = {}) {
+    const ctx = await b.newContext({ viewport: { width: largura, height: altura }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+    for (const f of ['firebase.js', 'firebase-vivo.js', 'firebase-comum.js']) await ctx.route(`**/js/vendor/${f}`, (rota) => rota.fulfill({ path: path.join(SDK, f), contentType: 'text/javascript' }));
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(T);
+    p.on('pageerror', (e) => erros.push(`${quem}: ${e.message}`));
+    // Gravação negada e queda de internet são parte do roteiro e o navegador as mostra no console.
+    p.on('console', (m) => { if (m.type() === 'error' && !/403|ERR_INTERNET_DISCONNECTED|Could not reach Cloud Firestore|permission/i.test(m.text())) erros.push(`${quem}: ${m.text()}`); });
+    await p.addInitScript((x) => { globalThis.PROJETO_TESTE = x; }, projeto);
+    if (antes) await p.addInitScript(antes.fn, antes.arg);
+    await p.goto(APP);
+    await p.waitForSelector('#painel > *');
+    return { p, ctx };
+  }
+  /** O mestre com uma campanha pronta (objeto) e a conta de mentira; ainda sem entrar nela. */
+  const mestre = (campanha) => pessoa('mestre', {
+    largura: LARGURA, altura: 800,
+    antes: { arg: campanha, fn: (c) => {
+      if (localStorage.getItem('teste:ok')) return; localStorage.setItem('teste:ok', '1');
+      localStorage.setItem('teste:email', 'mestre@exemplo.com');
+      localStorage.setItem(`ficha-dnd:c:${c.id}`, JSON.stringify(c));
+      localStorage.setItem('ficha-dnd:campanhas', JSON.stringify([c.id])); localStorage.setItem('ficha-dnd:campanha', c.id); localStorage.setItem('ficha-dnd:modo', 'mestre');
+    } },
+  });
+  /** Um jogador no celular, com nome e PV na ficha. */
+  async function jogador(quem, nomeFicha, pv, tela = { largura: Number(process.env.JOGADOR) || 390 }) {
+    const x = await pessoa(quem, tela);
+    await x.p.evaluate(async ([nm, vida]) => {
+      const e = await import('./js/nucleo/estado.js');
+      e.ficha.nome = nm; Object.assign(e.ficha.pv, { atual: vida, max: vida, temp: 0 }); e.salvarAgora(); e.desenhar();
+    }, [nomeFicha, pv]);
+    return x;
+  }
+  const foto = async (p, arquivo) => { if (CAPTURAS) await p.screenshot({ path: path.join(CAPTURAS, `${arquivo}.png`) }); };
+  try {
+    await passos({ pessoa, mestre, jogador, admin, ok, foto, assert, APP });
+    assert.deepEqual(erros, []);
+    ok('nenhum erro no console');
+  } catch (e) {
+    console.error(`✗ depois do passo ${n}: ${e.message}`);
+    if (erros.length) console.error('console:', erros.slice(0, 5));
+    if (CAPTURAS) for (const [i, c] of b.contexts().entries()) for (const p of c.pages()) await p.screenshot({ path: path.join(CAPTURAS, `falha-${nome}-${i}.png`) }).catch(() => {});
+    process.exitCode = 1;
+  } finally { await b.close(); }
+};
+exports.abaSessao = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.click('[role=tab][data-aba="sessao"]'); };
+exports.entrar = async (p, codigo) => { await p.fill('#sv-codigo', codigo); await p.click('[data-acao="sessao-entrar"]'); };
+/** O mestre entra com a conta e abre a sessão. Devolve o código. */
+exports.abrirSessao = async (m) => {
+  await m.click('.mv [data-acao="nuvem-entrar"]');
+  await m.click('[data-m="vivo-abrir"]');
+  return (await m.locator('.mv-codigo').innerText()).trim();
+};

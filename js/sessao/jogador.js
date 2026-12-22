@@ -8,6 +8,7 @@ import { ficha, abaAtual, desenhar, irPara, salvarAgora } from '../nucleo/estado
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { resumoParaMestre } from '../personagens/lista.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
+import { esquecerMapa, receberMapa } from './mapa-jogador.js';
 
 const CHAVE = 'ficha-dnd:sessao'; // {codigo, sala, via, ficha, nome}
 const HASH = '#sessao=';
@@ -60,6 +61,7 @@ function limpar() {
   parar?.();
   parar = null;
   ultimo = '';
+  esquecerMapa();
   guardar(null);
 }
 function terminou() {
@@ -85,7 +87,9 @@ async function conectar(dados) {
   const completo = { ...dados, via: q.via };
   guardar(completo);
   parar?.();
-  parar = tr.jogador.ouvir(q, dados.sala, { aoEstado: receber, aoSair: terminou, aoErro: () => {} });
+  parar = tr.jogador.ouvir(q, dados.sala, {
+    aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')), aoSair: terminou, aoErro: () => {},
+  });
   mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
 }
 

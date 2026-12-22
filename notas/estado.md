@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v133).
+Atualizado em 22/12/2026 (versão do app: ficha-v135).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -125,5 +125,6 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
   - Segredos: `montarPublico` (js/sessao/publico.js) monta o que vai para a nuvem. Inimigo escondido (`oculto`) não vai, nem na vez dele (a marca fica em quem agiu antes); `apelido` é o nome que os jogadores veem; antes de "Começar combate" nada do combate vai; inimigo que entra no meio do combate começa escondido.
   - Documentos: `codigos/{CÓDIGO}` aponta para `salas/{sala}` (id aleatório de 24 letras), com `jogadores/{uid}` (resumo, cada um grava o seu) e `estado/mesa` (só o mestre grava). Vale 12 horas desde a última mudança, no máximo 24 nas regras. Encerrar apaga tudo.
   - As regras já preveem, sem uso ainda: sala do tipo campanha com `fichas/{uid}`, `rolagens`, `segredos`, `avisos`, `imagens`, `conteudo`, `estado/mapa`, `users/{uid}/campanhas`, `users/{uid}/conteudo` e `users/{uid}/mesas`.
+  - Mapa para os jogadores (22/12/2026, ficha-v135): `estado/mapa` leva quadrados, névoa e posições (`montarMapa`, js/sessao/mapa.js), e `imagens/mapa` leva a imagem com a névoa já pintada (`imagemPublica`, até 300 KB). A imagem só vai de novo quando ela, o tamanho ou a névoa mudam; mover peça manda só posições (js/mestre/ao-vivo-mapa.js). Inimigo com a peça inteira na névoa conta como escondido também na iniciativa dos jogadores (`comNevoa`). O mestre escolhe entre durante o combate (padrão), sempre ou nunca; fora do combate só vão as peças do grupo. O jogador aproxima, vê nomes e não mexe em nada (js/abas/sessao-mapa.js).
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).
