@@ -122,7 +122,8 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 ## Ataque com alvo na sessão ao vivo (22/12/2026)
 - Etapa 1 do pedido do Kauê (interagir com personagens e inimigos): botão "Alvo" nos ataques da Mesa; o mestre vê acerto contra a CA e aplica (ou modo automático, opção no cartão da sessão). Números do app ou do dado da mesa, e podem ficar em branco. "Pedir teste" ganhou rolagem de acerto e de dano, com alvo opcional.
 - A ação vai em `segredos/{uid}.a`; o resultado volta em `avisos/{uid}.a`. Sem mudança nas regras. Arquivos: js/sessao/acoes.js, acoes-jogador.js, js/abas/sessao-atacar.js, js/mestre/ao-vivo-acoes.js. Teste: testes/acoes-alvo.test.js e testes/firestore/ataque-navegador.js.
-- Faltam: turno do jogador (movimento no mapa, ação, ação bônus, reação, ações comuns, "Terminar turno" que o mestre confirma); magias com alvo (vários alvos, resistência, cura, condições); criaturas atacando; habilidades e registro.
+- Etapa 2 (turno): cartão "Seu turno" (js/abas/sessao-turno.js; contas em js/sessao/turno.js): movimento, ação, bônus, reação, ações comuns, "Terminar turno" que o mestre confirma. Mover a peça entra direto (mestre desfaz ou trava). Teste: testes/turno.test.js e testes/firestore/turno-navegador.js.
+- Faltam: magias com alvo (vários alvos, resistência, cura, condições); criaturas atacando; habilidades e registro.
 
 ## O que está quebrado
 - Nenhum erro conhecido.

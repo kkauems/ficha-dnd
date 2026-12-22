@@ -13,6 +13,7 @@ import { S } from '../sessao/jogador.js';
 import { acoesEnviadas, mandarAcao } from '../sessao/acoes-jogador.js';
 import { fraseDoPedido } from '../sessao/pedidos.js';
 import { responderTeste } from '../sessao/pedidos-jogador.js';
+import { minhaAgora, turnoAtual, mudarTurno } from '../sessao/turno-jogador.js';
 
 let atual = null; // { uid do ataque, alvo, natural, critico }
 
@@ -111,6 +112,7 @@ registrar('at-mandar', () => {
     responderTeste(pedido.id, valor, atual.natural);
   }
   if (x) mandarAcao({ alvo: x.id, alvoNome: x.nome, nome: a.nome || 'Ataque', dt: a.tipoDano || '', certo: atual.certo, acerto, natural: atual.natural, dano });
+  if (x && minhaAgora() && !turnoAtual().acao) mudarTurno({ acao: 'ação' });
   atual = null;
   $('#atacar').close();
   desenhar();
@@ -119,7 +121,7 @@ registrar('at-mandar', () => {
 
 /** O que foi mandado ao mestre e o que ele respondeu. */
 export function cartaoAcoesEnviadas() {
-  const lista = jogando() ? acoesEnviadas().slice(0, 3) : [];
+  const lista = jogando() ? acoesEnviadas().filter((a) => !a.tipo).slice(0, 3) : [];
   if (!lista.length) return '';
   return `
     <section class="cartao">

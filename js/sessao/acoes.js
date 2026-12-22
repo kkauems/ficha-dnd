@@ -2,7 +2,7 @@
 // Sem rede nem tela. A ação vai no documento que só o mestre lê; o resultado volta junto dos pedidos.
 // Os números podem vir do app ou do dado da mesa, e nenhum é obrigatório: sem eles, o mestre decide na conversa.
 
-export const LIMITE_ACOES = 6; // ações guardadas no documento de cada jogador
+export const LIMITE_ACOES = 12; // ações guardadas no documento de cada jogador
 const txt = (v, n) => String(v ?? '').slice(0, n);
 /** Número digitado ou rolado, ou null se ficou em branco. */
 export const numeroOuNada = (v) => {
@@ -10,11 +10,16 @@ export const numeroOuNada = (v) => {
   return v === '' || v === null || v === undefined || !Number.isFinite(n) ? null : Math.max(-99, Math.min(9999, n));
 };
 
-/** Confere uma ação { id, alvo, alvoNome, nome, acerto, natural, dano, dt, certo (acerta sem rolar), em }. null se não serve. */
+/** Confere uma ação { id, tipo ('' ataque, 'mover' ou 'fim' de turno), rodada, casa e passos (mover), alvo, alvoNome, nome, acerto, natural, dano, dt, certo (acerta sem rolar), em }. null se não serve. */
 export function lerAcao(a) {
   if (!a || typeof a !== 'object' || !a.id || !a.alvo || !a.nome) return null;
   const dano = numeroOuNada(a.dano);
+  const tipo = a.tipo === 'mover' || a.tipo === 'fim' ? a.tipo : '';
+  const casa = Array.isArray(a.casa) ? a.casa.slice(0, 2).map((v) => Math.max(0, Math.min(99, Math.floor(Number(v)) || 0))) : [];
+  if (tipo === 'mover' && casa.length < 2) return null;
   return {
+    ...(tipo ? { tipo, rodada: Math.max(1, Math.floor(Number(a.rodada)) || 1) } : {}),
+    ...(tipo === 'mover' ? { casa, passos: Math.max(0, Math.min(99, Math.floor(Number(a.passos)) || 0)) } : {}),
     id: txt(a.id, 40), alvo: txt(a.alvo, 40), alvoNome: txt(a.alvoNome, 80), nome: txt(a.nome, 80),
     acerto: numeroOuNada(a.acerto), natural: a.natural === 20 || a.natural === 1 ? a.natural : 0,
     dano: dano === null ? null : Math.max(0, dano), dt: txt(a.dt, 30), certo: Boolean(a.certo), em: Number(a.em) || 0,
