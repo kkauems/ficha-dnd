@@ -5,6 +5,7 @@ import { toast, confirmar } from '../interface.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva, aoMudarConta } from '../nuvem/conta.js';
 import { QUANDO_MAPA, mapaAparece, naNevoa } from '../sessao/mapa.js';
+import { pintarNevoa } from '../mapa/regras.js';
 import { esc, M, combPorUid, acao, editor, redesenhar } from './estado.js';
 import { mudou, salvarCamp } from './dados.js';
 import { AV, sessaoDaqui, abrir, encerrar, mudarEntrada, remover, mudarOpcao, ligar, linkDaSessao, conferir } from './ao-vivo.js';
@@ -29,13 +30,20 @@ function participante(p) {
     </li>`;
 }
 
+/** Quem os jogadores não estão vendo, e o botão para mostrar. */
 function escondidos() {
   const { combate } = M.camp;
   const n = combate.lista.filter((x) => x.oculto).length;
-  const nevoa = mapaAparece(combate, AV.sess.opcoes.mapa) ? combate.lista.filter((x) => !x.oculto && naNevoa(combate.mapa, x)).length : 0;
-  return `
-    ${n ? `<p class="mv-escondidos">${plural(n, 'inimigo escondido', 'inimigos escondidos')} dos jogadores. <button type="button" class="link" data-m="vivo-mostrar">Mostrar</button></p>` : ''}
-    ${nevoa ? `<p class="mv-escondidos">${plural(nevoa, 'inimigo está', 'inimigos estão')} na névoa do mapa e não ${nevoa === 1 ? 'aparece' : 'aparecem'} na iniciativa dos jogadores.</p>` : ''}`;
+  const antes = combate.vez ? 0 : combate.lista.filter((x) => x.tipo === 'mon' && !x.aliado && !x.oculto).length;
+  const nevoa = mapaAparece(combate, AV.sess.opcoes.mapa) && (combate.vez || combate.aVista) ? combate.lista.filter((x) => !x.oculto && naNevoa(combate.mapa, x)).length : 0;
+  const aviso = (texto, acao, nome) => `<p class="mv-escondidos">${texto} <button type="button" class="link" data-m="${acao}">${nome}</button></p>`;
+  return [
+    n && aviso(`${plural(n, 'criatura escondida', 'criaturas escondidas')} dos jogadores.`, 'vivo-mostrar', 'Mostrar'),
+    antes && (combate.aVista
+      ? aviso('Os jogadores já veem os inimigos, antes do combate.', 'vivo-antes', 'Esconder')
+      : aviso(`Os jogadores ainda não veem ${antes === 1 ? 'o inimigo' : `os ${antes} inimigos`}: o combate não começou.`, 'vivo-antes', 'Mostrar já')),
+    nevoa && aviso(`${plural(nevoa, 'inimigo está', 'inimigos estão')} na névoa do mapa e os jogadores não ${nevoa === 1 ? 'o veem' : 'os veem'}.`, 'vivo-revelar', 'Revelar no mapa'),
+  ].filter(Boolean).join('');
 }
 
 export function cartaoAoVivo() {
@@ -80,8 +88,8 @@ export function cartaoAoVivo() {
           <label class="campo"><span>Mapa, para os jogadores</span><select data-m-vivo="mapa">
             ${Object.entries(QUANDO_MAPA).map(([v, nome]) => `<option value="${v}" ${(s.opcoes.mapa || 'combate') === v ? 'selected' : ''}>${nome}</option>`).join('')}</select></label>
         </div>
-        <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles só aparecem para os jogadores depois de “Começar combate”.</p>
-        <p class="dica">De um aliado os jogadores veem sempre o estado (ferido, caído), sem os números.</p>
+        <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles aparecem para os jogadores com “Começar combate” ou “Mostrar já”.</p>
+        <p class="dica">Aliados aparecem desde já, mesmo na névoa, com o estado (ferido, caído) e sem os números.</p>
         <button type="button" class="botao largo perigo" data-m="vivo-encerrar">Encerrar sessão</button>
       </details>
     </section>`;
@@ -120,6 +128,19 @@ acao('vivo-remover', async (alvo) => {
 });
 acao('vivo-mostrar', () => {
   for (const x of M.camp.combate.lista) x.oculto = false;
+  mudou();
+});
+acao('vivo-antes', () => {
+  const { combate } = M.camp;
+  combate.aVista = !combate.aVista;
+  mudou();
+});
+acao('vivo-revelar', () => {
+  const { mapa, lista } = M.camp.combate;
+  for (const x of lista.filter((c) => !c.oculto && naNevoa(mapa, c))) {
+    const [a, b, l] = mapa.pecas[x.uid];
+    pintarNevoa(mapa, [a, b], [a + l - 1, b + l - 1], true);
+  }
   mudou();
 });
 acao('vivo-mapa', (alvo) => mudarOpcao('mapa', alvo.dataset.v));

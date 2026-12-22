@@ -86,13 +86,14 @@ function esconderRecemChegados() {
   AV.sess.vistos = combate.lista.filter((x) => x.tipo === 'mon').map((x) => x.uid);
   if (!novos.length) return;
   guardar();
-  if (!combate.vez) return;
-  novos.forEach((x) => { x.oculto = true; });
+  const inimigos = novos.filter((x) => !x.aliado); // aliado aparece na hora
+  if (!combate.vez || !inimigos.length) return;
+  inimigos.forEach((x) => { x.oculto = true; });
   salvarCamp();
   redesenhar();
-  toast(novos.length === 1 ? `${novos[0].nome} entrou escondido dos jogadores` : `${novos.length} inimigos entraram escondidos dos jogadores`, 'info', {
+  toast(inimigos.length === 1 ? `${inimigos[0].nome} entrou escondido dos jogadores` : `${inimigos.length} inimigos entraram escondidos dos jogadores`, 'info', {
     duracao: 7000,
-    acao: { texto: 'Mostrar', aoClicar: () => { novos.forEach((x) => { x.oculto = false; }); salvarCamp(); redesenhar(); } },
+    acao: { texto: 'Mostrar', aoClicar: () => { inimigos.forEach((x) => { x.oculto = false; }); salvarCamp(); redesenhar(); } },
   });
 }
 

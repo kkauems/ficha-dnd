@@ -40,13 +40,24 @@ function linha(x, { vez = false } = {}) {
 
 function placar(m) {
   if (!m) return '<p class="sv-vez">Esperando o mestre…</p>';
-  if (!m.emCombate) return '<p class="sv-vez">Fora de combate</p><p class="dica">Quando o mestre começar um combate, a ordem de iniciativa aparece aqui.</p>';
+  if (!m.emCombate) return '<p class="sv-vez">Fora de combate</p><p class="dica">Os inimigos e a ordem das vezes aparecem aqui quando o mestre começar o combate.</p>';
   const quem = m.lista.find((x) => x.id === m.vez);
   const minha = minhaVez(m, S.conta);
   return `
     <p class="sv-rodada">Rodada <b>${m.rodada}</b></p>
     <p class="sv-vez ${minha === 'agora' ? 'minha' : ''}">${minha === 'agora' ? 'É a sua vez' : quem ? `Vez de ${esc(quem.nome)}` : 'O combate vai começar'}</p>
     ${minha === 'proximo' ? '<p class="dica">Você é o próximo.</p>' : ''}`;
+}
+
+/** Aliados, inimigos e a ordem das vezes; sem inimigo à vista em combate, diz isso em vez de deixar o vazio. */
+function iniciativa(m) {
+  const semInimigo = m.emCombate && !m.lista.some((x) => x.tipo === 'mon' && !x.aliado);
+  if (!m.lista.length && !semInimigo) return '';
+  return `<section class="cartao">
+      <h2>${m.emCombate ? 'Ordem de iniciativa' : 'Já em cena'}</h2>
+      ${m.lista.length ? `<ol class="sv-lista">${m.lista.map((x) => linha(x, { vez: x.id === m.vez })).join('')}</ol>` : ''}
+      ${semInimigo ? '<p class="dica abaixo">Nenhum inimigo à vista.</p>' : ''}
+    </section>`;
 }
 
 /** As rolagens da mesa e quem vê as próximas da pessoa. */
@@ -81,7 +92,7 @@ export function vivoTopo() {
       ${placar(m)}
       ${S.semRede ? '<p class="dica erro">Sem internet. A mesa pode estar atrasada; o que você fizer vai quando a conexão voltar.</p>' : ''}
     </section>
-    ${m?.lista.length ? `<section class="cartao"><h2>Ordem de iniciativa</h2><ol class="sv-lista">${m.lista.map((x) => linha(x, { vez: x.id === m.vez })).join('')}</ol></section>` : ''}
+    ${m ? iniciativa(m) : ''}
     ${cartaoMapaSessao()}`;
 }
 

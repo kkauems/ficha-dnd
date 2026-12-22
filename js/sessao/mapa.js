@@ -6,17 +6,17 @@ import { mapaPublico, normalizarMapa } from '../mapa/regras.js';
 export const QUANDO_MAPA = { combate: 'Durante o combate', sempre: 'Sempre', nao: 'Não mostrar' };
 export const mapaAparece = (combate, quando = 'combate') => Boolean(combate.mapa) && (quando === 'sempre' || (quando === 'combate' && Boolean(combate.vez)));
 
-/** Inimigo com a peça inteira debaixo da névoa. */
-export const naNevoa = (mapa, x) => x.tipo === 'mon' && Boolean(mapa.pecas[x.uid]) && !mapaPublico(mapa, [{ ...x, oculto: false }]).pecas[x.uid];
+/** Inimigo com a peça inteira debaixo da névoa. Aliado aparece sempre. */
+export const naNevoa = (mapa, x) => x.tipo === 'mon' && !x.aliado && Boolean(mapa.pecas[x.uid]) && !mapaPublico(mapa, [{ ...x, oculto: false }]).pecas[x.uid];
 /** A ordem de iniciativa com quem está na névoa contado como escondido: a lista não entrega o que o mapa esconde. */
 export const comNevoa = (mapa, ordem) => ordem.map((x) => (naNevoa(mapa, x) ? { ...x, oculto: true } : x));
 
 /**
  * O mapa que os jogadores recebem. `img` é a versão da imagem publicada (0 = sem imagem).
- * Fora do combate só vão as peças do grupo, como na lista: inimigo preparado não aparece antes da hora.
+ * Fora do combate só vão o grupo e os aliados, como na lista: inimigo preparado só aparece se o mestre mandar.
  */
-export function montarMapa({ mapa, ordem, emCombate, contaDoCartao, img }) {
-  const lista = emCombate ? ordem : ordem.filter((x) => x.tipo === 'pj');
+export function montarMapa({ mapa, ordem, emCombate, aVista = false, contaDoCartao, img }) {
+  const lista = emCombate || aVista ? ordem : ordem.filter((x) => x.tipo === 'pj' || x.aliado);
   const { col, lin, nevoa, pecas } = mapaPublico(mapa, lista);
   const quem = lista.filter((x) => pecas[x.uid]).map((x) => {
     const conta = x.tipo === 'pj' ? contaDoCartao(x.ref) : '';
