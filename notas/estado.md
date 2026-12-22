@@ -201,5 +201,9 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Primeiros passos (22/12/2026)
 - Tour curto e opcional (js/ui/tour.js): convite na aba Ficha em branco e botão em Mais → Ajuda. Dois caminhos (nunca joguei / já joguei). Visto fica em `ficha-dnd:tour`. Textos em en-interface.json, conferidos por testes/tour.test.js.
 
+## Menu que reabria no iPhone (22/12/2026)
+- Ao redesenhar, o foco voltava ao `<select>` por código, e o iOS reabre o menu nesse caso. Para recolocar foco em elemento recriado, use `focarDeNovo()` de js/ui/foco.js (em tela de toque foca o rótulo).
+- Conferido em Chromium com perfil de iPhone; falta o Kauê confirmar no aparelho.
+
 ## Cartões recolhíveis em todo o app (22/12/2026)
 - Modo mestre, colunas do computador e cartões que não tinham título (CA, iniciativa e deslocamento, entre outros) agora recolhem. Regra no design system.
