@@ -171,6 +171,7 @@ export function normalizar(dadosBrutos) {
     sentidos: txt(x.sentidos), notas: txt(x.notas),
     acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo), ...(a.semAcerto ? { semAcerto: true } : {}) })),
     ...(x.circulo ? { circulo: num(x.circulo) } : {}),
+    ...(x.ajudante ? { ajudante: txt(x.ajudante), ajudanteNivel: num(x.ajudanteNivel) } : {}),
     ...(x.escala && typeof x.escala === 'object' ? { escala: { id: txt(x.escala.id), chave: txt(x.escala.chave), pv: num(x.escala.pv) } } : {}),
   }));
   // O antigo campo de texto livre de características vira um item da lista (um lugar só).

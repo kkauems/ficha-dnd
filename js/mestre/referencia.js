@@ -1,20 +1,21 @@
-// Tabelas do mestre: armadilhas, encontros aleatórios (Guia de Xanathar) e itens mágicos (Xanathar e Tasha).
+// Tabelas do mestre: armadilhas, encontros aleatórios (Guia de Xanathar) e itens mágicos (Xanathar e Tasha);
+// os outros cartões do Caldeirão de Tasha ficam em referencia-tasha.js. As pílulas do topo mostram um cartão só.
 // Tudo é consulta e sorteio; o que interessa pode ir para o Mundo (gancho) ou para o resumo da sessão.
 
-import { novoUid } from '../regras.js';
 import { toast } from '../interface.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, livroLigado } from '../nucleo/fontes.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
-import { mudou } from './dados.js';
 import { nivelMedio } from './encontros.js';
 import { irPara } from './desenho.js';
 import { anotar } from './diario.js';
+import { guardarNoMundo } from './mundo.js';
+import { CARTOES_TASHA, escolherTasha } from './referencia-tasha.js';
 import {
   ARMADILHAS, AMBIENTES, ITENS_MAGICOS, RARIDADES, detalheItem, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
   GRAVIDADES, CD_ARMADILHA, ATAQUE_ARMADILHA, FAIXAS_NIVEL, faixaDoNivel,
 } from '../dados/referencia-mestre.js';
 
-const est = { armadilha: '', ambiente: AMBIENTES[0]?.id || '', nivel: 0, sorteio: null, buscaItem: '', raridade: '' };
+const est = { armadilha: '', ambiente: AMBIENTES[0]?.id || '', nivel: 0, sorteio: null, buscaItem: '', raridade: '', so: '' };
 const ITENS_VISIVEIS = 40; // a lista inteira passa de cem; busca e raridade mostram o resto
 const nivelUsado = () => est.nivel || nivelMedio() || 1;
 const nomeGravidade = (id) => GRAVIDADES.find(([g]) => g === id)?.[1] || id;
@@ -87,25 +88,32 @@ function cartaoItens() {
     </section>`;
 }
 
-desenhos.referencia = () => `${cartaoArmadilhas()}${cartaoEncontros()}${cartaoItens()}`;
+const CARTOES = [['armadilhas', 'Armadilhas', cartaoArmadilhas], ['encontros', 'Encontros', cartaoEncontros], ['itens', 'Itens mágicos', cartaoItens], ...CARTOES_TASHA];
+desenhos.referencia = () => {
+  const cartoes = CARTOES.filter(([, , , fonte]) => livroLigado(fonte));
+  if (!cartoes.some(([id]) => id === est.so)) est.so = '';
+  return `
+    <section class="cartao">
+      <p class="dica">${est.so ? 'Toque de novo para ver todas as tabelas.' : 'Toque numa tabela para ver só ela.'}</p>
+      <div class="tags">${cartoes.map(([id, nome]) => `<button type="button" class="tag todas" data-m="ref-so" data-id="${id}" aria-pressed="${est.so === id}">${nome}</button>`).join('')}</div>
+    </section>
+    ${cartoes.filter(([id]) => !est.so || id === est.so).map(([, , desenho]) => desenho()).join('')}`;
+};
+acao('ref-so', (alvo) => { est.so = est.so === alvo.dataset.id ? '' : alvo.dataset.id; M.ctx.render(); });
 
 /** Para a busca do mestre: abre a armadilha ou filtra o item na aba Tabelas. */
-export function abrirArmadilha(id) { est.armadilha = id; mostrarTabelas(); }
-export function abrirItemMagico(nome) { est.buscaItem = nome; est.raridade = ''; mostrarTabelas('#m-ref-itens'); }
-function mostrarTabelas(alvo) {
+export function abrirArmadilha(id) { est.armadilha = id; mostrarTabelas('armadilhas'); }
+export function abrirItemMagico(nome) { est.buscaItem = nome; est.raridade = ''; mostrarTabelas('itens'); }
+export function abrirTasha(cartao, campo, id) { escolherTasha(campo, id); mostrarTabelas(cartao); }
+function mostrarTabelas(cartao) {
+  est.so = cartao;
   if (M.aba === 'referencia') M.ctx.render(); else irPara('referencia');
-  if (alvo) setTimeout(() => document.querySelector(alvo)?.closest('section').scrollIntoView({ block: 'start' }), 80);
-}
-
-function guardar(nome, texto, etiquetas) {
-  M.camp.mundo.unshift({ uid: novoUid(), tipo: 'gancho', nome, texto, etiquetas, feita: false });
-  mudou();
-  toast('Guardado no Mundo', 'sucesso');
+  setTimeout(() => window.scrollTo(0, 0), 80); // a janela da busca, ao fechar, devolve a página para onde estava
 }
 
 acao('ref-guardar-armadilha', () => {
   const a = armadilhaPorId(est.armadilha);
-  if (a) guardar(a.nome, `${a.gatilho} ${a.efeito} Detectar CD ${a.cdDetectar}, desarmar CD ${a.cdDesarmar}, dano ${danoArmadilha(a, nivelUsado())}.`, 'armadilha');
+  if (a) guardarNoMundo(a.nome, `${a.gatilho} ${a.efeito} Detectar CD ${a.cdDetectar}, desarmar CD ${a.cdDesarmar}, dano ${danoArmadilha(a, nivelUsado())}.`, 'armadilha');
 });
 acao('ref-anotar-armadilha', () => {
   const a = armadilhaPorId(est.armadilha);
@@ -118,7 +126,7 @@ acao('ref-sortear', () => {
   M.ctx.render();
 });
 acao('ref-guardar-encontro', () => {
-  if (est.sorteio) guardar(`Encontro: ${ambientePorId(est.ambiente).nome}`, est.sorteio.texto, 'encontro');
+  if (est.sorteio) guardarNoMundo(`Encontro: ${ambientePorId(est.ambiente).nome}`, est.sorteio.texto, 'encontro');
 });
 acao('ref-anotar-encontro', () => {
   if (est.sorteio) toast(`Anotado em ${anotar(`Encontro aleatório (${ambientePorId(est.ambiente).nome}): ${est.sorteio.texto}.`)}`, 'sucesso');
