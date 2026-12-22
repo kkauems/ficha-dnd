@@ -25,6 +25,8 @@ roteiro('turno', async ({ mestre, jogador, ok, foto, assert }) => {
   await ana.locator('.sv-turno').waitFor();
   await fechar();
 
+  // O mestre deixa o Goblin noutra casa sem confirmar: isso não pode ir junto com a jogada.
+  await m.evaluate(async () => { const { M } = await import('./js/mestre/estado.js'); M.camp.combate.mapa.pecas.g1 = [10, 6, 1]; (await import('./js/mestre/dados.js')).salvarCamp(); });
   await tocarCasa(3, 2);
   await ana.locator('.sv-mov', { hasText: '6 m' }).waitFor();
   await m.waitForFunction(() => JSON.parse(localStorage.getItem('ficha-dnd:c:t1')).combate.mapa.pecas.cLia.join() === '3,2,1');
@@ -32,7 +34,13 @@ roteiro('turno', async ({ mestre, jogador, ok, foto, assert }) => {
   await ana.locator('.sv-mapa .mapa-peca.pj:not(.pendente)[style*="--x:3;--y:2"]').waitFor();
   assert.equal(await ana.locator('.sv-mov-aviso').count(), 0);
   await foto(ana, 'turno');
-  ok('na própria vez a jogadora anda no mapa, a peça muda no mestre e o movimento que resta diminui');
+  assert.equal(await ana.evaluate(async () => (await import('./js/sessao/mapa-jogador.js')).MAPA.dados.mapa.pecas.g1.join()), '9,5,1');
+  assert.deepEqual((await combate()).publicado.pecas.cLia, [3, 2, 1]);
+  assert.deepEqual((await combate()).mapa.pecas.g1, [10, 6, 1]);
+  await m.locator('[data-m="mapa-publicar"]').first().click();
+  await ate(ana, async () => (await import('./js/sessao/mapa-jogador.js')).MAPA.dados.mapa.pecas.g1.join() === '10,6,1');
+  assert.deepEqual((await combate()).mapa.pecas.cLia, [3, 2, 1]);
+  ok('na própria vez a jogadora anda no mapa, sem levar o rascunho do mestre, e confirmar não desfaz a jogada');
 
   await ana.locator('.toast').first().waitFor().catch(() => {});
   await tocarCasa(11, 7);

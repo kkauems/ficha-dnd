@@ -13,6 +13,7 @@ import { carregarMonstros } from './folha.js';
 import { botaoArea } from './area.js';
 import { abrirCartaoDe } from '../ui/cartoes.js';
 import { linhaMapaAoVivo } from './cartao-sessao.js';
+import { linhaEnvio, linhaAntesDoCombate, marcadorNaHora } from './mapa-envio.js';
 
 const est = { ferramenta: 'mover', zoom: 1, ajustes: false, amplo: false, ocupado: false };
 export const mapaAtual = () => M.camp.combate.mapa;
@@ -51,6 +52,7 @@ function barra(mapa) {
       </div>
       ${botaoArea()}
       <div class="mapa-grupo mapa-fim">
+        <button type="button" class="botao pequeno" data-m="mapa-janela">Janela dos jogadores</button>
         <button type="button" class="icone" data-m="mapa-zoom" data-v="menos" aria-label="Afastar" ${est.zoom <= 1 ? 'disabled' : ''}>−</button>
         <button type="button" class="icone" data-m="mapa-zoom" data-v="mais" aria-label="Aproximar" ${est.zoom >= 5 ? 'disabled' : ''}>+</button>
         <button type="button" class="botao pequeno" data-m="mapa-amplo" aria-pressed="${est.amplo}">Ampliar</button>
@@ -72,6 +74,7 @@ function barra(mapa) {
       <button type="button" class="botao pequeno" data-m="mapa-imagem">${est.ocupado ? 'Preparando…' : mapa.fundo ? 'Trocar imagem' : 'Pôr imagem'}</button>
       ${mapa.fundo ? '<button type="button" class="link" data-m="mapa-sem-imagem">Tirar imagem</button>' : ''}
       <button type="button" class="link perigo" data-m="mapa-apagar">Apagar mapa</button>
+      ${marcadorNaHora()}
       ${mapa.fundo ? '<p class="dica">Ajuste a largura até o quadriculado bater com o da imagem. A altura acompanha.</p>' : ''}
     </div>` : ''}`;
 }
@@ -91,7 +94,8 @@ export function cartaoMapa(vez, sel) {
     <section class="cartao mapa-cartao">
       <h2>Mapa</h2>
       ${barra(mapa)}
-      ${linhaMapaAoVivo()}
+      ${linhaEnvio(linhaMapaAoVivo()) || linhaMapaAoVivo()}
+      ${linhaAntesDoCombate()}
       ${htmlMapa(mapa, lista, op)}
       ${foraDoMapa.length ? `
       <div class="mapa-bandeja">

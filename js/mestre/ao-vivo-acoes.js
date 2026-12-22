@@ -4,6 +4,7 @@ import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { julgarAtaque } from '../sessao/acoes.js';
 import { colocar } from '../mapa/regras.js';
+import { mapaVisto, mesmoTerreno } from '../mapa/rascunho.js';
 import { emMetros, METROS } from '../sessao/turno.js';
 import { $, esc, M, combPorUid, pjPorUid, acao, redesenhar } from './estado.js';
 import { nomeAtr } from '../nucleo/utilidades.js';
@@ -95,18 +96,25 @@ function daVez(a) {
 /** O movimento entra direto, na vez de quem anda, a menos que o mestre tenha travado. Dá para desfazer. */
 function mover(a) {
   if (sessao.sess.opcoes.movimento === 'travado') return responder(a, 'Não moveu: o mestre travou o movimento');
-  const { mapa } = M.camp.combate;
+  const mapa = mapaVisto(M.camp.combate); // a jogada vale no mapa que a pessoa vê
   if (!daVez(a) || !mapa?.pecas[a.alvo]) return responder(a, 'Não moveu: a vez já passou');
   const antes = [...mapa.pecas[a.alvo]];
-  colocar(mapa, a.alvo, a.casa[0], a.casa[1]);
+  andar(a.alvo, a.casa);
   responder(a, `Andou ${emMetros(a.passos * METROS)}`);
   mudou();
   toast(`${a.quem} andou ${emMetros(a.passos * METROS)}`, 'info', { duracao: 6000, acao: { texto: 'Desfazer', aoClicar: () => {
-    if (!M.camp?.combate.mapa?.pecas[a.alvo]) return;
-    colocar(M.camp.combate.mapa, a.alvo, antes[0], antes[1]);
+    if (!M.camp || !mapaVisto(M.camp.combate)?.pecas[a.alvo]) return;
+    andar(a.alvo, antes);
     responder(a, 'Não moveu: o mestre desfez');
     mudou();
   } } });
+}
+/** Move só esta peça: no mapa dos jogadores e, se o terreno for o mesmo, no rascunho do mestre, sem enviar o resto. */
+function andar(uid, [x, y]) {
+  const visto = mapaVisto(M.camp.combate);
+  const { mapa } = M.camp.combate;
+  colocar(visto, uid, x, y);
+  if (mapa !== visto && mesmoTerreno(mapa, visto) && mapa.pecas[uid]) colocar(mapa, uid, x, y);
 }
 
 /** Chegaram as ações de uma pessoa. Devolve as frases das novas. No modo automático resolve o que dá para julgar. */

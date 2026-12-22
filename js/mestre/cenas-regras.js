@@ -35,9 +35,10 @@ export function abrirMapaDaCena(camp, cena) {
   if (!cena?.mapa || camp.combate.mapa?.cena === cena.uid) return Boolean(cena?.mapa);
   guardarMapaDaCena(camp);
   esconderOsDaNevoa(camp.combate);
+  if (camp.combate.publicado) esconderOsDaNevoa({ ...camp.combate, mapa: camp.combate.publicado }); // o que os jogadores ainda veem
   camp.combate.mapa = { ...copia(cena.mapa), cena: cena.uid };
   return true;
 }
 
 /** Ids das imagens de mapa que a campanha usa: a da mesa e as das cenas. */
-export const imagensDe = (camp) => [...new Set([camp.combate.mapa, ...cenasDe(camp).map((c) => c.mapa)].map((m) => m?.fundo).filter(Boolean))];
+export const imagensDe = (camp) => [...new Set([camp.combate.mapa, camp.combate.publicado, ...cenasDe(camp).map((c) => c.mapa)].map((m) => m?.fundo).filter(Boolean))];

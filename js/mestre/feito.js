@@ -1,5 +1,6 @@
 // "Última ação" no lado do mestre: anota o que acontece (ações dos jogadores, dano, cura e condições) na
 // campanha. O que envolve criatura escondida ou na névoa fica só na tela do mestre.
+import { mapaVisto } from '../mapa/rascunho.js';
 import { htmlFeito, GUARDADAS_FEITO } from '../sessao/feito.js';
 import { naNevoa } from '../sessao/mapa.js';
 import { M, acao, combPorUid } from './estado.js';
@@ -13,7 +14,8 @@ function aVista(uid) {
   if (!x || x.tipo === 'pj' || x.aliado) return true;
   const { combate } = M.camp;
   if (x.oculto || (!combate.vez && !combate.aVista)) return false;
-  return !(combate.mapa && naNevoa(combate.mapa, x));
+  const mapa = mapaVisto(combate);
+  return !(mapa && naNevoa(mapa, x));
 }
 
 /** O nome que os jogadores veem. */

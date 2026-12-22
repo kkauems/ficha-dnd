@@ -8,8 +8,14 @@ export const mapaAparece = (combate, quando = 'combate') => Boolean(combate.mapa
 
 /** Inimigo com a peça inteira debaixo da névoa. Aliado aparece sempre. */
 export const naNevoa = (mapa, x) => x.tipo === 'mon' && !x.aliado && Boolean(mapa.pecas[x.uid]) && !mapaPublico(mapa, [{ ...x, oculto: false }]).pecas[x.uid];
-/** A ordem de iniciativa com quem está na névoa contado como escondido: a lista não entrega o que o mapa esconde. */
-export const comNevoa = (mapa, ordem) => ordem.map((x) => (naNevoa(mapa, x) ? { ...x, oculto: true } : x));
+/**
+ * A ordem de iniciativa com quem está na névoa contado como escondido: a lista não entrega o que o mapa esconde.
+ * `mesa` é o rascunho do mestre: vale para quem ainda não tem peça no mapa que os jogadores veem.
+ */
+export const comNevoa = (mapa, ordem, mesa = null) => ordem.map((x) => {
+  const onde = mapa?.pecas[x.uid] ? mapa : mesa;
+  return onde && naNevoa(onde, x) ? { ...x, oculto: true } : x;
+});
 
 /**
  * O mapa que os jogadores recebem. `img` é a versão da imagem publicada (0 = sem imagem).

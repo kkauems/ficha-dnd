@@ -138,7 +138,7 @@ acao('exportar', async () => {
 /** Guarda as imagens do arquivo com ids novos: cada campanha com a sua cópia. */
 async function trazerImagens(c, dados) {
   const novos = new Map();
-  for (const mapa of [c.combate.mapa, ...cenasDe(c).map((x) => x.mapa)].filter((m) => m?.fundo)) {
+  for (const mapa of [c.combate.mapa, c.combate.publicado, ...cenasDe(c).map((x) => x.mapa)].filter((m) => m?.fundo)) {
     // `mapaImagem`: backups de antes das cenas, só com o mapa da mesa.
     const texto = dados.imagens?.[mapa.fundo] || (mapa === c.combate.mapa ? dados.mapaImagem : '');
     if (!novos.has(mapa.fundo)) novos.set(mapa.fundo, await guardarTexto(texto));

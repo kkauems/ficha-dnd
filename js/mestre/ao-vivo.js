@@ -7,6 +7,7 @@ import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva } from '../nuvem/conta.js';
 import { lerResumo, montarPublico } from '../sessao/publico.js';
 import { comNevoa, mapaAparece } from '../sessao/mapa.js';
+import { mapaVisto } from '../mapa/rascunho.js';
 import { M, redesenhar } from './estado.js';
 import { lerCamp, lerJSON, gravar, salvarCamp } from './dados.js';
 import { ordenados } from './entradas.js';
@@ -122,7 +123,8 @@ async function publicar() {
   const s = sessaoDaqui();
   if (!s || AV.fase !== 'aberta') return;
   const { nome, combate, feito } = M.camp;
-  const ordem = mapaAparece(combate, s.opcoes.mapa) ? comNevoa(combate.mapa, ordenados()) : ordenados();
+  const visto = mapaVisto(combate);
+  const ordem = mapaAparece({ ...combate, mapa: visto }, s.opcoes.mapa) ? comNevoa(visto, ordenados(), combate.mapa) : ordenados();
   const dados = JSON.stringify(montarPublico({ nome, combate, feito, ordem, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
   const mudou = dados !== ultimo;
   ultimo = dados;
