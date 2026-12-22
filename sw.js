@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v148';
+const VERSAO = 'ficha-v149';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -225,7 +225,7 @@ const ARQUIVOS = [
   './js/nuvem/tempo-real.js', './js/nuvem/identidade.js', './js/nuvem/salas.js', './js/nuvem/campanha.js', // o SDK dele (js/vendor/firebase-vivo.js) só baixa para quem usa a sessão, que já precisa de internet
   './js/sessao/publico.js',
   './js/sessao/jogador.js', './js/sessao/mapa-jogador.js', './js/sessao/mapa.js', './js/sessao/campanhas.js',
-  './js/sessao/rolagens.js', './js/sessao/minhas-rolagens.js', './js/sessao/rolagens-jogador.js', './js/dados-rolagem/mesa.js', './js/sessao/pedidos.js', './js/sessao/pedidos-jogador.js', './js/abas/sessao-pedidos.js', './js/abas/sessao-pistas.js', './js/sessao/entregas.js', './js/mestre/entregas-folha.js', './js/mestre/ao-vivo-rolagens.js', './js/mestre/ao-vivo-pedidos.js', './js/mestre/pedidos-folha.js', './js/mestre/anotar-rolagem.js',
+  './js/sessao/rolagens.js', './js/sessao/minhas-rolagens.js', './js/sessao/rolagens-jogador.js', './js/dados-rolagem/mesa.js', './js/sessao/pedidos.js', './js/sessao/pedidos-jogador.js', './js/abas/sessao-pedidos.js', './js/abas/sessao-pistas.js', './js/sessao/entregas.js', './js/sessao/aviso-turno.js', './js/mestre/entregas-folha.js', './js/mestre/ao-vivo-rolagens.js', './js/mestre/ao-vivo-pedidos.js', './js/mestre/pedidos-folha.js', './js/mestre/anotar-rolagem.js',
   './js/abas/sessao.js', './js/abas/sessao-mapa.js', './js/abas/sessao-campanhas.js',
   './js/vendor/firebase.js',
   './js/vendor/firebase-comum.js',
