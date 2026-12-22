@@ -45,3 +45,16 @@ test('aliado: os jogadores veem só o estado, e a queda dele não vale XP', () =
   assert.equal(xpDoCombate(combate), 100);
   assert.ok(!textoDoCombate(combate).includes('Lia'));
 });
+
+test('a ficha escondida no PDF volta inteira, sem diário nem foto', async () => {
+  const { embutirFicha, fichaEmbutida } = await import('../js/pdf/dados-embutidos.js');
+  const f = fichaNova();
+  f.nome = 'Lía 🐉';
+  f.historia.foto = 'data:image/png;base64,AAAA';
+  f.diario.campanha = 'segredo';
+  const volta = JSON.parse(fichaEmbutida(embutirFicha(f)));
+  assert.equal(volta.nome, 'Lía 🐉');
+  assert.equal(volta.historia.foto, '');
+  assert.equal(volta.diario, undefined);
+  assert.equal(fichaEmbutida('qualquer coisa'), '');
+});

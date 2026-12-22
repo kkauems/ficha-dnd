@@ -3,6 +3,8 @@
 import { extrairDeTexto } from './extrair-texto.js';
 import { extrairDeCampos } from './extrair-campos.js';
 import { montarFicha } from './montar.js';
+import { fichaEmbutida } from '../pdf/dados-embutidos.js';
+import { importarJSON } from '../armazenamento.js';
 
 function carregarScript(src) {
   return new Promise((ok, falha) => {
@@ -21,6 +23,8 @@ export async function lerPDF(arquivo) {
   const pdfjs = window.pdfjsLib;
   pdfjs.GlobalWorkerOptions.workerSrc = 'js/vendor/pdf.worker.min.js';
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await arquivo.arrayBuffer()) }).promise;
+  const salva = fichaEmbutida((await doc.getMetadata().catch(() => null))?.info?.Keywords);
+  if (salva) return { salva };
   const itens = [];
   const campos = {};
   for (let p = 1; p <= doc.numPages; p++) {
@@ -45,6 +49,8 @@ export async function lerPDF(arquivo) {
 /** Resultado: { ficha, avisos }; a ficha tem id novo e não sobrescreve nenhum personagem. */
 export async function importarPDF(arquivo) {
   const dados = await lerPDF(arquivo);
+  // PDF gerado pelo app: a ficha vem inteira, com id novo.
+  if (dados.salva) return { ficha: await importarJSON({ text: async () => dados.salva }), avisos: [] };
   if (!dados.nome && !dados.classe && !Object.keys(dados.atr || {}).length) throw new Error('não reconheci a ficha padrão neste PDF');
   return montarFicha(dados);
 }
