@@ -18,6 +18,16 @@ let espera = null;
 function abrir(x, antes) {
   const daLista = telaAtual() !== '';
   E = { x: structuredClone(x), antes, mexeu: false, daLista };
+  mostrar(antes);
+}
+
+/** Mostra um rascunho lido de um arquivo. Só é guardado se a pessoa confirmar; fechar descarta. */
+export function conferirRascunho(x, { botao, confirmar: aoConfirmar }) {
+  E = { x: structuredClone(x), antes: null, mexeu: false, daLista: false, conferir: { botao, aoConfirmar } };
+  mostrar(true);
+}
+
+function mostrar(antes) {
   irParaTela('editor');
   for (const t of $$('#pp-corpo textarea')) ajustarAltura(t);
   if (!antes) focarPrimeiro();
@@ -25,7 +35,7 @@ function abrir(x, antes) {
 
 function gravar() {
   clearTimeout(espera);
-  if (!E?.mexeu) return;
+  if (!E?.mexeu || E.conferir) return;
   E.mexeu = false;
   const erro = guardarProprio(E.x);
   if (erro) toast(erro, 'erro', { duracao: 7000 });
@@ -39,6 +49,7 @@ function mudou() {
 /** Ao sair do editor, o que mudou vai para as fichas que usam este conteúdo. */
 function sair() {
   if (!E) return;
+  if (E.conferir) { E = null; return; }
   gravar();
   const { antes, x } = E;
   E = null;
@@ -50,14 +61,14 @@ function sair() {
 
 registrarTela('editor', {
   titulo: () => (E.antes || E.x.nome ? nomeConteudo(E.x) : categoriaPorId(E.x.categoria).nova),
-  sub: () => 'Salva sozinho enquanto você escreve.',
+  sub: () => (E.conferir ? 'A leitura do arquivo pode errar: confira e corrija antes de guardar.' : 'Salva sozinho enquanto você escreve.'),
   corpo: () => `
     ${FORMULARIOS[E.x.categoria](E.x)}
-    <div class="pp-fim">
+    ${E.conferir ? '' : `<div class="pp-fim">
       <button type="button" class="link" data-acao="pp-duplicar">Duplicar</button>
       <button type="button" class="link perigo" data-acao="pp-excluir">Excluir</button>
-    </div>`,
-  rodape: () => '<button type="button" class="botao destaque" data-acao="pp-concluir">Concluir</button>',
+    </div>`}`,
+  rodape: () => `<button type="button" class="botao destaque" data-acao="pp-concluir">${E.conferir ? E.conferir.botao : 'Concluir'}</button>`,
   aoSair: sair,
 });
 
@@ -96,7 +107,7 @@ function aoDigitar(ev) {
 document.addEventListener('input', aoDigitar);
 document.addEventListener('change', aoDigitar);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gravar(); });
-window.addEventListener('pagehide', gravar);
+globalThis.window?.addEventListener('pagehide', gravar);
 
 registrar('pp-etiqueta', (alvo) => {
   const { caminho, valor } = alvo.dataset;
@@ -147,6 +158,12 @@ registrar('proprio-editar', (alvo) => {
   abrir(x, x);
 });
 function concluir() {
+  if (E?.conferir) {
+    const { aoConfirmar } = E.conferir;
+    const x = normalizarConteudo(E.x);
+    $('#proprio').close();
+    return aoConfirmar(x);
+  }
   const daLista = E?.daLista;
   if (daLista) irParaTela('lista'); else $('#proprio').close();
 }

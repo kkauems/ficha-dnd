@@ -12,6 +12,7 @@ import { salvarCamp, mudou } from './dados.js';
 import { adicionarMonstros } from './combate.js';
 import { adicionarAoEncontro } from './encontros.js';
 import { fecharFolha, carregarMonstros, desenharFolha } from './folha.js';
+import { receberMonstros } from './monstro-enviado.js';
 
 const tag = (acaoDe, valor, texto, marcado, extra = '') => `<button type="button" class="tag todas" data-m="${acaoDe}" data-v="${valor}"${extra} aria-pressed="${marcado}">${texto}</button>`;
 const lados = (acaoDe, aliado, extra) => `<div class="tags" role="group" aria-label="Lado">${tag(acaoDe, 'inimigo', 'Inimigo', !aliado, extra)}${tag(acaoDe, 'aliado', 'Aliado', aliado, extra)}</div>`;
@@ -42,7 +43,7 @@ acao('lado', (alvo, uid) => {
 
 /** Lê o arquivo e devolve a ficha e os avisos da leitura. */
 async function lerFicha(arquivo) {
-  if (/\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf') return (await import('../importar/pdf.js')).importarPDF(arquivo);
+  if (/\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf') return (await import('../importar/pdf.js')).importarPDF(arquivo, { aceitaMonstros: true });
   return { ficha: await importarJSON(arquivo), avisos: [] };
 }
 
@@ -61,8 +62,9 @@ async function enviar(arquivo) {
   try {
     if (await importarSePacote(arquivo)) return;
     toast('Lendo a ficha…', 'info', { essencial: true });
-    const { ficha, avisos } = await lerFicha(arquivo);
+    const { ficha, avisos, monstros } = await lerFicha(arquivo);
     await carregarMonstros();
+    if (monstros) return receberMonstros(monstros, folha);
     const { criatura: c, iniciativa } = guardarFicha(ficha);
     const dados = { srd: c.id, nome: c.nome, ca: String(c.ca), pv: c.pv, des: iniciativa, xp: 0 };
     if (folha.encontro) adicionarAoEncontro(folha.encontro, dados, folha.qtd);
