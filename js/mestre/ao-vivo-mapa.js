@@ -34,7 +34,7 @@ async function gravar(tr, q, s, ordem, contaDoCartao) {
     nova = chave ? await imagemPublica(mapa, { limite: 300_000 }) : '';
     versao = nova ? Date.now() : 0;
   }
-  const dados = JSON.stringify(montarMapa({ mapa, ordem, emCombate: Boolean(combate.vez), contaDoCartao, img: versao }));
+  const dados = JSON.stringify(montarMapa({ mapa, ordem, emCombate: Boolean(combate.vez), aVista: combate.aVista, contaDoCartao, img: versao }));
   if (dados === ultimo) return false;
   await tr.mestre.publicarMapa(q, s, dados, nova);
   imagem = { chave, versao };

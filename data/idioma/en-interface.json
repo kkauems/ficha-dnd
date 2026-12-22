@@ -1682,7 +1682,6 @@
 "Qual classe sobe?": "Which class levels up?",
 "Qualquer cura levanta você na hora.": "Any healing gets you up right away.",
 "Quando acerta e causa dano, o alvo tem de passar numa salvaguarda de Força ou cai no chão.": "When it hits and deals damage, the target must make a Strength save or fall prone.",
-"Quando o mestre começar um combate, a ordem de iniciativa aparece aqui.": "When the DM starts a combat, the initiative order appears here.",
 "Quando você é proficiente, soma o": "When you are proficient, add the",
 "Quantidade": "Quantity",
 "Quantos +# à escolha do jogador": "How many +# of the player's choice",
@@ -2550,5 +2549,8 @@
 "O guia de criação monta um personagem com você, um passo de cada vez. Também dá para preencher tudo à mão.": "The creation guide builds a character with you, one step at a time. You can also fill everything in by hand.",
 "Você pode rever este tour quando quiser, em Mais → Ajuda.": "You can see this tour again whenever you like, in More → Help.",
 "Criar personagem com o guia": "Create a character with the guide",
-"Abrir o Guia rápido": "Open the Quick guide"
+"Abrir o Guia rápido": "Open the Quick guide",
+"Os inimigos e a ordem das vezes aparecem aqui quando o mestre começar o combate.": "Enemies and the turn order appear here when the DM starts the combat.",
+"Já em cena": "Already on the scene",
+"Nenhum inimigo à vista.": "No enemy in sight."
 }

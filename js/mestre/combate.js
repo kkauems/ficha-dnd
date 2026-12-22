@@ -154,6 +154,7 @@ acao('comecar', () => {
   M.sel = null;
   M.camp.combate.vez = lista[0]?.uid || null;
   M.camp.combate.rodada = 1;
+  delete M.camp.combate.aVista; // começado o combate, todos aparecem de qualquer forma
   mudou();
 });
 acao('proximo', () => { M.sel = null; proximoTurno(1, M.larga); mudou(); });
