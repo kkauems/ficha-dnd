@@ -69,7 +69,7 @@ export function cartaoTreinamento() {
   return `
     <section class="cartao">
       <h2>Treinamento <small>Guia de Xanathar</small></h2>
-      <p class="dica">Aprender um idioma ou ferramenta com um instrutor: marque os dias dedicados. Prazo e custo são editáveis (padrão 250 dias, 1 po por dia; confira com o mestre).</p>
+      <p class="dica">Aprender um idioma ou ferramenta com um instrutor: marque os dias dedicados. Prazo e custo são editáveis. Padrão: 250 dias a 1 po por dia (Livro do Jogador). Pelo Guia de Xanathar: 10 semanas de trabalho menos o mod. de Int (só se positivo), a 25 po por semana.</p>
       <ul class="diario-lista">${itens || '<li class="vazio">Nenhum treinamento em andamento.</li>'}</ul>
       <button class="botao largo" data-acao="treino-novo">+ Novo treinamento</button>
     </section>`;

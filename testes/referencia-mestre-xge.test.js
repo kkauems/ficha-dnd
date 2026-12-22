@@ -12,7 +12,7 @@ const unicos = (l) => new Set(l.map((x) => x.id)).size === l.length;
 test('armadilhas: ids únicos, fonte, CDs e gravidade válida', () => {
   assert.ok(R.ARMADILHAS.length >= 12 && unicos(R.ARMADILHAS));
   for (const a of R.ARMADILHAS) {
-    assert.equal(a.fonte, 'Guia de Xanathar');
+    assert.equal(a.fonte, undefined); // exemplos do Guia do Mestre ou próprios: não são do Xanathar
     assert.ok(a.nome && a.gatilho && a.efeito, a.id);
     assert.ok(a.cdDetectar >= 10 && a.cdDesarmar >= 10, a.id);
     assert.ok(R.GRAVIDADES.some(([g]) => g === a.gravidade), a.id);
