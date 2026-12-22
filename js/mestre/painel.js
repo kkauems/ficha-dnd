@@ -10,6 +10,7 @@ import { nivelDoPj } from './encontros.js';
 import { htmlParaJogadores } from './cartao-sessao.js';
 import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { htmlLado } from './ficha-enviada.js';
+import { htmlUsos } from './usos.js';
 import { criaturaDe } from './editar-combatente.js';
 import { botaoVerFicha } from './cartao-convite.js';
 import { htmlFichaJogador } from './ficha-jogador.js';
@@ -49,6 +50,7 @@ function painelInimigo(x) {
       <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">Dano</button>
       <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">Cura</button>
     </div>` : ''}
+    ${htmlUsos(x).replace('class="pers-secao"', '')}
     ${completa ? condicoes(x) + fichaHtml : fichaHtml + condicoes(x)}
     ${htmlLado(x).replace('class="pers-secao"', '')}
     ${htmlParaJogadores(x).replace('class="pers-secao"', '')}
@@ -70,6 +72,7 @@ function painelPersonagem(x, p = pjPorUid(x.ref)) {
     ${htmlPvDoJogador(p.uid, 'mm-pv')}
     <h3>Passivas</h3>
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
+    ${x ? htmlUsos(x).replace('class="pers-secao"', '') : ''}
     ${x ? condicoes(x) : ''}
     ${p ? htmlFichaJogador(p) : ''}
     ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}

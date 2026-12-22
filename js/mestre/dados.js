@@ -7,6 +7,7 @@ import { normalizarMapa } from '../mapa/regras.js';
 import { guardarMapaDaCena } from './cenas-regras.js';
 import { ehProprio, normalizarConteudo, normalizarLista } from '../proprio/formato.js';
 import { proprioPorId } from '../proprio/acervo.js';
+import { normalizarUsos } from './usos.js';
 import { DA_CAMPANHA, fotoSegura, limparIds } from '../nucleo/ids.js';
 
 export const CH_INDICE = 'ficha-dnd:campanhas';
@@ -71,7 +72,10 @@ export function normalizarCamp(c) {
     mesa: c.mesa?.sala ? { sala: txt(c.mesa.sala), codigo: txt(c.mesa.codigo), vence: Number(c.mesa.vence) || 0, entrada: c.mesa.entrada !== false, ligacoes: Object.fromEntries(Object.entries(c.mesa.ligacoes || {}).map(([k, v]) => [k, txt(v)])) } : null,
     sessaoAtual: txt(c.sessaoAtual), // sessão mostrada na mesa do computador (vazio: a próxima não jogada)
     proprio: normalizarLista(c.proprio), // monstros próprios que a campanha usa (vão junto no backup)
-    pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))).map((p, i) => ({ ...p, foto: fotoSegura(p.foto), stat: normalizarConteudo(lista(c.pjs)[i]?.stat) })),
+    pjs: lista(c.pjs).map(({ usos, stat, ...p }) => {
+      const pj = pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])));
+      return { ...pj, foto: fotoSegura(pj.foto), stat: normalizarConteudo(stat), ...(usos ? { usos: normalizarUsos(usos) } : {}) };
+    }),
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
@@ -86,6 +90,7 @@ export function normalizarCamp(c) {
         ordem: Number(x.ordem) || 0,
         aliado: x.tipo !== 'pj' && Boolean(x.aliado), // criatura que luta do lado do grupo
         oculto: Boolean(x.oculto), apelido: txt(x.apelido), // o que os jogadores veem na sessão ao vivo
+        ...(x.gastos ? { gastos: Object.fromEntries(Object.entries(x.gastos).map(([k, v]) => [k, Number(v) || 0])) } : {}),
         ...(x.tipo !== 'pj' && normalizarConteudo(x.ed) ? { ed: normalizarConteudo(x.ed) } : {}), // cópia editada no combate
       })),
     },

@@ -71,8 +71,10 @@ const idsMagia = (v) => (Array.isArray(v) ? v.filter(idMagia).slice(0, 60) : [])
 // ---------- um molde por categoria ----------
 
 const bloco = { n: linha(100), d: texto(3000) };
+/** Bloco de criatura: com o contador de usos, opcional (0 = sem contador). */
+const blocoCriatura = { ...bloco, usos: numero(0, 20) };
 const acao = {
-  ...bloco, acerto: numero(-10, 30, null), dano: dados, tipo: linha(60),
+  ...blocoCriatura, acerto: numero(-10, 30, null), dano: dados, tipo: linha(60),
   cd: numero(1, 40, null), salva: um(['', ...ATRS]), rec: (v) => (/^[2-6](-6)?$/.test(String(v ?? '')) ? String(v) : ''),
 };
 const conjuracao = (v) => {
@@ -107,7 +109,7 @@ const MOLDES = {
     atr: (v) => Object.fromEntries(ATRS.map((a) => [a, numero(1, 30, 10)(ehObjeto(v) ? v[a] : null)])),
     salv: porAtributo(-10, 30), pericias: linha(300), vulner: linha(300), resistencias: linha(400), imunidades: linha(400), imunCond: linha(300),
     sentidos: linha(300), idiomas: linha(300), nd: (v) => (NDS.includes(Number(v)) && v !== '' && v !== null && typeof v !== 'object' ? Number(v) : 0),
-    tracos: lista(bloco), acoes: lista(acao), bonus: lista(bloco), reacoes: lista(bloco), lendN: numero(0, 10), lendarias: lista(bloco), conj: conjuracao,
+    tracos: lista(blocoCriatura), acoes: lista(acao), bonus: lista(blocoCriatura), reacoes: lista(blocoCriatura), lendN: numero(0, 10), lendarias: lista(blocoCriatura), conj: conjuracao,
   },
 };
 

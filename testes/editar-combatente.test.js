@@ -39,3 +39,25 @@ test('a cópia editada sobrevive ao salvar e carregar a campanha', () => {
   const c = normalizarCamp({ id: 'c', combate: { lista: [x] } });
   assert.equal(c.combate.lista[0].ed.ca, 18);
 });
+
+const { M } = await import('../js/mestre/estado.js');
+const { contadoresDe, gastar, sugerirUsos, normalizarUsos } = await import('../js/mestre/usos.js');
+
+test('contador sai do texto "N/dia" ou da recarga, sem trocar o que já foi posto', () => {
+  const f = sugerirUsos({ tracos: [{ n: 'Resistência Lendária (3/dia)' }, { n: 'Faro' }], acoes: [{ n: 'Sopro', rec: '5-6' }, { n: 'Grito (2/dia)', usos: 1 }] });
+  assert.deepEqual([f.tracos[0].usos, f.tracos[1].usos, f.acoes[0].usos, f.acoes[1].usos], [3, undefined, 1, 1]);
+});
+
+test('cada combatente gasta os próprios usos; o do personagem fica no cartão', () => {
+  const x = ferido();
+  const antes = rascunhoDe(x, null);
+  aplicarEdicao(x, antes, { ...antes, tracos: [{ n: 'Fuga', d: '', usos: 2 }] });
+  gastar(x, 'Fuga', 1); gastar(x, 'Fuga', 1); gastar(x, 'Fuga', 1);
+  assert.equal(contadoresDe(x)[0].gasto, 2);
+  M.camp = normalizarCamp({ id: 'c', pjs: [{ uid: 'p', nome: 'Bruna', usos: [{ id: 'f', n: 'Fúria', max: 3 }] }], combate: { lista: [x, { uid: 'b', tipo: 'pj', ref: 'p' }] } });
+  const pj = M.camp.combate.lista[1];
+  gastar(pj, 'f', 1);
+  assert.equal(M.camp.pjs[0].usos[0].gasto, 1);
+  assert.equal(M.camp.combate.lista[0].gastos.Fuga, 2);
+  assert.deepEqual(normalizarUsos([{ n: 'x', max: 99 }]).map((u) => u.max), [20]);
+});

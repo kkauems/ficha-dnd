@@ -110,7 +110,9 @@ function item(x) {
     </div>`;
 }
 
+const contador = (x, c) => numero(x, 'Contador de usos (opcional)', `${c}.usos`, { min: 0, max: 20, vazio: true, exemplo: 'Sem contador' });
 const texto = (x, c, exemplo) => `${linha(x, 'Nome', `${c}.n`, { exemplo })}${area(x, 'O que faz', `${c}.d`, { linhas: 3 })}`;
+const textoCriatura = (x, c, exemplo) => `${texto(x, c, exemplo)}${contador(x, c)}`;
 const acao = (x) => (c) => `
   ${linha(x, 'Nome', `${c}.n`, { exemplo: 'Ex.: Mordida' })}
   <div class="grade-2">
@@ -121,12 +123,13 @@ const acao = (x) => (c) => `
     ${numero(x, 'CD da resistência', `${c}.cd`, { min: 1, max: 40, exemplo: 'Se pedir teste' })}
     ${escolha(x, 'Resistência', `${c}.salva`, [['', 'Nenhuma'], ...ATRS])}
   </div>
-  ${area(x, 'Texto (alcance, efeitos)', `${c}.d`, { linhas: 3 })}`;
+  ${area(x, 'Texto (alcance, efeitos)', `${c}.d`, { linhas: 3 })}
+  ${contador(x, c)}`;
 
 function monstro(x) {
   const lista = (caminho, titulo, um, novo, exemplo) => grupo(caminho, titulo, `
     ${caminho === 'lendarias' ? numero(x, 'Ações lendárias por rodada', 'lendN', { min: 0, max: 10, vazio: true, exemplo: '3' }) : ''}
-    ${blocos(x, caminho, { nome: um, novo }, (c) => texto(x, c, exemplo))}`, x[caminho].length > 0, { resumo: x[caminho].length || '' });
+    ${blocos(x, caminho, { nome: um, novo }, (c) => textoCriatura(x, c, exemplo))}`, x[caminho].length > 0, { resumo: x[caminho].length || '' });
   const c = x.conj;
   return `
     ${nome(x, 'Ex.: Aranha de Cristal')}${danos}${sugestoes('pp-criaturas', TIPOS_CRIATURA)}
