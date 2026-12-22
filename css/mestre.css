@@ -110,6 +110,14 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-resumo { margin: 6px 0 0; color: var(--suave); font-size: var(--t-corpo-p); line-height: 1.45; white-space: pre-line; }
 .m-links { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); margin-top: var(--e-3); }
 .m-links .link { min-height: 44px; }
+/* Contadores de usos: na ficha do combatente e no cartão do personagem. */
+.m-usos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.m-usos li { display: grid; grid-template-columns: 1fr auto minmax(3.5em, auto) auto; align-items: center; gap: var(--e-2); }
+.m-usos li span { min-width: 0; overflow-wrap: anywhere; }
+.m-usos b { text-align: center; }
+.m-usos .icone:disabled { opacity: .4; }
+.m-usos-cartao { display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; }
+.m-uso-campos { display: grid; grid-template-columns: 1fr 72px auto; gap: var(--e-2); align-items: end; align-self: stretch; }
 /* O que o Diário guardou sozinho: hora, texto que dá para corrigir e o ✕. */
 .m-fatos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
 .m-fatos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; }

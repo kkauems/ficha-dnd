@@ -6,6 +6,7 @@ import { pjNovo, salvarCamp, mudou } from './dados.js';
 import { abrirFolha, fecharFolha } from './folha.js';
 import { copiarFoto } from './retrato.js';
 import { cartaoConvite, botaoVerFicha } from './cartao-convite.js';
+import { htmlUsosDoCartao, editarUso } from './usos.js';
 
 const CAMPOS_PJ = [['ca', 'CA'], ['pvMax', 'PV máximo'], ['cd', 'CD de magia'], ['perc', 'Percepção passiva'], ['intu', 'Intuição passiva'], ['inv', 'Investigação passiva']];
 
@@ -39,6 +40,7 @@ function abaGrupo() {
         ${CAMPOS_PJ.map(([k, n]) => `<label class="campo"><span>${n}</span><input data-m-pj="${p.uid}" data-k="${k}" value="${esc(p[k])}" inputmode="numeric" autocomplete="off"></label>`).join('')}
       </div>
       <label class="campo m-espaco"><span>Notas (idiomas, vínculos, segredos)</span><textarea data-m-pj="${p.uid}" data-k="notas" rows="2">${esc(p.notas)}</textarea></label>
+      ${htmlUsosDoCartao(p)}
       ${p.atualizado ? `<p class="dica abaixo">Copiado da ficha em ${esc(p.atualizado)}.</p>` : ''}
       <div class="mv-acoes m-espaco">${botaoVerFicha(p.uid)}<button type="button" class="link perigo-texto" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button></div>
       </details>
@@ -97,6 +99,13 @@ editor((el, ev) => {
   if (!el.dataset?.mPj) return false;
   const p = pjPorUid(el.dataset.mPj);
   if (!p) return true;
+  if (el.dataset.uso) {
+    editarUso(p, el.dataset.uso, el.dataset.k, el.value);
+    salvarCamp();
+    // Sem redesenhar: trocaria o campo em que a pessoa acabou de tocar. Só o número volta ao limite.
+    if (ev.type === 'change' && el.dataset.k === 'max') el.value = p.usos.find((u) => u.id === el.dataset.uso)?.max || '';
+    return true;
+  }
   p[el.dataset.k] = el.value;
   if (el.dataset.k === 'nome') {
     for (const x of M.camp.combate.lista) if (x.ref === p.uid) x.nome = el.value || 'Sem nome';

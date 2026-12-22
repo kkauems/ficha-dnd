@@ -8,6 +8,7 @@ import { textoND, xpDoND } from '../dados/xp-nd.js';
 import { esc, acao } from './estado.js';
 import { mudou } from './dados.js';
 import { adicionarMonstros } from './combate.js';
+import { sugerirUsos } from './usos.js';
 import { adicionarAoEncontro } from './encontros.js';
 import { abrirFolha, fecharFolha, carregarMonstros } from './folha.js';
 
@@ -17,7 +18,7 @@ let destino = null; // a janela de onde o PDF veio: encontro ou combate, lado e 
 
 function rascunho(m) {
   const antigo = listarProprios('monstro').find((x) => x.pacote === PACOTE && x.nome === m.nome);
-  return normalizarConteudo({ ...m, id: antigo?.id || novoIdProprio(), categoria: 'monstro', pacote: PACOTE, em: Date.now() });
+  return normalizarConteudo({ ...sugerirUsos(m), id: antigo?.id || novoIdProprio(), categoria: 'monstro', pacote: PACOTE, em: Date.now() });
 }
 
 async function adicionar(x, item) {

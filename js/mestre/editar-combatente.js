@@ -11,6 +11,7 @@ import { mudou } from './dados.js';
 import { baseDoNome } from './entradas.js';
 import { carregarFichas, fichaDe } from './ficha-criatura.js';
 import { abrirFolha, carregarMonstros } from './folha.js';
+import { sugerirUsos } from './usos.js';
 
 /** Registro curto da criatura de um combatente: a cópia editada ou a da lista de monstros. */
 export function criaturaDe(x) {
@@ -22,7 +23,7 @@ export function criaturaDe(x) {
 export function rascunhoDe(x, ficha) {
   const base = ficha || { ...novoConteudo('monstro'), atr: { ...novoConteudo('monstro').atr, des: 10 + 2 * x.desIni } };
   return normalizarConteudo({
-    ...base, id: novoIdProprio(), categoria: 'monstro', nome: x.nome, pacote: '', autor: '', em: Date.now(),
+    ...(x.ed ? base : sugerirUsos(base)), id: novoIdProprio(), categoria: 'monstro', nome: x.nome, pacote: '', autor: '', em: Date.now(),
     ca: x.ca === '' ? base.ca : parseInt(x.ca, 10) || base.ca, pv: x.pvMax || base.pv,
   });
 }
@@ -83,7 +84,7 @@ async function editarCopia(id) {
   await Promise.all([carregarMonstros(), carregarFichas()]);
   const ficha = fichaDe(M.monstros?.find((m) => m.id === id));
   if (!ficha) return toast('Não consegui carregar a ficha desta criatura. Tente de novo.', 'erro');
-  conferirRascunho(normalizarConteudo({ ...ficha, id: novoIdProprio(), categoria: 'monstro', pacote: '', autor: '', em: Date.now() }), {
+  conferirRascunho(normalizarConteudo({ ...sugerirUsos(ficha), id: novoIdProprio(), categoria: 'monstro', pacote: '', autor: '', em: Date.now() }), {
     sub: 'A criatura do livro continua igual: a sua cópia entra na lista quando você salvar.',
     botao: 'Salvar minha cópia',
     confirmar: (x) => {
