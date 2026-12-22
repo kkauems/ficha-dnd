@@ -55,7 +55,7 @@ function desenharPersonagens() {
         <button type="button" class="pers-abrir" data-acao="abrir-personagem" data-id="${f.id}" ${atual ? 'aria-current="true"' : ''}>
           ${foto ? `<img src="${foto}" alt="">` : `<span class="pers-inicial">${inicial}</span>`}
           <span class="pers-texto">
-            <strong>${esc(f.nome || 'Sem nome')}</strong>
+            <strong${f.nome ? ' data-sem-traducao' : ''}>${esc(f.nome || 'Sem nome')}</strong>
             <small>${esc(resumoPersonagem(f))}</small>
             <small>${atual ? 'Aberto agora · ' : ''}PV ${f.pv.atual}/${f.pv.max} · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
           </span>

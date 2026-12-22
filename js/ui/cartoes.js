@@ -1,4 +1,5 @@
 // Cartões recolhíveis: toque no título mostra ou esconde o conteúdo. Também põe os cartões na ordem salva.
+import { textoDoNo, textoOriginal } from '../idioma/original.js';
 import { abaAtual } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
 import { ajustarAlturas } from '../nucleo/campos.js';
@@ -7,7 +8,7 @@ import { ordemSalva, ordenarPor } from './ordem.js';
 
 const CHAVE_CARTOES = 'ficha-dnd:cartoes';
 const estadoCartoes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_CARTOES)) || {}; } catch { return {}; } })();
-const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
 
 /** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
 function comecaRecolhido(aba, titulo, sec) {
@@ -22,7 +23,7 @@ function comecaRecolhido(aba, titulo, sec) {
 function marcarCartoes(painel) {
   let semTitulo = 0;
   for (const sec of $$(':scope > section.cartao', painel)) {
-    const titulo = sec.dataset.cartao ? $(':scope > h2 > .h2-titulo', sec)?.textContent.trim() || sec.dataset.cartao.slice(abaAtual.length + 1) : '';
+    const titulo = sec.dataset.cartao ? textoOriginal($(':scope > h2 > .h2-titulo', sec) || sec.ownerDocument.createTextNode('')).trim() || sec.dataset.cartao.slice(abaAtual.length + 1) : '';
     sec.dataset.ordem = sec.dataset.cartao ? sec.dataset.cartao.slice(abaAtual.length + 1) : `sem-titulo-${semTitulo++}`;
     const rotulos = $$('small, .campo > span', sec).map((e) => e.firstChild?.textContent?.trim()).filter(Boolean).slice(0, 3);
     sec.dataset.nomeOrdem = titulo || (rotulos.length ? rotulos.join(', ') : 'Cartão sem título');
