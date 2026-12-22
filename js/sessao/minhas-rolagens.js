@@ -73,6 +73,7 @@ export function criarMinhas(chave) {
       mudar(lista);
     },
     acoes: () => acoes,
+    chegou: (id) => Boolean(confirmado.segredos?.includes(id)),
     agir(a) {
       acoes = [a, ...acoes].slice(0, LIMITE_ACOES);
       mudar(lista);

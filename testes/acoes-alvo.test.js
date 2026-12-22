@@ -38,3 +38,21 @@ test('o resultado volta sem CA nem PV, e o pedido de acerto leva o alvo', () => 
   assert.ok(!('cd' in p));
   assert.ok(!('alvo' in lerPedido({ id: 'p', tipo: 'teste', q: 'resist:des', alvo: 'm1' })));
 });
+
+const { curaNoCirculo } = await import('../js/magias/cura.js');
+
+test('cura, condição e teste de resistência passam pela conferência', () => {
+  const cura = novaAcao({ tipo: 'cura', alvo: 'c1', nome: 'Curar Ferimentos', qtd: '9' });
+  assert.deepEqual([cura.tipo, cura.qtd], ['cura', 9]);
+  assert.equal(novaAcao({ tipo: 'cond', alvo: 'm1', nome: 'Imobilizar', cond: 'paralisado' }).cond, 'paralisado');
+  assert.equal(novaAcao({ tipo: 'cond', alvo: 'm1', nome: 'x', cond: 'inventada' }), null);
+  const bola = novaAcao({ ...base, nome: 'Bola de Fogo', cd: 15, atr: 'des' });
+  assert.deepEqual([bola.cd, bola.atr, bola.tipo], [15, 'des', undefined]);
+});
+
+test('dados de cura sobem com o círculo e levam o modificador', () => {
+  assert.equal(curaNoCirculo('cure-wounds', 1, 1, 3), '1d8+3');
+  assert.equal(curaNoCirculo('healing-word', 1, 3, -1), '3d4-1');
+  assert.equal(curaNoCirculo('mass-cure-wounds', 5, 6, 0), '4d8');
+  assert.equal(curaNoCirculo('fireball', 3, 3, 3), '');
+});

@@ -2,13 +2,13 @@
 import { htmlMapa } from '../mapa/desenho.js';
 import { registrar } from '../nucleo/acoes.js';
 import { desenhar } from '../nucleo/estado.js';
-import { $ } from '../nucleo/utilidades.js';
+import { $, esc } from '../nucleo/utilidades.js';
 import { lerPersonagem } from '../armazenamento.js';
 import { S } from '../sessao/jogador.js';
 import { MAPA, aoMudarMapa } from '../sessao/mapa-jogador.js';
 import { toast } from '../interface.js';
 import { movimento } from '../sessao/turno.js';
-import { meu, minhaAgora, movimentoDoTurno, mover } from '../sessao/turno-jogador.js';
+import { meu, minhaAgora, movimentoDoTurno, mover, estadoDoMovimento, comPendente } from '../sessao/turno-jogador.js';
 
 const ZOOM_MAX = 5;
 const est = { zoom: 1, nomes: false, x: 0, y: 0, movendo: false };
@@ -18,7 +18,9 @@ const minha = (x) => Boolean(x.conta) && x.conta === S.conta;
 function quadro() {
   const { mapa, quem } = MAPA.dados;
   const foto = lerPersonagem(S.dados.ficha)?.historia?.foto || '';
-  return htmlMapa(mapa, quem.map((x) => (minha(x) ? { ...x, nome: `${x.nome} (você)` } : x)), {
+  const espera = Boolean(estadoDoMovimento()?.casa);
+  const eu = (x) => ({ ...x, nome: `${x.nome} (você${espera ? ', esperando o mestre' : ''})`, pendente: espera });
+  return htmlMapa(comPendente(mapa), quem.map((x) => (minha(x) ? eu(x) : x)), {
     leitura: true, url: MAPA.url, zoom: est.zoom, vez: S.mesa?.emCombate ? S.mesa.vez : '', foto: (x) => (minha(x) ? foto : ''),
   });
 }
@@ -31,6 +33,7 @@ export function cartaoMapaSessao() {
       <h2>Mapa <small>cada quadrado vale 1,5 m</small></h2>
       ${quadro()}
       ${est.movendo && podeMover() ? '<p class="dica">Toque na casa de destino.</p>' : ''}
+      ${avisoDoMovimento()}
       <div class="sv-mapa-barra">
         ${podeMover() ? `<button type="button" class="botao pequeno ${est.movendo ? 'destaque' : ''}" data-acao="sessao-mapa-mover" aria-pressed="${est.movendo}">Mover</button>` : ''}
         <button type="button" class="botao pequeno" data-acao="sessao-mapa-nomes" aria-pressed="${est.nomes}">Nomes</button>
@@ -38,6 +41,12 @@ export function cartaoMapaSessao() {
         <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="mais" aria-label="Aproximar" ${est.zoom >= ZOOM_MAX ? 'disabled' : ''}>+</button>
       </div>
     </section>`;
+}
+
+/** Por que a peça ainda não andou (ou não vai andar). */
+export function avisoDoMovimento() {
+  const e = estadoDoMovimento();
+  return e ? `<p class="sv-mov-aviso ${e.casa ? '' : 'nao'}" role="status">${esc(e.aviso)}</p>` : '';
 }
 
 const area = () => $('.sv-mapa .mapa-area');
@@ -86,9 +95,12 @@ document.addEventListener('click', (ev) => {
   const { mapa } = MAPA.dados;
   const r = quadro.getBoundingClientRect();
   const casa = [Math.floor(((ev.clientX - r.left) / r.width) * mapa.col), Math.floor(((ev.clientY - r.top) / r.height) * mapa.lin)];
-  const m = movimento(mapa, meu().id, casa, movimentoDoTurno().resta);
+  const m = movimento(comPendente(mapa), meu().id, casa, movimentoDoTurno().resta);
   if (m.erro !== undefined) { if (m.erro) toast(m.erro, 'aviso'); return; }
   mover(m.casa, m.passos);
   est.movendo = false;
   desenhar();
+  // O aviso muda sozinho se o mestre demorar.
+  setTimeout(desenhar, 1500);
+  setTimeout(desenhar, 9000);
 });

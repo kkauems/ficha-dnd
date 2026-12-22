@@ -215,6 +215,7 @@
 ["Descanso longo feito(.*?)(.*?)", "Long rest done$1$2"],
 ["\\+(.*?) m de deslocamento", "+$1 m speed"],
 ["\\((.*?) nos temporários\\)", "($1 from temporary)"],
+["Resistência de (FOR|DES|CON|INT|SAB|CAR), CD (\\d+)\\.?", "$1 saving throw, DC $2"],
 ["Resistência de(?: (.*?))?", "$1 resistance"],
 ["Efeitos ativos(?: (.*?))?", "Active effects $1"],
 ["resistência de(?: (.*?))?", "$1 save"],
@@ -441,5 +442,9 @@
 ["CD (\\d+)(.*?)", "DC $1$2"],
 ["ND (\\d+)", "CR $1"],
 ["PV (\\d+)", "HP $1"],
-["(.*) ↗", "$1 ↗"]
+["(.*) ↗", "$1 ↗"],
+["Cura \\((.*)\\)", "Healing ($1)"],
+["Condição: (.*)", "Condition: $1"],
+["Falhou: (\\d+) de dano\\. Caiu", "Failed: $1 damage. Down"],
+["Passou: (\\d+) de dano\\. Caiu", "Passed: $1 damage. Down"]
 ]

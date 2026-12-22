@@ -1,6 +1,6 @@
 // O mestre na sessão ao vivo: teste que o jogador rola, e dano, cura e condições que entram direto na ficha.
 // Uso: node testes/firestore/pedidos-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao, ate } = require('./apoio-navegador.js');
 
 /** Os próximos d20 desta pessoa saem com este valor. */
 const viciar = (p, valor) => p.evaluate((v) => { crypto.getRandomValues = (a) => { a.fill(v - 1); return a; }; }, valor);
@@ -60,8 +60,8 @@ roteiro('pedidos', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   assert.deepEqual([await pv(ana), await pv(bia)], [33, 15]);
   await m.locator('.mv-pessoa', { hasText: 'PV 33/40' }).waitFor();
   await grupo('15 de dano').locator('[data-m="vivo-desfazer"]').click();
-  await bia.waitForFunction(async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual === 30);
-  await ana.waitForFunction(async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual === 40);
+  await ate(bia, async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual === 30);
+  await ate(ana, async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual === 40);
   ok('o dano entra direto, com a metade escolhida pelo mestre, e ele pode desfazer');
 
   await m.locator('.mm-card, .m-info').filter({ hasText: 'Lia' }).first().click();

@@ -7,6 +7,8 @@ import { acoesEnviadas } from '../sessao/acoes-jogador.js';
 import { COMUNS, METROS, emMetros } from '../sessao/turno.js';
 import { meu, minhaAgora, turnoAtual, mudarTurno, movimentoDoTurno, terminarTurno } from '../sessao/turno-jogador.js';
 import { MAPA } from '../sessao/mapa-jogador.js';
+import { avisoDoMovimento } from './sessao-mapa.js';
+import './sessao-magia.js';
 
 const pilula = (acao, v, rotulo, ligado) => `<button type="button" class="tag todas" data-acao="${acao}" data-v="${v}" aria-pressed="${ligado}">${rotulo}</button>`;
 const noMapa = () => Boolean(MAPA.dados?.mapa.pecas[meu()?.id]);
@@ -22,6 +24,7 @@ export function cartaoTurno() {
     <section class="cartao sv-turno">
       <h2>Seu turno</h2>
       <p class="sv-mov">Movimento: <b>${emMetros(resta)}</b> <small>de ${emMetros(total)}</small></p>
+      ${avisoDoMovimento()}
       ${noMapa() ? '<p class="dica">Para andar, toque em “Mover” no mapa.</p>' : `<div class="botoes">
         <button type="button" class="botao pequeno" data-acao="turno-andar" data-v="1" ${resta < METROS ? 'disabled' : ''}>Andei ${emMetros(METROS)}</button>
         <button type="button" class="botao pequeno" data-acao="turno-andar" data-v="-1" ${t.manual ? '' : 'disabled'}>Voltar</button></div>`}
@@ -32,6 +35,7 @@ export function cartaoTurno() {
       </div>
       <details class="sv-comuns" data-chave="turno-comuns"><summary>Disparada, Esquivar e outras ações</summary>
         <div class="tags">${COMUNS.map(([id, nome]) => pilula('turno-comum', id, nome, t.acao === id)).join('')}</div></details>
+      <button type="button" class="botao largo" data-acao="usar-em-alguem">Curar, pôr condição ou usar em alguém</button>
       ${fim && !fim.res ? '<p class="dica">Esperando o mestre passar a vez.</p>' : ''}
       ${fim?.res ? `<p class="dica">${fim.res}.</p>` : ''}
       <button type="button" class="botao largo destaque" data-acao="turno-fim">${fim && !fim.res ? 'Avisar de novo' : 'Terminar turno'}</button>

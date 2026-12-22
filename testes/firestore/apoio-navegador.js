@@ -94,6 +94,14 @@ exports.login = async (p, email) => {
   await p.click('[data-acao="nuvem-entrar"]');
   await p.getByText('Conectada como').first().waitFor();
 };
+/** waitForFunction não espera predicado assíncrono: repete até valer. */
+exports.ate = async (p, fn) => {
+  for (let i = 0; i < 100; i++) {
+    if (await p.evaluate(fn)) return;
+    await p.waitForTimeout(200);
+  }
+  throw new Error(`não aconteceu: ${fn}`);
+};
 exports.abaSessao = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.locator('[role=tab][data-aba="sessao"]').evaluate((b) => b.click()); }; // um aviso pode estar por cima
 exports.abaMesa = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.locator('[role=tab][data-aba="mesa"]').evaluate((b) => b.click()); };
 exports.entrar = async (p, codigo) => { await p.fill('#sv-codigo', codigo); await p.click('[data-acao="sessao-entrar"]'); };
