@@ -70,7 +70,7 @@ function atacar(linha, ficha) {
   return {
     uid: novoUid(), nome: nome.slice(0, 60), atr, prof: total === null,
     bonus: total === null ? 0 : total - mod,
-    dano: dado ? dado[1] : '', tipoDano: '', somarMod: /\+\s*(dest|des|for|mod)/i.test(texto) || false,
+    dano: dado ? dado[1] : '', tipoDano: texto.match(/ácido|contundente|cortante|elétrico|fogo$|força$|frio|necrótico|perfurante|psíquico|radiante|trovão|veneno$/i)?.[0].toLowerCase() || '', somarMod: /\+\s*(dest|des|for|mod)/i.test(texto) || false,
     bonusDano: dado && dado[2] ? Number(dado[2]) : 0,
     descricao: texto,
   };
