@@ -1,18 +1,22 @@
 // Escolhas de classe e raça (invocações, metamagia, estilos de luta, ancestralidade...)
 // mostradas na aba Características, e a escolha delas na janela de escolher (abrir-opcoes, es-opcao).
 import { GRUPOS_OPCOES, ANCESTRAIS } from '../dados/opcoes.js';
+import { subclassePorId } from '../dados/subclasses.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { classePorUid, nomeClasse, get } from '../nucleo/calculos.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { escolha, abrirEscolha, itemEscolha, desenharEscolha, registrarLista } from '../nucleo/janela-escolha.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
+import { grupoTrocado } from '../nucleo/opcionais.js';
 
 /** Grupos de escolha que valem para uma classe da ficha agora. */
 export function gruposDaClasse(c) {
   const n = Number(c.nivel) || 0;
-  return GRUPOS_OPCOES.filter((g) => g.classe === c.classe && (!g.sub || g.sub === c.subclasse) && g.qtd(n, c) > 0);
+  return GRUPOS_OPCOES.filter((g) => g.classe === c.classe && (!g.sub || g.sub === c.subclasse) && g.qtd(n, c) > 0
+    && (!g.requer || (c.escolhas?.[g.requer[0]] || []).includes(g.requer[1]))
+    && mostrarCartao(g.fonte, c.escolhas?.[g.id]?.length) && !grupoTrocado(c, g.id));
 }
 export const gruposDaRaca = () => GRUPOS_OPCOES.filter((g) => g.raca && g.raca === ficha.racaId);
 export const grupoPorId = (id) => GRUPOS_OPCOES.find((g) => g.id === id);
@@ -26,6 +30,7 @@ export function escolhasDe(grupo, classeUid) {
 export function bloqueioOpcao(x, c) {
   if (!c) return '';
   const n = Number(c.nivel) || 0;
+  if (x.sub && c.subclasse !== x.sub) return `Requer ${subclassePorId(c.classe, x.sub)?.nome || 'outra subclasse'}.`;
   if (x.nivel && n < x.nivel) return `Requer ${nomeClasse(c)} nível ${x.nivel}.`;
   if (x.pacto && !(c.escolhas?.pacto || []).includes(x.pacto)) {
     const p = grupoPorId('pacto').itens.find((i) => i.id === x.pacto);
@@ -46,14 +51,15 @@ export function blocoEscolhas(grupos, c) {
     const falta = qtd - itens.length;
     return `
       <div class="escolhas" data-g="${g.id}">
-        <h3>${esc(g.nome)} <small class="${falta < 0 ? 'excesso' : ''}">${itens.length}/${qtd}</small></h3>
+        <h3>${esc(g.nome)} <small class="${falta < 0 ? 'excesso' : ''}">${g.opcional ? esc(g.fonte) : `${itens.length}/${qtd}`}</small></h3>
+        ${g.opcional && !itens.length ? '<p class="dica">Regras a mais ou no lugar das originais. Combine com o mestre antes de usar.</p>' : ''}
         <ul class="lista-escolhas">${itens.map((x) => `
           <li>
             <div><b>${esc(x.nome)}</b><small>${esc(x.efeito)}${x.custo ? ` · ${x.custo} PF` : ''}</small>
               ${invalidos.includes(x) ? `<small class="aviso-lista">${esc(bloqueioOpcao(x, c))}</small>` : ''}</div>
             <button class="icone perigo" data-acao="tirar-opcao" data-g="${g.id}" data-classe="${uid}" data-id="${x.id}" aria-label="Remover ${esc(x.nome)}">✕</button>
           </li>`).join('')}</ul>
-        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}</button>` : ''}
+        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">${g.opcional ? '+ Característica opcional' : `+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}`}</button>` : ''}
         ${falta < 0 ? `<p class="dica">Você tem ${-falta} a mais do que o nível permite.</p>` : ''}
       </div>`;
   }).join('');
@@ -61,7 +67,7 @@ export function blocoEscolhas(grupos, c) {
 
 /** Texto curto das escolhas, para o PDF. */
 export function textoEscolhas(grupos, c) {
-  return grupos.map((g) => {
+  return grupos.filter((g) => !g.opcional).map((g) => {
     const nomes = escolhasDe(g, c?.uid || '').map((id) => g.itens.find((x) => x.id === id)?.nome).filter(Boolean);
     return nomes.length ? `<li><b>${esc(g.nome)}:</b> ${esc(nomes.join(', '))}</li>` : '';
   }).join('');
@@ -88,7 +94,7 @@ registrarLista('opcao', (confere, busca, { grupo, classeUid }) => {
   const c = classePorUid(classeUid);
   const atuais = escolhasDe(grupo, classeUid);
   return filtrarFontes(grupo.itens, atuais).filter((x) => confere(x.nome, x.efeito)).map((x) => itemEscolha('es-opcao', x.id, x.nome,
-    `${x.efeito}${x.custo ? ` (${x.custo} ${x.custo === 1 ? 'ponto' : 'pontos'} de feitiçaria)` : ''}`,
+    `${x.efeito}${x.custo ? ` (${x.custo} ${x.custo === 1 ? 'ponto' : 'pontos'} de feitiçaria)` : ''}${x.fonte ? ` · ${x.fonte}` : ''}`,
     { feito: atuais.includes(x.id), bloqueio: bloqueioOpcao(x, c) })).join('');
 });
 
@@ -113,7 +119,7 @@ function escolherOpcao(id) {
   }
   salvarAgora(ficha);
   desenhar();
-  if (lista.length >= qtd) $('#escolha').close();
+  if (lista.length >= qtd || (grupo.opcional && !grupo.itens.some((x) => !lista.includes(x.id) && !bloqueioOpcao(x, c)))) $('#escolha').close();
   else desenharEscolha();
   toast(`${grupo.itens.find((x) => x.id === id)?.nome || 'Opção'} escolhida`, 'sucesso');
 }
@@ -125,7 +131,8 @@ registrar('abrir-opcoes', (alvo) => {
   const qtd = c ? g.qtd(Number(c.nivel) || 0, c) : g.qtd(get('nivelTotal'));
   return abrirEscolha('opcao', {
     grupo: g, classeUid: alvo.dataset.classe || '', titulo: g.nome,
-    sub: `${c ? `${nomeClasse(c)} nível ${c.nivel}` : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
+    sub: g.opcional ? `${g.fonte}. As que trocam uma característica original a tiram da lista; remover traz a original de volta.`
+      : `${c ? `${nomeClasse(c)} nível ${c.nivel}` : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
   });
 });
 registrar('es-opcao', (alvo) => escolherOpcao(alvo.dataset.id));

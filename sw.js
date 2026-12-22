@@ -80,6 +80,7 @@ const ARQUIVOS = [
   './js/abas/habilidades-usos.js',
   './js/nucleo/habilidades.js',
   './js/nucleo/usos.js',
+  './js/nucleo/opcionais.js',
   './js/abas/escolhas.js',
   './js/abas/talentos.js',
   './js/abas/ferramentas.js',
