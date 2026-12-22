@@ -274,7 +274,7 @@ const ARQUIVOS = {
   './js/tema.js': '73c33c7fd8',
   './js/ui/anunciar.js': '5fdde9cf67',
   './js/ui/atualizacao.js': '19d215c9cc',
-  './js/ui/cartoes.js': '4f977545ae',
+  './js/ui/cartoes.js': '2ce2c8832b',
   './js/ui/colunas.js': '7e5c2b6b78',
   './js/ui/computador.js': '3bcdae30f0',
   './js/ui/edicao.js': '61a9e306ea',
