@@ -1,9 +1,8 @@
-// Pedidos do mestre no aparelho do jogador: guarda os que chegaram e responde. Nada muda na ficha até a pessoa
-// tocar no botão. Também as cartas e pistas que ele mostrou. As telas ficam em js/abas/sessao-pedidos.js e sessao-pistas.js.
-import { ficha, salvarAgora } from '../nucleo/estado.js';
-import { mudarPV } from '../combate/vida.js';
+// O que o mestre manda, no aparelho do jogador: o teste espera ser rolado; dano, cura, condição e entrega entram
+// direto na ficha e a resposta vai sozinha. Também as cartas e pistas que ele mostrou. As telas ficam em js/abas/sessao-pedidos.js e sessao-pistas.js.
+import { ficha, quandoTrocarFicha } from '../nucleo/estado.js';
 import { rolarTeste } from '../dados-rolagem/rolagem.js';
-import { receberEntrega } from './entregas.js';
+import { entrarNaFicha } from './do-mestre.js';
 import { lerImagem } from './mapa.js';
 import { lerPedidos } from './pedidos.js';
 import { minhas } from './rolagens-jogador.js';
@@ -11,6 +10,7 @@ import { minhas } from './rolagens-jogador.js';
 let recebidos = [];
 let pistas = [];
 let buscar = null; // (id da pista) → texto da imagem publicada
+let daSessao = () => ''; // id da ficha que está na sessão
 const imagens = new Map(); // id da pista → data URL já baixada
 let conhecidos = null; // ids já avisados; null antes da primeira leitura
 let ouvinte = () => {};
@@ -23,12 +23,16 @@ export const pendentes = () => recebidos.filter((p) => !minhas.respondeu(p.id));
 /** As cartas e pistas, da mais nova para a mais antiga, com `nova` nas que a pessoa ainda não abriu. */
 export const pistasRecebidas = () => pistas.map((p) => ({ ...p, nova: !minhas.respondeu(p.id) })).reverse();
 
-export function abrirPedidos(imagemDaPista) { buscar = imagemDaPista; }
+export function abrirPedidos(imagemDaPista, fichaDaSessao) {
+  buscar = imagemDaPista;
+  daSessao = fichaDaSessao;
+}
 export function receberPedidos(texto) {
   ({ pedidos: recebidos, pistas } = lerPedidos(texto));
   const nova = (p) => !conhecidos?.has(p.id);
   const novos = [pendentes().filter(nova), pistasRecebidas().filter((p) => p.nova && nova(p))];
   conhecidos = new Set([...(conhecidos || []), ...recebidos.map((p) => p.id), ...pistas.map((p) => p.id)]);
+  aplicarDoMestre();
   ouvinte(...novos);
 }
 export function esquecerPedidos() {
@@ -44,34 +48,26 @@ export function rolarPedido(id) {
   if (!p) return;
   const [tipo, arg] = p.q.split(':');
   rolarTeste(tipo, arg, { pedido: p.id, doMestre: p.modo, segredo: p.seg });
-  ouvinte([], []);
+  ouvinte([], [], []);
 }
-/** Aplica o valor inteiro ou a metade, na ficha aberta. */
-export function aplicarPedido(id, metade) {
-  const p = achar(id);
-  if (!p) return;
-  const antes = Number(ficha.pv.atual) || 0;
-  const qtd = metade ? Math.floor(p.qtd / 2) : p.qtd;
-  if (qtd && !mudarPV(p.tipo, qtd)) return; // morto não recebe cura: o pedido continua esperando
-  const valor = p.tipo === 'cura' ? (Number(ficha.pv.atual) || 0) - antes : qtd;
-  minhas.responder(id, 'sim', { v: valor });
-  ouvinte([], []);
-}
-/** Põe as moedas e os itens na ficha aberta. Devolve o pedido, ou null se ele já saiu. */
-export function pegarEntrega(id) {
-  const p = achar(id);
-  if (!p) return null;
-  receberEntrega(ficha, p);
-  salvarAgora(ficha);
-  minhas.responder(id, 'sim');
-  ouvinte([], []);
-  return p;
-}
-export function recusarPedido(id) {
+/** O resultado do dado da mesa, no lugar de rolar no app. */
+export function responderTeste(id, valor) {
   if (!achar(id)) return;
-  minhas.responder(id, 'nao');
-  ouvinte([], []);
+  minhas.responder(id, 'sim', { v: valor });
+  ouvinte([], [], []);
 }
+
+/** Tudo o que não é teste entra na ficha da sessão assim que ela está aberta. Devolve quantos entraram. */
+export function aplicarDoMestre() {
+  if (ficha.id !== daSessao()) return 0;
+  const lista = pendentes().filter((p) => p.tipo !== 'teste');
+  for (const p of lista) {
+    const { f, v } = entrarNaFicha(p);
+    minhas.responder(p.id, f, { v });
+  }
+  return lista.length;
+}
+quandoTrocarFicha(() => { if (aplicarDoMestre()) ouvinte([], [], []); });
 
 /** Marca a pista como vista (o mestre fica sabendo). */
 export function verPista(id) {

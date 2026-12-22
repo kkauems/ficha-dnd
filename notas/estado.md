@@ -113,6 +113,10 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Até as 5 da manhã, notas e combates entram no registro de ontem, se houver: a sessão que passa da meia-noite é uma só.
 - Testes: testes/registro.test.js.
 
+## O que o mestre faz entra direto (22/12/2026)
+- Pedido do Kauê: o jogador não aceita nem corta pela metade. Dano, cura, PV temporários, condição (botões do combatente) e entrega entram na ficha sozinhos (js/sessao/do-mestre.js); metade é o mestre que escolhe antes de mandar, e "Desfazer" reverte.
+- Cada pedido aplicado fica em `ficha.doMestre` (60 últimos): não entra duas vezes e dá para desfazer. Com outra ficha aberta, espera a ficha da sessão. Teste só é rolado pelo jogador (app ou total do dado da mesa).
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 

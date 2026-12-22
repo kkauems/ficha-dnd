@@ -31,12 +31,11 @@ roteiro('quedas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await Promise.all(J.map(({ p }) => p.locator('#rolagem .fechar-x').click()));
   ok('os quatro rolam a iniciativa pedida ao mesmo tempo e todas entram na ordem');
 
-  await darDano('Lia', 5);
-  await ana.locator('.sv-pedidos', { hasText: '5 de dano' }).waitFor();
+  // A rede cai antes de o dano chegar: ele entra quando ela volta, uma vez só.
   await nuvemFora(J[0]);
   await ana.locator('.sv-placar', { hasText: 'Sem internet' }).waitFor();
   await foto(ana, 'jogador-sem-internet');
-  await ana.click('[data-acao="pedido-aplicar"][data-v="tudo"]');
+  await darDano('Lia', 5);
   await ana.reload();
   await abaMesa(ana);
   await ana.locator('.sv-placar', { hasText: 'Sem internet' }).waitFor();
@@ -44,7 +43,7 @@ roteiro('quedas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await m.locator('#mv-rolagens .mv-pedido li', { hasText: 'Lia' }).filter({ hasText: 'levou 5' }).waitFor(LONGE);
   await m.locator('.mv-pessoa', { hasText: 'PV 25/30' }).waitFor({ state: 'attached' });
   await ana.locator('.sv-placar', { hasText: 'Sem internet' }).waitFor({ state: 'detached', ...LONGE });
-  ok('a jogadora responde sem internet, fecha o app, e a resposta chega quando a rede volta');
+  ok('o dano mandado a quem está sem internet entra quando a rede volta, mesmo fechando o app');
 
   await nuvemFora(M);
   await m.locator('.mv', { hasText: 'Sem internet' }).waitFor();
@@ -52,7 +51,7 @@ roteiro('quedas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await m.reload();
   await nuvemVolta(M);
   await abaMesa(bia);
-  await bia.locator('.sv-pedidos', { hasText: '7 de dano' }).waitFor(LONGE);
+  await m.locator('#mv-rolagens .mv-pedido li', { hasText: 'Thorin' }).filter({ hasText: 'levou 7' }).waitFor(LONGE);
   await m.locator('.mv h2 small', { hasText: '4 jogadores' }).waitFor();
   ok('o mestre pede sem internet, fecha o app, e o pedido chega depois; ninguém some da lista');
 

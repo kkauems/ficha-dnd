@@ -1,4 +1,4 @@
-// Pedidos do mestre na sessão ao vivo: teste, dano e cura que o jogador confirma na própria ficha, contra os emuladores.
+// O mestre na sessão ao vivo: teste que o jogador rola, e dano, cura e condições que entram direto na ficha.
 // Uso: node testes/firestore/pedidos-navegador.js <pasta do SDK de teste> [pasta das capturas]
 const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
 
@@ -53,28 +53,27 @@ roteiro('pedidos', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await foto(m, 'mandar-dano');
   await m.click('[data-m="vivo-mandar-pv"]');
   await abaMesa(bia);
-  await ana.locator('.sv-pedidos', { hasText: '7 de dano (fogo)' }).waitFor();
-  await bia.locator('.sv-pedidos', { hasText: '15 de dano (fogo)' }).waitFor();
-  await foto(bia, 'jogador-dano');
-  assert.equal(await pv(bia), 30);
-  await ana.click('[data-acao="pedido-aplicar"][data-v="tudo"]');
-  await bia.click('[data-acao="pedido-aplicar"][data-v="metade"]');
   await grupo('15 de dano').locator('li', { hasText: 'Lia' }).filter({ hasText: 'levou 7' }).waitFor();
-  await grupo('15 de dano').locator('li', { hasText: 'Thorin' }).filter({ hasText: 'levou 7' }).waitFor();
-  assert.deepEqual([await pv(ana), await pv(bia)], [33, 23]);
+  await grupo('15 de dano').locator('li', { hasText: 'Thorin' }).filter({ hasText: 'levou 15' }).waitFor();
+  await bia.locator('.cartao', { hasText: 'Do mestre' }).waitFor();
+  await foto(bia, 'jogador-dano');
+  assert.deepEqual([await pv(ana), await pv(bia)], [33, 15]);
   await m.locator('.mv-pessoa', { hasText: 'PV 33/40' }).waitFor();
-  ok('quem passou recebe metade, quem falhou o inteiro; só muda a ficha quando o jogador confirma, e ele pode levar metade');
+  await grupo('15 de dano').locator('[data-m="vivo-desfazer"]').click();
+  await bia.waitForFunction(async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual === 30);
+  await ana.waitForFunction(async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual === 40);
+  ok('o dano entra direto, com a metade escolhida pelo mestre, e ele pode desfazer');
 
   await m.locator('.mm-card, .m-info').filter({ hasText: 'Lia' }).first().click();
-  await m.fill('#vp-ja', '5'); await m.locator('[data-m="vivo-pv-ja"][data-t="cura"]').click();
+  await m.fill('#vp-ja', '5'); await m.locator('[data-m="vivo-pv-ja"][data-t="dano"]').click();
   await foto(m, 'mestre-ficha-pj');
   if (await m.locator('#mestre-folha').evaluate((d) => d.open)) await m.click('#mestre-folha .fechar-x');
-  await ana.locator('.sv-pedidos', { hasText: '5 de cura' }).waitFor();
-  assert.equal(await bia.locator('.sv-pedidos').count(), 0);
-  await ana.click('[data-acao="pedido-nao"]');
-  await grupo('5 de cura').getByText('não aplicou').waitFor();
-  assert.equal(await pv(ana), 33);
-  ok('a cura mandada pela ficha da Lia chega só a ela, e recusar não muda nada');
+  await grupo('5 de dano').getByText('levou').waitFor();
+  assert.deepEqual([await pv(ana), await pv(bia)], [35, 30]);
+  await Promise.all([ana.reload()]);
+  await ana.locator('.sv-placar').waitFor();
+  assert.equal(await pv(ana), 35);
+  ok('o dano mandado pela ficha da Lia chega só a ela e não entra de novo ao reabrir o app');
 
   if (await m.evaluate(() => innerWidth >= 1024)) {
     await m.evaluate(async () => { const [{ M }, a] = await Promise.all([import('./js/mestre/estado.js'), import('./js/mestre/area.js')]); M.visao = 'mapa'; M.area = new Set(); a.marcarSo(['cLia']); M.ctx.render(); });

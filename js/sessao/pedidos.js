@@ -1,9 +1,9 @@
-// Pedidos do mestre a um jogador na sessão ao vivo: teste, dano, cura, PV temporários e entregas. Só contas, sem rede nem tela.
-// O mestre nunca mexe na ficha: o pedido chega, e é o jogador quem rola ou aplica no aparelho dele.
-import { ATRIBUTOS, PERICIAS } from '../regras.js';
+// O que o mestre manda a um jogador na sessão ao vivo: teste, dano, cura, PV temporários, condição, entrega e o
+// desfazer. Só contas, sem rede nem tela. O teste o jogador rola; o resto entra direto na ficha (do-mestre.js).
+import { ATRIBUTOS, CONDICOES, PERICIAS } from '../regras.js';
 import { fraseDaEntrega, lerEntrega, lerPistas } from './entregas.js';
 
-const LIMITE = 12; // pedidos sem resposta que cabem no documento de cada jogador
+const LIMITE = 40; // sem resposta, no documento de cada jogador: quem está sem internet não perde nada
 const MODOS = { van: 'com vantagem', des: 'com desvantagem' };
 const txt = (v, n) => String(v ?? '').slice(0, n);
 const nome = (lista, id) => lista.find((x) => x.id === id)?.nome || '';
@@ -22,6 +22,8 @@ export function nomeDoTeste(q) {
 export function fraseDoPedido(p) {
   if (p.tipo === 'teste') return nomeDoTeste(p.q);
   if (p.tipo === 'item') return fraseDaEntrega(p);
+  if (p.tipo === 'cond') return `${p.on ? '' : 'sem '}${nome(CONDICOES, p.cond)}`;
+  if (p.tipo === 'desfaz') return 'desfazer';
   if (p.tipo === 'dano') return `${p.qtd} de dano${p.dt ? ` (${p.dt})` : ''}`;
   return p.tipo === 'cura' ? `${p.qtd} de cura` : `${p.qtd} PV temporários`;
 }
@@ -35,6 +37,8 @@ export function lerPedido(p) {
   if (!p || typeof p !== 'object' || !p.id) return null;
   const base = { id: txt(p.id, 40), tipo: p.tipo, em: Number(p.em) || 0 };
   if (p.tipo === 'teste') return nomeDoTeste(p.q) ? { ...base, q: String(p.q), modo: Object.hasOwn(MODOS, p.modo) ? p.modo : '', seg: Boolean(p.seg) } : null;
+  if (p.tipo === 'cond') return nome(CONDICOES, p.cond) ? { ...base, cond: String(p.cond), on: Boolean(p.on) } : null;
+  if (p.tipo === 'desfaz') return p.ref ? { ...base, ref: txt(p.ref, 40) } : null;
   if (p.tipo === 'item') { const e = lerEntrega(p); return e && { ...base, ...e }; }
   const qtd = Math.floor(Number(p.qtd));
   if (!['dano', 'cura', 'temp'].includes(p.tipo) || !(qtd >= 1 && qtd <= 9999)) return null;
@@ -55,6 +59,7 @@ export function resultadoDoPedido({ tipo, cd, resp }) {
   if (!resp) return { texto: 'esperando', valor: '', passou: null };
   if (resp.f === 'nao') return { texto: { teste: 'não rolou', item: 'não pegou' }[tipo] || 'não aplicou', valor: '', passou: null };
   if (tipo === 'item') return { texto: 'pegou', valor: '', passou: null };
+  if (tipo === 'cond') return { texto: 'entrou na ficha', valor: '', passou: null };
   if (tipo !== 'teste') return { texto: tipo === 'dano' ? 'levou' : 'recebeu', valor: resp.v, passou: null };
   const passou = cd > 0 && Number.isFinite(Number(resp.v)) ? Number(resp.v) >= cd : null;
   const partes = [passou === null ? '' : passou ? 'passou' : 'não passou', resp.n ? `${resp.n} natural` : '', resp.k > 1 ? `${resp.k}ª rolagem` : ''];
