@@ -450,5 +450,10 @@
 ["Dano: (\\d+)", "Damage: $1"],
 ["Curou: (\\d+)", "Healed: $1"],
 ["Andou (.*) m", "Moved $1 m"],
-["Saiu a condição: (.*)", "Condition removed: $1"]
+["Saiu a condição: (.*)", "Condition removed: $1"],
+["Ataque \\(([+−-]?\\d+)\\)", "Attack ($1)"],
+["Dano \\((.*)\\)", "Damage ($1)"],
+["(.*): acertou", "$1: hit"],
+["(.*): errou", "$1: miss"],
+["(\\d+) de dano em (.*)", "$1 damage to $2"]
 ]

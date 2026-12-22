@@ -21,7 +21,7 @@ roteiro('ataque', async ({ mestre, jogador, ok, foto, assert }) => {
   await abaMesa(ana);
   const goblin = () => m.evaluate(() => JSON.parse(localStorage.getItem('ficha-dnd:c:t1')).combate.lista.find((x) => x.uid === 'g1').pv);
   const atacar = async (acerto, dano) => {
-    await ana.locator('[data-acao="atacar"]').first().click();
+    await ana.locator('[data-acao="atacar"]:visible').first().click();
     await ana.locator('[data-acao="at-alvo"]', { hasText: 'Goblin' }).click();
     await ana.fill('#at-acerto', acerto); await ana.fill('#at-dano', dano);
     await foto(ana, 'atacar');
@@ -47,7 +47,7 @@ roteiro('ataque', async ({ mestre, jogador, ok, foto, assert }) => {
   ok('o erro volta para quem atacou e não tira PV');
 
   // o dado rolado no app preenche o campo
-  await ana.locator('[data-acao="atacar"]').first().click();
+  await ana.locator('[data-acao="atacar"]:visible').first().click();
   await ana.locator('[data-acao="at-alvo"]', { hasText: 'Goblin' }).click();
   await ana.click('[data-acao="at-rolar"]');
   await ana.locator('#rolagem .fechar-x').click();

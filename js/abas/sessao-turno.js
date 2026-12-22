@@ -8,6 +8,7 @@ import { COMUNS, METROS, emMetros } from '../sessao/turno.js';
 import { meu, minhaAgora, turnoAtual, mudarTurno, movimentoDoTurno, terminarTurno } from '../sessao/turno-jogador.js';
 import { MAPA } from '../sessao/mapa-jogador.js';
 import { avisoDoMovimento } from './sessao-mapa.js';
+import { htmlOpcoes } from './sessao-opcoes.js';
 import './sessao-magia.js';
 
 const pilula = (acao, v, rotulo, ligado) => `<button type="button" class="tag todas" data-acao="${acao}" data-v="${v}" aria-pressed="${ligado}">${rotulo}</button>`;
@@ -17,7 +18,7 @@ export function cartaoTurno() {
   if (!meu()) return '';
   const t = turnoAtual();
   const reacao = pilula('turno-usar', 'reacao', t.reacao ? 'Reação usada' : 'Reação', t.reacao);
-  if (!minhaAgora()) return `<section class="cartao"><h2>Fora da sua vez</h2><div class="tags">${reacao}</div></section>`;
+  if (!minhaAgora()) return `<section class="cartao"><h2>Fora da sua vez</h2><div class="tags">${reacao}</div>${htmlOpcoes(['reacao'])}</section>`;
   const { total, resta } = movimentoDoTurno();
   const fim = t.fim && acoesEnviadas().find((a) => a.id === t.fim);
   return `
@@ -33,6 +34,7 @@ export function cartaoTurno() {
         ${pilula('turno-usar', 'bonus', t.bonus ? 'Ação bônus usada' : 'Ação bônus', t.bonus)}
         ${reacao}
       </div>
+      ${htmlOpcoes()}
       <details class="sv-comuns" data-chave="turno-comuns"><summary>Disparada, Esquivar e outras ações</summary>
         <div class="tags">${COMUNS.map(([id, nome]) => pilula('turno-comum', id, nome, t.acao === id)).join('')}</div></details>
       <button type="button" class="botao largo" data-acao="usar-em-alguem">Curar, pôr condição ou usar em alguém</button>

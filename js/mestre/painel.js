@@ -11,6 +11,7 @@ import { htmlParaJogadores } from './cartao-sessao.js';
 import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { htmlLado } from './ficha-enviada.js';
 import { htmlUsos } from './usos.js';
+import { htmlAtacar } from './atacar.js';
 import { criaturaDe } from './editar-combatente.js';
 import { botaoVerFicha } from './cartao-convite.js';
 import { htmlFichaJogador } from './ficha-jogador.js';
@@ -50,6 +51,7 @@ function painelInimigo(x) {
       <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">Dano</button>
       <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">Cura</button>
     </div>` : ''}
+    ${htmlAtacar(x).replace('class="pers-secao"', '')}
     ${htmlUsos(x).replace('class="pers-secao"', '')}
     ${completa ? condicoes(x) + fichaHtml : fichaHtml + condicoes(x)}
     ${htmlLado(x).replace('class="pers-secao"', '')}
