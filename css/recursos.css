@@ -26,6 +26,9 @@
 .gc-niveis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); margin: 0; }
 .gc-niveis .tag { justify-content: center; min-height: 44px; font-family: 'Alegreya', serif; font-size: var(--t-sub); }
 .tags.gc-lista .tag { min-height: 44px; }
+.gc-passos { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.gc-passos b { font-family: 'Alegreya', serif; font-size: var(--t-numero-p); font-variant-numeric: lining-nums tabular-nums; }
+.gc-passos .botao { flex: none; width: 44px; min-height: 44px; padding: 0; }
 .gc-equip { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { #gc-barra { transition: none; } }
 
