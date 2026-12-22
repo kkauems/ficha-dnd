@@ -56,14 +56,15 @@ const botaoAba = (acaoM, [id, nome, svg], atual) => `<button class="aba" data-m=
 function guardarTela(main) {
   if (!M.larga) return () => {};
   const campos = $$('input[id]', main).map((el) => [el.id, el.value, el.dataset.de]);
-  const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop]);
+  const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop, el.scrollLeft]);
   const foco = main.contains(document.activeElement) ? document.activeElement : null;
+  const regiao = foco?.closest('[data-rola]')?.dataset.rola; // o mesmo combatente está na ordem, na grade e no mapa
   const seletor = !foco ? '' : foco.id ? `#${foco.id}` : ['data-m-ini', 'data-m-cena'].filter((a) => foco.hasAttribute(a)).map((a) => `[${a}="${foco.getAttribute(a)}"]`)[0]
     || (foco.dataset.m ? `[data-m="${foco.dataset.m}"]${foco.dataset.uid ? `[data-uid="${foco.dataset.uid}"]` : ''}${foco.dataset.id ? `[data-id="${CSS.escape(foco.dataset.id)}"]` : ''}${foco.dataset.t ? `[data-t="${foco.dataset.t}"]` : ''}` : '');
   return () => {
     for (const [id, valor, de] of campos) { const el = document.getElementById(id); if (el && el.dataset.de === de && !el.value) el.value = valor; }
-    for (const [nome, y] of rolagens) { const el = $(`[data-rola="${nome}"]`, main); if (el) el.scrollTop = y; }
-    if (seletor) $(seletor, main)?.focus({ preventScroll: true });
+    for (const [nome, y, x] of rolagens) { const el = $(`[data-rola="${nome}"]`, main); if (el) { el.scrollTop = y; el.scrollLeft = x; } }
+    if (seletor) $(seletor, (regiao && $(`[data-rola="${regiao}"]`, main)) || main)?.focus({ preventScroll: true });
   };
 }
 let vezMostrada = null;
@@ -72,7 +73,7 @@ function mostrarVez() {
   const { vez } = M.camp.combate;
   if (!M.larga || M.aba !== 'combate' || vez === vezMostrada) return;
   vezMostrada = vez;
-  for (const sel of ['.mm-linha.vez', '.mm-card.vez']) $(sel)?.scrollIntoView({ block: 'nearest' });
+  for (const sel of ['.mm-linha.vez', '.mm-card.vez', '.mapa-peca.vez']) $(sel)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function desenharTopo() {
   const topo = $('#topo-mestre');
@@ -83,6 +84,8 @@ function desenharTopo() {
 }
 
 export function render(main) {
+  M.renderPendente = M.arraste;
+  if (M.arraste) return; // redesenhar agora perderia a peça que está sendo arrastada
   M.larga = telaLarga();
   document.body.classList.toggle('mestre-largo', M.larga);
   document.body.classList.toggle('mestre-mesa', M.larga && M.aba === 'combate');

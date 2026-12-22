@@ -2,8 +2,9 @@
 // com desfazer. No celular, o PV continua um a um pela janela do combatente (folha.js).
 
 import { toast } from '../interface.js';
-import { $, M, combPorUid, acao } from './estado.js';
+import { $, esc, M, combPorUid, acao } from './estado.js';
 import { mudou } from './dados.js';
+import { fora } from './entradas.js';
 
 /** Muda o PV sem passar de 0 nem do máximo. tipo: dano | metade | cura. */
 export function aplicarPv(x, tipo, qtd) {
@@ -36,8 +37,33 @@ export function aplicarComAviso(uids, tipo, qtd) {
   return true;
 }
 
+let noCirculo = []; // personagens dentro do último círculo marcado no mapa: o dano deles é com os jogadores
+/** Marca só os inimigos de pé entre os uids (círculo do mapa). */
+export function marcarSo(uids) {
+  const dentro = uids.map(combPorUid).filter(Boolean);
+  M.area = new Set(dentro.filter((x) => x.tipo === 'mon' && !fora(x)).map((x) => x.uid));
+  noCirculo = dentro.filter((x) => x.tipo === 'pj').map((x) => x.nome);
+}
+export const botaoArea = () => `<button type="button" class="botao pequeno" data-m="area-alternar" aria-pressed="${Boolean(M.area)}">Dano em área <kbd>A</kbd></button>`;
+export function htmlArea() {
+  if (!M.area) return '';
+  const n = M.area.size;
+  const dica = n || noCirculo.length
+    ? `${n} marcado${n === 1 ? '' : 's'}. ${noCirculo.length ? `Também no círculo: ${noCirculo.map(esc).join(', ')}. ` : ''}Metade é para quem passou no teste.`
+    : M.visao === 'mapa' ? 'Arraste no mapa a partir do centro da área, ou clique nas peças.' : 'Marque os inimigos aqui ou o grupo inteiro na iniciativa.';
+  return `
+    <div class="mm-area">
+      <input id="m-area-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Valor do dano">
+      <button type="button" class="botao perigo" data-m="area-aplicar" data-t="dano">Dano</button>
+      <button type="button" class="botao perigo" data-m="area-aplicar" data-t="metade">Metade</button>
+      <button type="button" class="botao sucesso" data-m="area-aplicar" data-t="cura">Cura</button>
+      <p class="dica" aria-live="polite">${dica}</p>
+    </div>`;
+}
+
 acao('area-alternar', () => {
   M.area = M.area ? null : new Set();
+  noCirculo = [];
   M.ctx.render();
   if (M.area) $('#m-area-qtd')?.focus({ preventScroll: true });
 });
@@ -60,6 +86,7 @@ acao('area-aplicar', (alvo) => {
   if (!M.area?.size) return toast('Marque os inimigos na grade ou na ordem', 'aviso');
   if (!qtd) { toast('Escreva o valor do dano', 'aviso'); return campo?.focus(); }
   const uids = [...M.area];
+  noCirculo = [];
   M.area.clear(); // o valor fica no campo: dá para marcar quem passou no teste e tocar em Metade
   aplicarComAviso(uids, alvo.dataset.t, qtd);
 });
