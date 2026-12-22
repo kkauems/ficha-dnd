@@ -5,6 +5,7 @@ import { ic } from '../icones.js';
 import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
 import { CH_INDICE, CH_ATUAL, CH_MODO, chCamp, gravar, indice, normalizarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
 import { nivelMedio } from './encontros.js';
+import { apagarImagem, guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 
 export const ativo = () => Boolean(M.camp);
 export const nomeCampanha = () => M.camp?.nome || '';
@@ -108,15 +109,17 @@ acao('excluir-campanha', async () => {
   const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: 'O grupo e o combate desta campanha serão apagados deste aparelho. Exporte antes se quiser guardar.' });
   if (!ok) return;
   const id = M.camp.id;
+  apagarImagem(M.camp.combate.mapa?.fundo);
   sair();
   localStorage.removeItem(chCamp(id));
   gravar(CH_INDICE, indice().filter((x) => x !== id));
   M.ctx.render();
   toast('Campanha excluída', 'info');
 });
-acao('exportar', () => {
+acao('exportar', async () => {
+  const imagem = await textoDaImagem(M.camp.combate.mapa?.fundo); // a imagem do mapa fica fora da campanha
   const nome = `campanha-${M.camp.nome.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.json`;
-  return M.ctx.baixarArquivo(new File([JSON.stringify({ tipo: 'campanha-ficha-dnd', ...M.camp }, null, 2)], nome, { type: 'application/json' }));
+  return M.ctx.baixarArquivo(new File([JSON.stringify({ tipo: 'campanha-ficha-dnd', ...M.camp, ...(imagem && { mapaImagem: imagem }) }, null, 2)], nome, { type: 'application/json' }));
 });
 acao('importar', () => {
   const entrada = document.createElement('input');
@@ -127,6 +130,7 @@ acao('importar', () => {
       const dados = JSON.parse(await entrada.files[0].text());
       if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
       const c = normalizarCamp({ ...dados, id: novoId() });
+      if (c.combate.mapa) c.combate.mapa.fundo = await guardarTexto(dados.mapaImagem); // id novo: cada campanha com a sua cópia
       gravar(chCamp(c.id), c);
       gravar(CH_INDICE, [...indice(), c.id]);
       salvarCamp();

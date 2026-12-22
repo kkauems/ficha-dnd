@@ -1,0 +1,103 @@
+/* =====================================================================
+   Mapa quadriculado: o quadro (igual para o mestre e para a tela do jogador) e, no computador, as ferramentas.
+   --c é o lado do quadrado: cabe no espaço disponível, vezes o zoom. --x, --y e --l vêm de js/mapa/desenho.js.
+   ===================================================================== */
+
+.mapa-area {
+  container-type: size; position: relative; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  display: flex; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo);
+}
+/* Na tela do jogador o mapa usa a largura toda e a página rola. */
+.mapa-area.leitura { container-type: inline-size; }
+.mapa-quadro {
+  --c: calc(min(100cqw / var(--col), 100cqh / var(--lin)) * var(--zoom, 1));
+  position: relative; flex: none; margin: auto; width: calc(var(--c) * var(--col)); height: calc(var(--c) * var(--lin));
+  background: var(--cartao-2); user-select: none; -webkit-user-select: none;
+}
+.leitura .mapa-quadro { --c: calc(100cqw / var(--col) * var(--zoom, 1)); }
+.mapa-fundo, .mapa-grade, .mapa-nevoa, .mapa-tracos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mapa-grade {
+  --traco: color-mix(in srgb, var(--texto) 16%, transparent);
+  background:
+    linear-gradient(to right, var(--traco) 1px, transparent 1px) 0 0 / var(--c) var(--c),
+    linear-gradient(to bottom, var(--traco) 1px, transparent 1px) 0 0 / var(--c) var(--c);
+}
+/* Sobre uma imagem, a linha precisa aparecer em fundo claro e escuro. */
+.mapa-fundo + .mapa-grade { --traco: rgba(15, 21, 30, 0.38); }
+.mapa-nevoa { fill: #0f151e; opacity: .62; }
+.leitura .mapa-nevoa { opacity: 1; }
+
+/* ---------- peças ---------- */
+.mapa-peca {
+  --aro: var(--perigo);
+  all: unset; box-sizing: border-box; position: absolute; left: calc(var(--x) * var(--c)); top: calc(var(--y) * var(--c));
+  width: calc(var(--l, 1) * var(--c)); height: calc(var(--l, 1) * var(--c)); padding: calc(var(--c) * .06);
+  display: grid; place-items: stretch; touch-action: none;
+}
+.mapa-peca.pj { --aro: var(--info); }
+button.mapa-peca { cursor: grab; }
+.mapa-rosto {
+  display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: var(--fundo); color: var(--texto);
+  box-shadow: 0 0 0 max(2px, calc(var(--c) * .06)) var(--aro) inset; font-family: var(--fonte-livro); font-weight: 700; font-size: calc(var(--c) * .46 * var(--l, 1)); line-height: 1;
+}
+.mapa-rosto img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: max(2px, calc(var(--c) * .06)) solid var(--aro); box-sizing: border-box; }
+.mapa-rosto small { font-size: .82em; font-variant-numeric: lining-nums; }
+.mapa-pv { position: absolute; left: 14%; right: 14%; bottom: 2%; height: max(3px, calc(var(--c) * .1)); border-radius: var(--r-pilula); background: var(--fundo); overflow: hidden; }
+.mapa-pv b { display: block; height: 100%; background: var(--sucesso); }
+.mapa-pv.meio b { background: var(--aviso); }
+/* O nome aparece ao passar o mouse ou focar. */
+.mapa-peca em {
+  position: absolute; left: 50%; bottom: 100%; z-index: 3; translate: -50% -2px; padding: 2px 8px; border-radius: var(--r-s); background: var(--cartao); border: 1px solid var(--borda);
+  color: var(--texto); font: 600 var(--t-legenda)/1.3 var(--fonte-ui); white-space: nowrap; pointer-events: none; opacity: 0;
+}
+.mapa-peca:hover em, .mapa-peca:focus-visible em, .com-nomes .mapa-peca em { opacity: 1; }
+.mapa-peca.vez { z-index: 2; --aro: var(--destaque); }
+.mapa-peca.vez .mapa-rosto { outline: max(2px, calc(var(--c) * .07)) solid color-mix(in srgb, var(--destaque) 45%, transparent); }
+.mapa-peca.sel .mapa-rosto, .mapa-peca:focus-visible .mapa-rosto { outline: 2px solid var(--texto); outline-offset: 1px; }
+.mapa-peca.marcado .mapa-rosto { outline: 3px solid var(--perigo); outline-offset: 1px; background: color-mix(in srgb, var(--perigo) 35%, var(--fundo)); }
+.mapa-peca.fora { opacity: .45; }
+.mapa-peca.fora::after { content: ""; position: absolute; inset: 20%; background: linear-gradient(45deg, transparent 46%, var(--perigo) 46% 54%, transparent 54%), linear-gradient(-45deg, transparent 46%, var(--perigo) 46% 54%, transparent 54%); }
+.mapa-peca.oculto .mapa-rosto { opacity: .6; border: 1px dashed var(--texto); }
+.mapa-peca.arrastando { opacity: .35; }
+.mapa-peca.fantasma { z-index: 4; pointer-events: none; }
+.mapa-peca.fantasma[hidden] { display: none; }
+
+/* ---------- traços: distância, círculo e área da névoa ---------- */
+.mapa-tracos { z-index: 3; fill: color-mix(in srgb, var(--destaque) 22%, transparent); stroke: var(--destaque); overflow: visible; }
+.mapa-tracos * { vector-effect: non-scaling-stroke; stroke-width: 2.5px; }
+.mapa-quadro[data-modo="circulo"] .mapa-tracos { fill: color-mix(in srgb, var(--perigo) 25%, transparent); stroke: var(--perigo); }
+.mapa-medida {
+  position: absolute; z-index: 5; left: calc(var(--x) * var(--c)); top: calc(var(--y) * var(--c)); translate: -50% calc(-100% - 6px); padding: 2px 10px; pointer-events: none; white-space: nowrap;
+  border-radius: var(--r-pilula); background: var(--fundo); border: 1px solid var(--borda); color: var(--texto); font: 700 var(--t-corpo)/1.3 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums;
+}
+.mapa-medida[hidden] { display: none; }
+
+/* ---------- ferramentas do mestre (computador) ---------- */
+@media (min-width: 1024px) {
+  .mm .mm-visao { display: inline-flex; margin: -6px 0 -6px auto; font-family: var(--fonte-ui); font-size: var(--t-corpo-p); font-weight: 600; }
+  .mm-visao button { min-height: 36px; padding: 0 var(--e-3); }
+  .mm.amplo { grid-template-columns: minmax(0, 1fr) 320px; }
+  .mm.amplo .mm-ordem { display: none; }
+  .mapa-cartao { display: flex; flex-direction: column; gap: var(--e-3); min-height: 0; }
+  .mapa-cartao > h2 { margin: 0; }
+  .mapa-cartao > .mm-area { position: static; margin: 0; grid-template-columns: 96px repeat(3, minmax(0, 104px)) minmax(160px, 1fr); }
+  .mapa-cartao > .mm-area .dica { grid-column: auto; }
+  .mapa-cartao > .botoes { max-width: 420px; }
+  .mapa-cartao .mapa-area { flex: 1; min-height: 220px; }
+  .mapa-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
+  .mapa-barra .dica { margin: 0; }
+  .mapa-barra .campo { flex-direction: row; align-items: center; gap: var(--e-2); }
+  .mapa-barra .campo input { width: 72px; text-align: center; }
+  .mapa-grupo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .mapa-fim { margin-left: auto; }
+  .mapa-fim .link { margin-left: var(--e-2); }
+  .mapa-barra [aria-pressed="true"], .mapa-lados [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+  .mapa-barra [data-m="area-alternar"][aria-pressed="true"] { border-color: var(--perigo); box-shadow: 0 0 0 1px var(--perigo); color: var(--perigo); }
+  .mapa-quadro[data-modo="mover"] { cursor: default; }
+  .mapa-quadro[data-modo="medir"], .mapa-quadro[data-modo="revelar"], .mapa-quadro[data-modo="cobrir"], .mapa-quadro[data-modo="circulo"] { cursor: crosshair; touch-action: none; }
+  .mapa-quadro[data-modo="medir"] .mapa-peca, .mapa-quadro[data-modo="revelar"] .mapa-peca, .mapa-quadro[data-modo="cobrir"] .mapa-peca { pointer-events: none; }
+  .mapa-bandeja { --c: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mapa-bandeja .mapa-peca { position: relative; left: auto; top: auto; --l: 1; }
+  .mapa-bandeja .botao { margin-left: auto; }
+}
+@media (min-width: 1680px) { .mm.amplo { grid-template-columns: minmax(0, 1fr) 400px; } }
