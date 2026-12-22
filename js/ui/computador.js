@@ -1,5 +1,6 @@
 // Tela de computador da ficha: colunas fixas dos lados (testes e estado) e cartões do meio em colunas.
 // No celular (menos de 1024 px) nada aqui age: a página é a de sempre, numa coluna só.
+import { prepararCartoes } from './cartoes.js';
 import { abaAtual, desenhar, quandoTrocarFicha } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
 import * as Mestre from '../mestre.js';
@@ -31,6 +32,7 @@ export function desenharLados(grupo) {
   document.body.classList.toggle('com-estado', dir);
   preencher($('#lado-testes'), esq ? ladoTestes() : '');
   preencher($('#lado-estado'), dir ? ladoEstado(abaAtual) : '');
+  for (const id of ['#lado-testes', '#lado-estado']) prepararCartoes($(id), 'lado');
 }
 
 /** Tira do meio o que já está na coluna de estado e, no Combate, põe os ataques em primeiro. */

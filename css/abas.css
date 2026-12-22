@@ -1,5 +1,6 @@
 /* ---------- história e foto ---------- */
 .cartao-foto { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.cartao-foto > h2 { align-self: stretch; margin-bottom: 0; }
 .foto-personagem {
   width: 168px; height: 168px; padding: 0; border-radius: 50%; overflow: hidden; cursor: pointer;
   border: 3px solid var(--destaque); background: var(--cartao-2);

@@ -43,6 +43,7 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .mm h3 { margin: var(--e-4) 0 var(--e-2); font-size: var(--t-corpo-p); font-weight: 700; color: var(--suave); }
   .mm-ordem, .mm-centro, .mm-ficha { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; min-height: 0; }
   .mm-centro { display: flex; flex-direction: column; gap: var(--e-4); }
+  .mm > .cartao.recolhido { align-self: start; }
   .mm-links { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); margin-top: var(--e-3); }
   .mm-links .link { min-height: 36px; }
   .mm-links + .mm-links { margin-top: 0; }
