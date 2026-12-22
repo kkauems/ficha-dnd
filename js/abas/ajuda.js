@@ -24,6 +24,12 @@ export function abaAjuda() {
 
   return `
     <section class="cartao">
+      <h2>Primeiros passos</h2>
+      <p class="dica">Um tour curto pelo app, para quem está chegando.</p>
+      <button type="button" class="botao largo" data-acao="tour">Fazer o tour</button>
+    </section>
+
+    <section class="cartao">
       <h2>Links importantes</h2>
       ${ordenavel('ajuda.links', `<ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda. Adicione regras, mapas, grupos da mesa…</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="ajuda.links">+ Adicionar link</button>
