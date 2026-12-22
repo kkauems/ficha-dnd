@@ -31,7 +31,7 @@ import './magias/etiquetas.js';
 import './magias/lista.js';
 import './magias/seletor.js';
 import './magias/conjurar.js';
-import './magias/descricao.js';
+import { abrirInfoMagia } from './magias/descricao.js';
 import './magias/ataques-prontos.js';
 import './dados-rolagem/preferencias.js';
 import './dados-rolagem/rolagem.js';
@@ -75,7 +75,7 @@ iniciarAtualizacao(); // js/ui/atualizacao.js
 pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
 // Janelas (folhas) descem ao fechar: js/ui/folhas.js.
-Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
+Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, abrirMagia: (s) => abrirInfoMagia(s, null), resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 setTimeout(lembrarBackup, 1500);
 iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)

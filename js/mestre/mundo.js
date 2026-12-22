@@ -53,6 +53,8 @@ function abaMundo() {
 }
 
 desenhos.mundo = abaMundo;
+/** Para a busca geral abrir um registro que o filtro da aba esconderia. */
+export function limparFiltroMundo() { filtroMundo = ''; buscaMundo = ''; }
 
 acao('filtro-mundo', (alvo) => {
   filtroMundo = filtroMundo === alvo.dataset.id ? '' : alvo.dataset.id;

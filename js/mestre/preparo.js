@@ -4,7 +4,8 @@ import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { $, esc, M, sessaoPorUid, encontroPorUid, acao, editor, desenhos } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
-import { niveisDoGrupo, nivelMedio, dificuldade, xpDaSessao } from './encontros.js';
+import { niveisDoGrupo, nivelMedio, dificuldade } from './encontros.js';
+import { registrarSessao } from './diario.js';
 import { adicionarGrupo, adicionarMonstros } from './combate.js';
 import { abrirFolha, carregarMonstros } from './folha.js';
 import { irPara } from './desenho.js';
@@ -109,20 +110,16 @@ acao('encontro-combate', (alvo, uid) => {
   if (!e?.inimigos.length) return toast('Este encontro ainda não tem inimigos', 'aviso');
   for (const i of e.inimigos) adicionarMonstros(i, i.qtd);
   adicionarGrupo(true);
+  M.camp.sessaoAtual = M.camp.sessoes.find((x) => x.encontros.includes(e))?.uid || '';
+  if (M.aba === 'combate') return mudou();
   salvarCamp();
   irPara('combate');
 });
 acao('sessao-jogada', (alvo, uid) => {
-  const x = sessaoPorUid(uid);
-  x.jogada = true;
-  const d = {
-    uid: novoUid(), data: x.data || new Date().toISOString().slice(0, 10), titulo: x.titulo, resumo: '', xp: M.camp.progressao === 'xp' && xpDaSessao(x) ? String(Math.floor(xpDaSessao(x) / Math.max(1, M.camp.pjs.length))) : '',
-    tesouros: x.tesouros,
-  };
-  M.camp.diario.unshift(d);
+  const d = registrarSessao(sessaoPorUid(uid));
   M.abertas.add(d.uid);
   salvarCamp();
-  toast('Sessão levada para o Diário. Escreva o resumo lá.', 'sucesso', { duracao: 5000 });
+  toast('Sessão no Diário. Escreva o resumo lá.', 'sucesso', { duracao: 5000 });
   irPara('diario');
 });
 
