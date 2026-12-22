@@ -78,7 +78,9 @@ export function vezPublica(ordem, vez, rodada) {
 export function montarPublico({ nome, combate, ordem, participantes, contaDoCartao, opcoes }) {
   const porConta = new Map(participantes.map((p) => [p.conta, p.resumo]));
   const emCombate = Boolean(combate.vez); // antes de "Começar combate" o mestre ainda está preparando
-  const lista = !emCombate ? [] : ordem.filter((x) => !x.oculto).map((x) => {
+  // Antes do combate vão só o grupo e os aliados; os inimigos, só se o mestre mandar mostrar já.
+  const aVista = (x) => !x.oculto && (emCombate || combate.aVista || x.tipo === 'pj' || x.aliado);
+  const lista = ordem.filter(aVista).map((x) => {
     if (x.tipo === 'pj') {
       const conta = contaDoCartao(x.ref);
       const r = conta && porConta.get(conta);

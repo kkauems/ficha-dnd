@@ -79,6 +79,7 @@ export function normalizarCamp(c) {
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
+      ...(cb.aVista ? { aVista: true } : {}), // inimigos à vista dos jogadores antes do combate
       mapa: mapaDaMesa(cb.mapa),
       quedas: (Array.isArray(cb.quedas) ? cb.quedas : []).map(txt), // personagens que caíram nesta luta
       derrotados: lista(cb.derrotados).map((x) => ({ nome: txt(x.nome), xp: Number(x.xp) || 0 })), // caídos já tirados da lista

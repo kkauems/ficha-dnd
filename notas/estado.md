@@ -229,3 +229,8 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Ficha do personagem na Mesa do mestre
 - Tocar num personagem (no combate ou, no computador, nos cartões do Grupo) mostra a ficha completa no arranjo de criatura (js/mestre/ficha-jogador.js), guardada em `pj.stat` e buscada de novo pela ficha ligada à campanha.
 - Quem só entrou pelo código da sessão manda apenas o resumo: a tela diz o que falta.
+
+## Aliados e inimigos para o jogador (22/12/2026)
+- Causa: antes de "Começar combate" nada ia para o jogador (nem aliados); na névoa e ao entrar no meio do combate, aliados sumiam como inimigos; e nenhuma tela avisava.
+- Aliados vão sempre (lista e mapa), salvo se o mestre esconder. Inimigos antes do combate só com "Mostrar já" (`combate.aVista`). O cartão da sessão do mestre diz quem o jogador não vê e resolve com um toque; o jogador lê "Nenhum inimigo à vista".
+- Testes: testes/sessao-vista.test.js.

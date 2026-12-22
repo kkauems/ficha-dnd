@@ -120,7 +120,7 @@ export function redimensionar(mapa, col, lin) {
 
 /**
  * O que pode sair do aparelho do mestre: sem peças ocultas, sem inimigo que está inteiro na névoa e sem quem já
- * saiu do combate. Personagem sempre aparece. `fundo` diz só se há imagem: ela vai já pintada (imagemPublica).
+ * saiu do combate. Personagem e aliado aparecem mesmo na névoa. `fundo` diz só se há imagem: ela vai já pintada (imagemPublica).
  */
 export function mapaPublico(mapa, lista) {
   if (!mapa) return null;
@@ -129,7 +129,7 @@ export function mapaPublico(mapa, lista) {
     const p = mapa.pecas[x.uid];
     if (!p || x.oculto) continue;
     const [a, b, l] = p;
-    let visivel = x.tipo === 'pj';
+    let visivel = x.tipo === 'pj' || Boolean(x.aliado);
     for (let i = 0; i < l && !visivel; i++) for (let j = 0; j < l && !visivel; j++) visivel = !coberto(mapa, a + i, b + j);
     if (visivel) pecas[x.uid] = [...p];
   }
