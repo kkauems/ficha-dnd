@@ -57,15 +57,15 @@ export function desenharLinkNuvem(recarregar = false) {
       ? `<p class="dica">Ficha publicada em ${quando(meu.em)}. Quem tiver o link vê a ficha como estava nesse momento, sem poder editar. Se mudar a ficha, use “Atualizar”.</p>
          <input class="campo" id="cp-link-nuvem" readonly value="${esc(urlDe(meu.token))}" aria-label="Link de leitura">
          <div class="botoes">
-           <button type="button" class="botao" data-acao="ln-copiar">Copiar</button>
+           <button type="button" class="botao" data-acao="ln-copiar">Copiar link</button>
            <button type="button" class="botao" data-acao="ln-atualizar">Atualizar</button>
-           <button type="button" class="botao perigo" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar</button>
-         </div>`
+         </div>
+         <button type="button" class="link perigo-texto cp-desligar" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar link</button>`
       : `<p class="dica">Cria um link para ver esta ficha só para leitura, sem conta. Sem foto nem diário. Quem tiver o link consegue ver a ficha: mande só a quem você confia. Você pode desligar quando quiser.</p>
          <button type="button" class="botao largo" data-acao="ln-criar">Criar link de leitura</button>`;
   el.innerHTML = `<h3>Link de leitura</h3>${erro ? `<p class="dica erro" role="alert">${esc(erro)}</p>` : ''}${corpo}${outros.length ? `<h3>Outros links ligados</h3>${outros.map((l) => `
     <div class="cp-outro"><span>${esc(l.nome || 'Sem nome')} <small>${quando(l.em)}</small></span>
-    <button type="button" class="botao perigo" data-acao="ln-desligar" data-token="${esc(l.token)}">Desligar</button></div>`).join('')}` : ''}`;
+    <button type="button" class="link perigo-texto" data-acao="ln-desligar" data-token="${esc(l.token)}">Desligar</button></div>`).join('')}` : ''}`;
 }
 
 async function gravar(token) {
