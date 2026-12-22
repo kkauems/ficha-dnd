@@ -9,6 +9,9 @@ import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
 import { entradaDe, escolhido, fora } from './entradas.js';
 import { aplicarComAviso } from './area.js';
+import { fichaCompleta } from './ficha-criatura.js';
+import { seloProprio } from '../proprio/marcas.js';
+import { quandoFecharProprio } from '../proprio/janela.js';
 
 export function abrirFolha(f) {
   M.folha = f;
@@ -39,10 +42,10 @@ function listaMonstros() {
   const termo = semAcento(M.folha.busca || '').trim();
   const achados = (M.monstros || []).filter((m) => !termo || semAcento(m.nome).includes(termo) || semAcento(m.en).includes(termo));
   if (!M.monstros) return '<p class="dica">Carregando monstros…</p>';
-  if (!achados.length) return '<p class="dica">Nenhuma criatura com esse nome no SRD. Use "Inimigo à mão" abaixo, para um NPC ou qualquer outro.</p>';
+  if (!achados.length) return '<p class="dica">Nenhuma criatura com esse nome. Crie um monstro seu ou use "Inimigo à mão", para um NPC rápido.</p>';
   return `<ul class="lista-magias">${achados.slice(0, 60).map((m) => `
     <li class="sel-item">
-      <div class="sel-texto"><b>${esc(m.nome)}</b><small>ND ${fracao(m.nd)} · CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ${esc(m.tipo)}</small></div>
+      <div class="sel-texto"><b>${esc(m.nome)}${m.proprio ? ` ${seloProprio()}` : ''}</b><small>ND ${fracao(m.nd)} · CA ${m.ca} · PV ${m.pv}${m.dv ? ` (${esc(m.dv)})` : ''} · ${esc(m.tipo)}</small></div>
       <button type="button" class="botao destaque" data-m="pegar-monstro" data-id="${m.id}" aria-label="Adicionar ${esc(m.nome)}">+</button>
     </li>`).join('')}</ul>${achados.length > 60 ? `<p class="dica">Mais ${achados.length - 60}: escreva mais do nome.</p>` : ''}`;
 }
@@ -56,11 +59,12 @@ function desenharFolha() {
     titulo.textContent = f.encontro ? 'Inimigo no encontro' : 'Adicionar inimigo';
     if (!$('#mf-busca', corpo)) {
       corpo.innerHTML = `
-        <input id="mf-busca" type="search" placeholder="Buscar criatura do SRD (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
+        <input id="mf-busca" type="search" placeholder="Buscar criatura (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
         <div class="m-qtd"><span>Quantos</span>
           <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
           <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
         <div id="mf-lista"></div>
+        <button type="button" class="link" data-acao="proprio-criar" data-cat="monstro">Criar monstro próprio</button>
         <details class="m-mao"><summary>Inimigo à mão (NPC ou outro)</summary>
           <label class="campo"><span>Nome</span><input id="mf-nome" autocomplete="off"></label>
           <div class="grade-3">
@@ -117,15 +121,15 @@ function desenharFolha() {
       ${pj ? '<p class="dica">Os PV do personagem ficam com o jogador, na ficha dele.</p>' : ''}
       <h3 class="pers-secao">Condições</h3>
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
-      ${m ? htmlAtaques(m) : ''}
+      ${m ? fichaCompleta(m) || htmlAtaques(m) : ''}
       <button type="button" class="link perigo m-espaco" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>`;
   } else if (f.tipo === 'criatura') {
     const m = M.monstros?.find((mm) => mm.id === f.id);
     if (!m) return fecharFolha();
     titulo.textContent = m.nome;
     corpo.innerHTML = `
-      <p class="dica m-dados">CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ND ${fracao(m.nd)} · ${m.xp} XP · ${esc(m.tipo)}</p>
-      ${htmlAtaques(m)}
+      ${fichaCompleta(m) || `<p class="dica m-dados">CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ND ${fracao(m.nd)} · ${m.xp} XP · ${esc(m.tipo)}</p>
+      ${htmlAtaques(m)}`}
       <div class="m-qtd"><span>Quantos</span>
         <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
         <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
@@ -143,6 +147,9 @@ function desenharFolha() {
         <button type="button" class="botao destaque" data-m="pegar-ficha" data-id="${x.id}" aria-label="Copiar ${esc(x.nome || 'ficha')}">+</button></li>`).join('')}</ul>`;
   }
 }
+
+// Monstro criado ou mudado na janela de conteúdo próprio: a lista e a ficha abertas por baixo acompanham.
+quandoFecharProprio(() => { if (aberta()) desenharFolha(); });
 
 let carregando = null;
 export function carregarMonstros() {

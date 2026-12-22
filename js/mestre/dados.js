@@ -4,6 +4,9 @@ import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { M, novoId } from './estado.js';
 import { normalizarMapa } from '../mapa/regras.js';
+import { ehProprio, normalizarLista } from '../proprio/formato.js';
+import { proprioPorId } from '../proprio/acervo.js';
+import { DA_CAMPANHA, fotoSegura, limparIds } from '../nucleo/ids.js';
 
 export const CH_INDICE = 'ficha-dnd:campanhas';
 export const CH_ATUAL = 'ficha-dnd:campanha';
@@ -27,6 +30,7 @@ export const pjNovo = (x = {}) => ({
 });
 
 export function normalizarCamp(c) {
+  limparIds(c, DA_CAMPANHA);
   const txt = (v) => String(v ?? '');
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
   const cb = c.combate || {};
@@ -50,7 +54,8 @@ export function normalizarCamp(c) {
     })),
     diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros), sessao: txt(x.sessao) })),
     sessaoAtual: txt(c.sessaoAtual), // sessão mostrada na mesa do computador (vazio: a próxima não jogada)
-    pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))).map((p) => ({ ...p, foto: p.foto.startsWith('data:image/') ? p.foto : '' })),
+    proprio: normalizarLista(c.proprio), // monstros próprios que a campanha usa (vão junto no backup)
+    pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))).map((p) => ({ ...p, foto: fotoSegura(p.foto) })),
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
@@ -67,8 +72,14 @@ export function normalizarCamp(c) {
   };
 }
 
+/** Monstros próprios citados no combate e nos encontros: a versão do acervo, ou a que já veio com a campanha. */
+function monstrosUsados(c) {
+  const ids = [...c.combate.lista, ...c.sessoes.flatMap((s) => s.encontros.flatMap((e) => e.inimigos))].map((x) => x.srd).filter(ehProprio);
+  return [...new Set(ids)].map((id) => proprioPorId(id) || c.proprio.find((x) => x.id === id)).filter(Boolean);
+}
 export function salvarCamp() {
   if (!M.camp) return;
+  M.camp.proprio = monstrosUsados(M.camp);
   gravar(chCamp(M.camp.id), M.camp);
   globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: M.camp.id }));
 }

@@ -4,16 +4,19 @@ import { registrar } from '../nucleo/acoes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { toast } from '../interface.js';
 import { modificador } from '../regras.js';
+import { linhaCriar } from '../proprio/marcas.js';
+import { porItemProprio } from '../proprio/uso.js';
 import { EQUIPAMENTO, CATEGORIAS_EQUIP, equipamentoPorId, adicionarEquipamento, caDaArmadura, resumoEquip } from '../dados/equipamento.js';
 
-registrarLista('equipamento', (confere) => CATEGORIAS_EQUIP.map(([cat, titulo]) => {
+registrarLista('equipamento', (confere) => [['proprio', 'Próprios'], ...CATEGORIAS_EQUIP].map(([cat, titulo]) => {
   const itens = EQUIPAMENTO.filter((e) => e.cat === cat && confere(e.nome, e.en, titulo, e.tipo));
   return itens.length ? `<h3>${titulo}</h3>${itens.map((e) => itemEscolha('es-equipamento', e.id, e.nome, resumoEquip(e))).join('')}` : '';
-}).join(''));
+}).join('') + linhaCriar('item', 'Criar item próprio'));
 
-registrar('abrir-equipamento', () => abrirEscolha('equipamento', { titulo: 'Equipamento', sub: 'Livro do Jogador. Entra no inventário; ajuste peso e anotações depois.' }));
+registrar('abrir-equipamento', () => abrirEscolha('equipamento', { titulo: 'Equipamento', sub: 'Do Livro do Jogador e os seus. Entra no inventário; ajuste peso e anotações depois.' }));
 registrar('es-equipamento', (alvo) => {
   const e = equipamentoPorId(alvo.dataset.id);
+  if (e?.proprio) return porItemProprio(e.id);
   if (!adicionarEquipamento(ficha, alvo.dataset.id)) return;
   salvarAgora(ficha);
   desenhar();

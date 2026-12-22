@@ -34,8 +34,9 @@ export function resumoEquip(e) {
     if (e.for) p.push(`FOR ${e.for}`);
     if (e.furt) p.push('desvantagem em Furtividade');
   } else if (e.cat === 'montaria') p.push(`desloc. ${e.desloc}`, `carga ${String(e.carga).replace('.', ',')} kg`);
+  else if (e.cat === 'proprio') p.push(...[e.tipo, e.raridade, e.sintonia ? 'sintonização' : '', e.resumo].filter(Boolean));
   else if (e.resumo) p.push(e.resumo);
-  p.push(e.preco);
+  if (e.preco) p.push(e.preco);
   return p.join(' · ');
 }
 

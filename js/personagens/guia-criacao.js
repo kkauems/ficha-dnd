@@ -12,6 +12,8 @@ import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { quandoFecharProprio } from '../proprio/janela.js';
+import { seloProprio } from '../proprio/marcas.js';
 
 const CONJUNTO = [15, 14, 13, 12, 10, 8];
 const BASE = { nome: 1, raca: 1, classe: 1, nivel: 1, atributos: 1, aumentos: 0, subclasse: 0, antecedente: 1, pericias: 1, magias: 0, equipamento: 1, resumo: 1 };
@@ -103,7 +105,8 @@ function htmlPasso() {
   if (g.passo === 'raca') {
     const r = racaPorId(g.racaId);
     const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} atributos para +1:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
-    return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}</button>`).join('')}</div>
+    return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}${x.proprio ? ` ${seloProprio('Própria')}` : ''}</button>`).join('')}</div>
+      <button type="button" class="link" data-acao="proprio-criar" data-cat="raca">Criar raça própria</button>
       ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? ` e +1 em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
   }
   if (g.passo === 'classe') {
@@ -252,6 +255,7 @@ registrar('gc-proximo', () => {
   g.passo = l[l.indexOf(g.passo) + 1];
   desenharGuia();
 });
+quandoFecharProprio(() => { if (g && $('#guia-criacao')?.open && g.passo === 'raca') desenharGuia(); }); // raça criada pelo botão do passo
 registrar('gc-raca', (alvo) => { g.racaId = alvo.dataset.id; g.extras = []; desenharGuia(); });
 registrar('gc-extra', (alvo) => {
   const id = alvo.dataset.id;

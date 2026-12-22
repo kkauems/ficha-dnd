@@ -13,6 +13,7 @@ import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import { campo, selecao } from '../nucleo/campos.js';
 import { caracteristicasClasse } from './caracteristicas.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
+import { seloProprio } from '../proprio/marcas.js';
 
 export function abaFicha() {
   const atributos = ATRIBUTOS.map((a) => `
@@ -37,12 +38,13 @@ export function abaFicha() {
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
+        ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.proprio ? `${r.nome} (própria)` : r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
         ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
         ${campo('antecedente', { rotulo: 'Antecedente', rerender: true })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
         ${campo('xp', { rotulo: 'Experiência (XP)', tipo: 'number', min: 0, modo: 'numeric' })}
       </div>
+      ${!ficha.racaId || ficha.racaId === 'outra' ? '<button type="button" class="link" data-acao="proprio-criar" data-cat="raca">Criar raça própria</button>' : ''}
       ${descricaoAntecedente(ficha.antecedente) ? `<p class="dica">${esc(descricaoAntecedente(ficha.antecedente))}</p>` : ''}
     </section>
 
@@ -112,17 +114,18 @@ function cartaoRaca() {
   if (!r) return '';
   const bonus = Object.entries(r.bonus)
     .map(([a, v]) => `${comSinal(v)} ${nomeAtr(a)}`).join(', ')
-    + (r.escolha ? `, e +1 em ${r.escolha} outros à sua escolha` : '');
+    + (r.escolha ? `${Object.keys(r.bonus).length ? ', e ' : ''}+1 em ${r.escolha} outros à sua escolha` : '');
   const aplicado = ficha.racaBonusAplicado === r.id;
   return `
     <section class="cartao">
-      <h2>${esc(r.nome)} <small>${esc(r.desloc)}</small></h2>
+      <h2>${esc(r.nome)} <small>${r.proprio ? `${seloProprio('Própria')} ` : ''}${esc(r.desloc)}</small></h2>
       ${descricaoRegra('raca', r.id) ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p>` : ''}
-      <p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>
+      ${bonus ? `<p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>` : ''}
       ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>
       <button class="botao largo" data-acao="bonus-raca" ${aplicado ? 'disabled' : ''}>
         ${aplicado ? 'Bônus já somados aos atributos' : 'Somar bônus aos atributos'}</button>
+      ${r.proprio ? `<button type="button" class="link" data-acao="proprio-editar" data-id="${r.id}">Editar raça</button>` : ''}
     </section>`;
 }
 

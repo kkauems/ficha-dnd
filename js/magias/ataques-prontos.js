@@ -10,6 +10,7 @@ import { get } from '../nucleo/calculos.js';
 import { abrirEscolha, itemEscolha, registrarLista } from '../nucleo/janela-escolha.js';
 import { ancestralDraconato } from '../abas/escolhas.js';
 import { porItemProprio } from '../proprio/uso.js';
+import { linhaCriar } from '../proprio/marcas.js';
 
 /** Magias do Livro do Jogador que causam dano (fora do SRD): só os números, para montar o ataque. */
 const ATAQUES_LIVRO = {
@@ -53,7 +54,7 @@ export const proficienteComArma = (w, classes) => Boolean(w.simples
 
 registrarLista('arma', (confere) => {
   let html = '';
-  const grupos = [['Armas simples', (a) => a.simples], ['Armas marciais', (a) => !a.simples]];
+  const grupos = [['Próprias', (a) => a.proprio], ['Armas simples', (a) => a.simples && !a.proprio], ['Armas marciais', (a) => !a.simples && !a.proprio]];
   for (const [titulo, filtro] of grupos) {
     const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo));
     if (!itens.length) continue;
@@ -61,7 +62,7 @@ registrarLista('arma', (confere) => {
     html += itens.map((a) => itemEscolha('es-arma', a.id, a.nome,
       `${a.dano}${a.versatil ? ` (${a.versatil} com as duas mãos)` : ''} ${a.tipo}${a.propriedades ? ` · ${a.propriedades}` : ''}`)).join('');
   }
-  return html;
+  return html + linhaCriar('item', 'Criar arma própria', 'Arma');
 });
 
 registrarLista('magia', (confere, busca) => {

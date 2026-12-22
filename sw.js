@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v131';
+const VERSAO = 'ficha-v132';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const ARQUIVOS = [
   './css/topo-janelas.css',
   './css/acrescimos.css',
   './css/mestre.css',
+  './css/proprio.css',
   './css/computador.css',
   './css/ficha-computador.css',
   './css/mestre-computador.css',
@@ -54,12 +55,28 @@ const ARQUIVOS = [
   './data/monstros.json',
   './data/regras.json',
   './data/descricoes-regras.json',
+  './js/proprio/acervo.js',
+  './js/proprio/campos.js',
+  './js/proprio/catalogo.js',
+  './js/proprio/detalhes.js',
+  './js/proprio/editor.js',
+  './js/proprio/formato.js',
+  './js/proprio/formularios.js',
+  './js/proprio/janela.js',
+  './js/proprio/marcas.js',
+  './js/proprio/pacote.js',
+  './js/proprio/trocas.js',
+  './js/proprio/usados.js',
+  './js/proprio/uso.js',
+  './js/dados/xp-nd.js',
+  './js/mestre/ficha-criatura.js',
   './js/interface.js',
   './js/guia.js',
   './js/guia-regras.js',
   './js/compartilhar.js',
   './js/efeitos.js',
   './js/nucleo/estado.js',
+  './js/nucleo/ids.js',
   './js/nucleo/acoes.js',
   './js/nucleo/catalogo.js',
   './js/nucleo/fontes.js',

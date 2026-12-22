@@ -9,6 +9,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
 import { etiquetaPorId } from './etiquetas.js';
 import { livroLigado } from '../nucleo/fontes.js';
+import { linhaCriar } from '../proprio/marcas.js';
 
 export const LINK_MAGIA_PADRAO = 'https://www.google.com/search?q={nome}+magia+D%26D+5e';
 
@@ -108,7 +109,7 @@ export function desenharSeletor() {
         <small>Não fazem parte da lista base de ${esc(NOMES_LISTA[lista] || 'sua classe')}. Use se sua subclasse, raça ou talento der acesso a elas.</small>
       </li>
       ${listaPorNivel(outras, jaTem, (m) => m.classes.map((x) => NOMES_LISTA[x] || x).join(', ') || 'sem classe')}` : '';
-  $('#sel-lista').innerHTML = (daClasse + deFora) || '<li class="vazio">Nenhuma magia encontrada.</li>';
+  $('#sel-lista').innerHTML = ((daClasse + deFora) || '<li class="vazio">Nenhuma magia encontrada.</li>') + linhaCriar('magia', 'Criar magia própria');
 }
 
 /** Primeiras linhas das notas de uma magia do SRD: escola, tempo, alcance, componentes e duração. */

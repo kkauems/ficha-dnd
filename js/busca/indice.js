@@ -14,10 +14,14 @@ import { textoDaMagia, textoRico, abrirInfoMagia } from '../magias/descricao.js'
 import { livroLigado } from '../nucleo/fontes.js';
 import { talentoPorId } from '../nucleo/talentos.js';
 import { ferramentaPorId } from '../nucleo/ferramentas.js';
+import { executar } from '../nucleo/acoes.js';
+import { nomeConteudo } from '../proprio/formato.js';
+import { listarProprios } from '../proprio/acervo.js';
+import { resumoConteudo } from '../proprio/detalhes.js';
 import { tabelaPorId, atividadePorId } from '../nucleo/origens.js';
 
 /** Grupos de resultado, na ordem em que a janela os mostra. */
-export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Regras', 'Guia rápido', 'Magias que você pode aprender'];
+export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Regras', 'Guia rápido', 'Magias que você pode aprender', 'Conteúdo próprio'];
 
 /** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
 export const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
@@ -89,7 +93,11 @@ function indiceBusca() {
   for (const sv of MAGIAS) {
     if (minhas.has(sv.id) || !livroLigado(sv.fonte)) continue;
     const desc = textoDaMagia(sv);
-    add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
+    add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${sv.proprio ? 'própria ' : ''}${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
+  }
+  for (const x of listarProprios()) {
+    if (x.categoria === 'magia') continue; // as magias já estão nos grupos acima
+    add('Conteúdo próprio', nomeConteudo(x), '', [['', `${resumoConteudo(x)}. ${x.descricao || ''}`]], { depois: () => executar('proprio-editar', { dataset: { id: x.id } }) });
   }
   return L;
 }

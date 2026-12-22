@@ -5,6 +5,7 @@ import { ATRIBUTOS, comSinal, modificador } from '../regras.js';
 import { textoND, xpDoND } from '../dados/xp-nd.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { conteudoPorId } from '../proprio/catalogo.js';
 
 const linhas = (t) => esc(t.trim()).replace(/\n+/g, '<br>');
 const bloco = (x, extra = '') => (x.n.trim() || x.d.trim() || extra
@@ -64,4 +65,10 @@ export function htmlCriatura(x) {
         ${secao('Ações lendárias', x.lendarias.map((t) => bloco(t)).join(''), x.lendN ? `${x.lendN} por rodada, no fim do turno de outra criatura.` : '')}
       </div>
     </div>`;
+}
+
+/** Ficha completa de um registro de M.monstros, ou '' se só existem os números curtos dele. */
+export function fichaCompleta(m) {
+  const x = m?.proprio ? conteudoPorId(m.id) : null;
+  return x ? htmlCriatura(x) : '';
 }

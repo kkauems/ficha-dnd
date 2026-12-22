@@ -159,7 +159,7 @@ function monstro(x) {
       ${linha(x, 'Idiomas', 'idiomas', { max: 300 })}`,
     [x.pericias, x.vulner, x.resistencias, x.imunidades, x.imunCond, x.sentidos, x.idiomas, ...Object.keys(x.salv)].some(Boolean))}
     ${grupo('conj', 'Conjuração', `
-      ${marca(x, 'Esta criatura conjura magias', 'conjura', { redesenha: true })}
+      ${marca({ conjura: Boolean(c) }, 'Esta criatura conjura magias', 'conjura', { redesenha: true })}
       ${c ? `<div class="grade-2">
         ${escolha(x, 'Atributo', 'conj.atr', ATRS)}
         ${numero(x, 'Nível de conjurador', 'conj.nivel', { min: 0, max: 30, vazio: true })}

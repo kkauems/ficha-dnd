@@ -16,6 +16,7 @@ import { limparFiltroEtiqueta } from '../magias/etiquetas.js';
 import { esquecerRolagemDaJanela } from '../ui/folhas.js';
 import { diasDesdeBackup } from './backup.js';
 import { abrirGuiaCriacao } from './guia-criacao.js';
+import { importarSePacote } from '../proprio/trocas.js';
 
 /** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
 export function resumoParaMestre(f) {
@@ -140,6 +141,7 @@ async function aoEscolherArquivo(ev) {
   const arquivo = ev.target.files?.[0];
   if (!arquivo) return;
   try {
+    if (await importarSePacote(arquivo)) return; // um pacote de conteúdo próprio, não uma ficha
     const ehPDF = /\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf';
     let avisos = [];
     let nova;

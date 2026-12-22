@@ -21,14 +21,17 @@ let busca = '';
 
 export const telaAtual = () => atual;
 
-/** Desenha a tela atual. Mantém a rolagem se `manter` (o formulário ganhou ou perdeu um campo). */
+const GRUPO = 'details[data-pp-grupo]';
+/** Desenha a tela atual. Com `manter`, ficam a rolagem e os grupos abertos (o formulário só ganhou ou perdeu um campo). */
 export function desenharJanela({ manter = false } = {}) {
   const t = telas.get(atual);
   const corpo = $('#pp-corpo');
   const y = manter ? corpo.scrollTop : 0;
+  const abertos = manter ? $$(GRUPO, corpo).filter((d) => d.open).map((d) => d.dataset.ppGrupo) : [];
   $('#pp-titulo').textContent = t.titulo();
   $('#pp-sub').textContent = t.sub?.() || '';
   corpo.innerHTML = t.corpo();
+  for (const d of $$(GRUPO, corpo)) if (abertos.includes(d.dataset.ppGrupo)) d.open = true;
   const rodape = t.rodape?.() || '';
   $('#pp-rodape').innerHTML = rodape;
   $('#pp-rodape').hidden = !rodape;

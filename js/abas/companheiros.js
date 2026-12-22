@@ -14,6 +14,8 @@ import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-esco
 import { catEfeito, efeitosDe, caEfetiva, deslocEfetivo } from '../combate/efeitos-ativos.js';
 import { abrirRolagem } from '../dados-rolagem/rolagem.js';
 import { registrarNovoItem } from '../ui/listas.js';
+import { fichaCompleta } from '../mestre/ficha-criatura.js';
+import { linhaCriar, seloProprio } from '../proprio/marcas.js';
 
 const PAPEIS = [['familiar', 'Familiar'], ['montaria', 'Montaria'], ['companheiro', 'Companheiro animal'], ['invocacao', 'Invocação'], ['outro', 'Outro']];
 const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro' };
@@ -68,7 +70,7 @@ export function abaCompanheiros() {
       <div class="comp-topo">
         <div class="comp-nome">
           ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', rerender: true })}
-          <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}</small>
+          <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}${cr?.proprio ? ` ${seloProprio()}` : ''}</small>
         </div>
         <div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
       </div>
@@ -85,12 +87,12 @@ export function abaCompanheiros() {
       ${cr ? `
       <details data-chave="comp-texto-${cp.uid}">
         <summary>Traços e ações de ${esc(cr.nome)}</summary>
-        <div class="im-texto">
+        ${fichaCompleta(cr) || `<div class="im-texto">
           ${cr.tracos.map((t) => `<p><b>${esc(t.n)}.</b> ${esc(t.d)}</p>`).join('')}
           ${cr.acoes.length ? '<h4>Ações</h4>' : ''}
           ${cr.acoes.map((a) => `<p><b>${esc(a.n)}.</b> ${esc(a.d)}</p>`).join('')}
           <p class="dica">Nível de desafio ${nomeND(cr.nd)} · Dados de Vida ${esc(cr.dv)}</p>
-        </div>
+        </div>`}
       </details>` : ''}
       ${cp.notas.trim() ? `<p class="desc-ataque">${esc(cp.notas.trim())}</p>` : ''}
       <details data-chave="comp-editar-${cp.uid}">
@@ -127,6 +129,7 @@ export function abaCompanheiros() {
 
 function linhasCriaturas(confere) {
   const grupos = [
+    ['proprio', 'Próprios', ''],
     ['familiar', 'Encontrar Familiar', ''],
     ['pacto', 'Pacto da Corrente', temPactoCorrente() ? '' : 'Só bruxos com o Pacto da Corrente.'],
     ['montaria', 'Encontrar Montaria', ''],
@@ -141,7 +144,7 @@ function linhasCriaturas(confere) {
     html += itens.map((c) => itemEscolha('es-criatura', c.id, c.nome,
       `${c.tamanho} ${c.tipo} · ND ${nomeND(c.nd)} · CA ${c.ca} · ${c.pv} PV · ${c.desloc}`)).join('');
   }
-  return html;
+  return html + linhaCriar('monstro', 'Criar criatura própria');
 }
 
 function adicionarCriatura(id) {

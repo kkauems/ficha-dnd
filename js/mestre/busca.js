@@ -33,7 +33,7 @@ export function indiceBusca() {
   }
   for (const d of c.diario) add('Diário', d.titulo || 'Sessão', [d.resumo, d.tesouros], () => abrirRegistro('diario', 'dia', d.uid));
 
-  for (const m of M.monstros || []) add('Criaturas', m.nome, [`CA ${m.ca}, PV ${m.pv}, ND ${fracao(m.nd)}, ${m.tipo}`], () => abrirFolha({ tipo: 'criatura', id: m.id, qtd: 1 }), m.en);
+  for (const m of M.monstros || []) add('Criaturas', m.nome, [`${m.proprio ? 'Próprio, ' : ''}CA ${m.ca}, PV ${m.pv}, ND ${fracao(m.nd)}, ${m.tipo}`], () => abrirFolha({ tipo: 'criatura', id: m.id, qtd: 1 }), m.en);
   for (const x of CONDICOES) add('Condições', x.nome, [textoPuro(x.regra.join(' '))], () => M.ctx.abrirRegraCondicao(x.id));
   add('Condições', 'Exaustão', [EXAUSTAO.slice(1).join(' ')], () => M.ctx.abrirRegraCondicao());
   for (const r of REGRAS_RESUMO) add('Regras', r.titulo, [textoPuro(corpoRegra(r))], () => abrirFolha({ tipo: 'texto', titulo: r.titulo, html: corpoRegra(r) }));

@@ -3,6 +3,7 @@ import { fichaNova, novaClasse, novoUid, CLASSES, RACAS, ATRIBUTOS } from './reg
 import { ehProprio, normalizarLista } from './proprio/formato.js';
 import { conteudoDaFicha } from './proprio/usados.js';
 import { ID_ACERVO } from './proprio/acervo.js';
+import { bonusSeguro, fotoSegura, limparIds } from './nucleo/ids.js';
 
 // Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
 const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
@@ -73,7 +74,7 @@ function trocarEspacoDuro(v) {
 }
 
 export function normalizar(dadosBrutos) {
-  const dados = migrarV1(dadosBrutos);
+  const dados = migrarV1(limparIds(dadosBrutos));
   const ficha = mesclar(fichaNova(), dados);
   ficha.versao = fichaNova().versao;
   if (!ficha.id || typeof ficha.id !== 'string') ficha.id = novoId();
@@ -104,6 +105,7 @@ export function normalizar(dadosBrutos) {
   ficha.magia.lista = ficha.magia.lista.map((m) => ({
     ...m,
     uid: m.uid || novoUid(),
+    nivel: Math.min(9, Math.max(0, Math.floor(Number(m.nivel)) || 0)),
     oculta: Boolean(m.oculta),
     tags: Array.isArray(m.tags) ? m.tags : [],
   }));
@@ -157,6 +159,7 @@ export function normalizar(dadosBrutos) {
       return { uid: x.uid || novoUid(), alvo: txt(x.alvo), meta, custoDia: Math.max(0, Number(x.custoDia) || 0), dias, feito: dias >= meta };
     }),
   };
+  ficha.historia.foto = fotoSegura(ficha.historia.foto);
   ficha.historia.origem = lista(ficha.historia.origem).filter((x) => x.tabela).map((x) => ({ uid: x.uid || novoUid(), tabela: txt(x.tabela), texto: txt(x.texto), nota: txt(x.nota) }));
   const num = (v, padrao = 0) => (Number.isFinite(Number(v)) ? Number(v) : padrao);
   ficha.companheiros = lista(ficha.companheiros).map((x) => ({
@@ -176,7 +179,7 @@ export function normalizar(dadosBrutos) {
   ficha.efeitos = lista(ficha.efeitos).filter((e) => e && typeof e === 'object').map((e) => ({
     uid: e.uid || novoUid(), nome: txt(e.nome) || 'Efeito', srd: txt(e.srd), nivel: num(e.nivel),
     alvos: lista(e.alvos).filter((a) => ['eu', 'comp', 'outro'].includes(a?.tipo)).map((a) => ({ tipo: a.tipo, uid: txt(a.uid), nome: txt(a.nome) })),
-    ...(e.custom && typeof e.custom === 'object' ? { custom: e.custom } : {}),
+    ...(e.custom && typeof e.custom === 'object' ? { custom: bonusSeguro(e.custom) } : {}),
     conc: Boolean(e.conc), proprio: e.proprio !== false, total: Math.max(0, num(e.total)), restam: Math.max(0, num(e.restam)),
     aplicado: { pvMax: num(e.aplicado?.pvMax), comp: { ...(e.aplicado?.comp || {}) }, cond: txt(e.aplicado?.cond), temp: num(e.aplicado?.temp) },
   }));
