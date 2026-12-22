@@ -170,10 +170,11 @@ export async function verFicha(conta) {
 
 /** Chamado pela sessão ao vivo: os jogadores da campanha ficam sabendo que ela abriu ou acabou. */
 export async function anunciarSessao(camp, sessao) {
-  if (!camp?.mesa) return;
+  if (!camp?.mesa) return false;
   try {
     const cn = await CN();
     await cn.mestre.anunciar(await cn.quem({ google: true }), camp.mesa.sala, sessao);
-  } catch { /* o código de 4 letras continua servindo */ }
+    return true;
+  } catch { return false; /* o código de 4 letras continua servindo */ }
 }
 export const linkDoConvite = () => `${location.origin}${location.pathname}#campanha=${mesaDaqui().sala}.${encodeURIComponent(M.camp.nome.slice(0, 60))}`;
