@@ -9,7 +9,7 @@ import { AUTO } from '../nucleo/calculos.js';
 import { abrirDados } from '../dados-rolagem/bandeja.js';
 import { abrirPersonagens, mostrarSecaoPers } from '../personagens/lista.js';
 import { esquecerRolagemDaJanela } from './folhas.js';
-import { subsDe, grupoDaAba } from './ordem.js';
+import { subsDe, grupoDaAba, abaDoGrupo } from './ordem.js';
 import { abrirNota } from './nota-rapida.js';
 import { abrirEditor } from './editor-valor.js';
 import { render } from './tela.js';
@@ -19,7 +19,6 @@ import { anunciar } from './anunciar.js';
 
 // Grupos do menu, sub-abas e ordem salva: js/ui/ordem.js.
 const ultimaAbaDoGrupo = JSON.parse(sessionStorage.getItem('ficha-dnd:ultimas') || '{}');
-if (ultimaAbaDoGrupo.mais === 'notas') ultimaAbaDoGrupo.mais = 'ajustes';
 // Onde cada aba estava rolada, para voltar ao mesmo ponto (só nesta sessão).
 const rolagemDasAbas = {};
 
@@ -53,7 +52,7 @@ async function aoClicar(ev) {
   const secaoPers = ev.target.closest('[data-pers]');
   if (secaoPers) return mostrarSecaoPers(secaoPers.dataset.pers);
   if (Mestre.ativo() && ev.target.closest('#topo-retrato, #chip-pv, #chip-ca')) return;
-  if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
+  if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : abaDoGrupo('personagem', ultimaAbaDoGrupo.personagem));
   if (ev.target.closest('#chip-ca')) return irPara('combate');
   if (ev.target.closest('#chip-dados')) return abrirDados();
   if (ev.target.closest('#chip-nota')) return abrirNota();
@@ -64,7 +63,7 @@ async function aoClicar(ev) {
   if (alvo.dataset.aba) return irPara(alvo.dataset.aba);
   if (alvo.dataset.grupo) {
     const g = alvo.dataset.grupo;
-    return irPara(grupoDaAba(abaAtual) === g ? abaAtual : (ultimaAbaDoGrupo[g] || subsDe(g)[0][0]));
+    return irPara(grupoDaAba(abaAtual) === g ? abaAtual : abaDoGrupo(g, ultimaAbaDoGrupo[g]));
   }
   const { acao } = alvo.dataset;
   if (!temAcao(acao)) return;
