@@ -90,6 +90,7 @@ export function normalizar(dadosBrutos) {
     magico: Boolean(it?.magico), sintonia: Boolean(it?.sintonia), sintonizado: Boolean(it?.sintonizado),
     bonus: {
       ca: Number(it?.bonus?.ca) || 0, desloc: Number(it?.bonus?.desloc) || 0,
+      ataqueMagia: Number(it?.bonus?.ataqueMagia) || 0, cdMagia: Number(it?.bonus?.cdMagia) || 0,
       ataque: String(it?.bonus?.ataque ?? ''), dano: String(it?.bonus?.dano ?? ''), resist: String(it?.bonus?.resist ?? ''),
       // Antes era um ataque só (ataqueUid); agora: todos, nenhum ou os marcados.
       alcance: ['todos', 'alguns', 'nenhum'].includes(it?.bonus?.alcance) ? it.bonus.alcance : (it?.bonus?.ataqueUid ? 'alguns' : 'todos'),

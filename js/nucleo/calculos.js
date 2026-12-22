@@ -99,8 +99,8 @@ export const AUTO = {
     if (!a) return '—';
     return textoDano(expressaoDano(a));
   },
-  cdMagia: (uid) => 8 + get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int'),
-  ataqueMagia: (uid) => get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int'),
+  cdMagia: (uid) => 8 + get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int') + bonusFixoItens('cdMagia'),
+  ataqueMagia: (uid) => get('prof') + get('mod', classePorUid(uid)?.atrConj || 'int') + bonusFixoItens('ataqueMagia'),
   nivelConjurador: () => nivelConjurador(ficha.classes),
   pactoTotal: () => espacosPacto(nivelBruxo()).total,
   pactoCirculo: () => espacosPacto(nivelBruxo()).circulo,
@@ -216,7 +216,7 @@ export function catDoItem(it) {
   const b = it.bonus || {};
   const cat = {};
   if (Number(b.ca)) cat.ca = Number(b.ca);
-  if (Number(b.desloc)) cat.desloc = Number(b.desloc);
+  for (const k of ['desloc', 'ataqueMagia', 'cdMagia']) if (Number(b[k])) cat[k] = Number(b[k]);
   for (const k of ['ataque', 'dano', 'resist']) {
     const v = String(b[k] ?? '').trim().replace(/^\+/, '');
     if (v && v !== '0') cat[k] = v;

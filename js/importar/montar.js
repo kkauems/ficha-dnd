@@ -1,6 +1,6 @@
 // Transforma os dados lidos de um PDF (ver extrair-texto.js e extrair-campos.js) numa ficha do app.
 // Entra sempre como personagem novo (id novo). `avisos` conta o que foi aproximado ou ficou de fora.
-import { fichaNova, novaClasse, novoUid, CLASSES, PERICIAS, ATRIBUTOS, modificador, bonusProficiencia } from '../regras.js';
+import { fichaNova, novaClasse, novoUid, bonusVazio, CLASSES, PERICIAS, ATRIBUTOS, modificador, bonusProficiencia } from '../regras.js';
 import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
 import { novoId, normalizar } from '../armazenamento.js';
 import { norm } from './geometria.js';
@@ -143,7 +143,7 @@ export function montarFicha(d) {
   for (const linha of String(d.equipamento || '').split('\n').map((l) => l.trim()).filter(Boolean)) {
     const [nome, ...resto] = linha.split(' — ');
     f.inventario.push({ uid: novoUid(), nome: nome.slice(0, 80), qtd: 1, peso: 0, descricao: resto.join(' — '), magico: false, sintonia: false, sintonizado: false,
-      bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } });
+      bonus: bonusVazio() });
   }
   // Características: cada "Nível N — Nome" vira uma característica; o resto fica numa só.
   const cab = /^Nível\s+\d+\s*[—–-]\s*/m;
