@@ -68,11 +68,12 @@ export const htmlResumo = (x) => `
 /**
  * HTML da ficha completa. Sem o nome: quem chama já o mostra no título.
  * op.semNumeros: sem CA, PV e desafio, quando já estão na tela. op.abrirMagia: nomes das magias viram botões data-m="ver-magia".
+ * op.linha: texto no lugar de tipo e tamanho (personagem de jogador).
  */
 export function htmlCriatura(x, op = {}) {
   return `
     <div class="cr-ficha">
-      <p class="dica">${esc(linhaTipo(x))}</p>
+      ${op.linha === '' ? '' : `<p class="dica">${esc(op.linha ?? linhaTipo(x))}</p>`}
       ${op.semNumeros ? '' : `<dl class="im-dados">
         ${dado('CA', `${x.ca}${x.caDesc ? ` (${x.caDesc})` : ''}`)}
         ${dado('PV', `${x.pv}${x.dv ? ` (${x.dv})` : ''}`)}

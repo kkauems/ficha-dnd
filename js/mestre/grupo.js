@@ -5,6 +5,7 @@ import { $, esc, M, pjPorUid, acao, editor, desenhos } from './estado.js';
 import { pjNovo, salvarCamp, mudou } from './dados.js';
 import { abrirFolha, fecharFolha } from './folha.js';
 import { copiarFoto } from './retrato.js';
+import { statDaFicha } from './ficha-jogador.js';
 import { cartaoConvite, botaoVerFicha } from './cartao-convite.js';
 
 const CAMPOS_PJ = [['ca', 'CA'], ['pvMax', 'PV máximo'], ['cd', 'CD de magia'], ['perc', 'Percepção passiva'], ['intu', 'Intuição passiva'], ['inv', 'Investigação passiva']];
@@ -54,6 +55,7 @@ export function adicionarFicha(ficha) {
   const igual = Boolean(pj);
   if (igual) Object.assign(pj, { ...r, jogador: pj.jogador, notas: pj.notas, atualizado: hoje });
   else M.camp.pjs.push(pj = pjNovo({ ...r, atualizado: hoje }));
+  pj.stat = statDaFicha(ficha);
   salvarCamp();
   copiarFoto(pj, ficha.historia?.foto);
   M.aba = 'grupo';

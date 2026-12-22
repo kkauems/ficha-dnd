@@ -12,6 +12,7 @@ import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { htmlLado } from './ficha-enviada.js';
 import { criaturaDe } from './editar-combatente.js';
 import { botaoVerFicha } from './cartao-convite.js';
+import { htmlFichaJogador } from './ficha-jogador.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
 
@@ -58,26 +59,28 @@ function painelInimigo(x) {
     </div>`;
 }
 
-function painelPersonagem(x) {
-  const p = pjPorUid(x.ref);
-  const vivo = M.aoVivo?.(x.ref);
+/** `x` é o combatente; fora do combate, vem só o cartão do Grupo (`p`). */
+function painelPersonagem(x, p = pjPorUid(x.ref)) {
+  const vivo = p && M.aoVivo?.(p.uid);
   const pv = vivo ? numero(`${vivo.pv}<i>/${vivo.pvMax}</i>`, vivo.temp ? `PV, +${vivo.temp} temp.` : 'PV') : numero(esc(p?.pvMax) || '–', 'PV máximo');
   return `
-    <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
+    <header class="mm-ficha-topo">${retrato(x || p)}<div><h2>${esc(x?.nome || p?.nome || 'Sem nome')}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
     ${p ? `
     <div class="mm-nums">${pv}${numero(esc(vivo?.ca || p.ca) || '–', 'CA')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
-    ${htmlPvDoJogador(x.ref, 'mm-pv')}
+    ${htmlPvDoJogador(p.uid, 'mm-pv')}
     <h3>Passivas</h3>
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
-    ${condicoes(x)}
+    ${x ? condicoes(x) : ''}
+    ${p ? htmlFichaJogador(p) : ''}
     ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}
-    <div class="mm-links">${botoesNatural(x)}</div>
+    ${x ? `<div class="mm-links">${botoesNatural(x)}</div>` : ''}
     <div class="mm-links">
       ${p ? `${botaoVerFicha(p.uid)}<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
       ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Tirar retrato</button>` : ''}
       <button type="button" class="link" data-m="abrir-pj" data-uid="${p.uid}">Editar cartão${nivelDoPj(p) ? '' : ' (falta o nível)'}</button>` : ''}
-      <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>
+      ${x ? `<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>` : ''}
     </div>`;
 }
 
+export const htmlPainelDoGrupo = (p) => painelPersonagem(null, p);
 export const htmlPainel = (x) => (x.tipo === 'pj' ? painelPersonagem(x) : painelInimigo(x));
