@@ -9,6 +9,7 @@ import { resumoEfeito } from '../efeitos.js';
 import { toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { XANATHAR, TASHA, livroLigado } from '../nucleo/fontes.js';
+import { seloProprio } from '../proprio/marcas.js';
 
 export function abaItens() {
   const moedas = MOEDAS.map((m) =>
@@ -29,8 +30,9 @@ export function abaItens() {
       <label class="mini"><small>kg</small>${campo(`inventario.${i}.peso`, { tipo: 'number', min: 0, modo: 'decimal' })}</label>
       <button class="icone perigo" data-acao="remover" data-lista="inventario" data-i="${i}" aria-label="Remover item">✕</button>
       <div class="item-desc">
+        ${it.proprio && !it.magico ? `<div class="item-magico">${seloProprio()}</div>` : ''}
         ${it.magico ? `<div class="item-magico">
-          <span class="tag todas">${ic('brilho')} Mágico</span>
+          <span class="tag todas">${ic('brilho')} Mágico</span>${it.proprio ? seloProprio() : ''}
           ${it.sintonia ? `<button type="button" class="tag todas" data-acao="sintonizar" data-i="${i}" aria-pressed="${Boolean(it.sintonizado)}">${it.sintonizado ? '✓ Sintonizado' : 'Sintonizar'}</button>` : ''}
           ${bon.length ? `<small class="${ativo ? '' : 'inativo'}">${esc(bon.join(' · '))}${ativo ? '' : ' (sem efeito até sintonizar)'}</small>` : ''}
         </div>` : ''}
@@ -69,7 +71,7 @@ export function abaItens() {
       ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
       ${livroLigado(XANATHAR) || livroLigado(TASHA) ? '<button class="botao largo" data-acao="abrir-item-magico">+ Item mágico da lista</button>' : ''}
-      <button class="botao largo" data-acao="abrir-equipamento">+ Equipamento do Livro do Jogador</button>
+      <button class="botao largo" data-acao="abrir-equipamento">+ Equipamento da lista</button>
     </section>`;
 }
 

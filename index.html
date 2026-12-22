@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/topo-janelas.css">
   <link rel="stylesheet" href="css/acrescimos.css">
   <link rel="stylesheet" href="css/mestre.css">
+  <link rel="stylesheet" href="css/proprio.css">
   <link rel="stylesheet" href="css/computador.css">
   <link rel="stylesheet" href="css/ficha-computador.css">
   <link rel="stylesheet" href="css/mestre-computador.css">
@@ -216,6 +217,19 @@
     </form>
   </dialog>
 
+  <dialog id="proprio" class="folha alta" aria-labelledby="pp-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="pp-titulo">Conteúdo próprio</h2>
+          <p class="dica" id="pp-sub"></p>
+        </div>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="pp-corpo" id="pp-corpo"></div>
+      <div class="botoes" id="pp-rodape"></div>
+    </form>
+  </dialog>
   <dialog id="escolha" class="folha alta" aria-labelledby="es-titulo">
     <form method="dialog">
       <div class="sel-cabecalho">
@@ -397,6 +411,7 @@
     </form>
   </dialog>
 
+  <input id="arquivo-proprio" type="file" accept="application/json,.json" hidden>
   <input id="arquivo-importar" type="file" accept="application/json,.json,application/pdf,.pdf" hidden>
 
   <div id="impressao" class="impressao" aria-hidden="true"></div>

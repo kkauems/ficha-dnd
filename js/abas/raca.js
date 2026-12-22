@@ -9,6 +9,7 @@ import {
   parcelasDaRaca, podeMoverBonus, ondeEntram, parcelaEscondida, faltaEscolher, moverBonus, aplicarBonusDaRaca,
 } from '../nucleo/origem.js';
 import { descricaoRegra } from '../dados/descricoes-regras.js';
+import { seloProprio } from '../proprio/marcas.js';
 
 /** Uma linha por bônus, com os atributos em que ele pode entrar. */
 function linhasDeBonus(r, em, mostrar, atributos) {
@@ -38,15 +39,16 @@ export function cartaoRaca() {
   const livres = ATRIBUTOS.filter((a) => !(a.id in r.bonus) || livroLigado(TASHA));
   return `
     <section class="cartao">
-      <h2>${esc(r.nome)} <small>${esc(r.desloc)}</small></h2>
+      <h2>${esc(r.nome)} <small>${r.proprio ? `${seloProprio('Própria')} ` : ''}${esc(r.desloc)}</small></h2>
       ${descricaoRegra('raca', r.id) ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p>` : ''}
-      <p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>
+      ${bonus ? `<p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>` : ''}
       ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>
       ${linhasDeBonus(r, em, (p) => !p.padrao, livres)}
       ${origemPersonalizada(r, em)}
-      <button class="botao largo" data-acao="bonus-raca" ${aplicado || falta ? 'disabled' : ''}>
-        ${aplicado ? 'Bônus já somados aos atributos' : falta ? 'Escolha os atributos do bônus' : 'Somar bônus aos atributos'}</button>
+      ${bonus ? `<button class="botao largo" data-acao="bonus-raca" ${aplicado || falta ? 'disabled' : ''}>
+        ${aplicado ? 'Bônus já somados aos atributos' : falta ? 'Escolha os atributos do bônus' : 'Somar bônus aos atributos'}</button>` : ''}
+      ${r.proprio ? `<button type="button" class="link" data-acao="proprio-editar" data-id="${r.id}">Editar raça</button>` : ''}
     </section>`;
 }
 

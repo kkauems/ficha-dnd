@@ -6,6 +6,7 @@ import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencia
 import { textoUltimoBackup } from '../personagens/backup.js';
 import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
+import { listarProprios } from '../proprio/acervo.js';
 import { cartaoAcessibilidade } from './acessibilidade.js';
 
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
@@ -46,11 +47,21 @@ function cartaoLivros() {
     </section>`;
 }
 
+function cartaoProprio() {
+  const n = listarProprios().length;
+  return `
+    <section class="cartao">
+      <h2>Conteúdo próprio${n ? ` <small>${n}</small>` : ''}</h2>
+      <p class="dica">Crie raças, magias, itens e monstros da sua mesa. Eles aparecem nas mesmas listas do que vem dos livros, com a marca “Próprio”. Por aqui você também exporta um pacote, para guardar ou mandar para o grupo, e importa o de outra pessoa.</p>
+      <button class="botao largo" data-acao="proprio-abrir">Abrir conteúdo próprio</button>
+    </section>`;
+}
+
 function cartoesBackup() {
   return `
     <section class="cartao">
       <h2>Backup <small>${textoUltimoBackup()}</small></h2>
-      <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app.</p>
+      <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app. A ficha leva junto o conteúdo próprio que ela usa; o resto do seu conteúdo se exporta no cartão abaixo.</p>
       <div class="botoes">
         <button class="botao" data-acao="exportar">Exportar ficha</button>
         <button class="botao" data-acao="importar">Importar ficha (JSON ou PDF)</button>
@@ -74,6 +85,7 @@ export function abaAjustes() {
   return `
     ${cartaoConta()}
     ${cartoesBackup()}
+    ${cartaoProprio()}
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
     ${cartaoLivros()}

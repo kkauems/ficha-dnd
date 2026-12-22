@@ -5,6 +5,7 @@ import { haQuanto } from '../nucleo/utilidades.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { conta, contaAtiva, metaCom, registrarPasta, agendar, aoMudarConta } from '../nuvem/conta.js';
 import { apagarImagem, guardarTexto, textoDaImagem } from '../mapa/imagem.js';
+import { emprestar } from '../proprio/catalogo.js';
 import { M, esc, novoId, redesenhar } from './estado.js';
 import { apagarCamp, chCamp, gravarCamp, indice, lerCamp, lerJSON, gravar, listarCampanhas, normalizarCamp } from './dados.js';
 
@@ -59,7 +60,11 @@ async function acertarImagens({ imagens }) {
 
 async function depois(rel, fb) {
   const aberta = M.camp?.id;
-  if (aberta && rel.baixadas.includes(aberta)) { M.camp = lerCamp(aberta); redesenhar(); }
+  if (aberta && rel.baixadas.includes(aberta)) {
+    M.camp = lerCamp(aberta);
+    emprestar('campanha', M.camp.proprio); // monstros próprios que vieram com ela
+    redesenhar();
+  }
   if (aberta && rel.apagadas.includes(aberta)) {
     const { nome } = M.camp;
     M.camp = null; // antes de sair: sair() gravaria a campanha de novo

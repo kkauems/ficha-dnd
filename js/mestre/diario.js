@@ -51,7 +51,7 @@ function abaDiario() {
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const hojeISO = () => iso(new Date());
-const registroNovo = (x = {}) => ({ uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '', sessao: '', fatos: [], ...x });
+export const registroNovo = (x = {}) => ({ uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '', sessao: '', fatos: [], ...x });
 /**
  * A entrada de hoje no Diário da campanha; cria uma se ainda não houver. Até as 5 da manhã, a de ontem
  * continua valendo: a sessão que passa da meia-noite é uma só.

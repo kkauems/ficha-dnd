@@ -4,7 +4,7 @@ import { ficha } from '../nucleo/estado.js';
 import { $, $$, esc } from '../nucleo/utilidades.js';
 import { srdDaMagia } from '../nucleo/catalogo.js';
 import { notasBaseMagia } from '../magias/seletor.js';
-import { descricoesSRD, textoRico } from '../magias/descricao.js';
+import { textoDaMagia, textoRico } from '../magias/descricao.js';
 
 const ALTURA_A4 = 1103; // 780 px de largura na proporção do A4
 
@@ -118,7 +118,7 @@ export function itensDescricaoMagias() {
     const tipo = s ? (s.nivel === 0 ? `Truque de ${s.escola.toLowerCase()}` : `${s.nivel}º nível, ${s.escola.toLowerCase()}`) : (nivel ? `${nivel}º nível` : 'Truque');
     const tags = s ? [s.conc ? 'concentração' : '', s.ritual ? 'ritual' : ''].filter(Boolean).join(', ') : '';
     const meta = s ? [['Tempo', s.tempo], ['Alcance', s.alcance], ['Componentes', s.comp], ['Duração', s.duracao]].filter(([, v]) => v) : [];
-    const info = s && !s.livro ? descricoesSRD?.[s.id] : null;
+    const info = textoDaMagia(s);
     const texto = info
       ? `${textoRico(info.d)}${info.h?.length ? `<h5>Em níveis superiores</h5>${textoRico(info.h)}` : ''}${info.m ? `<p class="pd-desc-mat">Material: ${esc(info.m)}</p>` : ''}`
       : `<p class="pd-desc-mat">${s?.livro ? 'Magia do Livro do Jogador: o texto não vem no app.' : 'Magia digitada por você.'}</p>`;

@@ -5,6 +5,7 @@ import { ic } from '../icones.js';
 import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
 import { CH_ATUAL, CH_MODO, normalizarCamp, gravarCamp, apagarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
 import { nivelMedio } from './encontros.js';
+import { emprestar } from '../proprio/catalogo.js';
 import { cartaoAcessibilidade } from '../abas/acessibilidade.js';
 import { guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 import { soltarImagem, textoDaConta } from './conta.js';
@@ -17,6 +18,7 @@ export function entrar(id) {
   const c = lerCamp(id);
   if (!c) return toast('Não encontrei essa campanha', 'erro');
   M.camp = c;
+  emprestar('campanha', c.proprio); // monstros próprios que vieram com a campanha
   M.sel = null;
   M.area = null;
   localStorage.setItem(CH_MODO, 'mestre');
@@ -29,6 +31,7 @@ export function entrar(id) {
 export function sair() {
   salvarCamp();
   M.camp = null;
+  emprestar('campanha', []);
   localStorage.removeItem(CH_MODO);
   M.sel = null;
   M.area = null;
@@ -53,6 +56,11 @@ function abaCampanha() {
         </select></label>
       <label class="campo m-espaco"><span>Nível do grupo (vazio: soma os níveis escritos nos cartões)</span><input data-m-camp="nivelGrupo" value="${esc(M.camp.nivelGrupo)}" inputmode="numeric" placeholder="${nivelMedio() || 'Ex.: 3'}"></label>
       <button type="button" class="botao largo" data-m="regras">${ic('livro')} Regras das condições</button>
+    </section>
+    <section class="cartao">
+      <h2>Conteúdo próprio</h2>
+      <p class="dica">Crie monstros, itens, magias e raças da sua mesa. Os monstros aparecem em “+ Inimigo”. Para passar o resto aos jogadores, exporte um pacote e mande o arquivo ou o link.</p>
+      <button type="button" class="botao largo" data-acao="proprio-abrir">Abrir conteúdo próprio</button>
     </section>
     <section class="cartao">
       <h2>Onde a campanha fica guardada</h2>

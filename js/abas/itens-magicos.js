@@ -4,15 +4,19 @@ import { registrar } from '../nucleo/acoes.js';
 import { LIVROS, filtrarFontes, livroLigado } from '../nucleo/fontes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { toast } from '../interface.js';
+import { linhaCriar } from '../proprio/marcas.js';
+import { EQUIPAMENTO, resumoEquip } from '../dados/equipamento.js';
 import { ITENS_MAGICOS, RARIDADES, detalheItem, adicionarItemMagico, itemMagicoPorId } from '../dados/referencia-mestre.js';
 
 registrarLista('item-magico', (confere) => {
   const itens = filtrarFontes(ITENS_MAGICOS, []).filter((i) => confere(i.nome, i.en, i.resumo, i.tipo, i.raridade, i.quem));
-  return RARIDADES.map((r) => {
+  const seus = EQUIPAMENTO.filter((e) => e.proprio && (e.magico || e.sintonia) && confere(e.nome, e.resumo, e.tipo, e.raridade));
+  const proprios = seus.length ? `<li class="subtitulo"><span>Próprios</span></li>${seus.map((e) => itemEscolha('es-equipamento', e.id, e.nome, resumoEquip(e))).join('')}` : '';
+  return proprios + RARIDADES.map((r) => {
     const deles = itens.filter((i) => i.raridade === r);
     if (!deles.length) return '';
     return `<li class="subtitulo"><span>${r}</span></li>${deles.map((i) => itemEscolha('es-item-magico', i.id, i.nome, `${detalheItem(i)} — ${i.resumo}`)).join('')}`;
-  }).join('');
+  }).join('') + linhaCriar('item', 'Criar item próprio');
 });
 registrar('abrir-item-magico', () => abrirEscolha('item-magico', {
   titulo: 'Item mágico',

@@ -77,7 +77,7 @@ export function criaturaPorId(id, circulo) {
 }
 
 const doAtaque = (a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo, ...(a.semAcerto ? { semAcerto: true } : {}) });
-export const ataquesDaCriatura = (cr) => cr.acoes.filter((a) => a.acerto !== undefined).map(doAtaque);
+export const ataquesDaCriatura = (cr) => cr.acoes.filter((a) => (a.acerto ?? null) !== null).map(doAtaque);
 
 /**
  * Refaz os números de um companheiro que segue o personagem quando a conta muda (nível, círculo, forma).

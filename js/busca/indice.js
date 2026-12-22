@@ -10,14 +10,18 @@ import { nomeClasse, get } from '../nucleo/calculos.js';
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { dataCurta } from '../abas/diario.js';
 import { catEfeito } from '../combate/efeitos-ativos.js';
-import { descricoesSRD, textoRico, abrirInfoMagia } from '../magias/descricao.js';
+import { textoDaMagia, textoRico, abrirInfoMagia } from '../magias/descricao.js';
 import { livroLigado } from '../nucleo/fontes.js';
 import { talentoPorId } from '../nucleo/talentos.js';
 import { ferramentaPorId } from '../nucleo/ferramentas.js';
+import { executar } from '../nucleo/acoes.js';
+import { nomeConteudo } from '../proprio/formato.js';
+import { listarProprios } from '../proprio/acervo.js';
+import { resumoConteudo } from '../proprio/detalhes.js';
 import { tabelaPorId, atividadePorId } from '../nucleo/origens.js';
 
 /** Grupos de resultado, na ordem em que a janela os mostra. */
-export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Regras', 'Guia rápido', 'Magias que você pode aprender'];
+export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Regras', 'Guia rápido', 'Magias que você pode aprender', 'Conteúdo próprio'];
 
 /** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
 export const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
@@ -50,7 +54,7 @@ function indiceBusca() {
   ficha.magia.lista.forEach((m, i) => {
     if (!(m.nome || '').trim()) return;
     const sv = srdDaMagia(m);
-    const desc = sv && descricoesSRD?.[sv.id];
+    const desc = textoDaMagia(sv);
     add('Magias', m.nome, 'magias', [[c(`magia.lista.${i}.nome`), m.nome], [c(`magia.lista.${i}.notas`), m.notas], [c(`magia.lista.${i}.nome`), desc ? textoPuro(textoRico([...desc.d, ...(desc.h || [])])) : '']],
       { depois: () => abrirInfoMagia(sv, m) });
   });
@@ -88,8 +92,12 @@ function indiceBusca() {
   const minhas = new Set(ficha.magia.lista.map((m) => m.srd).filter(Boolean));
   for (const sv of MAGIAS) {
     if (minhas.has(sv.id) || !livroLigado(sv.fonte)) continue;
-    const desc = descricoesSRD?.[sv.id];
-    add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
+    const desc = textoDaMagia(sv);
+    add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${sv.proprio ? 'própria ' : ''}${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
+  }
+  for (const x of listarProprios()) {
+    if (x.categoria === 'magia') continue; // as magias já estão nos grupos acima
+    add('Conteúdo próprio', nomeConteudo(x), '', [['', `${resumoConteudo(x)}. ${x.descricao || ''}`]], { depois: () => executar('proprio-editar', { dataset: { id: x.id } }) });
   }
   return L;
 }

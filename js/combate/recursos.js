@@ -70,7 +70,7 @@ export function cartaoRecursos() {
     for (const p of RECURSOS_CLASSE) {
       if (p.classe !== c.classe || (Number(c.nivel) || 0) < p.min) continue;
       if (ficha.recursos.some((r) => r.preset === p.id && r.classeUid === c.uid)) continue;
-      sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="${c.uid}">+ ${p.nome}</button>`);
+      sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="${c.uid}">+ ${esc(p.nome)}</button>`);
     }
     // Habilidades da classe e da subclasse com máximo por fórmula (data/habilidades.json).
     for (const [n, nome, ehSub] of listaCaracteristicas(c)) {
@@ -82,7 +82,7 @@ export function cartaoRecursos() {
   for (const p of RECURSOS_RACA) {
     if (p.raca !== ficha.racaId || get('nivelTotal') < p.min) continue;
     if (ficha.recursos.some((r) => r.preset === p.id)) continue;
-    sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="">+ ${p.nome}</button>`);
+    sugestoes.push(`<button class="tag sugestao" data-acao="adicionar-recurso" data-preset="${p.id}" data-classe="">+ ${esc(p.nome)}</button>`);
   }
 
   return `
