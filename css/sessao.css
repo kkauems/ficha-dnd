@@ -72,6 +72,23 @@ dialog .rl-quem { justify-content: center; margin: 0 0 var(--e-3); }
 .mv-quanto .tags { margin: 0; }
 .mv-quanto .tag { min-height: 36px; padding: 4px 12px; }
 
+/* ---------- entregas (mestre) e cartas e pistas ---------- */
+.mv-moedas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-2); margin-bottom: var(--e-2); }
+.mv-moedas input { text-align: center; }
+.mv-item { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: var(--e-2); }
+.mv-previa img { display: block; max-width: 100%; max-height: 30vh; margin: var(--e-2) auto; border-radius: var(--r-l); }
+.sv-pistas { list-style: none; margin: 0; padding: 0; }
+.sv-pistas li + li { border-top: 1px solid var(--borda); }
+.sv-pista { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.sv-pista span { min-width: 0; overflow-wrap: anywhere; }
+.sv-pista small { color: var(--suave); font-size: var(--t-apoio); }
+.sv-nova { flex: none; padding: 2px 10px; border: 1px solid var(--destaque); border-radius: 999px; color: var(--destaque); font-size: var(--t-apoio); font-style: normal; font-weight: 700; }
+.pista-rolagem { flex: 1; min-height: 0; overflow: auto; }
+.pista-texto { margin: 0 0 var(--e-3); white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--fonte-livro); font-size: var(--t-sub); line-height: 1.5; }
+.pista-texto:empty { display: none; }
+.pista-imagem img { display: block; width: 100%; height: auto; border-radius: var(--r-l); }
+.pista-imagem.ampliada img { width: 250%; max-width: none; }
+
 /* ---------- jogador: mapa ---------- */
 /* O dedo sobre o mapa inteiro ou sobre uma peça continua rolando a página. */
 .sv-mapa .mapa-area { max-height: 60vh; max-height: 60svh; overscroll-behavior: auto; }

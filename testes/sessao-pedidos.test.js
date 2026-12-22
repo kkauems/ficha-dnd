@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 const { detalheDoPedido, fraseDoPedido, lerPedido, lerPedidos, nomeDoTeste, resultadoDoPedido, textoDosPedidos } = await import('../js/sessao/pedidos.js');
 const { lerRespostas, textoDas } = await import('../js/sessao/rolagens.js');
+const { dividirMoedas, lerEntrega, lerPista, receberEntrega } = await import('../js/sessao/entregas.js');
 
 const teste = { id: 'a1', tipo: 'teste', q: 'resist:des', modo: 'van', seg: true, em: 5 };
 
@@ -21,12 +22,12 @@ test('o jogador não recebe a CD nem quem mais foi chamado', () => {
   const texto = textoDosPedidos([{ ...teste, cd: 17, conta: 'c1', nome: 'Lia', g: 'g1', resp: null }]);
   assert.deepEqual(JSON.parse(texto).l, [teste]);
   for (const segredo of ['17', 'c1', 'Lia', 'g1']) assert.ok(!texto.includes(segredo), segredo);
-  assert.equal(lerPedidos(textoDosPedidos(Array.from({ length: 30 }, (_, i) => ({ ...teste, id: `p${i}` })))).at(-1).id, 'p29');
+  assert.equal(lerPedidos(textoDosPedidos(Array.from({ length: 30 }, (_, i) => ({ ...teste, id: `p${i}` })))).pedidos.at(-1).id, 'p29');
 });
 
 test('pedido torto não passa', () => {
   for (const ruim of [null, 3, {}, { id: 'a', tipo: 'dano', qtd: 0 }, { id: 'a', tipo: 'dano', qtd: -5 }, { id: 'a', tipo: 'cura', qtd: 'x' }, { id: 'a', tipo: 'apagar', qtd: 5 }, { id: 'a', tipo: 'teste', q: 'pericia:nada' }]) assert.equal(lerPedido(ruim), null);
-  for (const ruim of ['', '[]', '{"l":3}', 'null']) assert.deepEqual(lerPedidos(ruim), []);
+  for (const ruim of ['', '[]', '{"l":3}', 'null']) assert.deepEqual(lerPedidos(ruim), { pedidos: [], pistas: [] });
   assert.deepEqual(lerPedido({ id: 'a', tipo: 'dano', qtd: '7.9', dt: 'x'.repeat(99), cd: 3 }), { id: 'a', tipo: 'dano', em: 0, qtd: 7, dt: 'x'.repeat(30) });
 });
 
@@ -41,4 +42,33 @@ test('respostas: vão só no documento que o mestre lê, e a CD é comparada por
   assert.equal(r({}).texto, 'esperando');
   assert.equal(r({ resp: { f: 'nao' } }).texto, 'não rolou');
   assert.deepEqual(resultadoDoPedido({ tipo: 'dano', resp: { f: 'sim', v: '14' } }), { texto: 'levou', valor: '14', passou: null });
+});
+
+test('entregas: tudo o que chega é conferido, e o dinheiro se divide sem sumir', () => {
+  const pocao = { nome: ' Poção de cura ', qtd: '2', peso: 0.25, descricao: 'Recupera 2d4+2.\nUm frasco.', magico: 1, bonus: { ca: 500, ataque: '"><img', alcance: 'x', ataques: ['a'] } };
+  const e = lerEntrega({ moedas: { po: '12.9', pc: -3, pl: 1e12 }, itens: [pocao, { nome: '  ' }, null] });
+  assert.deepEqual([e.moedas.po, e.moedas.pc, e.moedas.pl, e.itens.length], [12, 0, 999999, 1]);
+  assert.deepEqual([e.itens[0].nome, e.itens[0].qtd, e.itens[0].bonus.ca, e.itens[0].bonus.ataque, e.itens[0].bonus.alcance, e.itens[0].bonus.ataques],
+    ['Poção de cura', 2, 99, 'img', 'todos', []]);
+  assert.equal(lerEntrega({ moedas: {}, itens: [] }), null);
+  const p = lerPedido({ id: 'x', tipo: 'item', moedas: { po: 3 }, itens: [pocao] });
+  assert.equal(fraseDoPedido(p), '3 PO, Poção de cura ×2');
+  assert.equal(detalheDoPedido(p), 'Recupera 2d4+2.');
+  const { cada, sobra } = dividirMoedas({ po: 100, pp: 2 }, 3);
+  assert.deepEqual([cada.po, sobra.po, cada.pp, sobra.pp], [33, 1, 0, 2]);
+  const f = { moedas: { po: '5' }, inventario: [] };
+  receberEntrega(f, e);
+  assert.equal(f.moedas.po, 17);
+  assert.ok(f.inventario[0].uid && f.inventario[0].nome === 'Poção de cura' && !f.inventario[0].sintonizado);
+  assert.equal(resultadoDoPedido({ tipo: 'item', resp: { f: 'nao' } }).texto, 'não pegou');
+  assert.equal(resultadoDoPedido({ tipo: 'item', resp: { f: 'sim' } }).texto, 'pegou');
+});
+
+test('cartas e pistas: só o que o app conhece, e no máximo dez', () => {
+  assert.deepEqual(lerPista({ id: 'a/../b', t: '', x: 'oi', extra: 1 }), { id: 'ab', t: 'Pista', x: 'oi', img: false, em: 0 });
+  assert.equal(lerPista({ id: 'a', t: 'vazia' }), null);
+  const doc = textoDosPedidos([], Array.from({ length: 14 }, (_, i) => ({ id: `p${i}`, t: `${i}`, x: 'x'.repeat(9000), para: ['c1'], vistas: ['c1'] })));
+  assert.equal(lerPedidos(doc).pistas.length, 10);
+  assert.ok(doc.length < 100_000, 'cabe no documento de avisos');
+  assert.ok(!doc.includes('vistas') && !doc.includes('para'));
 });

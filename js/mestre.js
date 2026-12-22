@@ -11,6 +11,7 @@ import './mestre/mesa.js';
 import './mestre/mapa-gestos.js';
 import './mestre/registro.js';
 import './mestre/pedidos-folha.js';
+import './mestre/entregas-folha.js';
 import './mestre/atalhos.js';
 import './mestre/conta.js';
 

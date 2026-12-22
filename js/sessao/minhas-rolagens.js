@@ -54,7 +54,7 @@ export function criarMinhas(chave) {
     /** Responde a um pedido do mestre: f 'sim' ou 'nao', v o resultado. Rolar de novo troca o resultado e conta mais uma. */
     responder(id, f, { v = '', n = 0 } = {}) {
       const k = (respostas.find((r) => r.id === id)?.k || 0) + 1;
-      respostas = [{ id, f, v: String(v), n, k }, ...respostas.filter((r) => r.id !== id)].slice(0, 20);
+      respostas = [{ id, f, v: String(v), n, k }, ...respostas.filter((r) => r.id !== id)].slice(0, 40);
       mudar(lista);
     },
     /** A última rolagem passa a ser secreta, ou deixa de ser. */

@@ -83,6 +83,9 @@ export const mestre = {
   },
   /** Os pedidos a um jogador (texto de textoDosPedidos): só ele e o mestre leem. */
   avisar: (q, s, uid, dados) => V.setDoc(sala(q, s.sala, 'avisos', uid), { dados, em: Date.now() }),
+  /** A imagem de uma carta ou pista (texto JPEG), só para as contas em `para`. */
+  mostrarImagem: (q, s, id, { nome, dados, para }) => V.setDoc(sala(q, s.sala, 'imagens', id), { nome: nome.slice(0, 100), dados, para, em: Date.now() }),
+  tirarImagem: (q, s, id) => V.deleteDoc(sala(q, s.sala, 'imagens', id)),
   entrada: (q, s, aberta) => V.updateDoc(sala(q, s.sala), { entrada: aberta }),
   /** Tira o jogador, e ele não consegue voltar. */
   async remover(q, s, uid) {
