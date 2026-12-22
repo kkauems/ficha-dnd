@@ -150,6 +150,18 @@ export function aplicarPresetClasse(c, idAnterior) {
   }
 }
 
+/** Cavaleiro Arcano e Trapaceiro Arcano conjuram como um terço de conjurador (INT); outra subclasse volta ao padrão da classe. */
+export function aplicarSubclasseConjuradora(c) {
+  const preset = classePorId(c.classe) || classePorId('outra');
+  if (c.subclasse === 'cavaleiro-arcano' || c.subclasse === 'trapaceiro-arcano') {
+    c.conj = 'terco';
+    c.atrConj = 'int';
+  } else if (c.conj === 'terco' && preset.conj !== 'terco') {
+    c.conj = preset.conj;
+    c.atrConj = preset.atrConj;
+  }
+}
+
 registrar('bonus-raca', () => {
   const r = racaPorId(ficha.racaId);
   if (!r || ficha.racaBonusAplicado === r.id) return;

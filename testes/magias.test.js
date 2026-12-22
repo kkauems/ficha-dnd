@@ -88,3 +88,16 @@ test('janela de escolher: tipo registrado duas vezes é erro', () => {
   assert.throws(() => registrarLista('teste', () => ''), /duas vezes/);
   assert.equal(typeof abrirEscolha, 'function');
 });
+
+test('proficiência com armas marciais por classe (ladino, bardo, monge, druida)', async () => {
+  const { proficienteComArma } = await import('../js/magias/ataques-prontos.js');
+  const arma = (id, simples = false) => ({ id, simples });
+  const com = (classe) => [{ classe }];
+  assert.equal(proficienteComArma(arma('rapieira'), com('ladino')), true);
+  assert.equal(proficienteComArma(arma('machado-grande'), com('ladino')), false);
+  assert.equal(proficienteComArma(arma('espada-curta'), com('monge')), true);
+  assert.equal(proficienteComArma(arma('cimitarra'), com('druida')), true);
+  assert.equal(proficienteComArma(arma('rapieira'), com('mago')), false);
+  assert.equal(proficienteComArma(arma('adaga', true), com('mago')), true);
+  assert.equal(proficienteComArma(arma('machado-grande'), [{ classe: 'mago' }, { classe: 'guerreiro' }]), true);
+});

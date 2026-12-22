@@ -38,6 +38,17 @@ const ATAQUES_LIVRO = {
 };
 export const ataqueDeMagia = (id) => ATAQUES_MAGIA_SRD[id] || ATAQUES_LIVRO[id] || magiaPorId.get(id)?.ataque;
 const CLASSES_MARCIAIS = new Set(['barbaro', 'guerreiro', 'paladino', 'patrulheiro']);
+// Classes sem todas as armas marciais, mas com algumas delas (Livro do Jogador).
+const MARCIAIS_POR_CLASSE = {
+  ladino: ['besta-mao', 'espada-longa', 'rapieira', 'espada-curta'],
+  bardo: ['besta-mao', 'espada-longa', 'rapieira', 'espada-curta'],
+  monge: ['espada-curta'],
+  druida: ['cimitarra'],
+};
+
+/** O personagem tem proficiência nesta arma (as simples todos têm; as marciais dependem da classe)? */
+export const proficienteComArma = (w, classes) => Boolean(w.simples
+  || classes.some((c) => CLASSES_MARCIAIS.has(c.classe) || MARCIAIS_POR_CLASSE[c.classe]?.includes(w.id)));
 
 registrarLista('arma', (confere) => {
   let html = '';
@@ -82,7 +93,7 @@ function adicionarArma(id) {
   const w = ARMAS.find((a) => a.id === id);
   if (!w) return;
   const usaDes = w.distancia || (w.acuidade && get('mod', 'des') > get('mod', 'for'));
-  const prof = w.simples || ficha.classes.some((c) => CLASSES_MARCIAIS.has(c.classe));
+  const prof = proficienteComArma(w, ficha.classes);
   ficha.ataques.push({
     uid: novoUid(), nome: w.nome, origem: `arma:${w.id}`, atr: usaDes ? 'des' : 'for', prof, bonus: 0,
     dano: w.dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,

@@ -122,6 +122,7 @@ function aplicarPV(tipo) {
     let tipoToast = 'info';
     let acao;
     if (antes === 0 && resto > 0) {
+      if (ficha.morte.sucessos >= 3) ficha.morte.sucessos = 0; // dano em quem estava estável: volta a morrer
       ficha.morte.falhas = Math.min(3, ficha.morte.falhas + (resto >= pv.max ? 3 : 1));
       avisos.push(resto >= pv.max ? 'Dano massivo com 0 PV: morte instantânea.' : 'Dano com 0 PV: +1 falha. Se foi crítico, toque em “Crítico”.');
       if (resto < pv.max) {
