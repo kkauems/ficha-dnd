@@ -22,9 +22,10 @@
         letra: ['grande', 'maior'].includes(t.letra) ? t.letra : 'normal',
         sinais: t.sinais === true, // cores para daltônicos e estados com palavra ou forma
         avisos: t.avisos === true, // avisos esperam a pessoa fechar
+        semConfirmacoes: t.semConfirmacoes === true, // some com os avisos de "feito"
       };
     } catch {
-      return { modo: 'escuro', cor: 'ouro', letra: 'normal', sinais: false, avisos: false };
+      return { modo: 'escuro', cor: 'ouro', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false };
     }
   }
 

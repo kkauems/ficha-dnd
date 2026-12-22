@@ -124,7 +124,7 @@ acao('vivo-mostrar', () => {
 });
 acao('vivo-mapa', (alvo) => mudarOpcao('mapa', alvo.dataset.v));
 acao('vivo-copiar', async () => {
-  try { await navigator.clipboard.writeText(linkDaSessao()); toast('Link da sessão copiado', 'sucesso'); } catch { toast(`Passe o código ${AV.sess.codigo}`, 'info'); }
+  try { await navigator.clipboard.writeText(linkDaSessao()); toast('Link da sessão copiado', 'sucesso'); } catch { toast(`Passe o código ${AV.sess.codigo}`, 'info', { essencial: true }); }
 });
 acao('vivo-enviar', async () => {
   try { await navigator.share({ title: `Sessão ${AV.sess.codigo}`, text: `Entre na sessão com o código ${AV.sess.codigo}`, url: linkDaSessao() }); } catch (e) { if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento.', 'erro'); }

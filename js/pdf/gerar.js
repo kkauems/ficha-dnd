@@ -108,7 +108,7 @@ async function gerarPDF({ descricoes = true } = {}) {
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x0, margem, largura, altura);
       if (medida?.largura) textoInvisivel(pdf, medida, x0, margem, largura / medida.largura);
     }
-    pdf.setProperties({ keywords: embutirFicha(ficha) });
+    pdf.setProperties({ keywords: embutirFicha(ficha, { descricoes }) });
     return pdf.output('blob');
   } finally {
     area.classList.remove('renderizando');

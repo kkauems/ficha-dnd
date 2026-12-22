@@ -84,7 +84,7 @@ function terminou() {
   if (S.fase === 'fora') return;
   limpar();
   mudou({ fase: 'fora', dados: null, mesa: null, msg: '' });
-  toast('A sessão terminou ou o mestre tirou você dela.', 'info', { duracao: 6000 });
+  toast('A sessão terminou ou o mestre tirou você dela.', 'info', { duracao: 6000, essencial: true });
 }
 
 function receber(texto, em) {

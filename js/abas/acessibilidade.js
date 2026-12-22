@@ -1,4 +1,4 @@
-// Cartão Acessibilidade: letra maior, cores e sinais para daltônicos e avisos que esperam.
+// Cartão Acessibilidade: letra maior, cores e sinais para daltônicos e os avisos (esperar, desligar).
 // Aparece em Ajustes e, no modo mestre, na aba Campanha. Quem guarda e aplica é js/tema.js.
 import { desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -18,6 +18,8 @@ export function cartaoAcessibilidade() {
       <p class="dica">Dano, cura, condições e a vez ganham palavra ou forma, e as cores mudam para tons fáceis de separar.</p>
       <label class="marcador"><input type="checkbox" id="ac-avisos" ${t.avisos ? 'checked' : ''}><span>Avisos esperam eu fechar</span></label>
       <p class="dica">Dá tempo de ler e de usar o botão Desfazer com calma, inclusive com leitor de tela.</p>
+      <label class="marcador"><input type="checkbox" id="ac-confirmacoes" ${t.semConfirmacoes ? '' : 'checked'}><span>Mostrar avisos de confirmação</span></label>
+      <p class="dica">Desligado, somem os avisos de “feito”. Continuam os erros, os alertas, os que têm botão, como Desfazer, e os que trazem uma informação que não está em outro lugar.</p>
       <p class="dica so-computador">No teclado: Tab anda, Enter abre, as setas trocam de sub-aba, Esc fecha a janela.</p>
     </section>`;
 }
@@ -32,4 +34,5 @@ registrar('letra', (alvo) => mudar({ letra: alvo.dataset.letraId }));
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'ac-sinais') mudar({ sinais: ev.target.checked });
   if (ev.target.id === 'ac-avisos') mudar({ avisos: ev.target.checked });
+  if (ev.target.id === 'ac-confirmacoes') mudar({ semConfirmacoes: !ev.target.checked });
 });

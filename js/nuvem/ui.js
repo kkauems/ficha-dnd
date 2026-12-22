@@ -68,7 +68,7 @@ aoReceber((rel) => {
     if (nova) { definirFicha(nova); avisarTrocaDeFicha(); }
   }
   desenhar();
-  if (rel.conflitos.length) toast('Uma ficha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000 });
+  if (rel.conflitos.length) toast('Uma ficha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000, essencial: true });
 });
 
 export const iniciarNuvem = () => iniciarConta(trocaDeConta);

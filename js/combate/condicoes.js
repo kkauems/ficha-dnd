@@ -162,7 +162,7 @@ registrar('conc-rodada', (alvo) => {
   const d = Number(alvo.dataset.d);
   ficha.concRodada = Math.max(1, (Number(ficha.concRodada) || 1) + d);
   const fim = avancarTempo(d);
-  if (fim.length) toast(fim.join(' '), 'info', { duracao: 7000 });
+  if (fim.length) toast(fim.join(' '), 'info', { duracao: 7000, essencial: true });
   salvarAgora(ficha);
   desenhar();
 });

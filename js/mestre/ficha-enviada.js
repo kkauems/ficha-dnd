@@ -60,7 +60,7 @@ async function enviar(arquivo) {
   const folha = M.folha;
   try {
     if (await importarSePacote(arquivo)) return;
-    toast('Lendo a ficha…', 'info');
+    toast('Lendo a ficha…', 'info', { essencial: true });
     const { ficha, avisos } = await lerFicha(arquivo);
     await carregarMonstros();
     const { criatura: c, iniciativa } = guardarFicha(ficha);
@@ -69,7 +69,7 @@ async function enviar(arquivo) {
     else adicionarMonstros(dados, folha.qtd, folha.lado === 'aliado');
     fecharFolha();
     mudou();
-    if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info'), 1800);
+    if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info', { essencial: true }), 1800);
   } catch (e) {
     toast(`Não consegui importar: ${e.message}`, 'erro');
   }
