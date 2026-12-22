@@ -13,6 +13,7 @@
 .pp-corpo > * { flex: none; }
 .pp-corpo > .dica, .pp-grupo-corpo > .dica { margin: 0; }
 .pp-corpo .tags, .pp-criar { margin: 0; }
+.pp-corpo .tag { min-height: 44px; }
 .pp-corpo h3 { margin: var(--e-2) 0 0; }
 .pp-criar.grade-2 { gap: var(--e-2); }
 .pp-criar .botao { width: 100%; }
