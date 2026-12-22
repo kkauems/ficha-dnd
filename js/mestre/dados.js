@@ -83,11 +83,21 @@ function monstrosUsados(c) {
   const ids = [...c.combate.lista, ...c.sessoes.flatMap((s) => s.encontros.flatMap((e) => e.inimigos))].map((x) => x.srd).filter(ehProprio);
   return [...new Set(ids)].map((id) => proprioPorId(id) || c.proprio.find((x) => x.id === id)).filter(Boolean);
 }
+/** Grava a campanha e avisa quem acompanha (sessão ao vivo, conta Google). */
+export function gravarCamp(c) {
+  gravar(chCamp(c.id), c);
+  if (!indice().includes(c.id)) gravar(CH_INDICE, [...indice(), c.id]);
+  globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: c.id }));
+}
 export function salvarCamp() {
   if (!M.camp) return;
   M.camp.proprio = monstrosUsados(M.camp);
-  gravar(chCamp(M.camp.id), M.camp);
-  globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: M.camp.id }));
+  gravarCamp(M.camp);
+}
+export function apagarCamp(id) {
+  localStorage.removeItem(chCamp(id));
+  gravar(CH_INDICE, indice().filter((x) => x !== id));
+  globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: id }));
 }
 export function lerCamp(id) {
   const c = lerJSON(chCamp(id));
@@ -98,8 +108,7 @@ export function listarCampanhas() {
 }
 export function criarCampanha(nome) {
   const c = normalizarCamp({ nome });
-  gravar(chCamp(c.id), c);
-  gravar(CH_INDICE, [...indice(), c.id]);
+  gravarCamp(c);
   return c;
 }
 

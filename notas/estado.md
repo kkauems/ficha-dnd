@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v143).
+Atualizado em 22/12/2026 (versão do app: ficha-v144).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -94,7 +94,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
 - Testes: testes/acessibilidade.test.js.
 
-## Conteúdo próprio (22/12/2026, ficha-v143)
+## Conteúdo próprio (22/12/2026, ficha-v144)
 - Criar raças, magias, itens e monstros: Mais → Ajustes, aba Campanha do modo mestre, ou o link "Criar ... própria" no fim de cada lista. Aparecem nas listas, no guia de criação, no seletor de magias, na busca, no PDF e em "+ Inimigo", com a etiqueta "Próprio".
 - Onde fica: chave `ficha-dnd:proprio` no aparelho; na conta Google, o documento reservado `conteudo-proprio` junto das fichas (não muda as regras do Firestore; dois aparelhos se juntam item a item, vale o mais novo).
 - A ficha leva dentro dela uma cópia do que usa (`ficha.proprio`), e a campanha também (`camp.proprio`). Por isso backup, link e QR abrem inteiros em outro aparelho. Se a pessoa tem o mesmo item no conteúdo dela, vale a versão dela.
@@ -164,9 +164,10 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Sessão ao vivo (22/12/2026, ficha-v133): o mestre (com conta Google) abre a sessão no cartão "Sessão ao vivo" do Combate e passa um código de 4 letras ou o link `#sessao=CÓDIGO`; o jogador entra em Aventura › Sessão, sem conta (login anônimo) ou com a conta Google. Jogador vê rodada, vez, ordem, condições e PV do grupo; dos inimigos, só ileso, ferido, muito ferido ou caído. Mestre vê PV, CA, condições e concentração de quem entrou, liga cada um a um cartão do Grupo (sozinho quando o nome é igual), tira alguém, fecha a entrada e escolhe se os PV do grupo são exatos.
   - Segredos: `montarPublico` (js/sessao/publico.js) monta o que vai para a nuvem. Inimigo escondido (`oculto`) não vai, nem na vez dele (a marca fica em quem agiu antes); `apelido` é o nome que os jogadores veem; antes de "Começar combate" nada do combate vai; inimigo que entra no meio do combate começa escondido.
   - Documentos: `codigos/{CÓDIGO}` aponta para `salas/{sala}` (id aleatório de 24 letras), com `jogadores/{uid}` (resumo, cada um grava o seu) e `estado/mesa` (só o mestre grava). Vale 12 horas desde a última mudança, no máximo 24 nas regras. Encerrar apaga tudo.
-  - As regras já preveem, sem uso ainda: `rolagens`, `segredos`, `avisos`, `conteudo`, outras `imagens`, `users/{uid}/campanhas` e `users/{uid}/conteudo`.
+  - As regras já preveem, sem uso ainda: `rolagens`, `segredos`, `avisos`, `conteudo`, outras `imagens` e `users/{uid}/conteudo`.
   - Mapa para os jogadores (22/12/2026, ficha-v135): `estado/mapa` leva quadrados, névoa e posições (`montarMapa`, js/sessao/mapa.js), e `imagens/mapa` leva a imagem com a névoa já pintada (`imagemPublica`, até 300 KB). A imagem só vai de novo quando ela, o tamanho ou a névoa mudam; mover peça manda só posições (js/mestre/ao-vivo-mapa.js). Inimigo com a peça inteira na névoa conta como escondido também na iniciativa dos jogadores (`comNevoa`). O mestre escolhe entre durante o combate (padrão), sempre ou nunca; fora do combate só vão as peças do grupo. O jogador aproxima, vê nomes e não mexe em nada (js/abas/sessao-mapa.js).
   - Fichas ligadas à campanha (22/12/2026, ficha-v140): no Grupo, o mestre cria um convite (código de 4 letras por 23 horas, ou link `#campanha=SALA.NOME`, que não vence). O jogador aceita na aba Sessão, sem conta ou com a conta Google, e a ficha (sem foto e diário) vai para `salas/campanha-…/fichas/{uid}`, com o resumo em `jogadores/{uid}`: um minuto depois da última mudança, ou quando o app vai para o fundo. O mestre lê ao abrir a campanha, ao voltar para o app e a cada 3 minutos; os números do cartão seguem a ficha e "Ver ficha" abre as páginas do PDF. Usa o SDK leve, sem tempo real. `M.camp.mesa` guarda a sala e as ligações; `ficha-dnd:mesas` guarda as campanhas do jogador (com conta Google, também `users/{uid}/mesas`).
   - Quando o mestre abre a sessão de uma campanha com fichas ligadas, ele avisa em `estado/mesa` da campanha, e o jogador entra sem digitar código, já ligado ao cartão.
+  - Campanhas na conta Google (22/12/2026, ficha-v143): `users/{uid}/campanhas/{id}`, com as mesmas regras das fichas (`sincronizar`). Vai 15 segundos depois da última mudança (no máximo um minuto) ou quando o app vai para o fundo. Mudou nos dois aparelhos: a versão da nuvem vira "cópia da nuvem". A imagem do mapa vai uma vez só, em `campanhas/~img-{id}`, fora da lista (`documentId < '~'`). `registrarPasta` (js/nuvem/conta.js) serve para outras pastas, como `conteudo`; o erro de uma pasta fica em `conta.erros[tipo]` e não para as fichas.
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).

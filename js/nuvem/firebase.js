@@ -1,5 +1,5 @@
 // Ponte com o Firebase: carrega o SDK (js/vendor/firebase.js) só quando a conta é usada,
-// faz o login Google e guarda as fichas no Firestore em users/{uid}/fichas/{id}.
+// faz o login Google e guarda fichas e campanhas no Firestore em users/{uid}/{fichas|campanhas}/{id}.
 import { CONFIG_FIREBASE } from './config.js';
 import { ErroRev } from './sincronia.js';
 
@@ -61,10 +61,7 @@ export async function reautenticar() {
 
 export const sair = () => sdk.signOut(auth);
 
-const pasta = () => ['users', auth.currentUser.uid, 'fichas'];
-const refFicha = (id) => sdk.doc(db, ...pasta(), id);
-
-/** Apaga todas as fichas da nuvem, o documento do usuário e a conta de login. */
+/** Apaga as fichas, as campanhas e tudo o mais desta pessoa na nuvem, e a conta de login. */
 export async function apagarContaEDados() {
   const { uid } = auth.currentUser;
   // Os links de leitura somem com a conta. Sem as regras novas publicadas não existe link nenhum.
@@ -74,17 +71,18 @@ export async function apagarContaEDados() {
   await apagarMinhasSalas().catch((e) => { if (e.code !== 'permission-denied') throw e; });
   const { sairDeTodas } = await import('./campanha.js');
   await sairDeTodas().catch((e) => { if (e.code !== 'permission-denied') throw e; });
-  const todas = await sdk.getDocs(sdk.collection(db, ...pasta()));
-  for (let i = 0; i < todas.docs.length; i += 400) {
-    const lote = sdk.writeBatch(db);
-    todas.docs.slice(i, i + 400).forEach((d) => lote.delete(d.ref));
-    await lote.commit();
+  for (const tipo of ['fichas', 'campanhas', 'conteudo']) {
+    // Sem as regras novas publicadas, só a pasta das fichas existe.
+    const todas = await sdk.getDocs(sdk.collection(db, 'users', uid, tipo)).catch((e) => { if (tipo !== 'fichas' && e.code === 'permission-denied') return { docs: [] }; throw e; });
+    for (let i = 0; i < todas.docs.length; i += 400) {
+      const lote = sdk.writeBatch(db);
+      todas.docs.slice(i, i + 400).forEach((d) => lote.delete(d.ref));
+      await lote.commit();
+    }
   }
   await sdk.deleteUser(auth.currentUser);
   return uid;
 }
-
-const doDoc = (d) => ({ id: d.id, rev: Number(d.data().rev) || 0, dados: d.data().dados ?? null, excluido: Boolean(d.data().excluido) });
 
 /** Dados da ficha, reduzindo a foto se o texto passar do limite do documento. */
 export function caber(texto) {
@@ -98,35 +96,59 @@ export function caber(texto) {
   throw new Error('Ficha grande demais para a nuvem');
 }
 
-export const remoto = {
-  async listar() {
-    return (await sdk.getDocs(sdk.collection(db, ...pasta()))).docs.map(doDoc);
+const doDoc = (d) => ({ id: d.id, rev: Number(d.data().rev) || 0, dados: d.data().dados ?? null, excluido: Boolean(d.data().excluido) });
+const DEPOIS = '~'; // ids com este começo não entram na lista: são as imagens dos mapas, pesadas
+
+/** Uma pasta da conta (fichas, campanhas, conteudo), no formato que js/nuvem/sincronia.js espera. */
+function pastaDaConta(tipo, preparar) {
+  const pasta = () => ['users', auth.currentUser.uid, tipo];
+  const ref = (id) => sdk.doc(db, ...pasta(), id);
+  const seNaoMudou = (id, esperada, novo) => sdk.runTransaction(db, async (tx) => {
+    const d = await tx.get(ref(id));
+    const atual = d.exists() ? Number(d.data().rev) || 0 : 0;
+    if (atual !== esperada) throw new ErroRev();
+    tx.set(ref(id), { ...novo, rev: atual + 1, em: Date.now() });
+    return atual + 1;
+  });
+  return {
+    async listar() {
+      return (await sdk.getDocs(sdk.query(sdk.collection(db, ...pasta()), sdk.where(sdk.documentId(), '<', DEPOIS)))).docs.map(doDoc);
+    },
+    async obter(id) {
+      const d = await sdk.getDoc(ref(id));
+      return d.exists() ? doDoc(d) : null;
+    },
+    async enviar(id, texto, esperada) {
+      const dados = preparar(texto);
+      let nome = '';
+      try { nome = String(JSON.parse(texto).nome || '').slice(0, 100); } catch { /* sem nome */ }
+      return seNaoMudou(id, esperada, { dados, excluido: false, nome });
+    },
+    excluir: (id, esperada) => seNaoMudou(id, esperada, { dados: null, excluido: true, nome: '' }),
+  };
+}
+export const remoto = pastaDaConta('fichas', caber);
+export const campanhas = pastaDaConta('campanhas', (texto) => {
+  if (new TextEncoder().encode(texto).length < LIMITE_BYTES) return texto;
+  throw new Error('campanha grande demais para a nuvem');
+});
+
+/** Imagens dos mapas da campanha, um documento por imagem. O id não muda e a imagem também não. */
+const refImagem = (id) => sdk.doc(db, 'users', auth.currentUser.uid, 'campanhas', `${DEPOIS}img-${id}`);
+export const imagens = {
+  async gravar(id, texto) {
+    const lote = sdk.writeBatch(db);
+    lote.set(refImagem(id), { dados: texto, rev: 1, excluido: false, nome: '', em: Date.now() });
+    await lote.commit();
   },
-  async obter(id) {
-    const d = await sdk.getDoc(refFicha(id));
-    return d.exists() ? doDoc(d) : null;
+  async ler(id) {
+    const d = await sdk.getDoc(refImagem(id));
+    return d.exists() ? String(d.data().dados || '') : '';
   },
-  async enviar(id, texto, esperada) {
-    const dados = caber(texto);
-    let nome = '';
-    try { nome = String(JSON.parse(texto).nome || '').slice(0, 100); } catch { /* sem nome */ }
-    const ref = refFicha(id);
-    return sdk.runTransaction(db, async (tx) => {
-      const d = await tx.get(ref);
-      const atual = d.exists() ? Number(d.data().rev) || 0 : 0;
-      if (atual !== esperada) throw new ErroRev();
-      tx.set(ref, { dados, rev: atual + 1, excluido: false, nome, em: Date.now() });
-      return atual + 1;
-    });
-  },
-  async excluir(id, esperada) {
-    const ref = refFicha(id);
-    return sdk.runTransaction(db, async (tx) => {
-      const d = await tx.get(ref);
-      const atual = d.exists() ? Number(d.data().rev) || 0 : 0;
-      if (atual !== esperada) throw new ErroRev();
-      tx.set(ref, { dados: null, rev: atual + 1, excluido: true, nome: '', em: Date.now() });
-    });
+  async apagar(id) {
+    const lote = sdk.writeBatch(db);
+    lote.delete(refImagem(id));
+    await lote.commit();
   },
 };
 

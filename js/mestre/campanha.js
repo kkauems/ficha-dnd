@@ -3,11 +3,12 @@
 import { toast, confirmar, destacar } from '../interface.js';
 import { ic } from '../icones.js';
 import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
-import { CH_INDICE, CH_ATUAL, CH_MODO, chCamp, gravar, indice, normalizarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
+import { CH_ATUAL, CH_MODO, normalizarCamp, gravarCamp, apagarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
 import { nivelMedio } from './encontros.js';
 import { emprestar } from '../proprio/catalogo.js';
 import { cartaoAcessibilidade } from '../abas/acessibilidade.js';
-import { apagarImagem, guardarTexto, textoDaImagem } from '../mapa/imagem.js';
+import { guardarTexto, textoDaImagem } from '../mapa/imagem.js';
+import { soltarImagem, textoDaConta } from './conta.js';
 import { apagarSalaDe } from './convite.js';
 
 export const ativo = () => Boolean(M.camp);
@@ -62,8 +63,8 @@ function abaCampanha() {
       <button type="button" class="botao largo" data-acao="proprio-abrir">Abrir conteúdo próprio</button>
     </section>
     <section class="cartao">
-      <h2>Backup da campanha</h2>
-      <p class="dica">A campanha fica salva só neste aparelho, separada das fichas. Guarde uma cópia de vez em quando.</p>
+      <h2>Onde a campanha fica guardada</h2>
+      ${textoDaConta()}
       <div class="botoes">
         <button type="button" class="botao" data-m="exportar">Exportar</button>
         <button type="button" class="botao" data-m="importar">Importar</button>
@@ -120,11 +121,10 @@ acao('excluir-campanha', async () => {
   const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: `O grupo e o combate desta campanha serão apagados deste aparelho. Exporte antes se quiser guardar.${M.camp.mesa ? ' As fichas que os jogadores ligaram a ela saem da nuvem; as deles não mudam.' : ''}` });
   if (!ok) return;
   const { id } = M.camp;
-  apagarImagem(M.camp.combate.mapa?.fundo);
+  soltarImagem(M.camp);
   apagarSalaDe(M.camp);
   sair();
-  localStorage.removeItem(chCamp(id));
-  gravar(CH_INDICE, indice().filter((x) => x !== id));
+  apagarCamp(id);
   M.ctx.render();
   toast('Campanha excluída', 'info');
 });
@@ -143,8 +143,7 @@ acao('importar', () => {
       if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
       const c = normalizarCamp({ ...dados, id: novoId() });
       if (c.combate.mapa) c.combate.mapa.fundo = await guardarTexto(dados.mapaImagem); // id novo: cada campanha com a sua cópia
-      gravar(chCamp(c.id), c);
-      gravar(CH_INDICE, [...indice(), c.id]);
+      gravarCamp(c);
       salvarCamp();
       entrar(c.id);
       toast(`${c.nome} importada`, 'sucesso');
