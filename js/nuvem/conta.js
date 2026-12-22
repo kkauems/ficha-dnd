@@ -141,7 +141,8 @@ export async function apagarTudo() {
     mudou({ estado: 'saiu', email: '', nome: '', ultima: 0, msg: '' });
     return true;
   } catch (e) {
-    mudou({ estado: 'erro', msg: `Não consegui apagar (${e.code || e.message}).` });
+    const recente = e.code === 'auth/requires-recent-login';
+    mudou({ estado: 'erro', msg: recente ? 'Por segurança, saia, entre de novo e apague logo em seguida.' : `Não consegui apagar (${e.code || e.message}).` });
     return false;
   }
 }
@@ -155,7 +156,13 @@ export async function iniciarConta(confirmarTroca) {
   try {
     await FB.iniciar();
     let voltou = null;
-    try { voltou = await FB.resultadoRedirecionamento(); } catch (e) { mudou({ msg: `Não consegui entrar (${e.code || e.message}).` }); }
+    try {
+      voltou = await FB.concluirRetorno() || await FB.resultadoRedirecionamento();
+    } catch (e) {
+      localStorage.removeItem(K_ATIVA);
+      mudou({ estado: 'saiu', msg: `Não consegui entrar (${e.code || e.message}).` });
+      return;
+    }
     FB.aoMudarUsuario((u) => {
       if (!u) { if (conta.estado !== 'saiu') mudou({ estado: 'saiu', email: '', nome: '' }); return; }
       if (conta.estado === 'saiu' || voltou) aceitarUsuario(u, confirmarTroca).catch(() => {});

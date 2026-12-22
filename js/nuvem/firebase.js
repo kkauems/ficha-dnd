@@ -1,6 +1,6 @@
 // Ponte com o Firebase: carrega o SDK (js/vendor/firebase.js) só quando a conta é usada,
 // faz o login Google e guarda as fichas no Firestore em users/{uid}/fichas/{id}.
-import { CONFIG_FIREBASE } from './config.js';
+import { CONFIG_FIREBASE, CLIENTE_GOOGLE } from './config.js';
 import { ErroRev } from './sincronia.js';
 
 const LIMITE_BYTES = 950000; // o Firestore aceita ~1 MiB por documento
@@ -34,12 +34,52 @@ const FALLBACK_REDIRECT = ['auth/popup-blocked', 'auth/operation-not-supported-i
  * que bloqueiam armazenamento de terceiros (Safari/iPhone). Se o ambiente não deixar abrir a
  * janela, tenta o redirecionamento; o resultado dele chega em `resultadoRedirecionamento()`.
  */
+const K_ESTADO = 'ficha-dnd:nuvem:estado';
+const comTempo = (promessa, ms) => Promise.race([
+  promessa,
+  new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('A janela de login não respondeu'), { code: 'tempo-esgotado' })), ms)),
+]);
+
+/**
+ * No app da tela inicial do iPhone a janela do Firebase abre e nunca devolve o resultado.
+ * Lá o login é feito na própria página: vai ao Google e volta para esta mesma página com o
+ * token no endereço (#access_token=...), que `concluirRetorno()` troca pelo login do Firebase.
+ */
+function irAoGoogle() {
+  const estado = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem(K_ESTADO, estado);
+  const volta = location.origin + location.pathname;
+  const q = new URLSearchParams({
+    client_id: CLIENTE_GOOGLE, redirect_uri: volta, response_type: 'token',
+    scope: 'openid email profile', state: estado, prompt: 'select_account',
+  });
+  location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${q}`);
+}
+
+export async function concluirRetorno() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has('access_token') && !h.has('error')) return null;
+  const esperado = localStorage.getItem(K_ESTADO);
+  localStorage.removeItem(K_ESTADO);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (h.has('error')) throw Object.assign(new Error(h.get('error')), { code: `google/${h.get('error')}` });
+  if (!esperado || h.get('state') !== esperado) throw Object.assign(new Error('Retorno do login inválido'), { code: 'estado-invalido' });
+  await iniciar();
+  const cred = sdk.GoogleAuthProvider.credential(null, h.get('access_token'));
+  return (await sdk.signInWithCredential(auth, cred)).user;
+}
+
+/**
+ * Login Google. Na tela inicial do iPhone vai pela página (acima, se CLIENTE_GOOGLE estiver
+ * preenchido); nos demais usa a janela (popup) e, se ela for bloqueada, o redirecionamento.
+ */
 export async function entrarComGoogle() {
+  if (CLIENTE_GOOGLE && emAppDaTela()) { irAoGoogle(); return null; }
   await iniciar();
   const provedor = new sdk.GoogleAuthProvider();
   provedor.setCustomParameters({ prompt: 'select_account' });
   try {
-    return (await sdk.signInWithPopup(auth, provedor)).user;
+    return (await comTempo(sdk.signInWithPopup(auth, provedor), 90000)).user;
   } catch (e) {
     if (!FALLBACK_REDIRECT.includes(e.code)) throw e;
     await sdk.signInWithRedirect(auth, provedor);
@@ -53,6 +93,7 @@ export async function resultadoRedirecionamento() {
 }
 
 export async function reautenticar() {
+  if (CLIENTE_GOOGLE && emAppDaTela()) return; // sem janela aqui: vale o login recente, senão pede para entrar de novo
   const provedor = new sdk.GoogleAuthProvider();
   await sdk.reauthenticateWithPopup(auth.currentUser, provedor);
 }
