@@ -19,6 +19,7 @@
 .sv-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
 .sv-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-1) var(--e-3); min-height: 48px; padding: var(--e-2) var(--e-3); border: 1px solid var(--borda); border-left: 3px solid var(--info); border-radius: var(--r-l); background: var(--cartao-2); }
 .sv-linha.mon { border-left-color: var(--perigo); }
+.sv-linha.aliado { border-left-color: var(--info); }
 .sv-linha.vez { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 12%, var(--cartao-2)); }
 .sv-linha.fora .sv-nome { opacity: .6; }
 .sv-nome { min-width: 0; font-size: var(--t-sub); line-height: 1.2; overflow-wrap: anywhere; }

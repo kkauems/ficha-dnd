@@ -19,7 +19,7 @@ function linhaComb(x, vez) {
   const ca = vivo?.ca || (pj ? pj.ca : x.ca);
   const info = x.tipo === 'pj'
     ? [ca && `CA ${esc(ca)}`, vivo && linhaAoVivo(vivo), pj?.perc && `Perc. ${esc(pj.perc)}`].filter(Boolean).join(' · ') || 'Personagem'
-    : [ca && `CA ${esc(ca)}`, x.pvMax ? `PV <b class="${x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : ''}">${x.pv}</b>/${x.pvMax}` : ''].filter(Boolean).join(' · ');
+    : [x.aliado && 'Aliado', ca && `CA ${esc(ca)}`, x.pvMax ? `PV <b class="${x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : ''}">${x.pv}</b>/${x.pvMax}` : ''].filter(Boolean).join(' · ');
   const conds = [...new Set([...x.cond, ...(vivo?.cond || [])])].map((k) => CONDICOES.find((c) => c.id === k)).filter(Boolean)
     .map((c) => `<button type="button" class="tag todas m-cond" data-m="regra" data-id="${c.id}">${c.nome}</button>`).join('');
   return `
@@ -40,6 +40,7 @@ function abaCombate() {
   const vez = cb.vez && combPorUid(cb.vez);
   const semIni = lista.filter((x) => x.ini === '');
   const monsSemIni = semIni.filter((x) => x.tipo === 'mon');
+  const comAliado = monsSemIni.some((x) => x.aliado);
   return `
     ${cartaoAoVivo()}
     ${cartaoRoteiro()}
@@ -59,10 +60,10 @@ function abaCombate() {
     <section class="cartao">
       <h2>Ordem de iniciativa ${lista.length ? `<small>${lista.length}</small>` : ''}</h2>
       ${lista.length ? `<ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>` : ''}
-      ${monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
+      ${monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${comAliado ? 'de quem está' : monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
       <div class="botoes">
         <button type="button" class="botao" data-m="add-grupo" ${M.camp.pjs.length ? '' : 'disabled'}>+ Grupo</button>
-        <button type="button" class="botao destaque" data-m="add-monstro">+ Inimigo</button>
+        <button type="button" class="botao destaque" data-m="add-monstro">+ Criatura</button>
       </div>
       ${M.camp.pjs.length ? '' : '<p class="dica abaixo">Para pôr os personagens aqui, cadastre-os antes na aba Grupo.</p>'}
     </section>
@@ -86,9 +87,9 @@ export function adicionarGrupo(silencio = false) {
 }
 const proximaOrdem = () => Math.max(0, ...M.camp.combate.lista.map((x) => x.ordem)) + 1;
 
-export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '', xp = 0 }, qtd) {
+export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '', xp = 0 }, qtd, aliado = false) {
   const cb = M.camp.combate;
-  const base = nome.trim() || 'Inimigo';
+  const base = nome.trim() || (aliado ? 'Aliado' : 'Inimigo');
   const iguais = cb.lista.filter((x) => x.tipo === 'mon' && baseDoNome(x.nome) === base);
   // Conta a partir do maior número em uso: quem saiu do combate não deixa o nome repetir.
   const ultimo = Math.max(iguais.length, ...iguais.map((x) => Number(x.nome.slice(base.length)) || 0));
@@ -96,7 +97,7 @@ export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '', xp = 0 }, q
   for (let k = 1; k <= qtd; k++) {
     cb.lista.push({
       uid: novoUid(), tipo: 'mon', ref: '', srd, nome: numerar ? `${base} ${ultimo + k}` : base, ini: '', desIni: Number(des) || 0,
-      ca: String(ca ?? ''), pv: Number(pv) || 0, pvMax: Number(pv) || 0, xp: Number(xp) || 0, cond: [], ordem: proximaOrdem(),
+      ca: String(ca ?? ''), pv: Number(pv) || 0, pvMax: Number(pv) || 0, xp: aliado ? 0 : Number(xp) || 0, aliado, cond: [], ordem: proximaOrdem(),
     });
   }
   toast(`${qtd > 1 ? `${qtd}× ` : ''}${base} no combate`, 'sucesso');

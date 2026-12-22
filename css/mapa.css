@@ -34,7 +34,7 @@
   width: calc(var(--l, 1) * var(--c)); height: calc(var(--l, 1) * var(--c)); padding: calc(var(--c) * .06);
   display: grid; place-items: stretch; touch-action: none;
 }
-.mapa-peca.pj { --aro: var(--info); }
+.mapa-peca.pj, .mapa-peca.aliado { --aro: var(--info); }
 button.mapa-peca { cursor: grab; }
 .mapa-rosto {
   display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 50%; background: var(--fundo); color: var(--texto);

@@ -81,6 +81,7 @@ export function cartaoAoVivo() {
             ${Object.entries(QUANDO_MAPA).map(([v, nome]) => `<option value="${v}" ${(s.opcoes.mapa || 'combate') === v ? 'selected' : ''}>${nome}</option>`).join('')}</select></label>
         </div>
         <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles só aparecem para os jogadores depois de “Começar combate”.</p>
+        <p class="dica">De um aliado os jogadores veem sempre o estado (ferido, caído), sem os números.</p>
         <button type="button" class="botao largo perigo" data-m="vivo-encerrar">Encerrar sessão</button>
       </details>
     </section>`;

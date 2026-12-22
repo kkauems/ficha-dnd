@@ -60,7 +60,7 @@ function abaCampanha() {
     </section>
     <section class="cartao">
       <h2>Conteúdo próprio</h2>
-      <p class="dica">Crie monstros, itens, magias e raças da sua mesa. Os monstros aparecem em “+ Inimigo”. Para passar o resto aos jogadores, exporte um pacote e mande o arquivo ou o link.</p>
+      <p class="dica">Crie monstros, itens, magias e raças da sua mesa. Os monstros aparecem em “+ Criatura”. Para passar o resto aos jogadores, exporte um pacote e mande o arquivo ou o link.</p>
       <button type="button" class="botao largo" data-acao="proprio-abrir">Abrir conteúdo próprio</button>
     </section>
     <section class="cartao">

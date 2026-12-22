@@ -9,6 +9,7 @@ import { retrato } from './retrato.js';
 import { nivelDoPj } from './encontros.js';
 import { htmlParaJogadores } from './cartao-sessao.js';
 import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
+import { htmlLado } from './ficha-enviada.js';
 import { botaoVerFicha } from './cartao-convite.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
@@ -30,7 +31,7 @@ function painelInimigo(x) {
   const ficha = fichaDe(m);
   const fichaHtml = m ? htmlFicha(m, ficha ? htmlResumo(ficha) : '').replace('class="pers-secao"', '') : '';
   const completa = ficha && M.verFicha; // a ficha inteira é longa: as condições sobem para continuar à mão
-  const sub = m ? [m.tipo, `ND ${fracao(m.nd)}`, `${m.xp.toLocaleString('pt-BR')} XP`].join(' · ') : 'Inimigo à mão';
+  const sub = !m ? 'Criatura à mão' : (m.ficha ? [m.tipo, 'Ficha'] : [m.tipo, `ND ${fracao(m.nd)}`, `${m.xp.toLocaleString('pt-BR')} XP`]).join(' · ');
   return `
     <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc(sub)}</p></div></header>
     ${irmaos(x)}
@@ -46,6 +47,7 @@ function painelInimigo(x) {
       <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">Cura</button>
     </div>` : ''}
     ${completa ? condicoes(x) + fichaHtml : fichaHtml + condicoes(x)}
+    ${htmlLado(x).replace('class="pers-secao"', '')}
     ${htmlParaJogadores(x).replace('class="pers-secao"', '')}
     <div class="mm-links">${botoesNatural(x)}</div>
     <div class="mm-links">

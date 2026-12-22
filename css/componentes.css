@@ -199,3 +199,6 @@ details summary::marker { color: var(--destaque); }
 .topo { padding-top: calc(env(safe-area-inset-top) + 28px); }
 .toasts { top: calc(env(safe-area-inset-top) + 94px); }
 #topo-nome { -webkit-font-smoothing: antialiased; transform: translateZ(0); }
+
+/* Botão que é um rótulo de arquivo: o foco do campo escondido aparece nele. */
+label.botao:focus-within { outline: 3px solid var(--destaque); outline-offset: 3px; }

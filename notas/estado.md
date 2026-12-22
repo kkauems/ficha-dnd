@@ -207,3 +207,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 
 ## Cartões recolhíveis em todo o app (22/12/2026)
 - Modo mestre, colunas do computador e cartões que não tinham título (CA, iniciativa e deslocamento, entre outros) agora recolhem. Regra no design system.
+
+## Aliado ou inimigo a partir de uma ficha (22/12/2026)
+- Modo mestre: a janela "Adicionar criatura" tem o lado (Inimigo/Aliado) e "Enviar ficha (PDF ou arquivo)". A ficha vira um monstro do conteúdo próprio (`pacote: 'Ficha importada'`, sem ND/XP; mesmo nome atualiza), em js/personagens/ficha-monstro.js e js/mestre/ficha-enviada.js.
+- Combatente `aliado`: não conta XP nem entra no texto do combate no Diário; os jogadores veem sempre o estado em palavras, sem números. O lado pode ser trocado na ficha do combatente.

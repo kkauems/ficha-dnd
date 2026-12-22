@@ -15,7 +15,7 @@ export const fora = (x) => x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0;
 
 /** "Goblin 3" → "Goblin". */
 export const baseDoNome = (nome) => nome.replace(/ \d+$/, '');
-const chaveDoGrupo = (x) => (x.tipo === 'mon' ? `${x.srd}|${baseDoNome(x.nome)}|${x.ini}` : x.uid);
+const chaveDoGrupo = (x) => (x.tipo === 'mon' ? `${x.srd}|${baseDoNome(x.nome)}|${x.ini}|${x.aliado ? 'a' : ''}` : x.uid);
 
 /** [{nome, ini, membros}] na ordem da mesa. Um inimigo só, ou um personagem, é uma entrada de um membro. */
 export function entradas() {

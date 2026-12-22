@@ -72,7 +72,7 @@ const ataqueCurto = (a) => ({
 export const paraMonstro = (x) => ({
   id: x.id, nome: nomeConteudo(x), en: x.en, nd: x.nd, xp: xpDoND(x.nd), ca: x.ca, pv: x.pv, dv: x.dv, des: mod(x.atr.des), tam: x.tamanho, tipo: x.tipo,
   at: x.acoes.filter((a) => a.n.trim() && (a.acerto !== null || a.dano || a.cd !== null)).map(ataqueCurto),
-  ...(x.acoes.some((a) => /ataques? m[úu]ltiplos?/i.test(a.n)) ? { multi: 1 } : {}), ...(x.lendarias.length ? { lend: 1 } : {}), ...marca,
+  ...(x.acoes.some((a) => /ataques? m[úu]ltiplos?/i.test(a.n)) ? { multi: 1 } : {}), ...(x.lendarias.length ? { lend: 1 } : {}), ...(x.pacote === 'Ficha importada' ? { ficha: true } : {}), ...marca,
 });
 
 // ---------- pôr e tirar dos catálogos ----------
