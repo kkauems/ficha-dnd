@@ -33,6 +33,14 @@
 .sv-conds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--e-1); }
 .sv-linha .sv-conds .tag { font-size: var(--t-apoio); color: var(--aviso); border-color: color-mix(in srgb, var(--aviso) 45%, var(--borda)); }
 
+/* ---------- jogador: mapa ---------- */
+/* O dedo sobre o mapa inteiro ou sobre uma peça continua rolando a página. */
+.sv-mapa .mapa-area { max-height: 60vh; max-height: 60svh; overscroll-behavior: auto; }
+.sv-mapa .mapa-peca { touch-action: auto; }
+.sv-mapa-barra { display: flex; align-items: center; justify-content: flex-end; gap: var(--e-2); margin-top: var(--e-2); }
+.sv-mapa-barra .botao { margin-right: auto; }
+.sv-mapa-barra [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+
 /* ---------- jogador: faixa da vez, nas outras abas ---------- */
 .sv-faixa { position: fixed; z-index: 9; left: 14px; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 14px); max-width: calc(100vw - 96px); min-height: 48px; padding: 4px var(--e-4); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao-2); color: var(--texto); font: inherit; text-align: left; box-shadow: var(--sombra-fab); cursor: pointer; }
 .sv-faixa[hidden] { display: none; }
@@ -55,4 +63,6 @@
 .mv-quem small b, .m-info b { color: var(--texto); }
 .mv-quem small b.meio, .m-info b.meio { color: var(--aviso); }
 .mv-quem small b.zero, .m-info b.zero { color: var(--perigo); }
+.mapa-cartao > .mv-mapa { margin: 0; }
+.mv-mapa .link { margin-left: var(--e-2); }
 .mv-escondidos { margin: 0 0 var(--e-2); font-size: var(--t-corpo-p); color: var(--suave); }
