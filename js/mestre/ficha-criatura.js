@@ -44,7 +44,7 @@ export function htmlCriatura(x) {
   const salvas = ATRIBUTOS.filter((a) => x.salv[a.id]).map((a) => `${a.sigla} ${comSinal(x.salv[a.id])}`).join(', ');
   return `
     <div class="cr-ficha">
-      <p class="dica">${esc([x.tamanho, x.tipo].filter(Boolean).join(' '))}${x.tendencia ? `, ${esc(x.tendencia)}` : ''}</p>
+      <p class="dica">${esc([x.tipo.charAt(0).toUpperCase() + x.tipo.slice(1), x.tamanho].filter(Boolean).join(' '))}${x.tendencia ? `, ${esc(x.tendencia)}` : ''}</p>
       <dl class="im-dados">
         ${dado('CA', `${x.ca}${x.caDesc ? ` (${x.caDesc})` : ''}`)}
         ${dado('PV', `${x.pv}${x.dv ? ` (${x.dv})` : ''}`)}
