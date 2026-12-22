@@ -1,6 +1,7 @@
 // Busca na ficha inteira: o índice do que dá para procurar no personagem aberto e a pontuação dos resultados.
 import { ATRIBUTOS, PERICIAS, comSinal, racaPorId } from '../regras.js';
 import { SECOES as SECOES_GUIA } from '../guia.js';
+import { REGRAS_RESUMO, corpoRegra } from '../guia-regras.js';
 import { resumoEfeito } from '../efeitos.js';
 import { ficha } from '../nucleo/estado.js';
 import { MAGIAS, subclasseDe, srdDaMagia } from '../nucleo/catalogo.js';
@@ -16,7 +17,7 @@ import { ferramentaPorId } from '../nucleo/ferramentas.js';
 import { tabelaPorId, atividadePorId } from '../nucleo/origens.js';
 
 /** Grupos de resultado, na ordem em que a janela os mostra. */
-export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Guia rápido', 'Magias que você pode aprender'];
+export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Regras', 'Guia rápido', 'Magias que você pode aprender'];
 
 /** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
 export const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
@@ -82,6 +83,7 @@ function indiceBusca() {
   ficha.companheiros.forEach((x, i) => add('Companheiros', x.nome || 'Companheiro', 'companheiros', [[c(`companheiros.${i}.nome`), `${x.nome} ${x.acoes.map((a) => a.n).join(' ')}`], [c(`companheiros.${i}.notas`), x.notas]]));
 
   for (const [id, titulo, html] of SECOES_GUIA) add('Guia rápido', titulo, 'guia', [[`details[data-chave="guia-${id}"]`, textoPuro(html)]]);
+  for (const r of REGRAS_RESUMO) add('Regras', r.titulo, 'guia', [[`details[data-chave="guia-${r.id}"]`, textoPuro(corpoRegra(r))]]);
 
   const minhas = new Set(ficha.magia.lista.map((m) => m.srd).filter(Boolean));
   for (const sv of MAGIAS) {

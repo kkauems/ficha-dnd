@@ -6,7 +6,7 @@ import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { incluirMagia } from '../magias/seletor.js';
-import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, magiasDisponiveis, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
+import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -223,6 +223,7 @@ function terminar() {
     incluirMagia(m, c.uid);
     if (limites().modo === 'preparadas' && m.nivel > 0) ficha.magia.lista.at(-1).preparada = true;
   }
+  ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])));
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
   salvarAgora(ficha);

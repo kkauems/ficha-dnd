@@ -78,3 +78,18 @@ export function cabeMagia(g, lim, id) {
   const nTruques = g.magiasEsc.filter((x) => MAGIAS.find((y) => y.id === x)?.nivel === 0).length;
   return m.nivel === 0 ? nTruques < lim.truques : g.magiasEsc.length - nTruques < lim.magias;
 }
+
+const ARMADURAS = { 'Armadura de couro': [11, null], 'Armadura de couro batido': [12, null], 'Cota de escamas': [14, 2], 'Cota de malha': [16, 0] }; // [base, máximo do mod DES (null = sem limite)]
+
+/** CA inicial: armadura e escudo do kit (se o equipamento for adicionado) ou, sem armadura, 10 + DES (bárbaro soma CON, monge soma SAB). */
+export function calcularCA(classe, equip, mod) {
+  const nomes = (equip || []).map(([n]) => n);
+  const armadura = nomes.find((n) => n in ARMADURAS);
+  const escudo = nomes.some((n) => n === 'Escudo' || n === 'Escudo de madeira') ? 2 : 0;
+  if (armadura) {
+    const [base, maxDes] = ARMADURAS[armadura];
+    return base + (maxDes === null ? mod.des : Math.min(maxDes, mod.des)) + escudo;
+  }
+  const extra = classe === 'barbaro' ? mod.con : classe === 'monge' ? mod.sab : 0;
+  return 10 + mod.des + extra + escudo;
+}

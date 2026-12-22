@@ -11,9 +11,10 @@ const { normalizar } = await import('../js/armazenamento.js');
 const { filtrarFontes } = await import('../js/nucleo/fontes.js');
 
 test('15 talentos com dados completos, raças e perícias válidas', () => {
-  assert.equal(TALENTOS.length, 15);
-  assert.equal(new Set(TALENTOS.map((t) => t.id)).size, 15);
-  for (const t of TALENTOS) {
+  const xge = TALENTOS.filter((t) => t.fonte);
+  assert.equal(xge.length, 15);
+  assert.equal(new Set(TALENTOS.map((t) => t.id)).size, TALENTOS.length);
+  for (const t of xge) {
     assert.equal(t.fonte, 'Guia de Xanathar');
     assert.ok(t.nome && t.req && t.resumo, t.id);
     for (const r of t.racas) assert.ok(RACAS.some((x) => x.id === r), `${t.id}: ${r}`);
@@ -67,5 +68,5 @@ test('normalizar mantém talentos e descarta lixo; livro desligado esconde', () 
   assert.equal(f.talentos.length, 1);
   assert.equal(f.talentos[0].nota, 'x');
   assert.ok(f.talentos[0].uid);
-  assert.equal(filtrarFontes(TALENTOS).length, 15);
+  assert.equal(filtrarFontes(TALENTOS).length, TALENTOS.length);
 });

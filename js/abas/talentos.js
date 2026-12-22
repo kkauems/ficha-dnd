@@ -1,4 +1,4 @@
-// Talentos raciais na aba Características: lista, janela de escolher e escolha do bônus (atributo, perícia).
+// Talentos (Livro do Jogador e raciais do Guia de Xanathar) na aba Características: lista, janela de escolher e escolha do bônus (atributo, perícia).
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
@@ -32,7 +32,7 @@ export function cartaoTalentos() {
           <b>${esc(t.nome)}</b>
           <button class="icone perigo" data-acao="talento-remover" data-uid="${x.uid}" aria-label="Remover ${esc(t.nome)}">✕</button>
         </div>
-        <div class="tags"><span class="selo-hab">${esc(t.fonte)}</span><span class="selo-hab">${esc(t.req)}</span></div>
+        <div class="tags"><span class="selo-hab">${esc(t.fonte || 'Livro do Jogador')}</span><span class="selo-hab">${esc(t.req)}</span></div>
         <p class="hab-resumo nota">${esc(t.resumo)}</p>
         ${t.atr ? opcoes('talento-atr', x.uid, t.atr, x.atr, 'Atributo aumentado') : ''}
         ${t.pericias ? opcoes('talento-pericia', x.uid, t.pericias, x.pericia, 'Perícia') : ''}
@@ -41,7 +41,7 @@ export function cartaoTalentos() {
   }).join('');
   return `
     <section class="cartao">
-      <h2>Talentos raciais <small>Guia de Xanathar</small></h2>
+      <h2>Talentos <small>Livro do Jogador e Guia de Xanathar</small></h2>
       <ul class="lista-magias">${itens || '<li class="vazio">Nenhum talento. O bônus de atributo é somado ao escolher o atributo.</li>'}</ul>
       <button class="botao largo" data-acao="abrir-talentos">+ Escolher talento</button>
     </section>`;
@@ -54,7 +54,7 @@ registrarLista('talento', (confere) => {
 });
 
 registrar('abrir-talentos', () => abrirEscolha('talento', {
-  titulo: 'Talento racial', sub: 'Talentos do Guia de Xanathar com pré-requisito de raça. Os que não servem para sua raça ficam bloqueados.',
+  titulo: 'Talento', sub: 'Livro do Jogador e Guia de Xanathar. Pré-requisito de raça bloqueia; os outros pré-requisitos ficam por sua conta.',
 }));
 registrar('es-talento', (alvo) => {
   const x = adicionarTalento(ficha, alvo.dataset.id);
