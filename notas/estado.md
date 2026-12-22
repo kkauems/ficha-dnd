@@ -244,3 +244,8 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Causa: antes de "Começar combate" nada ia para o jogador (nem aliados); na névoa e ao entrar no meio do combate, aliados sumiam como inimigos; e nenhuma tela avisava.
 - Aliados vão sempre (lista e mapa), salvo se o mestre esconder. Inimigos antes do combate só com "Mostrar já" (`combate.aVista`). O cartão da sessão do mestre diz quem o jogador não vê e resolve com um toque; o jogador lê "Nenhum inimigo à vista".
 - Testes: testes/sessao-vista.test.js.
+
+## Mesa do mestre mais intuitiva (22/12/2026)
+- Cartão do alto (js/mestre/agora.js) com o momento e a próxima ação; avisos de quem os jogadores não veem saíram da Sessão ao vivo para ele.
+- Colunas vazias somem no computador; no celular o turno vem antes da sessão ao vivo.
+- Falta: confirmação de ataques e "Terminar turno" (outra conversa) logo abaixo desse cartão.

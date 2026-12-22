@@ -37,6 +37,10 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   body.mestre-mesa #painel { height: 100%; display: block; }
   .mm { height: 100%; display: grid; gap: var(--e-4); grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   .mm .cartao { margin: 0; }
+  .mm-centro > * { flex: none; }
+  .m-agora h2 { margin-bottom: var(--e-2); }
+  .m-agora .botoes { display: flex; flex-wrap: wrap; }
+  .m-agora .botoes .botao { width: auto; min-width: 180px; }
   .mm h2 { display: flex; align-items: center; min-height: 28px; gap: var(--e-2); margin: 0 0 var(--e-3); }
   .mm h2 .botao, .mm h2 .link { margin-left: auto; }
   .mm h2 .botao.pequeno { font-family: var(--fonte-ui); font-size: var(--t-corpo-p); }
@@ -147,9 +151,22 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .mm-ficha { grid-column: auto; }
 }
 @media (min-width: 1440px) { .mm { grid-template-columns: var(--lado-esq) minmax(0, 1fr) var(--lado-dir); } }
+/* Sem ninguém no combate ou sem ficha aberta, o centro fica com o espaço. */
+@media (min-width: 1024px) {
+  .mm.sem-ordem { grid-template-columns: minmax(0, 1fr); }
+  .mm.sem-ficha { grid-template-rows: minmax(0, 1fr); }
+}
+@media (min-width: 1280px) {
+  .mm.sem-ficha { grid-template-columns: 250px minmax(0, 1fr); }
+  .mm.sem-ordem { grid-template-columns: minmax(0, 1fr) 320px; }
+  .mm.sem-ordem.sem-ficha { grid-template-columns: minmax(0, 1fr); }
+}
 @media (min-width: 1680px) {
   .mm { grid-template-columns: 340px minmax(0, 1fr) 400px; }
   .mm-grade { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+  .mm.sem-ficha { grid-template-columns: 340px minmax(0, 1fr); }
+  .mm.sem-ordem { grid-template-columns: minmax(0, 1fr) 400px; }
+  .mm.sem-ordem.sem-ficha { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 1024px) and (hover: hover) {
   .mm-card:not(.vez):not(.marcado):not(:disabled):hover { border-color: color-mix(in srgb, var(--texto) 45%, var(--borda)); }

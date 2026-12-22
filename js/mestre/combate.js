@@ -10,6 +10,8 @@ import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entr
 import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { cartaoRoteiro } from './roteiro.js';
+import { cartaoAgora } from './agora.js';
+import { cartaoAcoes } from './ao-vivo-acoes.js';
 
 export { ordenados, fora };
 
@@ -38,43 +40,27 @@ function abaCombate() {
   const cb = M.camp.combate;
   const lista = ordenados();
   const vez = cb.vez && combPorUid(cb.vez);
-  const semIni = lista.filter((x) => x.ini === '');
-  const monsSemIni = semIni.filter((x) => x.tipo === 'mon');
+  const monsSemIni = lista.filter((x) => x.ini === '' && x.tipo === 'mon');
   const comAliado = monsSemIni.some((x) => x.aliado);
   return `
-    ${cartaoAoVivo()}
-    ${cartaoRoteiro()}
-    <section class="cartao m-turno">
-      <h2>Combate ${vez ? `<small>Rodada ${cb.rodada}</small>` : ''}</h2>
-      ${!lista.length
-        ? '<p class="dica">Adicione o grupo e os inimigos. A iniciativa de cada um entra como número: o que saiu no dado da mesa. Rolar no app é opcional.</p>'
-        : vez
-          ? `<p class="m-vez">Vez de <b>${esc(vez.nome)}</b></p>`
-          : `<p class="dica">${semIni.length ? `Falta a iniciativa de ${semIni.length === 1 ? esc(semIni[0].nome) : `${semIni.length} combatentes`}. ` : ''}Toque em Começar quando a ordem estiver pronta.</p>`}
-      ${lista.length ? `<div class="botoes">
-        ${vez ? '<button type="button" class="botao" data-m="voltar-turno">‹ Voltar</button><button type="button" class="botao destaque" data-m="proximo">Próximo turno ›</button>'
-          : '<button type="button" class="botao destaque largo-2" data-m="comecar">Começar combate</button>'}
-      </div>` : ''}
-    </section>
-    ${cartaoRolagens()}
-    <section class="cartao">
-      <h2>Ordem de iniciativa ${lista.length ? `<small>${lista.length}</small>` : ''}</h2>
-      ${lista.length ? `<ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>` : ''}
-      ${monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${comAliado ? 'de quem está' : monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
+    ${cartaoAgora()}
+    ${cartaoAcoes()}
+    ${lista.length ? `<section class="cartao">
+      <h2>Ordem de iniciativa <small>${lista.length}</small></h2>
+      <ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>
+      ${vez && monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${comAliado ? 'de quem está' : monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
       <div class="botoes">
         <button type="button" class="botao" data-m="add-grupo" ${M.camp.pjs.length ? '' : 'disabled'}>+ Grupo</button>
-        <button type="button" class="botao destaque" data-m="add-monstro">+ Criatura</button>
+        <button type="button" class="botao" data-m="add-monstro">+ Criatura</button>
       </div>
-      ${M.camp.pjs.length ? '' : '<p class="dica abaixo">Para pôr os personagens aqui, cadastre-os antes na aba Grupo.</p>'}
-    </section>
-    ${lista.length ? `<section class="cartao">
-      <h2>Fim do combate</h2>
-      <div class="botoes">
-        <button type="button" class="botao" data-m="limpar-ini">Apagar iniciativas</button>
-        <button type="button" class="botao perigo" data-m="encerrar">Encerrar combate</button>
+      <div class="m-links">
+        <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
+        <button type="button" class="link perigo" data-m="encerrar">Encerrar combate</button>
       </div>
-      <p class="dica abaixo">Encerrar tira todos da lista e volta para a rodada 1.</p>
-    </section>` : ''}`;
+    </section>` : ''}
+    ${cartaoRolagens()}
+    ${cartaoAoVivo()}
+    ${cartaoRoteiro()}`;
 }
 
 export function adicionarGrupo(silencio = false) {

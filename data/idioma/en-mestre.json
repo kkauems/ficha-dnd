@@ -1010,5 +1010,16 @@
 "na névoa do mapa e os jogadores não os veem.": "under the map fog and players don't see them.",
 "Revelar no mapa": "Reveal on the map",
 "PV e CA dos inimigos nunca são enviados. Eles aparecem para os jogadores com “Começar combate” ou “Mostrar já”.": "Enemy HP and AC are never sent. Enemies appear to players with “Start combat” or “Show now”.",
-"Aliados aparecem desde já, mesmo na névoa, com o estado (ferido, caído) e sem os números.": "Allies appear right away, even under fog, with their state (hurt, down) and no numbers."
+"Aliados aparecem desde já, mesmo na névoa, com o estado (ferido, caído) e sem os números.": "Allies appear right away, even under fog, with their state (hurt, down) and no numbers.",
+"Monte o combate": "Set up the fight",
+"Comece o combate": "Start the fight",
+"Ponha o grupo e os inimigos em cena.": "Put the party and the enemies in play.",
+"Cadastre os personagens do grupo ou já ponha as criaturas em cena.": "Add the party's characters, or put creatures in play right away.",
+"Cadastrar grupo": "Add the party",
+"A ordem está pronta.": "The order is ready.",
+"Os jogadores": "The players",
+"Rolar a dos inimigos": "Roll the enemies'",
+"Plano da sessão": "Session plan",
+"Vez de": "Turn:",
+"Falta a iniciativa de # combatentes. Digite na ordem de iniciativa o que saiu no dado.": "# combatants still need initiative. Type what came up on the die in the initiative order."
 }

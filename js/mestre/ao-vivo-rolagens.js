@@ -8,7 +8,7 @@ import { fraseDa, juntarRolagens, lerRespostas, lerRolagens, linhaDaRolagem } fr
 import { M, acao, redesenhar } from './estado.js';
 import { anotarRolagem } from './anotar-rolagem.js';
 import { lerAcoes } from '../sessao/acoes.js';
-import { abrirAcoes, cartaoAcoes, esquecerAcoes, receberAcoes } from './ao-vivo-acoes.js';
+import { abrirAcoes, esquecerAcoes, receberAcoes } from './ao-vivo-acoes.js';
 import { gruposDePedidos, htmlGrupo, htmlPista, pedidoDaqui, pistasMostradas, receberRespostas } from './ao-vivo-pedidos.js';
 
 const POUCAS = 5;
@@ -81,7 +81,7 @@ export function cartaoRolagens() {
     ...pistasMostradas().map((p) => ({ hora: p.em, html: () => htmlPista(p) })),
   ].sort((a, b) => b.hora - a.hora);
   const mais = linhas.length - POUCAS;
-  return `${cartaoAcoes()}
+  return `
     <section class="cartao" id="mv-rolagens">
       <h2>Pedidos e rolagens</h2>
       <div class="botoes">
