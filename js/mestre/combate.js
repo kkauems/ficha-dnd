@@ -81,7 +81,7 @@ export function adicionarGrupo(silencio = false) {
   const cb = M.camp.combate;
   const ja = new Set(cb.lista.filter((x) => x.tipo === 'pj').map((x) => x.ref));
   const novos = M.camp.pjs.filter((p) => !ja.has(p.uid));
-  if (!novos.length) return silencio ? null : toast('O grupo inteiro já está no combate', 'info');
+  if (!novos.length) return silencio ? null : toast('O grupo inteiro já está no combate', 'info', { essencial: true });
   for (const p of novos) cb.lista.push({ uid: novoUid(), tipo: 'pj', ref: p.uid, srd: '', nome: p.nome || 'Sem nome', ini: '', desIni: 0, ca: '', pv: 0, pvMax: 0, cond: [], ordem: proximaOrdem() });
   if (!silencio) toast(`${novos.length === 1 ? '1 personagem entrou' : `${novos.length} personagens entraram`} no combate`, 'sucesso');
 }

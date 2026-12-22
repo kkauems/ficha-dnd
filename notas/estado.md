@@ -211,3 +211,5 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Aliado ou inimigo a partir de uma ficha (22/12/2026)
 - Modo mestre: a janela "Adicionar criatura" tem o lado (Inimigo/Aliado) e "Enviar ficha (PDF ou arquivo)". A ficha vira um monstro do conteúdo próprio (`pacote: 'Ficha importada'`, sem ND/XP; mesmo nome atualiza), em js/personagens/ficha-monstro.js e js/mestre/ficha-enviada.js.
 - Combatente `aliado`: não conta XP nem entra no texto do combate no Diário; os jogadores veem sempre o estado em palavras, sem números. O lado pode ser trocado na ficha do combatente.
+
+- Ajustes › Acessibilidade › "Mostrar avisos de confirmação" (22/12/2026): desligada, `toast()` esconde sucesso/info sem botão (o leitor de tela continua ouvindo). Erros, alertas, avisos com botão e os marcados com `essencial: true` continuam; aviso novo cuja informação não aparece em outro lugar leva essa marca.

@@ -66,7 +66,7 @@ function receber(lista) {
   AV.participantes = lista.map((p) => ({ conta: p.conta, em: p.em, resumo: lerResumo(p.resumo) }))
     .sort((a, b) => a.resumo.nome.localeCompare(b.resumo.nome, 'pt-BR'));
   const novos = AV.participantes.filter((p) => !antes.has(p.conta));
-  if (!primeira && novos.length) toast(`${novos.map((p) => p.resumo.nome || 'Sem nome').join(', ')} ${novos.length === 1 ? 'entrou' : 'entraram'} na sessão`, 'info');
+  if (!primeira && novos.length) toast(`${novos.map((p) => p.resumo.nome || 'Sem nome').join(', ')} ${novos.length === 1 ? 'entrou' : 'entraram'} na sessão`, 'info', { essencial: true });
   if (sessaoDaqui()) {
     const ligou = ligarPessoas(AV.sess.ligacoes, AV.participantes);
     if (notarQuedas() || ligou) salvarCamp();

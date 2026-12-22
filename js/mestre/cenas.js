@@ -162,7 +162,7 @@ export function abrirMapa(uid) {
 acao('cena-mapa-abrir', (alvo, uid) => {
   if (!abrirMapa(uid)) return;
   mudou();
-  toast(M.larga ? 'Mapa na mesa' : 'Mapa aberto. Para ver e mexer nele, use o computador.', 'sucesso');
+  toast(M.larga ? 'Mapa na mesa' : 'Mapa aberto. Para ver e mexer nele, use o computador.', 'sucesso', { essencial: !M.larga });
 });
 
 editor((el, ev) => {

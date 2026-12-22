@@ -111,7 +111,7 @@ export function sincronizarEfeitos() {
   const fim = ficha.efeitos.filter((ef) => ef.conc && ef.proprio && ef.nome.toLowerCase() !== conc).map((ef) => encerrarEfeito(ef));
   if (fim.length) {
     salvarAgora(ficha);
-    toast(fim.join(' '), 'info', { duracao: 7000 });
+    toast(fim.join(' '), 'info', { duracao: 7000, essencial: true });
   }
 }
 
@@ -171,5 +171,5 @@ registrar('encerrar-efeito', (alvo) => {
   const msg = encerrarEfeito(ef);
   salvarAgora(ficha);
   desenhar();
-  toast(msg, 'info', { duracao: 6000 });
+  toast(msg, 'info', { duracao: 6000, essencial: true });
 });

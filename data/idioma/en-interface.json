@@ -363,6 +363,8 @@
 "Aventura": "Adventure",
 "Avisar quando for a minha vez": "Alert me when it's my turn",
 "Avisos esperam eu fechar": "Notices wait for me to close them",
+"Mostrar avisos de confirmação": "Show confirmation notices",
+"Desligado, somem os avisos de “feito”. Continuam os erros, os alertas, os que têm botão, como Desfazer, e os que trazem uma informação que não está em outro lugar.": "When off, the “done” notices disappear. Errors, warnings, notices with a button, such as Undo, and those with information not shown anywhere else stay.",
 "Ação": "Action",
 "Ação Ajudar": "Help action",
 "Ação bônus": "Bonus action",

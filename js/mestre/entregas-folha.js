@@ -100,7 +100,7 @@ acao('vivo-mandar-entrega', () => {
   fecharFolha();
   pedir(para, { tipo: 'item', ...entrega });
   const resto = Object.values(sobra).some(Boolean) ? ` Sobraram ${fraseDaEntrega({ moedas: sobra, itens: [] })}.` : '';
-  return toast(`Mandado a ${listar(para.map((p) => p.nome))}: ${fraseDaEntrega(entrega)}.${resto}`, 'sucesso', resto ? { duracao: 8000 } : {});
+  return toast(`Mandado a ${listar(para.map((p) => p.nome))}: ${fraseDaEntrega(entrega)}.${resto}`, 'sucesso', resto ? { duracao: 8000, essencial: true } : {});
 });
 acao('vivo-mandar-pista', async () => {
   const para = escolhidos();

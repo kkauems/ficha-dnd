@@ -55,7 +55,7 @@ export function receberRolagens(docs, secretas) {
   if (frases.length && M.camp?.id === sessao.sess.camp) {
     const frase = frases.join('. ');
     // Com a lista na tela, só o leitor de tela precisa do aviso; no mapa e nas outras abas ele aparece.
-    if (document.querySelector('#mv-rolagens')) anunciar(frase); else toast(frase, 'info', { duracao: 5000 });
+    if (document.querySelector('#mv-rolagens')) anunciar(frase); else toast(frase, 'info', { duracao: 5000, essencial: true });
   }
   redesenhar();
 }

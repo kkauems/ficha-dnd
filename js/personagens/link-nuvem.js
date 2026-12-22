@@ -86,7 +86,7 @@ async function gravar(token) {
 registrar('ln-criar', () => gravar());
 registrar('ln-atualizar', () => gravar(meu?.token));
 registrar('ln-copiar', async () => {
-  try { await navigator.clipboard.writeText(urlDe(meu.token)); toast('Link copiado', 'sucesso'); } catch { $('#cp-link-nuvem')?.select(); toast('Selecione e copie o link.', 'info'); }
+  try { await navigator.clipboard.writeText(urlDe(meu.token)); toast('Link copiado', 'sucesso'); } catch { $('#cp-link-nuvem')?.select(); toast('Selecione e copie o link.', 'info', { essencial: true }); }
 });
 registrar('ln-desligar', async (el) => {
   const { token } = el.dataset;

@@ -72,9 +72,9 @@ async function depois(rel, fb) {
     const { sair } = await import('./campanha.js');
     sair();
     M.ctx.render();
-    toast(`${nome} foi excluída em outro aparelho`, 'info', { duracao: 6000 });
+    toast(`${nome} foi excluída em outro aparelho`, 'info', { duracao: 6000, essencial: true });
   }
-  if (rel.conflitos.length) toast('A campanha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000 });
+  if (rel.conflitos.length) toast('A campanha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000, essencial: true });
   await acertarImagens(fb);
 }
 
