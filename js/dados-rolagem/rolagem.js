@@ -12,6 +12,14 @@ import { dado, rolarExpressao } from './sorteio.js';
 import { vibrar } from './preferencias.js';
 import { animarDados } from './animacao.js';
 
+/** Menor resultado natural que é crítico num ataque: 20, ou 19 / 18 com o Crítico Aprimorado / Superior do Campeão. */
+export function limiteCritico() {
+  const campeao = ficha.classes.find((c) => c.subclasse === 'campeao');
+  const n = Number(campeao?.nivel) || 0;
+  return n >= 15 ? 18 : n >= 3 ? 19 : 20;
+}
+const foiCritico = (r) => (r.naturais || []).some((v) => v === 20 || (r.categoria === 'ataque' && v >= limiteCritico()));
+
 let rolagem = null; // { tipo: 'd20' | 'dano' | 'morte', titulo, bonus, uid, vezes, modo, nota }
 const historicoRolagens = [];
 
@@ -90,7 +98,7 @@ function rolarAgora() {
       const sinal = r.bonus < 0 ? `− ${-r.bonus}` : `+ ${r.bonus}`;
       linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal}${ex.texto} = ${usa + r.bonus + ex.total}`);
     }
-    if (r.naturais.includes(20)) nota = r.categoria === 'ataque' ? 'Acerto crítico! O dano rola com os dados dobrados.' : '20 natural!';
+    if (foiCritico(r)) nota = r.categoria === 'ataque' ? 'Acerto crítico! O dano rola com os dados dobrados.' : '20 natural!';
     else if (r.naturais.includes(1) && r.vezes === 1) nota = r.categoria === 'ataque' ? 'Falha crítica: o ataque erra.' : '1 natural.';
     if (r.motivo && !nota.includes(r.motivo)) nota = [r.motivo, nota].filter(Boolean).join(' ');
   }
@@ -112,7 +120,7 @@ function rolarAgora() {
   consumirUmaVez(r);
   $('#rl-de-novo').hidden = r.tipo === 'morte';
   $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
-  $('#rl-dano').innerHTML = `${ic('dado')} ${r.naturais.includes(20) ? 'Dano crítico' : 'Dano'}`;
+  $('#rl-dano').innerHTML = `${ic('dado')} ${foiCritico(r) ? 'Dano crítico' : 'Dano'}`;
 
   historicoRolagens.unshift({ titulo: r.titulo, texto: totais.join(' · ') + (r.modo === 'van' ? ' (vantagem)' : r.modo === 'des' ? ' (desvantagem)' : r.modo === 'critico' ? ' (crítico)' : '') });
   historicoRolagens.length = Math.min(historicoRolagens.length, 12);
@@ -181,7 +189,7 @@ registrar('rl-extra', (alvo) => {
   return rolarAgora();
 });
 registrar('rl-dano', () => {
-  const critico = rolagem.naturais?.includes(20);
+  const critico = foiCritico(rolagem);
   if (rolagem.danoExpr) return abrirRolagem({ tipo: 'dano', titulo: rolagem.danoTitulo || 'Dano', expr: rolagem.danoExpr, uid: rolagem.uid, modo: critico ? 'critico' : 'normal', compUid: rolagem.compUid });
   const a = ataquePorUid(rolagem.uid);
   return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });

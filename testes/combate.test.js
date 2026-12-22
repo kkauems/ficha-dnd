@@ -118,3 +118,22 @@ test('sorteio: dado e expressões, com crítico e mínimo 0', (t) => {
   k = 2;
   assert.equal(rolarExpressao('1d4 − 5').total, 0);
 });
+
+test('dano em quem estava estável (3 sucessos) volta a contar falhas', async () => {
+  const f = fichaTeste();
+  f.pv = { atual: 0, max: 20, temp: 0 };
+  f.morte = { sucessos: 3, falhas: 0 };
+  assert.equal(estadoVida(), 'estavel');
+  const guardado = new Map();
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, String(v)), removeItem: (k) => guardado.delete(k) } });
+  globalThis.window ??= { dispatchEvent(e) { if (e.type === 'ficha-erro') throw new Error(e.detail); }, matchMedia: () => ({ matches: true }) };
+  // Elemento falso que aceita qualquer chamada: o aviso (toast) e o desenhar() só precisam não quebrar.
+  const falso = () => new Proxy(function () {}, { get: (_, k) => (k === 'value' ? '3' : k === 'dataset' ? {} : k === Symbol.toPrimitive ? () => '' : falso()), apply: () => falso(), set: () => true });
+  globalThis.document.createElement = falso;
+  globalThis.document.body = falso();
+  globalThis.document.querySelector = () => ({ value: '3', focus() {}, classList: { add() {}, remove() {} } });
+  const { executar } = await import('../js/nucleo/acoes.js');
+  executar('dano', {});
+  assert.deepEqual(f.morte, { sucessos: 0, falhas: 1 });
+  assert.equal(estadoVida(), 'caido');
+});

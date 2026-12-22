@@ -4,7 +4,7 @@ import { espacosPorNivel } from '../regras.js';
 import { ficha, salvar, salvarAgora } from '../nucleo/estado.js';
 import { lerCaminho, gravarCaminho, limitarNumero } from '../nucleo/utilidades.js';
 import { maxRecurso, get } from '../nucleo/calculos.js';
-import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
+import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { editarNotaCarac } from '../abas/caracteristicas.js';
 import { ajustarQueda } from '../combate/vida.js';
 import { render, atualizarCalculos } from './tela.js';
@@ -44,6 +44,8 @@ function aoEditar(ev) {
   if (caminho === 'concentracao' && valor !== anterior) ficha.concRodada = 1;
   const troca = caminho.match(/^classes\.(\d+)\.classe$/);
   if (troca) aplicarPresetClasse(ficha.classes[Number(troca[1])], anterior);
+  const sub = caminho.match(/^classes\.(\d+)\.subclasse$/);
+  if (sub) aplicarSubclasseConjuradora(ficha.classes[Number(sub[1])]);
   salvar(ficha);
   const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
   if (ev.type === 'change' && redesenhar) render();

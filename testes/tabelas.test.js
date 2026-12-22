@@ -1,5 +1,6 @@
 // Testes das tabelas de js/regras.js: recursos de classe, Fonte de Magia e consistência dos ids.
 import './apoio/fetch-local.js'; // regras.js lê data/regras.json
+import './apoio/dom-minimo.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -109,4 +110,21 @@ test('todo antecedente do guia tem descrição', async () => {
   for (const n of nomes) assert.ok(descricaoAntecedente(n), n);
   assert.equal(descricaoAntecedente('  nobre '), descricaoAntecedente('Nobre'));
   assert.equal(descricaoAntecedente('Inexistente'), '');
+});
+
+test('Cavaleiro Arcano e Trapaceiro Arcano conjuram como um terço de conjurador (INT)', async () => {
+  const { aplicarSubclasseConjuradora } = await import('../js/abas/ficha.js');
+  const { novaClasse, nivelConjurador, espacosPorNivel } = await import('../js/regras.js');
+  const g = { ...novaClasse('guerreiro'), nivel: 7, subclasse: 'cavaleiro-arcano' };
+  aplicarSubclasseConjuradora(g);
+  assert.equal(g.conj, 'terco');
+  assert.equal(g.atrConj, 'int');
+  assert.equal(nivelConjurador([g]), 3);
+  assert.deepEqual(espacosPorNivel(3).slice(0, 3), [4, 2, 0]); // Cavaleiro Arcano 7: 4 de 1º, 2 de 2º
+  g.subclasse = 'campeao';
+  aplicarSubclasseConjuradora(g);
+  assert.equal(g.conj, 'nenhuma');
+  const m = { ...novaClasse('mago'), subclasse: 'evocacao' };
+  aplicarSubclasseConjuradora(m);
+  assert.equal(m.conj, 'completa');
 });

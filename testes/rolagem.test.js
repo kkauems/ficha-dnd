@@ -120,3 +120,23 @@ test('bandeja: junta dados e modificador e rola a expressão', (t) => {
   executar('dd-limpar', {});
   assert.equal(el('#dd-expr').value, '');
 });
+
+test('Campeão: 19 natural é crítico a partir do nível 3, 18 a partir do 15; só em ataques', (t) => {
+  const f = fichaNova();
+  f.classes[0].classe = 'guerreiro';
+  f.classes[0].subclasse = 'campeao';
+  f.classes[0].nivel = 3;
+  definirFicha(f);
+  d20s(t, 19);
+  abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: 'Ataque', bonus: 5, danoExpr: '1d8+3 cortante' });
+  assert.match(el('#rl-nota').textContent, /Acerto crítico/);
+  abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Atletismo', bonus: 5 });
+  assert.doesNotMatch(el('#rl-nota').textContent, /20 natural/);
+
+  d20s(t, 18);
+  abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: 'Ataque', bonus: 5 });
+  assert.doesNotMatch(el('#rl-nota').textContent, /crítico/);
+  f.classes[0].nivel = 15;
+  abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: 'Ataque', bonus: 5 });
+  assert.match(el('#rl-nota').textContent, /Acerto crítico/);
+});
