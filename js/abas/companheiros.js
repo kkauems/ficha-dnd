@@ -1,14 +1,17 @@
 // Aba Companheiros: familiares, montarias, companheiros animais e invocações,
 // cada um com CA, PV e ataques para rolar; lista de criaturas na janela de escolher.
 import { ATRIBUTOS, modificador, comSinal, novoUid } from '../regras.js';
-import { CRIATURAS } from '../dados/carregar.js';
+import { CRIATURAS, CRIATURAS_FORMULA } from '../dados/carregar.js';
 import { tempoRestante, resumoEfeito } from '../efeitos.js';
 import { toast } from '../interface.js';
 import { ic } from '../icones.js';
-import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { ficha, salvar, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { companheiroPorUid } from '../nucleo/calculos.js';
+import { criaturaPorId, comFormula, formasDe, contextoDaCriatura, ataquesDaCriatura, atualizarEscala } from '../nucleo/criaturas.js';
+import { livroLigado } from '../nucleo/fontes.js';
+import { magiaPorId } from '../nucleo/catalogo.js';
 import { campo, texto, selecao, ordenavel } from '../nucleo/campos.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { catEfeito, efeitosDe, caEfetiva, deslocEfetivo } from '../combate/efeitos-ativos.js';
@@ -16,8 +19,7 @@ import { abrirRolagem } from '../dados-rolagem/rolagem.js';
 import { registrarNovoItem } from '../ui/listas.js';
 
 const PAPEIS = [['familiar', 'Familiar'], ['montaria', 'Montaria'], ['companheiro', 'Companheiro animal'], ['invocacao', 'Invocação'], ['outro', 'Outro']];
-const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro' };
-const criaturaPorId = (id) => CRIATURAS.find((c) => c.id === id);
+const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro', espirito: 'invocacao', classe: 'invocacao' };
 const temPactoCorrente = () => ficha.classes.some((c) => Object.values(c.escolhas || {}).flat().includes('corrente'));
 
 function nomeND(nd) {
@@ -30,19 +32,37 @@ function novoCompanheiro(cr) {
     atr: { for: 10, des: 10, con: 10, int: 10, sab: 10, car: 10 }, sentidos: '', acoes: [], notas: '',
   };
   if (!cr) return base;
+  if (comFormula(cr.id)) {
+    const cp = { ...base, criatura: cr.id, nome: comFormula(cr.id).nome, papel: cr.tipo === 'besta' && !cr.magia ? 'companheiro' : PAPEL_DO_GRUPO[cr.grupo], sentidos: cr.sentidos };
+    if (cr.magia) cp.circulo = cr.circulo;
+    atualizarEscala(cp);
+    return cp;
+  }
   return {
     ...base, criatura: cr.id, nome: cr.nome, papel: PAPEL_DO_GRUPO[cr.grupo] || 'companheiro',
     ca: cr.ca, pvMax: cr.pv, pv: cr.pv, desloc: cr.desloc, atr: { ...cr.atr },
     sentidos: [cr.sentidos, cr.pericias].filter(Boolean).join(' · '),
-    acoes: cr.acoes.filter((a) => a.acerto !== undefined).map((a) => ({ n: a.n, acerto: a.acerto, dano: a.dano, tipo: a.tipo })),
+    acoes: ataquesDaCriatura(cr),
   };
 }
 
 registrarNovoItem('companheiros', () => novoCompanheiro(null));
 
+/** Forma e círculo do espaço dos companheiros que seguem o personagem. */
+function escolhasDeEscala(cp, i, base) {
+  if (!base || (!base.formas && !base.magia)) return '';
+  const circulos = base.magia ? Array.from({ length: 10 - base.circulo }, (_, k) => [String(base.circulo + k), `${base.circulo + k}º`]) : [];
+  return `<div class="grade-2">
+        ${base.formas ? selecao(`companheiros.${i}.criatura`, formasDe(base), { rotulo: 'Forma', rerender: true }) : ''}
+        ${base.magia ? selecao(`companheiros.${i}.circulo`, circulos, { rotulo: 'Espaço usado', rerender: true }) : ''}
+      </div>`;
+}
+
 export function abaCompanheiros() {
+  if (ficha.companheiros.filter(atualizarEscala).length) salvar();
   const lista = ficha.companheiros.map((cp, i) => {
-    const cr = criaturaPorId(cp.criatura);
+    const cr = criaturaPorId(cp.criatura, cp.circulo);
+    const base = comFormula(cp.criatura);
     const papel = PAPEIS.find(([v]) => v === cp.papel)?.[1] || '';
     const pct = cp.pvMax > 0 ? Math.max(0, Math.min(100, Math.round((cp.pv / cp.pvMax) * 100))) : 0;
     const atrs = ATRIBUTOS.map((a) => {
@@ -52,7 +72,7 @@ export function abaCompanheiros() {
     const ataques = cp.acoes.map((a, k) => `
       <li class="comp-ataque">
         <span class="comp-ataque-nome">${esc(a.n || 'Ataque')}</span>
-        <button type="button" class="botao pequeno" data-acao="comp-acerto" data-uid="${cp.uid}" data-k="${k}">${ic('dado')} ${comSinal(Number(a.acerto) || 0)}</button>
+        ${a.semAcerto ? '' : `<button type="button" class="botao pequeno" data-acao="comp-acerto" data-uid="${cp.uid}" data-k="${k}">${ic('dado')} ${comSinal(Number(a.acerto) || 0)}</button>`}
         ${a.dano ? `<button type="button" class="botao pequeno" data-acao="comp-dano" data-uid="${cp.uid}" data-k="${k}">${esc(a.dano)}${a.tipo ? ` <small>${esc(a.tipo)}</small>` : ''}</button>` : ''}
       </li>`).join('');
     const editarAtaques = cp.acoes.map((a, k) => `
@@ -78,6 +98,7 @@ export function abaCompanheiros() {
         <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="1" aria-label="Dar 1 PV">+</button>
         <div class="comp-barra"><i style="width:${pct}%"></i></div>
       </div>
+      ${escolhasDeEscala(cp, i, base)}
       ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="tag todas" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">${ic('brilho')} ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
       <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(deslocEfetivo(cp.uid) || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
       <div class="comp-atrs">${atrs}</div>
@@ -89,7 +110,7 @@ export function abaCompanheiros() {
           ${cr.tracos.map((t) => `<p><b>${esc(t.n)}.</b> ${esc(t.d)}</p>`).join('')}
           ${cr.acoes.length ? '<h4>Ações</h4>' : ''}
           ${cr.acoes.map((a) => `<p><b>${esc(a.n)}.</b> ${esc(a.d)}</p>`).join('')}
-          <p class="dica">Nível de desafio ${nomeND(cr.nd)} · Dados de Vida ${esc(cr.dv)}</p>
+          <p class="dica">${base ? `Os números seguem seu personagem. Sua CD de magia: ${contextoDaCriatura(base).cd}.` : `Nível de desafio ${nomeND(cr.nd)} · Dados de Vida ${esc(cr.dv)}`}</p>
         </div>
       </details>` : ''}
       ${cp.notas.trim() ? `<p class="desc-ataque">${esc(cp.notas.trim())}</p>` : ''}
@@ -140,6 +161,17 @@ function linhasCriaturas(confere) {
     if (aviso) html += `<li class="vazio">${aviso}</li>`;
     html += itens.map((c) => itemEscolha('es-criatura', c.id, c.nome,
       `${c.tamanho} ${c.tipo} · ND ${nomeND(c.nd)} · CA ${c.ca} · ${c.pv} PV · ${c.desloc}`)).join('');
+  }
+  for (const [g, titulo] of [['espirito', 'Magias Invocar… (Caldeirão de Tasha)'], ['classe', 'Companheiros de classe (Caldeirão de Tasha)']]) {
+    const itens = CRIATURAS_FORMULA.filter((c) => c.grupo === g && livroLigado(c.fonte)
+      && confere(c.nome, c.en, c.quem, magiaPorId.get(c.magia)?.nome, ...(c.formas || []).map((f) => f.nome)));
+    if (!itens.length) continue;
+    html += `<li class="subtitulo"><span>${titulo}</span></li>`;
+    html += itens.map((c) => {
+      const pronta = criaturaPorId(c.id);
+      const de = c.quem || `${magiaPorId.get(c.magia)?.nome}, ${c.circulo}º círculo`;
+      return itemEscolha('es-criatura', c.id, c.nome, `${de} · CA ${pronta.ca} · ${pronta.pv} PV${c.formas ? ` · ${c.formas.map((f) => f.nome).join(', ')}` : ''}`);
+    }).join('');
   }
   return html;
 }

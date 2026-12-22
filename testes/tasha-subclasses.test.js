@@ -27,8 +27,6 @@ const NIVEIS = {
   monge: [3, 6, 11, 17], paladino: [3, 7, 15, 20], patrulheiro: [3, 7, 11, 15], ladino: [3, 9, 13, 17],
   feiticeiro: [1, 6, 14, 18], bruxo: [1, 6, 10, 14], mago: [2, 6, 10, 14],
 };
-/** Magias do próprio Caldeirão, que entram no catálogo numa etapa à parte. */
-const DO_TASHA = /^(Summon |Mind Sliver)/;
 const cl = (classe, subclasse, nivel, escolhas = {}) => ({ ...novaClasse(classe), subclasse, nivel, escolhas });
 const enDe = (c) => magiasDaSubclasse(c).map((m) => m.en);
 const todas = Object.entries(POR_CLASSE).flatMap(([classe, ids]) => ids.map((id) => [classe, id, subclassePorId(classe, id)]));
@@ -59,10 +57,10 @@ test('nomes repetidos em outras subclasses têm o resumo certo', () => {
   assert.match(infoHabilidade('Lâminas Psíquicas').resumo, /Inspiração/);
 });
 
-test('toda magia de subclasse está no catálogo, menos as do próprio Tasha', () => {
+test('toda magia de subclasse está no catálogo', () => {
   for (const [, id, s] of todas) {
     const nomes = [...(s.magias || []), ...Object.values(s.magiasPor || {}).filter(Array.isArray).flat()];
-    for (const n of nomes) if (!DO_TASHA.test(n)) assert.ok(magiaPorEn.has(n.toLowerCase()), `${id}: ${n}`);
+    for (const n of nomes) assert.ok(magiaPorEn.has(n.toLowerCase()), `${id}: ${n}`);
   }
 });
 
