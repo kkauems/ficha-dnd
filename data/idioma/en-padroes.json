@@ -33,6 +33,7 @@
 ["Ataque (.*?):(?: (.*?))?(.*?) para acertar, alcance (.*?)\\. Acerto: (.*?) de dano (.*?)\\.(.*?)", "$1 Attack: $2$3 to hit, reach $4. Hit: $5 $6 damage.$7"],
 ["Os jogadores vão ver este mapa quando o combate começar\\. (.*?) (.*?)", "Players will see this map when combat starts. $1 $2"],
 ["Falta a iniciativa de ([^.]+)\\. Digite o que saiu no dado\\.", "$1's initiative is missing. Type what came up on the die."],
+["Falta a iniciativa de ([^.]+)\\. Digite na ordem de iniciativa o que saiu no dado\\.", "$1's initiative is missing. Type what came up on the die in the initiative order."],
 ["Toque no nome para ver a descrição e em (.*?) para conjurar\\.", "Tap the name for the description and $1 to cast."],
 ["Os números seguem seu personagem\\. Sua CD de magia: (.*?)\\.", "The numbers follow your character. Your spell DC: $1."],
 ["Não entendi a classe e o nível \\(\"(.*?)\"\\): ficou nível 1\\.", "Didn't understand class and level (\"$1\"): set to level 1."],

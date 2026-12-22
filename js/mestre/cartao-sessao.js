@@ -46,6 +46,9 @@ function escondidos() {
   ].filter(Boolean).join('');
 }
 
+/** Para o cartão do alto da Mesa: o que os jogadores não estão vendo, com a sessão aberta. */
+export const avisosAoVivo = () => (AV.fase === 'aberta' && sessaoDaqui() ? escondidos() : '');
+
 export function cartaoAoVivo() {
   if (!nuvemConfigurada()) return '';
   conferir();
@@ -68,7 +71,7 @@ export function cartaoAoVivo() {
   return `
     <section class="cartao mv">
       <h2>Sessão ao vivo <small>${s.codigo} · ${plural(lista.length, 'jogador', 'jogadores')}</small></h2>
-      ${AV.semRede ? '<p class="dica erro">Sem internet. Os jogadores veem o que mudar quando a conexão voltar.</p>' : msg}${escondidos()}
+      ${AV.semRede ? '<p class="dica erro">Sem internet. Os jogadores veem o que mudar quando a conexão voltar.</p>' : msg}
       <details data-chave="vivo" ${AV.aberto ? 'open' : ''}>
         <summary>Código, jogadores e opções</summary>
         <p class="mv-codigo" aria-label="Código ${[...s.codigo].join(' ')}">${s.codigo}</p>

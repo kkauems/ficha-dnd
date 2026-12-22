@@ -25,7 +25,7 @@ if (!navigator.serviceWorker?.controller) {
     'mestre/ao-vivo-pedidos', 'sessao/pedidos', 'sessao/entregas', 'mestre/ligacoes', 'mestre/convite',
     'sessao/conexao', 'mestre/area', 'mestre/lista-monstros', 'mestre/ficha-jogador', 'personagens/ficha-monstro',
     'mestre/ficha-enviada', 'proprio/trocas', 'proprio/pacote', 'mestre/monstro-enviado', 'mestre/roteiro',
-    'mestre/cenas', 'mestre/imagens', 'mestre/preparo', 'mestre/mundo', 'mestre/referencia',
+    'mestre/cenas', 'mestre/imagens', 'mestre/agora', 'mestre/preparo', 'mestre/mundo', 'mestre/referencia',
     'mestre/referencia-tasha', 'dados/mestre-tasha', 'dados/referencia-mestre', 'mestre/mesa', 'mestre/retrato',
     'recorte', 'mestre/painel', 'mestre/cartao-convite', 'mestre/mapa', 'mapa/desenho', 'mestre/mapa-gestos',
     'mestre/registro', 'mestre/pedidos-folha', 'mestre/entregas-folha', 'mestre/atalhos', 'mestre/conta',

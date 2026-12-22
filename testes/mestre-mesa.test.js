@@ -209,3 +209,21 @@ test('a mesa do computador desenha o combate e só usa ações registradas', () 
     assert.ok(html.includes('<b>12</b>/44') && html.includes('Envenenado'), 'quem está na sessão ao vivo mostra o PV');
   } finally { M.larga = false; M.area = null; M.aoVivo = null; }
 });
+
+test('o cartão do alto da Mesa diz o momento e a próxima ação', async () => {
+  const { cartaoAgora } = await import('../js/mestre/agora.js');
+  const { AV } = await import('../js/mestre/ao-vivo.js');
+  M.larga = false;
+  comLista([]);
+  assert.match(cartaoAgora(), /Monte o combate/);
+  comLista([gob(1, { ini: '' })]);
+  assert.match(cartaoAgora(), /Falta a iniciativa de Goblin 1.*[\s\S]*data-m="comecar"/);
+  comLista([gob(1, { oculto: true })], { vez: 'g1', rodada: 3 });
+  assert.match(cartaoAgora(), /Vez de <b>Goblin 1[\s\S]*Rodada 3[\s\S]*data-m="proximo"/);
+  M.larga = true; // o turno fica no topo: sem aviso, sem cartão
+  assert.equal(cartaoAgora(), '');
+  Object.assign(AV, { fase: 'aberta', sess: { camp: M.camp.id, codigo: 'ABCD', opcoes: {} } });
+  assert.match(cartaoAgora(), /1 criatura escondida/);
+  Object.assign(AV, { fase: 'fechada', sess: null });
+  M.larga = false;
+});

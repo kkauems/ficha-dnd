@@ -15,6 +15,7 @@ import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
 import { htmlPainel, htmlPainelDoGrupo } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
+import { cartaoAgora } from './agora.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
 import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
@@ -42,22 +43,18 @@ function linhaOrdem(e, vez) {
 
 function colunaOrdem(vez) {
   const lista = entradas();
-  const semIni = lista.filter((e) => e.ini === '');
-  const inimigosSemIni = semIni.some((e) => e.membros[0].tipo === 'mon');
   return `
     <section class="cartao mm-ordem" data-rola="ordem">
       <h2>Iniciativa ${vez ? `<small>Rodada ${M.camp.combate.rodada}</small>` : ''}</h2>
-      ${lista.length ? `<ol>${lista.map((e) => linhaOrdem(e, vez)).join('')}</ol>` : '<p class="dica">Ponha o grupo e os inimigos, ou leve um encontro da sessão ao combate.</p>'}
-      ${semIni.length && lista.length ? `<p class="dica">Falta a iniciativa de ${semIni.length === 1 ? esc(semIni[0].nome) : semIni.length}. Digite o que saiu no dado.</p>` : ''}
-      ${inimigosSemIni ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar a dos inimigos</button>` : ''}
+      <ol>${lista.map((e) => linhaOrdem(e, vez)).join('')}</ol>
       <div class="botoes">
         <button type="button" class="botao" data-m="add-grupo" ${M.camp.pjs.length ? '' : 'disabled'}>+ Grupo</button>
         <button type="button" class="botao" data-m="add-monstro">+ Criatura</button>
       </div>
-      ${lista.length ? `<div class="mm-links">
+      <div class="mm-links">
         <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
         <button type="button" class="link perigo" data-m="encerrar">Encerrar combate</button>
-      </div>` : ''}
+      </div>
     </section>`;
 }
 
@@ -121,13 +118,13 @@ function cartaoSessao() {
   const abertas = M.camp.sessoes.filter((y) => !y.jogada);
   if (!x) return `
     <section class="cartao">
-      <h2>Sessão</h2>
+      <h2>Plano da sessão</h2>
       <p class="dica">Nenhuma sessão planejada. Cenas, encontros e tesouros planejados aparecem aqui durante o jogo.</p>
       <button type="button" class="botao" data-m="nova-sessao-mesa">+ Planejar sessão</button>
     </section>`;
   return `
     <section class="cartao">
-      <h2>${esc(x.titulo || 'Sessão')} <button type="button" class="link" data-m="abrir-sessao" data-uid="${x.uid}">Editar</button></h2>
+      <h2>${esc(x.titulo || 'Plano da sessão')} <button type="button" class="link" data-m="abrir-sessao" data-uid="${x.uid}">Editar</button></h2>
       ${abertas.length > 1 ? `<label class="campo"><span>Sessão em jogo</span><select data-m-mesa="sessao">${abertas.map((y) => `<option value="${y.uid}" ${y === x ? 'selected' : ''}>${esc(y.titulo || 'Sessão')}</option>`).join('')}</select></label>` : ''}
       ${x.objetivo.trim() ? `<p class="mm-notas">${esc(x.objetivo.trim())}</p>` : ''}
       ${htmlRoteiro(x)}
@@ -152,17 +149,21 @@ function mesa() {
   const x = escolhido();
   const noMapa = M.visao === 'mapa';
   const doGrupo = M.sel?.startsWith('pj:') && pjPorUid(M.sel.slice(3)); // personagem aberto fora do combate
+  const temOrdem = M.camp.combate.lista.length > 0;
+  const temFicha = Boolean(doGrupo || x);
+  // Coluna sem nada para mostrar não ocupa lugar.
   return `
-    <div class="mm ${noMapa && mapaAmplo() ? 'amplo' : ''}">
-      ${colunaOrdem(vez)}
+    <div class="mm ${noMapa && mapaAmplo() ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'}">
+      ${temOrdem ? colunaOrdem(vez) : ''}
       ${noMapa ? cartaoMapa(vez, x) : `
       <div class="mm-centro" data-rola="centro">
+        ${cartaoAgora()}
         ${cartaoGrade(vez, x)}
         <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
       </div>`}
-      <section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
-        ${doGrupo ? `<div class="mm-ficha-corpo">${htmlPainelDoGrupo(doGrupo)}</div>` : x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
-      </section>
+      ${temFicha ? `<section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
+        <div class="mm-ficha-corpo">${doGrupo ? htmlPainelDoGrupo(doGrupo) : `${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}`}</div>
+      </section>` : ''}
     </div>`;
 }
 
@@ -171,7 +172,8 @@ function topo() {
   const cb = M.camp.combate;
   if (!cb.lista.length) return '';
   const vez = daVez();
-  if (!vez) return '<button type="button" class="botao destaque" data-m="comecar">Começar combate <kbd>N</kbd></button>';
+  // Na Mesa, o cartão do alto já tem o botão de começar; no mapa e nas outras abas ele fica aqui.
+  if (!vez) return M.aba === 'combate' && M.visao !== 'mapa' ? '' : '<button type="button" class="botao destaque" data-m="comecar">Começar combate <kbd>N</kbd></button>';
   return `
     <button type="button" class="mm-turno" data-m="ir-combate"><small>Rodada ${cb.rodada}, vez de</small><b>${esc(entradaDe(vez.uid).nome)}</b></button>
     <button type="button" class="botao" data-m="voltar-turno" aria-label="Voltar um turno">Voltar</button>
