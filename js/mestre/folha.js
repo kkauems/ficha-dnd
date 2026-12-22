@@ -15,6 +15,7 @@ import { aplicarComAviso } from './area.js';
 import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 import { listaMonstros } from './lista-monstros.js';
+import { htmlFichaJogador, quandoChegarFicha } from './ficha-jogador.js';
 import { htmlEnvio, htmlLado } from './ficha-enviada.js';
 import { htmlUsos } from './usos.js';
 import { criaturaDe, botaoEditarDaLista } from './editar-combatente.js';
@@ -115,7 +116,7 @@ export function desenharFolha() {
     if (x.srd && !M.monstros) carregarMonstros();
     titulo.textContent = x.nome;
     const dados = pj
-      ? [pj.ca && `CA ${esc(pj.ca)}`, pj.perc && `Percepção ${esc(pj.perc)}`, pj.intu && `Intuição ${esc(pj.intu)}`, pj.inv && `Investigação ${esc(pj.inv)}`, pj.cd && `CD ${esc(pj.cd)}`].filter(Boolean).join(' · ')
+      ? [pj.ca && `CA ${esc(pj.ca)}`, pj.pvMax && `PV máximo ${esc(pj.pvMax)}`, pj.perc && `Percepção ${esc(pj.perc)}`, pj.intu && `Intuição ${esc(pj.intu)}`, pj.inv && `Investigação ${esc(pj.inv)}`, pj.cd && `CD ${esc(pj.cd)}`].filter(Boolean).join(' · ')
       : [x.ca && `CA ${esc(x.ca)}`, m && !m.ficha && `ND ${fracao(m.nd)}`, m && esc(m.tipo)].filter(Boolean).join(' · ');
     corpo.innerHTML = `
       ${dados ? `<p class="dica m-dados">${dados}</p>` : ''}
@@ -135,6 +136,7 @@ export function desenharFolha() {
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
       ${pj ? '' : htmlLado(x)}
       ${m ? htmlFicha(m) : ''}
+      ${pj ? htmlFichaJogador(pj) : ''}
       ${htmlParaJogadores(x)}
       <div class="m-links">${botoesNatural(x)}<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button></div>`;
   } else if (f.tipo === 'criatura') {
@@ -168,10 +170,11 @@ export function desenharFolha() {
 }
 
 // Monstro criado ou mudado na janela de conteúdo próprio: a lista e a ficha abertas por baixo acompanham.
+quandoChegarFicha(() => redesenhar());
 quandoFecharProprio(() => { if (aberta()) desenharFolha(); });
 /** Refaz a janela aberta e, na mesa do computador, a ficha ao lado. */
 function redesenhar() {
-  if (M.folha?.tipo === 'comb' || M.folha?.tipo === 'criatura') desenharFolha();
+  if (aberta() && (M.folha?.tipo === 'comb' || M.folha?.tipo === 'criatura')) desenharFolha();
   if (M.camp && M.larga && M.aba === 'combate') M.ctx.render();
 }
 

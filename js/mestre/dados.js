@@ -72,9 +72,9 @@ export function normalizarCamp(c) {
     mesa: c.mesa?.sala ? { sala: txt(c.mesa.sala), codigo: txt(c.mesa.codigo), vence: Number(c.mesa.vence) || 0, entrada: c.mesa.entrada !== false, ligacoes: Object.fromEntries(Object.entries(c.mesa.ligacoes || {}).map(([k, v]) => [k, txt(v)])) } : null,
     sessaoAtual: txt(c.sessaoAtual), // sessão mostrada na mesa do computador (vazio: a próxima não jogada)
     proprio: normalizarLista(c.proprio), // monstros próprios que a campanha usa (vão junto no backup)
-    pjs: lista(c.pjs).map(({ usos, ...p }) => {
+    pjs: lista(c.pjs).map(({ usos, stat, ...p }) => {
       const pj = pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])));
-      return { ...pj, foto: fotoSegura(pj.foto), ...(usos ? { usos: normalizarUsos(usos) } : {}) };
+      return { ...pj, foto: fotoSegura(pj.foto), stat: normalizarConteudo(stat), ...(usos ? { usos: normalizarUsos(usos) } : {}) };
     }),
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),

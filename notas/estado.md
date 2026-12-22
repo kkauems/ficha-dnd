@@ -225,3 +225,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Atualização do app sem mistura de versões (22/12/2026): aceitar a versão nova em uma aba fazia a outra, ainda aberta, carregar módulos novos com os antigos (erro ao enviar PDF de monstro). O sw.js agora guarda de que versão é cada página e só apaga um cache quando ninguém o usa. Teste em testes/versao.test.js.
 - Editar criatura no mestre (22/12/2026): combatente `mon` tem "Editar ficha" (js/mestre/editar-combatente.js); a mudança fica em `x.ed`, só para ele, mantendo PV atual, condições, iniciativa e mapa ("Salvar também na lista" cria um monstro próprio). Na ficha aberta pela lista de criaturas, a própria é editada direto e a do livro vira uma cópia.
 - Contador de usos (22/12/2026): opcional, só no mestre (js/mestre/usos.js). Criatura: campo em cada traço e ação (sugerido por "N/dia" e recarga), gasto por combatente em `x.gastos`. Personagem: cartão do Grupo (`p.usos`), vale entre combates.
+
+## Ficha do personagem na Mesa do mestre
+- Tocar num personagem (no combate ou, no computador, nos cartões do Grupo) mostra a ficha completa no arranjo de criatura (js/mestre/ficha-jogador.js), guardada em `pj.stat` e buscada de novo pela ficha ligada à campanha.
+- Quem só entrou pelo código da sessão manda apenas o resumo: a tela diz o que falta.

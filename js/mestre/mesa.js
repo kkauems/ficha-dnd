@@ -13,7 +13,7 @@ import { htmlRoteiro, sessaoDaMesa } from './roteiro.js';
 import { sessaoDeHoje } from './diario.js';
 import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
-import { htmlPainel } from './painel.js';
+import { htmlPainel, htmlPainelDoGrupo } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
@@ -89,7 +89,7 @@ function cartaoCombatente(x, vez, sel) {
 
 /** Fora do combate, o grupo continua à vista: os cartões do Grupo, que levam ao cadastro. */
 const cartaoDoGrupo = (p) => `
-  <button type="button" class="mm-card pj" data-m="abrir-pj" data-uid="${p.uid}">
+  <button type="button" class="mm-card pj ${M.sel === `pj:${p.uid}` ? 'sel' : ''}" data-m="ficha-pj" data-uid="${p.uid}">
     ${p.ca ? `<span class="mm-ca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg><span class="so-leitor">CA </span>${esc(p.ca)}</span>` : ''}
     ${retrato(p)}
     <b class="mm-nome">${esc(p.nome || 'Sem nome')}</b>
@@ -151,6 +151,7 @@ function mesa() {
   const vez = daVez();
   const x = escolhido();
   const noMapa = M.visao === 'mapa';
+  const doGrupo = M.sel?.startsWith('pj:') && pjPorUid(M.sel.slice(3)); // personagem aberto fora do combate
   return `
     <div class="mm ${noMapa && mapaAmplo() ? 'amplo' : ''}">
       ${colunaOrdem(vez)}
@@ -160,7 +161,7 @@ function mesa() {
         <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
       </div>`}
       <section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
-        ${x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
+        ${doGrupo ? `<div class="mm-ficha-corpo">${htmlPainelDoGrupo(doGrupo)}</div>` : x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
       </section>
     </div>`;
 }
@@ -181,6 +182,7 @@ const noCelular = desenhos.combate;
 desenhos.combate = () => (M.larga ? mesa() : noCelular());
 desenhos.topo = topo;
 
+acao('ficha-pj', (alvo, uid) => { M.sel = `pj:${uid}`; M.ctx.render(); });
 acao('abrir-pj', (alvo, uid) => abrirRegistro('grupo', 'pj', uid));
 acao('abrir-sessao', (alvo, uid) => abrirRegistro('preparo', 'ses', uid));
 acao('nova-sessao-mesa', () => { irPara('preparo'); acoes['nova-sessao'](); });
