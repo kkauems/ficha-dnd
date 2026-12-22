@@ -2,6 +2,7 @@
 // e receber o combate do mestre. A tela fica em js/abas/sessao.js.
 // Nada aqui muda a ficha: o caminho é só da ficha para o mestre.
 import { toast } from '../interface.js';
+import { anunciar } from '../ui/anunciar.js';
 import * as Mestre from '../mestre.js';
 import { lerPersonagem, idsPersonagens } from '../armazenamento.js';
 import { ficha, abaAtual, desenhar, irPara, salvarAgora } from '../nucleo/estado.js';
@@ -75,8 +76,11 @@ function terminou() {
 function receber(texto, em) {
   const antes = minhaVez(S.mesa, S.conta);
   const mesa = lerPublico(texto);
+  const trocou = mesa.vez && mesa.vez !== S.mesa?.vez;
   mudou({ mesa, em });
-  if (minhaVez(mesa, S.conta) === 'agora' && antes !== 'agora' && (abaAtual !== 'sessao' || Mestre.ativo())) toast('É a sua vez!', 'aviso', { duracao: 5000 });
+  const minha = minhaVez(mesa, S.conta) === 'agora';
+  if (abaAtual !== 'sessao' || Mestre.ativo()) { if (minha && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 }); }
+  else if (trocou) anunciar(minha ? 'É a sua vez' : `Vez de ${mesa.lista.find((x) => x.id === mesa.vez)?.nome || 'outra pessoa'}`);
 }
 
 async function conectar(dados) {

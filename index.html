@@ -33,20 +33,24 @@
   <link rel="stylesheet" href="css/mapa.css">
   <link rel="stylesheet" href="css/criatura.css">
   <link rel="stylesheet" href="css/sessao.css">
+  <link rel="stylesheet" href="css/acessibilidade.css">
   <script src="js/tema.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="topo">
+    <h1 class="so-leitor" id="titulo-pagina">Ficha D&amp;D</h1>
     <button class="topo-retrato" id="topo-retrato" aria-label="Abrir a ficha do personagem">
       <img id="topo-foto" alt="" hidden>
       <span id="topo-inicial" aria-hidden="true">?</span>
       <b class="topo-insp" id="topo-insp" hidden title="Inspiração"></b>
       <i class="topo-abrir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg></i>
     </button>
-    <button class="topo-nome" id="topo-trocar" aria-label="Trocar de personagem">
+    <button class="topo-nome" id="topo-trocar">
       <strong><span id="topo-nome">Novo personagem</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></strong>
       <span id="topo-sub"></span>
+      <span class="so-leitor">Trocar de personagem</span>
     </button>
     <div id="topo-mestre" class="topo-mestre" hidden></div>
     <div class="topo-status">
@@ -103,7 +107,7 @@
         </div>
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <input id="sel-busca" type="search" placeholder="Buscar magia (português ou inglês)" autocomplete="off">
+      <input id="sel-busca" type="search" aria-label="Buscar magia" placeholder="Buscar magia (português ou inglês)" autocomplete="off">
       <div class="tags" id="sel-niveis"></div>
       <ul class="lista-magias" id="sel-lista"></ul>
     </form>
@@ -198,7 +202,7 @@
       <div class="tags rl-modos" id="rl-modos"></div>
       <div class="tags rl-extras" id="rl-extras" hidden></div>
       <div class="rl-resultado">
-        <div class="rl-total" id="rl-total" aria-live="polite"></div>
+        <div class="rl-total" id="rl-total"></div>
         <p class="rl-detalhe" id="rl-detalhe"></p>
         <p class="rl-nota" id="rl-nota" hidden></p>
       </div>
@@ -220,7 +224,7 @@
         </div>
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <input id="es-busca" type="search" placeholder="Buscar" autocomplete="off">
+      <input id="es-busca" type="search" aria-label="Buscar na lista" placeholder="Buscar" autocomplete="off">
       <ul class="lista-magias" id="es-lista"></ul>
     </form>
   </dialog>
@@ -265,7 +269,7 @@
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <p class="dica" id="nt-onde"></p>
-      <textarea id="nt-texto" rows="3" placeholder="O que aconteceu agora"></textarea>
+      <textarea id="nt-texto" rows="3" aria-label="Nota" placeholder="O que aconteceu agora"></textarea>
       <button type="button" class="botao largo destaque" id="nt-salvar">Salvar nota</button>
       <ul class="nt-ultimas" id="nt-ultimas"></ul>
     </form>
@@ -396,5 +400,7 @@
   <div id="impressao" class="impressao" aria-hidden="true"></div>
 
   <noscript>Esta ficha precisa de JavaScript ativado.</noscript>
+  <!-- Leitor de tela: js/ui/anunciar.js escreve aqui o que muda sem mover o foco. -->
+  <div class="anuncio so-leitor" aria-live="polite"></div>
 </body>
 </html>

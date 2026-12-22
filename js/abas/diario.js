@@ -49,7 +49,7 @@ export function abaDiario() {
     <li class="diario-item${m.feita ? ' feita' : ''}">
       <label class="marcador diario-check" title="${m.feita ? 'Reabrir missão' : 'Marcar como concluída'}">
         <input type="checkbox" data-campo="diario.missoes.${i}.feita" data-tipo="bool" data-rerender ${m.feita ? 'checked' : ''}>
-        <span class="sr">Concluída</span>
+        <span class="so-leitor">Concluída</span>
       </label>
       <details data-chave="missao-${m.uid}">
         <summary>

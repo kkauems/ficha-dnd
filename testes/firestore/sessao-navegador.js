@@ -14,11 +14,11 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await abaSessao(ana.p);
   await foto(ana.p, 'jogador-entrar');
   await entrar(ana.p, 'abc');
-  await ana.p.getByText('O código tem 4 letras.').waitFor();
+  await ana.p.getByText('O código tem 4 letras.').first().waitFor();
   await entrar(ana.p, codigo === 'BBBB' ? 'CCCC' : 'BBBB');
-  await ana.p.getByText('Não encontrei essa sessão').waitFor();
+  await ana.p.getByText('Não encontrei essa sessão').first().waitFor();
   await entrar(ana.p, codigo.toLowerCase());
-  await ana.p.getByText('Fora de combate').waitFor();
+  await ana.p.getByText('Fora de combate').first().waitFor();
   ok('código errado avisa; código certo, em minúsculas, entra sem conta');
 
   await bia.p.goto(`${APP}#sessao=${codigo}`);
@@ -51,8 +51,8 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await ana.p.waitForTimeout(1200);
   assert.equal(await ana.p.getByText('Nobre pálido').count(), 0);
   await m.locator('[data-m="comecar"]').first().click();
-  await ana.p.getByText('Vez de Nobre pálido').waitFor();
-  await ana.p.getByText('Você é o próximo.').waitFor();
+  await ana.p.getByText('Vez de Nobre pálido').first().waitFor();
+  await ana.p.getByText('Você é o próximo.').first().waitFor();
   ok('antes de começar, os jogadores não veem o inimigo; depois, veem com o nome que o mestre deu');
 
   const sala = (await admin('salas')).documents[0].name.split('/').pop();
@@ -76,7 +76,7 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   ok('dano na ficha da Lia chega ao mestre e ao outro jogador');
 
   await inimigo('Assassino', 78);
-  await m.getByText('entrou escondido dos jogadores').waitFor();
+  await m.getByText('entrou escondido dos jogadores').first().waitFor();
   await foto(m, 'mestre');
   await ana.p.waitForTimeout(1500);
   assert.ok(!(await publico()).includes('Assassino'));
@@ -99,7 +99,7 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await m.locator('[data-m="proximo"]').first().click();
   await bia.p.getByText('É a sua vez').first().waitFor();
   await ana.ctx.setOffline(false);
-  await ana.p.getByText('Vez de Thorin').waitFor({ timeout: 40000 });
+  await ana.p.getByText('Vez de Thorin').first().waitFor({ timeout: 40000 });
   ok('a internet da Lia cai no meio e, quando volta, a mesa se atualiza sozinha');
 
   await m.locator('.m-ini').first().focus();
@@ -123,17 +123,17 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await m.click('#cf-sim');
   await bia.p.locator('#sv-codigo').waitFor();
   await entrar(bia.p, codigo);
-  await bia.p.getByText('O mestre fechou a entrada').waitFor();
+  await bia.p.getByText('O mestre fechou a entrada').first().waitFor();
   await m.uncheck('[data-m-vivo="entrada"]');
   await caio.p.waitForTimeout(800);
   await abaSessao(caio.p);
   await entrar(caio.p, codigo);
-  await caio.p.getByText('O mestre fechou a entrada').waitFor();
+  await caio.p.getByText('O mestre fechou a entrada').first().waitFor();
   ok('quem foi tirado não volta, e com a entrada fechada ninguém novo entra');
 
   await m.click('[data-m="vivo-encerrar"]');
   await m.click('#cf-sim');
-  await ana.p.getByText('A sessão terminou').waitFor();
+  await ana.p.getByText('A sessão terminou').first().waitFor();
   await ana.p.waitForTimeout(800);
   for (const c of ['salas', 'codigos', `salas/${sala}/jogadores`, `salas/${sala}/estado`]) assert.deepEqual(await admin(c), {}, `sobrou algo em ${c}`);
   const antes = await ana.p.evaluate(async () => (await import('./js/nucleo/estado.js')).ficha.pv.atual);

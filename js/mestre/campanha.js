@@ -5,6 +5,7 @@ import { ic } from '../icones.js';
 import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
 import { CH_INDICE, CH_ATUAL, CH_MODO, chCamp, gravar, indice, normalizarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
 import { nivelMedio } from './encontros.js';
+import { cartaoAcessibilidade } from '../abas/acessibilidade.js';
 import { apagarImagem, guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 import { apagarSalaDe } from './convite.js';
 
@@ -60,6 +61,7 @@ function abaCampanha() {
         <button type="button" class="botao" data-m="importar">Importar</button>
       </div>
     </section>
+    ${cartaoAcessibilidade()}
     <section class="cartao">
       <h2>Sair do modo mestre</h2>
       <button type="button" class="botao largo destaque" data-m="sair">Voltar para as fichas</button>

@@ -11,7 +11,7 @@ import { buscarNoSeletor } from '../magias/seletor.js';
 
 window.addEventListener('ficha-erro', (ev) => toast(ev.detail, 'erro', { duracao: 6000 }));
 document.addEventListener('keydown', (ev) => {
-  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('span[role="button"]')) {
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('[role="button"]:not(button, a, .h2-titulo)')) {
     ev.preventDefault();
     ev.target.click();
   }

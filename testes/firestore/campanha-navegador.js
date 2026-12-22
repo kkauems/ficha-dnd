@@ -27,11 +27,11 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   const [ana, bia] = await Promise.all([jogador('ana', 'Lia', 20), jogador('bia', 'Thorin', 30)]);
   await abaSessao(ana.p);
   await entrar(ana.p, codigo);
-  await ana.p.getByText('Convite: Mina Perdida').waitFor();
+  await ana.p.getByText('Convite: Mina Perdida').first().waitFor();
   assert.deepEqual(await admin(`salas/${sala}/fichas`), {}, 'a ficha saiu antes do sim');
   await foto(ana.p, 'convite-jogadora');
   await ana.p.click('[data-acao="campanha-aceitar"]');
-  await ana.p.getByText('Ficha de Lia. Último envio: agora há pouco').waitFor();
+  await ana.p.getByText('Ficha de Lia. Último envio: agora há pouco').first().waitFor();
   ok('sem conta, a jogadora digita o código, vê o que o mestre vai receber e só então manda a ficha');
 
   const atualizar = async () => { await m.evaluate(async () => { await (await import('./js/mestre/convite.js')).atualizar(true); }); };
@@ -59,17 +59,17 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
 
   // Bia entra com a conta Google e usa o link.
   await bia.p.evaluate(() => localStorage.setItem('teste:email', 'bia@exemplo.com'));
-  const login = async (p) => { await p.evaluate(async () => { const e = await import('./js/nucleo/estado.js'); e.irPara('ajustes'); }); await p.click('[data-acao="nuvem-entrar"]'); await p.getByText('Conectada como').waitFor(); };
+  const login = async (p) => { await p.evaluate(async () => { const e = await import('./js/nucleo/estado.js'); e.irPara('ajustes'); }); await p.click('[data-acao="nuvem-entrar"]'); await p.getByText('Conectada como').first().waitFor(); };
   await login(bia.p);
   await bia.p.goto(`${APP}#campanha=${sala}.${encodeURIComponent('Mina Perdida')}`);
   await bia.p.click('[data-acao="campanha-aceitar"]');
-  await bia.p.getByText('Ficha de Thorin. Último envio').waitFor();
+  await bia.p.getByText('Ficha de Thorin. Último envio').first().waitFor();
   const outro = await jogador('bia no computador', 'Rascunho', 5);
   await outro.p.evaluate(() => localStorage.setItem('teste:email', 'bia@exemplo.com'));
   await login(outro.p);
   await outro.p.waitForFunction(() => (JSON.parse(localStorage.getItem('ficha-dnd:mesas')) || []).length === 1);
   await abaSessao(outro.p);
-  await outro.p.getByText('Ficha de Thorin').waitFor();
+  await outro.p.getByText('Ficha de Thorin').first().waitFor();
   await atualizar();
   await m.locator('.mv h2 small', { hasText: '2' }).waitFor();
   await m.selectOption('.mv-pessoa:has-text("Thorin") select', 'novo');
@@ -81,12 +81,12 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await m.locator('.mv-codigo').waitFor();
   await m.waitForTimeout(500);
   await ana.p.reload();
-  await ana.p.getByText('A sessão de Mina Perdida está aberta').waitFor();
+  await ana.p.getByText('A sessão de Mina Perdida está aberta').first().waitFor();
   await ana.p.evaluate(async () => (await import('./js/nucleo/estado.js')).irPara('sessao'));
   await ana.p.locator('[data-acao="campanha-sessao"]').waitFor();
   await foto(ana.p, 'campanha-sessao-aberta');
   await ana.p.locator('.toast-acao', { hasText: 'Entrar' }).click();
-  await ana.p.getByText('Fora de combate').waitFor();
+  await ana.p.getByText('Fora de combate').first().waitFor();
   await m.locator('.mv-pessoa', { hasText: 'PV 13/20' }).waitFor();
   assert.equal(await m.locator('.mv-pessoa select').count(), 0);
   ok('quando o mestre abre a sessão, quem é da campanha entra com um toque, já ligada ao cartão certo');
@@ -102,11 +102,11 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await ana.p.fill('#pv-qtd', '1'); await ana.p.click('[data-acao="cura"]');
   await ana.p.waitForTimeout(700);
   await irParaOFundo(ana.p);
-  await ana.p.getByText('não recebe mais a sua ficha').waitFor();
+  await ana.p.getByText('não recebe mais a sua ficha').first().waitFor();
   assert.equal(await ana.p.evaluate(() => localStorage.getItem('ficha-dnd:mesas')), null);
   await ana.p.goto(`${APP}#campanha=${sala}.Mina`);
   await ana.p.click('[data-acao="campanha-aceitar"]');
-  await ana.p.getByText('não está aceitando novas fichas').waitFor();
+  await ana.p.getByText('não está aceitando novas fichas').first().waitFor();
   assert.equal((await lerCamp()).pjs[0].nome, 'Lia');
   ok('quem foi tirado para de mandar, não volta pelo link, e o cartão do Grupo fica');
 
@@ -114,7 +114,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await abaSessao(bia.p);
   await bia.p.click('[data-acao="campanha-sair"]');
   await bia.p.click('#cf-sim');
-  await bia.p.getByText('não recebe mais a sua ficha').waitFor();
+  await bia.p.getByText('não recebe mais a sua ficha').first().waitFor();
   assert.deepEqual(await admin(`salas/${sala}/fichas`), {});
   if (!(await m.locator('details[data-chave="convite"]').evaluate((d) => d.open))) await m.click('details[data-chave="convite"] summary');
   await m.click('[data-m="convite-desligar"]');

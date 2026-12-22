@@ -5,7 +5,8 @@ import { toast } from '../interface.js';
 import { ficha, salvarAgora } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { MAGIAS, naLista, ampliadaNaLista, subclasseDe, magiasDaSubclasse } from '../nucleo/catalogo.js';
-import { $, esc } from '../nucleo/utilidades.js';
+import { $, $$, esc } from '../nucleo/utilidades.js';
+import { anunciarContagem } from '../ui/anunciar.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
 import { etiquetaPorId } from './etiquetas.js';
 import { livroLigado } from '../nucleo/fontes.js';
@@ -62,7 +63,7 @@ function itemSeletor(m, jaTem, fora, daSub, lista) {
           <small>${esc(m.escola)} · ${esc(m.tempo)} · ${esc(m.alcance)}${extras ? ` · ${extras}` : ''}</small>
           <button type="button" class="link" data-acao="info-srd" data-id="${m.id}">Ver descrição</button>
         </div>
-        <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''}>${tem ? '✓' : '+'}</button>
+        <button type="button" class="botao ${tem ? '' : 'destaque'}" data-acao="sel-adicionar" data-id="${m.id}" ${tem ? 'disabled' : ''} aria-label="${tem ? 'Já na ficha' : 'Adicionar'}: ${esc(m.nome)}">${tem ? '✓' : '+'}</button>
       </li>`;
 }
 
@@ -169,6 +170,7 @@ export function magiasSempreFaltando(c) {
 export function buscarNoSeletor(texto) {
   seletor.busca = texto;
   desenharSeletor();
+  anunciarContagem($$('#sel-lista .sel-item').length);
 }
 
 // ---------- ações ----------

@@ -15,11 +15,11 @@ export function abaPericias() {
     const nivel = ficha.pericias[p.id] || 0;
     return `
       <li>
-        <button class="linha-pericia nivel-${nivel}" data-acao="ciclar-pericia" data-id="${p.id}" aria-label="${p.nome}: ${TITULO_PROF[nivel]}">
-          <span class="simbolo">${SIMBOLO_PROF[nivel]}</span>
-          <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small></span>
-          <span class="bonus" data-calc="pericia:${p.id}"></span>
+        <button class="linha-pericia nivel-${nivel}" data-acao="ciclar-pericia" data-id="${p.id}">
+          <span class="simbolo" aria-hidden="true">${SIMBOLO_PROF[nivel]}</span>
+          <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small><span class="so-leitor">: ${TITULO_PROF[nivel]}</span></span>
         </button>
+        <span class="bonus" data-calc="pericia:${p.id}"></span>
         <button class="dado" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" aria-label="Rolar ${p.nome}">${ic('dado')}</button>
       </li>`;
   }).join('');

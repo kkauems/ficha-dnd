@@ -16,9 +16,9 @@ export function ladoTestes() {
     return `
       <div class="lt-atributo">
         <button type="button" class="lt-mod" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" title="Rolar teste de ${a.nome}">
-          <small>${a.sigla}</small><b data-mostra="mod:${a.id}"></b></button>
+          <small>${a.sigla}</small><span class="so-leitor"> teste de ${a.nome}</span><b data-mostra="mod:${a.id}"></b></button>
         <button type="button" class="lt-resist ${prof ? 'prof' : ''}" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" title="Rolar resistência de ${a.nome}${prof ? ' (proficiente)' : ''}">
-          <small>Resist.</small><b data-mostra="resist:${a.id}"></b></button>
+          <small>Resist.</small><span class="so-leitor"> de ${a.nome}${prof ? ', proficiente' : ''}</span><b data-mostra="resist:${a.id}"></b></button>
       </div>`;
   }).join('');
   const pericias = PERICIAS.map((p) => {
@@ -26,7 +26,7 @@ export function ladoTestes() {
     return `
       <li><button type="button" class="linha-pericia nivel-${nivel}" data-acao="rolar" data-tipo="pericia" data-arg="${p.id}" title="Rolar ${p.nome}${PROF[nivel][1]}">
         <span class="simbolo" aria-hidden="true">${PROF[nivel][0]}</span>
-        <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small></span>
+        <span class="nome">${p.nome} <small>${nomeAtr(p.atr)}</small><span class="so-leitor">${PROF[nivel][1]}</span></span>
         <b class="bonus" data-mostra="pericia:${p.id}"></b>
       </button></li>`;
   }).join('');

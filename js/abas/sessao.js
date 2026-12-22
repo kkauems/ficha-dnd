@@ -5,6 +5,7 @@ import * as Mestre from '../mestre.js';
 import { ficha, abaAtual, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { sinal } from '../nucleo/sinais.js';
 import { confirmar } from '../interface.js';
 import { lerPersonagem } from '../armazenamento.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
@@ -32,7 +33,7 @@ function linha(x, { vez = false } = {}) {
   const eu = x.conta && x.conta === S.conta;
   return `
     <li class="sv-linha ${vez ? 'vez' : ''} ${x.estado === 'caido' ? 'fora' : ''} ${x.tipo}" ${vez ? 'aria-current="true"' : ''}>
-      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ' <small>inimigo</small>' : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
+      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ' <small>inimigo</small>' : ''}${vez ? ` ${sinal('Na vez', 'sinal-vez')}` : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
       ${vida(x)}${etiquetas(x)}
     </li>`;
 }

@@ -34,7 +34,7 @@
   box-shadow: 0 0 0 999px rgba(10, 8, 14, 0.62);
   outline: 2px solid var(--destaque); outline-offset: -2px;
 }
-.recorte-zoom { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--suave); font-size: 20px; }
+.recorte-zoom { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: var(--suave); font-size: calc(20px * var(--letra)); }
 .recorte-zoom input { flex: 1; accent-color: var(--destaque); min-height: 32px; }
 
 /* ---------- vários personagens ---------- */

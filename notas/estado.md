@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v138).
+Atualizado em 22/12/2026 (versão do app: ficha-v140).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -86,6 +86,15 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Pendente: rolar o ataque, o dano e os testes de resistência da criatura pela ficha.
 - Testes: testes/criatura.test.js.
 
+## Acessibilidade (22/12/2026, ficha-v139)
+- Cartão Acessibilidade (js/abas/acessibilidade.js) em Ajustes e na aba Campanha do mestre: tamanho da letra (Normal, Grande, Muito grande), "Cores e sinais para daltônicos" e "Avisos esperam eu fechar". Guardados com o tema (js/tema.js: `letra`, `sinais`, `avisos`), que põe `data-letra` e `data-sinais` no `<html>`. Com tudo desligado o visual não muda (84 vistas comparadas com a main, só o cartão novo aparece).
+- Letra: os tokens `--t-*` são multiplicados por `--letra` e `--letra-numero`. Os ajustes de layout ficam em css/acessibilidade.css. O PDF não muda com a letra da tela.
+- Leitor de tela e teclado (sempre ligados): atalho "Pular para o conteúdo", título da página, setas nas sub-abas, foco devolvido depois de cada redesenho e ao fechar janela (js/ui/foco.js), leitura de rolagens, vez, avisos e contagens (js/ui/anunciar.js), nomes em todos os botões e campos.
+- Sinais: paleta própria nos dois temas, medida com simulação de protanopia, deuteranopia e tritanopia, mais palavra, forma ou textura (js/nucleo/sinais.js).
+- Conferido: axe-core em todas as abas e nas janelas principais, nos dois modos, no celular e no computador. Com os sinais ligados, nenhum texto abaixo do contraste mínimo. Sem eles, o ouro e a cor de aviso do tema claro ficam pouco abaixo de 4,5 (4,47 no cartão), como antes.
+- Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
+- Testes: testes/acessibilidade.test.js.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
@@ -138,7 +147,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
   - Documentos: `codigos/{CÓDIGO}` aponta para `salas/{sala}` (id aleatório de 24 letras), com `jogadores/{uid}` (resumo, cada um grava o seu) e `estado/mesa` (só o mestre grava). Vale 12 horas desde a última mudança, no máximo 24 nas regras. Encerrar apaga tudo.
   - As regras já preveem, sem uso ainda: `rolagens`, `segredos`, `avisos`, `conteudo`, outras `imagens`, `users/{uid}/campanhas` e `users/{uid}/conteudo`.
   - Mapa para os jogadores (22/12/2026, ficha-v135): `estado/mapa` leva quadrados, névoa e posições (`montarMapa`, js/sessao/mapa.js), e `imagens/mapa` leva a imagem com a névoa já pintada (`imagemPublica`, até 300 KB). A imagem só vai de novo quando ela, o tamanho ou a névoa mudam; mover peça manda só posições (js/mestre/ao-vivo-mapa.js). Inimigo com a peça inteira na névoa conta como escondido também na iniciativa dos jogadores (`comNevoa`). O mestre escolhe entre durante o combate (padrão), sempre ou nunca; fora do combate só vão as peças do grupo. O jogador aproxima, vê nomes e não mexe em nada (js/abas/sessao-mapa.js).
-  - Fichas ligadas à campanha (22/12/2026, ficha-v138): no Grupo, o mestre cria um convite (código de 4 letras por 23 horas, ou link `#campanha=SALA.NOME`, que não vence). O jogador aceita na aba Sessão, sem conta ou com a conta Google, e a ficha (sem foto e diário) vai para `salas/campanha-…/fichas/{uid}`, com o resumo em `jogadores/{uid}`: um minuto depois da última mudança, ou quando o app vai para o fundo. O mestre lê ao abrir a campanha, ao voltar para o app e a cada 3 minutos; os números do cartão seguem a ficha e "Ver ficha" abre as páginas do PDF. Usa o SDK leve, sem tempo real. `M.camp.mesa` guarda a sala e as ligações; `ficha-dnd:mesas` guarda as campanhas do jogador (com conta Google, também `users/{uid}/mesas`).
+  - Fichas ligadas à campanha (22/12/2026, ficha-v140): no Grupo, o mestre cria um convite (código de 4 letras por 23 horas, ou link `#campanha=SALA.NOME`, que não vence). O jogador aceita na aba Sessão, sem conta ou com a conta Google, e a ficha (sem foto e diário) vai para `salas/campanha-…/fichas/{uid}`, com o resumo em `jogadores/{uid}`: um minuto depois da última mudança, ou quando o app vai para o fundo. O mestre lê ao abrir a campanha, ao voltar para o app e a cada 3 minutos; os números do cartão seguem a ficha e "Ver ficha" abre as páginas do PDF. Usa o SDK leve, sem tempo real. `M.camp.mesa` guarda a sala e as ligações; `ficha-dnd:mesas` guarda as campanhas do jogador (com conta Google, também `users/{uid}/mesas`).
   - Quando o mestre abre a sessão de uma campanha com fichas ligadas, ele avisa em `estado/mesa` da campanha, e o jogador entra sem digitar código, já ligado ao cartão.
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).
