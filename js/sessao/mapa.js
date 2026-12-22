@@ -21,7 +21,7 @@ export function montarMapa({ mapa, ordem, emCombate, contaDoCartao, img }) {
   const quem = lista.filter((x) => pecas[x.uid]).map((x) => {
     const conta = x.tipo === 'pj' ? contaDoCartao(x.ref) : '';
     return {
-      uid: x.uid, tipo: x.tipo, nome: x.apelido || x.nome, ...(conta ? { conta } : {}),
+      uid: x.uid, tipo: x.tipo, ...(x.aliado ? { aliado: true } : {}), nome: x.apelido || x.nome, ...(conta ? { conta } : {}),
       ...(x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0 ? { caido: true } : {}),
     };
   });
@@ -36,7 +36,7 @@ export function lerMapa(texto) {
   const mapa = o?.col ? normalizarMapa(o) : null;
   if (!mapa) return null;
   const quem = (Array.isArray(o.quem) ? o.quem : []).filter((x) => x && mapa.pecas[x.uid]).map((x) => ({
-    uid: txt(x.uid, 40), tipo: x.tipo === 'mon' ? 'mon' : 'pj', nome: txt(x.nome, 80) || 'Sem nome', conta: txt(x.conta, 128),
+    uid: txt(x.uid, 40), tipo: x.tipo === 'mon' ? 'mon' : 'pj', aliado: x.aliado === true, nome: txt(x.nome, 80) || 'Sem nome', conta: txt(x.conta, 128),
     pvMax: 1, pv: x.caido ? 0 : 1, // só para o desenho marcar quem caiu
   }));
   return { mapa, quem, base: txt(o.base, 60), img: Number(o.img) || 0 };

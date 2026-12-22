@@ -88,7 +88,8 @@ export function montarPublico({ nome, combate, ordem, participantes, contaDoCart
       };
     }
     const estado = estadoDe(x.pv, x.pvMax);
-    return { id: x.uid, tipo: 'mon', nome: x.apelido || x.nome, cond: conds(x.cond), estado: opcoes.inimigos === 'aprox' || estado === 'caido' ? estado : '' };
+    // Aliado mostra sempre o estado em palavras, nunca os números.
+    return { id: x.uid, tipo: 'mon', ...(x.aliado ? { aliado: true } : {}), nome: x.apelido || x.nome, cond: conds(x.cond), estado: x.aliado || opcoes.inimigos === 'aprox' || estado === 'caido' ? estado : '' };
   });
   return {
     v: 1, nome: txt(nome), emCombate, ...(emCombate ? vezPublica(ordem, combate.vez, combate.rodada) : { vez: null, rodada: 1 }), lista,
@@ -101,7 +102,7 @@ export function montarPublico({ nome, combate, ordem, participantes, contaDoCart
 export function lerPublico(texto) {
   const p = lerJSON(texto);
   const pessoa = (x) => ({
-    id: txt(x.id, 40), conta: txt(x.conta, 128), tipo: x.tipo === 'mon' ? 'mon' : 'pj', nome: txt(x.nome) || 'Sem nome', classe: txt(x.classe, 120),
+    id: txt(x.id, 40), conta: txt(x.conta, 128), tipo: x.tipo === 'mon' ? 'mon' : 'pj', aliado: x.aliado === true, nome: txt(x.nome) || 'Sem nome', classe: txt(x.classe, 120),
     cond: conds(x.cond), exaustao: Math.min(6, num(x.exaustao)), estado: Object.hasOwn(ESTADOS, x.estado) ? x.estado : '',
     pv: Number.isFinite(x.pv) ? num(x.pv) : null, max: num(x.max), temp: num(x.temp),
   });

@@ -4,7 +4,7 @@ import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { carregarDados } from '../dados/carregar.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
-import { $, esc, semAcento, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
+import { $, esc, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
@@ -14,7 +14,8 @@ import { entradaDe, escolhido, fora } from './entradas.js';
 import { aplicarComAviso } from './area.js';
 import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
-import { seloProprio } from '../proprio/marcas.js';
+import { listaMonstros } from './lista-monstros.js';
+import { htmlEnvio, htmlLado } from './ficha-enviada.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
 
 export function abrirFolha(f) {
@@ -55,35 +56,23 @@ export function htmlFicha(m, resumo = '') {
   return `${htmlAtaques(m)}${resumo}${x ? troca : ''}`;
 }
 
-function listaMonstros() {
-  const termo = semAcento(M.folha.busca || '').trim();
-  const achados = (M.monstros || []).filter((m) => !termo || semAcento(m.nome).includes(termo) || semAcento(m.en).includes(termo));
-  if (!M.monstros) return '<p class="dica">Carregando monstros…</p>';
-  if (!achados.length) return '<p class="dica">Nenhuma criatura com esse nome. Crie um monstro seu ou use "Inimigo à mão", para um NPC rápido.</p>';
-  return `<ul class="lista-magias">${achados.slice(0, 60).map((m) => `
-    <li class="sel-item">
-      <div class="sel-texto"><b>${esc(m.nome)}${m.proprio ? ` ${seloProprio()}` : ''}</b><small>ND ${fracao(m.nd)} · CA ${m.ca} · PV ${m.pv}${m.dv ? ` (${esc(m.dv)})` : ''} · ${esc(m.tipo)}</small>
-        <button type="button" class="link" data-m="ver-criatura" data-id="${m.id}" aria-label="Ver a ficha de ${esc(m.nome)}">Ver ficha</button></div>
-      <button type="button" class="botao destaque" data-m="pegar-monstro" data-id="${m.id}" aria-label="Adicionar ${esc(m.nome)}">+</button>
-    </li>`).join('')}</ul>${achados.length > 60 ? `<p class="dica">Mais ${achados.length - 60}: escreva mais do nome.</p>` : ''}`;
-}
-
-function desenharFolha() {
+export function desenharFolha() {
   const f = M.folha;
   if (!f || (M.larga && f.tipo === 'comb')) return;
   const titulo = $('#mf-titulo');
   const corpo = $('#mf-corpo');
   if (f.tipo === 'monstro') {
-    titulo.textContent = f.encontro ? 'Inimigo no encontro' : 'Adicionar inimigo';
+    titulo.textContent = f.encontro ? 'Inimigo no encontro' : 'Adicionar criatura';
     if (!$('#mf-busca', corpo)) {
       corpo.innerHTML = `
+        ${htmlEnvio(f)}
         <input id="mf-busca" type="search" placeholder="Buscar criatura (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
         <div class="m-qtd"><span>Quantos</span>
           <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
           <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
         <div id="mf-lista"></div>
         <button type="button" class="link" data-acao="proprio-criar" data-cat="monstro">Criar monstro próprio</button>
-        <details class="m-mao"><summary>Inimigo à mão (NPC ou outro)</summary>
+        <details class="m-mao"><summary>Criatura à mão (NPC ou outro)</summary>
           <label class="campo"><span>Nome</span><input id="mf-nome" autocomplete="off"></label>
           <div class="grade-3">
             <label class="campo"><span>CA</span><input id="mf-ca" inputmode="numeric"></label>
@@ -125,7 +114,7 @@ function desenharFolha() {
     titulo.textContent = x.nome;
     const dados = pj
       ? [pj.ca && `CA ${esc(pj.ca)}`, pj.perc && `Percepção ${esc(pj.perc)}`, pj.intu && `Intuição ${esc(pj.intu)}`, pj.inv && `Investigação ${esc(pj.inv)}`, pj.cd && `CD ${esc(pj.cd)}`].filter(Boolean).join(' · ')
-      : [x.ca && `CA ${esc(x.ca)}`, m && `ND ${fracao(m.nd)}`, m && esc(m.tipo)].filter(Boolean).join(' · ');
+      : [x.ca && `CA ${esc(x.ca)}`, m && !m.ficha && `ND ${fracao(m.nd)}`, m && esc(m.tipo)].filter(Boolean).join(' · ');
     corpo.innerHTML = `
       ${dados ? `<p class="dica m-dados">${dados}</p>` : ''}
       ${x.tipo === 'mon' && x.pvMax ? `
@@ -140,6 +129,7 @@ function desenharFolha() {
       ${pj ? `<p class="dica m-info">${vivo ? `${linhaAoVivo(vivo)}, da ficha do jogador, ao vivo.` : 'Os PV do personagem ficam com o jogador, na ficha dele.'}</p>${htmlPvDoJogador(x.ref, 'm-pv-linha')}` : ''}
       <h3 class="pers-secao">Condições</h3>
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
+      ${pj ? '' : htmlLado(x)}
       ${m ? htmlFicha(m) : ''}
       ${htmlParaJogadores(x)}
       <div class="m-links">${botoesNatural(x)}<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button></div>`;
@@ -156,7 +146,7 @@ function desenharFolha() {
         <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
       <button type="button" class="botao largo destaque" data-m="pegar-monstro" data-id="${m.id}">${f.encontro ? 'Pôr no encontro' : 'Pôr no combate'}</button>
       ${ficha ? htmlCriatura(ficha, { abrirMagia: true }) : `
-      <p class="dica m-espaco">CA ${m.ca} · PV ${m.pv}${m.dv ? ` (${esc(m.dv)})` : ''} · ND ${fracao(m.nd)} · ${m.xp} XP · ${esc(m.tipo)}</p>
+      <p class="dica m-espaco">CA ${m.ca} · PV ${m.pv}${m.dv ? ` (${esc(m.dv)})` : ''} · ${m.ficha ? '' : `ND ${fracao(m.nd)} · ${m.xp} XP · `}${esc(m.tipo)}</p>
       ${htmlAtaques(m)}`}`;
   } else if (f.tipo === 'texto') {
     titulo.textContent = f.titulo;
@@ -191,7 +181,7 @@ async function buscarMonstros() {
     M.monstros = await carregarDados('monstros');
   } catch {
     M.monstros = [];
-    toast('Não consegui carregar a lista de monstros. Use "Inimigo à mão".', 'erro');
+    toast('Não consegui carregar a lista de monstros. Use "Criatura à mão".', 'erro');
   }
   if (M.folha?.tipo === 'monstro' || M.folha?.tipo === 'comb') desenharFolha();
   if (M.camp && M.larga && M.aba === 'combate') M.ctx.render();
@@ -222,24 +212,24 @@ acao('pegar-monstro', (alvo) => {
   const m = M.monstros.find((x) => x.id === alvo.dataset.id);
   if (!m) return;
   if (M.folha.encontro) {
-    adicionarAoEncontro(M.folha.encontro, { srd: m.id, nome: m.nome, xp: m.xp, ca: String(m.ca), pv: m.pv, des: m.des }, M.folha.qtd);
+    adicionarAoEncontro(M.folha.encontro, { srd: m.id, nome: m.nome, xp: m.ficha ? 0 : m.xp, ca: String(m.ca), pv: m.pv, des: m.des }, M.folha.qtd);
     fecharFolha();
     return mudou();
   }
-  adicionarMonstros({ nome: m.nome, ca: m.ca, pv: m.pv, des: m.des, srd: m.id, xp: m.xp }, M.folha.qtd);
+  adicionarMonstros({ nome: m.nome, ca: m.ca, pv: m.pv, des: m.des, srd: m.id, xp: m.ficha ? 0 : m.xp }, M.folha.qtd, M.folha.lado === 'aliado');
   fecharFolha();
   mudou();
 });
 acao('monstro-mao', () => {
   const nome = $('#mf-nome').value.trim();
-  if (!nome) { toast('Dê um nome ao inimigo', 'aviso'); return $('#mf-nome').focus(); }
+  if (!nome) { toast('Dê um nome à criatura', 'aviso'); return $('#mf-nome').focus(); }
   const extra = { nome, ca: $('#mf-ca').value.trim(), pv: Number($('#mf-pv').value) || 0, des: Number($('#mf-des').value) || 0 };
   if (M.folha.encontro) {
     adicionarAoEncontro(M.folha.encontro, { ...extra, srd: '', xp: XP_ND[$('#mf-nd').value.trim()] || 0 }, M.folha.qtd);
     fecharFolha();
     return mudou();
   }
-  adicionarMonstros(extra, M.folha.qtd);
+  adicionarMonstros(extra, M.folha.qtd, M.folha.lado === 'aliado');
   fecharFolha();
   mudou();
 });

@@ -52,7 +52,7 @@ function colunaOrdem(vez) {
       ${inimigosSemIni ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar a dos inimigos</button>` : ''}
       <div class="botoes">
         <button type="button" class="botao" data-m="add-grupo" ${M.camp.pjs.length ? '' : 'disabled'}>+ Grupo</button>
-        <button type="button" class="botao" data-m="add-monstro">+ Inimigo</button>
+        <button type="button" class="botao" data-m="add-monstro">+ Criatura</button>
       </div>
       ${lista.length ? `<div class="mm-links">
         <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
@@ -72,7 +72,7 @@ function cartaoCombatente(x, vez, sel) {
   const ca = vivo?.ca || (p ? p.ca : x.ca);
   const linha = p ? [!vivo && p.pvMax && `PV máx. ${esc(p.pvMax)}`, p.perc && `Perc. ${esc(p.perc)}`].filter(Boolean).join(' · ') : '';
   return `
-    <button type="button" class="mm-card ${x.tipo} ${vez?.uid === x.uid ? 'vez' : ''} ${!M.area && sel?.uid === x.uid ? 'sel' : ''} ${fora(x) ? 'fora' : ''} ${marcado ? 'marcado' : ''}"
+    <button type="button" class="mm-card ${x.aliado ? 'aliado' : x.tipo} ${vez?.uid === x.uid ? 'vez' : ''} ${!M.area && sel?.uid === x.uid ? 'sel' : ''} ${fora(x) ? 'fora' : ''} ${marcado ? 'marcado' : ''}"
       data-m="${marca ? 'area-marcar' : 'painel'}" data-uid="${x.uid}" ${M.area ? (marca ? `aria-pressed="${marcado}"` : 'disabled') : ''}>
       ${x.ini !== '' ? `<span class="mm-ini" title="Iniciativa">${x.ini}</span>` : ''}
       ${ca ? `<span class="mm-ca" title="Classe de armadura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg><span class="so-leitor">CA </span>${esc(ca)}</span>` : ''}
@@ -81,6 +81,7 @@ function cartaoCombatente(x, vez, sel) {
       ${vez?.uid === x.uid ? sinal('Na vez', 'sinal-vez') : ''}${marcado ? sinal('Marcado', 'sinal-marcado') : ''}
       ${(x.tipo === 'mon' || vivo) && pvMax ? `<span class="mm-vida ${nivelPv({ pv, pvMax })}"><span class="so-leitor">PV </span><b>${pv}</b>/${pvMax}</span><span class="mm-barra ${nivelPv({ pv, pvMax })}"><i style="width:${Math.max(0, Math.min(100, Math.round((pv / pvMax) * 100)))}%"></i></span>${sinalPV(pv, pvMax)}` : ''}
       ${linha ? `<span class="mm-sub">${linha}</span>` : ''}
+      ${x.aliado ? '<span class="mm-sub">Aliado</span>' : ''}
       ${x.oculto ? '<span class="mm-sub">Escondido</span>' : ''}
       ${conds.length ? `<span class="mm-conds">${conds.map((c) => `<span>${c}</span>`).join('')}</span>` : ''}
     </button>`;
@@ -108,7 +109,7 @@ function cartaoGrade(vez, sel) {
     </section>
     ${mons.length ? `
     <section class="cartao mm-grade-cartao">
-      <h2>Inimigos ${botaoArea()}</h2>
+      <h2>${mons.some((x) => x.aliado) ? 'Inimigos e aliados' : 'Inimigos'} ${botaoArea()}</h2>
       ${htmlArea()}
       <div class="mm-grade inimigos">${mons.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>
     </section>` : ''}`;

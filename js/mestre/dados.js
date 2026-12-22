@@ -84,6 +84,7 @@ export function normalizarCamp(c) {
         desIni: Number(x.desIni) || 0, ca: txt(x.ca), pv: Number(x.pv) || 0, pvMax: Number(x.pvMax) || 0, xp: Number(x.xp) || 0,
         cond: Array.isArray(x.cond) ? x.cond.filter((k) => CONDICOES.some((cd) => cd.id === k)) : [],
         ordem: Number(x.ordem) || 0,
+        aliado: x.tipo !== 'pj' && Boolean(x.aliado), // criatura que luta do lado do grupo
         oculto: Boolean(x.oculto), apelido: txt(x.apelido), // o que os jogadores veem na sessão ao vivo
       })),
     },

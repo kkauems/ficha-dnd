@@ -9,10 +9,11 @@ import { baseDoNome, fora } from './entradas.js';
 
 const juntar = (nomes) => new Intl.ListFormat('pt-BR').format(nomes);
 const nomePublico = (x) => baseDoNome(x.apelido || x.nome);
+const inimigo = (x) => x.tipo === 'mon' && !x.aliado;
 
 /** Houve luta? Pôr e tirar gente da lista sem começar não vira registro. */
 export function houveCombate(cb) {
-  const mons = cb.lista.filter((x) => x.tipo === 'mon');
+  const mons = cb.lista.filter(inimigo);
   return Boolean(cb.derrotados.length || mons.some(fora) || (cb.vez && mons.length));
 }
 
@@ -31,7 +32,7 @@ export function notarQuedas() {
 }
 /** Inimigo caído que o mestre tira da lista antes do fim continua contando. */
 export function notarDerrotado(x) {
-  if (x && fora(x)) M.camp.combate.derrotados.push({ nome: x.oculto ? '' : nomePublico(x), xp: x.xp });
+  if (x && fora(x) && !x.aliado) M.camp.combate.derrotados.push({ nome: x.oculto ? '' : nomePublico(x), xp: x.xp });
 }
 
 /** "4× Goblin (3 caíram) e Bugbear, 3 rodadas. No grupo, caiu Lia." */
@@ -42,7 +43,7 @@ export function textoDoCombate(cb) {
     grupos.set(nome, { qtd: g.qtd + 1, caidos: g.caidos + (caiu ? 1 : 0) });
   };
   for (const x of cb.derrotados) if (x.nome) contar(x.nome, true);
-  for (const x of cb.lista) if (x.tipo === 'mon' && !x.oculto) contar(nomePublico(x), fora(x));
+  for (const x of cb.lista) if (inimigo(x) && !x.oculto) contar(nomePublico(x), fora(x));
   const total = [...grupos.values()].reduce((t, g) => t + g.qtd, 0);
   const todos = total > 0 && [...grupos.values()].every((g) => g.caidos === g.qtd);
   const parte = ({ qtd, caidos }) => (todos || !caidos ? '' : caidos === 1 ? (qtd === 1 ? ' (caiu)' : ' (1 caiu)') : ` (${caidos === qtd ? '' : `${caidos} `}caíram)`);
@@ -55,7 +56,7 @@ export function textoDoCombate(cb) {
   ].filter(Boolean).join(' ');
 }
 /** XP de quem caiu, escondido ou não: o número não conta quem era. */
-export const xpDoCombate = (cb) => [...cb.derrotados, ...cb.lista.filter((x) => x.tipo === 'mon' && fora(x))].reduce((t, x) => t + (x.xp || 0), 0);
+export const xpDoCombate = (cb) => [...cb.derrotados, ...cb.lista.filter((x) => inimigo(x) && fora(x))].reduce((t, x) => t + (x.xp || 0), 0);
 
 /** "Lia: 20 natural em Furtividade, total 27" */
 export const textoDaRolagem = ({ nome, titulo, natural, total }) => `${nome || 'Alguém'}: ${natural} natural${titulo ? ` em ${titulo}` : ''}${Number.isFinite(total) ? `, total ${total}` : ''}`;
