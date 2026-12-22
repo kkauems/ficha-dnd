@@ -151,5 +151,8 @@
 .visor .im-pagina { margin-bottom: 10px; }
 .cp-nuvem { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--borda, #8884); }
 #compartilhar h3 { margin: 0 0 6px; font-size: 1rem; }
-.cp-nuvem input { width: 100%; margin-bottom: 8px; }
+#cp-link-nuvem { margin-bottom: var(--e-3); }
+.cp-nuvem .link { min-height: 44px; }
+.cp-desligar { display: block; margin: var(--e-2) auto 0; }
+.cp-outro + h3, .cp-desligar + h3 { margin-top: var(--e-4); }
 .cp-outro { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
