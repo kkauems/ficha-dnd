@@ -1,4 +1,5 @@
 // Gera o PDF (html2canvas + jsPDF, baixados só quando preciso) e o entrega: botão "Gerar PDF" em Ajustes.
+import { embutirFicha } from './dados-embutidos.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -107,6 +108,7 @@ async function gerarPDF({ descricoes = true } = {}) {
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x0, margem, largura, altura);
       if (medida?.largura) textoInvisivel(pdf, medida, x0, margem, largura / medida.largura);
     }
+    pdf.setProperties({ keywords: embutirFicha(ficha) });
     return pdf.output('blob');
   } finally {
     area.classList.remove('renderizando');
