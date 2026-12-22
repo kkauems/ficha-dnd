@@ -1,0 +1,163 @@
+// Sessão ao vivo, lado do jogador: entrar com o código, mandar o resumo da ficha (PV, CA, condições)
+// e receber o combate do mestre. A tela fica em js/abas/sessao.js.
+// Nada aqui muda a ficha: o caminho é só da ficha para o mestre.
+import { toast } from '../interface.js';
+import * as Mestre from '../mestre.js';
+import { lerPersonagem, idsPersonagens } from '../armazenamento.js';
+import { ficha, abaAtual, desenhar, irPara, salvarAgora } from '../nucleo/estado.js';
+import { nuvemConfigurada } from '../nuvem/config.js';
+import { resumoParaMestre } from '../personagens/lista.js';
+import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
+
+const CHAVE = 'ficha-dnd:sessao'; // {codigo, sala, via, ficha, nome}
+const HASH = '#sessao=';
+const TR = () => import('../nuvem/tempo-real.js');
+
+/** fase: fora | entrando | dentro | caiu (sem conexão ao reabrir) */
+export const S = { fase: 'fora', dados: null, conta: '', mesa: null, em: 0, msg: '', codigo: '' };
+
+let q = null; // conexão com a nuvem
+let parar = null;
+let ultimo = ''; // último resumo enviado, para não gravar igual
+let timer = null;
+
+const guardar = (d) => (d ? localStorage.setItem(CHAVE, JSON.stringify(d)) : localStorage.removeItem(CHAVE));
+const guardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } };
+
+const ouvintes = [];
+export const aoMudarSessao = (fn) => ouvintes.push(fn);
+function mudou(parcial) {
+  Object.assign(S, parcial);
+  ouvintes.forEach((fn) => fn(S));
+  if (abaAtual === 'sessao' && !Mestre.ativo()) desenhar();
+}
+
+function resumoDe(id) {
+  const f = id === ficha.id ? ficha : lerPersonagem(id);
+  if (!f) return null;
+  return { nome: f.nome || 'Sem nome', resumo: JSON.stringify(resumoDoJogador(f, resumoParaMestre(f))) };
+}
+
+async function enviarResumo() {
+  if (S.fase !== 'dentro') return;
+  const r = resumoDe(S.dados.ficha);
+  if (!r || r.resumo === ultimo) return;
+  ultimo = r.resumo;
+  try {
+    await (await TR()).jogador.gravar(q, S.dados.sala, r);
+  } catch (e) {
+    ultimo = '';
+    if (e.code === 'permission-denied') terminou();
+  }
+}
+function agendarResumo() {
+  clearTimeout(timer);
+  timer = setTimeout(enviarResumo, 1200);
+}
+
+function limpar() {
+  clearTimeout(timer);
+  parar?.();
+  parar = null;
+  ultimo = '';
+  guardar(null);
+}
+function terminou() {
+  if (S.fase === 'fora') return;
+  limpar();
+  mudou({ fase: 'fora', dados: null, mesa: null, msg: '' });
+  toast('A sessão terminou ou o mestre tirou você dela.', 'info', { duracao: 6000 });
+}
+
+function receber(texto, em) {
+  const antes = minhaVez(S.mesa, S.conta);
+  const mesa = lerPublico(texto);
+  mudou({ mesa, em });
+  if (minhaVez(mesa, S.conta) === 'agora' && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 });
+}
+
+async function conectar(dados) {
+  const tr = await TR();
+  q = await tr.quem({ via: dados.via });
+  const r = resumoDe(dados.ficha);
+  await tr.jogador.gravar(q, dados.sala, r);
+  ultimo = r.resumo;
+  const completo = { ...dados, via: q.via };
+  guardar(completo);
+  parar?.();
+  parar = tr.jogador.ouvir(q, dados.sala, { aoEstado: receber, aoSair: terminou, aoErro: () => {} });
+  mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
+}
+
+export async function entrar(texto) {
+  const codigo = lerCodigo(texto);
+  if (!codigo) return mudou({ msg: 'O código tem 4 letras.', codigo: String(texto || '') });
+  salvarAgora(ficha);
+  mudou({ fase: 'entrando', msg: '', codigo });
+  try {
+    const tr = await TR();
+    const eu = await tr.quem();
+    const achou = await tr.jogador.achar(eu, codigo);
+    if (!achou) return mudou({ fase: 'fora', msg: 'Não encontrei essa sessão. Confira o código com o mestre: ele só vale enquanto a sessão está aberta.' });
+    try {
+      await conectar({ codigo, sala: achou.sala, nome: achou.nome, via: eu.via, ficha: ficha.id });
+    } catch (e) {
+      if (e.code !== 'permission-denied') throw e;
+      return mudou({ fase: 'fora', msg: 'O mestre fechou a entrada desta sessão. Peça para ele abrir.' });
+    }
+    mudou({ codigo: '' });
+    toast('Você entrou na sessão', 'sucesso');
+  } catch (e) {
+    mudou({ fase: 'fora', msg: `Não consegui entrar: ${(await TR().catch(() => null))?.motivo(e) || 'sem internet'}.` });
+  }
+}
+
+export async function sair() {
+  const { dados } = S;
+  limpar();
+  mudou({ fase: 'fora', dados: null, mesa: null, msg: '' });
+  try { await (await TR()).jogador.sair(q, dados.sala); } catch { /* sem internet: some quando o mestre encerrar */ }
+  toast('Você saiu da sessão', 'info');
+}
+
+/** Passa a mandar a ficha aberta no lugar da que entrou. */
+export function usarFichaAberta() {
+  const dados = { ...S.dados, ficha: ficha.id };
+  guardar(dados);
+  mudou({ dados });
+  return enviarResumo();
+}
+
+/** Ao reabrir o app no meio da sessão, volta para ela. */
+export async function voltar() {
+  const dados = guardado();
+  if (!dados?.sala) return;
+  if (!idsPersonagens().includes(dados.ficha)) dados.ficha = ficha.id;
+  mudou({ fase: 'entrando', dados });
+  try {
+    await conectar(dados);
+  } catch (e) {
+    if (e.code === 'permission-denied') return terminou();
+    mudou({ fase: 'caiu', msg: e.code === 'sem-conta' ? 'Você entrou com a conta Google. Entre de novo nos Ajustes para voltar à sessão.' : 'Sem conexão com a sessão.' });
+  }
+}
+
+/** Link da sessão (#sessao=código): abre a aba com o código preenchido; quem entra é a pessoa. */
+function receberLink() {
+  if (!location.hash.startsWith(HASH)) return;
+  const codigo = lerCodigo(location.hash.slice(HASH.length));
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!codigo) return toast('Link de sessão inválido.', 'erro');
+  if (Mestre.ativo()) Mestre.sair();
+  if (S.fase === 'fora') S.codigo = codigo;
+  irPara('sessao');
+}
+
+export function iniciarSessao() {
+  if (!nuvemConfigurada()) return;
+  window.addEventListener('ficha-gravada', (ev) => { if (S.fase === 'dentro' && ev.detail === S.dados.ficha) agendarResumo(); });
+  window.addEventListener('online', () => { if (S.fase === 'caiu') voltar(); });
+  window.addEventListener('hashchange', receberLink);
+  receberLink();
+  voltar();
+}
