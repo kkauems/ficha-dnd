@@ -27,7 +27,7 @@ test('o jogador não recebe a CD nem quem mais foi chamado', () => {
 
 test('pedido torto não passa', () => {
   for (const ruim of [null, 3, {}, { id: 'a', tipo: 'dano', qtd: 0 }, { id: 'a', tipo: 'dano', qtd: -5 }, { id: 'a', tipo: 'cura', qtd: 'x' }, { id: 'a', tipo: 'apagar', qtd: 5 }, { id: 'a', tipo: 'teste', q: 'pericia:nada' }]) assert.equal(lerPedido(ruim), null);
-  for (const ruim of ['', '[]', '{"l":3}', 'null']) assert.deepEqual(lerPedidos(ruim), { pedidos: [], pistas: [] });
+  for (const ruim of ['', '[]', '{"l":3}', 'null']) assert.deepEqual(lerPedidos(ruim), { pedidos: [], pistas: [], resultados: [] });
   assert.deepEqual(lerPedido({ id: 'a', tipo: 'dano', qtd: '7.9', dt: 'x'.repeat(99), cd: 3 }), { id: 'a', tipo: 'dano', em: 0, qtd: 7, dt: 'x'.repeat(30) });
 });
 

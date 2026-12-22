@@ -12,6 +12,7 @@ import { S } from '../sessao/jogador.js';
 import { detalheDoPedido, fraseDoPedido } from '../sessao/pedidos.js';
 import { pendentes, responderTeste, rolarPedido } from '../sessao/pedidos-jogador.js';
 import { registros } from '../sessao/do-mestre.js';
+import { atacarPorPedido } from './sessao-atacar.js';
 
 const RECENTE = 6 * 3600 * 1000; // o que foi de outra sessão não volta a aparecer
 
@@ -21,6 +22,7 @@ function bonus(q) {
 }
 
 function botoes(p, primeiro) {
+  if (p.q === 'acerto' || p.q === 'dano') return `<button type="button" class="botao ${primeiro ? 'destaque' : ''}" data-acao="pedido-atacar" data-id="${esc(p.id)}">${ic('dado')} Escolher ataque</button>`;
   return `<button type="button" class="botao ${primeiro ? 'destaque' : ''}" data-acao="pedido-rolar" data-id="${esc(p.id)}">${ic('dado')} Rolar ${bonus(p.q)}</button>
     <span class="sv-dado"><input type="number" inputmode="numeric" placeholder="Total" aria-label="Total tirado no dado da mesa: ${esc(fraseDoPedido(p))}">
     <button type="button" class="botao" data-acao="pedido-dado" data-id="${esc(p.id)}">Mandar</button></span>`;
@@ -55,6 +57,7 @@ export function cartaoPedidos() {
 }
 
 registrar('pedido-rolar', (alvo) => rolarPedido(alvo.dataset.id));
+registrar('pedido-atacar', (alvo) => atacarPorPedido(pendentes().find((p) => p.id === alvo.dataset.id)));
 registrar('pedido-dado', (alvo) => {
   const campo = alvo.parentElement.querySelector('input');
   const v = Math.floor(Number(campo.value));

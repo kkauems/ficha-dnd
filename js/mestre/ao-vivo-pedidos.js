@@ -25,12 +25,14 @@ export function esquecerPedidos() {
   sessao = null;
 }
 
+const resultadosDe = (conta) => (sessao?.sess.acoes || []).filter((a) => a.conta === conta && a.res).map((a) => ({ id: a.id, t: a.res }));
+
 /** O documento do jogador só leva o que ainda espera resposta: quem sai e entra de novo não vê os antigos. */
-async function mandar(conta) {
+export async function avisar(conta) {
   clearTimeout(esperas.get(conta));
   esperas.delete(conta);
   try {
-    await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora), pistasMostradas().filter((p) => ve(p, conta))));
+    await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora), pistasMostradas().filter((p) => ve(p, conta)), resultadosDe(conta)));
     return true;
   } catch {
     toast('O pedido não chegou ao jogador. Confira a internet e tente de novo.', 'erro');
@@ -46,7 +48,7 @@ export function pedir(para, base) {
   const novos = para.map((x, i) => ({ ...base, ...x, id: `${g}${i}`, g, em }));
   sessao.sess.pedidos = [...pedidos(), ...novos].slice(-GUARDADOS);
   sessao.guardar();
-  for (const p of novos) mandar(p.conta);
+  for (const p of novos) avisar(p.conta);
   redesenhar();
 }
 
@@ -54,7 +56,7 @@ export function pedir(para, base) {
  *  internet que fechou o app antes de ela voltar). */
 export function entraram(contas) {
   const todos = pistasMostradas().some((p) => p.para === 'todos');
-  contas.filter((c) => todos || pedidos().some((p) => p.conta === c) || pistasMostradas().some((p) => ve(p, c))).forEach(mandar);
+  contas.filter((c) => todos || resultadosDe(c).length || pedidos().some((p) => p.conta === c) || pistasMostradas().some((p) => ve(p, c))).forEach(avisar);
 }
 
 /** Mostra uma carta ou pista. para: 'todos' ou [contas]; imagem: data URL JPEG ou ''. Devolve false se não foi. */
@@ -71,7 +73,7 @@ export async function mostrarPista(para, { t, x, imagem }) {
   for (const velha of lista.slice(0, -PISTAS)) if (velha.img) sessao.tirarImagem(`pista-${velha.id}`).catch(() => {});
   sessao.sess.pistas = lista.slice(-PISTAS);
   sessao.guardar();
-  destinos(para).forEach(mandar);
+  destinos(para).forEach(avisar);
   redesenhar();
   return true;
 }
@@ -91,7 +93,7 @@ export function receberRespostas(conta, respostas) {
     const primeira = !p.resp;
     p.resp = resp;
     if (p.q === 'iniciativa' && resp.f === 'sim') porIniciativa(conta, Number(resp.v));
-    if (primeira) { clearTimeout(esperas.get(conta)); esperas.set(conta, setTimeout(mandar, 1500, conta)); }
+    if (primeira) { clearTimeout(esperas.get(conta)); esperas.set(conta, setTimeout(avisar, 1500, conta)); }
     const r = resultadoDoPedido(p);
     frases.push(`${p.nome}: ${fraseDoPedido(p)}, ${[p.tipo === 'teste' ? r.valor : r.texto, p.tipo === 'teste' ? r.texto : r.valor].filter(Boolean).join(' ')}`);
   }
@@ -161,7 +163,7 @@ function tirar(g, desfaz) {
   for (const p of doGrupo) p.fora = true; // fica guardado para a rolagem dele não voltar como solta
   sessao.sess.pedidos = [...pedidos(), ...voltas].slice(-GUARDADOS);
   sessao.guardar();
-  contas.forEach(mandar);
+  contas.forEach(avisar);
   redesenhar();
 }
 // Tirar da lista não desfaz o que já entrou; o que ainda não chegou é cancelado.
@@ -187,6 +189,6 @@ acao('vivo-tirar-pista', (alvo) => {
   sessao.sess.pistas = pistasMostradas().filter((x) => x !== p);
   sessao.guardar();
   if (p.img) sessao.tirarImagem(`pista-${p.id}`).catch(() => {});
-  destinos(p.para).forEach(mandar);
+  destinos(p.para).forEach(avisar);
   redesenhar();
 });

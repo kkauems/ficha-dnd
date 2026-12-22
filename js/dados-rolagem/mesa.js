@@ -37,8 +37,13 @@ function naturalDe(r, linhas) {
   return n.includes(20) ? 20 : n.includes(1) ? 1 : 0;
 }
 
+const ouvintes = [];
+/** fn(rolagem, totais, linhas) a cada rolagem da janela, com ou sem sessão. */
+export const aoRolar = (fn) => ouvintes.push(fn);
+
 /** Manda à sessão a rolagem que acabou de sair na janela. Fora de uma sessão, nada acontece. */
 export function mandarRolagem(r, totais, linhas) {
+  ouvintes.forEach((fn) => fn(r, totais, linhas));
   lado()?.nova({
     titulo: r.titulo, valor: totais.join(' · '), detalhe: linhas.join(' / '),
     modo: ['van', 'des', 'critico'].includes(r.modo) ? r.modo : '', natural: naturalDe(r, linhas),

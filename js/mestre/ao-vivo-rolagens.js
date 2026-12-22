@@ -7,6 +7,8 @@ import { criarMinhas } from '../sessao/minhas-rolagens.js';
 import { fraseDa, juntarRolagens, lerRespostas, lerRolagens, linhaDaRolagem } from '../sessao/rolagens.js';
 import { M, acao, redesenhar } from './estado.js';
 import { anotarRolagem } from './anotar-rolagem.js';
+import { lerAcoes } from '../sessao/acoes.js';
+import { abrirAcoes, cartaoAcoes, esquecerAcoes, receberAcoes } from './ao-vivo-acoes.js';
 import { gruposDePedidos, htmlGrupo, htmlPista, pedidoDaqui, pistasMostradas, receberRespostas } from './ao-vivo-pedidos.js';
 
 const POUCAS = 5;
@@ -40,6 +42,7 @@ function notarNovas() {
 export function abrirRolagens(nova) {
   sessao = nova;
   porTipo = {};
+  abrirAcoes(nova);
   minhas.abrir({ sala: nova.sess.sala, enviar: ({ mesa }) => (mesa === undefined ? null : nova.enviar({ mesa })) });
 }
 /** docs: [{ conta, nome, dados }]; secretas: vieram dos documentos que só o mestre lê. */
@@ -50,8 +53,9 @@ export function receberRolagens(docs, secretas) {
   porTipo[tipo] = docs.filter((d) => d.conta !== sessao.conta).map((d) => ({ conta: d.conta, nome: d.nome || 'Sem nome', secreta: secretas, r: lerRolagens(d.dados) }));
   juntar(primeira);
   const respostas = secretas ? docs.flatMap((d) => receberRespostas(d.conta, lerRespostas(d.dados))) : [];
+  const agiram = secretas ? docs.filter((d) => d.conta !== sessao.conta).flatMap((d) => receberAcoes(d.conta, d.nome || 'Sem nome', lerAcoes(d.dados), primeira)) : [];
   const soltas = notarNovas().filter((r) => !pedidoDaqui(r.p)); // a que responde a um pedido é avisada pela resposta
-  const frases = [...respostas, ...(primeira ? [] : soltas.map((r) => `${fraseDa(r)}${r.secreta ? ' (secreta)' : ''}`))];
+  const frases = [...agiram, ...respostas, ...(primeira ? [] : soltas.map((r) => `${fraseDa(r)}${r.secreta ? ' (secreta)' : ''}`))];
   if (frases.length && M.camp?.id === sessao.sess.camp) {
     const frase = frases.join('. ');
     // Com a lista na tela, só o leitor de tela precisa do aviso; no mapa e nas outras abas ele aparece.
@@ -61,6 +65,7 @@ export function receberRolagens(docs, secretas) {
 }
 export function esquecerRolagens() {
   minhas.fechar();
+  esquecerAcoes();
   sessao = null;
   porTipo = {};
   vistas = new Map();
@@ -76,7 +81,7 @@ export function cartaoRolagens() {
     ...pistasMostradas().map((p) => ({ hora: p.em, html: () => htmlPista(p) })),
   ].sort((a, b) => b.hora - a.hora);
   const mais = linhas.length - POUCAS;
-  return `
+  return `${cartaoAcoes()}
     <section class="cartao" id="mv-rolagens">
       <h2>Pedidos e rolagens</h2>
       <div class="botoes">
