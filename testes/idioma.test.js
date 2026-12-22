@@ -27,6 +27,13 @@ test('dicionários não perdem nem inventam números', () => {
   }
 });
 
+test('conta Google, backup e classes no topo', () => {
+  assert.equal(t('Feiticeiro 5 / Bruxo 1'), 'Sorcerer 5 / Warlock 1');
+  assert.equal(t('. Última sincronização: agora há pouco.'), '. Last sync: just now.');
+  assert.equal(t('último: há 1 dia'), 'last: 1 day ago');
+  assert.equal(t('Ajuda'), 'Help');
+});
+
 test('descrições do jogo: nada vazio e todas as magias do SRD têm texto em inglês', () => {
   const conteudo = ler('conteudo');
   assert.ok(Object.values(conteudo).every((v) => v.trim()));
