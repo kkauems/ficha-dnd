@@ -15,6 +15,7 @@ import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } fro
 import { abrirPedidos, aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido } from './pedidos-jogador.js';
 import { fraseDoPedido } from './pedidos.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
+import { avisarTurno, tirarAviso, seguirSessao, sairDaSessao } from './aviso-turno.js';
 
 const CHAVE = 'ficha-dnd:sessao'; // {codigo, sala, via, ficha, nome}
 const HASH = '#sessao=';
@@ -71,6 +72,7 @@ function limpar() {
   esquecerMapa();
   esquecerRolagens();
   esquecerPedidos();
+  sairDaSessao();
   guardar(null);
 }
 function terminou() {
@@ -85,9 +87,11 @@ function receber(texto, em) {
   const mesa = lerPublico(texto);
   const trocou = mesa.vez && mesa.vez !== S.mesa?.vez;
   mudou({ mesa, em });
+  seguirSessao(Boolean(mesa.emCombate));
   const minha = minhaVez(mesa, S.conta) === 'agora';
-  if (!naAba()) { if (minha && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 }); }
-  else if (trocou) anunciar(minha ? 'É a sua vez' : `Vez de ${mesa.lista.find((x) => x.id === mesa.vez)?.nome || 'outra pessoa'}`);
+  if (!minha) tirarAviso();
+  else if (antes !== 'agora' && !Mestre.ativo()) avisarTurno(mesa.rodada); // a faixa já é lida pelo leitor de tela
+  if (naAba() && trocou && !minha) anunciar(`Vez de ${mesa.lista.find((x) => x.id === mesa.vez)?.nome || 'outra pessoa'}`);
 }
 
 aoMudarRolagens((novas) => {
