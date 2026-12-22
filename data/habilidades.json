@@ -360,5 +360,17 @@
 "Perspicácia Tática":["P", "", "Soma o mod. de INT à iniciativa."],
 "Surto de Poder":["P", "", "Acumula surtos ao dissipar ou contra-atacar magias; gasta um para causar dano de força extra (metade do nível de mago)."],
 "Magia Durável":["P", "", "Ao manter concentração, +2 na CA e nos testes de resistência."],
-"Manto Defletor":["R", "", "Ao usar Defletir Magia Arcana, causa dano a até 3 criaturas visíveis a 18 m (metade do nível de mago)."]
+"Manto Defletor":["R", "", "Ao usar Defletir Magia Arcana, causa dano a até 3 criaturas visíveis a 18 m (metade do nível de mago)."],
+"Treinamento Anão em Armaduras":["P", "", "Proficiência em armaduras leves e médias."],
+"Pés Ligeiros":["P", "", "Deslocamento base de 10,5 m."],
+"Máscara da Natureza":["E", "", "Pode tentar se esconder mesmo só levemente obscurecido por folhagem, chuva, neve, névoa ou outro fenômeno natural."],
+"Visão no Escuro Superior":["P", "", "Enxerga no escuro a até 36 m em tons de cinza."],
+"Sensibilidade à Luz do Sol":["P", "", "Desvantagem em ataques e em Percepção baseada em visão quando você ou o alvo está sob luz solar direta."],
+"Magia Drow":["A", "", "Conhece Globos de Luz; no nível 3 pode lançar Fogo das Fadas e no 5 Escuridão, uma vez cada por descanso longo (CAR)."],
+"Treinamento Drow com Armas":["P", "", "Proficiência em rapieira, espada curta e besta de mão."],
+"Resiliência de Halfling Robusto":["P", "", "Vantagem contra veneno e resistência a dano de veneno."],
+"Ilusionista Nato":["A", "", "Conhece o truque Ilusão Menor, usando INT."],
+"Falar com Pequenos Animais":["A", "", "Comunica ideias simples a animais Pequenos ou menores por sons e gestos."],
+"Perícia":["M", "", "Proficiência em uma perícia à sua escolha."],
+"Talento":["M", "", "Você escolhe um talento no 1º nível."]
 }
