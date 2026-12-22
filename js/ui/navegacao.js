@@ -13,6 +13,8 @@ import { subsDe, grupoDaAba } from './ordem.js';
 import { abrirNota } from './nota-rapida.js';
 import { abrirEditor } from './editor-valor.js';
 import { render } from './tela.js';
+import { lembrarFoco } from './foco.js';
+import { anunciar } from './anunciar.js';
 
 
 // Grupos do menu, sub-abas e ordem salva: js/ui/ordem.js.
@@ -37,6 +39,7 @@ export function irPara(aba) {
   const g = grupoDaAba(aba);
   const ordem = subsDe(g).map(([id]) => id);
   const mesmoGrupo = g === grupoDaAba(antes);
+  if (!mesmoGrupo) anunciar(`${subsDe(g).find(([id]) => id === aba)?.[1] || aba}, aberta`);
   const classe = !mesmoGrupo ? 'anim-aba' : ordem.indexOf(aba) > ordem.indexOf(antes) ? 'anim-vem-dir' : 'anim-vem-esq';
   destacar($('#painel'), classe);
 }
@@ -64,7 +67,11 @@ async function aoClicar(ev) {
     return irPara(grupoDaAba(abaAtual) === g ? abaAtual : (ultimaAbaDoGrupo[g] || subsDe(g)[0][0]));
   }
   const { acao } = alvo.dataset;
-  if (temAcao(acao)) return executar(acao, alvo, ev);
+  if (!temAcao(acao)) return;
+  const devolverFoco = lembrarFoco(); // a ação pode redesenhar a janela ou a lista onde está o botão
+  const feito = executar(acao, alvo, ev);
+  devolverFoco();
+  return feito;
 }
 
 document.addEventListener('click', aoClicar);

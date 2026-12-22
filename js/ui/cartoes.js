@@ -59,15 +59,17 @@ export function prepararCartoes(painel) {
     sec.classList.add('recolhivel');
     sec.classList.toggle('recolhido', fechado);
     sec.dataset.cartao = chave;
-    h2.setAttribute('role', 'button');
-    h2.setAttribute('tabindex', '0');
-    h2.setAttribute('aria-expanded', String(!fechado));
+    // O botão é o texto do título: o h2 continua título, para o leitor de tela pular de cartão em cartão.
+    const botao = $(':scope > .h2-titulo', h2);
+    botao.setAttribute('role', 'button');
+    botao.tabIndex = 0;
+    botao.setAttribute('aria-expanded', String(!fechado));
   }
 }
 
 export function alternarCartao(sec, abrir = sec.classList.contains('recolhido')) {
   sec.classList.toggle('recolhido', !abrir);
-  $(':scope > h2', sec)?.setAttribute('aria-expanded', String(abrir));
+  $(':scope > h2 > .h2-titulo', sec)?.setAttribute('aria-expanded', String(abrir));
   if (abrir) destacar(sec, 'anim-cartao');
   estadoCartoes[sec.dataset.cartao] = !abrir;
   try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
@@ -80,6 +82,6 @@ document.addEventListener('click', (ev) => {
   alternarCartao(h2.parentElement);
 });
 document.addEventListener('keydown', (ev) => {
-  const h2 = ev.target.closest?.('section.recolhivel > h2');
+  const h2 = ev.target.matches?.('.h2-titulo') && ev.target.closest('section.recolhivel > h2');
   if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
 });

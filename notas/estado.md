@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v135).
+Atualizado em 22/12/2026 (versão do app: ficha-v139).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -85,6 +85,15 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Pendente: rolar o ataque, o dano e os testes de resistência da criatura pela ficha.
 - Testes: testes/criatura.test.js.
 
+## Acessibilidade (22/12/2026, ficha-v139)
+- Cartão Acessibilidade (js/abas/acessibilidade.js) em Ajustes e na aba Campanha do mestre: tamanho da letra (Normal, Grande, Muito grande), "Cores e sinais para daltônicos" e "Avisos esperam eu fechar". Guardados com o tema (js/tema.js: `letra`, `sinais`, `avisos`), que põe `data-letra` e `data-sinais` no `<html>`. Com tudo desligado o visual não muda (84 vistas comparadas com a main, só o cartão novo aparece).
+- Letra: os tokens `--t-*` são multiplicados por `--letra` e `--letra-numero`. Os ajustes de layout ficam em css/acessibilidade.css. O PDF não muda com a letra da tela.
+- Leitor de tela e teclado (sempre ligados): atalho "Pular para o conteúdo", título da página, setas nas sub-abas, foco devolvido depois de cada redesenho e ao fechar janela (js/ui/foco.js), leitura de rolagens, vez, avisos e contagens (js/ui/anunciar.js), nomes em todos os botões e campos.
+- Sinais: paleta própria nos dois temas, medida com simulação de protanopia, deuteranopia e tritanopia, mais palavra, forma ou textura (js/nucleo/sinais.js).
+- Conferido: axe-core em todas as abas e nas janelas principais, nos dois modos, no celular e no computador. Com os sinais ligados, nenhum texto abaixo do contraste mínimo. Sem eles, o ouro e a cor de aviso do tema claro ficam pouco abaixo de 4,5 (4,47 no cartão), como antes.
+- Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
+- Testes: testes/acessibilidade.test.js.
+
 ## Resumo da sessão no Diário (22/12/2026, ficha-v140)
 - Encerrar combate abre uma janela com o texto pronto para corrigir (inimigos, quantos caíram, rodadas, quem do grupo caiu), o saque (com o planejado da sessão a um clique) e, na campanha por XP, o XP de quem caiu. "Encerrar e anotar" leva tudo ao Diário de hoje; sem luta começada, continua a pergunta simples.
 - Modelo: cada registro do Diário tem `fatos` = [{uid, tipo: combate ou rolagem, hora, texto, xp}], à parte do resumo que o mestre escreve. O saque entra em `tesouros`; o XP de cada um é a soma dividida pelo grupo e para de mudar se alguém o trocar à mão. No combate, `quedas` guarda quem caiu (condição Inconsciente ou 0 PV ao vivo) e `derrotados` os inimigos caídos já tirados da lista.
@@ -116,7 +125,9 @@ T3 e T4 (feitas juntas): 26 subclasses, em `data/subclasses.json` (fonte Tasha),
 
 T5: 21 magias em `data/magias-tce.json` (ids `tce-`), com ataque pronto e efeito ativo quando há (Lasca Mental, Fortaleza do Intelecto, Mortalha Espiritual, Aparência Extraplanar). 15 criaturas em `data/criaturas-tce.json` (9 espíritos das magias Invocar… e 6 companheiros de classe), com formas e fórmulas no lugar dos números; `js/nucleo/criaturas.js` calcula pelo nível, proficiência, ataque mágico e círculo do espaço, e `atualizarEscala` refaz os números do companheiro quando a conta muda, mantendo o que o jogador digitou até lá. Na aba Companheiros, o cartão ganhou Forma e Espaço usado. Teste: testes/tasha-magias.test.js. Junto: dano de "energia" nos resumos do Tasha virou "força", o termo que o app já usava.
 
-Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm).
+T6: 15 talentos em `data/talentos.json` (ids `tce-`); os que têm usos por descanso têm registro de mesmo nome em `data/habilidades.json`, e o cartão mostra "Controlar usos" (sai junto ao remover o talento). O cartão Talentos agora aparece sempre, por causa dos do Livro do Jogador. Raça "Linhagem Personalizada" em `data/regras.json` (`valorEscolha`: 2). O cartão da raça saiu de ficha.js para `js/abas/raca.js`, e a conta dos bônus ficou em `js/nucleo/origem.js`: `ficha.racaBonusEm` guarda em que atributo entrou cada bônus, dá para mover mesmo depois de somado, e os "+1 à escolha" (Meio-Elfo, Humano Variante) agora também se escolhem ali. Teste: testes/tasha-origem.test.js.
+
+Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm); a tabela de troca de proficiências da origem personalizada (o app só descreve por alto, no cartão da raça).
 
 ## Livro do Jogador (iniciado em 22/12/2026; regra: só nomes, números e resumos próprios, `"fonte":"Livro do Jogador"` quando for conteúdo do livro; o que não é SRD vai marcado "conferir com o livro")
 - Etapa L1 (22/12/2026, feita, ficha-v112): 6 sub-raças em data/regras.json (Anão da Montanha, Elfo da Floresta, Drow, Halfling Robusto, Gnomo da Floresta, Humano Variante com `escolha: 2`), descrições em data/descricoes-regras.json, 11 habilidades em data/habilidades.json e talentos raciais do Guia de Xanathar apontando para as sub-raças certas (Alta Magia Drow só para drow etc.). Não SRD, de memória: conferir com o livro. Pendente: magias inatas (Magia Drow, Ilusionista Nato) ainda não viram magias na ficha; talento e perícia do Humano Variante são escolhidos à mão. Teste: testes/racas-livro.test.js (145 passando).

@@ -14,6 +14,7 @@ import { organizando } from '../nucleo/campos.js';
 import { caEfetiva } from '../combate/efeitos-ativos.js';
 import { limparFiltroEtiqueta } from '../magias/etiquetas.js';
 import { esquecerRolagemDaJanela } from '../ui/folhas.js';
+import { prepararAbas } from '../ui/foco.js';
 import { diasDesdeBackup } from './backup.js';
 import { abrirGuiaCriacao } from './guia-criacao.js';
 
@@ -75,6 +76,7 @@ export function abrirPersonagens() {
 /** Seletor Fichas | Campanhas da janela de personagens. */
 export function mostrarSecaoPers(qual) {
   for (const b of document.querySelectorAll('#personagens [data-pers]')) b.setAttribute('aria-selected', String(b.dataset.pers === qual));
+  prepararAbas(document.getElementById('personagens'));
   $('#pers-fichas').hidden = qual !== 'fichas';
   $('#pers-campanhas').hidden = qual !== 'campanhas';
 }

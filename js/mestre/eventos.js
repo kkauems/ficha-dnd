@@ -1,5 +1,6 @@
 // Eventos do modo mestre: o clique procura a ação registrada (data-m), a edição passa pelos editores de cada área.
 
+import { lembrarFoco } from '../ui/foco.js';
 import { $, M, acoes, editores } from './estado.js';
 import { CH_ATUAL, CH_MODO, lerCamp } from './dados.js';
 
@@ -7,12 +8,19 @@ function aoClicar(ev) {
   const alvo = ev.target.closest('[data-m]');
   if (!alvo) return;
   const fn = acoes[alvo.dataset.m];
-  if (fn) fn(alvo, alvo.dataset.uid);
+  if (!fn) return;
+  const devolverFoco = lembrarFoco();
+  fn(alvo, alvo.dataset.uid);
+  devolverFoco();
 }
 
 function aoEditar(ev) {
   if (!M.camp) return;
-  for (const fn of editores) if (fn(ev.target, ev)) return;
+  const editar = () => { for (const fn of editores) if (fn(ev.target, ev)) return; };
+  // Sair de um campo de texto pode redesenhar: espera o foco chegar no próximo, para Tab não se perder.
+  // A iniciativa grava na hora, porque a ordem da lista depende dela (js/mestre/atalhos.js).
+  const texto = ev.type === 'change' && ev.target.matches?.('input:not([type="checkbox"]), textarea') && !ev.target.dataset.mIni;
+  if (texto) setTimeout(() => { if (M.camp) editar(); }, 0); else editar();
 }
 
 export function iniciar(funcoes) {

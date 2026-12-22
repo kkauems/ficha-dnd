@@ -1,17 +1,15 @@
 // Aba Ficha: dados básicos, raça, classes (multiclasse e subclasse), atributos e testes de resistência.
 import {
-  ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE,
-  comSinal, racaPorId, classePorId,
+  ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE, racaPorId, classePorId,
 } from '../regras.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { ic } from '../icones.js';
-import { toast } from '../interface.js';
-import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
-import { registrar } from '../nucleo/acoes.js';
-import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { ficha } from '../nucleo/estado.js';
+import { esc } from '../nucleo/utilidades.js';
 import { campo, selecao } from '../nucleo/campos.js';
 import { caracteristicasClasse } from './caracteristicas.js';
+import { cartaoRaca } from './raca.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
 
 export function abaFicha() {
@@ -20,16 +18,16 @@ export function abaFicha() {
       <span class="sigla" title="${a.nome}">${a.sigla}</span>
       <button class="dado dado-atr" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" aria-label="Rolar teste de ${a.nome}">${ic('dado')}</button>
       <span class="mod" data-calc="mod:${a.id}"></span>
-      ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor' })}
+      ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor', aria: `Valor de ${a.nome}` })}
     </div>`).join('');
 
   const resist = ATRIBUTOS.map((a) => `
     <li>
       <label class="linha-prof">
         <input type="checkbox" data-campo="resist.${a.id}" data-tipo="bool" ${ficha.resist[a.id] ? 'checked' : ''}>
-        <span class="nome">${a.nome}</span>
-        <span class="bonus" data-calc="resist:${a.id}"></span>
+        <span class="nome">${a.nome}<span class="so-leitor">, proficiente em resistência</span></span>
       </label>
+      <span class="bonus" data-calc="resist:${a.id}"></span>
       <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">${ic('dado')}</button>
     </li>`).join('');
 
@@ -37,7 +35,7 @@ export function abaFicha() {
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
+        ${selecao('racaId', [['', 'Escolha a raça'], ...filtrarFontes(RACAS, [ficha.racaId]).map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
         ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
         ${campo('antecedente', { rotulo: 'Antecedente', rerender: true })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
@@ -75,7 +73,7 @@ function cartaoClasse(c, i) {
   return `
     <li class="classe">
       <div class="classe-topo">
-        ${selecao(`classes.${i}.classe`, opcoesClasse(c.classe), { rerender: true })}
+        ${selecao(`classes.${i}.classe`, opcoesClasse(c.classe), { aria: 'Classe', rerender: true })}
         <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
         ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
       </div>
@@ -105,25 +103,6 @@ function campoSubclasse(c, i) {
       ${selecao(`classes.${i}.subclasse`, lista, { rotulo: TERMO_SUBCLASSE[c.classe] || 'Subclasse', rerender: true })}
       ${c.subclasse === 'outra' ? campo(`classes.${i}.subclasseNome`, { rotulo: 'Nome da subclasse' }) : ''}
     </div>`;
-}
-
-function cartaoRaca() {
-  const r = racaPorId(ficha.racaId);
-  if (!r) return '';
-  const bonus = Object.entries(r.bonus)
-    .map(([a, v]) => `${comSinal(v)} ${nomeAtr(a)}`).join(', ')
-    + (r.escolha ? `, e +1 em ${r.escolha} outros à sua escolha` : '');
-  const aplicado = ficha.racaBonusAplicado === r.id;
-  return `
-    <section class="cartao">
-      <h2>${esc(r.nome)} <small>${esc(r.desloc)}</small></h2>
-      ${descricaoRegra('raca', r.id) ? `<p class="dica">${esc(descricaoRegra('raca', r.id))}</p>` : ''}
-      <p class="dica"><b>Atributos:</b> ${esc(bonus)}</p>
-      ${r.tracos.length ? `<ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
-      <p class="dica"><b>Idiomas:</b> ${esc(r.idiomas)}</p>
-      <button class="botao largo" data-acao="bonus-raca" ${aplicado ? 'disabled' : ''}>
-        ${aplicado ? 'Bônus já somados aos atributos' : 'Somar bônus aos atributos'}</button>
-    </section>`;
 }
 
 /** Ao escolher a raça, preenche nome e deslocamento (se você não tinha mudado o deslocamento). */
@@ -162,13 +141,3 @@ export function aplicarSubclasseConjuradora(c) {
     c.atrConj = preset.atrConj;
   }
 }
-
-registrar('bonus-raca', () => {
-  const r = racaPorId(ficha.racaId);
-  if (!r || ficha.racaBonusAplicado === r.id) return;
-  for (const [a, v] of Object.entries(r.bonus)) ficha.atr[a] = (Number(ficha.atr[a]) || 0) + v;
-  ficha.racaBonusAplicado = r.id;
-  toast(`Bônus de ${r.nome} somados aos atributos`, 'sucesso');
-  salvarAgora(ficha);
-  desenhar();
-});

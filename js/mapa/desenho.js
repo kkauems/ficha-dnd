@@ -13,7 +13,10 @@ export function htmlPeca(x, p, { leitura = false, vez = '', sel = '', marcados =
   const caido = x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0;
   const naNevoa = !leitura && p && mapa && x.tipo === 'mon' && coberto(mapa, p[0], p[1]);
   const classes = ['mapa-peca', x.tipo === 'pj' ? 'pj' : 'mon', vez === x.uid && 'vez', sel === x.uid && 'sel', caido && 'fora', marcados?.has(x.uid) && 'marcado', (x.oculto || naNevoa) && !leitura && 'oculto'].filter(Boolean).join(' ');
-  const detalhe = leitura ? nome : [nome, x.tipo === 'mon' && x.pvMax ? `PV ${x.pv} de ${x.pvMax}` : '', x.oculto || naNevoa ? 'os jogadores não veem' : ''].filter(Boolean).join(', ');
+  const detalhe = [
+    nome, vez === x.uid && 'na vez', marcados?.has(x.uid) && 'marcado', caido && 'fora de combate',
+    ...(leitura ? [] : [x.tipo === 'mon' && x.pvMax && `PV ${x.pv} de ${x.pvMax}`, (x.oculto || naNevoa) && 'os jogadores não veem']),
+  ].filter(Boolean).join(', ');
   const dentro = `
     <span class="mapa-rosto">${src ? `<img src="${esc(src)}" alt="" draggable="false">` : `${esc([...nome][0]?.toUpperCase())}${numero ? `<small>${numero}</small>` : ''}`}</span>
     ${!leitura && x.tipo === 'mon' && x.pvMax && !caido ? `<i class="mapa-pv ${x.pv <= x.pvMax / 2 ? 'meio' : ''}"><b style="width:${Math.round((x.pv / x.pvMax) * 100)}%"></b></i>` : ''}

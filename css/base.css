@@ -48,18 +48,21 @@
   /* Tipo: uma família só (Alegreya), em duas vozes: Sans para a interface, serifa para títulos e números. */
   --fonte-ui: "Alegreya Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --fonte-livro: "Alegreya", Georgia, "Times New Roman", serif;
-  --t-micro: 12px;
-  --t-legenda: 13px;
-  --t-apoio: 14px;
-  --t-corpo-p: 15px;
-  --t-corpo: 17px;
-  --t-sub: 19px;
-  --t-titulo: 21px;
-  --t-numero-p: 24px;
-  --t-numero-m: 28px;
-  --t-numero: 32px;
-  --t-numero-g: 40px;
-  --t-placar: 56px;
+  /* Letra maior (Ajustes › Acessibilidade): multiplica a escala toda. Os números já são grandes e crescem menos. */
+  --letra: 1;
+  --letra-numero: 1;
+  --t-micro: calc(12px * var(--letra));
+  --t-legenda: calc(13px * var(--letra));
+  --t-apoio: calc(14px * var(--letra));
+  --t-corpo-p: calc(15px * var(--letra));
+  --t-corpo: calc(17px * var(--letra));
+  --t-sub: calc(19px * var(--letra));
+  --t-titulo: calc(21px * var(--letra));
+  --t-numero-p: calc(24px * var(--letra-numero));
+  --t-numero-m: calc(28px * var(--letra-numero));
+  --t-numero: calc(32px * var(--letra-numero));
+  --t-numero-g: calc(40px * var(--letra-numero));
+  --t-placar: calc(56px * var(--letra-numero));
 
   /* Espaço (múltiplos de 4) */
   --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px;
@@ -105,6 +108,10 @@
   --sombra-fab: 0 6px 18px rgba(21, 32, 50, 0.22);
   color-scheme: light;
 }
+
+/* Tamanho da letra escolhido em Ajustes (js/tema.js). */
+:root[data-letra="grande"] { --letra: 1.15; --letra-numero: 1.08; }
+:root[data-letra="maior"] { --letra: 1.3; --letra-numero: 1.15; }
 
 * { box-sizing: border-box; }
 

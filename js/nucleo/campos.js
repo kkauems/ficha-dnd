@@ -6,13 +6,15 @@ import { esc, lerCaminho } from './utilidades.js';
 // Listas em modo de organizar (estado só da tela, não vai para o backup).
 export const organizando = new Set();
 
-export function campo(caminho, { rotulo, tipo = 'text', min, max, classe = '', placeholder = '', modo, rerender } = {}) {
+/** `aria`: nome do campo para o leitor de tela quando não há rótulo escrito (o placeholder serve, se houver). */
+export function campo(caminho, { rotulo, aria = '', tipo = 'text', min, max, classe = '', placeholder = '', modo, rerender } = {}) {
   const valor = lerCaminho(ficha, caminho);
   const attrs = [
     `data-campo="${caminho}"`,
     `type="${tipo}"`,
     `value="${esc(valor)}"`,
     placeholder ? `placeholder="${esc(placeholder)}"` : '',
+    !rotulo && (aria || placeholder) ? `aria-label="${esc(aria || placeholder)}"` : '',
     min !== undefined ? `min="${min}"` : '',
     max !== undefined ? `max="${max}"` : '',
     modo ? `inputmode="${modo}"` : '',
@@ -38,10 +40,10 @@ export function texto(caminho, rotulo, linhas = 5) {
   return `<label class="campo"><span>${rotulo}</span><textarea data-campo="${caminho}" rows="${linhas}">${esc(lerCaminho(ficha, caminho))}</textarea></label>`;
 }
 
-export function selecao(caminho, opcoes, { rotulo, rerender } = {}) {
+export function selecao(caminho, opcoes, { rotulo, aria = '', rerender } = {}) {
   const atual = String(lerCaminho(ficha, caminho));
   const ops = opcoes.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === atual ? 'selected' : ''}>${esc(t)}</option>`).join('');
-  const sel = `<select data-campo="${caminho}" ${rerender ? 'data-rerender' : ''}>${ops}</select>`;
+  const sel = `<select data-campo="${caminho}" ${!rotulo && aria ? `aria-label="${esc(aria)}"` : ''} ${rerender ? 'data-rerender' : ''}>${ops}</select>`;
   return rotulo ? `<label class="campo"><span>${rotulo}</span>${sel}</label>` : sel;
 }
 
@@ -64,8 +66,8 @@ export function ordenavel(lista, html) {
   return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
     <li><span>${esc(nome(x))}</span>
       <div class="controles-ordem">
-        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">↑</button>
-        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer">↓</button>
+        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome(x))}">↑</button>
+        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome(x))}">↓</button>
       </div></li>`).join('')}</ul>`;
 }
 

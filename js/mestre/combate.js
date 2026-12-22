@@ -3,6 +3,7 @@
 import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { ic } from '../icones.js';
+import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
 import { mudou } from './dados.js';
 import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entradas.js';
@@ -22,9 +23,9 @@ function linhaComb(x, vez) {
   return `
     <li class="m-comb ${vez ? 'vez' : ''} ${fora(x) ? 'fora' : ''}" data-uid="${x.uid}">
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" value="${x.ini}" placeholder="–" aria-label="Iniciativa de ${esc(x.nome)}">
-      <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}" aria-label="Abrir ${esc(x.nome)}: PV, condições${x.srd ? ', ataques' : ''}">
-        <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${esc(x.nome)}</b>
-        <small>${info}${fora(x) ? ' · fora de combate' : ''}${x.oculto ? ' · escondido' : ''}</small>
+      <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}">
+        <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${esc(x.nome)}</b>${vez ? sinal('Na vez', 'sinal-vez') : ''}
+        <small>${info}${fora(x) ? ' · fora de combate' : ''}${x.oculto ? ' · escondido' : ''}</small>${x.tipo === 'mon' && !fora(x) ? sinalPV(x.pv, x.pvMax) : ''}
       </button>
       <span class="m-abrir" aria-hidden="true">›</span>
       ${conds ? `<div class="m-conds">${conds}</div>` : ''}

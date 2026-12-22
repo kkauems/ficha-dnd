@@ -1,5 +1,6 @@
 // Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento, nível e PV.
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
+import { guardarBonusDoGuia } from '../nucleo/origem.js';
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
 import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '../abas/ficha.js';
@@ -34,12 +35,13 @@ const periciasOpcoes = () => {
 const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
 
 const classesLista = () => filtrarFontes(CLASSES).filter((c) => c.id !== 'outra');
-const racasLista = () => RACAS.filter((r) => r.id !== 'outra');
+const racasLista = () => filtrarFontes(RACAS).filter((r) => r.id !== 'outra');
+const valorExtra = (r) => r?.valorEscolha || 1; // bônus à escolha: +1, ou +2 na Linhagem Personalizada
 
 function bonusRaca() {
   const r = racaPorId(g.racaId);
   const b = { ...(r?.bonus || {}) };
-  for (const a of g.extras) b[a] = (b[a] || 0) + 1;
+  for (const a of g.extras) b[a] = (b[a] || 0) + valorExtra(r);
   return b;
 }
 const valorBase = (a) => (Number(g.atr[a]) || 10) + (bonusRaca()[a] || 0);
@@ -102,9 +104,9 @@ function htmlPasso() {
   }
   if (g.passo === 'raca') {
     const r = racaPorId(g.racaId);
-    const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} atributos para +1:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
+    const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} ${r.escolha > 1 ? 'atributos' : 'atributo'} para +${valorExtra(r)}:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
     return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}</button>`).join('')}</div>
-      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? ` e +1 em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
+      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? `${Object.keys(r.bonus).length ? ' e ' : ''}+${valorExtra(r)} em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
   }
   if (g.passo === 'classe') {
     const c = classePorId(g.classe);
@@ -159,7 +161,7 @@ function htmlPasso() {
 /** O que falta para o botão Avançar liberar, em linguagem de gente. */
 function faltaTexto() {
   if (podeAvancar()) return '';
-  if (g.passo === 'raca') return g.racaId ? `Escolha mais ${(racaPorId(g.racaId)?.escolha || 0) - g.extras.length} atributo(s) para o +1.` : 'Escolha uma raça para continuar.';
+  if (g.passo === 'raca') return g.racaId ? `Escolha mais ${(racaPorId(g.racaId)?.escolha || 0) - g.extras.length} atributo(s) para o bônus.` : 'Escolha uma raça para continuar.';
   if (g.passo === 'classe') return 'Escolha uma classe para continuar.';
   if (g.passo === 'atributos') return `Faltam ${Object.values(g.atr).filter((v) => v === '').length} atributo(s) sem valor.`;
   return `Escolha mais ${(dadosClasse()?.qtd || 0) - g.pericias.length} perícia(s).`;
@@ -205,7 +207,7 @@ function terminar() {
   c.classe = g.classe;
   aplicarPresetClasse(c, '');
   for (const a of ATRIBUTOS) ficha.atr[a.id] = valorFinal(a.id);
-  ficha.racaBonusAplicado = g.racaId;
+  guardarBonusDoGuia(ficha, racaPorId(g.racaId), g.extras);
   c.nivel = g.nivel;
   if (g.subclasse) c.subclasse = g.subclasse;
   aplicarSubclasseConjuradora(c);

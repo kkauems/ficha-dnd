@@ -6,6 +6,7 @@ import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { nomeClasse, get, formatar, calc, maxRecurso } from '../nucleo/calculos.js';
 import { pipsEspacos } from '../nucleo/campos.js';
 import { secaoMorte, avisoCaido } from '../combate/vida.js';
@@ -22,7 +23,7 @@ export function mesaPV(ajuste = '') {
     <section class="cartao mesa-pv ${estadoPV}" data-lado>
       <div class="mesa-pv-topo">
         <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
-          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}</div>
+          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}${sinalPV(pv.atual, pv.max)}</div>
       </div>
       <div class="mesa-barra"><span style="width:${pct}%"></span></div>
       <div class="pv-acoes">
@@ -61,9 +62,9 @@ export function mesaNumeros({ comTestes = true, extra = '' } = {}) {
   return `
     <section class="cartao" data-lado>
       <div class="mesa-nums">
-        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small></div>
+        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small>${caEfetiva() !== caBase() ? sinal('com efeito') : ''}</div>
         <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
-        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small></div>
+        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small>${deslocEfetivo() !== ficha.deslocamento ? sinal('com efeito') : ''}</div>
         ${comTestes ? `<div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
         <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>` : ''}
         <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>

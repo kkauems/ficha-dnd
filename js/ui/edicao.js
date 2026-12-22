@@ -48,7 +48,8 @@ function aoEditar(ev) {
   if (sub) aplicarSubclasseConjuradora(ficha.classes[Number(sub[1])]);
   salvar(ficha);
   const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
-  if (ev.type === 'change' && redesenhar) render();
+  // Campo de texto: redesenha depois que o foco passou para o próximo, para Tab não se perder.
+  if (ev.type === 'change' && redesenhar) { if (el.matches('select, [type="checkbox"]')) render(); else setTimeout(render, 0); }
   else atualizarCalculos();
 }
 
