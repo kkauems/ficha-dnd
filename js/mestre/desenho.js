@@ -1,5 +1,6 @@
 // Desenho do modo mestre: abas de baixo, sub-abas, topo, painel e a ordem escolhida de cartões e sub-abas.
 
+import { textoDoNo } from '../idioma/original.js';
 import { destacar, toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { lembrarFoco, prepararAbas } from '../ui/foco.js';
@@ -20,7 +21,7 @@ function ordenarPor(itens, chave, salva) {
 }
 const subsDe = (g) => ordenarPor(GRUPOS_MESTRE[g] || [], ([id]) => id, ordem.subs[g]);
 // Cartões que mudam de lugar: os que têm título (os da lista, como cada registro do Mundo, ficam onde estão).
-const tituloDe = (sec) => [...($(':scope > h2', sec)?.childNodes || [])].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+const tituloDe = (sec) => [...($(':scope > h2', sec)?.childNodes || [])].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
 const cartoesComTitulo = (painel) => $$(':scope > section.cartao', painel).filter((sec) => tituloDe(sec));
 function ordenarCartoes(painel) {
   const secs = cartoesComTitulo(painel);

@@ -183,3 +183,8 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Abas com muitas caixas de texto medem todas antes de mudar (`ajustarAlturas`); a busca monta o índice uma vez por abertura.
 - Medido com processador 6x mais lento e rede simulada, não em aparelho real.
 - Ficou de fora: separar o modo mestre (só pesaria na primeira visita) e a aba Magias, que ainda leva perto de 0,4 s nesse processador para desenhar 45 magias (`content-visibility` ajudaria, mas mexe na rolagem).
+
+## App em inglês (22/12/2026)
+- Parte 1 (feita): escolha de idioma nos Ajustes (ou `?lang=en`), telas da ficha, janelas e nomes do jogo em inglês. Dados salvos e sessão ao vivo continuam em português, então mestre e jogador podem usar idiomas diferentes. Testes em testes/idioma.test.js.
+- Falta parte 2: conteúdo (descrições de magias pelo SRD, fichas de criaturas, habilidades, opções, tabelas do guia de criação).
+- Falta parte 3: modo mestre, PDF, guia rápido e guia de criação.

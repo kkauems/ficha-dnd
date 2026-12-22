@@ -8,6 +8,7 @@ import { caBase, caEfetiva } from '../combate/efeitos-ativos.js';
 import { nivelPV } from '../nucleo/sinais.js';
 
 export function atualizarTopo() {
+  $('#topo-nome').toggleAttribute('data-sem-traducao', Boolean(ficha.nome)); // nome não se traduz
   $('#topo-nome').textContent = ficha.nome || 'Novo personagem';
   const foto = /^data:image\//.test(ficha.historia.foto) ? ficha.historia.foto : '';
   const avatar = $('#topo-foto');

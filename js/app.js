@@ -1,4 +1,5 @@
 // Entrada do app: carrega a ficha, liga os módulos (cada um registra suas ações e eventos) e desenha.
+import './idioma/iniciar.js'; // antes de tudo: liga o inglês, se a pessoa escolheu
 import './regras.js';
 import './dados/carregar.js';
 import './dados/subclasses.js';

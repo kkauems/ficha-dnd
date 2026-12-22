@@ -1,0 +1,61 @@
+// Traduz o que aparece na tela: observa a página e troca textos e rótulos, sem mexer nos dados.
+// Não toca no que a pessoa digita (caixas de texto) nem no que está marcado com data-sem-traducao.
+import { criarTradutor } from './traduzir.js';
+
+const ARQUIVOS = ['interface', 'jogo', 'padroes'];
+const ATRIBUTOS = ['placeholder', 'aria-label', 'title', 'alt', 'label'];
+const PULAR = 'script, style, textarea, [contenteditable], [data-sem-traducao]';
+
+async function ler(nome) {
+  const r = await fetch(new URL(`../../data/idioma/en-${nome}.json`, import.meta.url));
+  if (!r.ok) throw new Error(`en-${nome}.json: ${r.status}`);
+  return r.json();
+}
+
+export async function ligarTraducao() {
+  const [tela, jogo, padroes] = await Promise.all(ARQUIVOS.map(ler));
+  const traduzir = criarTradutor({ ...jogo, ...tela }, padroes);
+  const feitos = new WeakMap(); // nó de texto -> o que escrevemos nele
+
+  const pulado = (el) => !el || el.closest(PULAR);
+
+  function texto(no) {
+    if (feitos.get(no) === no.data || pulado(no.parentElement)) return;
+    const novo = traduzir(no.data);
+    if (novo === no.data) return;
+    // <option> sem value usa o texto como valor: guarda o original antes de trocar.
+    const op = no.parentElement;
+    if (op.tagName === 'OPTION' && !op.hasAttribute('value')) op.setAttribute('value', op.value);
+    feitos.set(no, novo);
+    no.traducao = { pt: no.data, en: novo }; // ver original.js
+    no.data = novo;
+  }
+
+  function atributo(el, nome) {
+    const atual = el.getAttribute(nome);
+    if (!atual || el.closest('[data-sem-traducao]')) return;
+    const novo = traduzir(atual);
+    if (novo !== atual) el.setAttribute(nome, novo);
+  }
+
+  function percorrer(no) {
+    if (no.nodeType === Node.TEXT_NODE) return texto(no);
+    if (no.nodeType !== Node.ELEMENT_NODE) return;
+    ATRIBUTOS.forEach((a) => atributo(no, a));
+    no.childNodes.forEach(percorrer);
+  }
+
+  new MutationObserver((mudancas) => {
+    for (const m of mudancas) {
+      if (m.type === 'characterData') texto(m.target);
+      else if (m.type === 'attributes') atributo(m.target, m.attributeName);
+      else m.addedNodes.forEach(percorrer);
+    }
+  }).observe(document.documentElement, {
+    subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS,
+  });
+
+  document.documentElement.lang = 'en';
+  percorrer(document.head.querySelector('title'));
+  percorrer(document.body);
+}
