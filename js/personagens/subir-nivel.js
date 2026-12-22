@@ -18,8 +18,8 @@ import { gruposDaClasse, grupoPorId } from '../abas/escolhas.js';
 import { ajustarQueda } from '../combate/vida.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { CLASSES_SEM_PREPARO } from '../magias/lista.js';
-import { dado } from '../dados-rolagem/sorteio.js';
 import { passoClasse, passoPV, passoSubclasse, passoAumento, passoMagias, passoResumo } from './subir-nivel-passos.js';
+import { comDado } from '../dados-rolagem/manual.js';
 
 const TITULOS = { classe: 'Qual classe sobe?', pv: 'Pontos de vida', subclasse: 'Escolha a subclasse', aumento: 'Atributos ou talento', magias: 'Magias novas', resumo: 'Confira e suba de nível' };
 let s = null; // estado do guia (ver novoEstado)
@@ -249,10 +249,15 @@ registrar('nv-proximo', () => {
 registrar('nv-classe', (alvo) => { s = { ...novoEstado(alvo.dataset.uid, 'classe'), modo: s.modo }; desenharSubida(); });
 registrar('nv-modo', (alvo) => {
   s.modo = alvo.dataset.modo;
-  if (s.modo === 'rolar' && !s.rolado) s.rolado = dado(dadoVidaFaces(classePorUid(s.uid)));
+  if (s.modo === 'rolar' && !s.rolado) { desenharSubida(); return rolarDadoVida(); }
   desenharSubida();
 });
-registrar('nv-rolar', () => { s.rolado = dado(dadoVidaFaces(classePorUid(s.uid))); desenharSubida(); });
+function rolarDadoVida() {
+  const faces = dadoVidaFaces(classePorUid(s.uid));
+  const passo = s;
+  return comDado(`Dado de vida d${faces}`, `1d${faces}`, (v) => { passo.rolado = v; desenharSubida(); });
+}
+registrar('nv-rolar', () => rolarDadoVida());
 registrar('nv-sub', (alvo) => { s.subclasse = s.subclasse === alvo.dataset.id ? '' : alvo.dataset.id; desenharSubida(); });
 registrar('nv-aum-tipo', (alvo) => { s.aum.tipo = alvo.dataset.tipo; desenharSubida(); });
 registrar('nv-aum-modo', (alvo) => { s.aum.modo = alvo.dataset.modo; s.aum.a = ''; s.aum.b = ''; desenharSubida(); });

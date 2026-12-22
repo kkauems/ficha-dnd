@@ -15,6 +15,7 @@ import {
   ARMADILHAS, AMBIENTES, ITENS_MAGICOS, RARIDADES, detalheItem, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
   GRAVIDADES, CD_ARMADILHA, ATAQUE_ARMADILHA, FAIXAS_NIVEL, faixaDoNivel,
 } from '../dados/referencia-mestre.js';
+import { comDado } from '../dados-rolagem/manual.js';
 
 const est = { armadilha: '', ambiente: AMBIENTES[0]?.id || '', nivel: 0, sorteio: null, buscaItem: '', raridade: '', so: '' };
 const ITENS_VISIVEIS = 40; // a lista inteira passa de cem; busca e raridade mostram o resto
@@ -125,8 +126,13 @@ acao('ref-anotar-armadilha', () => {
 acao('ref-sortear', () => {
   const amb = ambientePorId(est.ambiente);
   if (!amb) return;
-  est.sorteio = sortearEncontro(amb, nivelUsado());
-  M.ctx.render();
+  const nivel = nivelUsado();
+  let n = 0;
+  sortearEncontro(amb, nivel, (total) => { n = total; return 1; }); // só para saber o tamanho da tabela
+  comDado('Encontro aleatório', `1d${n}`, (v) => {
+    est.sorteio = sortearEncontro(amb, nivel, () => v);
+    M.ctx.render();
+  });
 });
 acao('ref-guardar-encontro', () => {
   if (est.sorteio) guardarNoMundo(`Encontro: ${ambientePorId(est.ambiente).nome}`, est.sorteio.texto, 'encontro');

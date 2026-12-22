@@ -51,7 +51,8 @@ export function rolarPedido(id) {
   if (!p) return;
   if (p.q === 'acerto' || p.q === 'dano') return; // precisa escolher o ataque: botão no cartão
   const [tipo, arg] = p.q.split(':');
-  rolarTeste(tipo, arg, { pedido: p.id, doMestre: p.modo, segredo: p.seg });
+  // Com os próprios dados, a resposta só sai depois de digitar: o cartão se atualiza aí.
+  rolarTeste(tipo, arg, { pedido: p.id, doMestre: p.modo, segredo: p.seg, depois: () => ouvinte([], [], []) });
   ouvinte([], [], []);
 }
 /** O resultado do dado da mesa, no lugar de rolar no app. */

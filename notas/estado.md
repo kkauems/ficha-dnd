@@ -5,6 +5,7 @@ Atualizado em 22/12/2026.
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
 - Rolagem de dados (vantagem, desvantagem, crítico, histórico, bandeja livre, dados animados).
+- Dados de verdade (22/12/2026): "Digitar meus dados" na janela de rolagem (ou Ajustes → Dados) vale para toda rolagem: a pessoa digita o que saiu e o app soma. A peça é js/dados-rolagem/manual.js (`modoManual`, `comDado(titulo, expr, usar)`); rolagem nova deve passar por `abrirRolagem` ou `comDado`, nunca por `dado()` direto. Ficam só no app: "Item aleatório" do mestre e "Sortear" sugestão de personalidade (ali a pessoa escolhe na lista).
 - Multiclasse, subclasses, escolhas de classe e raça, assistente para subir de nível.
 - Efeitos ativos de magias, itens mágicos com sintonização, bônus recebidos de outro jogador.
 - Vários personagens, salvamento automático, backup JSON, compartilhar por link/QR, PDF no estilo da ficha oficial.

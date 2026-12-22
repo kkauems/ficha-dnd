@@ -34,6 +34,7 @@ function cartaoAparencia() {
         </label>
       </div>
       <p class="dica abaixo">Dados</p>
+      <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
     </section>`;
@@ -122,7 +123,8 @@ window.addEventListener('beforeinstallprompt', (e) => {
 
 document.addEventListener('change', (ev) => {
   const { id } = ev.target;
-  if (id === 'pref-anim' || id === 'pref-vibrar') {
+  if (id === 'pref-manual') salvarPrefDados({ ...prefDados(), manual: ev.target.checked });
+  else if (id === 'pref-anim' || id === 'pref-vibrar') {
     salvarPrefDados({ ...prefDados(), [id === 'pref-anim' ? 'anim' : 'vibrar']: ev.target.checked });
     if (id === 'pref-vibrar' && ev.target.checked) vibrar(30);
   } else if (id.startsWith('livro-')) {

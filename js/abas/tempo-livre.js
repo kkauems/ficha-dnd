@@ -9,6 +9,7 @@ import { toast } from '../interface.js';
 import {
   ATIVIDADES, atividadePorId, novaAtividade, custoAtividade, sortearComplicacao, novoTreino, avancarTreino, custoTreino,
 } from '../nucleo/origens.js';
+import { comDado } from '../dados-rolagem/manual.js';
 
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
@@ -91,7 +92,8 @@ registrar('es-tempo-livre', (alvo) => {
 registrar('tl-remover', (alvo) => { ficha.diario.tempoLivre.splice(Number(alvo.dataset.i), 1); gravar(); });
 registrar('tl-complicacao', (alvo) => {
   const x = ficha.diario.tempoLivre[Number(alvo.dataset.i)];
-  if (x && sortearComplicacao(x)) gravar();
+  const a = x && atividadePorId(x.atividade);
+  if (a) comDado('Complicação', `1d${a.complicacoes.length}`, (v) => { sortearComplicacao(x, () => v); gravar(); });
 });
 registrar('treino-novo', () => { novoTreino(ficha); gravar(); });
 registrar('treino-remover', (alvo) => { ficha.diario.treinos.splice(Number(alvo.dataset.i), 1); gravar(); });
