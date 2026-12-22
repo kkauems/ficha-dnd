@@ -25,13 +25,16 @@ export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', '
 
 /** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
 export const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
+/** O mesmo, no texto inteiro de uma vez: bem mais rápido, para comparar textos longos. */
+export const semAcentoRapido = (t) => String(t ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const textoPuro = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
 
 /**
  * Tudo o que dá para procurar no personagem aberto. Cada entrada:
  * { grupo, titulo, campos: [[seletor, texto]], aba, depois? } — o seletor diz aonde ir quando o texto bate ali.
+ * Montar é a parte cara: quem procura a cada letra monta uma vez e passa a lista para procurar().
  */
-function indiceBusca() {
+export function indiceBusca() {
   const L = [];
   const add = (grupo, titulo, aba, campos, extra = {}) => L.push({ grupo, titulo: String(titulo || ''), aba, campos: campos.filter(([, t]) => String(t ?? '').trim()), ...extra });
   const c = (caminho) => `[data-campo="${caminho}"]`;
@@ -102,20 +105,29 @@ function indiceBusca() {
   return L;
 }
 
+/** Título e textos da entrada já sem acento, guardados nela para a próxima letra digitada. */
+function paraComparar(e) {
+  if (!e.comparar) {
+    const tit = semAcentoRapido(`${e.titulo} ${e.alt || ''}`);
+    const textos = e.campos.map(([, t]) => semAcentoRapido(t));
+    e.comparar = { tit, textos, tudo: `${tit} ${textos.join(' ')}` };
+  }
+  return e.comparar;
+}
+
 /** Procura todos os termos na lista (a ficha, ou a do modo mestre); título vale mais que o texto. Devolve os resultados com o trecho para mostrar. */
 export function procurar(termo, lista = indiceBusca()) {
   const termos = semAcento(termo.trim()).join('').split(/\s+/).filter((t) => t.length > 0);
   if (!termos.length) return [];
   const res = [];
   for (const e of lista) {
-    const tit = semAcento(`${e.titulo} ${e.alt || ''}`).join('');
-    const textos = e.campos.map(([, t]) => semAcento(t).join(''));
-    const tudo = `${tit} ${textos.join(' ')}`;
+    const { tit, textos, tudo } = paraComparar(e);
     if (!termos.every((t) => tudo.includes(t))) continue;
     let pontos = termos.filter((t) => tit.includes(t)).length * 10;
     if (tit.startsWith(termos[0])) pontos += 5;
     const k = textos.findIndex((t) => termos.some((x) => t.includes(x)));
-    res.push({ e, pontos, campo: k >= 0 ? k : 0, trecho: k >= 0 ? trechoBusca(e.campos[k][1], termos) : '' });
+    // O trecho só é montado para os resultados que a janela mostra.
+    res.push({ e, pontos, campo: k >= 0 ? k : 0, get trecho() { return k >= 0 ? trechoBusca(e.campos[k][1], termos) : ''; } });
   }
   return res.sort((a, b) => b.pontos - a.pontos);
 }
