@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v138).
+Atualizado em 22/12/2026 (versão do app: ficha-v139).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -86,7 +86,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Pendente: rolar o ataque, o dano e os testes de resistência da criatura pela ficha.
 - Testes: testes/criatura.test.js.
 
-## Acessibilidade (22/12/2026, ficha-v138)
+## Acessibilidade (22/12/2026, ficha-v139)
 - Cartão Acessibilidade (js/abas/acessibilidade.js) em Ajustes e na aba Campanha do mestre: tamanho da letra (Normal, Grande, Muito grande), "Cores e sinais para daltônicos" e "Avisos esperam eu fechar". Guardados com o tema (js/tema.js: `letra`, `sinais`, `avisos`), que põe `data-letra` e `data-sinais` no `<html>`. Com tudo desligado o visual não muda (84 vistas comparadas com a main, só o cartão novo aparece).
 - Letra: os tokens `--t-*` são multiplicados por `--letra` e `--letra-numero`. Os ajustes de layout ficam em css/acessibilidade.css. O PDF não muda com a letra da tela.
 - Leitor de tela e teclado (sempre ligados): atalho "Pular para o conteúdo", título da página, setas nas sub-abas, foco devolvido depois de cada redesenho e ao fechar janela (js/ui/foco.js), leitura de rolagens, vez, avisos e contagens (js/ui/anunciar.js), nomes em todos os botões e campos.
