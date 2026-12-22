@@ -8,7 +8,6 @@ import { classePorUid, nomeClasse } from '../nucleo/calculos.js';
 import { campo, texto, selecao, organizando } from '../nucleo/campos.js';
 import { filtroEtiqueta, etiquetaPorId, chipEtiqueta } from './etiquetas.js';
 import { linkMagia } from './seletor.js';
-import { podeConjurar } from './conjurar.js';
 
 const NIVEIS_MAGIA = [['0', 'Truque'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1}º nível`])];
 
@@ -38,7 +37,6 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
     <li class="magia ${m.oculta ? 'oculta' : ''}">
       <div class="magia-topo">
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
-        ${!modoOrganizar && podeConjurar(m) ? `<button class="icone conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}" title="Conjurar">${ic('brilho')}</button>` : ''}
         ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">${ic('livro')}</button>` : ''}
         ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}

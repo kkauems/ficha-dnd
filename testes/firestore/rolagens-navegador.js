@@ -102,6 +102,7 @@ roteiro('rolagens', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   assert.ok(!(await nuvem('rolagens')).includes('De outra ficha'));
   ok('rolagem de uma ficha que não está na sessão não é mandada');
 
+  await abaSessao(bia);
   await bia.locator('[data-acao="sessao-sair"]').evaluate((b) => b.click());
   await bia.locator('dialog[open] button', { hasText: 'Sair' }).last().click();
   await ana.locator('.sv-rolagens li', { hasText: 'Thorin' }).first().waitFor({ state: 'detached' });

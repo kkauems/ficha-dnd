@@ -12,7 +12,7 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Ataques prontos: armas do SRD, magias de dano (truques sobem de dano nos níveis 5, 11 e 17, Rajada Mística em raios com Rajada Agonizante) e Arma de Sopro do draconato
 - Familiares e companheiros (Ações → Companheiros): 47 criaturas do SRD (Encontrar Familiar, Pacto da Corrente, Encontrar Montaria e bestas) com CA, PV, atributos e ataques para rolar, ou um companheiro personalizado; traços traduzidos em `ferramentas/criaturas_pt.txt`, gerados por `python3 ferramentas/gerar_criaturas.py /tmp/srd/5e-SRD-Monsters.json ferramentas/criaturas_pt.txt js/dados/criaturas.js`
 - Conjurar e efeitos ativos (Ações → Magias, botão ✦): escolhe o espaço e o alvo (você, companheiro ou outra criatura); magias como Velocidade, Escudo, Bênção e Bruxaria aplicam CA, deslocamento, dados extras e vantagem enquanto duram (catálogo em `js/efeitos.js`), e acabam por tempo, rodada ou fim da concentração
-- Itens mágicos (Aventura → Itens): marque o item como mágico, com ou sem sintonização (até 3), e os bônus de CA, deslocamento, ataque, dano e resistências somam sozinhos; CA alternativa (Combate) troca entre "base" e "com escudo"; receber bônus de outro jogador (Combate/Mesa → Efeitos ativos)
+- Itens mágicos (Aventura → Itens): marque o item como mágico, com ou sem sintonização (até 3), e os bônus de CA, deslocamento, ataque, dano e resistências somam sozinhos; CA alternativa (Combate) troca entre "base" e "com escudo"; receber bônus de outro jogador (Mesa → Efeitos ativos)
 - PDF: texto que não cabe numa caixa vai inteiro para uma página de continuação (a caixa mostra "Texto completo na pág. X"), texto justificado, páginas numeradas e páginas opcionais com a descrição de cada magia
 - Estilos de luta automáticos: Duelismo (+2 de dano), Arquearia (+2 no acerto), Defesa (+1 na CA com armadura) e Combate com Armas Grandes (rola de novo 1 e 2 no dano)
 - Cartões recolhíveis: toque no título de um cartão para esconder ou mostrar o conteúdo (o app lembra)
@@ -46,7 +46,7 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Recursos de classe com usos por descanso (pontos de feitiçaria, ki, fúria, canalizar divindade...) e Fonte de Magia
 - Testes contra a morte, condições, exaustão, concentração (com lembrete do teste) e PV temporários
 - Gerar a ficha em PDF (A4, 3 páginas no estilo da ficha oficial: frente, detalhes e magias) para imprimir ou compartilhar, com jsPDF e html2canvas (MIT, em js/vendor)
-- Modo mesa (em Combate): PV com barra, CA, iniciativa, CD, ataques com dados, espaços de magia, recursos e magias prontas numa tela só
+- Mesa (em Aventura): PV com barra, CA, iniciativa, CD, ataques com dados, espaços de magia, recursos e magias prontas numa tela só
 - Assistente para subir de nível: PV pela média, rolando ou digitado (com CON, Tenacidade Anã e Resiliência Dracônica) e o que a classe ganha no nível (características, espaços, proficiência, escolhas novas)
 - Guia rápido de regras para novatos (aba Mais)
 - Tema escuro, claro ou igual ao aparelho, com cor de destaque à escolha

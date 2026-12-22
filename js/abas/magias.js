@@ -1,4 +1,5 @@
-// Aba Magias: espaços de magia e de pacto, filtro por etiqueta e um cartão de magias por classe.
+// Aba Magias: ajuste dos espaços, filtro por etiqueta e um cartão de magias por classe (escolher e preparar).
+// Gastar espaços, conjurar e a Fonte de Magia ficam na Mesa.
 import { ATRIBUTOS } from '../regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
@@ -6,8 +7,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { esc } from '../nucleo/utilidades.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
-import { campo, marcador, pipsEspacos } from '../nucleo/campos.js';
-import { cartaoFonteMagia } from '../combate/recursos.js';
+import { campo, marcador } from '../nucleo/campos.js';
 import { filtroEtiqueta, limparFiltroEtiqueta, chipEtiqueta, cartaoEtiquetas } from '../magias/etiquetas.js';
 import { CLASSES_SEM_PREPARO, cartaoMagias } from '../magias/lista.js';
 import { incluirMagia, magiasSempreFaltando } from '../magias/seletor.js';
@@ -17,36 +17,21 @@ export function abaMagias() {
   const ativos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0);
   const pacto = calc.pacto();
 
-  const linhasEspacos = ativos.map(({ total, i }) => {
-    const usados = Math.min(ficha.magia.espacos[i].usados, total);
-    const extras = ficha.magia.extras[i] || 0;
-    return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados} livre${total - usados === 1 ? '' : 's'}${extras ? `<br><small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''}</span></li>`;
-  }).join('');
-
   const manual = ficha.magia.espacos.map((_, i) =>
     campo(`magia.espacos.${i}.total`, { rotulo: `${i + 1}º`, tipo: 'number', min: 0, max: 9, modo: 'numeric', rerender: true })).join('');
 
   const temCompartilhados = conjuradoras.some((c) => c.conj !== 'pacto') || !ficha.magia.espacosAuto;
+  const resumoEspacos = ativos.map(({ total, i }) => `${i + 1}º: <b>${total}</b>`).join(' · ');
   const cartaoEspacos = temCompartilhados ? `
     <section class="cartao">
-      <h2>Espaços de magia ${ativos.length ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : ''}</h2>
+      <h2>Espaços de magia</h2>
       ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador <b data-calc="nivelConjurador"></b>${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
-      ${linhasEspacos ? `<ul class="lista-espacos">${linhasEspacos}</ul>` : '<p class="dica">Nenhum espaço de magia neste nível.</p>'}
+      <p>${resumoEspacos || 'Nenhum espaço de magia neste nível.'}</p>
       <details data-chave="espacos">
         <summary>Ajustar espaços</summary>
         ${marcador('magia.espacosAuto', 'Calcular automaticamente pelas classes')}
         ${ficha.magia.espacosAuto ? '' : `<div class="grade-espacos">${manual}</div>`}
       </details>
-    </section>` : '';
-
-  const cartaoPacto = pacto.total > 0 ? `
-    <section class="cartao">
-      <h2>Magia de pacto <small><b data-calc="pactoTotal"></b> espaço${pacto.total === 1 ? '' : 's'}</small> <button class="link" data-acao="recuperar-pacto">Descanso curto</button></h2>
-      <ul class="lista-espacos"><li>
-        <span class="nivel"><span data-calc="pactoCirculo"></span>º</span>
-        <span class="pips">${pipsEspacos(pacto.total, Math.min(ficha.magia.pactoUsados, pacto.total), 'pacto', '', 'Espaço de pacto')}</span>
-        <span class="restam">${(() => { const n = pacto.total - Math.min(ficha.magia.pactoUsados, pacto.total); return `${n} livre${n === 1 ? '' : 's'}`; })()}</span>
-      </li></ul>
     </section>` : '';
 
   limparFiltroEtiqueta(true);
@@ -96,7 +81,7 @@ export function abaMagias() {
 
   return `
     ${conjuradoras.some((c) => !CLASSES_SEM_PREPARO.has(c.classe)) ? `<p class="dica fora">Marque “Prep.” nas magias preparadas.${conjuradoras.some((c) => CLASSES_SEM_PREPARO.has(c.classe)) ? ' Magias de feiticeiro, bruxo, bardo e patrulheiro estão sempre prontas.' : ''}</p>` : ''}
-    ${cartaoEspacos}${cartaoPacto}${cartaoFonteMagia()}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
+    ${cartaoEspacos}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
 }
 
 // ---------- ações ----------

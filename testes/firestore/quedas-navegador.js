@@ -1,6 +1,6 @@
 // Sessão ao vivo com a internet caindo no meio: um mestre e quatro jogadores, contra os emuladores do Firebase.
 // Uso: node testes/firestore/quedas-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, abrirSessao, nuvemFora, nuvemVolta } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao, nuvemFora, nuvemVolta } = require('./apoio-navegador.js');
 
 const nomes = ['Lia', 'Thorin', 'Mira', 'Borg'];
 const pj = (nome) => ({ uid: `c${nome}`, tipo: 'pj', ref: `p${nome}`, srd: '', nome, ini: '', desIni: 0, ca: '', pv: 0, pvMax: 0, cond: [] });
@@ -38,7 +38,7 @@ roteiro('quedas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await foto(ana, 'jogador-sem-internet');
   await ana.click('[data-acao="pedido-aplicar"][data-v="tudo"]');
   await ana.reload();
-  await abaSessao(ana);
+  await abaMesa(ana);
   await ana.locator('.sv-placar', { hasText: 'Sem internet' }).waitFor();
   await nuvemVolta(J[0]);
   await m.locator('#mv-rolagens .mv-pedido li', { hasText: 'Lia' }).filter({ hasText: 'levou 5' }).waitFor(LONGE);
@@ -51,7 +51,7 @@ roteiro('quedas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await darDano('Thorin', 7);
   await m.reload();
   await nuvemVolta(M);
-  await abaSessao(bia);
+  await abaMesa(bia);
   await bia.locator('.sv-pedidos', { hasText: '7 de dano' }).waitFor(LONGE);
   await m.locator('.mv h2 small', { hasText: '4 jogadores' }).waitFor();
   ok('o mestre pede sem internet, fecha o app, e o pedido chega depois; ninguém some da lista');
@@ -67,6 +67,7 @@ roteiro('quedas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   ok('turnos passados com o mestre sem internet chegam todos de uma vez');
 
   await J[3].ctx.setOffline(true);
+  await abaSessao(duda);
   await duda.locator('[data-acao="sessao-sair"]').evaluate((b) => b.click());
   await duda.locator('dialog[open] button', { hasText: 'Sair' }).last().click();
   await duda.getByText('Você saiu da sessão').first().waitFor();

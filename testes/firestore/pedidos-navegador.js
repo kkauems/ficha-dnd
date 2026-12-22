@@ -1,6 +1,6 @@
 // Pedidos do mestre na sessão ao vivo: teste, dano e cura que o jogador confirma na própria ficha, contra os emuladores.
 // Uso: node testes/firestore/pedidos-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
 
 /** Os próximos d20 desta pessoa saem com este valor. */
 const viciar = (p, valor) => p.evaluate((v) => { crypto.getRandomValues = (a) => { a.fill(v - 1); return a; }; }, valor);
@@ -52,7 +52,7 @@ roteiro('pedidos', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await m.fill('#vp-qtd', '15'); await m.selectOption('#vp-dt', 'fogo');
   await foto(m, 'mandar-dano');
   await m.click('[data-m="vivo-mandar-pv"]');
-  await abaSessao(bia);
+  await abaMesa(bia);
   await ana.locator('.sv-pedidos', { hasText: '7 de dano (fogo)' }).waitFor();
   await bia.locator('.sv-pedidos', { hasText: '15 de dano (fogo)' }).waitFor();
   await foto(bia, 'jogador-dano');
@@ -108,6 +108,7 @@ roteiro('pedidos', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   assert.equal(await ana.locator('.sv-pedidos li').count(), 1);
   ok('tirar o pedido some com ele no jogador; ao reabrir o app, só volta o que falta responder');
 
+  await abaSessao(ana);
   await ana.locator('[data-acao="sessao-sair"]').evaluate((b) => b.click());
   await ana.locator('dialog[open] button', { hasText: 'Sair' }).last().click();
   await entrar(ana, codigo);

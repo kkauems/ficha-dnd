@@ -35,7 +35,7 @@ const ESPERA_ENTRAR = 15000; // sem internet o Firestore não desiste sozinho
 const guardar = (d) => (d ? localStorage.setItem(CHAVE, JSON.stringify(d)) : localStorage.removeItem(CHAVE));
 const guardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } };
 
-const naAba = () => abaAtual === 'sessao' && !Mestre.ativo();
+const naAba = () => (abaAtual === 'mesa' || abaAtual === 'sessao') && !Mestre.ativo();
 const ouvintes = [];
 export const aoMudarSessao = (fn) => ouvintes.push(fn);
 function mudou(parcial) {
@@ -119,11 +119,11 @@ aoMudarPedidos((novos, pistas) => {
   if (naAba()) return anunciar(frase);
   const [p] = novos;
   const direto = novos.length === 1 && !pistas.length && p.tipo === 'teste' && !Mestre.ativo() && ficha.id === S.dados?.ficha;
-  toast(frase, 'aviso', { duracao: 9000, acao: direto ? { texto: 'Rolar', aoClicar: () => rolarPedido(p.id) } : { texto: 'Ver', aoClicar: abrirAba } });
+  toast(frase, 'aviso', { duracao: 9000, acao: direto ? { texto: 'Rolar', aoClicar: () => rolarPedido(p.id) } : { texto: 'Ver', aoClicar: () => abrirAba() } });
 });
-function abrirAba() {
+function abrirAba(aba = 'mesa') {
   if (Mestre.ativo()) Mestre.sair();
-  irPara('sessao');
+  irPara(aba);
 }
 
 /** `novo`: entrada com código, que espera o servidor aceitar. Ao voltar, a gravação vai sozinha quando der. */
@@ -220,7 +220,7 @@ function receberLink() {
   history.replaceState(null, '', location.pathname + location.search);
   if (!codigo) return toast('Link de sessão inválido.', 'erro');
   if (S.fase === 'fora') S.codigo = codigo;
-  abrirAba();
+  abrirAba('sessao');
 }
 
 export function iniciarSessao() {

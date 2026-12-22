@@ -60,7 +60,7 @@ async function aoClicar(ev) {
   if (ev.target.closest('#topo-trocar')) return abrirPersonagens();
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
-  if (alvo.id === 'chip-pv') return irPara('combate');
+  if (alvo.id === 'chip-pv') return irPara('mesa');
   if (alvo.dataset.aba) return irPara(alvo.dataset.aba);
   if (alvo.dataset.grupo) {
     const g = alvo.dataset.grupo;

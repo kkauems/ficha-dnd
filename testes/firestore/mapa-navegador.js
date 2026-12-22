@@ -1,6 +1,6 @@
 // Mapa na sessão ao vivo: o mestre no computador e uma jogadora no celular, contra os emuladores.
 // Uso: node testes/firestore/mapa-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
 
 const mon = (uid, nome, ini) => ({ uid, tipo: 'mon', ref: '', srd: '', nome, ini, desIni: 0, ca: '13', pv: 20, pvMax: 20, cond: [] });
 const campanha = {
@@ -101,7 +101,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   ok('aproximar mostra a própria peça, e a chegada de novidades não muda o lugar que ela está olhando');
 
   await Promise.all([ana.reload(), m.reload()]);
-  await abaSessao(ana);
+  await abaMesa(ana);
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-fundo')?.naturalWidth > 0);
   ok('ao recarregar, o mapa e a imagem voltam');
 

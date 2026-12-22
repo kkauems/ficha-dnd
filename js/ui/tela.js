@@ -15,6 +15,7 @@ import { abaCaracteristicas } from '../abas/caracteristicas.js';
 import { abaHistoria } from '../abas/historia.js';
 import { abaCombate } from '../abas/combate.js';
 import { abaMesa } from '../abas/mesa.js';
+import { vivoTopo, vivoFim } from '../abas/mesa-sessao.js';
 import { abaCompanheiros } from '../abas/companheiros.js';
 import { abaMagias } from '../abas/magias.js';
 import { abaItens } from '../abas/itens.js';
@@ -30,7 +31,7 @@ import { desenharLados, tirarRepetidos, emColunas } from './computador.js';
 import { lembrarFoco, prepararAbas } from './foco.js';
 
 export const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: () => abaMesa({ topo: vivoTopo(), fim: vivoFim() }), companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 let estavaAcimaDaCarga = null;

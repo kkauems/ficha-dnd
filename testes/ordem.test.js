@@ -23,7 +23,7 @@ test('grupoDaAba e subsDe', () => {
   assert.equal(grupoDaAba('magias'), 'acoes');
   assert.equal(grupoDaAba('nao-existe'), undefined);
   ordemSalva.subs.aventura = ['itens', 'diario'];
-  assert.deepEqual(subsDe('aventura').map(([aba]) => aba), ['itens', 'sessao', 'diario']);
+  assert.deepEqual(subsDe('aventura').map(([aba]) => aba), ['mesa', 'itens', 'sessao', 'diario']);
   Reflect.deleteProperty(ordemSalva.subs, 'aventura');
-  assert.deepEqual(subsDe('aventura').map(([aba]) => aba), ['diario', 'itens', 'sessao']);
+  assert.deepEqual(subsDe('aventura').map(([aba]) => aba), ['mesa', 'diario', 'itens', 'sessao']);
 });
