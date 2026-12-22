@@ -101,6 +101,11 @@ function aplicarPV(tipo) {
     $('#pv-qtd').focus();
     return;
   }
+  mudarPV(tipo, qtd);
+}
+
+/** Aplica dano, cura ou PV temporários (tipo: 'dano' | 'cura' | 'temp') e avisa o que mudou. Devolve false se não aplicou. */
+export function mudarPV(tipo, qtd) {
   const pv = ficha.pv;
   const antes = pv.atual;
   const concAntes = ficha.concentracao;
@@ -111,7 +116,7 @@ function aplicarPV(tipo) {
     salvarAgora(ficha);
     desenhar();
     toast(pv.temp > anterior ? `${pv.temp} PV temporários` : `Já tem ${anterior} temporários (não somam)`, pv.temp > anterior ? 'sucesso' : 'aviso');
-    return;
+    return true;
   }
   if (tipo === 'dano') {
     const absorvido = Math.min(pv.temp, qtd);
@@ -163,7 +168,7 @@ function aplicarPV(tipo) {
   } else {
     if (estadoVida() === 'morto') {
       toast('O personagem está morto: cura comum não traz de volta. Limpe as marcas se foi revivido.', 'erro', { duracao: 6000 });
-      return;
+      return false;
     }
     pv.atual = Math.min(pv.max, pv.atual + qtd);
     const voltou = ajustarQueda(antes) === 'acordou';
@@ -175,6 +180,7 @@ function aplicarPV(tipo) {
       voltou ? { duracao: 7000, acao: { texto: 'Levantar', aoClicar: () => { tirarCondicao('caido'); salvarAgora(ficha); desenhar(); } } } : undefined);
   }
   navigator.vibrate?.(15);
+  return true;
 }
 
 // ---------- ações ----------

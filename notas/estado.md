@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v146).
+Atualizado em 22/12/2026 (versão do app: ficha-v147).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -172,6 +172,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
   - Quando o mestre abre a sessão de uma campanha com fichas ligadas, ele avisa em `estado/mesa` da campanha, e o jogador entra sem digitar código, já ligado ao cartão.
   - Campanhas na conta Google (22/12/2026, ficha-v143): `users/{uid}/campanhas/{id}`, com as mesmas regras das fichas (`sincronizar`). Vai 15 segundos depois da última mudança (no máximo um minuto) ou quando o app vai para o fundo. Mudou nos dois aparelhos: a versão da nuvem vira "cópia da nuvem". A imagem do mapa vai uma vez só, em `campanhas/~img-{id}`, fora da lista (`documentId < '~'`). `registrarPasta` (js/nuvem/conta.js) serve para outras pastas, como `conteudo`; o erro de uma pasta fica em `conta.erros[tipo]` e não para as fichas.
   - Rolagens na sessão (22/12/2026, ficha-v146): cada rolagem da janela vai para `rolagens/{uid}` (a mesa toda lê) ou `segredos/{uid}` (só o mestre), as 8 últimas de cada, 0,7 s depois, quando o dado para. A escolha "Quem vê" fica na janela, na bandeja e na aba Sessão; trocar na janela também muda a rolagem que está na tela. A secreta do mestre não sai do aparelho. O 20 e o 1 natural dos jogadores entram no Diário uma vez (`sess.rolagens` guarda os ids já vistos). Rolagem de uma ficha que não está na sessão não é mandada.
+  - Pedidos do mestre (22/12/2026, ficha-v147): teste (com CD, vantagem ou em segredo), dano, cura e PV temporários vão para `avisos/{uid}`, que só aquele jogador lê, e a CD fica no aparelho do mestre. A resposta volta no campo `p` de `segredos/{uid}`. Nada muda na ficha até o jogador tocar. Depois de uma resistência, "Mandar o dano" já marca metade para quem passou. A iniciativa pedida entra na ordem do combate. O que já foi respondido sai do documento.
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).
 

@@ -8,7 +8,7 @@ import { fraseDa, juntarRolagens, lerRolagens } from './rolagens.js';
 
 /** lista: a de todos, com as secretas da própria pessoa; secreta: a escolha para as próximas (volta a "mesa toda" ao reabrir o app). */
 export const ROL = { lista: [], secreta: false, todas: false };
-const minhas = criarMinhas('ficha-dnd:sessao-rolagens');
+export const minhas = criarMinhas('ficha-dnd:sessao-rolagens');
 let sessao = null; // { sala, conta, ficha(): id da ficha que está na sessão, enviar(nome, textos) }
 let outros = [];
 let recebeu = false;
@@ -50,7 +50,11 @@ registrarLado({
   ativo: () => Boolean(sessao) && !Mestre.ativo() && ficha.id === sessao.ficha(),
   segredo: 'Só o mestre',
   secreta: () => ROL.secreta,
-  nova: (r) => { minhas.nova(r, ROL.secreta); juntar(); },
+  nova(r) {
+    minhas.nova(r, r.secreta || ROL.secreta);
+    if (r.pedido) minhas.responder(r.pedido, 'sim', { v: r.valor, n: r.natural });
+    juntar();
+  },
   mudar(secreta, aDaTela) {
     ROL.secreta = secreta;
     if (aDaTela) { minhas.trocarUltima(secreta); juntar(); }

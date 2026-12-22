@@ -81,6 +81,8 @@ export const mestre = {
     else if (imagem === '') lote.delete(sala(q, s.sala, 'imagens', 'mapa'));
     await lote.commit();
   },
+  /** Os pedidos a um jogador (texto de textoDosPedidos): só ele e o mestre leem. */
+  avisar: (q, s, uid, dados) => V.setDoc(sala(q, s.sala, 'avisos', uid), { dados, em: Date.now() }),
   entrada: (q, s, aberta) => V.updateDoc(sala(q, s.sala), { entrada: aberta }),
   /** Tira o jogador, e ele não consegue voltar. */
   async remover(q, s, uid) {
@@ -122,8 +124,8 @@ export const jogador = {
     }
   },
   /** aoEstado(texto, em) a cada mudança da mesa; aoMapa(texto) a cada mudança do mapa;
-   *  aoRolagens(lista) a cada rolagem à vista da mesa; aoSair() quando o mestre encerra ou tira a pessoa. */
-  ouvir(q, id, { aoEstado, aoMapa, aoRolagens, aoSair, aoErro }) {
+   *  aoRolagens(lista) a cada rolagem à vista da mesa; aoPedidos(texto) a cada pedido do mestre; aoSair() quando o mestre encerra ou tira a pessoa. */
+  ouvir(q, id, { aoEstado, aoMapa, aoRolagens, aoPedidos, aoSair, aoErro }) {
     let saiu = false;
     const sair = () => { if (!saiu) { saiu = true; parar.forEach((f) => f()); aoSair(); } };
     // Resposta só do cache não prova que o documento sumiu: espera a do servidor.
@@ -133,6 +135,7 @@ export const jogador = {
       V.onSnapshot(sala(q, id, 'estado', 'mesa'), (d) => { if (d.exists()) aoEstado(String(d.data().dados || ''), Number(d.data().em) || 0); }, falhou),
       V.onSnapshot(sala(q, id, 'estado', 'mapa'), (d) => { if (d.exists()) aoMapa(String(d.data().dados || '')); }, falhou),
       ouvirRolagens(q, id, 'rolagens', aoRolagens, falhou),
+      V.onSnapshot(sala(q, id, 'avisos', q.uid), (d) => aoPedidos(d.exists() ? String(d.data().dados || '') : ''), falhou),
     ];
     return () => parar.forEach((f) => f());
   },

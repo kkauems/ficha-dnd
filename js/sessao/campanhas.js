@@ -31,6 +31,14 @@ export const daSala = (sala) => C.lista.find((m) => m.sala === sala);
 
 // ---------------- mandar a ficha ----------------
 
+// Mandar e sair andam em fila: um envio a caminho não pode chegar depois da saída e pôr a ficha de volta.
+let fila = Promise.resolve();
+function naFila(fn) {
+  const feito = fila.then(fn);
+  fila = feito.catch(() => {});
+  return feito;
+}
+
 async function enviar(m, { agora = false } = {}) {
   const f = m.ficha === ficha.id ? ficha : lerPersonagem(m.ficha);
   if (!f) return;
@@ -39,7 +47,12 @@ async function enviar(m, { agora = false } = {}) {
   if (!agora && h === m.h) return;
   const cn = await CN();
   const q = await cn.quem({ via: m.via });
-  await cn.jogador.enviar(q, m.sala, { campanha: m.nome, ficha: m.ficha, nome: f.nome || 'Sem nome', resumo: JSON.stringify(resumoDoJogador(f, resumoParaMestre(f))), dados });
+  const foi = await naFila(async () => {
+    if (!agora && !C.lista.includes(m)) return false; // saiu enquanto esperava
+    await cn.jogador.enviar(q, m.sala, { campanha: m.nome, ficha: m.ficha, nome: f.nome || 'Sem nome', resumo: JSON.stringify(resumoDoJogador(f, resumoParaMestre(f))), dados });
+    return true;
+  });
+  if (!foi) return;
   Object.assign(m, { h, via: q.via, em: Date.now() });
   delete C.erros[m.sala];
 }
@@ -123,7 +136,8 @@ export async function sairDaCampanha(sala) {
   mostrar();
   try {
     const cn = await CN();
-    await cn.jogador.sair(await cn.quem({ via: m.via }), sala);
+    const q = await cn.quem({ via: m.via });
+    await naFila(() => cn.jogador.sair(q, sala));
     toast('O mestre não recebe mais a sua ficha', 'info');
   } catch {
     C.lista.push(m);

@@ -25,7 +25,7 @@ test('a secreta vai só no documento do mestre, e a marca não viaja', () => {
 test('o que chega de outra pessoa é conferido', () => {
   for (const ruim of ['', 'x', 'null', '[]', '{"r":5}', '{"r":[null,3,{}]}']) assert.deepEqual(lerRolagens(ruim), []);
   const [r] = lerRolagens(JSON.stringify({ r: [{ id: 1, t: '<b>', v: 12, n: 7, m: 'constructor', em: 'x' }] }));
-  assert.deepEqual(r, { id: '1', t: '<b>', v: '12', d: '', m: '', n: 0, em: 0 });
+  assert.deepEqual(r, { id: '1', t: '<b>', v: '12', d: '', m: '', n: 0, em: 0, p: '' });
   const html = htmlRolagens([{ ...r, nome: '<img>', conta: 'c', secreta: true, hora: 0 }], { rotuloSecreta: 'só o mestre vê' });
   assert.ok(!html.includes('<img>') && html.includes('&lt;b&gt;') && html.includes('só o mestre vê'));
 });
