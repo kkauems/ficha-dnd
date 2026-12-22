@@ -1,6 +1,7 @@
 // Sessão ao vivo: o que sai do aparelho do mestre e o que sai do aparelho do jogador.
 // Só contas, sem rede nem tela. É aqui que os segredos do mestre ficam de fora: criatura
 // escondida, PV e CA dos inimigos, iniciativas e notas nunca entram no que é publicado.
+import { lerFeito } from './feito.js';
 import { CONDICOES } from '../regras.js';
 
 /** Só consoantes: não forma palavra sem querer e não confunde O com 0 nem I com 1. */
@@ -75,7 +76,7 @@ export function vezPublica(ordem, vez, rodada) {
  * ordem: combatentes na ordem de iniciativa; participantes: [{ conta, resumo }];
  * contaDoCartao(uid do cartão) → conta de quem joga com ele; opcoes: { grupo: 'exato' | 'aprox', inimigos: 'aprox' | 'nada' }
  */
-export function montarPublico({ nome, combate, ordem, participantes, contaDoCartao, opcoes }) {
+export function montarPublico({ nome, combate, ordem, participantes, contaDoCartao, opcoes, feito = [] }) {
   const porConta = new Map(participantes.map((p) => [p.conta, p.resumo]));
   const emCombate = Boolean(combate.vez); // antes de "Começar combate" o mestre ainda está preparando
   // Antes do combate vão só o grupo e os aliados; os inimigos, só se o mestre mandar mostrar já.
@@ -94,7 +95,7 @@ export function montarPublico({ nome, combate, ordem, participantes, contaDoCart
     return { id: x.uid, tipo: 'mon', ...(x.aliado ? { aliado: true } : {}), nome: x.apelido || x.nome, cond: conds(x.cond), estado: x.aliado || opcoes.inimigos === 'aprox' || estado === 'caido' ? estado : '' };
   });
   return {
-    v: 1, nome: txt(nome), emCombate, ...(emCombate ? vezPublica(ordem, combate.vez, combate.rodada) : { vez: null, rodada: 1 }), lista,
+    v: 1, nome: txt(nome), emCombate, feito: lerFeito(feito.filter((x) => x.p)), ...(emCombate ? vezPublica(ordem, combate.vez, combate.rodada) : { vez: null, rodada: 1 }), lista,
     grupo: participantes.map(({ conta, resumo: r }) => ({ conta, nome: r.nome || 'Sem nome', classe: r.classe, cond: r.cond, exaustao: r.exaustao, ...vidaPublica(r, opcoes.grupo) }))
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
   };
@@ -109,7 +110,7 @@ export function lerPublico(texto) {
     pv: Number.isFinite(x.pv) ? num(x.pv) : null, max: num(x.max), temp: num(x.temp),
   });
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').map(pessoa) : []);
-  return { nome: txt(p.nome), emCombate: Boolean(p.emCombate), rodada: Math.max(1, num(p.rodada)), vez: p.vez ? txt(p.vez, 40) : null, lista: lista(p.lista), grupo: lista(p.grupo) };
+  return { feito: lerFeito(p.feito), nome: txt(p.nome), emCombate: Boolean(p.emCombate), rodada: Math.max(1, num(p.rodada)), vez: p.vez ? txt(p.vez, 40) : null, lista: lista(p.lista), grupo: lista(p.grupo) };
 }
 
 /** 'agora' se é a vez desta conta, 'proximo' se é a seguinte, '' se não. */

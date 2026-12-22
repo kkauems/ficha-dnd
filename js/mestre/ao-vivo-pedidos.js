@@ -1,6 +1,8 @@
 // Pedidos aos jogadores na sessão ao vivo (teste, dano, cura, PV temporários, entregas) e as cartas e pistas
 // mostradas. Guarda o que foi mandado, manda a cada um só o dele e anota as respostas. A CD fica aqui: quem compara é
 // o aparelho do mestre. As janelas ficam em pedidos-folha.js e entregas-folha.js; a lista, em ao-vivo-rolagens.js.
+import { CONDICOES } from '../regras.js';
+import { anotar } from './feito.js';
 import { toast } from '../interface.js';
 import { detalheDoPedido, fraseDoPedido, resultadoDoPedido, textoDosPedidos } from '../sessao/pedidos.js';
 import { esc, M, novoId, acao, redesenhar } from './estado.js';
@@ -40,9 +42,20 @@ export async function avisar(conta) {
   }
 }
 
+/** Dano, cura e condição que o mestre manda aparecem na "Última ação" da mesa. */
+function anotarPedido(para, base) {
+  if (base.tipo === 'cond') {
+    const nome = CONDICOES.find((c) => c.id === base.cond)?.nome || base.cond;
+    anotar({ a: para.map((x) => x.nome).join(', '), r: `${base.on ? 'Condição' : 'Saiu a condição'}: ${nome}` });
+  } else if (base.tipo === 'dano' || base.tipo === 'cura') {
+    for (const x of para) anotar({ a: x.nome, r: `${base.tipo === 'cura' ? 'Curou' : 'Dano'}: ${x.qtd ?? base.qtd}` });
+  }
+}
+
 /** para: [{ conta, nome, ...o que muda para esta pessoa }]; base: { tipo, q, modo, seg, cd } ou { tipo, qtd, dt }. */
-export function pedir(para, base) {
+export function pedir(para, { daAcao = false, ...base }) {
   if (!sessao || !para.length) return;
+  if (!daAcao) anotarPedido(para, base);
   const g = novoId();
   const em = Date.now();
   const novos = para.map((x, i) => ({ ...base, ...x, id: `${g}${i}`, g, em }));
@@ -111,8 +124,8 @@ function porIniciativa(conta, valor) {
 }
 
 /** Condição posta ou tirada no combate também muda na ficha de quem está na sessão. */
-export function condicaoAoVivo(ref, nome, cond, on) {
-  if (M.aoVivo?.(ref)) pedir([{ conta: contaDoCartao(ref), nome }], { tipo: 'cond', cond, on });
+export function condicaoAoVivo(ref, nome, cond, on, daAcao = false) {
+  if (M.aoVivo?.(ref)) pedir([{ conta: contaDoCartao(ref), nome }], { tipo: 'cond', cond, on, daAcao });
 }
 
 /** Campo de dano e cura na ficha do personagem que está na sessão. */

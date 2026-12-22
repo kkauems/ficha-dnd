@@ -17,6 +17,7 @@ import { htmlPainel, htmlPainelDoGrupo } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
 import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
+import { cartaoFeito } from './feito.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
 import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
@@ -160,6 +161,7 @@ function mesa() {
       <div class="mm-centro" data-rola="centro">
         ${cartaoAgora()}
         ${cartaoAcoes()}
+        ${cartaoFeito()}
         ${cartaoGrade(vez, x)}
         <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
       </div>`}

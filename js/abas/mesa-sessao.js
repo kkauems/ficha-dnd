@@ -9,6 +9,7 @@ import { S } from '../sessao/jogador.js';
 import { ESTADOS, minhaVez } from '../sessao/publico.js';
 import { ROL } from '../sessao/rolagens-jogador.js';
 import { htmlRolagens } from '../sessao/rolagens.js';
+import { htmlFeito } from '../sessao/feito.js';
 import { htmlQuemVe } from '../dados-rolagem/mesa.js';
 import { cartaoMapaSessao } from './sessao-mapa.js';
 import { cartaoPedidos } from './sessao-pedidos.js';
@@ -16,6 +17,8 @@ import { cartaoPistas } from './sessao-pistas.js';
 import { cartaoAcoesEnviadas } from './sessao-atacar.js';
 import { cartaoTurno } from './sessao-turno.js';
 
+let anteriores = false; // "Última ação" aberta nas anteriores
+registrar('sessao-feito', () => { anteriores = !anteriores; desenhar(); });
 const POUCAS = 6; // rolagens à vista antes de "Ver mais"
 const nomeCond = (id) => CONDICOES.find((c) => c.id === id)?.nome || id;
 
@@ -96,6 +99,7 @@ export function vivoTopo() {
     </section>
     ${cartaoTurno()}
     ${cartaoAcoesEnviadas()}
+    ${htmlFeito(m?.feito || [], anteriores, 'data-acao="sessao-feito"')}
     ${m ? iniciativa(m) : ''}
     ${cartaoMapaSessao()}`;
 }

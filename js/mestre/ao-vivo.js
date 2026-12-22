@@ -113,9 +113,9 @@ function agendar() {
 async function publicar() {
   const s = sessaoDaqui();
   if (!s || AV.fase !== 'aberta') return;
-  const { nome, combate } = M.camp;
+  const { nome, combate, feito } = M.camp;
   const ordem = mapaAparece(combate, s.opcoes.mapa) ? comNevoa(combate.mapa, ordenados()) : ordenados();
-  const dados = JSON.stringify(montarPublico({ nome, combate, ordem, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
+  const dados = JSON.stringify(montarPublico({ nome, combate, feito, ordem, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
   const mudou = dados !== ultimo;
   ultimo = dados;
   try {

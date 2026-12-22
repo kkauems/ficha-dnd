@@ -59,4 +59,14 @@ roteiro('magia', async ({ mestre, jogador, ok, foto, assert }) => {
   await ana.locator('.sv-acoes li', { hasText: 'Condição: Paralisado' }).waitFor();
   assert.deepEqual((await comb()).find((x) => x.uid === 'g1').cond, ['paralisado']);
   ok('a condição entra no alvo quando o mestre aplica');
+
+  const ultima = beto.locator('.cartao.ua');
+  await ultima.locator('.ua-agora', { hasText: 'Condição: Paralisado' }).waitFor();
+  assert.ok(!(await ultima.innerText()).includes('CA'));
+  await beto.locator('[data-acao="sessao-feito"]').evaluate((b) => b.click());
+  await ultima.locator('.ua-antes li', { hasText: 'Curou 8' }).waitFor();
+  await foto(beto, 'ultima-jogador');
+  await m.locator('.cartao.ua .ua-agora', { hasText: 'Condição: Paralisado' }).waitFor();
+  await foto(m, 'ultima-mestre');
+  ok('a última ação aparece para o mestre e os jogadores, com as anteriores a um toque');
 });

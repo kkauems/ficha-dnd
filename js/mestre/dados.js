@@ -9,6 +9,7 @@ import { ehProprio, normalizarConteudo, normalizarLista } from '../proprio/forma
 import { proprioPorId } from '../proprio/acervo.js';
 import { normalizarUsos } from './usos.js';
 import { DA_CAMPANHA, fotoSegura, limparIds } from '../nucleo/ids.js';
+import { lerFeito, GUARDADAS_FEITO } from '../sessao/feito.js';
 
 export const CH_INDICE = 'ficha-dnd:campanhas';
 export const CH_ATUAL = 'ficha-dnd:campanha';
@@ -67,6 +68,7 @@ export function normalizarCamp(c) {
       uid: txt(x.uid) || novoUid(), tipo: TIPOS_MUNDO.some(([k]) => k === x.tipo) ? x.tipo : 'npc', nome: txt(x.nome), texto: txt(x.texto),
       etiquetas: txt(x.etiquetas), feita: Boolean(x.feita),
     })),
+    feito: lerFeito(c.feito).map((x, i) => ({ ...x, p: c.feito?.slice(-GUARDADAS_FEITO).filter((y) => y?.r)[i]?.p === true })),
     diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros), sessao: txt(x.sessao), fatos: lista(x.fatos).map(fato) })),
     // Fichas dos jogadores ligadas à campanha (js/mestre/convite.js)
     mesa: c.mesa?.sala ? { sala: txt(c.mesa.sala), codigo: txt(c.mesa.codigo), vence: Number(c.mesa.vence) || 0, entrada: c.mesa.entrada !== false, ligacoes: Object.fromEntries(Object.entries(c.mesa.ligacoes || {}).map(([k, v]) => [k, txt(v)])) } : null,
