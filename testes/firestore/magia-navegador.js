@@ -24,7 +24,7 @@ roteiro('magia', async ({ mestre, jogador, ok, foto, assert }) => {
   const cartao = m.locator('.mv-acoes');
   const doAlvo = (nome) => cartao.locator('.mv-acao', { hasText: nome });
 
-  await ana.locator('[data-acao="atacar"]').first().click();
+  await ana.locator('[data-acao="atacar"]:visible').first().click();
   for (const n of ['Goblin 1', 'Goblin 2']) await ana.locator('[data-acao="at-alvo"]', { hasText: n }).click();
   await ana.fill('#at-dano', '11');
   await foto(ana, 'magia-area');

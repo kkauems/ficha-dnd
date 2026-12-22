@@ -125,6 +125,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Etapa 2 (turno): cartão "Seu turno" (js/abas/sessao-turno.js; contas em js/sessao/turno.js): movimento, ação, bônus, reação, ações comuns, "Terminar turno" que o mestre confirma. Mover a peça entra direto (mestre desfaz ou trava). Teste: testes/turno.test.js e testes/firestore/turno-navegador.js.
 - Etapa 3 (magias): magia com resistência pede vários alvos e o mestre resolve um a um; conjurar magia sem ataque abre "Usar em alguém" (cura, condição, outra coisa), também no cartão do turno; espaço gasto só no conjurar. Arquivos: js/abas/sessao-magia.js, js/magias/cura.js (só curas do Livro do Jogador). Teste: testes/firestore/magia-navegador.js.
 - Cartão "Última ação" (js/sessao/feito.js, js/mestre/feito.js; guardado em `camp.feito`, vai aos jogadores no estado público). Mover sem resposta aparece pendente no mapa do jogador.
+- Criatura ataca pela ficha (js/mestre/atacar.js): acerto e dano rolados ou digitados, dano direto na ficha do jogador. Cartão do turno agrupa ataques, magias e habilidades por ação, bônus e reação (js/abas/sessao-opcoes.js). Teste: testes/firestore/criaturas-navegador.js.
 - Faltam: magias com alvo (vários alvos, resistência, cura, condições); criaturas atacando; habilidades e registro.
 
 ## O que está quebrado

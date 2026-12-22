@@ -179,3 +179,7 @@ p.m-info { display: block; }
 .cartao.ua p.ua-r { color: var(--ouro); }
 .ua-antes { list-style: none; margin: var(--e-2) 0 0; padding: 0; }
 .ua-antes li { border-top: 1px solid var(--borda); padding: var(--e-2) 0; }
+/* Atacar pela ficha da criatura, e o que o jogador pode fazer no turno */
+.m-atacar { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.sv-opcoes ul { list-style: none; margin: 0; padding: 0; }
+.sv-opcoes li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); padding: var(--e-1) 0; }

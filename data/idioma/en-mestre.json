@@ -1038,5 +1038,10 @@
 "Passou: nada": "Passed: nothing",
 "Cura": "Healing",
 "Arraste no mapa a partir do centro da área, ou clique nas peças e nos cartões.": "Drag on the map from the center of the area, or click the tokens and cards.",
-"Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.": "Mark enemies on the cards, or the whole group in the initiative list."
+"Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.": "Mark enemies on the cards, or the whole group in the initiative list.",
+"Atacar": "Attack",
+"Aplicar dano": "Apply damage",
+"Errou": "Missed",
+"Não está na sessão: o jogador anota o dano.": "Not in the session: the player writes the damage down.",
+"Role ou digite o dano.": "Roll or type the damage."
 }
