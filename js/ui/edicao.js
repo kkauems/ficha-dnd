@@ -2,7 +2,7 @@
 // da troca (raça, classe, espaços de magia, queda, concentração) e redesenha ou só recalcula.
 import { espacosPorNivel } from '../regras.js';
 import { ficha, salvar, salvarAgora } from '../nucleo/estado.js';
-import { lerCaminho, gravarCaminho } from '../nucleo/utilidades.js';
+import { lerCaminho, gravarCaminho, limitarNumero } from '../nucleo/utilidades.js';
 import { maxRecurso, get } from '../nucleo/calculos.js';
 import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
 import { editarNotaCarac } from '../abas/caracteristicas.js';
@@ -29,6 +29,9 @@ function aoEditar(ev) {
     if (el.value === '') return; // espera o usuário terminar de digitar
     valor = Number(el.value);
     if (!Number.isFinite(valor)) return;
+    valor = limitarNumero(valor, { min: el.min, max: el.max, inteiro: el.inputMode === 'numeric' }, ev.type === 'change');
+    if (valor === null) return; // fora dos limites: espera terminar de digitar
+    if (ev.type === 'change' && String(valor) !== el.value) el.value = valor;
   } else valor = el.value;
   const anterior = lerCaminho(ficha, caminho);
   gravarCaminho(ficha, caminho, valor);

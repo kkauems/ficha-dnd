@@ -34,3 +34,16 @@ export function baixarArquivo(arquivo) {
   link.parentNode.removeChild(link);
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
+
+/**
+ * Limita o número digitado ao min/max do campo (e a inteiro quando o teclado é numérico).
+ * Enquanto a pessoa digita (`final` falso), um valor fora dos limites é ignorado (devolve null);
+ * ao terminar (`final` verdadeiro), o valor é corrigido para o limite mais próximo.
+ */
+export function limitarNumero(valor, { min = '', max = '', inteiro = false } = {}, final = false) {
+  let v = inteiro ? Math.round(valor) : valor;
+  const lo = min === '' ? -Infinity : Number(min);
+  const hi = max === '' ? Infinity : Number(max);
+  if (v >= lo && v <= hi) return v === valor || final ? v : null;
+  return final ? Math.min(hi, Math.max(lo, v)) : null;
+}
