@@ -966,5 +966,12 @@
 "Enviar ficha (PDF ou arquivo)": "Upload sheet (PDF or file)",
 "Lendo a ficha…": "Reading the sheet…",
 "de quem está": "of those",
-"De um aliado os jogadores veem sempre o estado (ferido, caído), sem os números.": "Players always see an ally's state (hurt, down), without the numbers."
+"De um aliado os jogadores veem sempre o estado (ferido, caído), sem os números.": "Players always see an ally's state (hurt, down), without the numbers.",
+"A leitura do arquivo pode errar: confira e corrija antes de guardar.": "Reading the file can go wrong: check and fix before saving.",
+"Guardar e pôr no encontro": "Save and add to encounter",
+"Guardar e pôr no combate": "Save and add to combat",
+"Monstros no PDF": "Monsters in the PDF",
+"Toque em um para conferir e adicionar.": "Tap one to check and add.",
+"adicionado": "added",
+"Conferir": "Check"
 }
