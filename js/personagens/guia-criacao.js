@@ -3,21 +3,28 @@
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
 import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
-import { descricaoRegra } from '../dados/descricoes-regras.js';
+import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
+import { MAGIAS } from '../nucleo/catalogo.js';
+import { incluirMagia } from '../magias/seletor.js';
+import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 
 const CONJUNTO = [15, 14, 13, 12, 10, 8];
-const PASSOS = ['nome', 'raca', 'classe', 'nivel', 'atributos', 'antecedente', 'pericias', 'equipamento', 'resumo'];
-const TITULOS = { nome: 'Quem é o personagem?', raca: 'Escolha a raça', classe: 'Escolha a classe', nivel: 'Qual o nível?', atributos: 'Distribua os atributos', antecedente: 'Escolha o antecedente', pericias: 'Escolha as perícias', equipamento: 'Equipamento inicial', resumo: 'Confira e termine' };
+const BASE = { nome: 1, raca: 1, classe: 1, nivel: 1, atributos: 1, aumentos: 0, subclasse: 0, antecedente: 1, pericias: 1, magias: 0, equipamento: 1, resumo: 1 };
+const ORDEM = Object.keys(BASE);
+const TITULOS = { nome: 'Quem é o personagem?', raca: 'Escolha a raça', classe: 'Escolha a classe', nivel: 'Qual o nível?', atributos: 'Distribua os atributos', aumentos: 'Aumentos de atributo', subclasse: 'Escolha a subclasse', magias: 'Escolha as magias', antecedente: 'Escolha o antecedente', pericias: 'Escolha as perícias', equipamento: 'Equipamento inicial', resumo: 'Confira e termine' };
 
 let dados = []; // data/guia-criacao.json: classes (perícias, equipamento) e antecedentes
 let g = null; // { passo, nome, racaId, classe, atr: {id: valor|''}, extras: [ids] }
 
 const dadosClasse = () => dados.find((d) => d.tipo === 'classe' && d.id === g.classe);
 const antecedentes = () => dados.filter((d) => d.tipo === 'antecedente');
+const dadosAnt = () => antecedentes().find((a) => a.nome === g.antecedente);
+const infoAnt = () => { const a = dadosAnt(); return a ? `${a.ferramentas ? ` <b>Ferramentas:</b> ${esc(a.ferramentas)}.` : ''}${a.idiomas ? ` <b>Idiomas:</b> ${a.idiomas} à escolha.` : ''}` : ''; };
+const caracAnt = () => { const c = dadosAnt()?.caracteristica; return c ? `<p class="dica"><b>${esc(c[0])}:</b> ${esc(c[1])}</p>` : ''; };
 const periciasAnt = () => antecedentes().find((a) => a.nome === g.antecedente)?.pericias || [];
 const periciasOpcoes = () => {
   const o = dadosClasse()?.pericias || [];
@@ -34,7 +41,41 @@ function bonusRaca() {
   for (const a of g.extras) b[a] = (b[a] || 0) + 1;
   return b;
 }
-const valorFinal = (a) => (Number(g.atr[a]) || 10) + (bonusRaca()[a] || 0);
+const valorBase = (a) => (Number(g.atr[a]) || 10) + (bonusRaca()[a] || 0);
+const valorFinal = (a) => valorBase(a) + (g.asi[a] || 0);
+
+/** Passos que valem para este personagem (aumentos, subclasse e magias dependem de classe e nível). */
+function passos() {
+  const sub = nivelSubclasse(g.classe);
+  return ORDEM.filter((p) => BASE[p]
+    || (p === 'aumentos' && pontosAumento(g.classe, g.nivel) > 0)
+    || (p === 'subclasse' && sub > 0 && g.nivel >= sub)
+    || (p === 'magias' && (limites().truques || limites().magias)));
+}
+
+function limites() {
+  const c = classePorId(g.classe);
+  return limitesMagia(dados.find((d) => d.tipo === 'conjuracao' && d.id === g.classe), c, g.nivel, modificador(valorFinal(c?.atrConj || 'int')));
+}
+
+/** Mantém as escolhas coerentes quando algo anterior muda (classe, nível, atributos). */
+function ajustar() {
+  const total = pontosAumento(g.classe, g.nivel);
+  let usados = 0;
+  for (const a of ATRIBUTOS) {
+    g.asi[a.id] = Math.max(0, Math.min(g.asi[a.id] || 0, total - usados, 20 - valorBase(a.id)));
+    usados += g.asi[a.id];
+  }
+  if (g.subclasse && (g.nivel < nivelSubclasse(g.classe) || !subclassesDe(g.classe).some((x) => x.id === g.subclasse))) g.subclasse = '';
+  const lim = limites();
+  const ok = new Set(magiasDisponiveis(g.classe, lim.circulo).map((m) => m.id));
+  const nv = (id) => MAGIAS.find((m) => m.id === id)?.nivel;
+  let t = 0;
+  let m = 0;
+  g.magiasEsc = g.magiasEsc.filter((id) => ok.has(id) && (nv(id) === 0 ? ++t <= lim.truques : ++m <= lim.magias));
+  const abas = [...(lim.truques ? [0] : []), ...(lim.magias ? Array.from({ length: lim.circulo }, (_, i) => i + 1) : [])];
+  if (abas.length && !abas.includes(g.circuloVer)) g.circuloVer = abas[0];
+}
 
 function pvInicial() {
   const c = classePorId(g.classe);
@@ -83,9 +124,12 @@ function htmlPasso() {
           <select data-gc-atr="${a.id}"><option value="">—</option>${dispo.map((v) => `<option value="${v}" ${Number(g.atr[a.id]) === v && g.atr[a.id] !== '' ? 'selected' : ''}>${v}</option>`).join('')}</select>${g.atr[a.id] !== '' ? `<small>Total ${valorFinal(a.id)} (${comSinal(modificador(valorFinal(a.id)))})</small>` : ''}</label>`;
       }).join('')}</div>`;
   }
+  if (g.passo === 'aumentos') return htmlAumentos(g, valorBase);
+  if (g.passo === 'subclasse') return htmlSubclasse(g, classePorId(g.classe)?.nome || '');
+  if (g.passo === 'magias') return htmlMagias(g, limites());
   if (g.passo === 'antecedente') {
     return `<p class="dica">Dá duas perícias. Pode pular e preencher depois.</p><div class="tags gc-lista">${antecedentes().map((a) => `<button type="button" class="tag todas" data-acao="gc-antecedente" data-nome="${esc(a.nome)}" aria-pressed="${a.nome === g.antecedente}">${esc(a.nome)}</button>`).join('')}</div>
-      ${g.antecedente ? `<p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.</p>` : ''}`;
+      ${g.antecedente ? `<div class="gc-info"><p>${esc(descricaoAntecedente(g.antecedente))}</p><p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.${infoAnt()}</p>${caracAnt()}</div>` : ''}`;
   }
   if (g.passo === 'pericias') {
     const qtd = dadosClasse()?.qtd || 0;
@@ -104,6 +148,8 @@ function htmlPasso() {
     <div class="gc-numeros">${ATRIBUTOS.map((a) => `<div class="gc-numero"><small>${a.sigla}</small><b>${valorFinal(a.id)}</b><small>${comSinal(modificador(valorFinal(a.id)))}</small></div>`).join('')}
       <div class="gc-numero"><small>PV</small><b>${pvInicial()}</b><small>nível ${g.nivel}</small></div></div>
     <div class="gc-info">
+    ${g.subclasse ? `<p><b>Subclasse:</b> ${esc(subclassesDe(g.classe).find((x) => x.id === g.subclasse)?.nome || '')}</p>` : ''}
+    ${g.magiasEsc.length ? `<p><b>Magias:</b> ${g.magiasEsc.map((id) => esc(MAGIAS.find((m) => m.id === id)?.nome || id)).join(', ')}</p>` : ''}
     ${g.antecedente ? `<p><b>Antecedente:</b> ${esc(g.antecedente)}</p>` : ''}
     <p><b>Perícias:</b> ${[...periciasAnt(), ...g.pericias].map(nomePericia).join(', ') || '—'}</p>
     <p class="dica">${g.equip ? 'Equipamento do kit será adicionado.' : 'Sem equipamento inicial.'} Magias e detalhes você completa depois na ficha.</p></div>`;
@@ -128,15 +174,17 @@ function chaveFoco() {
 }
 
 function desenharGuia() {
-  const i = PASSOS.indexOf(g.passo);
-  const ultimo = i === PASSOS.length - 1;
+  ajustar();
+  const lista = passos();
+  const i = lista.indexOf(g.passo);
+  const ultimo = i === lista.length - 1;
   const corpo = $('#gc-corpo');
   const foco = chaveFoco();
   const mudouPasso = corpo.dataset.passo !== g.passo;
   corpo.dataset.passo = g.passo;
   $('#gc-titulo').textContent = TITULOS[g.passo];
-  $('#gc-passo').textContent = `Passo ${i + 1} de ${PASSOS.length}`;
-  $('#gc-barra').style.width = `${((i + 1) / PASSOS.length) * 100}%`;
+  $('#gc-passo').textContent = `Passo ${i + 1} de ${lista.length}`;
+  $('#gc-barra').style.width = `${((i + 1) / lista.length) * 100}%`;
   corpo.innerHTML = htmlPasso();
   if (mudouPasso) corpo.scrollTop = 0;
   else if (foco) corpo.querySelector(foco)?.focus({ preventScroll: true });
@@ -158,13 +206,24 @@ function terminar() {
   for (const a of ATRIBUTOS) ficha.atr[a.id] = valorFinal(a.id);
   ficha.racaBonusAplicado = g.racaId;
   c.nivel = g.nivel;
+  if (g.subclasse) c.subclasse = g.subclasse;
   ficha.antecedente = g.antecedente;
   for (const id of [...periciasAnt(), ...g.pericias]) ficha.pericias[id] = 1;
+  const ant = dadosAnt();
+  if (ant?.caracteristica) ficha.caracteristicas.push({ uid: novoUid(), nome: ant.caracteristica[0], origem: `Antecedente: ${ant.nome}`, tipo: 'P', descricao: ant.caracteristica[1] });
   if (g.equip) {
-    for (const [nome, qtd, peso, descricao] of dadosClasse()?.equip || []) {
+    if (ant?.po) ficha.moedas.po = (ficha.moedas.po || 0) + ant.po;
+    for (const [nome, qtd, peso, descricao] of [...(dadosClasse()?.equip || []), ...(ant?.equip || [])]) {
       ficha.inventario.push({ uid: novoUid(), nome, qtd, peso, descricao, magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } });
     }
   }
+  for (const id of g.magiasEsc) {
+    const m = MAGIAS.find((x) => x.id === id);
+    if (!m) continue;
+    incluirMagia(m, c.uid);
+    if (limites().modo === 'preparadas' && m.nivel > 0) ficha.magia.lista.at(-1).preparada = true;
+  }
+  ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])));
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
   salvarAgora(ficha);
@@ -175,7 +234,7 @@ function terminar() {
 
 export async function abrirGuiaCriacao() {
   try { dados = await carregarDados('guia-criacao'); } catch { dados = []; }
-  g = { passo: 'nome', nivel: 1, antecedente: '', pericias: [], equip: true, nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
+  g = { passo: 'nome', nivel: 1, subclasse: '', asi: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, 0])), magiasEsc: [], circuloVer: 0, antecedente: '', pericias: [], equip: true, nome: ficha.nome || '', racaId: '', classe: '', atr: Object.fromEntries(ATRIBUTOS.map((a) => [a.id, ''])), extras: [] };
   $('#gc-corpo').dataset.passo = '';
   $('#guia-criacao').showModal();
   desenharGuia();
@@ -183,11 +242,12 @@ export async function abrirGuiaCriacao() {
 
 registrar('guia-criacao', abrirGuiaCriacao);
 registrar('gc-pular', () => $('#guia-criacao').close());
-registrar('gc-voltar', () => { g.passo = PASSOS[Math.max(0, PASSOS.indexOf(g.passo) - 1)]; desenharGuia(); });
+registrar('gc-voltar', () => { const l = passos(); g.passo = l[Math.max(0, l.indexOf(g.passo) - 1)]; desenharGuia(); });
 registrar('gc-proximo', () => {
   if (!podeAvancar()) return;
   if (g.passo === 'resumo') { $('#guia-criacao').close(); terminar(); return; }
-  g.passo = PASSOS[PASSOS.indexOf(g.passo) + 1];
+  const l = passos();
+  g.passo = l[l.indexOf(g.passo) + 1];
   desenharGuia();
 });
 registrar('gc-raca', (alvo) => { g.racaId = alvo.dataset.id; g.extras = []; desenharGuia(); });
@@ -196,6 +256,15 @@ registrar('gc-extra', (alvo) => {
   const max = racaPorId(g.racaId)?.escolha || 0;
   if (g.extras.includes(id)) g.extras = g.extras.filter((x) => x !== id);
   else if (g.extras.length < max) g.extras.push(id);
+  desenharGuia();
+});
+registrar('gc-subclasse', (alvo) => { g.subclasse = g.subclasse === alvo.dataset.id ? '' : alvo.dataset.id; desenharGuia(); });
+registrar('gc-asi', (alvo) => { g.asi[alvo.dataset.id] += Number(alvo.dataset.d); desenharGuia(); });
+registrar('gc-circulo', (alvo) => { g.circuloVer = Number(alvo.dataset.n); desenharGuia(); });
+registrar('gc-magia', (alvo) => {
+  const id = alvo.dataset.id;
+  if (g.magiasEsc.includes(id)) g.magiasEsc = g.magiasEsc.filter((x) => x !== id);
+  else if (cabeMagia(g, limites(), id)) g.magiasEsc.push(id);
   desenharGuia();
 });
 registrar('gc-nivel', (alvo) => { g.nivel = Number(alvo.dataset.n); desenharGuia(); });

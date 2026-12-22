@@ -4,6 +4,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
 import { textoUltimoBackup } from '../personagens/backup.js';
+import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
 
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
@@ -51,7 +52,7 @@ function cartoesBackup() {
       <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app.</p>
       <div class="botoes">
         <button class="botao" data-acao="exportar">Exportar ficha</button>
-        <button class="botao" data-acao="importar">Importar ficha</button>
+        <button class="botao" data-acao="importar">Importar ficha (JSON ou PDF)</button>
       </div>
       <p class="dica abaixo">A ficha importada entra como um personagem novo, sem apagar nenhum.</p>
     </section>
@@ -70,6 +71,7 @@ function cartoesBackup() {
 
 export function abaAjustes() {
   return `
+    ${cartaoConta()}
     ${cartoesBackup()}
     ${cartaoAparencia()}
     ${cartaoLivros()}

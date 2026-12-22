@@ -140,13 +140,20 @@ async function aoEscolherArquivo(ev) {
   const arquivo = ev.target.files?.[0];
   if (!arquivo) return;
   try {
-    const nova = await importarJSON(arquivo);
+    const ehPDF = /\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf';
+    let avisos = [];
+    let nova;
+    if (ehPDF) {
+      toast('Lendo o PDF…', 'info');
+      ({ ficha: nova, avisos } = await (await import('../importar/pdf.js')).importarPDF(arquivo));
+    } else nova = await importarJSON(arquivo);
     salvarAgora(ficha);
     salvarAgora(nova);
     if ($('#personagens').open) $('#personagens').close();
     trocarPara(nova);
     irPara('ficha');
     toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada como personagem novo`, 'sucesso');
+    if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info'), 1800);
   } catch (e) {
     toast(`Não consegui importar: ${e.message}`, 'erro');
   } finally {

@@ -230,3 +230,6 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
 #rg-texto small.ativa { color: var(--destaque); font-weight: 600; font-size: var(--t-legenda); margin-left: 6px; }
 button.tag.todas { font: inherit; cursor: pointer; }
 #rg-texto ul { list-style: disc; }
+
+/* Link "Buscar descrição" nas características: área de toque de 40 px. */
+.dica.abaixo a { display: inline-flex; align-items: center; min-height: 40px; }

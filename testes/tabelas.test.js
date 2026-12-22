@@ -101,6 +101,16 @@ test('toda classe e raça tem descrição', async () => {
   for (const r of RACAS.filter((x) => x.id !== 'outra')) assert.ok(descricaoRegra('raca', r.id), r.id);
 });
 
+test('todo antecedente do guia tem descrição', async () => {
+  const { descricaoAntecedente } = await import('../js/dados/descricoes-regras.js');
+  const { readFileSync } = await import('node:fs');
+  const nomes = readFileSync(new URL('../data/guia-criacao.json', import.meta.url), 'utf8').split('\n')
+    .filter((l) => l.includes('"antecedente"')).map((l) => JSON.parse(l.replace(/,\s*$/, '').replace(/^\[/, '')).nome);
+  assert.equal(nomes.length, 13);
+  for (const n of nomes) assert.ok(descricaoAntecedente(n), n);
+  assert.equal(descricaoAntecedente('  nobre '), descricaoAntecedente('Nobre'));
+  assert.equal(descricaoAntecedente('Inexistente'), '');
+
 test('Cavaleiro Arcano e Trapaceiro Arcano conjuram como um terço de conjurador (INT)', async () => {
   const { aplicarSubclasseConjuradora } = await import('../js/abas/ficha.js');
   const { novaClasse, nivelConjurador, espacosPorNivel } = await import('../js/regras.js');

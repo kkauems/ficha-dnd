@@ -212,6 +212,8 @@
 {"id":"arma-sopro","raca":"draconato","nome":"Arma de Sopro","min":1,"max":1,"recarga":"curto"},
 {"id":"resistencia-implacavel","raca":"meio-orc","nome":"Resistência Implacável","min":1,"max":1,"recarga":"longo"},
 {"id":"repreensao-infernal","raca":"tiefling","nome":"Legado Infernal: Repreensão Infernal","min":3,"max":1,"recarga":"longo"},
-{"id":"escuridao-infernal","raca":"tiefling","nome":"Legado Infernal: Escuridão","min":5,"max":1,"recarga":"longo"}
+{"id":"escuridao-infernal","raca":"tiefling","nome":"Legado Infernal: Escuridão","min":5,"max":1,"recarga":"longo"},
+{"id":"fogo-fadas-drow","raca":"drow","nome":"Magia Drow: Fogo das Fadas","min":3,"max":1,"recarga":"longo"},
+{"id":"escuridao-drow","raca":"drow","nome":"Magia Drow: Escuridão","min":5,"max":1,"recarga":"longo"}
 ]
 }

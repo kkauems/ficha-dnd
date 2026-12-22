@@ -17,11 +17,17 @@
 ],
 "racas":[
 {"id":"anao-colina","nome":"Anão da Colina","desloc":"7,5 m","bonus":{"con":2,"sab":1},"idiomas":"Comum, Anão","tracos":["Visão no Escuro (18 m)","Resiliência Anã","Treinamento Anão em Combate","Proficiência com Ferramentas","Especialização em Rochas","Tenacidade Anã (+1 PV por nível)"]},
+{"id":"anao-montanha","nome":"Anão da Montanha","desloc":"7,5 m","bonus":{"for":2,"con":2},"idiomas":"Comum, Anão","tracos":["Visão no Escuro (18 m)","Resiliência Anã","Treinamento Anão em Combate","Proficiência com Ferramentas","Especialização em Rochas","Treinamento Anão em Armaduras (leves e médias)"]},
 {"id":"alto-elfo","nome":"Alto Elfo","desloc":"9 m","bonus":{"des":2,"int":1},"idiomas":"Comum, Élfico e mais um","tracos":["Visão no Escuro (18 m)","Sentidos Aguçados (proficiência em Percepção)","Ancestralidade Feérica","Transe","Treinamento Élfico com Armas","Truque (um truque de mago, usa INT)"]},
+{"id":"elfo-floresta","nome":"Elfo da Floresta","desloc":"10,5 m","bonus":{"des":2,"sab":1},"idiomas":"Comum, Élfico","tracos":["Visão no Escuro (18 m)","Sentidos Aguçados (proficiência em Percepção)","Ancestralidade Feérica","Transe","Treinamento Élfico com Armas","Pés Ligeiros (10,5 m)","Máscara da Natureza"]},
+{"id":"drow","nome":"Drow","desloc":"9 m","bonus":{"des":2,"car":1},"idiomas":"Comum, Élfico","tracos":["Visão no Escuro Superior (36 m)","Sentidos Aguçados (proficiência em Percepção)","Ancestralidade Feérica","Transe","Sensibilidade à Luz do Sol","Magia Drow","Treinamento Drow com Armas"]},
 {"id":"halfling-pes-leves","nome":"Halfling Pés-Leves","desloc":"7,5 m","bonus":{"des":2,"car":1},"idiomas":"Comum, Halfling","tracos":["Sortudo","Bravura","Agilidade Halfling","Furtividade Natural"]},
+{"id":"halfling-robusto","nome":"Halfling Robusto","desloc":"7,5 m","bonus":{"des":2,"con":1},"idiomas":"Comum, Halfling","tracos":["Sortudo","Bravura","Agilidade Halfling","Resiliência de Halfling Robusto"]},
 {"id":"humano","nome":"Humano","desloc":"9 m","bonus":{"for":1,"des":1,"con":1,"int":1,"sab":1,"car":1},"idiomas":"Comum e mais um","tracos":[]},
+{"id":"humano-variante","nome":"Humano Variante","desloc":"9 m","bonus":{},"escolha":2,"idiomas":"Comum e mais um","tracos":["Perícia (uma perícia à escolha)","Talento (um talento à escolha)"]},
 {"id":"draconato","nome":"Draconato","desloc":"9 m","bonus":{"for":2,"car":1},"idiomas":"Comum, Dracônico","tracos":["Ancestralidade Dracônica","Arma de Sopro","Resistência a Dano"]},
 {"id":"gnomo-rochas","nome":"Gnomo das Rochas","desloc":"7,5 m","bonus":{"int":2,"con":1},"idiomas":"Comum, Gnômico","tracos":["Visão no Escuro (18 m)","Esperteza Gnômica","Conhecimento de Artífice","Engenhoqueiro"]},
+{"id":"gnomo-floresta","nome":"Gnomo da Floresta","desloc":"7,5 m","bonus":{"int":2,"des":1},"idiomas":"Comum, Gnômico","tracos":["Visão no Escuro (18 m)","Esperteza Gnômica","Ilusionista Nato (Ilusão Menor, usa INT)","Falar com Pequenos Animais"]},
 {"id":"meio-elfo","nome":"Meio-Elfo","desloc":"9 m","bonus":{"car":2},"escolha":2,"idiomas":"Comum, Élfico e mais um","tracos":["Visão no Escuro (18 m)","Ancestralidade Feérica","Versatilidade em Perícias (2 perícias)"]},
 {"id":"meio-orc","nome":"Meio-Orc","desloc":"9 m","bonus":{"for":2,"con":1},"idiomas":"Comum, Orc","tracos":["Visão no Escuro (18 m)","Ameaçador (proficiência em Intimidação)","Resistência Implacável","Ataques Selvagens"]},
 {"id":"tiefling","nome":"Tiefling","desloc":"9 m","bonus":{"int":1,"car":2},"idiomas":"Comum, Infernal","tracos":["Visão no Escuro (18 m)","Resistência Infernal (fogo)","Legado Infernal"]}
