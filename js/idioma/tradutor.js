@@ -13,8 +13,10 @@ async function ler(nome) {
 }
 
 export async function ligarTraducao() {
-  const [tela, jogo, padroes] = await Promise.all(ARQUIVOS.map(ler));
-  const traduzir = criarTradutor({ ...jogo, ...tela }, padroes);
+  // As descrições do jogo (en-conteudo) são o arquivo grande: sem ele, a tela segue em inglês.
+  const [tela, jogo, padroes, conteudo] = await Promise.all(
+    [...ARQUIVOS.map(ler), ler('conteudo').catch(() => ({}))]);
+  const traduzir = criarTradutor({ ...conteudo, ...jogo, ...tela }, padroes);
   const feitos = new WeakMap(); // nó de texto -> o que escrevemos nele
 
   const pulado = (el) => !el || el.closest(PULAR);

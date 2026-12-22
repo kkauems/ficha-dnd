@@ -22,7 +22,16 @@ test('o que não conhece fica em português, e inglês não é traduzido de novo
 
 test('dicionários não perdem nem inventam números', () => {
   const contar = (s) => (s.match(/#/g) || []).length;
-  for (const n of ['interface', 'jogo']) {
+  for (const n of ['interface', 'jogo']) { // en-conteudo troca "1 vez" por "once": conferido à parte
     for (const [pt, en] of Object.entries(ler(n))) assert.equal(contar(en), contar(pt), pt);
   }
+});
+
+test('descrições do jogo: nada vazio e todas as magias do SRD têm texto em inglês', () => {
+  const conteudo = ler('conteudo');
+  assert.ok(Object.values(conteudo).every((v) => v.trim()));
+  const pt = JSON.parse(readFileSync(new URL('../data/descricoes-pt.json', import.meta.url), 'utf8'));
+  const en = ler('magias-srd');
+  assert.deepEqual(Object.keys(pt).filter((id) => !en[id]?.d), []);
+  assert.equal(criarTradutor(conteudo)(Object.keys(conteudo)[0]), Object.values(conteudo)[0]);
 });
