@@ -96,9 +96,11 @@ export const mestre = {
   },
   encerrar: (q, s) => apagarSala(q, s.sala, s.codigo),
   /** aoGrupo([{conta, resumo (texto), em}]) e aoRolagens(lista, secretas) a cada mudança. Devolve a função que para de ouvir. */
-  ouvir(q, s, { aoGrupo, aoRolagens, aoErro }) {
+  ouvir(q, s, { aoGrupo, aoRolagens, aoServidor, aoErro }) {
     const parar = [
+      V.onSnapshot(sala(q, s.sala), { includeMetadataChanges: true }, (d) => aoServidor(!d.metadata.fromCache), aoErro),
       V.onSnapshot(V.collection(q.db, 'salas', s.sala, 'jogadores'), (r) => {
+        if (r.empty && r.metadata.fromCache) return; // sem resposta do servidor não quer dizer que todos saíram
         aoGrupo(r.docs.map((d) => ({ conta: d.id, resumo: String(d.data().resumo || ''), em: Number(d.data().em) || 0 })));
       }, aoErro),
       ouvirRolagens(q, s.sala, 'rolagens', (l) => aoRolagens(l, false), aoErro),
@@ -128,13 +130,13 @@ export const jogador = {
   },
   /** aoEstado(texto, em) a cada mudança da mesa; aoMapa(texto) a cada mudança do mapa;
    *  aoRolagens(lista) a cada rolagem à vista da mesa; aoPedidos(texto) a cada pedido do mestre; aoSair() quando o mestre encerra ou tira a pessoa. */
-  ouvir(q, id, { aoEstado, aoMapa, aoRolagens, aoPedidos, aoSair, aoErro }) {
+  ouvir(q, id, { aoEstado, aoMapa, aoRolagens, aoPedidos, aoSair, aoServidor, aoErro }) {
     let saiu = false;
     const sair = () => { if (!saiu) { saiu = true; parar.forEach((f) => f()); aoSair(); } };
     // Resposta só do cache não prova que o documento sumiu: espera a do servidor.
     const falhou = (e) => (e.code === 'permission-denied' ? sair() : aoErro(e));
     const parar = [
-      V.onSnapshot(sala(q, id, 'jogadores', q.uid), { includeMetadataChanges: true }, (d) => { if (!d.exists() && !d.metadata.fromCache) sair(); }, falhou),
+      V.onSnapshot(sala(q, id, 'jogadores', q.uid), { includeMetadataChanges: true }, (d) => { aoServidor(!d.metadata.fromCache); if (!d.exists() && !d.metadata.fromCache) sair(); }, falhou),
       V.onSnapshot(sala(q, id, 'estado', 'mesa'), (d) => { if (d.exists()) aoEstado(String(d.data().dados || ''), Number(d.data().em) || 0); }, falhou),
       V.onSnapshot(sala(q, id, 'estado', 'mapa'), (d) => { if (d.exists()) aoMapa(String(d.data().dados || '')); }, falhou),
       ouvirRolagens(q, id, 'rolagens', aoRolagens, falhou),

@@ -2,6 +2,7 @@
 // e recebe PV, CA e condições de quem entrou. O cartão da tela fica em js/mestre/cartao-sessao.js.
 // O mestre só lê a ficha dos jogadores: aqui não existe caminho de volta para ela.
 import { toast } from '../interface.js';
+import { anunciar } from '../ui/anunciar.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva } from '../nuvem/conta.js';
 import { lerResumo, montarPublico } from '../sessao/publico.js';
@@ -16,6 +17,7 @@ import { abrirRolagens, esquecerRolagens, receberRolagens } from './ao-vivo-rola
 import { abrirPedidos, entraram, esquecerPedidos } from './ao-vivo-pedidos.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 import { anunciarSessao } from './convite.js';
+import { vigiarRede } from '../sessao/conexao.js';
 
 const CHAVE = 'ficha-dnd:sessao-mestre';
 const TR = () => import('../nuvem/tempo-real.js');
@@ -24,11 +26,12 @@ const TR = () => import('../nuvem/tempo-real.js');
  * fase: fechada | abrindo | aberta. sess (guardada no aparelho): { sala, codigo, expira, entrada, camp, nome,
  * opcoes, ligacoes: {conta: uid do cartão do Grupo}, vistos: [uids de inimigos que já passaram pelo combate] }
  */
-export const AV = { fase: 'fechada', sess: null, participantes: [], msg: '', aberto: true };
+export const AV = { fase: 'fechada', sess: null, participantes: [], msg: '', aberto: true, semRede: false };
 let q = null;
 let parar = null;
 let ultimo = '';
 let timer = null;
+let rede = null;
 
 export const sessaoDaqui = () => (AV.sess && AV.sess.camp === M.camp?.id ? AV.sess : null);
 const guardar = () => (AV.sess ? gravar(CHAVE, AV.sess) : localStorage.removeItem(CHAVE));
@@ -142,6 +145,8 @@ function esquecer(msg = '') {
   clearTimeout(timer);
   parar?.();
   parar = null;
+  rede?.parar();
+  rede = null;
   ultimo = '';
   esquecerMapa();
   esquecerRolagens();
@@ -159,8 +164,15 @@ async function ligarNaNuvem() {
     sess, guardar, enviar: (conta, texto) => tr.mestre.avisar(q, sess, conta, texto),
     imagem: (id, dados) => tr.mestre.mostrarImagem(q, sess, id, dados), tirarImagem: (id) => tr.mestre.tirarImagem(q, sess, id),
   });
+  rede?.parar();
+  rede = vigiarRede((semRede) => {
+    AV.semRede = semRede;
+    anunciar(semRede ? 'Sem internet' : 'A internet voltou');
+    redesenhar();
+  });
   parar = tr.mestre.ouvir(q, AV.sess, {
     aoGrupo: receber,
+    aoServidor: (ok) => rede?.servidor(ok),
     aoRolagens: receberRolagens,
     // Sala apagada: a sessão foi encerrada em outro aparelho.
     aoErro: (e) => { if (e.code === 'permission-denied') { esquecer('Esta sessão foi encerrada.'); redesenhar(); } else falhou(e); },

@@ -2499,5 +2499,9 @@
 "#º nível, necromancia": "level #, necromancy",
 "Truque de necromancia": "Necromancy cantrip",
 "#º nível, transmutação": "level #, transmutation",
-"Truque de transmutação": "Transmutation cantrip"
+"Truque de transmutação": "Transmutation cantrip",
+"Sem internet": "Offline",
+"A internet voltou": "Back online",
+"Sem internet. A mesa pode estar atrasada; o que você fizer vai quando a conexão voltar.": "Offline. The table may be out of date; what you do will be sent when the connection is back.",
+"Sem internet. Conecte o aparelho e toque em Entrar de novo.": "Offline. Connect your device and tap Join again."
 }

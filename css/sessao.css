@@ -133,3 +133,6 @@ p.m-info { display: block; }
 .mapa-cartao > .mv-mapa { margin: 0; }
 .mv-mapa .link { margin-left: var(--e-2); }
 .mv-escondidos { margin: 0 0 var(--e-2); font-size: var(--t-corpo-p); color: var(--suave); }
+
+/* Falha ou queda de internet na sessão: sempre com a frase, a cor só chama o olho. */
+.dica.erro { color: var(--aviso); }
