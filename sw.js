@@ -36,7 +36,7 @@ const ARQUIVOS = {
   './data/ferramentas.json': 'f242f01c9c',
   './data/guia-criacao.json': '8875af349a',
   './data/habilidades.json': 'd0c4307fdb',
-  './data/idioma/en-interface.json': '4eb951f275',
+  './data/idioma/en-interface.json': '0007302ea7',
   './data/idioma/en-jogo.json': 'd9a6d131ea',
   './data/idioma/en-padroes.json': '0d56f3c251',
   './data/itens-comuns.json': 'c9cceb8266',
