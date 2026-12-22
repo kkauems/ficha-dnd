@@ -49,7 +49,7 @@ quandoTrocarFicha(() => { lembranca = { chave: '', colunas: new Map() }; });
 
 const colunasDe = (painel) => (TELA.matches && painel ? quantasColunas(painel.clientWidth) : 1);
 
-/** Divide em colunas cada sequência de cartões. O que não é cartão (dicas, filtros) segue na largura toda. */
+/** Divide em colunas cada sequência de cartões. O que não é cartão (dicas, filtros) e o cartão .larga seguem na largura toda. */
 export function emColunas(painel) {
   colunasAtuais = colunasDe(painel);
   $$(':scope > section.cartao', painel).forEach((sec, i) => { sec.dataset.pos = i; });
@@ -77,7 +77,7 @@ export function emColunas(painel) {
     seguidos = [];
   };
   for (const el of [...painel.children]) {
-    if (el.matches('section.cartao')) seguidos.push(el); else fechar();
+    if (el.matches('section.cartao:not(.larga)')) seguidos.push(el); else fechar();
   }
   fechar();
 }

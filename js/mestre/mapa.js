@@ -10,6 +10,7 @@ import { mudou } from './dados.js';
 import { ordenados } from './entradas.js';
 import { carregarMonstros } from './folha.js';
 import { botaoArea, htmlArea } from './area.js';
+import { linhaMapaAoVivo } from './cartao-sessao.js';
 
 const est = { ferramenta: 'mover', zoom: 1, ajustes: false, amplo: false, ocupado: false };
 export const mapaAtual = () => M.camp.combate.mapa;
@@ -94,6 +95,7 @@ export function cartaoMapa(vez, sel) {
     <section class="cartao mapa-cartao">
       <h2>Mapa ${trocaVisao()}</h2>
       ${barra(mapa)}
+      ${linhaMapaAoVivo()}
       ${htmlMapa(mapa, lista, op)}
       ${foraDoMapa.length ? `
       <div class="mapa-bandeja">

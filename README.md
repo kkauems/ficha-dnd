@@ -20,7 +20,7 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Itens mágicos: o bônus de ataque e dano vale em todos os ataques, em nenhum ou só nos marcados (dá para marcar no item ou no próprio ataque)
 - Busca (lupa acima do botão de dados, ou tecla /): procura no personagem aberto, inclusive nos seus textos (diário, NPCs, história, notas), e leva direto ao lugar; magias que você ainda não tem aparecem num grupo à parte
 - Compartilhar a ficha por link ou QR code (Mais → Backup): a ficha vai comprimida no próprio link, sem servidor; QR code gerado com [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT)
-- Sessão ao vivo: o mestre abre a sessão e passa um código de 4 letras; os jogadores acompanham rodada, vez, condições e PV do grupo no celular, e o mestre vê PV, CA e condições de todos. Usa o plano gratuito do Firebase e só funciona com internet; o resto do app continua funcionando sem
+- Sessão ao vivo: o mestre abre a sessão e passa um código de 4 letras; os jogadores acompanham rodada, vez, condições e PV do grupo no celular, e o mestre vê PV, CA e condições de todos. O mapa do mestre também aparece para eles, sem o que está na névoa. Usa o plano gratuito do Firebase e só funciona com internet; o resto do app continua funcionando sem
 - Diário de campanha por personagem (Aventura → Diário, com as anotações gerais): sessões, missões abertas e concluídas, NPCs com atitude e busca
 - Descrição das magias do SRD em português com um toque, sem sair do app (tradução livre do SRD 5.1, com tabelas e listas)
 - Escolhas de classe e raça com pré-requisitos: invocações, Dádiva do Pacto, metamagia, estilos de luta, manobras, inimigo favorito, totens, disciplinas, infusões, ancestralidade dracônica...
@@ -78,6 +78,8 @@ mkdir -p /tmp/srd && cd /tmp/srd
 for f in Spells Levels; do curl -sO https://raw.githubusercontent.com/5e-bits/5e-database/main/src/2014/en/5e-SRD-$f.json; done
 python3 ferramentas/gerar_srd.py /tmp/srd data
 python3 ferramentas/gerar_magias_extra.py /tmp/srd/5e-SRD-Spells.json data  # dano e descrições das magias
+python3 ferramentas/gerar_monstros.py /tmp/srd/5e-SRD-Monsters.json data/monstros.json  # lista curta das criaturas
+python3 ferramentas/gerar_fichas.py /tmp/srd/5e-SRD-Monsters.json data/monstros-fichas.json  # fichas completas em português
 ```
 
 ## Créditos

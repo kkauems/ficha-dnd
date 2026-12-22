@@ -5,9 +5,11 @@ import { toast } from '../interface.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva } from '../nuvem/conta.js';
 import { lerResumo, montarPublico } from '../sessao/publico.js';
+import { comNevoa, mapaAparece } from '../sessao/mapa.js';
 import { M } from './estado.js';
 import { lerJSON, gravar, pjNovo, salvarCamp } from './dados.js';
 import { ordenados } from './entradas.js';
+import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
 
 const CHAVE = 'ficha-dnd:sessao-mestre';
 const TR = () => import('../nuvem/tempo-real.js');
@@ -143,16 +145,18 @@ function agendar() {
 async function publicar() {
   const s = sessaoDaqui();
   if (!s || AV.fase !== 'aberta') return;
-  const dados = JSON.stringify(montarPublico({
-    nome: M.camp.nome, combate: M.camp.combate, ordem: ordenados(), participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes,
-  }));
-  if (dados === ultimo) return;
+  const { nome, combate } = M.camp;
+  const ordem = mapaAparece(combate, s.opcoes.mapa) ? comNevoa(combate.mapa, ordenados()) : ordenados();
+  const dados = JSON.stringify(montarPublico({ nome, combate, ordem, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
+  const mudou = dados !== ultimo;
   ultimo = dados;
   try {
-    const expira = await (await TR()).mestre.publicar(q, s, dados);
+    const tr = await TR();
+    const [mapa, expira] = await Promise.all([publicarMapa(tr, q, s, ordem, contaDoCartao), mudou ? tr.mestre.publicar(q, s, dados) : s.expira]);
     if (expira !== s.expira) { s.expira = expira; guardar(); }
-    if (AV.msg) { AV.msg = ''; redesenhar(); }
+    if ((mapa || mudou) && AV.msg) { AV.msg = ''; redesenhar(); }
   } catch (e) {
+    if (AV.sess !== s) return; // encerrada enquanto publicava
     ultimo = '';
     falhou(e);
   }
@@ -175,6 +179,7 @@ function esquecer(msg = '') {
   parar?.();
   parar = null;
   ultimo = '';
+  esquecerMapa();
   Object.assign(AV, { fase: 'fechada', sess: null, participantes: [], recebeu: false, msg });
   guardar();
 }
@@ -202,7 +207,7 @@ export async function abrir() {
     q = await tr.quem({ google: true });
     const s = await tr.mestre.abrir(q, { campanha: M.camp.id, nome: M.camp.nome.slice(0, 100) });
     AV.sess = {
-      camp: M.camp.id, opcoes: { grupo: 'exato', inimigos: 'aprox' }, ligacoes: {},
+      camp: M.camp.id, opcoes: { grupo: 'exato', inimigos: 'aprox', mapa: 'combate' }, ligacoes: {},
       vistos: M.camp.combate.lista.filter((x) => x.tipo === 'mon').map((x) => x.uid),
       ...(antes?.sala === s.sala ? antes : {}), ...s,
     };
