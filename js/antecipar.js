@@ -6,9 +6,9 @@ if (!navigator.serviceWorker?.controller) {
   const MODULOS = [
     'app', 'idioma/iniciar', 'idioma/preferencia', 'regras', 'dados/carregar', 'dados/subclasses', 'guia',
     'icones', 'guia-regras', 'efeitos', 'interface', 'ui/anunciar', 'mestre', 'mestre/combate', 'nucleo/sinais',
-    'nucleo/utilidades', 'mestre/estado', 'mestre/dados', 'mapa/regras', 'mestre/cenas-regras', 'proprio/formato',
-    'proprio/acervo', 'nucleo/ids', 'mestre/entradas', 'mestre/cartao-sessao', 'nuvem/config', 'nuvem/conta',
-    'nuvem/firebase', 'nuvem/sincronia', 'armazenamento', 'proprio/usados', 'sessao/mapa', 'mestre/ao-vivo',
+    'nucleo/utilidades', 'mestre/estado', 'mestre/dados', 'mapa/regras', 'mestre/cenas-regras', 'sessao/mapa',
+    'proprio/formato', 'proprio/acervo', 'nucleo/ids', 'mestre/entradas', 'mestre/cartao-sessao', 'nuvem/config',
+    'nuvem/conta', 'nuvem/firebase', 'nuvem/sincronia', 'armazenamento', 'proprio/usados', 'mestre/ao-vivo',
     'sessao/publico', 'mestre/registro-texto', 'mestre/diario', 'mestre/desenho', 'idioma/original', 'ui/foco',
     'mestre/encontros', 'dados/xp-nd', 'mestre/ao-vivo-mapa', 'mapa/imagem', 'mestre/ao-vivo-rolagens',
     'dados-rolagem/mesa', 'nucleo/acoes', 'sessao/minhas-rolagens', 'sessao/rolagens', 'mestre/anotar-rolagem',

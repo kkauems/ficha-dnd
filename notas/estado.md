@@ -194,6 +194,8 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Preparação da sessão com cenas (22/12/2026)
 - Cada cena da Preparação guarda anotações, registros do Mundo (`npcs`), um encontro da sessão e um mapa próprio (`mapa`); a ordem muda com "Antes"/"Depois". Roteiro em jogo: cartão da sessão na Mesa (computador) e no alto do Combate (celular). Código: js/mestre/cenas.js, cenas-regras.js, roteiro.js e imagens.js. Teste: testes/cenas.test.js.
 - O mapa da mesa lembra a cena (`combate.mapa.cena`) e volta para ela a cada gravação. Imagem de mapa só é apagada quando nenhuma mesa ou cena usa. Backup e conta Google levam as imagens das cenas. Regras do Firestore não mudaram.
+- Sessão ao vivo e conta Google com mapas de cena testadas no emulador (testes/firestore/cenas-navegador.js). Trocar de cena no meio do combate deixa escondido quem estava na névoa.
+
 - Não testado: sessão ao vivo e sincronização com a conta Google usando mapas de cena.
 
 ## Primeiros passos (22/12/2026)
