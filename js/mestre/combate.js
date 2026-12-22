@@ -12,6 +12,7 @@ import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { cartaoRoteiro } from './roteiro.js';
 import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
+import { cartaoFeito } from './feito.js';
 
 export { ordenados, fora };
 
@@ -45,6 +46,7 @@ function abaCombate() {
   return `
     ${cartaoAgora()}
     ${cartaoAcoes()}
+    ${cartaoFeito()}
     ${lista.length ? `<section class="cartao">
       <h2>Ordem de iniciativa <small>${lista.length}</small></h2>
       <ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>
