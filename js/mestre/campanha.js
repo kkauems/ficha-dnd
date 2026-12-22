@@ -5,7 +5,9 @@ import { ic } from '../icones.js';
 import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
 import { CH_INDICE, CH_ATUAL, CH_MODO, chCamp, gravar, indice, normalizarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
 import { nivelMedio } from './encontros.js';
+import { cartaoAcessibilidade } from '../abas/acessibilidade.js';
 import { apagarImagem, guardarTexto, textoDaImagem } from '../mapa/imagem.js';
+import { apagarSalaDe } from './convite.js';
 
 export const ativo = () => Boolean(M.camp);
 export const nomeCampanha = () => M.camp?.nome || '';
@@ -59,6 +61,7 @@ function abaCampanha() {
         <button type="button" class="botao" data-m="importar">Importar</button>
       </div>
     </section>
+    ${cartaoAcessibilidade()}
     <section class="cartao">
       <h2>Sair do modo mestre</h2>
       <button type="button" class="botao largo destaque" data-m="sair">Voltar para as fichas</button>
@@ -106,10 +109,11 @@ acao('sair', () => {
 acao('regras', () => M.ctx.abrirRegraCondicao());
 acao('regra', (alvo) => M.ctx.abrirRegraCondicao(alvo.dataset.id));
 acao('excluir-campanha', async () => {
-  const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: 'O grupo e o combate desta campanha serão apagados deste aparelho. Exporte antes se quiser guardar.' });
+  const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: `O grupo e o combate desta campanha serão apagados deste aparelho. Exporte antes se quiser guardar.${M.camp.mesa ? ' As fichas que os jogadores ligaram a ela saem da nuvem; as deles não mudam.' : ''}` });
   if (!ok) return;
-  const id = M.camp.id;
+  const { id } = M.camp;
   apagarImagem(M.camp.combate.mapa?.fundo);
+  apagarSalaDe(M.camp);
   sair();
   localStorage.removeItem(chCamp(id));
   gravar(CH_INDICE, indice().filter((x) => x !== id));

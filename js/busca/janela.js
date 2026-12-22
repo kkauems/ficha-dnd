@@ -7,6 +7,7 @@ import { ajustarAltura } from '../nucleo/campos.js';
 import { descricoesSRD, carregarDescricoes } from '../magias/descricao.js';
 import { alternarCartao } from '../ui/cartoes.js';
 import * as Mestre from '../mestre.js';
+import { anunciarContagem } from '../ui/anunciar.js';
 import { semAcento, procurar, trechoBusca, GRUPOS_BUSCA } from './indice.js';
 
 // A mesma janela procura na ficha ou, no modo mestre, na campanha (js/mestre/busca.js).
@@ -33,6 +34,7 @@ function desenharBusca() {
     return;
   }
   resultadosBusca = procurar(termo, modo === NA_CAMPANHA ? Mestre.indiceBusca() : undefined);
+  anunciarContagem(resultadosBusca.length);
   if (!resultadosBusca.length) {
     caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” ${modo.onde}.</p>`;
     return;

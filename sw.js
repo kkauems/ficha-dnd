@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v139';
+const VERSAO = 'ficha-v141';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const ARQUIVOS = [
   './css/mapa.css',
   './css/criatura.css',
   './css/sessao.css',
+  './css/acessibilidade.css',
   './js/app.js',
   './js/regras.js',
   './js/armazenamento.js',
@@ -178,7 +179,7 @@ const ARQUIVOS = [
   './js/mestre/diario.js',
   './js/mestre/campanha.js',
   './js/mestre/eventos.js',
-  './js/mestre/ao-vivo.js', './js/mestre/ao-vivo-mapa.js',
+  './js/mestre/ao-vivo.js', './js/mestre/ao-vivo-mapa.js', './js/mestre/convite.js', './js/mestre/cartao-convite.js', './js/mestre/ligacoes.js',
   './js/mestre/cartao-sessao.js',
   './js/mestre/entradas.js',
   './js/mestre/area.js',
@@ -200,13 +201,17 @@ const ARQUIVOS = [
   './js/pdf/preparar.js',
   './js/nuvem/conta.js',
   './js/nuvem/ui.js',
-  './js/nuvem/tempo-real.js', // o SDK dele (js/vendor/firebase-vivo.js) só baixa para quem usa a sessão, que já precisa de internet
+  './js/nuvem/tempo-real.js', './js/nuvem/identidade.js', './js/nuvem/salas.js', './js/nuvem/campanha.js', // o SDK dele (js/vendor/firebase-vivo.js) só baixa para quem usa a sessão, que já precisa de internet
   './js/sessao/publico.js',
-  './js/sessao/jogador.js', './js/sessao/mapa-jogador.js', './js/sessao/mapa.js',
-  './js/abas/sessao.js', './js/abas/sessao-mapa.js',
+  './js/sessao/jogador.js', './js/sessao/mapa-jogador.js', './js/sessao/mapa.js', './js/sessao/campanhas.js',
+  './js/abas/sessao.js', './js/abas/sessao-mapa.js', './js/abas/sessao-campanhas.js',
   './js/vendor/firebase.js',
   './js/vendor/firebase-comum.js',
   './js/tema.js',
+  './js/nucleo/sinais.js',
+  './js/ui/anunciar.js',
+  './js/ui/foco.js',
+  './js/abas/acessibilidade.js',
   './js/recorte.js',
   './fontes/alegreya.woff2',
   './fontes/alegreya-sans-400.woff2',

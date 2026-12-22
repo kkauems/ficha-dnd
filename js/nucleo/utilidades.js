@@ -50,3 +50,8 @@ export function limitarNumero(valor, { min = '', max = '', inteiro = false } = {
 
 /** Hora do aparelho para as notas da sessão: "20:41". */
 export const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+/** "agora há pouco", "há 12 min" ou a data e a hora. */
+export function haQuanto(ms) {
+  const min = Math.round((Date.now() - ms) / 60000);
+  return min < 1 ? 'agora há pouco' : min < 60 ? `há ${min} min` : new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+}

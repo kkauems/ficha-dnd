@@ -161,6 +161,3 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .mm-links .link, .mm-cenas label, .mm-irmaos button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .mm-card, .mm-barra i { transition: none; } }
-
-/* Só para leitores de tela. */
-.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

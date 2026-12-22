@@ -1,4 +1,5 @@
 // Janelas (folhas): descem animadas ao fechar e, ao fechar a última, a página volta para onde estava.
+import { lembrarFoco, prepararAbas } from './foco.js';
 
 let rolagemAntesDaJanela = null;
 /** A pessoa mudou de lugar (outra aba, outra tela): não volta para a rolagem de antes da janela. */
@@ -29,6 +30,8 @@ HTMLDialogElement.prototype.showModal = function abrirAnimado() {
   }
   // Guarda onde a página estava: no iPhone o teclado de um campo da janela rola a página por baixo.
   if (!document.querySelector('dialog[open]')) rolagemAntesDaJanela = window.scrollY;
+  this._devolverFoco = lembrarFoco();
+  prepararAbas(this);
   return abrirNativo.call(this);
 };
 // Ao fechar a última janela, a página volta para onde estava antes de abrir.
@@ -38,6 +41,11 @@ document.addEventListener('close', (ev) => {
   const y = rolagemAntesDaJanela;
   rolagemAntesDaJanela = null;
   if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}, true);
+// O botão que abriu a janela pode ter sido redesenhado: o foco volta para o novo.
+document.addEventListener('close', (ev) => {
+  const dlg = ev.target;
+  if (dlg instanceof HTMLDialogElement) setTimeout(() => { dlg._devolverFoco?.(); dlg._devolverFoco = null; }, 0);
 }, true);
 // Botões de formulário method="dialog" e a tecla Esc também passam pela animação.
 document.addEventListener('submit', (ev) => {

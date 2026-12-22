@@ -1,83 +1,20 @@
 // Salas em tempo real no Firestore: a sessão do mestre e quem entrou nela. Só conversa com a nuvem;
 // o que vai em cada documento é decidido em js/sessao/publico.js, e quem pode o quê, em firestore.rules.
 // O SDK com tempo real (js/vendor/firebase-vivo.js) só é baixado quando alguém abre ou entra numa sessão.
-import { CONFIG_FIREBASE } from './config.js';
-import * as FB from './firebase.js';
-import { novoCodigo } from '../sessao/publico.js';
+import { identidade } from './identidade.js';
+import { achar, apagarDaPessoa, apagarSala, codigoLivre, novaSala, porta, sairDaSala, sala } from './salas.js';
+
+export { motivo } from './identidade.js';
 
 const HORA = 3600000;
 const VALE = 12 * HORA; // sem uso, a sessão vence sozinha; cada mudança renova
 let V = null; // SDK com tempo real
-let convidado = null; // segunda conexão, para o login anônimo não se misturar com a conta Google
 
-const erro = (codigo) => Object.assign(new Error(codigo), { code: codigo });
-
-/**
- * Quem está falando com a nuvem. Com conta Google aberta, é ela. Sem conta, o jogador entra como
- * convidado (login anônimo); o mestre precisa da conta (`google: true` lança 'sem-conta').
- */
-export async function quem({ google = false, via = '' } = {}) {
-  const [sdk, vivo] = await Promise.all([FB.iniciar(), V || import('../vendor/firebase-vivo.js')]);
+/** Ver identidade(): com conta Google é ela; sem conta, convidado; o mestre passa `google: true`. */
+export async function quem(op) {
+  const [eu, vivo] = await Promise.all([identidade(op), V || import('../vendor/firebase-vivo.js')]);
   V = vivo;
-  const { app, auth } = FB.conexao();
-  await auth.authStateReady();
-  if (auth.currentUser && via !== 'convidado') return { uid: auth.currentUser.uid, via: 'google', db: V.getFirestore(app) };
-  if (google || via === 'google') throw erro('sem-conta');
-  if (!convidado) {
-    const outro = sdk.initializeApp(CONFIG_FIREBASE, 'convidado');
-    convidado = { app: outro, auth: sdk.getAuth(outro) };
-  }
-  await convidado.auth.authStateReady();
-  if (!convidado.auth.currentUser) await sdk.signInAnonymously(convidado.auth);
-  return { uid: convidado.auth.currentUser.uid, via: 'convidado', db: V.getFirestore(convidado.app) };
-}
-
-/** O motivo do erro em português, para mostrar na tela. */
-export function motivo(e) {
-  const c = String(e?.code || '');
-  if (c === 'permission-denied') return 'as regras novas do Firestore ainda não foram publicadas no Firebase';
-  if (/admin-restricted-operation|operation-not-allowed/.test(c)) return 'o login anônimo ainda não está ligado no Firebase. Entre com sua conta Google nos Ajustes e tente de novo';
-  if (c === 'unavailable' || /network/.test(c) || !navigator.onLine || /fetch|import/i.test(e?.message)) return 'sem internet';
-  return e?.message || c;
-}
-
-const sala = (q, id, ...resto) => V.doc(q.db, 'salas', id, ...resto);
-const porta = (q, codigo) => V.doc(q.db, 'codigos', codigo);
-const COLECOES = ['jogadores', 'estado', 'fichas', 'rolagens', 'segredos', 'avisos', 'imagens', 'conteudo'];
-const DA_PESSOA = ['jogadores', 'fichas', 'rolagens', 'segredos', 'avisos'];
-
-async function apagarSala(q, id, codigo) {
-  const listas = await Promise.all(COLECOES.map((c) => V.getDocs(V.collection(q.db, 'salas', id, c))));
-  const refs = listas.flatMap((l) => l.docs.map((d) => d.ref));
-  while (refs.length > 400) {
-    const parte = V.writeBatch(q.db);
-    refs.splice(0, 400).forEach((r) => parte.delete(r));
-    await parte.commit();
-  }
-  const lote = V.writeBatch(q.db);
-  refs.forEach((r) => lote.delete(r));
-  lote.delete(sala(q, id));
-  await lote.commit();
-  // O código pode já ser de outro mestre, se esta sessão venceu: aí ele fica como está.
-  if (codigo) await V.deleteDoc(porta(q, codigo)).catch(() => {});
-}
-
-/** Sala com 24 caracteres aleatórios: quem não passou pelo código não chega nela. */
-const novaSala = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => 'abcdefghijklmnopqrstuvwxyz234567'[b & 31]).join('');
-
-async function codigoLivre(q) {
-  for (let i = 0; i < 6; i++) {
-    const c = novoCodigo();
-    try {
-      const d = await V.getDoc(porta(q, c));
-      if (!d.exists() || d.data().expira <= Date.now()) return c;
-    } catch (e) {
-      // Código vencido de outro mestre: a leitura é negada, mas dá para usar.
-      if (e.code !== 'permission-denied') throw e;
-      if (i === 5) return c;
-    }
-  }
-  throw erro('sem-codigo');
+  return { ...eu, f: V, db: V.getFirestore(eu.app) };
 }
 
 /** Apaga todas as salas desta conta (ao apagar a conta). */
@@ -136,7 +73,7 @@ export const mestre = {
   /** Tira o jogador, e ele não consegue voltar. */
   async remover(q, s, uid) {
     const lote = V.writeBatch(q.db);
-    DA_PESSOA.forEach((c) => lote.delete(sala(q, s.sala, c, uid)));
+    apagarDaPessoa(q, lote, s.sala, uid);
     lote.update(sala(q, s.sala), { removidos: V.arrayUnion(uid) });
     await lote.commit();
   },
@@ -150,20 +87,11 @@ export const mestre = {
 };
 
 export const jogador = {
-  /** A sala do código, ou null se ele não existe ou venceu. */
-  async achar(q, codigo) {
-    try {
-      const d = await V.getDoc(porta(q, codigo));
-      return d.exists() && d.data().expira > Date.now() ? { sala: String(d.data().sala), nome: String(d.data().nome || '') } : null;
-    } catch (e) {
-      if (e.code === 'permission-denied') return null;
-      throw e;
-    }
-  },
+  achar,
   gravar: (q, id, { nome, resumo }) => V.setDoc(sala(q, id, 'jogadores', q.uid), { nome: nome.slice(0, 100), resumo, em: Date.now() }),
   async sair(q, id) {
     const lote = V.writeBatch(q.db);
-    DA_PESSOA.filter((c) => c !== 'avisos').forEach((c) => lote.delete(sala(q, id, c, q.uid)));
+    sairDaSala(q, lote, id);
     await lote.commit();
   },
   /** Texto da imagem que o mestre mostra, ou '' se ela já saiu. */
