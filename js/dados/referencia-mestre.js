@@ -1,15 +1,30 @@
-// Referências do mestre do Guia de Xanathar (etapa X9): armadilhas, encontros aleatórios e itens mágicos comuns.
-// Lógica sem tela: o desenho fica em js/mestre/referencia.js e js/abas/itens-comuns.js.
+// Referências do mestre: armadilhas, encontros aleatórios (Guia de Xanathar) e itens mágicos (Xanathar e Tasha).
+// Lógica sem tela: o desenho fica em js/mestre/referencia.js e js/abas/itens-magicos.js.
 import { carregarDados } from './carregar.js';
-import { novoUid } from '../regras.js';
+import { novoUid, bonusVazio } from '../regras.js';
 
 export const ARMADILHAS = await carregarDados('armadilhas');
 export const AMBIENTES = await carregarDados('encontros-aleatorios');
 export const ITENS_COMUNS = await carregarDados('itens-comuns');
+export const RARIDADES = ['Comum', 'Incomum', 'Raro', 'Muito raro', 'Lendário', 'Artefato', 'Comum a raro'];
+
+/** Item que existe em mais de uma raridade (`graus`: [["Incomum", 1], ...]) vira um por grau: nome, bônus e resumo com o +N. */
+function porGrau(def) {
+  if (!def.graus) return [def];
+  return def.graus.map(([raridade, n]) => ({
+    ...def, graus: undefined, id: `${def.id}-${n}`, nome: `${def.nome} +${n}`, raridade, resumo: def.resumo.replaceAll('+N', `+${n}`),
+    bonus: Object.fromEntries(Object.entries(def.bonus).map(([k, v]) => [k, v === 'N' ? String(n) : v])),
+  }));
+}
+/** Itens mágicos do Guia de Xanathar (comuns) e do Caldeirão de Tasha (de comuns a artefatos), por raridade e nome. */
+export const ITENS_MAGICOS = [...ITENS_COMUNS, ...(await carregarDados('itens-tasha')).flatMap(porGrau)]
+  .sort((a, b) => RARIDADES.indexOf(a.raridade) - RARIDADES.indexOf(b.raridade) || a.nome.localeCompare(b.nome, 'pt-BR'));
+/** "Arma (foice) · raro · sintonização (druida ou patrulheiro)". */
+export const detalheItem = (i) => [i.tipo, i.raridade.toLowerCase(), i.sintonia && `sintonização${i.quem ? ` (${i.quem})` : ''}`].filter(Boolean).join(' · ');
 
 export const armadilhaPorId = (id) => ARMADILHAS.find((a) => a.id === id) || null;
 export const ambientePorId = (id) => AMBIENTES.find((a) => a.id === id) || null;
-export const itemComumPorId = (id) => ITENS_COMUNS.find((i) => i.id === id) || null;
+export const itemMagicoPorId = (id) => ITENS_MAGICOS.find((i) => i.id === id) || null;
 
 export const FAIXAS_NIVEL = [[1, 4], [5, 10], [11, 16], [17, 20]];
 /** Faixa de 0 a 3 para um nível de 1 a 20. */
@@ -39,18 +54,18 @@ export function sortearEncontro(ambiente, nivel, sorteio = (n) => 1 + Math.floor
   return { faixa: f.niveis, indice: i, texto: f.entradas[i - 1] };
 }
 
-/** Item de inventário a partir do catálogo de itens comuns. */
-export function novoItemComum(def) {
+/** Item de inventário a partir do catálogo, já com os bônus que o app soma. */
+export function novoItemMagico(def) {
   return {
     uid: novoUid(), nome: def.nome, qtd: 1, peso: 0, descricao: def.resumo, magico: true, sintonia: Boolean(def.sintonia), sintonizado: false,
-    bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] },
+    bonus: { ...bonusVazio(), ...def.bonus },
   };
 }
 
-export function adicionarItemComum(f, id) {
-  const def = itemComumPorId(id);
+export function adicionarItemMagico(f, id) {
+  const def = itemMagicoPorId(id);
   if (!def) return null;
-  const x = novoItemComum(def);
+  const x = novoItemMagico(def);
   f.inventario.push(x);
   return x;
 }
