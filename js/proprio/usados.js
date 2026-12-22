@@ -3,11 +3,12 @@
 import { ehProprio } from './formato.js';
 import { proprioPorId } from './acervo.js';
 
-/** Ids do conteúdo próprio citado na ficha: raça, magias, ataques e companheiros. */
+/** Ids do conteúdo próprio citado na ficha: raça, magias, itens, ataques e companheiros. */
 export function idsUsados(f) {
   const ids = [
     f.racaId,
     ...(f.magia?.lista || []).map((m) => m?.srd),
+    ...(f.inventario || []).map((i) => i?.proprio),
     ...(f.companheiros || []).map((c) => c?.criatura),
     ...(f.ataques || []).map((a) => String(a?.origem || '').replace(/^(magia|arma):/, '')),
     ...(f.efeitos || []).map((e) => e?.srd),

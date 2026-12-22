@@ -208,6 +208,7 @@ export function fichaNova() {
       lista: [], // { nome, nivel, preparada, notas, classeUid }
     },
     inventario: [],
+    proprio: [], // conteúdo próprio que esta ficha usa (js/proprio/usados.js); vai junto no backup e no link
     moedas: { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 },
     etiquetas: ETIQUETAS_PADRAO.map((e) => ({ ...e })),
     historia: {

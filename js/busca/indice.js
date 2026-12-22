@@ -10,7 +10,7 @@ import { nomeClasse, get } from '../nucleo/calculos.js';
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { dataCurta } from '../abas/diario.js';
 import { catEfeito } from '../combate/efeitos-ativos.js';
-import { descricoesSRD, textoRico, abrirInfoMagia } from '../magias/descricao.js';
+import { textoDaMagia, textoRico, abrirInfoMagia } from '../magias/descricao.js';
 import { livroLigado } from '../nucleo/fontes.js';
 import { talentoPorId } from '../nucleo/talentos.js';
 import { ferramentaPorId } from '../nucleo/ferramentas.js';
@@ -50,7 +50,7 @@ function indiceBusca() {
   ficha.magia.lista.forEach((m, i) => {
     if (!(m.nome || '').trim()) return;
     const sv = srdDaMagia(m);
-    const desc = sv && descricoesSRD?.[sv.id];
+    const desc = textoDaMagia(sv);
     add('Magias', m.nome, 'magias', [[c(`magia.lista.${i}.nome`), m.nome], [c(`magia.lista.${i}.notas`), m.notas], [c(`magia.lista.${i}.nome`), desc ? textoPuro(textoRico([...desc.d, ...(desc.h || [])])) : '']],
       { depois: () => abrirInfoMagia(sv, m) });
   });
@@ -88,7 +88,7 @@ function indiceBusca() {
   const minhas = new Set(ficha.magia.lista.map((m) => m.srd).filter(Boolean));
   for (const sv of MAGIAS) {
     if (minhas.has(sv.id) || !livroLigado(sv.fonte)) continue;
-    const desc = descricoesSRD?.[sv.id];
+    const desc = textoDaMagia(sv);
     add('Magias que você pode aprender', sv.nome, '', [['', `${sv.nivel ? `${sv.nivel}º nível` : 'Truque'} ${sv.escola} ${desc ? textoPuro(textoRico(desc.d)) : ''}`]], { depois: () => abrirInfoMagia(sv, null), alt: [sv.en, ...(Array.isArray(sv.alt) ? sv.alt : [sv.alt])].filter(Boolean).join(' ') });
   }
   return L;

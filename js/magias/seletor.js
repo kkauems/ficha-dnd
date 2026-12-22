@@ -50,7 +50,7 @@ export function abrirSeletor(classeUid) {
 
 function itemSeletor(m, jaTem, fora, daSub) {
   const tem = jaTem.has(m.id);
-  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? 'Livro do Jogador' : ''].filter(Boolean).join(' · ');
+  const extras = [m.conc ? 'Concentração' : '', m.ritual ? 'Ritual' : '', m.livro ? 'Livro do Jogador' : '', m.proprio ? 'Própria' : ''].filter(Boolean).join(' · ');
   const selo = daSub ? `<small class="selo-sub">${esc(daSub)}</small>` : '';
   return `
       <li class="sel-item ${fora ? 'fora-lista' : ''}">

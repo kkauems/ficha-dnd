@@ -2,6 +2,7 @@
 // Os módulos importam `ficha` e `abaAtual` (ligação viva: sempre o valor atual)
 // e só os trocam por definirFicha() e definirAba().
 import { salvar as salvarDepois, salvarAgora as salvarJa } from '../armazenamento.js';
+import { emprestar } from '../proprio/catalogo.js';
 
 export let ficha = null;
 export let abaAtual = 'ficha';
@@ -9,6 +10,7 @@ export let abaAtual = 'ficha';
 /** Troca a ficha aberta (outro personagem, desfazer, importar). Não salva nem redesenha. */
 export function definirFicha(f) {
   ficha = f;
+  emprestar('ficha', f?.proprio); // raças, magias e itens próprios que vieram com a ficha
 }
 
 export function definirAba(aba) {

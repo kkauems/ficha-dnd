@@ -1,5 +1,7 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
 import { fichaNova, novaClasse, novoUid, CLASSES, RACAS, ATRIBUTOS } from './regras.js';
+import { ehProprio, normalizarLista } from './proprio/formato.js';
+import { conteudoDaFicha } from './proprio/usados.js';
 
 // Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
 const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
@@ -84,6 +86,7 @@ export function normalizar(dadosBrutos) {
   ficha.inventario = ficha.inventario.map((it) => ({
     ...it,
     uid: it?.uid || novoUid(),
+    proprio: ehProprio(it?.proprio) ? it.proprio : '',
     descricao: String(it?.descricao || ''),
     magico: Boolean(it?.magico), sintonia: Boolean(it?.sintonia), sintonizado: Boolean(it?.sintonizado),
     bonus: {
@@ -174,6 +177,7 @@ export function normalizar(dadosBrutos) {
     conc: Boolean(e.conc), proprio: e.proprio !== false, total: Math.max(0, num(e.total)), restam: Math.max(0, num(e.restam)),
     aplicado: { pvMax: num(e.aplicado?.pvMax), comp: { ...(e.aplicado?.comp || {}) }, cond: txt(e.aplicado?.cond), temp: num(e.aplicado?.temp) },
   }));
+  ficha.proprio = normalizarLista(ficha.proprio);
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));
@@ -273,6 +277,7 @@ export function salvar(ficha) {
 export function salvarAgora(ficha) {
   clearTimeout(timer);
   if (!ficha.id) ficha.id = novoId();
+  ficha.proprio = conteudoDaFicha(ficha);
   if (!gravar(chavePersonagem(ficha.id), ficha)) return;
   entrarNaLista(ficha.id);
   avisarMudanca(ficha.id);

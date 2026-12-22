@@ -93,7 +93,7 @@ const MOLDES = {
     nivel: numero(0, 9), escola: um(ESCOLAS, 'Evocação'), classes: varios(CLASSES_MAGIA),
     tempo: linha(120, '1 ação'), alcance: linha(120, '18 m'), comp: linha(300, 'V, S'), duracao: linha(120, 'Instantânea'), conc: sim, ritual: sim,
     descricao: texto(8000), superior: texto(3000),
-    ataque: grupo({ modo: um(['', 'corpo', 'distancia', 'resist', 'auto']), resist: um(ATRS, 'des'), dano: dados, tipo: linha(60), sobe: dadoSimples }),
+    ataque: grupo({ modo: um(['', 'corpo', 'distancia', 'resist', 'auto']), resist: um(ATRS, 'des'), dano: dados, tipo: linha(60), sobe: dadoSimples, cresce: sim }),
   },
   item: {
     tipo: um(TIPOS_ITEM), raridade: um(RARIDADES), magico: sim, sintonia: sim, peso: numero(0, 5000, 0, 2), preco: linha(60), descricao: texto(5000),

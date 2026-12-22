@@ -91,7 +91,7 @@ const DANO_ACIMA = {
 
 /** Texto do dano de um ataque de magia conjurada num círculo acima do dela, ou null se não muda. */
 export function danoNoCirculo(at, s, circulo) {
-  const sobe = DANO_ACIMA[s?.id];
+  const sobe = DANO_ACIMA[s?.id] || s?.sobe;
   const base = Number(s?.nivel) || 0;
   if (!sobe || !base || !at || circulo <= base) return null;
   const passos = Math.floor((circulo - base) / (sobe.cada || 1));
