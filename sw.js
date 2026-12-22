@@ -1,5 +1,7 @@
 // Service worker: guarda os arquivos do app no aparelho. O app abre sempre pelo que está guardado,
 // sem esperar a internet, e a versão nova é baixada em segundo plano (js/ui/atualizacao.js avisa).
+// Uma página aberta continua recebendo os arquivos da versão com que abriu, mesmo depois de a nova
+// assumir (aceita em outra aba): o que ela só carrega mais tarde, com import(), precisa combinar com o resto.
 // As duas listas são geradas: depois de mudar qualquer arquivo do app, rode node ferramentas/versao.js.
 // Cada arquivo leva a marca do seu conteúdo: numa versão nova, só o que mudou é baixado.
 const ARQUIVOS = {
@@ -318,6 +320,7 @@ const TODOS = { ...ARQUIVOS, ...SOB_DEMANDA };
 const LISTA = './lista-de-arquivos'; // as marcas do que está em cada cache, para a versão seguinte comparar
 /** Nome do cache desta versão: muda sozinho quando qualquer marca muda. */
 const VERSAO = `ficha-${[...JSON.stringify(TODOS)].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7).toString(36)}`;
+const PAGINAS = 'paginas-abertas'; // de que versão é cada página aberta
 const NO_COMPUTADOR = ['localhost', '127.0.0.1'].includes(location.hostname); // desenvolvendo: rede primeiro
 
 async function marcaDe(resposta) {
@@ -373,13 +376,28 @@ async function instalar() {
 self.addEventListener('install', (e) => e.waitUntil(instalar()));
 self.addEventListener('message', (e) => { if (e.data === 'ativar') self.skipWaiting(); });
 
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((chaves) => Promise.all(chaves.filter((k) => k !== VERSAO).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
-});
+const chaveDaPagina = (id) => `./pagina-aberta/${id}`;
+const anotar = async (id, versao) => (await caches.open(PAGINAS)).put(chaveDaPagina(id), new Response(versao));
+async function versaoDa(id) {
+  const r = id && await (await caches.open(PAGINAS)).match(chaveDaPagina(id));
+  return r ? r.text() : null;
+}
+
+/** Guarda as versões que ainda têm página aberta e apaga o resto. */
+async function arrumar() {
+  const nomes = await caches.keys();
+  const anterior = nomes.filter((k) => k.startsWith('ficha-') && k !== VERSAO).pop();
+  const abertas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const emUso = new Map();
+  // Página sem anotação abriu antes desta versão assumir: é da que estava em uso.
+  for (const { id } of abertas) emUso.set(id, await versaoDa(id) ?? anterior ?? VERSAO);
+  await caches.delete(PAGINAS);
+  for (const [id, versao] of emUso) await anotar(id, versao);
+  const ficam = new Set([VERSAO, PAGINAS, ...emUso.values()]);
+  await Promise.all(nomes.filter((k) => !ficam.has(k)).map((k) => caches.delete(k)));
+}
+
+self.addEventListener('activate', (e) => e.waitUntil(arrumar().then(() => self.clients.claim())));
 
 /** O arquivo guardado que responde ao pedido, ou null se ele não é do app. */
 function arquivoDoPedido(url) {
@@ -390,13 +408,15 @@ function arquivoDoPedido(url) {
   return caminho in TODOS ? caminho : null;
 }
 
-async function responder(req, arquivo) {
-  const cache = await caches.open(VERSAO);
+async function responder(req, arquivo, pagina) {
+  const dela = await versaoDa(pagina);
+  const nome = dela && (await caches.keys()).includes(dela) ? dela : VERSAO;
+  const cache = await caches.open(nome);
   if (NO_COMPUTADOR) return fetch(req, { cache: 'no-cache' }).catch(() => cache.match(arquivo));
   const guardado = await cache.match(arquivo);
   if (guardado) return guardado;
   const resp = await fetch(req);
-  if (resp.ok) cache.put(arquivo, resp.clone());
+  if (resp.ok && nome === VERSAO) cache.put(arquivo, resp.clone());
   return resp;
 }
 
@@ -405,6 +425,8 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const arquivo = arquivoDoPedido(url);
-  if (arquivo) e.respondWith(responder(req, arquivo));
+  // Abrir ou recarregar: a página nova é desta versão.
+  if (req.mode === 'navigate' && e.resultingClientId) e.waitUntil(anotar(e.resultingClientId, VERSAO));
+  if (arquivo) e.respondWith(responder(req, arquivo, req.mode === 'navigate' ? null : e.clientId));
   else if (req.mode === 'navigate') e.respondWith(fetch(req).catch(() => caches.match('./index.html')));
 });
