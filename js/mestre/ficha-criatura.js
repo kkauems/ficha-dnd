@@ -7,6 +7,7 @@ import { textoND, xpDoND } from '../dados/xp-nd.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import { carregarDados } from '../dados/carregar.js';
+import { conteudoPorId } from '../proprio/catalogo.js';
 import { M } from './estado.js';
 
 const linhas = (t) => esc(t.trim()).replace(/\n+/g, '<br>');
@@ -91,8 +92,8 @@ export function htmlCriatura(x, op = {}) {
     </div>`;
 }
 
-/** Ficha completa de um item de M.monstros (hoje, as do SRD), ou null se ainda não carregou ou não existe. */
-export const fichaDe = (m) => (m && M.fichas?.[m.id]) || null;
+/** Ficha completa de um item de M.monstros (próprio ou do SRD), ou null se ainda não carregou ou não existe. */
+export const fichaDe = (m) => (m?.proprio ? conteudoPorId(m.id) : m && M.fichas?.[m.id]) || null;
 
 let carregando = null;
 /** Busca as fichas do SRD uma vez. Devolve true quando elas acabaram de chegar e a tela precisa ser refeita. */

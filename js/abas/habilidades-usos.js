@@ -8,6 +8,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { get, classePorUid, presetDe, presetAtivo, maxRecurso, maximoAutomatico, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { campo, selecao } from '../nucleo/campos.js';
 import { controleRecurso, TEXTO_RECARGA } from '../combate/recursos.js';
+import { RECURSOS_RACA } from '../dados/opcoes.js';
 import { TIPOS_HAB, RECARGAS_HAB, infoHabilidade } from '../nucleo/habilidades.js';
 
 /** Habilidades que já têm recurso pronto (usos e máximo pelo nível): nome → ids dos recursos. */
@@ -24,6 +25,8 @@ const RECARGA_PADRAO = { c: 'curto', l: 'longo', cl: 'curto' };
 /** O preset do recurso desta habilidade para a classe (ou raça) dona dela, se houver. */
 export function presetDaHab(nome, classeUid) {
   const c = classePorUid(classeUid);
+  const daRaca = !classeUid && RECURSOS_RACA.find((p) => p.proprio && p.raca === ficha.racaId && p.nome === nome);
+  if (daRaca) return daRaca;
   return (PRESET_POR_HAB[nomeBase(nome)] || []).map(presetDe)
     .find((p) => p && (p.raca ? !classeUid && p.raca === ficha.racaId : c && p.classe === c.classe));
 }
@@ -108,8 +111,9 @@ registrar('info-hab', (alvo) => {
   const meta = [['Tipo', TIPOS_HAB[info.tipo]], ['Recarga', RECARGAS_HAB[info.recarga]], ['Origem', ctx], ['Nível', nivel]].filter(([, v]) => v);
   $('#im-meta').innerHTML = `<dl class="im-dados">${meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
     ${nota.trim() ? `<p class="im-notas"><b>Suas notas:</b> ${esc(nota.trim())}</p>` : ''}`;
-  $('#im-acoes').innerHTML = `<a class="botao" href="https://www.google.com/search?q=${encodeURIComponent(`${nome} ${ctx} D&D 5e`)}" target="_blank" rel="noopener">Buscar descrição ↗</a>`;
-  $('#im-texto').innerHTML = info.resumo
+  $('#im-acoes').innerHTML = info.proprio ? '' : `<a class="botao" href="https://www.google.com/search?q=${encodeURIComponent(`${nome} ${ctx} D&D 5e`)}" target="_blank" rel="noopener">Buscar descrição ↗</a>`;
+  if (info.proprio) $('#im-texto').innerHTML = info.resumo ? `<p class="texto-livre">${esc(info.resumo)}</p>` : '<p class="dica">Sem descrição.</p>';
+  else $('#im-texto').innerHTML = info.resumo
     ? `<p>${esc(info.resumo)}</p><p class="dica im-fonte">Resumo curto escrito para o app; confira o texto completo no livro.</p>`
     : '<p class="dica">Sem resumo no app. Use o botão de busca ou escreva sua anotação em Detalhes.</p>';
   if (!dlg.open) dlg.showModal();

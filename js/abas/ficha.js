@@ -35,12 +35,13 @@ export function abaFicha() {
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
-        ${selecao('racaId', [['', 'Escolha a raça'], ...filtrarFontes(RACAS, [ficha.racaId]).map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
+        ${selecao('racaId', [['', 'Escolha a raça'], ...filtrarFontes(RACAS, [ficha.racaId]).map((r) => [r.id, r.proprio ? `${r.nome} (própria)` : r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
         ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
         ${campo('antecedente', { rotulo: 'Antecedente', rerender: true })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
         ${campo('xp', { rotulo: 'Experiência (XP)', tipo: 'number', min: 0, modo: 'numeric' })}
       </div>
+      ${!ficha.racaId || ficha.racaId === 'outra' ? '<button type="button" class="link" data-acao="proprio-criar" data-cat="raca">Criar raça própria</button>' : ''}
       ${descricaoAntecedente(ficha.antecedente) ? `<p class="dica">${esc(descricaoAntecedente(ficha.antecedente))}</p>` : ''}
     </section>
 

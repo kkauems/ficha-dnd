@@ -10,6 +10,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { notasBaseMagia } from '../magias/seletor.js';
 import { trocarPara } from './lista.js';
 import { desenharLinkNuvem, receberVisao } from './link-nuvem.js';
+import { receberPacoteDoLink } from '../proprio/trocas.js';
 
 let linkAtual = '';
 
@@ -20,7 +21,7 @@ function compactarMagias(f) {
   const c = structuredClone(f);
   c.magia.lista = c.magia.lista.map((m) => {
     const s = m.srd && magiaPorId.get(m.srd);
-    if (!s) return m;
+    if (!s || s.proprio) return m; // a magia própria só entra no catálogo de lá depois que a ficha abre
     const x = { ...m };
     if (x.nome === s.nome) delete x.nome;
     if (x.nomeEn === s.en) delete x.nomeEn;
@@ -96,6 +97,7 @@ async function enviarLink() {
 /** Se o app foi aberto por um link de ficha, oferece importar como personagem novo. */
 export async function receberFichaDoLink() {
   if (await receberVisao()) return; // #ver=código: ficha de leitura (link-nuvem.js)
+  if (await receberPacoteDoLink()) return; // #conteudo=: pacote de conteúdo próprio (js/proprio/trocas.js)
   if (!location.hash.startsWith('#ficha=')) return;
   const hash = location.hash;
   history.replaceState(null, '', location.pathname + location.search);

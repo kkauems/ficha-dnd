@@ -63,6 +63,25 @@ export function aplicarBonusDaRaca(f, r) {
   return true;
 }
 
+/**
+ * A raça mudou no editor de conteúdo próprio (`de` → `para`, mesmo id): cada bônus que continua fica no
+ * atributo em que estava, o novo entra no atributo da raça e, se já estavam somados, os atributos acompanham.
+ */
+export function trocarBonusDaRaca(f, de, para) {
+  const somado = f.racaBonusAplicado === para.id;
+  if (!somado && f.racaBonusEm?.raca !== para.id) return;
+  const antigas = parcelasDaRaca(de), novas = parcelasDaRaca(para);
+  const antes = ondeEntram(f, de);
+  const livres = antes.filter((_, k) => !antigas[k].padrao);
+  const em = novas.map((p) => (p.padrao ? antes[antigas.findIndex((a) => a.padrao === p.padrao)] || p.padrao : livres.shift() || ''));
+  const semRepetir = em.map((atr, k) => (atr && !parcelaEscondida(atr) && em.indexOf(atr) < k ? '' : atr));
+  if (somado) {
+    somar(f, antigas, antes, -1);
+    somar(f, novas, semRepetir, 1);
+  }
+  f.racaBonusEm = { raca: para.id, em: semRepetir };
+}
+
 /** Personagem do guia de criação: os bônus já entraram nos atributos; `extras` são os escolhidos pelo jogador. */
 export function guardarBonusDoGuia(f, r, extras) {
   f.racaBonusAplicado = r?.id || '';

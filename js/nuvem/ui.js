@@ -8,7 +8,7 @@ import { conta, contaDisponivel, aoMudarConta, aoReceber, entrar, sair, sincroni
 
 const trocaDeConta = () => confirmar({
   titulo: 'Entrar com outra conta?',
-  texto: 'As fichas e campanhas deste aparelho estavam ligadas a outra conta Google. Se continuar, elas serão enviadas para esta conta nova. Nada é apagado deste aparelho.',
+  texto: 'As fichas, as campanhas e o conteúdo próprio deste aparelho estavam ligados a outra conta Google. Se continuar, eles serão enviados para esta conta nova. Nada é apagado deste aparelho.',
   botao: 'Continuar', perigo: false,
 });
 
@@ -25,7 +25,7 @@ export function cartaoConta() {
     return `
     <section class="cartao">
       <h2>Conta Google <small>opcional</small></h2>
-      <p class="dica">Entre para guardar suas fichas e campanhas na sua conta Google e abrir as mesmas em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
+      <p class="dica">Entre para guardar suas fichas, suas campanhas e seu conteúdo próprio na sua conta Google e abrir tudo em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
       ${msg ? `<p class="dica erro" role="alert">${esc(msg)}</p>` : ''}
       <button class="botao largo" data-acao="nuvem-entrar" ${estado === 'entrando' ? 'disabled' : ''}>${estado === 'entrando' ? 'Entrando…' : 'Entrar com Google'}</button>
     </section>`;
@@ -53,7 +53,7 @@ registrar('nuvem-sair', () => sair());
 registrar('nuvem-apagar', async () => {
   const ok = await confirmar({
     titulo: 'Apagar conta e dados da nuvem?',
-    texto: 'Todas as suas fichas e campanhas guardadas na nuvem e o seu login serão apagados para sempre. O que está neste aparelho continua nele. Pode pedir para entrar com o Google de novo para confirmar.',
+    texto: 'Todas as suas fichas, as campanhas e o conteúdo próprio guardados na nuvem e o seu login serão apagados para sempre. O que está neste aparelho continua nele. Pode pedir para entrar com o Google de novo para confirmar.',
     botao: 'Apagar tudo da nuvem',
   });
   if (ok && await apagarTudo()) toast('Conta e dados da nuvem apagados', 'sucesso');

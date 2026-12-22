@@ -28,6 +28,23 @@ async function transformar(bytes, fluxo) {
   return new Uint8Array(await resposta.arrayBuffer());
 }
 
+/** Texto → base64url comprimido, para caber num link. */
+export const comprimir = async (texto) => paraBase64Url(await transformar(new TextEncoder().encode(texto), new CompressionStream('deflate-raw')));
+/** Volta o texto. Para em `max` bytes: um link pequeno pode esconder um texto enorme e travar o celular. */
+export async function descomprimir(dados, max) {
+  const leitor = new Blob([deBase64Url(dados)]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const partes = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    total += value.length;
+    if (total > max) { leitor.cancel(); throw new Error('texto grande demais'); }
+    partes.push(value);
+  }
+  return new TextDecoder().decode(await new Blob(partes).arrayBuffer());
+}
+
 /** Cópia da ficha só com o que faz sentido mandar: sem foto e, se quiser, sem o diário. */
 export function fichaParaEnviar(ficha, { diario = false } = {}) {
   const copia = structuredClone(ficha);

@@ -1,0 +1,54 @@
+/* Conteúdo próprio: janela de criar e editar, etiqueta "Próprio" e pré-visualização. */
+
+/* ---------- etiqueta: contorno neutro, porque o destaque é só para ação e estado ---------- */
+.selo-proprio {
+  display: inline-block; padding: 1px var(--e-2); vertical-align: middle; white-space: nowrap;
+  border: 1px solid var(--borda); border-radius: var(--r-pilula); background: var(--fundo);
+  color: var(--suave); font: 600 var(--t-micro)/1.4 var(--fonte-ui);
+}
+.item-magico { gap: var(--e-2); }
+
+/* ---------- janela ---------- */
+.pp-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-3); padding: 2px 2px var(--e-2); }
+.pp-corpo > * { flex: none; }
+.pp-corpo > .dica, .pp-grupo-corpo > .dica { margin: 0; }
+.pp-corpo .tags, .pp-criar { margin: 0; }
+.pp-corpo .tag { min-height: 44px; }
+.pp-corpo h3 { margin: var(--e-2) 0 0; }
+.pp-criar.grade-2 { gap: var(--e-2); }
+.pp-criar .botao { width: 100%; }
+.pp-corpo .sel-item .botao { font-size: var(--t-corpo-p); }
+.pp-corpo .link, .pp-criar-aqui .link { min-height: 44px; }
+.pp-criar-aqui { text-align: center; }
+#pp-rodape[hidden] { display: none; }
+
+/* ---------- formulário ---------- */
+.campo > small.dica { margin: 0; font-size: var(--t-legenda); }
+.pp-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+dialog.folha .pp-atributos input { padding: 9px 2px; text-align: center; font-family: var(--fonte-livro); font-size: var(--t-sub); }
+.pp-atributos .campo > span { text-align: center; }
+.pp-bloco { display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-3); background: var(--cartao-2); border-radius: var(--r-l); }
+.pp-blocos { display: flex; flex-direction: column; gap: var(--e-2); }
+.pp-grupo { border-top: 1px solid var(--borda); }
+.pp-grupo > summary { min-height: 44px; display: flex; align-items: center; gap: var(--e-2); cursor: pointer; font-size: var(--t-corpo-p); font-weight: 700; color: var(--suave); }
+.pp-grupo > summary::after { content: ""; width: 7px; height: 7px; margin-left: auto; margin-right: 4px; border: solid var(--suave); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pp-grupo[open] > summary::after { transform: rotate(-135deg); }
+.pp-grupo > summary::-webkit-details-marker { display: none; }
+.pp-grupo-corpo { display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-1) 0 var(--e-3); }
+.pp-erro { color: var(--perigo); font-size: var(--t-legenda); }
+.pp-corpo input[aria-invalid] { border-color: var(--perigo); }
+.pp-fim { display: flex; justify-content: space-between; border-top: 1px solid var(--borda); padding-top: var(--e-1); }
+
+/* ---------- exportar e importar ---------- */
+.pp-escolher .marcador span { min-width: 0; overflow-wrap: anywhere; }
+.pp-escolher small { display: block; color: var(--suave); font-size: var(--t-legenda); }
+.pp-previa { display: flex; flex-direction: column; gap: var(--e-2); }
+.pp-previa details { padding: 0 var(--e-3); background: var(--cartao-2); border-radius: var(--r-l); overflow-wrap: anywhere; }
+.pp-previa summary { min-height: 52px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; list-style: none; }
+.pp-previa summary small { color: var(--suave); font-size: var(--t-legenda); }
+.pp-previa details[open] { padding-bottom: var(--e-3); }
+
+@media (max-width: 374px) {
+  .pp-atributos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.pp-previa summary b { color: var(--texto); }

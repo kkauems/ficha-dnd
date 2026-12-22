@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v143).
+Atualizado em 22/12/2026 (versão do app: ficha-v145).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -93,6 +93,16 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Conferido: axe-core em todas as abas e nas janelas principais, nos dois modos, no celular e no computador. Com os sinais ligados, nenhum texto abaixo do contraste mínimo. Sem eles, o ouro e a cor de aviso do tema claro ficam pouco abaixo de 4,5 (4,47 no cartão), como antes.
 - Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
 - Testes: testes/acessibilidade.test.js.
+
+## Conteúdo próprio (22/12/2026, ficha-v145)
+- Criar raças, magias, itens e monstros: Mais → Ajustes, aba Campanha do modo mestre, ou o link "Criar ... própria" no fim de cada lista. Aparecem nas listas, no guia de criação, no seletor de magias, na busca, no PDF e em "+ Inimigo", com a etiqueta "Próprio".
+- Onde fica: chave `ficha-dnd:proprio` no aparelho; na conta Google, o documento reservado `conteudo-proprio` junto das fichas (não muda as regras do Firestore; dois aparelhos se juntam item a item, vale o mais novo).
+- A ficha leva dentro dela uma cópia do que usa (`ficha.proprio`), e a campanha também (`camp.proprio`). Por isso backup, link e QR abrem inteiros em outro aparelho. Se a pessoa tem o mesmo item no conteúdo dela, vale a versão dela.
+- Editar leva a mudança às fichas deste aparelho que usam o item, menos o que foi mudado à mão na ficha. Excluir deixa a cópia nas fichas.
+- Pacote (js/proprio/pacote.js): arquivo `.json` com formato `ficha-dnd-conteudo`, ou link `#conteudo=`. Monstro que conjura leva junto as magias próprias dele.
+- Dados de fora: js/nucleo/ids.js limpa ids, foto e bônus de efeito em `normalizar()` e `normalizarCamp()`. Testado no navegador trocando cada campo de uma ficha, de um pacote e de uma campanha por HTML com código: nada foi desenhado como HTML nem rodou.
+- Pendente: mandar um pacote pela sessão ao vivo, sem arquivo nem link (a API está pronta: `criarPacote` em pacote.js, `conferirPacote` em trocas.js); classes e subclasses próprias; talentos próprios.
+- Testes: testes/proprio.test.js e testes/proprio-uso.test.js.
 
 ## Resumo da sessão no Diário (22/12/2026, ficha-v142)
 - Encerrar combate abre uma janela com o texto pronto para corrigir (inimigos, quantos caíram, rodadas, quem do grupo caiu), o saque (com o planejado da sessão a um clique) e, na campanha por XP, o XP de quem caiu. "Encerrar e anotar" leva tudo ao Diário de hoje; sem luta começada, continua a pergunta simples.
