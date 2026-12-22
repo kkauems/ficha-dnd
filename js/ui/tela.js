@@ -1,4 +1,5 @@
 // Desenho da tela: escolhe a aba, mantém a barra de sub-abas, atualiza os números calculados e o topo.
+import { textoOriginal } from '../idioma/original.js';
 import * as Mestre from '../mestre.js';
 import { guiaHTML } from '../guia.js';
 import { toast } from '../interface.js';
@@ -157,7 +158,7 @@ export function render() {
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.
   // Mede todas antes de pôr os botões, para a página ser recalculada uma vez só.
   const descricoes = $$('.desc-ataque', main).map((p) => {
-    const aberta = descAbertas.has(p.textContent);
+    const aberta = descAbertas.has(textoOriginal(p));
     return { p, aberta, comBotao: aberta || p.scrollHeight > p.clientHeight + 2 };
   });
   for (const { p, aberta, comBotao } of descricoes) {
@@ -176,5 +177,5 @@ document.addEventListener('click', (ev) => {
   p.classList.toggle('aberta', abrir);
   bt.setAttribute('aria-expanded', String(abrir));
   bt.textContent = abrir ? 'ver menos' : 'ver mais';
-  if (abrir) descAbertas.add(p.textContent); else descAbertas.delete(p.textContent);
+  if (abrir) descAbertas.add(textoOriginal(p)); else descAbertas.delete(textoOriginal(p));
 });

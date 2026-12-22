@@ -8,6 +8,7 @@ import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
 import { listarProprios } from '../proprio/acervo.js';
 import { cartaoAcessibilidade } from './acessibilidade.js';
+import { cartaoIdioma } from '../idioma/cartao.js';
 
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
 let eventoInstalar = null;
@@ -83,6 +84,7 @@ function cartoesBackup() {
 
 export function abaAjustes() {
   return `
+    ${cartaoIdioma()}
     ${cartaoConta()}
     ${cartoesBackup()}
     ${cartaoProprio()}
