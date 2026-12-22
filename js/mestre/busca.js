@@ -30,7 +30,7 @@ export function indiceBusca() {
   for (const p of c.pjs) add('Grupo', p.nome || 'Sem nome', [[p.classe, p.jogador].filter(Boolean).join(', '), p.notas], () => abrirRegistro('grupo', 'pj', p.uid));
   for (const x of c.mundo) add('Mundo', x.nome || 'Sem nome', [x.texto, [TIPOS_MUNDO.find(([k]) => k === x.tipo)[1], x.etiquetas].filter(Boolean).join(': ')], () => { limparFiltroMundo(); abrirRegistro('mundo', 'mun', x.uid); });
   for (const x of c.sessoes) {
-    add('Sessões', x.titulo || 'Sessão', [x.objetivo, ...x.cenas.map((y) => y.t), ...x.encontros.map((e) => `${e.nome}: ${e.inimigos.map((i) => i.nome).join(', ')}`), x.tesouros], () => abrirRegistro('preparo', 'ses', x.uid));
+    add('Sessões', x.titulo || 'Sessão', [x.objetivo, ...x.cenas.map((y) => `${y.t} ${y.notas}`), ...x.encontros.map((e) => `${e.nome}: ${e.inimigos.map((i) => i.nome).join(', ')}`), x.tesouros], () => abrirRegistro('preparo', 'ses', x.uid));
   }
   for (const d of c.diario) add('Diário', d.titulo || 'Sessão', [d.resumo, ...d.fatos.map((f) => f.texto), d.tesouros], () => abrirRegistro('diario', 'dia', d.uid));
 

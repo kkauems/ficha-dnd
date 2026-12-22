@@ -36,7 +36,7 @@ export function iniciar(funcoes) {
 
 document.addEventListener('toggle', (ev) => {
   const d = ev.target;
-  if (!M.camp || d.tagName !== 'DETAILS' || !d.dataset.chave || !/^(ses|mun|dia|pj):/.test(d.dataset.chave)) return;
+  if (!M.camp || d.tagName !== 'DETAILS' || !d.dataset.chave || !/^(ses|cen|mun|dia|pj):/.test(d.dataset.chave)) return;
   const uid = d.dataset.chave.slice(d.dataset.chave.indexOf(':') + 1);
   if (d.open) M.abertas.add(uid); else M.abertas.delete(uid);
 }, true);

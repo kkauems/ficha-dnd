@@ -7,7 +7,7 @@ import { salvarCamp, mudou } from './dados.js';
 import { esvaziarCombate } from './combate.js';
 import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { abrirFolha, fecharFolha } from './folha.js';
-import { sessaoDaMesa } from './mesa.js';
+import { sessaoDaMesa } from './roteiro.js';
 import { anotarRolagem } from './anotar-rolagem.js';
 import { fatoNovo, houveCombate, mudarFatos, notarQuedas, textoDoCombate, xpDoCombate } from './registro-texto.js';
 

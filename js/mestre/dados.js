@@ -4,6 +4,7 @@ import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { M, novoId } from './estado.js';
 import { normalizarMapa } from '../mapa/regras.js';
+import { guardarMapaDaCena } from './cenas-regras.js';
 import { ehProprio, normalizarLista } from '../proprio/formato.js';
 import { proprioPorId } from '../proprio/acervo.js';
 import { DA_CAMPANHA, fotoSegura, limparIds } from '../nucleo/ids.js';
@@ -29,6 +30,13 @@ export const pjNovo = (x = {}) => ({
   uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', foto: '', ...x,
 });
 
+/** O mapa da mesa lembra de que cena veio. */
+function mapaDaMesa(m) {
+  const mapa = normalizarMapa(m);
+  if (mapa && m.cena) mapa.cena = String(m.cena);
+  return mapa;
+}
+
 export function normalizarCamp(c) {
   limparIds(c, DA_CAMPANHA);
   const txt = (v) => String(v ?? '');
@@ -44,7 +52,11 @@ export function normalizarCamp(c) {
     sessoes: lista(c.sessoes).map((x) => ({
       uid: txt(x.uid) || novoUid(), titulo: txt(x.titulo), data: txt(x.data), objetivo: txt(x.objetivo), tesouros: txt(x.tesouros),
       jogada: Boolean(x.jogada),
-      cenas: lista(x.cenas).map((c2) => ({ uid: txt(c2.uid) || novoUid(), t: txt(c2.t), feita: Boolean(c2.feita) })),
+      cenas: lista(x.cenas).map((c2) => ({
+        uid: txt(c2.uid) || novoUid(), t: txt(c2.t), feita: Boolean(c2.feita), notas: txt(c2.notas), encontro: txt(c2.encontro),
+        npcs: (Array.isArray(c2.npcs) ? c2.npcs : []).map(txt), // registros do Mundo (uid)
+        mapa: normalizarMapa(c2.mapa),
+      })),
       encontros: lista(x.encontros).map((e) => ({
         uid: txt(e.uid) || novoUid(), nome: txt(e.nome),
         inimigos: lista(e.inimigos).map((i) => ({ uid: txt(i.uid) || novoUid(), srd: txt(i.srd), nome: txt(i.nome), qtd: Math.max(1, Number(i.qtd) || 1), xp: Number(i.xp) || 0, ca: txt(i.ca), pv: Number(i.pv) || 0, des: Number(i.des) || 0 })),
@@ -63,7 +75,7 @@ export function normalizarCamp(c) {
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
-      mapa: normalizarMapa(cb.mapa),
+      mapa: mapaDaMesa(cb.mapa),
       quedas: (Array.isArray(cb.quedas) ? cb.quedas : []).map(txt), // personagens que caíram nesta luta
       derrotados: lista(cb.derrotados).map((x) => ({ nome: txt(x.nome), xp: Number(x.xp) || 0 })), // caídos já tirados da lista
       lista: lista(cb.lista).map((x) => ({
@@ -91,6 +103,7 @@ export function gravarCamp(c) {
 }
 export function salvarCamp() {
   if (!M.camp) return;
+  guardarMapaDaCena(M.camp);
   M.camp.proprio = monstrosUsados(M.camp);
   gravarCamp(M.camp);
 }

@@ -2,13 +2,16 @@
 
 import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
-import { $, esc, M, sessaoPorUid, encontroPorUid, acao, editor, desenhos } from './estado.js';
+import { esc, M, sessaoPorUid, encontroPorUid, acao, editor, desenhos } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { niveisDoGrupo, nivelMedio, dificuldade } from './encontros.js';
 import { registrarSessao } from './diario.js';
 import { adicionarGrupo, adicionarMonstros } from './combate.js';
 import { abrirFolha, carregarMonstros } from './folha.js';
 import { irPara } from './desenho.js';
+import { htmlCenas } from './cenas.js';
+import { cenaPorUid } from './cenas-regras.js';
+import { soltarImagens } from './imagens.js';
 
 function htmlEncontro(e) {
   const d = dificuldade(e);
@@ -47,7 +50,7 @@ function abaPreparo() {
         </div>
         <label class="campo m-espaco"><span>Objetivo</span><textarea data-m-sessao="${x.uid}" data-k="objetivo" rows="2" placeholder="O que o grupo precisa resolver ou descobrir">${esc(x.objetivo)}</textarea></label>
         <h3>Cenas</h3>
-        ${x.cenas.length ? `<ul class="m-cenas">${x.cenas.map((c) => `<li><input type="checkbox" data-m-cena="${c.uid}" ${c.feita ? 'checked' : ''} aria-label="Cena feita"><input data-m-cena="${c.uid}" value="${esc(c.t)}" placeholder="O que acontece" autocomplete="off"><button type="button" class="icone" data-m="tirar-cena" data-uid="${c.uid}" aria-label="Tirar cena">✕</button></li>`).join('')}</ul>` : ''}
+        ${htmlCenas(x)}
         <button type="button" class="link" data-m="nova-cena" data-uid="${x.uid}">+ Cena</button>
         <h3>Encontros</h3>
         ${x.encontros.map(htmlEncontro).join('')}
@@ -74,19 +77,11 @@ acao('excluir-sessao', async (alvo, uid) => {
   const x = sessaoPorUid(uid);
   const ok = await confirmar({ titulo: `Excluir ${x?.titulo || 'esta sessão'}?`, texto: 'As cenas, os encontros e os tesouros planejados nela serão apagados.' });
   if (!ok) return;
+  const fundos = x.cenas.map((c) => c.mapa?.fundo);
+  if (x.cenas.some((c) => c.uid === M.camp.combate.mapa?.cena)) delete M.camp.combate.mapa.cena;
   M.camp.sessoes = M.camp.sessoes.filter((s2) => s2.uid !== uid);
   mudou();
-});
-acao('nova-cena', (alvo, uid) => {
-  const x = sessaoPorUid(uid);
-  const c = { uid: novoUid(), t: '', feita: false };
-  x.cenas.push(c);
-  mudou();
-  setTimeout(() => $(`[data-m-cena="${c.uid}"]`)?.focus(), 50);
-});
-acao('tirar-cena', (alvo, uid) => {
-  for (const x of M.camp.sessoes) x.cenas = x.cenas.filter((c) => c.uid !== uid);
-  mudou();
+  soltarImagens(fundos);
 });
 acao('novo-encontro', (alvo, uid) => {
   const x = sessaoPorUid(uid);
@@ -134,10 +129,10 @@ editor((el, ev) => {
 });
 editor((el) => {
   if (!el.dataset?.mCena) return false;
-  for (const x of M.camp.sessoes) for (const c of x.cenas) if (c.uid === el.dataset.mCena) {
-    if (el.type === 'checkbox') { c.feita = el.checked; salvarCamp(); M.ctx.render(); return true; }
-    c.t = el.value;
-  }
+  const c = cenaPorUid(M.camp, el.dataset.mCena);
+  if (!c) return true;
+  if (el.type === 'checkbox') { c.feita = el.checked; mudou(); return true; }
+  c.t = el.value;
   salvarCamp();
   return true;
 });

@@ -65,9 +65,27 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-sessao > details > summary small, .m-reg > details > summary small { color: var(--suave); font-size: var(--t-apoio); }
 .m-sessao.jogada, .m-reg.jogada { opacity: .75; }
 .m-sessao h3 { font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 16px 0 6px; }
-.m-cenas { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.m-cenas li { display: flex; align-items: center; gap: 8px; }
-.m-cenas li input:not([type="checkbox"]) { flex: 1; min-width: 0; }
+.m-cenas, .m-roteiro { list-style: none; margin: 0 0 var(--e-1); padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.m-cena, .m-roteiro > li { border: 1px solid var(--borda); border-radius: var(--r-m); padding: var(--e-2); }
+.m-cena-topo { display: flex; align-items: center; gap: var(--e-2); }
+.m-cena-topo input:not([type="checkbox"]) { flex: 1; min-width: 0; }
+.m-cena summary, .m-rot-reg summary { min-height: 44px; display: flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; cursor: pointer; color: var(--destaque); font-size: var(--t-apoio); }
+.m-cena summary small { color: var(--suave); }
+.m-cena h4 { margin: var(--e-3) 0 var(--e-1); font-size: var(--t-apoio); color: var(--suave); }
+.m-cena .campo { margin-top: var(--e-1); }
+.m-cena-reg { display: inline-flex; align-items: center; padding: 0; }
+.m-cena-reg button { all: unset; box-sizing: border-box; min-height: 36px; min-width: 36px; padding: 0 var(--e-2); cursor: pointer; text-align: center; }
+.m-cena-reg button:focus-visible { outline: 2px solid var(--destaque); }
+.m-cena-ordem { display: flex; gap: var(--e-2); margin-top: var(--e-3); }
+.m-roteiro > li.atual { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque) inset; }
+.m-roteiro > li > details > summary { min-height: 44px; display: flex; align-items: center; gap: var(--e-2); cursor: pointer; list-style: none; }
+.m-roteiro > li > details > summary::-webkit-details-marker { display: none; }
+.m-rot-n { flex: none; min-width: 24px; text-align: center; color: var(--suave); font-weight: 700; }
+.m-rot-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.m-roteiro .feita .m-rot-t { color: var(--suave); text-decoration: line-through; }
+.m-rot-notas { margin: var(--e-1) 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
+.m-rot-botoes { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+.m-rot-botoes .botao { min-height: 44px; }
 .m-encontro { border: 1px solid var(--borda); border-radius: var(--r-l); padding: 10px; margin-bottom: 8px; }
 .m-enc-topo { display: flex; gap: 8px; align-items: center; }
 .m-enc-topo input { flex: 1; min-width: 0; font-weight: 600; }

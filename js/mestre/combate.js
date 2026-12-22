@@ -9,6 +9,7 @@ import { mudou } from './dados.js';
 import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entradas.js';
 import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
+import { cartaoRoteiro } from './roteiro.js';
 
 export { ordenados, fora };
 
@@ -41,6 +42,7 @@ function abaCombate() {
   const monsSemIni = semIni.filter((x) => x.tipo === 'mon');
   return `
     ${cartaoAoVivo()}
+    ${cartaoRoteiro()}
     <section class="cartao m-turno">
       <h2>Combate ${vez ? `<small>Rodada ${cb.rodada}</small>` : ''}</h2>
       ${!lista.length

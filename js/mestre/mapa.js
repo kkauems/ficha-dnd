@@ -4,9 +4,10 @@
 import { toast, confirmar } from '../interface.js';
 import { MIN, MAX, novoMapa, colocar, vagaLivre, porTodos, tirarSemDono, ladoDoTamanho, ligarNevoa, pintarNevoa, redimensionar } from '../mapa/regras.js';
 import { htmlMapa, htmlPeca } from '../mapa/desenho.js';
-import { imagemAberta, reduzirImagem, guardarImagem, apagarImagem } from '../mapa/imagem.js';
+import { imagemAberta, reduzirImagem, guardarImagem } from '../mapa/imagem.js';
 import { $, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { mudou } from './dados.js';
+import { soltarImagens } from './imagens.js';
 import { ordenados } from './entradas.js';
 import { carregarMonstros } from './folha.js';
 import { botaoArea, htmlArea } from './area.js';
@@ -188,11 +189,13 @@ async function porImagem(arquivo) {
   try {
     const id = await guardarImagem(await reduzirImagem(arquivo));
     const mapa = camp.combate.mapa ||= novoMapa();
-    await apagarImagem(mapa.fundo);
+    const antigo = mapa.fundo;
     mapa.fundo = id;
     await new Promise((pronto) => { if (imagemAberta(id, pronto)) pronto(); });
     seguirImagem(mapa);
     est.ajustes = true;
+    mudou(); // a cena guarda a imagem nova antes de a antiga ser solta
+    soltarImagens([antigo]);
   } catch (e) {
     toast(`Não consegui usar a imagem: ${e.message}`, 'erro');
   }
@@ -206,17 +209,19 @@ function seguirImagem(mapa) {
 }
 acao('mapa-sem-imagem', () => {
   const mapa = mapaAtual();
-  apagarImagem(mapa.fundo);
+  const antigo = mapa.fundo;
   mapa.fundo = '';
   mudou();
+  soltarImagens([antigo]);
 });
 acao('mapa-apagar', async () => {
-  const ok = await confirmar({ titulo: 'Apagar o mapa?', texto: 'A imagem, a névoa e a posição das peças saem. O combate continua.', botao: 'Apagar' });
+  const ok = await confirmar({ titulo: 'Apagar o mapa?', texto: 'A imagem, a névoa e a posição das peças saem da mesa. O combate continua, e o mapa preparado numa cena segue guardado nela.', botao: 'Apagar' });
   if (!ok) return;
-  apagarImagem(mapaAtual()?.fundo);
+  const antigo = mapaAtual()?.fundo;
   M.camp.combate.mapa = null;
   est.ajustes = false;
   mudou();
+  soltarImagens([antigo]);
 });
 
 editor((el, ev) => {
