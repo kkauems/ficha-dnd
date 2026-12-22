@@ -18,16 +18,16 @@ export function abaFicha() {
       <span class="sigla" title="${a.nome}">${a.sigla}</span>
       <button class="dado dado-atr" data-acao="rolar" data-tipo="mod" data-arg="${a.id}" aria-label="Rolar teste de ${a.nome}">${ic('dado')}</button>
       <span class="mod" data-calc="mod:${a.id}"></span>
-      ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor' })}
+      ${campo(`atr.${a.id}`, { tipo: 'number', min: 1, max: 30, modo: 'numeric', classe: 'valor', aria: `Valor de ${a.nome}` })}
     </div>`).join('');
 
   const resist = ATRIBUTOS.map((a) => `
     <li>
       <label class="linha-prof">
         <input type="checkbox" data-campo="resist.${a.id}" data-tipo="bool" ${ficha.resist[a.id] ? 'checked' : ''}>
-        <span class="nome">${a.nome}</span>
-        <span class="bonus" data-calc="resist:${a.id}"></span>
+        <span class="nome">${a.nome}<span class="so-leitor">, proficiente em resistência</span></span>
       </label>
+      <span class="bonus" data-calc="resist:${a.id}"></span>
       <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">${ic('dado')}</button>
     </li>`).join('');
 
@@ -74,7 +74,7 @@ function cartaoClasse(c, i) {
   return `
     <li class="classe">
       <div class="classe-topo">
-        ${selecao(`classes.${i}.classe`, opcoesClasse(c.classe), { rerender: true })}
+        ${selecao(`classes.${i}.classe`, opcoesClasse(c.classe), { aria: 'Classe', rerender: true })}
         <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
         ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
       </div>

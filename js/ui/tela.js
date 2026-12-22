@@ -5,7 +5,7 @@ import { toast } from '../interface.js';
 import { ficha, abaAtual, quandoTrocarFicha } from '../nucleo/estado.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
 import { $, $$ } from '../nucleo/utilidades.js';
-import { AUTO, personalizado, get, formatar } from '../nucleo/calculos.js';
+import { AUTO, personalizado, get, formatar, rotulo } from '../nucleo/calculos.js';
 import { ajustarAltura } from '../nucleo/campos.js';
 import { sincronizarEfeitos } from '../combate/efeitos-ativos.js';
 import { abaFicha } from '../abas/ficha.js';
@@ -26,6 +26,7 @@ import { prepararCartoes, ordenarCartoes } from './cartoes.js';
 import { botaoOrganizar } from './organizar.js';
 import { atualizarTopo } from './topo.js';
 import { desenharLados, tirarRepetidos, emColunas } from './computador.js';
+import { lembrarFoco, prepararAbas } from './foco.js';
 
 export const ABAS = {
   ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: guiaHTML, ajuda: abaAjuda,
@@ -41,6 +42,12 @@ export function atualizarCalculos() {
     if (!AUTO[tipo]) continue;
     el.textContent = formatar(tipo, get(tipo, arg));
     el.classList.toggle('personalizado', personalizado(tipo, arg));
+    // Número solto (fora de um botão ou rótulo): também abre o editor pelo teclado.
+    if (!el.closest('button, a, label, summary')) {
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.setAttribute('aria-label', `${rotulo(tipo, arg)}: ${el.textContent}${personalizado(tipo, arg) ? ', personalizado' : ''}. Trocar o valor`);
+    }
   }
   // Mesmo número só para ver (as colunas do computador): o clique rola em vez de abrir o editor.
   for (const el of $$('[data-mostra]')) {
@@ -83,6 +90,7 @@ function atualizarSubAbas(barra) {
     barra.dataset.grupo = grupo;
   }
   for (const b of $$('[role="tab"]', barra)) b.setAttribute('aria-selected', String(b.dataset.aba === abaAtual));
+  prepararAbas(barra);
   moverIndicador(barra, !nova);
 }
 function moverIndicador(barra, animar) {
@@ -111,19 +119,31 @@ function atualizarNomesMagias() {
   }
 }
 
+/** Nome da página para o leitor de tela: título principal e, com sub-abas, o nome do painel. */
+function nomearPagina(grupo) {
+  const subs = subsDe(grupo);
+  const nome = subs.find(([id]) => id === abaAtual)?.[1] || '';
+  $('#titulo-pagina').textContent = `${nome}: ${ficha.nome || 'novo personagem'}`;
+  const painel = $('#painel');
+  painel.setAttribute('role', subs.length > 1 ? 'tabpanel' : 'region');
+  painel.setAttribute('aria-label', nome);
+}
+
 export function render() {
   atualizarFaixa();
   if (Mestre.ativo()) return Mestre.render($('#conteudo'));
+  const devolverFoco = lembrarFoco();
   atualizarNomesMagias();
   sincronizarEfeitos();
   const main = $('#conteudo');
   const rolagem = window.scrollY;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
-  if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
+  if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel" tabindex="-1"></div>';
   const grupo = grupoDaAba(abaAtual);
   desenharLados(grupo); // antes do resto: as colunas do computador mudam a largura do meio
   atualizarSubAbas($('#barra-sub', main));
   $('#painel', main).innerHTML = ABAS[abaAtual]();
+  nomearPagina(grupo);
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
   for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
   $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
@@ -138,8 +158,9 @@ export function render() {
   for (const p of $$('.desc-ataque', main)) {
     const aberta = descAbertas.has(p.textContent);
     if (aberta) p.classList.add('aberta');
-    if (aberta || p.scrollHeight > p.clientHeight + 2) p.insertAdjacentHTML('afterend', `<button type="button" class="link ver-mais">${aberta ? 'ver menos' : 'ver mais'}</button>`);
+    if (aberta || p.scrollHeight > p.clientHeight + 2) p.insertAdjacentHTML('afterend', `<button type="button" class="link ver-mais" aria-expanded="${aberta}">${aberta ? 'ver menos' : 'ver mais'}</button>`);
   }
+  devolverFoco();
   window.scrollTo(0, rolagem);
 }
 
@@ -149,6 +170,7 @@ document.addEventListener('click', (ev) => {
   if (!p?.classList.contains('desc-ataque')) return;
   const abrir = !p.classList.contains('aberta');
   p.classList.toggle('aberta', abrir);
+  bt.setAttribute('aria-expanded', String(abrir));
   bt.textContent = abrir ? 'ver menos' : 'ver mais';
   if (abrir) descAbertas.add(p.textContent); else descAbertas.delete(p.textContent);
 });

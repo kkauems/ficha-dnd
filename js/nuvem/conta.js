@@ -148,6 +148,7 @@ export async function apagarTudo() {
     localStorage.removeItem(K_UID);
     localStorage.removeItem(K_ATIVA);
     localStorage.removeItem(K_ULTIMA);
+    window.dispatchEvent(new CustomEvent('conta-apagada'));
     mudou({ estado: 'saiu', email: '', nome: '', ultima: 0, msg: '' });
     return true;
   } catch (e) {

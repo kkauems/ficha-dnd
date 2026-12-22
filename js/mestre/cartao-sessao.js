@@ -5,9 +5,10 @@ import { toast, confirmar } from '../interface.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva, aoMudarConta } from '../nuvem/conta.js';
 import { QUANDO_MAPA, mapaAparece, naNevoa } from '../sessao/mapa.js';
-import { esc, M, combPorUid, pjPorUid, acao, editor } from './estado.js';
+import { esc, M, combPorUid, acao, editor, redesenhar } from './estado.js';
 import { mudou, salvarCamp } from './dados.js';
-import { AV, sessaoDaqui, abrir, encerrar, mudarEntrada, remover, mudarOpcao, ligar, linkDaSessao, conferir, redesenhar } from './ao-vivo.js';
+import { AV, sessaoDaqui, abrir, encerrar, mudarEntrada, remover, mudarOpcao, ligar, linkDaSessao, conferir } from './ao-vivo.js';
+import { htmlLigar } from './ligacoes.js';
 
 const nomeCond = (k) => CONDICOES.find((c) => c.id === k)?.nome || k;
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -20,21 +21,11 @@ export function linhaAoVivo(r) {
 
 function participante(p) {
   const { resumo: r, conta } = p;
-  const s = AV.sess;
-  const ligado = pjPorUid(s.ligacoes[conta]);
-  const livres = M.camp.pjs.filter((x) => x === ligado || !Object.values(s.ligacoes).includes(x.uid));
   const estado = [r.morto && 'Morto', ...r.cond.map(nomeCond), r.exaustao && `Exaustão ${r.exaustao}`, r.conc && `Concentrado: ${r.conc}`].filter(Boolean).join(', ');
   return `
     <li class="mv-pessoa">
       <div class="mv-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${[r.ca && `CA ${esc(r.ca)}`, linhaAoVivo(r)].filter(Boolean).join(' · ')}</small>${estado ? `<small>${esc(estado)}</small>` : ''}</div>
-      <button type="button" class="icone perigo" data-m="vivo-remover" data-conta="${esc(conta)}" aria-label="Tirar ${esc(r.nome || 'esta pessoa')} da sessão">✕</button>
-      ${ligado && ligado.nome.trim().toLowerCase() === r.nome.trim().toLowerCase() ? '' : `
-      <label class="campo"><span>No Grupo, é</span>
-        <select data-m-vivo="ligar" data-conta="${esc(conta)}">
-          <option value="">Ninguém ainda</option>
-          ${livres.map((x) => `<option value="${x.uid}" ${x === ligado ? 'selected' : ''}>${esc(x.nome || 'Sem nome')}</option>`).join('')}
-          <option value="novo">+ Cartão novo no Grupo</option>
-        </select></label>`}
+      <button type="button" class="icone perigo" data-m="vivo-remover" data-conta="${esc(conta)}" aria-label="Tirar ${esc(r.nome || 'esta pessoa')} da sessão">✕</button>${htmlLigar(AV.sess.ligacoes, p, 'data-m-vivo')}
     </li>`;
 }
 

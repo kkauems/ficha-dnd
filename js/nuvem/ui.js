@@ -1,7 +1,7 @@
 // Cartão "Conta" nos Ajustes e as ações de entrar, sincronizar, sair e apagar.
 import { ficha, abaAtual, desenhar, definirFicha, avisarTrocaDeFicha } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
-import { esc } from '../nucleo/utilidades.js';
+import { esc, haQuanto } from '../nucleo/utilidades.js';
 import { toast, confirmar } from '../interface.js';
 import { lerPersonagem } from '../armazenamento.js';
 import { conta, contaDisponivel, aoMudarConta, aoReceber, entrar, sair, sincronizarAgora, apagarTudo, iniciarConta } from './conta.js';
@@ -12,11 +12,7 @@ const trocaDeConta = () => confirmar({
   botao: 'Continuar', perigo: false,
 });
 
-function quando(ms) {
-  if (!ms) return 'ainda não sincronizou';
-  const min = Math.round((Date.now() - ms) / 60000);
-  return min < 1 ? 'agora há pouco' : min < 60 ? `há ${min} min` : new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-}
+const quando = (ms) => (ms ? haQuanto(ms) : 'ainda não sincronizou');
 
 const STATUS = {
   entrando: 'Entrando…', sincronizando: 'Sincronizando…', offline: 'Sem internet', erro: 'Erro ao sincronizar',

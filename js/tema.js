@@ -1,4 +1,4 @@
-// Tema claro/escuro e cor de destaque. Carregado no <head> (script comum, não módulo),
+// Tema claro/escuro, cor de destaque e acessibilidade (letra maior, cores e sinais). Carregado no <head> (script comum, não módulo),
 // para a página já abrir com as cores certas, sem piscar.
 (function () {
   const CHAVE = 'ficha-dnd:tema';
@@ -16,20 +16,44 @@
   function ler() {
     try {
       const t = JSON.parse(localStorage.getItem(CHAVE) || '{}');
-      return { modo: ['auto', 'escuro', 'claro'].includes(t.modo) ? t.modo : 'escuro', cor: t.cor || 'ouro' };
+      return {
+        modo: ['auto', 'escuro', 'claro'].includes(t.modo) ? t.modo : 'escuro',
+        cor: t.cor || 'ouro',
+        letra: ['grande', 'maior'].includes(t.letra) ? t.letra : 'normal',
+        sinais: t.sinais === true, // cores para daltônicos e estados com palavra ou forma
+        avisos: t.avisos === true, // avisos esperam a pessoa fechar
+      };
     } catch {
-      return { modo: 'escuro', cor: 'ouro' };
+      return { modo: 'escuro', cor: 'ouro', letra: 'normal', sinais: false, avisos: false };
     }
   }
 
   const sistemaClaro = () => window.matchMedia?.('(prefers-color-scheme: light)').matches;
 
-  /** Texto escuro ou claro em cima da cor, pelo contraste. */
-  function sobre(hex) {
+  /** Luminância relativa (WCAG), de 0 a 1. */
+  function luz(hex) {
     const n = parseInt(hex.slice(1), 16);
     const canal = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-    const l = 0.2126 * canal((n >> 16) & 255) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
-    return l > 0.22 ? '#16120a' : '#ffffff';
+    return 0.2126 * canal((n >> 16) & 255) + 0.7152 * canal((n >> 8) & 255) + 0.0722 * canal(n & 255);
+  }
+
+  /** Texto escuro ou claro em cima da cor, pelo contraste. */
+  const sobre = (hex) => (luz(hex) > 0.22 ? '#16120a' : '#ffffff');
+
+  /** Com os sinais ligados, escurece (ou clareia) o destaque até ler bem sobre qualquer fundo do app. */
+  function reforcar(hex, claro) {
+    const fundo = luz(claro ? '#dfe3e8' : '#26313f');
+    const alvo = claro ? 0 : 255;
+    let cor = hex;
+    for (let k = 1; k <= 10; k++) {
+      const [a, b] = [luz(cor), fundo].sort((x, y) => y - x);
+      if ((a + 0.05) / (b + 0.05) >= 4.6) break;
+      cor = `#${[1, 3, 5].map((i) => {
+        const v = parseInt(hex.slice(i, i + 2), 16);
+        return Math.round(v + (alvo - v) * k * 0.08).toString(16).padStart(2, '0');
+      }).join('')}`;
+    }
+    return cor;
   }
 
   function aplicar(t = ler()) {
@@ -37,7 +61,10 @@
     const raiz = document.documentElement;
     raiz.dataset.tema = claro ? 'claro' : 'escuro';
     const p = PALETA.find((x) => x.id === t.cor);
-    const cor = p ? (claro ? p.claro : p.escuro) : (/^#[0-9a-f]{6}$/i.test(t.cor) ? t.cor : PALETA[0].escuro);
+    const escolhida = p ? (claro ? p.claro : p.escuro) : (/^#[0-9a-f]{6}$/i.test(t.cor) ? t.cor : PALETA[0].escuro);
+    const cor = t.sinais ? reforcar(escolhida, claro) : escolhida;
+    raiz.toggleAttribute('data-sinais', Boolean(t.sinais));
+    if (t.letra === 'grande' || t.letra === 'maior') raiz.dataset.letra = t.letra; else raiz.removeAttribute('data-letra');
     raiz.style.setProperty('--destaque', cor);
     raiz.style.setProperty('--sobre-destaque', sobre(cor));
     const meta = document.querySelector('meta[name="theme-color"]');

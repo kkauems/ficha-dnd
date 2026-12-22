@@ -7,6 +7,7 @@ import { textoUltimoBackup } from '../personagens/backup.js';
 import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
 import { listarProprios } from '../proprio/acervo.js';
+import { cartaoAcessibilidade } from './acessibilidade.js';
 
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
 let eventoInstalar = null;
@@ -26,7 +27,7 @@ function cartaoAparencia() {
       <p class="dica abaixo">Cor de destaque</p>
       <div class="cores">
         ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-cor="${x.id}" aria-pressed="${t.cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
-        <label class="cor cor-livre" aria-pressed="${livre}" title="Outra cor" style="--c:${livre ? esc(t.cor) : 'transparent'}">
+        <label class="cor cor-livre ${livre ? 'escolhida' : ''}" title="Outra cor" style="--c:${livre ? esc(t.cor) : 'transparent'}">
           <input type="color" id="tema-cor-livre" value="${livre ? esc(t.cor) : '#e0b84f'}" aria-label="Escolher outra cor">
           <span aria-hidden="true">+</span>
         </label>
@@ -86,6 +87,7 @@ export function abaAjustes() {
     ${cartoesBackup()}
     ${cartaoProprio()}
     ${cartaoAparencia()}
+    ${cartaoAcessibilidade()}
     ${cartaoLivros()}
     <section class="cartao">
       <h2>Instalar no celular</h2>

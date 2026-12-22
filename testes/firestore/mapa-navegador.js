@@ -16,7 +16,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   const [codigo, { p: ana }] = await Promise.all([abrirSessao(m), jogador('ana', 'Lia', 20)]);
   await abaSessao(ana);
   await entrar(ana, codigo);
-  await ana.getByText('Fora de combate').waitFor();
+  await ana.getByText('Fora de combate').first().waitFor();
   const sala = (await admin('salas')).documents[0].name.split('/').pop();
   const campo = async (doc) => (await admin(`salas/${sala}/${doc}`)).fields?.dados.stringValue;
   await ana.waitForTimeout(1500);
@@ -69,7 +69,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   const [vista, coberta] = [await cor(0.1, 0.1), await cor(0.9, 0.9)];
   assert.ok(vista[0] > 150, `parte revelada ${vista}`);
   assert.ok(Math.max(...coberta) < 60, `parte coberta ${coberta}`);
-  await m.getByText('estão vendo este mapa, sem o que está na névoa').waitFor();
+  await m.getByText('estão vendo este mapa, sem o que está na névoa').first().waitFor();
   await foto(ana, 'mapa-jogadora');
   await foto(m, 'mapa-mestre');
   ok('a névoa tira o Ogro do mapa e da iniciativa, e a parte coberta da imagem sai pintada');
@@ -95,7 +95,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await arrastar([6, 5], [7, 5]);
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-peca.pj').style.getPropertyValue('--x') === '7');
   await m.locator('[data-m="proximo"]').first().click();
-  await ana.getByText('Vez de Goblin').waitFor();
+  await ana.getByText('Vez de Goblin').first().waitFor();
   assert.ok(Math.abs(await ana.locator('.sv-mapa .mapa-area').evaluate((a) => a.scrollLeft) - antes) < 2);
   await foto(ana, 'mapa-jogadora-perto');
   ok('aproximar mostra a própria peça, e a chegada de novidades não muda o lugar que ela está olhando');
@@ -106,7 +106,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   ok('ao recarregar, o mapa e a imagem voltam');
 
   await m.click('[data-m="mesa-visao"][data-v="cartoes"]');
-  await m.getByText('1 inimigo está na névoa').waitFor();
+  await m.getByText('1 inimigo está na névoa').first().waitFor();
   assert.equal(await m.inputValue('[data-m-vivo="mapa"]'), 'combate');
   await m.click('[data-m="mesa-visao"][data-v="mapa"]');
   await m.click('[data-m="vivo-mapa"][data-v="nao"]');

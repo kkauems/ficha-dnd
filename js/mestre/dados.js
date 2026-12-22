@@ -53,6 +53,8 @@ export function normalizarCamp(c) {
       etiquetas: txt(x.etiquetas), feita: Boolean(x.feita),
     })),
     diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros), sessao: txt(x.sessao) })),
+    // Fichas dos jogadores ligadas à campanha (js/mestre/convite.js)
+    mesa: c.mesa?.sala ? { sala: txt(c.mesa.sala), codigo: txt(c.mesa.codigo), vence: Number(c.mesa.vence) || 0, entrada: c.mesa.entrada !== false, ligacoes: Object.fromEntries(Object.entries(c.mesa.ligacoes || {}).map(([k, v]) => [k, txt(v)])) } : null,
     sessaoAtual: txt(c.sessaoAtual), // sessão mostrada na mesa do computador (vazio: a próxima não jogada)
     proprio: normalizarLista(c.proprio), // monstros próprios que a campanha usa (vão junto no backup)
     pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))).map((p) => ({ ...p, foto: fotoSegura(p.foto) })),

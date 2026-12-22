@@ -6,6 +6,8 @@ import { $, $$, esc } from '../nucleo/utilidades.js';
 import { desenharEscolha } from '../nucleo/janela-escolha.js';
 import { desenharSeletor } from '../magias/seletor.js';
 import { toast } from '../interface.js';
+import { lembrarFoco } from '../ui/foco.js';
+import { anunciarContagem } from '../ui/anunciar.js';
 import { CATEGORIAS, nomeConteudo } from './formato.js';
 import { guardarProprios, listarProprios } from './acervo.js';
 import { listarEmprestados, conteudoPorId } from './catalogo.js';
@@ -20,15 +22,6 @@ let filtro = '';
 let busca = '';
 
 export const telaAtual = () => atual;
-
-/** O elemento com foco, pelo id e pelos data- dele, para devolver o foco depois de trocar o HTML. */
-const marcaDe = (el) => JSON.stringify([el.id, el.tagName, { ...el.dataset }]);
-function lembrarFoco() {
-  const el = document.activeElement;
-  if (!el?.closest?.('#pp-corpo, #pp-rodape')) return () => {};
-  const marca = marcaDe(el);
-  return () => $$('#pp-corpo *, #pp-rodape *').find((x) => marcaDe(x) === marca)?.focus({ preventScroll: true });
-}
 
 const GRUPO = 'details[data-pp-grupo]';
 /** Desenha a tela atual. Com `manter`, ficam a rolagem e os grupos abertos (o formulário só ganhou ou perdeu um campo). */
@@ -82,7 +75,7 @@ function corpoLista() {
     ${tudo.length ? `<div class="tags pp-filtros">${[['', 'Tudo', tudo.length], ...CATEGORIAS.map((c) => [c.id, c.plural, quantos(c.id)])].map(([id, nome, n]) =>
       `<button type="button" class="tag todas" data-acao="pp-filtro" data-id="${id}" aria-pressed="${filtro === id}">${nome} ${n}</button>`).join('')}</div>` : ''}
     <div class="${criar.length > 1 ? 'grade-2' : ''} pp-criar">${criar.map((c) => `<button type="button" class="botao" data-acao="proprio-criar" data-cat="${c.id}">+ ${c.nome}</button>`).join('')}</div>
-    ${tudo.length > 8 ? `<input id="pp-busca" type="search" placeholder="Buscar no seu conteúdo" autocomplete="off" value="${esc(busca)}">` : ''}
+    ${tudo.length > 8 ? `<input id="pp-busca" type="search" placeholder="Buscar no seu conteúdo" aria-label="Buscar no seu conteúdo" autocomplete="off" value="${esc(busca)}">` : ''}
     <ul class="lista-magias" id="pp-lista">${htmlLinhas(mostrados, tudo.length)}</ul>
     ${daFicha.length ? `
       <h3>Vieram com esta ficha</h3>
@@ -118,6 +111,7 @@ document.addEventListener('input', (ev) => {
   desenharJanela({ manter: true });
   $('#pp-busca')?.focus();
   $('#pp-busca')?.setSelectionRange(y, y);
+  anunciarContagem($$('#pp-lista .sel-item').length);
 });
 
 // Enter num campo enviaria o formulário e fecharia a janela: aqui ele só conclui o campo.

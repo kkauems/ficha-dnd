@@ -71,7 +71,7 @@ function desenharFolha() {
     titulo.textContent = f.encontro ? 'Inimigo no encontro' : 'Adicionar inimigo';
     if (!$('#mf-busca', corpo)) {
       corpo.innerHTML = `
-        <input id="mf-busca" type="search" placeholder="Buscar criatura do SRD (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
+        <input id="mf-busca" type="search" placeholder="Buscar criatura (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
         <div class="m-qtd"><span>Quantos</span>
           <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
           <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
