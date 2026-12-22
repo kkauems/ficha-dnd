@@ -103,7 +103,8 @@ export function abaDiario() {
       </div>
     </section>
     <section class="cartao">
-      ${texto('notas', 'Anotações gerais', 6)}
+      <h2>Anotações gerais</h2>
+      ${texto('notas', '<span class="so-leitor">Anotações gerais</span>', 6)}
     </section>
     <section class="cartao">
       <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small></h2>

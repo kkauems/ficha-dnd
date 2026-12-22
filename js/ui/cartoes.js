@@ -30,20 +30,28 @@ function marcarCartoes(painel) {
   }
 }
 
+// Cartões que não tinham título, na ordem em que apareciam: a ordem salva antes continua valendo.
+const SEM_TITULO_ANTES = {
+  ficha: ['Identidade'], pericias: ['Percepção e proficiência', 'Outras proficiências e idiomas'],
+  historia: ['Foto', 'Aliados e tesouros'], combate: ['CA, iniciativa e deslocamento'],
+  mesa: ['Pontos de vida', 'Números da mesa', 'Descanso'], diario: ['Anotações gerais'],
+};
+
 /** Reordena os cartões do painel pela ordem salva. Outros elementos ficam onde estão. */
 export function ordenarCartoes(painel) {
   marcarCartoes(painel);
   const secs = $$(':scope > section.cartao', painel);
-  const salva = ordemSalva.cartoes[abaAtual];
+  const salva = ordemSalva.cartoes[abaAtual]?.map((k) => SEM_TITULO_ANTES[abaAtual]?.[k.match(/^sem-titulo-(\d+)$/)?.[1]] || k);
   if (!salva?.length || secs.length < 2) return;
   const novas = ordenarPor(secs, (s) => s.dataset.ordem, salva);
   const marcas = secs.map((s) => { const m = document.createComment(''); s.replaceWith(m); return m; });
   marcas.forEach((m, i) => m.replaceWith(novas[i]));
 }
 
-export function prepararCartoes(painel) {
+/** `aba` e `secs` servem ao modo mestre, que tem abas próprias e cartões dentro de colunas. */
+export function prepararCartoes(painel, aba = abaAtual, secs = null) {
   if (!painel) return;
-  for (const sec of $$(':scope > section.cartao, :scope > .grade-cartoes > section.cartao', painel)) {
+  for (const sec of secs || $$(':scope > section.cartao, :scope > .grade-cartoes > section.cartao', painel)) {
     const h2 = $(':scope > h2', sec);
     const titulo = h2 && tituloCartao(h2);
     if (!titulo) continue;
@@ -55,8 +63,8 @@ export function prepararCartoes(painel) {
       for (const n of [...h2.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.matches('small, button, a'))) span.appendChild(n); else break; }
       h2.prepend(span);
     }
-    const chave = `${abaAtual}:${titulo}`;
-    const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(abaAtual, titulo, sec);
+    const chave = `${aba}:${titulo}`;
+    const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(aba, titulo, sec);
     sec.classList.add('recolhivel');
     sec.classList.toggle('recolhido', fechado);
     sec.dataset.cartao = chave;
@@ -75,6 +83,12 @@ export function alternarCartao(sec, abrir = sec.classList.contains('recolhido'))
   estadoCartoes[sec.dataset.cartao] = !abrir;
   try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
   ajustarAlturas($$('textarea', sec));
+}
+
+/** Abre o cartão onde está um elemento, para um atalho ou uma busca poder mostrá-lo. */
+export function abrirCartaoDe(el) {
+  const sec = el?.closest('section.recolhido');
+  if (sec) alternarCartao(sec, true);
 }
 
 document.addEventListener('click', (ev) => {

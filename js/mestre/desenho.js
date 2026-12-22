@@ -5,6 +5,7 @@ import { destacar, toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { lembrarFoco, prepararAbas } from '../ui/foco.js';
 import { anunciar } from '../ui/anunciar.js';
+import { prepararCartoes } from '../ui/cartoes.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
 
 // Abas de baixo e as sub-abas de cada uma.
@@ -21,7 +22,7 @@ function ordenarPor(itens, chave, salva) {
 }
 const subsDe = (g) => ordenarPor(GRUPOS_MESTRE[g] || [], ([id]) => id, ordem.subs[g]);
 // Cartões que mudam de lugar: os que têm título (os da lista, como cada registro do Mundo, ficam onde estão).
-const tituloDe = (sec) => [...($(':scope > h2', sec)?.childNodes || [])].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
+const tituloDe = (sec) => [...(($(':scope > h2 > .h2-titulo', sec) || $(':scope > h2', sec))?.childNodes || [])].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
 const cartoesComTitulo = (painel) => $$(':scope > section.cartao', painel).filter((sec) => tituloDe(sec));
 function ordenarCartoes(painel) {
   const secs = cartoesComTitulo(painel);
@@ -135,6 +136,7 @@ export function render(main) {
   const painel = $('#painel', main);
   ordenarCartoes(painel);
   if (cartoesComTitulo(painel).length > 1 || (subs.length > 1 && !M.larga)) painel.insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-m="organizar">Organizar esta página</button>');
+  prepararCartoes(painel, `m-${M.aba}`, $$('section.cartao', painel));
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
   window.scrollTo(0, rolagem);
   devolverTela();

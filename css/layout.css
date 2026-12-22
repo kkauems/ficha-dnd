@@ -169,7 +169,8 @@ details[open] summary { margin-bottom: 6px; }
 .linha-pericia.nivel-2 .simbolo { color: var(--destaque); }
 .linha-pericia.nivel-1 .nome, .linha-pericia.nivel-2 .nome { font-weight: 600; }
 
-.destaque-linha { display: flex; gap: 10px; }
+.destaque-linha { display: flex; flex-wrap: wrap; gap: 10px; }
+.destaque-linha > h2 { flex-basis: 100%; }
 .destaque-linha .numero-grande { flex: 1; }
 .numero-grande {
   display: flex; flex-direction: column; align-items: center;

@@ -2,6 +2,7 @@
 // os outros cartões do Caldeirão de Tasha ficam em referencia-tasha.js. As pílulas do topo mostram um cartão só.
 // Tudo é consulta e sorteio; o que interessa pode ir para o Mundo (gancho) ou para o resumo da sessão.
 
+import { alternarCartao } from '../ui/cartoes.js';
 import { toast } from '../interface.js';
 import { filtrarFontes, livroLigado } from '../nucleo/fontes.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
@@ -108,6 +109,8 @@ export function abrirTasha(cartao, campo, id) { escolherTasha(campo, id); mostra
 function mostrarTabelas(cartao) {
   est.so = cartao;
   if (M.aba === 'referencia') M.ctx.render(); else irPara('referencia');
+  // Quem veio da busca quer ler: o cartão escolhido abre, mesmo que estivesse fechado.
+  for (const sec of document.querySelectorAll('#painel section.recolhido')) alternarCartao(sec, true);
   setTimeout(() => window.scrollTo(0, 0), 80); // a janela da busca, ao fechar, devolve a página para onde estava
 }
 

@@ -1,6 +1,7 @@
 // PV dos inimigos na mesa do computador: dano, metade e cura em um ou em vários de uma vez (dano em área),
 // com desfazer. No celular, o PV continua um a um pela janela do combatente (folha.js).
 
+import { abrirCartaoDe } from '../ui/cartoes.js';
 import { toast } from '../interface.js';
 import { $, esc, M, combPorUid, acao } from './estado.js';
 import { mudou } from './dados.js';
@@ -67,6 +68,7 @@ acao('area-alternar', () => {
   M.area = M.area ? null : new Set();
   noCirculo = [];
   M.ctx.render();
+  abrirCartaoDe($('#m-area-qtd'));
   if (M.area) $('#m-area-qtd')?.focus({ preventScroll: true });
 });
 acao('area-marcar', (alvo, uid) => {
