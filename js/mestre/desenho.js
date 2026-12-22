@@ -2,6 +2,8 @@
 
 import { destacar, toast } from '../interface.js';
 import { ic } from '../icones.js';
+import { lembrarFoco, prepararAbas } from '../ui/foco.js';
+import { anunciar } from '../ui/anunciar.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
 
 // Abas de baixo e as sub-abas de cada uma.
@@ -52,19 +54,23 @@ globalThis.matchMedia?.(LARGA)?.addEventListener?.('change', () => { if (M.camp)
 const botaoAba = (acaoM, [id, nome, svg], atual) => `<button class="aba" data-m="${acaoM}" data-id="${id}" aria-current="${id === atual ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`;
 
 // Na mesa do computador há campos sempre abertos (dano, nota) e colunas com rolagem própria:
-// guarda o que foi digitado, o foco e a rolagem antes de redesenhar, e devolve depois.
+// guarda o que foi digitado e a rolagem antes de redesenhar, e devolve depois (o foco: js/ui/foco.js).
 function guardarTela(main) {
   if (!M.larga) return () => {};
   const campos = $$('input[id]', main).map((el) => [el.id, el.value, el.dataset.de]);
   const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop]);
-  const foco = main.contains(document.activeElement) ? document.activeElement : null;
-  const seletor = !foco ? '' : foco.id ? `#${foco.id}` : ['data-m-ini', 'data-m-cena'].filter((a) => foco.hasAttribute(a)).map((a) => `[${a}="${foco.getAttribute(a)}"]`)[0]
-    || (foco.dataset.m ? `[data-m="${foco.dataset.m}"]${foco.dataset.uid ? `[data-uid="${foco.dataset.uid}"]` : ''}${foco.dataset.id ? `[data-id="${CSS.escape(foco.dataset.id)}"]` : ''}${foco.dataset.t ? `[data-t="${foco.dataset.t}"]` : ''}` : '');
   return () => {
     for (const [id, valor, de] of campos) { const el = document.getElementById(id); if (el && el.dataset.de === de && !el.value) el.value = valor; }
     for (const [nome, y] of rolagens) { const el = $(`[data-rola="${nome}"]`, main); if (el) el.scrollTop = y; }
-    if (seletor) $(seletor, main)?.focus({ preventScroll: true });
   };
+}
+let turnoDito = null;
+/** Diz de quem é a vez quando ela muda; na tela isso é a cor do contorno. */
+function dizerVez(vez) {
+  const { rodada } = M.camp.combate;
+  const turno = vez ? `${M.camp.id}:${rodada}:${vez.uid}` : '';
+  if (turnoDito !== null && turno && turno !== turnoDito) anunciar(`Rodada ${rodada}, vez de ${vez.nome}`);
+  turnoDito = turno;
 }
 let vezMostrada = null;
 /** Leva a linha e o cartão da vez para dentro da parte visível das colunas, quando a vez muda. */
@@ -83,6 +89,7 @@ function desenharTopo() {
 }
 
 export function render(main) {
+  const devolverFoco = lembrarFoco();
   M.larga = telaLarga();
   document.body.classList.toggle('mestre-largo', M.larga);
   document.body.classList.toggle('mestre-mesa', M.larga && M.aba === 'combate');
@@ -105,14 +112,20 @@ export function render(main) {
     $('#topo-vez').textContent = vez.nome;
     $('#chip-rodada').setAttribute('aria-label', `Rodada ${M.camp.combate.rodada}, vez de ${vez.nome}. Ir para o combate`);
   }
+  dizerVez(vez);
   desenharTopo();
   const rolagem = window.scrollY;
   const devolverTela = guardarTela(main);
-  if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
+  if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel" tabindex="-1"></div>';
   const barra = $('#barra-sub', main);
   const subs = subsDe(grupo);
   barra.innerHTML = subs.length > 1 && !M.larga ? `<div class="sub-abas-fixas"><div class="sub-abas m-sub" role="tablist">${subs.map(([id, nome]) => `<button role="tab" data-m="aba" data-id="${id}" aria-selected="${id === M.aba}">${nome}</button>`).join('')}</div></div>` : '';
   delete barra.dataset.grupo;
+  prepararAbas(barra);
+  const nomeAba = (M.larga ? MENU_LARGO : subs).find(([id]) => id === M.aba)?.[1] || '';
+  $('#titulo-pagina').textContent = `${nomeAba}: ${M.camp.nome}, modo mestre`;
+  $('#painel', main).setAttribute('role', barra.innerHTML ? 'tabpanel' : 'region');
+  $('#painel', main).setAttribute('aria-label', nomeAba);
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
   $('#painel', main).innerHTML = (desenhos[M.aba] || desenhos.combate)();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
@@ -122,6 +135,7 @@ export function render(main) {
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
   window.scrollTo(0, rolagem);
   devolverTela();
+  devolverFoco();
   mostrarVez();
 }
 

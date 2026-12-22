@@ -1,0 +1,111 @@
+/* =====================================================================
+   Acessibilidade (carregado por último). Três partes:
+   1. sempre ligada, sem mudar o visual: textos do leitor de tela, foco do teclado, atalho para o conteúdo;
+   2. [data-letra]: ajustes de layout para a letra maior (os tamanhos vêm dos tokens, em css/base.css);
+   3. [data-sinais]: cores para daltônicos e estados com palavra, forma ou textura.
+   As opções ficam no cartão Acessibilidade (js/abas/acessibilidade.js) e são aplicadas por js/tema.js.
+   ===================================================================== */
+
+/* ---------- 1. sempre ligada ---------- */
+
+/* Só para leitores de tela. .sinal é um estado em palavras: aparece na tela com os sinais ligados. */
+.so-leitor, .sinal {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* O foco do teclado aparece em tudo que se toca. */
+button:focus-visible, a:focus-visible, summary:focus-visible, [role="button"]:focus-visible,
+[role="tab"]:focus-visible, input[type="checkbox"]:focus-visible, input[type="range"]:focus-visible,
+.mm-linha button:focus-visible, .mm-irmaos button:focus-visible {
+  outline: 2px solid var(--destaque); outline-offset: 2px;
+}
+.cor:focus-visible, .cor-livre:focus-within { outline: 3px solid var(--destaque); outline-offset: 5px; }
+.lt-atributo button:focus-visible, .sub-abas [role="tab"]:focus-visible { outline-offset: -2px; }
+#painel:focus { outline: none; }
+
+/* O elemento com foco não fica atrás do topo nem do menu de baixo. */
+html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px); }
+
+.pular {
+  position: fixed; z-index: 60; left: var(--e-3); top: calc(env(safe-area-inset-top) + var(--e-2));
+  padding: var(--e-3) var(--e-4); border-radius: var(--r-l);
+  background: var(--destaque); color: var(--sobre-destaque); font-weight: 700; text-decoration: none;
+  transform: translateY(-300%);
+}
+.pular:focus { transform: none; }
+
+/* Alto contraste do sistema (Windows): barras e bolinhas são desenhadas com o fundo, que ele apaga. */
+@media (forced-colors: active) {
+  .mesa-barra span, .mm-barra i, .comp-barra i, .pip, .sub-ind, .gc-trilho > div { forced-color-adjust: none; }
+}
+
+/* ---------- 3. cores e sinais para daltônicos ---------- */
+
+/* Dano laranja-avermelhado, cura azul, condição amarela ou oliva, temporário roxo: as quatro continuam
+   distintas com protanopia, deuteranopia e tritanopia (testes/acessibilidade.test.js mede). */
+:root[data-sinais] {
+  --perigo: #ec6e56; --sucesso: #6ff2fe; --aviso: #f6ed66; --info: #a08ce5; --suave: #b4bdcb;
+}
+:root[data-sinais][data-tema="claro"] {
+  --perigo: #a3300f; --sucesso: #1558b8; --aviso: #4f3f00; --info: #7a3aa0; --suave: #434e60;
+}
+
+[data-sinais] .sinal {
+  position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none;
+  display: inline-flex; align-items: center; gap: 4px; align-self: center;
+  padding: 1px 8px; border: 1px solid currentColor; border-radius: var(--r-pilula);
+  font: 700 var(--t-legenda)/1.35 var(--fonte-ui); color: var(--texto);
+}
+[data-sinais] .sinal::before { content: "●" / ""; font-size: 0.8em; }
+[data-sinais] .sinal-vez { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
+[data-sinais] .sinal-vez::before { content: "▶" / ""; }
+[data-sinais] .sinal-marcado::before { content: "✓" / ""; }
+[data-sinais] .sinal-baixo { color: var(--aviso); }
+[data-sinais] .sinal-baixo::before { content: "▼" / ""; }
+[data-sinais] .sinal-critico, [data-sinais] .sinal-caido { color: var(--perigo); }
+[data-sinais] .sinal-critico::before { content: "▼▼" / ""; letter-spacing: -0.1em; }
+[data-sinais] .sinal-caido::before { content: "✕" / ""; }
+[data-sinais] :is(.m-info, .mm-linha button) > .sinal { align-self: flex-start; margin: 2px 0; }
+[data-sinais] .pv-placar { flex-wrap: wrap; }
+
+/* Ligado e escolhido: ✓ além da cor. */
+[data-sinais] :is(.tag, .mm-irmaos button)[aria-pressed="true"]::after { content: "✓" / ""; font-weight: 800; }
+[data-sinais] .botao[aria-pressed="true"]::before { content: "✓ " / ""; }
+[data-sinais] .tag[aria-pressed="true"] { box-shadow: 0 0 0 1px currentColor; }
+[data-sinais] :is(.aba[aria-current="page"] span, .sub-abas [aria-selected="true"]) {
+  text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
+}
+
+/* PV: a textura da barra acompanha a cor. Lisa, listrada até a metade, quadriculada até um quarto. */
+[data-sinais] :is(.mesa-barra, .mm-barra, .comp-barra) { height: 12px; border: 1px solid var(--suave); }
+[data-sinais] :is(.mesa-pv.baixo .mesa-barra span, .mm-barra.meio i) {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, var(--fundo) 5px 8px);
+}
+[data-sinais] .mesa-pv.critico .mesa-barra span {
+  background-image: repeating-linear-gradient(90deg, transparent 0 3px, var(--fundo) 3px 6px);
+}
+[data-sinais] #chip-pv.baixo:not(.caido) b::after { content: " !" / ""; }
+[data-sinais] #chip-pv.critico:not(.caido) b::after { content: " !!" / ""; }
+
+/* Bolinhas: usada leva um risco; sucesso e falha contra a morte levam ✓ e ✕. */
+[data-sinais] .pip.usado {
+  border-color: var(--suave);
+  background: linear-gradient(to top left, transparent calc(50% - 1.5px), var(--suave) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+[data-sinais] .pip-morte.marcado { display: inline-grid; place-items: center; color: var(--fundo); font-weight: 800; }
+[data-sinais] .pip-morte.sucessos.marcado::before { content: "✓" / ""; }
+[data-sinais] .pip-morte.falhas.marcado::before { content: "✕" / ""; }
+
+/* Personagem é redondo, inimigo é quadrado: no retrato e na ordem de iniciativa. */
+[data-sinais] :is(.mm-retrato.mon, .mm-retrato.mon img) { border-radius: var(--r-l); }
+[data-sinais] .mm-linha > button > b::before { content: "●" / ""; margin-right: 6px; font-size: 0.7em; vertical-align: 0.15em; color: var(--mm-pj); }
+[data-sinais] .mm-linha.mon > button > b::before { content: "■" / ""; color: var(--mm-inimigo); }
+
+[data-sinais] .lt-resist.prof small::after { content: " ●" / ""; }
+[data-sinais] .alerta::before { content: "! " / ""; }
+[data-sinais] .excesso::after { content: " (a mais)"; }
+[data-sinais] :is(.m-comb, .mm-linha, .mm-card).fora { opacity: 0.85; }
+[data-sinais] .toast-icone { color: var(--fundo); }
+[data-sinais][data-tema="claro"] .botao.perigo-cheio { color: #fff; }
+[data-sinais] .mm-conds span { font-weight: 700; }

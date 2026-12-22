@@ -11,6 +11,7 @@ import { ajustarQueda } from '../combate/vida.js';
 import { dado, rolarExpressao } from './sorteio.js';
 import { vibrar } from './preferencias.js';
 import { animarDados } from './animacao.js';
+import { anunciar } from '../ui/anunciar.js';
 
 /** Menor resultado natural que é crítico num ataque: 20, ou 19 / 18 com o Crítico Aprimorado / Superior do Campeão. */
 export function limiteCritico() {
@@ -108,6 +109,7 @@ function rolarAgora() {
   $('#rl-detalhe').innerHTML = linhas.map(esc).join('<br>');
   $('#rl-nota').textContent = nota;
   $('#rl-nota').hidden = !nota;
+  anunciar(`${r.titulo}: ${totais.join(', ')}. ${nota}`);
 
   const modos = r.tipo === 'd20'
     ? [['des', 'Desvantagem'], ['normal', 'Normal'], ['van', 'Vantagem']]

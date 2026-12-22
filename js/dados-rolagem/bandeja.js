@@ -18,7 +18,7 @@ function textoBandeja() {
 function desenharBandeja() {
   $('#dd-dados').innerHTML = FACES.map((f) => `
     <button type="button" class="dd-dado ${f === 20 ? 'd20' : ''}" data-acao="dd-add" data-f="${f}">
-      <b>d${f}</b>${bandeja.dados[f] ? `<span class="dd-qtd">${bandeja.dados[f]}</span>` : ''}
+      <b>d${f}</b>${bandeja.dados[f] ? `<span class="dd-qtd"><span class="so-leitor">, quantidade </span>${bandeja.dados[f]}</span>` : ''}
     </button>`).join('');
   $('#dd-expr').value = textoBandeja();
 }

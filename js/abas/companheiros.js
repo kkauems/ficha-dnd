@@ -8,6 +8,7 @@ import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { sinal } from '../nucleo/sinais.js';
 import { companheiroPorUid } from '../nucleo/calculos.js';
 import { campo, texto, selecao, ordenavel } from '../nucleo/campos.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
@@ -67,10 +68,10 @@ export function abaCompanheiros() {
     <li class="comp ${cp.pv <= 0 ? 'caido' : ''}">
       <div class="comp-topo">
         <div class="comp-nome">
-          ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', rerender: true })}
+          ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', aria: 'Nome do companheiro', rerender: true })}
           <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}</small>
         </div>
-        <div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
+        ${cp.pv <= 0 ? sinal('Caído', 'sinal-caido') : ''}<div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
       </div>
       <div class="comp-pv">
         <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="-1" aria-label="Tirar 1 PV">−</button>

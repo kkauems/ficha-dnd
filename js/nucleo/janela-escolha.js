@@ -1,6 +1,7 @@
 // Janela de escolher da lista (armas, ataques de magia, criaturas, opções de classe e raça).
 // Cada módulo registra como desenha a lista do seu tipo: registrarLista('arma', (confere, busca) => html).
-import { $, esc } from './utilidades.js';
+import { $, $$, esc } from './utilidades.js';
+import { anunciarContagem } from '../ui/anunciar.js';
 
 export let escolha = { tipo: '', busca: '' };
 const listas = new Map();
@@ -36,7 +37,7 @@ export function itemEscolha(acao, id, nome, detalhe, { feito = false, bloqueio =
         ${bloqueio ? `<small class="aviso-lista">${esc(bloqueio)}</small>` : ''}
         ${extra}
       </div>
-      <button type="button" class="botao ${feito ? '' : 'destaque'}" data-acao="${acao}" data-id="${esc(id)}" ${feito || bloqueio ? 'disabled' : ''}>${feito ? '✓' : '+'}</button>
+      <button type="button" class="botao ${feito ? '' : 'destaque'}" data-acao="${acao}" data-id="${esc(id)}" ${feito || bloqueio ? 'disabled' : ''} aria-label="${feito ? 'Já escolhido' : 'Escolher'}: ${esc(nome)}">${feito ? '✓' : '+'}</button>
     </li>`;
 }
 
@@ -51,4 +52,5 @@ export function desenharEscolha() {
 export function buscarEscolha(texto) {
   escolha.busca = texto;
   desenharEscolha();
+  anunciarContagem($$('#es-lista .sel-item').length);
 }

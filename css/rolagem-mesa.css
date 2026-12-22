@@ -1,7 +1,8 @@
 /* ---------- rolagem de dados ---------- */
 
 .lista-pericias li, .lista-prof li { display: flex; align-items: center; gap: 4px; }
-.lista-pericias li > .linha-pericia, .lista-prof li > .linha-prof { flex: 1; min-width: 0; }
+.lista-pericias li > .linha-pericia, .lista-prof li > .linha-prof { flex: 1; min-width: 0; padding-right: 0; }
+.lista-pericias li > .bonus, .lista-prof li > .bonus { margin: 0 2px 0 8px; }
 .dado {
   flex: none; width: 36px; height: 36px; padding: 0;
   display: inline-grid; place-items: center;
@@ -88,16 +89,16 @@
 .im-dados div { background: var(--cartao-2); border-radius: 10px; padding: 6px 10px; }
 .im-dados dt { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.05em; }
 .im-dados dd { margin: 2px 0 0; font-weight: 600; }
-.im-notas { font-size: 14px; }
+.im-notas { font-size: var(--t-apoio); }
 #im-acoes { margin: 6px 0 10px; }
 #im-acoes a.botao { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: var(--texto); }
 .im-texto p { line-height: 1.5; margin: 0 0 10px; }
-.im-texto h3 { font-size: 15px; margin: 14px 0 6px; color: var(--destaque); }
+.im-texto h3 { font-size: var(--t-corpo-p); margin: 14px 0 6px; color: var(--destaque); }
 
 /* ---------- modo mesa ---------- */
 
 .mesa-pv .pv-placar { justify-content: center; }
-.mesa-pv .pv-atual { font-size: 64px; }
+.mesa-pv .pv-atual { font-size: calc(64px * var(--letra-numero)); }
 .mesa-barra { height: 8px; border-radius: 4px; background: var(--cartao-2); overflow: hidden; margin: 4px 0 12px; }
 .mesa-barra span { display: block; height: 100%; background: var(--sucesso); transition: width 0.3s; }
 .mesa-pv.baixo .mesa-barra span { background: var(--aviso); }

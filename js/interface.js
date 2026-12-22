@@ -1,4 +1,5 @@
 // Avisos (toasts), confirmações e pequenas animações da interface.
+import { anunciar } from './ui/anunciar.js';
 
 const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -13,7 +14,6 @@ function pilha() {
     el = document.createElement('div');
     el.id = 'toasts';
     el.className = 'toasts';
-    el.setAttribute('aria-live', 'polite');
     if (temPopover) el.setAttribute('popover', 'manual');
   }
   // Com uma janela aberta, o resto da tela não recebe toques: a pilha entra nela
@@ -51,7 +51,6 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao } = {})
   const botoes = acoes || (acao ? [acao] : []);
   const el = document.createElement('div');
   el.className = `toast toast-${tipo}`;
-  el.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
   el.innerHTML = `<span class="toast-icone" aria-hidden="true">${ICONES[tipo] || ''}</span><span class="toast-texto"></span>`;
   el.querySelector('.toast-texto').textContent = mensagem;
   for (const a of botoes) {
@@ -63,6 +62,16 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao } = {})
       a.aoClicar();
     });
     el.appendChild(b);
+  }
+  // Ajustes › Acessibilidade: o aviso espera a pessoa fechar, com um botão para isso.
+  const espera = Boolean(globalThis.FichaTema?.ler().avisos);
+  if (espera) {
+    const x = document.createElement('button');
+    x.className = 'toast-acao toast-fechar';
+    x.setAttribute('aria-label', 'Fechar aviso');
+    x.textContent = '✕';
+    x.addEventListener('click', () => fechar());
+    el.appendChild(x);
   }
   el.addEventListener('click', (ev) => {
     if (!ev.target.closest('.toast-acao')) fechar();
@@ -77,11 +86,25 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao } = {})
   function fechar() {
     if (fechado) return;
     fechado = true;
+    clearTimeout(relogio);
+    // Quem fechou pelo teclado volta para onde estava antes de entrar no aviso.
+    if (el.contains(document.activeElement)) (voltarPara?.isConnected ? voltarPara : document.getElementById('painel'))?.focus({ preventScroll: true });
     el.classList.add('saindo');
     setTimeout(() => el.remove(), reduzirMovimento() ? 0 : 200);
   }
   const tempo = duracao ?? (botoes.length ? 5000 : tipo === 'erro' ? 4500 : 2600);
-  setTimeout(fechar, tempo);
+  // O tempo para enquanto o mouse ou o foco do teclado está no aviso.
+  let relogio = 0;
+  let voltarPara = null;
+  const contar = () => { clearTimeout(relogio); if (!espera) relogio = setTimeout(fechar, tempo); };
+  const parar = () => clearTimeout(relogio);
+  el.addEventListener('mouseenter', parar);
+  el.addEventListener('mouseleave', contar);
+  el.addEventListener('focusin', (ev) => { parar(); if (ev.relatedTarget && !el.contains(ev.relatedTarget)) voltarPara = ev.relatedTarget; });
+  el.addEventListener('focusout', contar);
+  el.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fechar(); } });
+  contar();
+  anunciar([mensagem, ...botoes.map((a) => `Botão ${a.texto} disponível.`)].join(' '));
   if (tipo === 'erro' || tipo === 'aviso') navigator.vibrate?.(tipo === 'erro' ? [30, 40, 30] : 20);
   return fechar;
 }
