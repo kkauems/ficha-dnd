@@ -22,6 +22,9 @@ let g = null; // { passo, nome, racaId, classe, atr: {id: valor|''}, extras: [id
 
 const dadosClasse = () => dados.find((d) => d.tipo === 'classe' && d.id === g.classe);
 const antecedentes = () => dados.filter((d) => d.tipo === 'antecedente');
+const dadosAnt = () => antecedentes().find((a) => a.nome === g.antecedente);
+const infoAnt = () => { const a = dadosAnt(); return a ? `${a.ferramentas ? ` <b>Ferramentas:</b> ${esc(a.ferramentas)}.` : ''}${a.idiomas ? ` <b>Idiomas:</b> ${a.idiomas} à escolha.` : ''}` : ''; };
+const caracAnt = () => { const c = dadosAnt()?.caracteristica; return c ? `<p class="dica"><b>${esc(c[0])}:</b> ${esc(c[1])}</p>` : ''; };
 const periciasAnt = () => antecedentes().find((a) => a.nome === g.antecedente)?.pericias || [];
 const periciasOpcoes = () => {
   const o = dadosClasse()?.pericias || [];
@@ -126,7 +129,7 @@ function htmlPasso() {
   if (g.passo === 'magias') return htmlMagias(g, limites());
   if (g.passo === 'antecedente') {
     return `<p class="dica">Dá duas perícias. Pode pular e preencher depois.</p><div class="tags gc-lista">${antecedentes().map((a) => `<button type="button" class="tag todas" data-acao="gc-antecedente" data-nome="${esc(a.nome)}" aria-pressed="${a.nome === g.antecedente}">${esc(a.nome)}</button>`).join('')}</div>
-      ${g.antecedente ? `<div class="gc-info"><p>${esc(descricaoAntecedente(g.antecedente))}</p><p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.</p></div>` : ''}`;
+      ${g.antecedente ? `<div class="gc-info"><p>${esc(descricaoAntecedente(g.antecedente))}</p><p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.${infoAnt()}</p>${caracAnt()}</div>` : ''}`;
   }
   if (g.passo === 'pericias') {
     const qtd = dadosClasse()?.qtd || 0;
@@ -206,8 +209,11 @@ function terminar() {
   if (g.subclasse) c.subclasse = g.subclasse;
   ficha.antecedente = g.antecedente;
   for (const id of [...periciasAnt(), ...g.pericias]) ficha.pericias[id] = 1;
+  const ant = dadosAnt();
+  if (ant?.caracteristica) ficha.caracteristicas.push({ uid: novoUid(), nome: ant.caracteristica[0], origem: `Antecedente: ${ant.nome}`, tipo: 'P', descricao: ant.caracteristica[1] });
   if (g.equip) {
-    for (const [nome, qtd, peso, descricao] of dadosClasse()?.equip || []) {
+    if (ant?.po) ficha.moedas.po = (ficha.moedas.po || 0) + ant.po;
+    for (const [nome, qtd, peso, descricao] of [...(dadosClasse()?.equip || []), ...(ant?.equip || [])]) {
       ficha.inventario.push({ uid: novoUid(), nome, qtd, peso, descricao, magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } });
     }
   }
