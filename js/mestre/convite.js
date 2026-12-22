@@ -165,7 +165,7 @@ export async function verFicha(conta) {
   if (!ok) return;
   if (!r) return toast('Essa ficha ainda não chegou.', 'aviso');
   const { abrirVisor } = await import('../personagens/link-nuvem.js');
-  await abrirVisor(JSON.parse(r.dados), { titulo: `Ficha de ${r.nome || 'Sem nome'}`, em: r.em, copia: false });
+  await abrirVisor(JSON.parse(r.dados), { titulo: `Ficha de ${r.nome || 'Sem nome'}`, em: r.em, copia: false, baixar: true });
 }
 
 /** Chamado pela sessão ao vivo: os jogadores da campanha ficam sabendo que ela abriu ou acabou. */

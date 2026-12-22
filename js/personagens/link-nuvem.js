@@ -3,7 +3,7 @@
 // Dados em compartilhadas/{token} (js/nuvem/firebase.js `links`; regras em firestore.rules).
 import { toast, confirmar } from '../interface.js';
 import * as Mestre from '../mestre.js';
-import { normalizar, importarJSON } from '../armazenamento.js';
+import { normalizar, importarJSON, exportarJSON } from '../armazenamento.js';
 import { ficha, definirFicha, salvarAgora, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
@@ -11,6 +11,7 @@ import { nuvemConfigurada } from '../nuvem/config.js';
 import { conta, aoMudarConta } from '../nuvem/conta.js';
 import { fichaPublica } from '../nuvem/sincronia.js';
 import { trocarPara } from './lista.js';
+import { imprimirOutra } from '../pdf/gerar.js';
 
 const PREFIXO = '#ver=';
 let meu = null; // {token, em} do link da ficha aberta, se houver
@@ -133,13 +134,21 @@ function ajustarZoom() {
 
 let dadosVisor = null;
 
-/** Mostra uma ficha recebida no visor, só para leitura. `copia`: oferece guardar uma cópia. */
-export async function abrirVisor(dados, { titulo, em, copia = true }) {
+/** A ficha do visor completada, sem a foto, pronta para o PDF ou para o arquivo. */
+function fichaDoVisor() {
+  const f = normalizar(structuredClone(dadosVisor));
+  f.historia.foto = '';
+  return f;
+}
+
+/** Mostra uma ficha recebida no visor, só para leitura. `copia`: oferece guardar uma cópia; `baixar`: PDF e arquivo. */
+export async function abrirVisor(dados, { titulo, em, copia = true, baixar = false }) {
   dadosVisor = dados;
   $('#visor-titulo').textContent = titulo;
   $('#visor-info').textContent = `Só leitura, como estava em ${quando(em)}.`;
   $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
   $('[data-acao="visor-copia"]').hidden = !copia;
+  $('#visor-baixar').hidden = !baixar;
   await desenharPaginas(dadosVisor);
   ampliado = false;
   if (!$('#visor').open) $('#visor').showModal();
@@ -163,6 +172,14 @@ export async function receberVisao() {
   return true;
 }
 
+registrar('visor-pdf', (botao) => dadosVisor && imprimirOutra(fichaDoVisor(), botao));
+registrar('visor-arquivo', () => {
+  if (!dadosVisor) return;
+  try {
+    exportarJSON(fichaDoVisor());
+    toast('Arquivo da ficha baixado', 'sucesso');
+  } catch (e) { toast(`Não consegui exportar: ${e.message}`, 'erro'); }
+});
 registrar('visor-zoom', () => { ampliado = !ampliado; ajustarZoom(); });
 registrar('visor-copia', async () => {
   if (!dadosVisor) return;

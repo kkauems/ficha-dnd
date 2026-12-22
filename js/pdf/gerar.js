@@ -1,7 +1,8 @@
 // Gera o PDF (html2canvas + jsPDF, baixados só quando preciso) e o entrega: botão "Gerar PDF" em Ajustes.
 import { embutirFicha } from './dados-embutidos.js';
 import { toast } from '../interface.js';
-import { ficha, salvarAgora } from '../nucleo/estado.js';
+import { ficha, definirFicha, salvarAgora } from '../nucleo/estado.js';
+import { carregarDescricoes } from '../magias/descricao.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, $$, baixarArquivo } from '../nucleo/utilidades.js';
 import { prepararPaginas } from './preparar.js';
@@ -74,13 +75,25 @@ function textoInvisivel(pdf, medida, x0, y0, escala) {
   }
 }
 
-/** Desenha cada página da ficha e monta um PDF A4: a imagem da página com o texto selecionável por cima. */
-async function gerarPDF({ descricoes = true } = {}) {
+/**
+ * Desenha cada página da ficha e monta um PDF A4: a imagem da página com o texto selecionável por cima.
+ * `outra`: ficha de outra pessoa; só fica no lugar da aberta enquanto as páginas são montadas.
+ */
+async function gerarPDF({ descricoes = true, outra = null } = {}) {
   await carregarScript('js/vendor/html2canvas.min.js');
   await carregarScript('js/vendor/jspdf.umd.min.js');
   const area = $('#impressao');
   try {
-    await prepararPaginas(area, { descricoes });
+    if (outra) {
+      if (descricoes) await carregarDescricoes(); // antes da troca, para ela durar o mínimo
+      const aberta = ficha;
+      try {
+        definirFicha(outra);
+        await prepararPaginas(area, { descricoes });
+      } finally {
+        definirFicha(aberta);
+      }
+    } else await prepararPaginas(area, { descricoes });
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const margem = 8;
@@ -108,7 +121,7 @@ async function gerarPDF({ descricoes = true } = {}) {
       pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', x0, margem, largura, altura);
       if (medida?.largura) textoInvisivel(pdf, medida, x0, margem, largura / medida.largura);
     }
-    pdf.setProperties({ keywords: embutirFicha(ficha, { descricoes }) });
+    pdf.setProperties({ keywords: embutirFicha(outra || ficha, { descricoes }) });
     return pdf.output('blob');
   } finally {
     area.classList.remove('renderizando');
@@ -129,15 +142,16 @@ async function entregarPDF(arquivo) {
 }
 
 let gerandoPDF = false;
-async function imprimir() {
+/** Gera e oferece o PDF; `botao` fica desligado enquanto isso. */
+async function oferecerPDF(botao, { descricoes = true, outra = null } = {}) {
   if (gerandoPDF) return;
   gerandoPDF = true;
-  salvarAgora(ficha);
-  const botao = $('[data-acao="imprimir"]');
+  const rotulo = botao?.textContent;
   if (botao) { botao.disabled = true; botao.textContent = 'Gerando PDF...'; }
   try {
-    const blob = await gerarPDF({ descricoes: $('#pdf-descricoes')?.checked ?? true });
-    const nome = `ficha-${(ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.pdf`;
+    const dona = outra || ficha;
+    const blob = await gerarPDF({ descricoes, outra });
+    const nome = `ficha-${(dona.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.pdf`;
     const arquivo = new File([blob], nome, { type: 'application/pdf' });
     // O compartilhamento do iPhone só abre a partir de um toque, então o PDF pronto vira um botão.
     const acoes = [{ texto: 'Baixar', aoClicar: () => baixarArquivo(arquivo) }];
@@ -147,8 +161,14 @@ async function imprimir() {
     toast(`Não consegui gerar o PDF: ${e.message}`, 'erro');
   } finally {
     gerandoPDF = false;
-    if (botao) { botao.disabled = false; botao.textContent = 'Gerar PDF'; }
+    if (botao) { botao.disabled = false; botao.textContent = rotulo; }
   }
 }
 
-registrar('imprimir', () => imprimir());
+/** PDF de uma ficha recebida (visor do mestre). */
+export const imprimirOutra = (outra, botao) => oferecerPDF(botao, { outra });
+
+registrar('imprimir', (botao) => {
+  salvarAgora(ficha);
+  return oferecerPDF(botao, { descricoes: $('#pdf-descricoes')?.checked ?? true });
+});
