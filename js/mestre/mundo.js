@@ -1,7 +1,7 @@
 // Mundo do modo mestre: NPCs, lugares, facções, missões e ganchos, com busca, filtro e etiquetas que ligam registros.
 
 import { novoUid } from '../regras.js';
-import { confirmar } from '../interface.js';
+import { confirmar, toast } from '../interface.js';
 import { $, esc, semAcento, M, acao, editor, desenhos } from './estado.js';
 import { TIPOS_MUNDO, salvarCamp, mudou } from './dados.js';
 
@@ -55,6 +55,12 @@ function abaMundo() {
 desenhos.mundo = abaMundo;
 /** Para a busca geral abrir um registro que o filtro da aba esconderia. */
 export function limparFiltroMundo() { filtroMundo = ''; buscaMundo = ''; }
+/** Guarda no Mundo algo tirado das Tabelas. */
+export function guardarNoMundo(nome, texto, etiquetas, tipo = 'gancho') {
+  M.camp.mundo.unshift({ uid: novoUid(), tipo, nome, texto, etiquetas, feita: false });
+  mudou();
+  toast('Guardado no Mundo', 'sucesso');
+}
 
 acao('filtro-mundo', (alvo) => {
   filtroMundo = filtroMundo === alvo.dataset.id ? '' : alvo.dataset.id;

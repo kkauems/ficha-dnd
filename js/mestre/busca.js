@@ -5,17 +5,18 @@ import { CONDICOES, EXAUSTAO } from '../regras.js';
 import { SECOES } from '../guia.js';
 import { REGRAS_RESUMO, corpoRegra } from '../guia-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, livroLigado, TASHA } from '../nucleo/fontes.js';
 import { ARMADILHAS, ITENS_MAGICOS } from '../dados/referencia-mestre.js';
+import { CONVERSAS, PATRONOS, PERIGOS, REGIOES } from '../dados/mestre-tasha.js';
 import { M } from './estado.js';
 import { TIPOS_MUNDO } from './dados.js';
 import { ordenados } from './entradas.js';
 import { abrirFolha, carregarMonstros, fracao } from './folha.js';
 import { irPara, abrirRegistro } from './desenho.js';
-import { abrirArmadilha, abrirItemMagico } from './referencia.js';
+import { abrirArmadilha, abrirItemMagico, abrirTasha } from './referencia.js';
 import { limparFiltroMundo } from './mundo.js';
 
-export const GRUPOS_BUSCA = ['Combate', 'Grupo', 'Mundo', 'Sessões', 'Diário', 'Criaturas', 'Condições', 'Regras', 'Magias', 'Armadilhas', 'Itens mágicos'];
+export const GRUPOS_BUSCA = ['Combate', 'Grupo', 'Mundo', 'Sessões', 'Diário', 'Criaturas', 'Condições', 'Regras', 'Magias', 'Armadilhas', 'Itens mágicos', 'Tabelas'];
 
 const textoPuro = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' ').trim(); };
 
@@ -41,6 +42,11 @@ export function indiceBusca() {
   for (const s of filtrarFontes(MAGIAS, [])) add('Magias', s.nome, [`${s.nivel ? `${s.nivel}º nível` : 'Truque'}, ${s.escola}`], () => M.ctx.abrirMagia(s), s.en);
   for (const a of filtrarFontes(ARMADILHAS, [])) add('Armadilhas', a.nome, [`${a.gatilho} ${a.efeito}`], () => abrirArmadilha(a.id));
   for (const i of filtrarFontes(ITENS_MAGICOS, [])) add('Itens mágicos', i.nome, [i.resumo], () => abrirItemMagico(i.nome), i.en);
+  if (livroLigado(TASHA)) {
+    for (const [cartao, campo, lista, titulo] of [['conversa', 'conversa', CONVERSAS, 'Conversar com '], ['patronos', 'patrono', PATRONOS, 'Patrono: '], ['perigos', 'perigo', PERIGOS, ''], ['regioes', 'regiao', REGIOES, 'Região: ']]) {
+      for (const x of lista) add('Tabelas', `${titulo}${titulo ? x.nome.toLowerCase() : x.nome}`, [x.resumo || (x.quer || x.regra).join(' ')], () => abrirTasha(cartao, campo, x.id), x.en);
+    }
+  }
   return L;
 }
 
