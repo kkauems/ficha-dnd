@@ -11,6 +11,7 @@ import './mestre/mesa.js';
 import './mestre/mapa-gestos.js';
 import './mestre/atalhos.js';
 
+export { retomar as retomarSessao } from './mestre/ao-vivo.js';
 export { iniciar } from './mestre/eventos.js';
 export { listarCampanhas } from './mestre/dados.js';
 export { render } from './mestre/desenho.js';

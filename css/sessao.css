@@ -1,0 +1,58 @@
+/* =====================================================================
+   Sessão ao vivo: aba Sessão do jogador (sv-), faixa da vez e cartão do mestre (mv-).
+   Ouro só para a vez e o botão principal; PV em serifa; o código fica num poço, como todo valor.
+   ===================================================================== */
+
+/* ---------- jogador: entrar ---------- */
+.sv-entrar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--e-2); margin-top: var(--e-3); }
+.sv-codigo { min-width: 0; height: 56px; text-align: center; text-transform: uppercase; letter-spacing: .3em; text-indent: .3em; font-family: var(--fonte-livro); font-size: var(--t-numero-m); font-weight: 700; }
+.sv-entrar .botao { min-width: 112px; }
+
+/* ---------- jogador: rodada e vez ---------- */
+.sv-rodada { margin: 0; color: var(--suave); font-size: var(--t-corpo-p); }
+.sv-rodada b { color: var(--texto); font-family: var(--fonte-livro); font-size: var(--t-sub); font-variant-numeric: lining-nums tabular-nums; }
+.sv-vez { margin: 0; font-family: var(--fonte-livro); font-size: var(--t-numero-m); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.sv-vez.minha { color: var(--destaque); }
+.sv-placar .dica { margin: var(--e-1) 0 0; }
+
+/* ---------- jogador: ordem de iniciativa e grupo ---------- */
+.sv-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.sv-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-1) var(--e-3); min-height: 48px; padding: var(--e-2) var(--e-3); border: 1px solid var(--borda); border-left: 3px solid var(--info); border-radius: var(--r-l); background: var(--cartao-2); }
+.sv-linha.mon { border-left-color: var(--perigo); }
+.sv-linha.vez { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 12%, var(--cartao-2)); }
+.sv-linha.fora .sv-nome { opacity: .6; }
+.sv-nome { min-width: 0; font-size: var(--t-sub); line-height: 1.2; overflow-wrap: anywhere; }
+.sv-nome small { color: var(--suave); font-size: var(--t-apoio); }
+.sv-nome .sv-classe { display: block; }
+.sv-pv { color: var(--suave); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.sv-pv b { color: var(--texto); font-family: var(--fonte-livro); font-size: var(--t-numero-p); }
+.sv-pv i { color: var(--info); font-style: normal; }
+.sv-pv.muito-ferido b, .sv-estado.muito-ferido { color: var(--aviso); }
+.sv-pv.caido b, .sv-estado.caido { color: var(--perigo); }
+.sv-estado { color: var(--suave); font-size: var(--t-corpo-p); white-space: nowrap; }
+.sv-conds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.sv-linha .sv-conds .tag { font-size: var(--t-apoio); color: var(--aviso); border-color: color-mix(in srgb, var(--aviso) 45%, var(--borda)); }
+
+/* ---------- jogador: faixa da vez, nas outras abas ---------- */
+.sv-faixa { position: fixed; z-index: 9; left: 14px; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 14px); max-width: calc(100vw - 96px); min-height: 48px; padding: 4px var(--e-4); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao-2); color: var(--texto); font: inherit; text-align: left; box-shadow: var(--sombra-fab); cursor: pointer; }
+.sv-faixa[hidden] { display: none; }
+.sv-faixa small { color: var(--suave); font-size: var(--t-legenda); line-height: 1.2; }
+.sv-faixa b { max-width: 100%; font-family: var(--fonte-livro); font-size: var(--t-sub); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-faixa.minha { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 14%, var(--cartao-2)); }
+.sv-faixa.minha b { color: var(--destaque); }
+.sv-faixa:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+/* No computador a faixa vai para o topo, à esquerda dos dados: lá não cobre a coluna de testes e não flutua. */
+@media (min-width: 1024px) { .sv-faixa { z-index: 21; left: auto; bottom: auto; top: 11px; right: calc(var(--topo-busca, 260px) + 136px); max-width: 260px; box-shadow: none; } }
+
+/* ---------- mestre: cartão da sessão ---------- */
+.mv details > summary { min-height: 44px; display: flex; align-items: center; color: var(--link); cursor: pointer; }
+.mv-codigo { margin: 0 0 var(--e-3); padding: var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); text-align: center; font-family: var(--fonte-livro); font-size: var(--t-numero-g); font-weight: 700; line-height: 1.2; letter-spacing: .24em; text-indent: .24em; user-select: all; }
+.mv-lista { list-style: none; margin: var(--e-3) 0; padding: 0; }
+.mv-pessoa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
+.mv-pessoa .campo { grid-column: 1 / -1; }
+.mv-quem { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.mv-quem small { color: var(--suave); font-size: var(--t-apoio); font-variant-numeric: lining-nums tabular-nums; }
+.mv-quem small b, .m-info b { color: var(--texto); }
+.mv-quem small b.meio, .m-info b.meio { color: var(--aviso); }
+.mv-quem small b.zero, .m-info b.zero { color: var(--perigo); }
+.mv-escondidos { margin: 0 0 var(--e-2); font-size: var(--t-corpo-p); color: var(--suave); }

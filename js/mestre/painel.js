@@ -6,6 +6,7 @@ import { fracao, htmlAtaques, carregarMonstros } from './folha.js';
 import { entradaDe, fora } from './entradas.js';
 import { retrato } from './retrato.js';
 import { nivelDoPj } from './encontros.js';
+import { htmlParaJogadores } from './cartao-sessao.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
 
@@ -40,6 +41,7 @@ function painelInimigo(x) {
     </div>` : ''}
     ${m ? htmlAtaques(m).replace('class="pers-secao"', '') : ''}
     ${condicoes(x)}
+    ${htmlParaJogadores(x).replace('class="pers-secao"', '')}
     <div class="mm-links">
       ${x.pvMax && x.pv < x.pvMax ? '<button type="button" class="link" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}
       <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>
@@ -48,10 +50,12 @@ function painelInimigo(x) {
 
 function painelPersonagem(x) {
   const p = pjPorUid(x.ref);
+  const vivo = M.aoVivo?.(x.ref);
+  const pv = vivo ? numero(`${vivo.pv}<i>/${vivo.pvMax}</i>`, vivo.temp ? `PV, +${vivo.temp} temp.` : 'PV') : numero(esc(p?.pvMax) || '–', 'PV máximo');
   return `
     <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
     ${p ? `
-    <div class="mm-nums">${numero(esc(p.ca) || '–', 'CA')}${numero(esc(p.pvMax) || '–', 'PV máximo')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
+    <div class="mm-nums">${pv}${numero(esc(vivo?.ca || p.ca) || '–', 'CA')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
     <h3>Passivas</h3>
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
     ${condicoes(x)}

@@ -1,41 +1,178 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada pessoa lê e grava só o que está sob o próprio uid. Todo o resto é negado.
-    match /users/{uid}/fichas/{ficha} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['dados', 'rev', 'excluido', 'nome', 'em'])
-        && request.resource.data.rev is int
-        && request.resource.data.excluido is bool
-        && (request.resource.data.dados == null
-            || (request.resource.data.dados is string && request.resource.data.dados.size() < 1000000));
+    function eu(uid) { return request.auth != null && request.auth.uid == uid; }
+    function comGoogle() { return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
+    function agora() { return request.time.toMillis(); }
+    function novo() { return request.resource.data; }
+    function texto(campo, limite) { return novo()[campo] is string && novo()[campo].size() < limite; }
+
+    // Fichas, campanhas do mestre e conteúdo próprio: cada pessoa lê e grava só o que está sob o
+    // próprio uid. Todo caminho que não aparece neste arquivo é negado.
+    match /users/{uid}/{tipo}/{id} {
+      allow read, delete: if eu(uid) && tipo in ['fichas', 'campanhas', 'conteudo'];
+      allow create, update: if eu(uid) && tipo in ['fichas', 'campanhas', 'conteudo']
+        && novo().keys().hasOnly(['dados', 'rev', 'excluido', 'nome', 'em'])
+        && novo().rev is int && novo().excluido is bool
+        && (novo().dados == null || texto('dados', 1000000));
     }
 
     // Índice dos links de leitura de cada pessoa (para listar, desligar e apagar com a conta).
     match /users/{uid}/links/{token} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['ficha', 'nome', 'em'])
-        && request.resource.data.ficha is string && request.resource.data.nome is string
-        && request.resource.data.em is int;
+      allow read, delete: if eu(uid);
+      allow create, update: if eu(uid) && novo().keys().hasOnly(['ficha', 'nome', 'em'])
+        && novo().ficha is string && novo().nome is string && novo().em is int;
+    }
+
+    // Índice das campanhas em que a pessoa entrou como jogadora (para sair e apagar com a conta).
+    match /users/{uid}/mesas/{sala} {
+      allow read, delete: if eu(uid);
+      allow create, update: if eu(uid) && novo().keys().hasOnly(['ficha', 'nome', 'em'])
+        && novo().ficha is string && novo().ficha.size() <= 100
+        && novo().nome is string && novo().nome.size() <= 100 && novo().em is int;
     }
 
     // Ficha compartilhada por link. O nome do documento é um código longo e aleatório: quem tem
     // o código lê (get); ninguém consegue listar (sem "list"). Só o dono grava, atualiza e apaga.
     match /compartilhadas/{token} {
       allow get: if true;
-      allow create: if request.auth != null && token.size() >= 20
-        && request.resource.data.keys().hasOnly(['dono', 'dados', 'nome', 'em'])
-        && request.resource.data.dono == request.auth.uid && request.resource.data.nome is string
-        && request.resource.data.dados is string && request.resource.data.dados.size() < 1000000
-        && request.resource.data.em is int;
-      allow update: if request.auth != null && resource.data.dono == request.auth.uid
-        && request.resource.data.keys().hasOnly(['dono', 'dados', 'nome', 'em'])
-        && request.resource.data.dono == request.auth.uid && request.resource.data.nome is string
-        && request.resource.data.dados is string && request.resource.data.dados.size() < 1000000
-        && request.resource.data.em is int;
+      allow create: if request.auth != null && token.size() >= 20 && compartilhada();
+      allow update: if request.auth != null && resource.data.dono == request.auth.uid && compartilhada();
       allow delete: if request.auth != null && (resource == null || resource.data.dono == request.auth.uid);
+    }
+    function compartilhada() {
+      return novo().keys().hasOnly(['dono', 'dados', 'nome', 'em'])
+        && novo().dono == request.auth.uid && novo().nome is string
+        && novo().dados is string && novo().dados.size() < 1000000 && novo().em is int;
+    }
+
+    // Código de 4 letras da sessão: só aponta para a sala. Quem tem o código lê (get), ninguém
+    // lista. Vale no máximo 24 horas; depois de vencido, outro mestre pode usar as mesmas letras.
+    match /codigos/{codigo} {
+      allow get: if request.auth != null
+        && (resource == null || resource.data.expira > agora() || resource.data.dono == request.auth.uid);
+      allow create: if codigoValido(codigo);
+      allow update: if codigoValido(codigo)
+        && (resource.data.dono == request.auth.uid || resource.data.expira <= agora());
+      allow delete: if request.auth != null && (resource == null || resource.data.dono == request.auth.uid);
+    }
+    function codigoValido(codigo) {
+      return comGoogle() && codigo.matches('^[A-Z]{4}$')
+        && novo().keys().hasOnly(['sala', 'dono', 'nome', 'expira'])
+        && novo().dono == request.auth.uid && novo().sala is string && novo().sala.size() >= 20
+        && novo().nome is string && novo().nome.size() <= 100
+        && novo().expira is int && novo().expira > agora() && novo().expira <= agora() + 86400000;
+    }
+
+    // Sala: a sessão (temporária) ou a campanha (permanente). O dono é o mestre.
+    match /salas/{sala} {
+      function daSala() { return get(/databases/$(database)/documents/salas/$(sala)).data; }
+      function souMestre() { return request.auth != null && daSala().dono == request.auth.uid; }
+      function souJogador() {
+        return request.auth != null && exists(/databases/$(database)/documents/salas/$(sala)/jogadores/$(request.auth.uid));
+      }
+      function salaValida() {
+        return comGoogle() && sala.size() >= 20
+          && novo().keys().hasOnly(['dono', 'tipo', 'nome', 'codigo', 'campanha', 'entrada', 'removidos', 'expira', 'em'])
+          && novo().dono == request.auth.uid && novo().tipo in ['sessao', 'campanha']
+          && texto('nome', 101) && texto('codigo', 5) && texto('campanha', 101) && novo().entrada is bool
+          && novo().removidos is list && novo().removidos.size() <= 200
+          && novo().em is int && novo().expira is int
+          && (novo().tipo == 'campanha' || novo().expira <= agora() + 86400000);
+      }
+      allow read, delete: if request.auth != null && resource.data.dono == request.auth.uid;
+      allow create: if salaValida();
+      allow update: if salaValida() && resource.data.dono == request.auth.uid && novo().tipo == resource.data.tipo;
+
+      // O que os jogadores podem ver (combate e mapa), já sem os segredos. Só o mestre grava.
+      match /estado/{doc} {
+        function estadoValido() {
+          return doc in ['mesa', 'mapa'] && novo().keys().hasOnly(['dono', 'dados', 'em'])
+            && novo().dono == request.auth.uid && novo().em is int && texto('dados', 300000);
+        }
+        allow get: if souJogador() || souMestre();
+        allow list, delete: if souMestre();
+        allow create: if souMestre() && estadoValido();
+        allow update: if request.auth != null && resource.data.dono == request.auth.uid && estadoValido();
+      }
+
+      // Quem entrou, com o resumo do personagem. Cada jogador grava só o próprio; o mestre lê
+      // todos e pode tirar alguém, mas não altera. Quem foi tirado não volta.
+      match /jogadores/{uid} {
+        function resumoValido() {
+          return novo().keys().hasOnly(['nome', 'resumo', 'em']) && novo().em is int
+            && texto('nome', 101) && texto('resumo', 6001);
+        }
+        allow get: if eu(uid) || souMestre();
+        allow list: if souMestre();
+        allow create: if eu(uid) && resumoValido() && daSala().entrada == true
+          && daSala().expira > agora() && !(uid in daSala().removidos);
+        allow update: if eu(uid) && resumoValido();
+        allow delete: if eu(uid) || souMestre();
+      }
+
+      // Últimas rolagens de cada pessoa, um documento por pessoa. "rolagens" a mesa toda vê;
+      // "segredos" só quem rolou e o mestre. A rolagem secreta do mestre nem sai do aparelho dele.
+      match /rolagens/{uid} {
+        allow read: if souJogador() || souMestre();
+        allow create: if eu(uid) && rolagemValida() && (souJogador() || souMestre());
+        allow update: if eu(uid) && rolagemValida();
+        allow delete: if eu(uid) || souMestre();
+      }
+      match /segredos/{uid} {
+        allow get: if eu(uid) || souMestre();
+        allow list: if souMestre();
+        allow create: if eu(uid) && rolagemValida() && souJogador();
+        allow update: if eu(uid) && rolagemValida();
+        allow delete: if eu(uid) || souMestre();
+      }
+      function rolagemValida() {
+        return novo().keys().hasOnly(['nome', 'dados', 'em']) && novo().em is int
+          && texto('nome', 101) && texto('dados', 20000);
+      }
+
+      // Do mestre para um jogador: pedido de teste, dano, cura, itens, ouro, pistas. Só avisa:
+      // quem muda a ficha é o jogador, no aparelho dele. O que é para todos vai em estado/mesa.
+      match /avisos/{uid} {
+        allow get: if eu(uid) || souMestre();
+        allow list, delete: if souMestre();
+        allow create, update: if souMestre() && novo().keys().hasOnly(['dados', 'em'])
+          && novo().em is int && texto('dados', 100000);
+      }
+
+      // Imagens que o mestre mostra (cartas, pistas, mapa já com a névoa). "para" tem os uids ou 'todos'.
+      match /imagens/{id} {
+        allow get: if souMestre()
+          || (souJogador() && resource != null && resource.data.para.hasAny(['todos', request.auth.uid]));
+        allow list, delete: if souMestre();
+        allow create, update: if souMestre() && novo().keys().hasOnly(['nome', 'dados', 'para', 'em'])
+          && novo().em is int && novo().para is list && novo().para.size() <= 50
+          && texto('nome', 101) && texto('dados', 1000000);
+      }
+
+      // Conteúdo próprio (magias, itens, monstros...) compartilhado com a mesa. Quem pôs altera;
+      // o mestre também pode tirar.
+      match /conteudo/{id} {
+        function conteudoValido() {
+          return novo().keys().hasOnly(['quem', 'nome', 'dados', 'em']) && novo().em is int
+            && novo().quem == request.auth.uid && texto('nome', 101) && texto('dados', 1000000);
+        }
+        allow read: if souJogador() || souMestre();
+        allow create: if (souJogador() || souMestre()) && conteudoValido();
+        allow update: if (souJogador() || souMestre()) && resource.data.quem == request.auth.uid && conteudoValido();
+        allow delete: if souMestre() || (request.auth != null && resource.data.quem == request.auth.uid);
+      }
+
+      // Ficha completa que o jogador da campanha manda ao mestre. Só os dois leem.
+      match /fichas/{uid} {
+        allow get: if eu(uid) || souMestre();
+        allow list: if souMestre();
+        allow create, update: if eu(uid)
+          && existsAfter(/databases/$(database)/documents/salas/$(sala)/jogadores/$(uid))
+          && novo().keys().hasOnly(['nome', 'dados', 'em']) && novo().em is int
+          && texto('nome', 101) && texto('dados', 1000000);
+        allow delete: if eu(uid) || souMestre();
+      }
     }
   }
 }
