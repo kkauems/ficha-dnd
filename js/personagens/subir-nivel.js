@@ -9,6 +9,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { MAGIAS, subclasseDe } from '../nucleo/catalogo.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { focarDeNovo } from '../ui/foco.js';
 import { classePorUid, nomeClasse, maxRecurso, recursoIlimitado, degrauTruque, get, calc } from '../nucleo/calculos.js';
 import { dariaAumento, novasMagias, aplicarAumento, magiasDisponiveis } from '../nucleo/nivel-regras.js';
 import { adicionarTalento, definirAtrTalento, definirPericiaTalento, talentoPorId } from '../nucleo/talentos.js';
@@ -182,7 +183,7 @@ function desenharSubida() {
   $('#nv-barra').style.width = `${((i + 1) / passos.length) * 100}%`;
   corpo.innerHTML = corpoDoPasso(s.passo, c);
   if (mudou) corpo.scrollTop = 0;
-  else if (foco) corpo.querySelector(foco)?.focus({ preventScroll: true });
+  else if (foco) focarDeNovo(corpo.querySelector(foco), { preventScroll: true });
   $('#nv-voltar').hidden = i === 0;
   const falta = faltaTexto(s.passo);
   $('#nv-proximo').textContent = s.passo === 'resumo' ? 'Subir de nível' : 'Avançar';

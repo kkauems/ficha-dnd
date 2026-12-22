@@ -26,6 +26,18 @@ export function seletoresDe(el) {
 /** O foco sumiu junto com o elemento? (Se alguém já o pôs em outro lugar, fica lá.) */
 const perdido = () => !document.activeElement || document.activeElement === document.body || document.activeElement.tagName === 'DIALOG';
 
+/**
+ * Põe o foco num elemento recriado. No iPhone, focar um <select> pelo código reabre o menu que a pessoa
+ * acabou de fechar: em tela de toque o foco vai para o rótulo em volta dele (ou fica onde está).
+ */
+export function focarDeNovo(el, opcoes) {
+  if (el?.tagName === 'SELECT' && globalThis.matchMedia?.('(pointer: coarse)').matches) {
+    el = el.closest('label');
+    if (el) el.tabIndex = -1;
+  }
+  el?.focus(opcoes);
+}
+
 /** Guarda onde está o foco; a função devolvida o põe de volta se o redesenho o perdeu. */
 export function lembrarFoco() {
   const el = document.activeElement;
@@ -48,7 +60,7 @@ export function lembrarFoco() {
       alvo ||= iguais[Math.min(Math.max(n, 0), iguais.length - 1)] || null;
     }
     alvo ||= cartao && $(`[data-cartao="${CSS.escape(cartao)}"] > h2 > .h2-titulo`, raiz);
-    (alvo || $('.fechar-x', raiz) || $('#painel'))?.focus({ preventScroll: true, focusVisible: visivel });
+    focarDeNovo(alvo || $('.fechar-x', raiz) || $('#painel'), { preventScroll: true, focusVisible: visivel });
   };
 }
 

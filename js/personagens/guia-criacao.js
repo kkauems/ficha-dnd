@@ -13,6 +13,7 @@ import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { focarDeNovo } from '../ui/foco.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
 import { seloProprio } from '../proprio/marcas.js';
 
@@ -193,7 +194,7 @@ function desenharGuia() {
   $('#gc-barra').style.width = `${((i + 1) / lista.length) * 100}%`;
   corpo.innerHTML = htmlPasso();
   if (mudouPasso) corpo.scrollTop = 0;
-  else if (foco) corpo.querySelector(foco)?.focus({ preventScroll: true });
+  else if (foco) focarDeNovo(corpo.querySelector(foco), { preventScroll: true });
   if (mudouPasso && g.passo === 'nome') $('#gc-nome')?.focus();
   $('#gc-voltar').hidden = i === 0;
   const prox = $('#gc-proximo');
