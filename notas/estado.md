@@ -9,7 +9,7 @@ Atualizado em 22/12/2026.
 - Multiclasse, subclasses, escolhas de classe e raça, assistente para subir de nível.
 - Efeitos ativos de magias, itens mágicos com sintonização, bônus recebidos de outro jogador.
 - Vários personagens, salvamento automático, backup JSON, compartilhar por link/QR, PDF no estilo da ficha oficial.
-- Fichas dos jogadores (campanha): o mestre lê a cada 30 s com o modo mestre na tela e avisa "Chegou a ficha de X" (js/mestre/convite.js, `atualizar`); o jogador vê "entregue ao mestre" na aba Sessão. Corrigido em 22/12/2026: a ficha chegava à nuvem e a tela do mestre não lia.
+- Fichas dos jogadores (campanha): o mestre lê a cada 30 s com o modo mestre na tela e avisa "Chegou a ficha de X" (js/mestre/convite.js, `atualizar`); o jogador vê "entregue ao mestre" na aba Sessão. Corrigido em 22/12/2026: a ficha chegava à nuvem e a tela do mestre não lia. No visor de "Ver ficha", o mestre tem "Baixar PDF" e "Baixar arquivo" (js/personagens/link-nuvem.js, `baixar`), só com o que o jogador mandou (sem foto nem diário).
 - Modo mesa, modo mestre, diário de campanha, companheiros, busca, guia rápido, temas.
 - Verificação de 16/12/2026: o app abre e navega por todas as abas sem erros no console.
 
