@@ -5,9 +5,9 @@ import { toast } from '../interface.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva } from '../nuvem/conta.js';
 import { lerResumo, montarPublico } from '../sessao/publico.js';
-import { M, $ } from './estado.js';
+import { M } from './estado.js';
 import { lerJSON, gravar, pjNovo, salvarCamp } from './dados.js';
-import { ordenados } from './combate.js';
+import { ordenados } from './entradas.js';
 
 const CHAVE = 'ficha-dnd:sessao-mestre';
 const TR = () => import('../nuvem/tempo-real.js');
@@ -46,6 +46,8 @@ export function aoVivo(ref) {
   const p = conta && AV.participantes.find((x) => x.conta === conta);
   return p ? { ...p.resumo, em: p.em } : null;
 }
+
+M.aoVivo = aoVivo; // os cartões da mesa do computador leem daqui
 
 const igual = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const DO_CARTAO = ['classe', 'ca', 'perc', 'intu', 'inv', 'cd'];
@@ -125,6 +127,15 @@ function esconderRecemChegados() {
   });
 }
 
+/** Ao desenhar o cartão da sessão: se a campanha acabou de ser aberta, liga os cartões e publica o estado dela. */
+let conferida = '';
+export function conferir() {
+  const s = sessaoDaqui();
+  const chave = s && AV.fase === 'aberta' ? s.sala : '';
+  if (chave && chave !== conferida) agendar();
+  conferida = chave;
+}
+
 function agendar() {
   clearTimeout(timer);
   timer = setTimeout(publicar, 600);
@@ -146,7 +157,7 @@ async function publicar() {
     falhou(e);
   }
 }
-window.addEventListener('campanha-gravada', () => {
+globalThis.window?.addEventListener('campanha-gravada', () => {
   if (!sessaoDaqui() || AV.fase !== 'aberta') return;
   esconderRecemChegados();
   agendar();
@@ -181,7 +192,9 @@ async function ligarNaNuvem() {
 }
 
 export async function abrir() {
-  if (AV.fase !== 'fechada' || !M.camp) return;
+  if (!M.camp || AV.fase === 'abrindo') return;
+  const antes = sessaoDaqui();
+  if (AV.fase === 'aberta') { if (antes) return; esquecer(); }
   Object.assign(AV, { fase: 'abrindo', msg: '', aberto: true });
   redesenhar();
   try {
@@ -189,8 +202,9 @@ export async function abrir() {
     q = await tr.quem({ google: true });
     const s = await tr.mestre.abrir(q, { campanha: M.camp.id, nome: M.camp.nome.slice(0, 100) });
     AV.sess = {
-      ...s, camp: M.camp.id, opcoes: { grupo: 'exato', inimigos: 'aprox' }, ligacoes: {},
+      camp: M.camp.id, opcoes: { grupo: 'exato', inimigos: 'aprox' }, ligacoes: {},
       vistos: M.camp.combate.lista.filter((x) => x.tipo === 'mon').map((x) => x.uid),
+      ...(antes?.sala === s.sala ? antes : {}), ...s,
     };
     guardar();
     await ligarNaNuvem();
@@ -218,7 +232,7 @@ export async function retomar() {
   }
   redesenhar();
 }
-window.addEventListener('online', () => { if (AV.sess && AV.fase === 'fechada' && contaAtiva()) retomar(); });
+globalThis.window?.addEventListener('online', () => { if (AV.sess && AV.fase === 'fechada' && contaAtiva()) retomar(); });
 
 export async function encerrar() {
   const s = AV.sess;

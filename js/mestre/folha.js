@@ -6,6 +6,7 @@ import { carregarDados } from '../dados/carregar.js';
 import { $, esc, semAcento, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
+import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
 import { entradaDe, escolhido, fora } from './entradas.js';
 import { aplicarComAviso } from './area.js';
@@ -97,6 +98,7 @@ function desenharFolha() {
     const x = combPorUid(f.uid);
     if (!x) return fecharFolha();
     const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
+    const vivo = pj && M.aoVivo?.(x.ref);
     const m = x.srd && M.monstros?.find((mm) => mm.id === x.srd);
     if (x.srd && !M.monstros) carregarMonstros();
     titulo.textContent = x.nome;
@@ -114,10 +116,11 @@ function desenharFolha() {
           <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">+ Cura</button>
         </div>
         ${x.pv < x.pvMax ? '<button type="button" class="link m-espaco" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}` : ''}
-      ${pj ? '<p class="dica">Os PV do personagem ficam com o jogador, na ficha dele.</p>' : ''}
+      ${pj ? `<p class="dica m-info">${vivo ? `${linhaAoVivo(vivo)}, da ficha do jogador, ao vivo.` : 'Os PV do personagem ficam com o jogador, na ficha dele.'}</p>` : ''}
       <h3 class="pers-secao">Condições</h3>
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
       ${m ? htmlAtaques(m) : ''}
+      ${htmlParaJogadores(x)}
       <button type="button" class="link perigo m-espaco" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>`;
   } else if (f.tipo === 'criatura') {
     const m = M.monstros?.find((mm) => mm.id === f.id);
