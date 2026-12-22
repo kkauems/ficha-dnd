@@ -6,9 +6,13 @@ import { $ } from '../nucleo/utilidades.js';
 import { lerPersonagem } from '../armazenamento.js';
 import { S } from '../sessao/jogador.js';
 import { MAPA, aoMudarMapa } from '../sessao/mapa-jogador.js';
+import { toast } from '../interface.js';
+import { movimento } from '../sessao/turno.js';
+import { meu, minhaAgora, movimentoDoTurno, mover } from '../sessao/turno-jogador.js';
 
 const ZOOM_MAX = 5;
-const est = { zoom: 1, nomes: false, x: 0, y: 0 };
+const est = { zoom: 1, nomes: false, x: 0, y: 0, movendo: false };
+const podeMover = () => minhaAgora() && Boolean(MAPA.dados.mapa.pecas[meu().id]);
 const minha = (x) => Boolean(x.conta) && x.conta === S.conta;
 
 function quadro() {
@@ -23,10 +27,12 @@ export function cartaoMapaSessao() {
   if (!MAPA.dados) return '';
   queueMicrotask(voltarRolagem); // depois que a aba entra na página
   return `
-    <section class="cartao larga sv-mapa ${est.nomes ? 'com-nomes' : ''}">
+    <section class="cartao larga sv-mapa ${est.nomes ? 'com-nomes' : ''} ${est.movendo && podeMover() ? 'movendo' : ''}">
       <h2>Mapa <small>cada quadrado vale 1,5 m</small></h2>
       ${quadro()}
+      ${est.movendo && podeMover() ? '<p class="dica">Toque na casa de destino.</p>' : ''}
       <div class="sv-mapa-barra">
+        ${podeMover() ? `<button type="button" class="botao pequeno ${est.movendo ? 'destaque' : ''}" data-acao="sessao-mapa-mover" aria-pressed="${est.movendo}">Mover</button>` : ''}
         <button type="button" class="botao pequeno" data-acao="sessao-mapa-nomes" aria-pressed="${est.nomes}">Nomes</button>
         <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="menos" aria-label="Afastar" ${est.zoom <= 1 ? 'disabled' : ''}>−</button>
         <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="mais" aria-label="Aproximar" ${est.zoom >= ZOOM_MAX ? 'disabled' : ''}>+</button>
@@ -70,4 +76,19 @@ registrar('sessao-mapa-zoom', (alvo) => {
   const b = area();
   Object.assign(est, { x: fx * n.width - b.clientWidth / 2, y: fy * n.height - b.clientHeight / 2 });
   voltarRolagem();
+});
+registrar('sessao-mapa-mover', () => { est.movendo = !est.movendo; desenhar(); });
+
+// Com "Mover" ligado, o toque numa casa leva a própria peça até ela.
+document.addEventListener('click', (ev) => {
+  const quadro = est.movendo && ev.target.closest?.('.sv-mapa .mapa-quadro');
+  if (!quadro || !podeMover()) return;
+  const { mapa } = MAPA.dados;
+  const r = quadro.getBoundingClientRect();
+  const casa = [Math.floor(((ev.clientX - r.left) / r.width) * mapa.col), Math.floor(((ev.clientY - r.top) / r.height) * mapa.lin)];
+  const m = movimento(mapa, meu().id, casa, movimentoDoTurno().resta);
+  if (m.erro !== undefined) { if (m.erro) toast(m.erro, 'aviso'); return; }
+  mover(m.casa, m.passos);
+  est.movendo = false;
+  desenhar();
 });

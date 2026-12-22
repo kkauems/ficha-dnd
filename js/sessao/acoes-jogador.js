@@ -21,7 +21,8 @@ export function receberResultados(lista) {
   const enviadas = minhas.acoes();
   const frases = primeira ? [] : novos.flatMap((r) => {
     const a = enviadas.find((x) => x.id === r.id);
-    return a ? [`${a.nome} em ${a.alvoNome}: ${r.t}`] : [];
+    if (!a) return [];
+    return [a.tipo ? r.t : `${a.nome} em ${a.alvoNome}: ${r.t}`];
   });
   primeira = false;
   return frases;
