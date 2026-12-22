@@ -37,3 +37,14 @@ test('magias disponíveis: lista da classe, círculo e já na ficha', () => {
   assert.deepEqual(magiasDisponiveis(m, 'mago', 2, new Set(), false).map((x) => x.id), ['b']);
   assert.deepEqual(magiasDisponiveis(m, 'mago', 2, new Set(['a']), true), []);
 });
+
+test('Cavaleiro Arcano e Trapaceiro Arcano: truques e magias novas pela subclasse', () => {
+  assert.deepEqual(novasMagias('guerreiro', 2, 'cavaleiro-arcano'), { truques: 2, magias: 3, grimorio: 0 });
+  assert.deepEqual(novasMagias('ladino', 2, 'trapaceiro-arcano'), { truques: 3, magias: 3, grimorio: 0 });
+  assert.deepEqual(novasMagias('guerreiro', 3, 'cavaleiro-arcano'), { truques: 0, magias: 1, grimorio: 0 });
+  assert.deepEqual(novasMagias('guerreiro', 9, 'cavaleiro-arcano'), { truques: 1, magias: 1, grimorio: 0 });
+  assert.deepEqual(novasMagias('ladino', 9, 'trapaceiro-arcano'), { truques: 1, magias: 1, grimorio: 0 });
+  assert.deepEqual(novasMagias('ladino', 19, 'trapaceiro-arcano'), { truques: 0, magias: 1, grimorio: 0 });
+  assert.deepEqual(novasMagias('guerreiro', 2, 'campeao'), { truques: 0, magias: 0, grimorio: 0 }, 'outra subclasse não ganha magias');
+  assert.deepEqual(novasMagias('guerreiro', 2), { truques: 0, magias: 0, grimorio: 0 });
+});

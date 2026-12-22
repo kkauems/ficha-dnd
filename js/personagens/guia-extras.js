@@ -33,6 +33,15 @@ export function limitesMagia(dadosConj, classeRegras, nivel, modConj) {
   return { truques: degrau(dadosConj.truques, nivel), magias, circulo, modo: dadosConj.modo };
 }
 
+const SUB_CONJURADORAS = ['cavaleiro-arcano', 'trapaceiro-arcano'];
+/** Lista de magias do passo: Cavaleiro e Trapaceiro Arcano usam a de mago. */
+export const listaDeMagias = (g) => (SUB_CONJURADORAS.includes(g.subclasse) ? 'mago' : g.classe);
+/** Tabela de conjuração e regras da classe; as subclasses conjuradoras conjuram como um terço (INT). */
+export function conjuracaoDe(g, classeRegras) {
+  if (!SUB_CONJURADORAS.includes(g.subclasse)) return { id: g.classe, c: classeRegras };
+  return { id: g.subclasse, c: { ...classeRegras, conj: 'terco', atrConj: 'int' } };
+}
+
 export const magiasDisponiveis = (classe, circulo) => MAGIAS.filter((m) => m.classes.includes(classe) && m.nivel <= circulo);
 
 const tag = (acao, atr, ativo, texto) => `<button type="button" class="tag todas" data-acao="${acao}" ${atr} aria-pressed="${ativo}">${texto}</button>`;
@@ -63,7 +72,7 @@ export function htmlAumentos(g, valorSemAumento) {
 export function htmlMagias(g, lim) {
   const nTruques = g.magiasEsc.filter((id) => MAGIAS.find((m) => m.id === id)?.nivel === 0).length;
   const nMagias = g.magiasEsc.length - nTruques;
-  const lista = magiasDisponiveis(g.classe, lim.circulo).filter((m) => (g.circuloVer === 0 ? m.nivel === 0 : m.nivel === g.circuloVer));
+  const lista = magiasDisponiveis(listaDeMagias(g), lim.circulo).filter((m) => (g.circuloVer === 0 ? m.nivel === 0 : m.nivel === g.circuloVer));
   const abas = [...(lim.truques ? [0] : []), ...(lim.magias ? Array.from({ length: lim.circulo }, (_, i) => i + 1) : [])];
   const rotuloMagias = { conhecidas: 'conhecidas', grimorio: 'no grimório', preparadas: 'preparadas' }[lim.modo];
   return `<p class="dica">${lim.truques ? `Truques: <b>${nTruques}/${lim.truques}</b>. ` : ''}${lim.magias ? `Magias ${rotuloMagias}: <b>${nMagias}/${lim.magias}</b>. ` : ''}Pode pular e escolher depois na aba Magias.</p>

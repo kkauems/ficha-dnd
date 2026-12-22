@@ -16,13 +16,14 @@ export const truquesConhecidos = (classe, nivel) => lerFaixas(tabela(classe).tru
 /** Magias conhecidas (bardo, feiticeiro, bruxo, patrulheiro); null para quem prepara. */
 export const magiasConhecidas = (classe, nivel) => tabela(classe).conhecidas?.[nivel - 1] ?? null;
 
-/** O que a classe aprende ao ir de `nivel` para `nivel + 1`: { truques, magias, grimorio }. */
-export function novasMagias(classe, nivel) {
+/** O que a classe (ou a subclasse conjuradora) aprende ao ir de `nivel` para `nivel + 1`: { truques, magias, grimorio }. */
+export function novasMagias(classe, nivel, subclasse = '') {
+  const id = tabela(subclasse).id ? subclasse : classe; // subclasses conjuradoras têm tabela própria
   const novo = nivel + 1;
-  const truques = truquesConhecidos(classe, novo) - truquesConhecidos(classe, nivel);
-  const conhecidas = magiasConhecidas(classe, novo);
-  const magias = conhecidas === null ? 0 : conhecidas - (magiasConhecidas(classe, nivel) || 0);
-  return { truques: Math.max(0, truques), magias: Math.max(0, magias), grimorio: tabela(classe).grimorio || 0 };
+  const truques = truquesConhecidos(id, novo) - truquesConhecidos(id, nivel);
+  const conhecidas = magiasConhecidas(id, novo);
+  const magias = conhecidas === null ? 0 : conhecidas - (magiasConhecidas(id, nivel) || 0);
+  return { truques: Math.max(0, truques), magias: Math.max(0, magias), grimorio: tabela(id).grimorio || 0 };
 }
 
 /** Quanto cada atributo pode ainda subir sem passar de 20. */

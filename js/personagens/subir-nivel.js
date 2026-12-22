@@ -1,6 +1,7 @@
 // Guia de subir de nível, em passos como o guia de criação: classe (se houver mais de uma), PV, subclasse,
 // aumento de atributo ou talento, magias novas e resumo. Nada muda na ficha até o último passo (com Desfazer).
-import { circuloMaximo, novoUid } from '../regras.js';
+import { circuloMaximo, novoUid, listaDaClasse } from '../regras.js';
+import { aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { toast } from '../interface.js';
 import { ficha, definirFicha, salvarAgora, desenhar } from '../nucleo/estado.js';
@@ -65,17 +66,21 @@ function ganhoPV(c) {
 
 /** Roda `fn` com a classe já no nível novo e a subclasse escolhida, e desfaz. */
 function comNivelNovo(c, fn) {
-  const { nivel, subclasse } = c;
+  const { nivel, subclasse, conj, atrConj } = c;
   c.nivel = (Number(nivel) || 0) + 1;
   if (s.subclasse) c.subclasse = s.subclasse;
-  try { return fn(); } finally { c.nivel = nivel; c.subclasse = subclasse; }
+  aplicarSubclasseConjuradora(c); // Cavaleiro/Trapaceiro Arcano conjuram como um terço
+  try { return fn(); } finally { c.nivel = nivel; c.subclasse = subclasse; c.conj = conj; c.atrConj = atrConj; }
 }
+
+/** Subclasse em vigor: a escolhida neste guia ou a que a classe já tem. */
+const subDe = (c) => s?.subclasse || c.subclasse || '';
 
 /** Passos que valem para esta subida, na ordem. */
 function passosDe(c) {
   const nivel = Number(c.nivel) || 0;
   const nSub = nivelSubclasse(c.classe);
-  const nova = novasMagias(c.classe, nivel);
+  const nova = novasMagias(c.classe, nivel, subDe(c));
   return [
     ficha.classes.length > 1 && 'classe',
     'pv',
@@ -88,9 +93,9 @@ function passosDe(c) {
 
 function listasMagia(c) {
   const jaTem = new Set(ficha.magia.lista.map((m) => m.srd));
-  const max = comNivelNovo(c, () => circuloMaximo(c));
+  const { max, lista } = comNivelNovo(c, () => ({ max: circuloMaximo(c), lista: listaDaClasse(c) || c.classe }));
   const base = filtrarFontes(MAGIAS, []);
-  return { truques: magiasDisponiveis(base, c.classe, max, jaTem, true), magias: magiasDisponiveis(base, c.classe, max, jaTem, false) };
+  return { truques: magiasDisponiveis(base, lista, max, jaTem, true), magias: magiasDisponiveis(base, lista, max, jaTem, false) };
 }
 
 const aumentoEscolhido = () => (s.aum.tipo === 'atr' && s.aum.a && (s.aum.modo === 'dois' || s.aum.b));
@@ -137,7 +142,7 @@ function novidadesDe(c) {
       if (q > a) nv.push(`${esc(grupoPorId(id).nome)}: ${q - a === 1 ? 'mais uma escolha' : `mais ${q - a} escolhas`} (aba Características).`);
     }
     if (c.classe === 'mago' || CLASSES_SEM_PREPARO.has(c.classe)) {
-      const nova = novasMagias(c.classe, nivel);
+      const nova = novasMagias(c.classe, nivel, subDe(c));
       if (!nova.magias && !nova.grimorio && (depois.circulo || antes.circulo)) nv.push('Veja se aprende uma magia nova (tabela da classe).');
     }
     return { novas, novidades: nv, prof: depois.prof };
@@ -151,7 +156,7 @@ function corpoDoPasso(passo, c) {
   if (passo === 'pv') return passoPV(s, c, dadoVidaFaces(c), ganhoPV(c), pvExtraPorNivel(c));
   if (passo === 'subclasse') return passoSubclasse(s, filtrarFontes(SUBCLASSES[c.classe], []), TERMO_SUBCLASSE[c.classe] || 'subclasse');
   if (passo === 'aumento') return passoAumento(s);
-  if (passo === 'magias') return passoMagias(s, novasMagias(c.classe, nivel), listasMagia(c));
+  if (passo === 'magias') return passoMagias(s, novasMagias(c.classe, nivel, subDe(c)), listasMagia(c));
   const { novas, novidades, prof } = novidadesDe(c);
   return passoResumo(c, nivel, ganhoPV(c), novas, novidades, escolhasTexto(c), prof);
 }
@@ -200,6 +205,7 @@ function confirmarSubida() {
   if (ganho === null) return;
   const copia = structuredClone(ficha);
   if (s.subclasse) c.subclasse = s.subclasse;
+  aplicarSubclasseConjuradora(c);
   c.nivel = (Number(c.nivel) || 0) + 1;
   if (aumentoEscolhido()) aplicarAumento(ficha, s.aum);
   if (s.aum.tipo === 'talento') {
@@ -268,7 +274,7 @@ registrar('nv-talento-atr', (alvo) => { s.aum.tAtr = s.aum.tAtr === alvo.dataset
 registrar('nv-talento-pericia', (alvo) => { s.aum.tPericia = s.aum.tPericia === alvo.dataset.id ? '' : alvo.dataset.id; desenharSubida(); });
 registrar('nv-magia', (alvo) => {
   const { chave, id } = alvo.dataset;
-  const nova = novasMagias(classePorUid(s.uid).classe, Number(classePorUid(s.uid).nivel) || 0);
+  const nova = novasMagias(classePorUid(s.uid).classe, Number(classePorUid(s.uid).nivel) || 0, subDe(classePorUid(s.uid)));
   s[chave] = alternar(s[chave], id, nova[chave === 'grimorio' ? 'grimorio' : chave]);
   desenharSubida();
 });

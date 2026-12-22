@@ -6,7 +6,7 @@ import { get, formatar } from '../nucleo/calculos.js';
 import { PERICIAS } from '../regras.js';
 import { talentoPorId } from '../nucleo/talentos.js';
 import { ferramentaPorId, atrDaFerramenta, bonusFerramenta } from '../nucleo/ferramentas.js';
-import { tabelaPorId } from '../nucleo/origens.js';
+import { tabelaPorId, atividadePorId, custoAtividade, custoTreino } from '../nucleo/origens.js';
 
 const lista = (itens) => (itens.length ? `<ul class="pd-carac">${itens.join('')}</ul>` : '');
 
@@ -38,4 +38,21 @@ export function origemPDF(f = ficha) {
     if (!t) return '';
     return `<li><b>${esc(t.nome)}:</b> ${esc(x.texto)}${x.nota ? ` — ${esc(x.nota)}` : ''}</li>`;
   }).filter(Boolean));
+}
+
+/** Tempo livre: atividade, dias, custo, complicação e resultado. */
+export function tempoLivrePDF(f = ficha) {
+  return lista((f.diario.tempoLivre || []).map((x) => {
+    const a = atividadePorId(x.atividade);
+    if (!a) return '';
+    const meta = [x.data, `${x.dias} d`, `${custoAtividade(x)} po`].filter(Boolean).join(' · ');
+    return `<li><b>${esc(a.nome)}</b> <small>(${esc(meta)})</small>${x.complicacao ? ` — complicação: ${esc(x.complicacao)}` : ''}${x.resultado ? ` — ${esc(x.resultado)}` : ''}</li>`;
+  }).filter(Boolean));
+}
+
+/** Treinamento: o que se aprende, dias feitos e custo. */
+export function treinamentoPDF(f = ficha) {
+  return lista((f.diario.treinos || []).map((x) => (
+    `<li><b>${esc(String(x.alvo || '').trim() || 'Treinamento')}</b> <small>(${esc(`${x.dias}/${x.meta} d · ${custoTreino(x)} po`)}${x.feito ? ', concluído' : ''})</small></li>`
+  )));
 }

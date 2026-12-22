@@ -14,7 +14,7 @@ import { TEXTO_RECARGA } from '../combate/recursos.js';
 import { infoHabilidade, TIPOS_HAB, RECARGAS_HAB } from '../nucleo/habilidades.js';
 const TIPOS_CARAC_PDF = { A: 'ação', B: 'ação bônus', R: 'reação', E: 'ativa', M: 'escolha' }; // passiva fica sem rótulo
 import { classeSemPreparo } from '../magias/lista.js';
-import { talentosPDF, ferramentasPDF, origemPDF } from './extras.js';
+import { talentosPDF, ferramentasPDF, origemPDF, tempoLivrePDF, treinamentoPDF } from './extras.js';
 
 // Texto sobre linhas pautadas (o fundo do bloco tem as linhas para escrever à mão).
 // Espaço duro (comum em texto colado) não quebra linha e faz o texto vazar da caixa.
@@ -173,6 +173,8 @@ export function htmlImpressao() {
   const talentos = talentosPDF(f);
   const ferramentas = ferramentasPDF(f);
   const origem = origemPDF(f);
+  const tempoLivre = tempoLivrePDF(f);
+  const treinamento = treinamentoPDF(f);
   const recursos = f.recursos.filter((rc) => !dosUsos.has(rc.hab)).map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
   const pagina2 = `
     <div class="im-pagina">
@@ -184,6 +186,8 @@ export function htmlImpressao() {
         <div class="pd-col">
           ${pdBloco('Aparência do personagem', `${foto ? `<div class="pd-foto-area">${foto}</div>` : ''}${pdTexto(h.aparencia, foto ? 3 : 10)}`)}
           ${origem ? pdBloco('Origem do personagem', origem) : ''}
+          ${tempoLivre ? pdBloco('Tempo livre', tempoLivre) : ''}
+          ${treinamento ? pdBloco('Treinamento', treinamento) : ''}
           ${pdBloco('História do personagem', pdTexto(h.historia, 20), 'pautado pd-crescer')}
         </div>
         <div class="pd-col">
