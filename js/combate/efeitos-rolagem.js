@@ -34,13 +34,13 @@ export function vantagemPorEfeito(r) {
 }
 
 /** Rola os extras ligados. Devolve o total e o texto para a linha da rolagem. */
-export function rolarExtras(r, critico) {
+export function rolarExtras(r, critico, digitados = null) {
   let total = 0;
   let texto = '';
   for (const x of r.extras || []) {
     if (r.extrasOff?.has(x.uid)) continue;
     const neg = String(x.expr).trim().startsWith('-');
-    const res = rolarExpressao(String(x.expr).trim().replace(/^-/, ''), critico);
+    const res = rolarExpressao(String(x.expr).trim().replace(/^-/, ''), critico, false, digitados?.grupo(` (${x.nome})`));
     total += neg ? -res.total : res.total;
     texto += ` ${neg ? '−' : '+'} ${res.detalhe} (${x.nome})`;
   }

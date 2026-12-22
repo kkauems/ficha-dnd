@@ -23,7 +23,7 @@ export function animarDados(totais, classes, r) {
     else vibrar(25);
   };
   caixa.classList.remove('pousou');
-  if (!prefDados().anim || reduzir) return final();
+  if (!prefDados().anim || reduzir || r.digitado) return final();
 
   resultado.classList.add('rolando');
   const numeros = $$('.dado-anim span', caixa);

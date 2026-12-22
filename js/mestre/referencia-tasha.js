@@ -12,6 +12,7 @@ import { nivelMedio } from './encontros.js';
 import { guardarNoMundo } from './mundo.js';
 import { abrirRegistro } from './desenho.js';
 import { anotar, registroNovo } from './diario.js';
+import { comDado, modoManual } from '../dados-rolagem/manual.js';
 
 const est = { ajudante: AJUDANTES[0].id, nivel: 0, conversa: '', nd: '', patrono: '', perigo: '', regiao: '', sorteio: '' };
 const por = (lista, id) => lista.find((x) => x.id === id) || null;
@@ -133,9 +134,9 @@ acao('tce-guardar-patrono', () => {
 acao('tce-sortear-regiao', () => {
   const r = por(REGIOES, est.regiao);
   if (!r) return;
-  const outros = r.efeitos.filter((e) => e !== est.sorteio); // não repete o que já está na tela
-  est.sorteio = outros[Math.floor(Math.random() * outros.length)];
-  M.ctx.render();
+  // No app não repete o que já está na tela; com o dado na mão, vale o número que saiu.
+  const lista = modoManual() ? r.efeitos : r.efeitos.filter((e) => e !== est.sorteio);
+  comDado('Acontecimento da região', `1d${lista.length}`, (v) => { est.sorteio = lista[v - 1]; M.ctx.render(); });
 });
 acao('tce-guardar-regiao', () => {
   const r = por(REGIOES, est.regiao);

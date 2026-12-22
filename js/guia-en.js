@@ -16,7 +16,7 @@ export const SECOES = [
     <p>The game uses seven dice: d4, d6, d8, d10, d12, d20 and the d100 (two d10s, one for tens and one for ones). The number tells how many faces the die has.</p>
     <p><b>2d6+3</b> means: roll two 6-sided dice, add the results and add 3.</p>
     <p>The <b>d20</b> is the main die: it decides whether your attacks hit and your checks succeed. The others are mostly for damage and healing.</p>
-    <p class="dica">In the app, tap the ${ic('dado')} next to skills, saving throws, initiative and attacks to roll.</p>`],
+    <p class="dica">In the app, tap the ${ic('dado')} next to skills, saving throws, initiative and attacks to roll. Prefer your own dice? Pick “Type my dice” and the app adds the rest.</p>`],
 
   ['testes', 'Checks: d20 + modifier', `
     <p>Almost everything works like this: roll <b>1d20</b>, add the modifier and compare with a target number.</p>

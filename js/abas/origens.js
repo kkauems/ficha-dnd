@@ -4,6 +4,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { ORIGENS, tabelaPorId, sortearOrigem, sortearTodas, removerOrigem } from '../nucleo/origens.js';
+import { comDado, modoManual } from '../dados-rolagem/manual.js';
 
 export function cartaoOrigens() {
   const tabelas = filtrarFontes(ORIGENS, ficha.historia.origem.map((x) => x.tabela));
@@ -26,16 +27,19 @@ export function cartaoOrigens() {
     <section class="cartao">
       <h2>Origem do personagem <small>Guia de Xanathar</small></h2>
       <p class="dica">Sorteie ou escolha pontos da vida do seu personagem antes da aventura. Edite as anotações como quiser.</p>
-      <div class="tags">
+      ${modoManual() ? '' : `<div class="tags">
         <button class="botao destaque" data-acao="origem-sortear-tudo">🎲 Sortear o que falta</button>
         <button class="botao" data-acao="origem-refazer-tudo">Refazer tudo</button>
-      </div>
+      </div>`}
       <ul class="lista-magias">${linhas}</ul>
     </section>`;
 }
 
 const gravar = () => { salvarAgora(ficha); desenhar(); };
-registrar('origem-sortear', (alvo) => { if (tabelaPorId(alvo.dataset.id)) { sortearOrigem(ficha, alvo.dataset.id); gravar(); } });
+registrar('origem-sortear', (alvo) => {
+  const t = tabelaPorId(alvo.dataset.id);
+  if (t) comDado(t.nome, `1d${t.entradas.length}`, (v) => { sortearOrigem(ficha, t.id, () => v); gravar(); });
+});
 registrar('origem-sortear-tudo', () => { sortearTodas(ficha); gravar(); });
 registrar('origem-refazer-tudo', () => { sortearTodas(ficha, true); gravar(); });
 registrar('origem-remover', (alvo) => { if (removerOrigem(ficha, alvo.dataset.uid)) gravar(); });

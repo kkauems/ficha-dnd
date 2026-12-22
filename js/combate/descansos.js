@@ -4,7 +4,7 @@ import { ficha, definirFicha, salvarAgora, desenhar } from '../nucleo/estado.js'
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { get, calc, classePorUid, nomeClasse, recargaDe } from '../nucleo/calculos.js';
-import { dado } from '../dados-rolagem/sorteio.js';
+import { comDado } from '../dados-rolagem/manual.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 import { ajustarQueda } from './vida.js';
 import { avancarTempo } from './efeitos-ativos.js';
@@ -146,9 +146,17 @@ registrar('dc-dado', (alvo) => {
   gastoDescanso[c.uid] = Math.min(livres, Math.max(0, antes + Number(alvo.dataset.delta)));
   // Cada + gasta e já rola um dado; cada − desfaz o último.
   const lista = (rolagensDescanso[c.uid] ||= []);
-  if (gastoDescanso[c.uid] > antes) lista.push(dado(tamanhoDado(c.dv)));
-  else if (gastoDescanso[c.uid] < antes) lista.pop();
-  atualizarCuraDescanso();
-  if (gastoDescanso[c.uid] > antes) vibrar(15);
-  return desenharDescanso();
+  const atualizar = () => { atualizarCuraDescanso(); desenharDescanso(); };
+  if (gastoDescanso[c.uid] <= antes) {
+    if (gastoDescanso[c.uid] < antes) lista.pop();
+    return atualizar();
+  }
+  // Com os próprios dados, o gasto só conta quando o número é digitado.
+  gastoDescanso[c.uid] = antes;
+  return comDado(`Dado de vida d${tamanhoDado(c.dv)}`, `1d${tamanhoDado(c.dv)}`, (v) => {
+    gastoDescanso[c.uid] = antes + 1;
+    lista.push(v);
+    vibrar(15);
+    atualizar();
+  });
 });

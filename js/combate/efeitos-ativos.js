@@ -7,7 +7,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { get, efeitosItens, defesaAtiva, companheiroPorUid } from '../nucleo/calculos.js';
-import { rolarExpressao } from '../dados-rolagem/sorteio.js';
+import { comDado } from '../dados-rolagem/manual.js';
 
 /** O que o efeito faz: do item, da magia do catálogo e/ou do que foi digitado ao receber. */
 export const catEfeito = (ef) => ef?.cat || (ef?.custom ? { ...(EFEITOS_MAGIA[ef.srd] || {}), ...ef.custom } : EFEITOS_MAGIA[ef?.srd] || null);
@@ -67,9 +67,14 @@ export function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, pr
     }
   }
   if (cat?.pvTemp && euAlvo) {
-    const t = typeof cat.pvTemp === 'function' ? rolarExpressao(cat.pvTemp(nivel)).total : Number(cat.pvTemp) || 0;
-    if (t > (Number(ficha.pv.temp) || 0)) ficha.pv.temp = t;
-    ef.aplicado.temp = t;
+    const expr = String(typeof cat.pvTemp === 'function' ? cat.pvTemp(nivel) : Number(cat.pvTemp) || 0);
+    let agora = true;
+    comDado(`PV temporários: ${nome}`, expr, (t) => {
+      if (t > (Number(ficha.pv.temp) || 0)) ficha.pv.temp = t;
+      ef.aplicado.temp = t;
+      if (!agora) { salvarAgora(ficha); desenhar(); } // digitado depois: quem conjurou já salvou
+    });
+    agora = false;
   }
   if (cat?.cond && euAlvo && !ficha.condicoes.includes(cat.cond)) {
     ficha.condicoes.push(cat.cond);
