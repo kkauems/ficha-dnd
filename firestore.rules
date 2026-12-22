@@ -11,5 +11,31 @@ service cloud.firestore {
         && (request.resource.data.dados == null
             || (request.resource.data.dados is string && request.resource.data.dados.size() < 1000000));
     }
+
+    // Índice dos links de leitura de cada pessoa (para listar, desligar e apagar com a conta).
+    match /users/{uid}/links/{token} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ficha', 'nome', 'em'])
+        && request.resource.data.ficha is string && request.resource.data.nome is string
+        && request.resource.data.em is int;
+    }
+
+    // Ficha compartilhada por link. O nome do documento é um código longo e aleatório: quem tem
+    // o código lê (get); ninguém consegue listar (sem "list"). Só o dono grava, atualiza e apaga.
+    match /compartilhadas/{token} {
+      allow get: if true;
+      allow create: if request.auth != null && token.size() >= 20
+        && request.resource.data.keys().hasOnly(['dono', 'dados', 'nome', 'em'])
+        && request.resource.data.dono == request.auth.uid && request.resource.data.nome is string
+        && request.resource.data.dados is string && request.resource.data.dados.size() < 1000000
+        && request.resource.data.em is int;
+      allow update: if request.auth != null && resource.data.dono == request.auth.uid
+        && request.resource.data.keys().hasOnly(['dono', 'dados', 'nome', 'em'])
+        && request.resource.data.dono == request.auth.uid && request.resource.data.nome is string
+        && request.resource.data.dados is string && request.resource.data.dados.size() < 1000000
+        && request.resource.data.em is int;
+      allow delete: if request.auth != null && (resource == null || resource.data.dono == request.auth.uid);
+    }
   }
 }

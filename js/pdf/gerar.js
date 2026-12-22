@@ -2,10 +2,8 @@
 import { toast } from '../interface.js';
 import { ficha, salvarAgora } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
-import { $, $$, esc, baixarArquivo } from '../nucleo/utilidades.js';
-import { carregarDescricoes } from '../magias/descricao.js';
-import { htmlImpressao } from './html.js';
-import { ajustarPaginas, paginar, itensDescricaoMagias } from './paginas.js';
+import { $, $$, baixarArquivo } from '../nucleo/utilidades.js';
+import { prepararPaginas } from './preparar.js';
 
 function carregarScript(src) {
   return new Promise((ok, falha) => {
@@ -80,26 +78,8 @@ async function gerarPDF({ descricoes = true } = {}) {
   await carregarScript('js/vendor/html2canvas.min.js');
   await carregarScript('js/vendor/jspdf.umd.min.js');
   const area = $('#impressao');
-  area.innerHTML = htmlImpressao();
-  area.classList.add('renderizando');
   try {
-    await Promise.all($$('img', area).map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
-    const continuacao = ajustarPaginas(area);
-    if (continuacao.length) {
-      paginar(area, 'Continuação', continuacao.map((c) => `<section class="pd-desc" data-cont="${c.k}"><h4>${esc(c.titulo)}</h4>${c.html}</section>`));
-      const paginas = $$('.im-pagina', area);
-      for (const ref of $$('[data-cont-ref]', area)) {
-        const alvo = $(`[data-cont="${ref.dataset.contRef}"]`, area);
-        const n = paginas.findIndex((pg) => pg.contains(alvo));
-        ref.textContent = n >= 0 ? `pág. ${n + 1}` : 'continuação';
-      }
-    }
-    if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
-      await carregarDescricoes();
-      paginar(area, 'Descrição das magias', itensDescricaoMagias());
-    }
-    const todas = $$('.im-pagina', area);
-    for (const [k, pg] of todas.entries()) pg.insertAdjacentHTML('beforeend', `<footer class="pd-rodape">${esc(ficha.nome || '')} · pág. ${k + 1} de ${todas.length}</footer>`);
+    await prepararPaginas(area, { descricoes });
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
     const margem = 8;

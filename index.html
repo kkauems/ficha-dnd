@@ -109,6 +109,18 @@
     </form>
   </dialog>
 
+  <dialog id="visor" class="folha alta" aria-labelledby="visor-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="visor-titulo">Ficha compartilhada</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p class="dica" id="visor-info"></p>
+      <div class="botoes"><button type="button" class="botao" data-acao="visor-zoom">Ampliar</button><button type="button" class="botao destaque" data-acao="visor-copia">Salvar uma cópia</button></div>
+      <div class="visor-rolagem"><div id="visor-paginas" class="impressao visor"></div></div>
+    </form>
+  </dialog>
+
   <dialog id="recorte" class="folha" aria-labelledby="rc-titulo">
     <form method="dialog">
       <h2 id="rc-titulo">Enquadrar retrato</h2>
@@ -336,6 +348,7 @@
         <h2 id="cp-titulo">Compartilhar ficha</h2>
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
+      <h3>Mandar uma cópia</h3>
       <p class="dica">Quem abrir o link ou ler o QR code recebe uma cópia desta ficha como personagem novo. A ficha vai dentro do próprio link, sem passar por servidor. A foto não vai junto, e mudanças feitas depois não sincronizam.</p>
       <label class="marcador"><input type="checkbox" id="cp-diario"><span>Incluir o diário de campanha</span></label>
       <div id="cp-qr" class="cp-qr"></div>
@@ -343,6 +356,7 @@
         <button type="button" class="botao" data-acao="cp-copiar">Copiar link</button>
         <button type="button" class="botao destaque" data-acao="cp-enviar" id="cp-enviar">Enviar…</button>
       </div>
+      <div id="cp-nuvem" class="cp-nuvem"></div>
     </form>
   </dialog>
 

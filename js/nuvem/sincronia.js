@@ -12,6 +12,15 @@
 
 export class ErroRev extends Error {}
 
+/** Texto da ficha para o link de leitura: sem foto e sem o diário (quem lê não precisa deles). */
+export function fichaPublica(ficha) {
+  const c = structuredClone(ficha);
+  delete c.id;
+  delete c.diario;
+  if (c.historia) c.historia.foto = '';
+  return JSON.stringify(c);
+}
+
 /** Resumo numérico (cyrb53) do texto da ficha: diz se ela mudou desde a última sincronização. */
 export function resumo(texto) {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
