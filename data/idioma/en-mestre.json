@@ -973,5 +973,15 @@
 "Monstros no PDF": "Monsters in the PDF",
 "Toque em um para conferir e adicionar.": "Tap one to check and add.",
 "adicionado": "added",
-"Conferir": "Check"
+"Conferir": "Check",
+"Editar uma cópia": "Edit a copy",
+"Salvar neste combate": "Save for this combat",
+"Salvar também na lista": "Also save to my list",
+"Salvar minha cópia": "Save my copy",
+"Vale só para esta criatura neste combate. Nada muda até você salvar.": "Applies only to this creature in this combat. Nothing changes until you save.",
+"A criatura do livro continua igual: a sua cópia entra na lista quando você salvar.": "The book creature stays as it is: your copy joins the list when you save.",
+"Criatura atualizada": "Creature updated",
+"Criatura atualizada e guardada na sua lista": "Creature updated and saved to your list",
+"Cópia guardada na sua lista": "Copy saved to your list",
+"Não consegui carregar a ficha desta criatura. Tente de novo.": "Couldn't load this creature's stat block. Try again."
 }

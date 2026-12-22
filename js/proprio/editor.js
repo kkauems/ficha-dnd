@@ -22,8 +22,8 @@ function abrir(x, antes) {
 }
 
 /** Mostra um rascunho lido de um arquivo. Só é guardado se a pessoa confirmar; fechar descarta. */
-export function conferirRascunho(x, { botao, confirmar: aoConfirmar }) {
-  E = { x: structuredClone(x), antes: null, mexeu: false, daLista: false, conferir: { botao, aoConfirmar } };
+export function conferirRascunho(x, { botao, confirmar: aoConfirmar, sub, extra }) {
+  E = { x: structuredClone(x), antes: null, mexeu: false, daLista: false, conferir: { botao, aoConfirmar, sub, extra } };
   mostrar(true);
 }
 
@@ -61,14 +61,14 @@ function sair() {
 
 registrarTela('editor', {
   titulo: () => (E.antes || E.x.nome ? nomeConteudo(E.x) : categoriaPorId(E.x.categoria).nova),
-  sub: () => (E.conferir ? 'A leitura do arquivo pode errar: confira e corrija antes de guardar.' : 'Salva sozinho enquanto você escreve.'),
+  sub: () => (E.conferir ? E.conferir.sub || 'A leitura do arquivo pode errar: confira e corrija antes de guardar.' : 'Salva sozinho enquanto você escreve.'),
   corpo: () => `
     ${FORMULARIOS[E.x.categoria](E.x)}
     ${E.conferir ? '' : `<div class="pp-fim">
       <button type="button" class="link" data-acao="pp-duplicar">Duplicar</button>
       <button type="button" class="link perigo" data-acao="pp-excluir">Excluir</button>
     </div>`}`,
-  rodape: () => `<button type="button" class="botao destaque" data-acao="pp-concluir">${E.conferir ? E.conferir.botao : 'Concluir'}</button>`,
+  rodape: () => `${E.conferir?.extra ? `<button type="button" class="botao" data-acao="pp-concluir-extra">${E.conferir.extra.botao}</button>` : ''}<button type="button" class="botao destaque" data-acao="pp-concluir">${E.conferir ? E.conferir.botao : 'Concluir'}</button>`,
   aoSair: sair,
 });
 
@@ -157,9 +157,9 @@ registrar('proprio-editar', (alvo) => {
   if (!x) return toast('Este conteúdo veio com a ficha. Guarde no seu conteúdo para poder editar.', 'aviso', { acao: { texto: 'Ver', aoClicar: () => irParaTela('lista') } });
   abrir(x, x);
 });
-function concluir() {
+function concluir(extra) {
   if (E?.conferir) {
-    const { aoConfirmar } = E.conferir;
+    const aoConfirmar = extra === true ? E.conferir.extra.confirmar : E.conferir.aoConfirmar;
     const x = normalizarConteudo(E.x);
     $('#proprio').close();
     return aoConfirmar(x);
@@ -167,7 +167,8 @@ function concluir() {
   const daLista = E?.daLista;
   if (daLista) irParaTela('lista'); else $('#proprio').close();
 }
-registrar('pp-concluir', concluir);
+registrar('pp-concluir', () => concluir());
+registrar('pp-concluir-extra', () => concluir(true));
 registrar('pp-duplicar', () => {
   E.mexeu = true;
   gravar();

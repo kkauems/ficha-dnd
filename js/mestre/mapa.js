@@ -22,7 +22,7 @@ const redesenhar = () => { if (M.camp) M.ctx.render(); };
 /** Quadrados de lado do combatente: o que está no mapa ou o tamanho da criatura. */
 export function ladoDe(x) {
   const p = mapaAtual()?.pecas[x.uid];
-  return p ? p[2] : ladoDoTamanho(x.srd && M.monstros?.find((m) => m.id === x.srd)?.tam);
+  return p ? p[2] : ladoDoTamanho(x.ed?.tamanho || (x.srd && M.monstros?.find((m) => m.id === x.srd)?.tam));
 }
 const foto = (x) => (x.tipo === 'pj' && pjPorUid(x.ref)?.foto) || '';
 

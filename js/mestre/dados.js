@@ -5,7 +5,7 @@ import { toast } from '../interface.js';
 import { M, novoId } from './estado.js';
 import { normalizarMapa } from '../mapa/regras.js';
 import { guardarMapaDaCena } from './cenas-regras.js';
-import { ehProprio, normalizarLista } from '../proprio/formato.js';
+import { ehProprio, normalizarConteudo, normalizarLista } from '../proprio/formato.js';
 import { proprioPorId } from '../proprio/acervo.js';
 import { DA_CAMPANHA, fotoSegura, limparIds } from '../nucleo/ids.js';
 
@@ -86,6 +86,7 @@ export function normalizarCamp(c) {
         ordem: Number(x.ordem) || 0,
         aliado: x.tipo !== 'pj' && Boolean(x.aliado), // criatura que luta do lado do grupo
         oculto: Boolean(x.oculto), apelido: txt(x.apelido), // o que os jogadores veem na sessão ao vivo
+        ...(x.tipo !== 'pj' && normalizarConteudo(x.ed) ? { ed: normalizarConteudo(x.ed) } : {}), // cópia editada no combate
       })),
     },
   };

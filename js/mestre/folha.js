@@ -16,6 +16,7 @@ import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 import { listaMonstros } from './lista-monstros.js';
 import { htmlEnvio, htmlLado } from './ficha-enviada.js';
+import { criaturaDe, botaoEditarDaLista } from './editar-combatente.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
 
 export function abrirFolha(f) {
@@ -109,7 +110,7 @@ export function desenharFolha() {
     if (!x) return fecharFolha();
     const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
     const vivo = pj && M.aoVivo?.(x.ref);
-    const m = x.srd && M.monstros?.find((mm) => mm.id === x.srd);
+    const m = criaturaDe(x);
     if (x.srd && !M.monstros) carregarMonstros();
     titulo.textContent = x.nome;
     const dados = pj
@@ -117,6 +118,7 @@ export function desenharFolha() {
       : [x.ca && `CA ${esc(x.ca)}`, m && !m.ficha && `ND ${fracao(m.nd)}`, m && esc(m.tipo)].filter(Boolean).join(' · ');
     corpo.innerHTML = `
       ${dados ? `<p class="dica m-dados">${dados}</p>` : ''}
+      ${pj ? '' : `<button type="button" class="botao largo" data-m="editar-comb" data-uid="${x.uid}">Editar ficha</button>`}
       ${x.tipo === 'mon' && x.pvMax ? `
         <h3 class="pers-secao">Pontos de vida</h3>
         <p class="m-pv-grande"><b>${x.pv}</b> / ${x.pvMax}</p>
@@ -145,6 +147,7 @@ export function desenharFolha() {
         <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
         <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
       <button type="button" class="botao largo destaque" data-m="pegar-monstro" data-id="${m.id}">${f.encontro ? 'Pôr no encontro' : 'Pôr no combate'}</button>
+      ${botaoEditarDaLista(m.id)}
       ${ficha ? htmlCriatura(ficha, { abrirMagia: true }) : `
       <p class="dica m-espaco">CA ${m.ca} · PV ${m.pv}${m.dv ? ` (${esc(m.dv)})` : ''} · ${m.ficha ? '' : `ND ${fracao(m.nd)} · ${m.xp} XP · `}${esc(m.tipo)}</p>
       ${htmlAtaques(m)}`}`;

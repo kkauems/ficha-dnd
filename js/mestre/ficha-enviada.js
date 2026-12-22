@@ -2,6 +2,7 @@
 // (PDF ou arquivo do app). A ficha vira um monstro do conteúdo próprio, que fica na lista para as
 // próximas vezes e vai junto no backup da campanha.
 
+import { xpDoND } from '../dados/xp-nd.js';
 import { toast } from '../interface.js';
 import { importarJSON } from '../armazenamento.js';
 import { guardarProprio, listarProprios } from '../proprio/acervo.js';
@@ -35,7 +36,7 @@ acao('lado', (alvo, uid) => {
   const x = combPorUid(uid);
   x.aliado = alvo.dataset.v === 'aliado';
   // Aliado caído não vale XP; de volta a inimigo, o valor vem de novo da lista.
-  x.xp = x.aliado ? 0 : M.monstros?.find((m) => m.id === x.srd && !m.ficha)?.xp || 0;
+  x.xp = x.aliado ? 0 : x.ed ? xpDoND(x.ed.nd) : M.monstros?.find((m) => m.id === x.srd && !m.ficha)?.xp || 0;
   salvarCamp();
   M.ctx.render();
   if (M.folha?.tipo === 'comb') desenharFolha();
