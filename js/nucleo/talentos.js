@@ -1,4 +1,4 @@
-// Talentos raciais (hoje, os do Guia de Xanathar): catálogo em data/talentos.json e as regras de
+// Talentos (Livro do Jogador, Guia de Xanathar e Caldeirão de Tasha): catálogo em data/talentos.json e as regras de
 // adicionar, trocar o bônus escolhido e remover. Cada talento da ficha: { uid, id, atr, pericia, nota }.
 // `atr` e `pericia` guardam o que o talento está somando agora, para poder desfazer ao trocar ou remover.
 import { carregarDados } from '../dados/carregar.js';

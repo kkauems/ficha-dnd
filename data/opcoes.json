@@ -343,6 +343,10 @@
 {"id":"guardiao","nome":"Guardião","efeito":"Manoplas Trovejantes: corpo a corpo, 1d8 trovejante com INT; o alvo tem desvantagem para atacar outros até seu próximo turno. Campo Defensivo: ação bônus, PV temporários iguais ao nível."},
 {"id":"infiltrador","nome":"Infiltrador","efeito":"Lançador de Raios: 27/90 m, 1d6 elétrico com INT, +1d6 uma vez por turno. +1,5 m de deslocamento e vantagem em Furtividade."}
 ]},
+{"id":"traco-variavel","nome":"Traço Variável","raca":"linhagem-personalizada","qtd":[[0,1]],"itens":[
+{"id":"visao","nome":"Visão no Escuro","efeito":"Enxerga na penumbra a até 18 m como se fosse luz plena, e no escuro como penumbra."},
+{"id":"pericia","nome":"Perícia","efeito":"Proficiência em uma perícia à sua escolha. Marque-a na aba Perícias."}
+]},
 {"id":"ancestral-draconato","nome":"Ancestralidade Dracônica","raca":"draconato","qtd":[[0,1]],"itens":"ancestrais"}
 ],
 "ancestrais":[
