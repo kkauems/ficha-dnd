@@ -18,6 +18,9 @@ function desligados() {
 /** O conteúdo desta fonte aparece nas listas? */
 export const livroLigado = (fonte) => !fonte || !desligados().includes(fonte);
 
+/** Mostra o cartão de um livro? Sim se o livro está ligado ou se a ficha já tem algo dele. */
+export const mostrarCartao = (fonte, temDados) => livroLigado(fonte) || !!temDados;
+
 export function ligarLivro(fonte, ligado) {
   const lista = desligados().filter((f) => f !== fonte);
   if (!ligado) lista.push(fonte);

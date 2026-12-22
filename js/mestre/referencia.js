@@ -37,6 +37,7 @@ function cartaoArmadilhas() {
         </div>
       </div>` : '<p class="dica">Escolha uma para ver gatilho, efeito, CDs e dano.</p>'}
       <details class="m-espaco"><summary>Tabela de dano e CD por nível</summary>
+        <p class="dica dica-rolar">Deslize a tabela para o lado para ver todas as colunas.</p>
         <table class="tabela-ref"><thead><tr><th>Nível</th>${GRAVIDADES.map(([, n]) => `<th>${n}</th>`).join('')}<th>CD</th><th>Ataque</th></tr></thead>
         <tbody>${FAIXAS_NIVEL.map(([x, y], i) => `<tr ${i === f ? 'class="atual"' : ''}><td>${x}-${y}</td>${GRAVIDADES.map(([, , d]) => `<td>${d[i]}</td>`).join('')}<td>${CD_ARMADILHA[i]}</td><td>${ATAQUE_ARMADILHA[i]}</td></tr>`).join('')}</tbody></table>
       </details>
@@ -116,6 +117,7 @@ editor((el, ev) => {
   const k = el.dataset?.mRef;
   if (!k) return false;
   if (k === 'busca-item') {
+    if (ev.type === 'change') return true; // ao sair do campo: redesenhar aqui perderia o toque num resultado
     est.buscaItem = el.value;
     const ul = document.querySelector('#m-ref-itens');
     if (ul) ul.innerHTML = listaItens();

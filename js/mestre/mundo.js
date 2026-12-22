@@ -91,8 +91,9 @@ editor((el, ev) => {
   if (ev.type === 'change' && (el.dataset.k !== 'texto')) M.ctx.render();
   return true;
 });
-editor((el) => {
+editor((el, ev) => {
   if (el.id !== 'm-busca-mundo') return false;
+  if (ev?.type === 'change') return true; // ao sair do campo: redesenhar aqui perderia o toque num resultado
   buscaMundo = el.value;
   const lista = $('#m-lista-mundo');
   if (lista) lista.innerHTML = listaMundo();

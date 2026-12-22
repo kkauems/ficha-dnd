@@ -3,7 +3,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { get } from '../nucleo/calculos.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { selecao } from '../nucleo/campos.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { ATRIBUTOS } from '../regras.js';
@@ -17,6 +17,7 @@ const sinal = (n) => (n >= 0 ? `+${n}` : `${n}`);
 const OPCOES_ATR = ATRIBUTOS.map((a) => [a.id, a.nome]);
 
 export function cartaoFerramentas() {
+  if (!mostrarCartao('Guia de Xanathar', ficha.ferramentas.length)) return '';
   const itens = ficha.ferramentas.map((x, i) => {
     const t = ferramentaPorId(x.id);
     if (!t) return '';

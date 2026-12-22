@@ -204,9 +204,10 @@ acao('cond-alternar', (alvo) => {
   desenharFolha();
 });
 
-editor((el) => {
+editor((el, ev) => {
   if (el.id !== 'mf-busca') return false;
-  if (!M.folha) return true;
+  // 'change' chega ao sair do campo (ao tocar num resultado): redesenhar a lista aí perde o toque.
+  if (!M.folha || ev?.type === 'change') return true;
   M.folha.busca = el.value;
   $('#mf-lista').innerHTML = listaMonstros();
   return true;

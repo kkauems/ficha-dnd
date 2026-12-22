@@ -12,6 +12,12 @@ import { dataCurta } from '../abas/diario.js';
 import { catEfeito } from '../combate/efeitos-ativos.js';
 import { descricoesSRD, textoRico, abrirInfoMagia } from '../magias/descricao.js';
 import { livroLigado } from '../nucleo/fontes.js';
+import { talentoPorId } from '../nucleo/talentos.js';
+import { ferramentaPorId } from '../nucleo/ferramentas.js';
+import { tabelaPorId, atividadePorId } from '../nucleo/origens.js';
+
+/** Grupos de resultado, na ordem em que a janela os mostra. */
+export const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Regras', 'Guia rápido', 'Magias que você pode aprender'];
 
 /** Tira acentos e maiúsculas sem mudar o tamanho do texto (para destacar no lugar certo). */
 export const semAcento = (t) => [...String(t ?? '')].map((c) => (c.normalize('NFD')[0] || c).toLowerCase());
@@ -60,6 +66,13 @@ function indiceBusca() {
   d.sessoes.forEach((x, i) => add('Diário', x.titulo || `Sessão ${dataCurta(x.data) || i + 1}`, 'diario', [[c(`diario.sessoes.${i}.titulo`), x.titulo], [c(`diario.sessoes.${i}.resumo`), x.resumo], [c(`diario.sessoes.${i}.loot`), x.loot]]));
   d.missoes.forEach((x, i) => add('Diário', x.titulo || 'Missão', 'diario', [[c(`diario.missoes.${i}.titulo`), x.titulo], [c(`diario.missoes.${i}.quem`), x.quem], [c(`diario.missoes.${i}.notas`), x.notas]]));
   d.npcs.forEach((x, i) => add('Diário', x.nome || 'NPC', 'diario', [[c(`diario.npcs.${i}.nome`), x.nome], [c(`diario.npcs.${i}.papel`), x.papel], [c(`diario.npcs.${i}.local`), x.local], [c(`diario.npcs.${i}.notas`), x.notas]]));
+
+  d.tempoLivre.forEach((x, i) => { const at = atividadePorId(x.atividade); add('Diário', at?.nome || 'Tempo livre', 'diario', [[c(`diario.tempoLivre.${i}.resultado`), `${at?.resumo || ''} ${x.complicacao} ${x.resultado}`]]); });
+  d.treinos.forEach((x, i) => add('Diário', x.alvo || 'Treinamento', 'diario', [[c(`diario.treinos.${i}.alvo`), `Treinamento ${x.alvo}`]]));
+
+  ficha.talentos.forEach((x, i) => { const t = talentoPorId(x.id); if (t) add('Características', t.nome, 'caracteristicas', [[c(`talentos.${i}.nota`), `${t.en} ${t.resumo} ${x.nota}`]]); });
+  ficha.ferramentas.forEach((x, i) => { const t = ferramentaPorId(x.id); if (t) add('Ficha', t.nome, 'pericias', [[c(`ferramentas.${i}.nota`), `${t.en} ${t.resumo} ${x.nota}`]]); });
+  ficha.historia.origem.forEach((x, i) => { const t = tabelaPorId(x.tabela); if (t) add('História', `Origem: ${t.nome}`, 'historia', [[c(`historia.origem.${i}.nota`), `${x.texto} ${x.nota}`]]); });
 
   const h = ficha.historia;
   for (const [k, rot] of [['aparencia', 'Aparência'], ['personalidade', 'Traços de personalidade'], ['ideais', 'Ideais'], ['vinculos', 'Vínculos'], ['defeitos', 'Defeitos'], ['historia', 'História do personagem'], ['aliados', 'Aliados e organizações'], ['tesouros', 'Tesouros']]) {
