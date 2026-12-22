@@ -6,6 +6,7 @@ import {
 } from '../regras.js';
 import { ARMAS } from '../dados/carregar.js';
 import { ANCESTRAIS, RECURSOS_RACA } from '../dados/opcoes.js';
+import { calcularUsos } from './usos.js';
 import { MAGIAS } from './catalogo.js';
 import { ficha } from './estado.js';
 
@@ -39,9 +40,14 @@ export function presetAtivo(r) {
 
 export function maxAutoRecurso(r) {
   const p = presetAtivo(r);
-  if (p) return p.max(classePorUid(r.classeUid), (atr) => get('mod', atr));
+  const c = classePorUid(r.classeUid);
+  if (p) return p.max(c, (atr) => get('mod', atr));
+  if (r.usos) return calcularUsos(r.usos, { nivel: Number(c?.nivel) || get('nivelTotal'), prof: get('prof'), mod: (atr) => get('mod', atr) });
   return Number(r.max) || 0;
 }
+
+/** O máximo segue o nível (preset da classe ou fórmula da habilidade) em vez de um número digitado? */
+export const maximoAutomatico = (r) => Boolean(presetAtivo(r) || r.usos);
 
 export const maxRecurso = (r) => Math.max(0, Math.floor(get('recursoMax', r.uid)) || 0);
 
@@ -200,6 +206,11 @@ export const calc = {
 
 // Itens mágicos: viram efeitos permanentes enquanto estiverem ativos.
 export const itemAtivo = (it) => Boolean(it?.magico) && (!it.sintonia || Boolean(it.sintonizado));
+/** Itens que o personagem pode ter em sintonia: 3, ou 4, 5 e 6 para artífice dos níveis 10, 14 e 18. */
+export function limiteSintonia() {
+  const n = Math.max(0, ...ficha.classes.filter((c) => c.classe === 'artifice').map((c) => Number(c.nivel) || 0));
+  return n >= 18 ? 6 : n >= 14 ? 5 : n >= 10 ? 4 : 3;
+}
 export function catDoItem(it) {
   const b = it.bonus || {};
   const cat = {};

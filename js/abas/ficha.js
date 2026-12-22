@@ -67,7 +67,7 @@ export function abaFicha() {
     </section>`;
 }
 
-const OPCOES_CLASSE = [['', 'Escolha a classe'], ...CLASSES.map((c) => [c.id, c.nome])];
+const opcoesClasse = (atual) => [['', 'Escolha a classe'], ...filtrarFontes(CLASSES, [atual]).map((c) => [c.id, c.nome])];
 const OPCOES_ATR_CONJ = ATRIBUTOS.map((a) => [a.id, a.nome]);
 
 function cartaoClasse(c, i) {
@@ -75,7 +75,7 @@ function cartaoClasse(c, i) {
   return `
     <li class="classe">
       <div class="classe-topo">
-        ${selecao(`classes.${i}.classe`, OPCOES_CLASSE, { rerender: true })}
+        ${selecao(`classes.${i}.classe`, opcoesClasse(c.classe), { rerender: true })}
         <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
         ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
       </div>
