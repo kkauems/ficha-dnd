@@ -558,5 +558,13 @@
 "Manifestar a Mente":["B", "l", "A mente do livro aparece a até 18 m, com visão no escuro, e você conjura a partir dela. Os usos são dessas conjurações. Move-a 9 m com ação bônus; some a mais de 90 m. Manifestar de novo: descanso longo ou um espaço de magia.", "prof"],
 "Mestre Escrivão":["E", "l", "No fim do descanso longo, cria um pergaminho com uma magia de 1º ou 2º nível do livro (tempo de 1 ação), que conta como um nível acima. Pergaminhos custam metade do ouro e do tempo.", "1"],
 "Um com a Palavra":["R", "l", "Vantagem em Arcanismo. Com a mente manifestada, evita todo o dano de um golpe e ela some: rola 3d6 e perde do livro, por 1d6 descansos longos, magias cujos níveis somem pelo menos o resultado.", "1"],
-"Lâminas Psíquicas (ladino)":["E", "", "Na ação de Ataque, cria uma lâmina mental: acuidade, arremesso 18 m, 1d6 + atributo psíquico. Com ação bônus, ataca com outra: 1d4."]
+"Lâminas Psíquicas (ladino)":["E", "", "Na ação de Ataque, cria uma lâmina mental: acuidade, arremesso 18 m, 1d6 + atributo psíquico. Com ação bônus, ataca com outra: 1d4."],
+"Adepto Metamágico":["E", "l", "Pontos de feitiçaria do talento, só para Metamágica.", "2"],
+"Cozinheiro":["E", "l", "Petiscos feitos com 1 h de trabalho ou ao fim do descanso longo.", "prof"],
+"Iniciado em Artífice":["E", "l", "Magia de 1º nível do talento, sem gastar espaço.", "1"],
+"Telepático":["A", "l", "Detectar Pensamentos sem gastar espaço.", "1"],
+"Tocado por Fadas":["E", "l", "Passo Nebuloso e a outra magia, uma vez cada, sem gastar espaço.", "2"],
+"Tocado por Sombras":["E", "l", "Invisibilidade e a outra magia, uma vez cada, sem gastar espaço.", "2"],
+"Traço Variável":["M", "", "Visão no escuro de 18 m ou proficiência em uma perícia, à sua escolha."],
+"Tamanho":["M", "", "Pequeno ou Médio, à sua escolha."]
 }
