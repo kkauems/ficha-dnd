@@ -144,3 +144,12 @@
 .pd-prof small { font-size: 7.5px; }
 .pd-moeda b { display: block; height: 16px; }
 .pd-foto-area { background: #fff; padding: 4px 0; }
+
+/* visor de ficha compartilhada (só leitura): as páginas do PDF reduzidas para caber na tela */
+.impressao.visor { display: block; width: 780px; }
+.visor-rolagem { overflow: auto; max-height: 62vh; margin-top: 10px; background: #8884; border-radius: 8px; padding: 8px; }
+.visor .im-pagina { margin-bottom: 10px; }
+.cp-nuvem { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--borda, #8884); }
+#compartilhar h3 { margin: 0 0 6px; font-size: 1rem; }
+.cp-nuvem input { width: 100%; margin-bottom: 8px; }
+.cp-outro { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }

@@ -160,7 +160,7 @@ export function htmlImpressao() {
     </div>`;
 
   // ----- página 2 -----
-  const foto = /^data:image\//.test(h.foto) ? `<img class="pd-foto" src="${h.foto}" alt="">` : '';
+  const foto = /^data:image\//.test(h.foto) ? `<img class="pd-foto" src="${esc(h.foto)}" alt="">` : '';
   const nomeUsos = (rc) => `<small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}`;
   // Usos de uma característica sua aparecem junto dela, e não entre os recursos de classe e raça.
   const dosUsos = new Set(f.caracteristicas.map((x) => x.uid));

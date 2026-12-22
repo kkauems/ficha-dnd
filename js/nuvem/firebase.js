@@ -65,6 +65,9 @@ const refFicha = (id) => sdk.doc(db, ...pasta(), id);
 /** Apaga todas as fichas da nuvem, o documento do usuário e a conta de login. */
 export async function apagarContaEDados() {
   const { uid } = auth.currentUser;
+  // Os links de leitura somem com a conta. Sem as regras novas publicadas não existe link nenhum.
+  const meusLinks = await links.listar().catch((e) => { if (e.code === 'permission-denied') return []; throw e; });
+  for (const l of meusLinks) await links.desligar(l.token);
   const todas = await sdk.getDocs(sdk.collection(db, ...pasta()));
   for (let i = 0; i < todas.docs.length; i += 400) {
     const lote = sdk.writeBatch(db);
@@ -118,6 +121,48 @@ export const remoto = {
       if (atual !== esperada) throw new ErroRev();
       tx.set(ref, { dados: null, rev: atual + 1, excluido: true, nome: '', em: Date.now() });
     });
+  },
+};
+
+// ---- links de leitura: compartilhadas/{token} (qualquer um com o token lê, ninguém lista) ----
+// users/{uid}/links/{token} é o índice do dono: serve para listar, desligar e apagar com a conta.
+const novoToken = () => {
+  const b = crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const refIndice = (t) => sdk.doc(db, 'users', auth.currentUser.uid, 'links', t);
+const refPublica = (t) => sdk.doc(db, 'compartilhadas', t);
+
+export const links = {
+  async listar() {
+    const r = await sdk.getDocs(sdk.collection(db, 'users', auth.currentUser.uid, 'links'));
+    return r.docs.map((d) => ({ token: d.id, ficha: String(d.data().ficha || ''), nome: String(d.data().nome || ''), em: Number(d.data().em) || 0 }));
+  },
+  /** Cria (sem `token`) ou atualiza o link da ficha. Devolve {token, em}. Não religa um link já desligado. */
+  async gravar(fichaId, texto, existente) {
+    const token = existente || novoToken();
+    const dados = caber(texto);
+    let nome = '';
+    try { nome = String(JSON.parse(texto).nome || '').slice(0, 100); } catch { /* sem nome */ }
+    const em = Date.now();
+    await sdk.runTransaction(db, async (tx) => {
+      if (existente && !(await tx.get(refIndice(token))).exists()) throw Object.assign(new Error('o link foi desligado em outro aparelho'), { desligado: true });
+      tx.set(refPublica(token), { dono: auth.currentUser.uid, dados, nome, em });
+      tx.set(refIndice(token), { ficha: fichaId, nome, em });
+    });
+    return { token, em };
+  },
+  async desligar(token) {
+    const lote = sdk.writeBatch(db);
+    lote.delete(refPublica(token));
+    lote.delete(refIndice(token));
+    await lote.commit();
+  },
+  /** Leitura sem login: {dados, nome, em} ou null se o link foi desligado. */
+  async ler(token) {
+    await iniciar();
+    const d = await sdk.getDoc(sdk.doc(db, 'compartilhadas', token));
+    return d.exists() ? { dados: String(d.data().dados || ''), nome: d.data().nome || '', em: Number(d.data().em) || 0 } : null;
   },
 };
 export { emAppDaTela };

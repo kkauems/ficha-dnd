@@ -1,0 +1,29 @@
+// Monta as páginas da ficha numa área (a do PDF ou a do visor de ficha compartilhada): HTML, caber
+// no A4, continuação, descrição das magias e rodapé. Usa a ficha aberta (`ficha` de nucleo/estado.js).
+import { ficha } from '../nucleo/estado.js';
+import { $, $$, esc } from '../nucleo/utilidades.js';
+import { carregarDescricoes } from '../magias/descricao.js';
+import { htmlImpressao } from './html.js';
+import { ajustarPaginas, paginar, itensDescricaoMagias } from './paginas.js';
+
+export async function prepararPaginas(area, { descricoes = true } = {}) {
+  area.innerHTML = htmlImpressao();
+  area.classList.add('renderizando');
+  await Promise.all($$('img', area).map((img) => (img.complete ? null : new Promise((r) => { img.onload = r; img.onerror = r; }))));
+  const continuacao = ajustarPaginas(area);
+  if (continuacao.length) {
+    paginar(area, 'Continuação', continuacao.map((c) => `<section class="pd-desc" data-cont="${c.k}"><h4>${esc(c.titulo)}</h4>${c.html}</section>`));
+    const paginas = $$('.im-pagina', area);
+    for (const ref of $$('[data-cont-ref]', area)) {
+      const alvo = $(`[data-cont="${ref.dataset.contRef}"]`, area);
+      const n = paginas.findIndex((pg) => pg.contains(alvo));
+      ref.textContent = n >= 0 ? `pág. ${n + 1}` : 'continuação';
+    }
+  }
+  if (descricoes && ficha.magia.lista.some((m) => (m.nome || '').trim())) {
+    await carregarDescricoes();
+    paginar(area, 'Descrição das magias', itensDescricaoMagias());
+  }
+  const todas = $$('.im-pagina', area);
+  for (const [k, pg] of todas.entries()) pg.insertAdjacentHTML('beforeend', `<footer class="pd-rodape">${esc(ficha.nome || '')} · pág. ${k + 1} de ${todas.length}</footer>`);
+}
