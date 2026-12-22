@@ -1,6 +1,7 @@
 // Descrição das magias: texto traduzido do SRD (carregado sob demanda), dados e botões da janela.
 import { carregarDados } from '../dados/carregar.js';
 import { ic } from '../icones.js';
+import { idiomaAtual } from '../idioma/preferencia.js';
 import { ficha } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
@@ -11,9 +12,9 @@ import { ataqueDeMagia } from './ataques-prontos.js';
 
 export let descricoesSRD = null;
 
-/** Carrega (uma vez) as descrições traduzidas do SRD. */
+/** Carrega (uma vez) as descrições do SRD no idioma da tela (o inglês é o texto original). */
 export async function carregarDescricoes() {
-  descricoesSRD ||= await carregarDados('descricoes-pt');
+  descricoesSRD ||= await carregarDados(idiomaAtual() === 'en' ? 'idioma/en-magias-srd' : 'descricoes-pt');
   return descricoesSRD;
 }
 
@@ -88,7 +89,9 @@ export async function abrirInfoMagia(s, minha) {
       ${textoRico(info.d) || '<p class="dica">Sem descrição.</p>'}
       ${info.h?.length ? `<h3>Em níveis superiores</h3>${textoRico(info.h)}` : ''}
       ${info.m ? `<p class="dica">Material: ${esc(info.m)}</p>` : ''}
-      ${s.proprio ? '' : `<p class="dica im-fonte">Tradução livre do SRD 5.1 (licença CC-BY-4.0). Os nomes seguem a tradução oficial; o texto pode diferir do livro.</p>`}`;
+      ${s.proprio ? '' : `<p class="dica im-fonte">${idiomaAtual() === 'en'
+    ? 'Text from the SRD 5.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0.'
+    : 'Tradução livre do SRD 5.1 (licença CC-BY-4.0). Os nomes seguem a tradução oficial; o texto pode diferir do livro.'}</p>`}`;
   } catch {
     texto.innerHTML = '<p class="dica">Não consegui carregar a descrição. Use o botão de busca.</p>';
   }

@@ -16,6 +16,7 @@ const ler = (arquivo) => readFileSync(join(RAIZ, arquivo), 'utf8');
 const SOB_DEMANDA = [
   'js/vendor/firebase-vivo.js', 'js/vendor/html2canvas.min.js', 'js/vendor/jspdf.umd.min.js',
   'js/vendor/pdf.min.js', 'js/vendor/pdf.worker.min.js', 'icons/icon-maskable-512.png',
+  'data/idioma/en-conteudo.json', 'data/idioma/en-magias-srd.json',
 ];
 
 function arquivosDoApp() {

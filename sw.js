@@ -36,7 +36,7 @@ const ARQUIVOS = {
   './data/ferramentas.json': 'f242f01c9c',
   './data/guia-criacao.json': '8875af349a',
   './data/habilidades.json': 'd0c4307fdb',
-  './data/idioma/en-interface.json': 'a1ee51d134',
+  './data/idioma/en-interface.json': '9cc412b1db',
   './data/idioma/en-jogo.json': 'd9a6d131ea',
   './data/idioma/en-padroes.json': '248d27d60e',
   './data/itens-comuns.json': 'c9cceb8266',
@@ -134,7 +134,7 @@ const ARQUIVOS = {
   './js/idioma/iniciar.js': '2bd42bd9c1',
   './js/idioma/original.js': 'f8e74929aa',
   './js/idioma/preferencia.js': 'fdc4fb04c3',
-  './js/idioma/tradutor.js': '5f543c9e94',
+  './js/idioma/tradutor.js': '77e78df963',
   './js/idioma/traduzir.js': '5a4e5bcec6',
   './js/importar/extrair-campos.js': 'b4d29444a3',
   './js/importar/extrair-texto.js': 'a96b58eff5',
@@ -146,7 +146,7 @@ const ARQUIVOS = {
   './js/lib/qrcode.js': 'fbfdcc429d',
   './js/magias/ataques-prontos.js': '86a860a38c',
   './js/magias/conjurar.js': 'ac3fd03166',
-  './js/magias/descricao.js': '3e0cb6b76d',
+  './js/magias/descricao.js': '795df413f3',
   './js/magias/etiquetas.js': '7f3ba2b219',
   './js/magias/lista.js': '72fdfee124',
   './js/magias/seletor.js': '3b494381a8',
@@ -292,6 +292,8 @@ const SOB_DEMANDA = {
   './js/vendor/pdf.min.js': '978fd1b2d1',
   './js/vendor/pdf.worker.min.js': '38cde53119',
   './icons/icon-maskable-512.png': '1a18d91a48',
+  './data/idioma/en-conteudo.json': 'dfeb3984c5',
+  './data/idioma/en-magias-srd.json': 'fbbfe2865d',
 }; // fim de SOB_DEMANDA
 
 const TODOS = { ...ARQUIVOS, ...SOB_DEMANDA };
