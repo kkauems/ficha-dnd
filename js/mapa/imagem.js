@@ -28,9 +28,8 @@ async function pedir(modo, fn) {
 }
 const ler = (id) => pedir('readonly', (l) => l.get(id));
 
-/** Guarda a imagem (Blob) e devolve o id. */
-export async function guardarImagem(blob) {
-  const id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+/** Guarda a imagem (Blob) e devolve o id. O id só vem de fora quando a imagem chega da conta Google. */
+export async function guardarImagem(blob, id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`) {
   await pedir('readwrite', (l) => l.put(blob, id));
   return id;
 }
@@ -127,8 +126,8 @@ export const paraTexto = (blob) => new Promise((resolve, reject) => {
   r.readAsDataURL(blob);
 });
 export const textoDaImagem = async (id) => { try { const b = id && await ler(id); return b ? await paraTexto(b) : ''; } catch { return ''; } };
-export async function guardarTexto(dataUrl) {
+export async function guardarTexto(dataUrl, id) {
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(dataUrl || '')) return '';
   const bytes = Uint8Array.from(atob(dataUrl.slice(dataUrl.indexOf(',') + 1)), (c) => c.charCodeAt(0));
-  return guardarImagem(new Blob([bytes], { type: dataUrl.slice(5, dataUrl.indexOf(';')) }));
+  return guardarImagem(new Blob([bytes], { type: dataUrl.slice(5, dataUrl.indexOf(';')) }), id);
 }

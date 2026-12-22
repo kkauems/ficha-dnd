@@ -1,15 +1,8 @@
 // Fichas ligadas à campanha: o mestre e duas jogadoras (uma sem conta, outra com conta Google em dois aparelhos).
 // Uso: node testes/firestore/campanha-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, entrar, irParaOFundo, login } = require('./apoio-navegador.js');
 
 const campanha = { id: 't1', nome: 'Mina Perdida', pjs: [{ uid: 'pLia', nome: 'Lia', jogador: 'Ana', notas: 'segredo do mestre' }] };
-/** O app vai para o fundo do celular: é quando a ficha pendente sai sem esperar o minuto. */
-const irParaOFundo = (p) => p.evaluate(() => {
-  const ver = (value) => Object.defineProperty(document, 'visibilityState', { value, configurable: true });
-  ver('hidden');
-  document.dispatchEvent(new Event('visibilitychange'));
-  ver('visible');
-});
 const grupo = (m) => m.click('nav.abas [data-id="grupo"]');
 
 roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
@@ -58,15 +51,12 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   ok('a ficha muda e a versão nova chega ao mestre');
 
   // Bia entra com a conta Google e usa o link.
-  await bia.p.evaluate(() => localStorage.setItem('teste:email', 'bia@exemplo.com'));
-  const login = async (p) => { await p.evaluate(async () => { const e = await import('./js/nucleo/estado.js'); e.irPara('ajustes'); }); await p.click('[data-acao="nuvem-entrar"]'); await p.getByText('Conectada como').first().waitFor(); };
-  await login(bia.p);
+  await login(bia.p, 'bia@exemplo.com');
   await bia.p.goto(`${APP}#campanha=${sala}.${encodeURIComponent('Mina Perdida')}`);
   await bia.p.click('[data-acao="campanha-aceitar"]');
   await bia.p.getByText('Ficha de Thorin. Último envio').first().waitFor();
   const outro = await jogador('bia no computador', 'Rascunho', 5);
-  await outro.p.evaluate(() => localStorage.setItem('teste:email', 'bia@exemplo.com'));
-  await login(outro.p);
+  await login(outro.p, 'bia@exemplo.com');
   await outro.p.waitForFunction(() => (JSON.parse(localStorage.getItem('ficha-dnd:mesas')) || []).length === 1);
   await abaSessao(outro.p);
   await outro.p.getByText('Ficha de Thorin').first().waitFor();
