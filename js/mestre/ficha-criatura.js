@@ -96,7 +96,7 @@ export function htmlCriatura(x, op = {}) {
 }
 
 /** Ficha completa de um item de M.monstros (próprio ou do SRD), ou null se ainda não carregou ou não existe. */
-export const fichaDe = (m) => (m?.proprio ? conteudoPorId(m.id) : m && M.fichas?.[m.id]) || null;
+export const fichaDe = (m) => m?.copia || (m?.proprio ? conteudoPorId(m.id) : m && M.fichas?.[m.id]) || null;
 
 let carregando = null;
 /** Busca as fichas do SRD uma vez. Devolve true quando elas acabaram de chegar e a tela precisa ser refeita. */

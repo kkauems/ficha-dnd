@@ -10,6 +10,7 @@ import { nivelDoPj } from './encontros.js';
 import { htmlParaJogadores } from './cartao-sessao.js';
 import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { htmlLado } from './ficha-enviada.js';
+import { criaturaDe } from './editar-combatente.js';
 import { botaoVerFicha } from './cartao-convite.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
@@ -27,7 +28,7 @@ function irmaos(x) {
 
 function painelInimigo(x) {
   if (x.srd && !M.monstros) carregarMonstros();
-  const m = x.srd && M.monstros?.find((mm) => mm.id === x.srd);
+  const m = criaturaDe(x);
   const ficha = fichaDe(m);
   const fichaHtml = m ? htmlFicha(m, ficha ? htmlResumo(ficha) : '').replace('class="pers-secao"', '') : '';
   const completa = ficha && M.verFicha; // a ficha inteira é longa: as condições sobem para continuar à mão
@@ -35,6 +36,7 @@ function painelInimigo(x) {
   return `
     <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc(sub)}</p></div></header>
     ${irmaos(x)}
+    <button type="button" class="botao largo" data-m="editar-comb" data-uid="${x.uid}">Editar ficha</button>
     <div class="mm-nums">
       ${numero(x.pvMax ? `${x.pv}<i>/${x.pvMax}</i>` : '–', 'PV')}
       ${numero(esc(x.ca) || '–', 'CA')}
