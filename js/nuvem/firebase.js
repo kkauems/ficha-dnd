@@ -20,6 +20,8 @@ export async function iniciar() {
 }
 
 export const usuarioAtual = () => auth?.currentUser || null;
+/** Para js/nuvem/tempo-real.js usar o mesmo login. Só depois de iniciar(). */
+export const conexao = () => ({ app, auth });
 
 /** Chama `fn(usuario|null)` agora e a cada entrada ou saída. */
 export function aoMudarUsuario(fn) {
@@ -68,6 +70,8 @@ export async function apagarContaEDados() {
   // Os links de leitura somem com a conta. Sem as regras novas publicadas não existe link nenhum.
   const meusLinks = await links.listar().catch((e) => { if (e.code === 'permission-denied') return []; throw e; });
   for (const l of meusLinks) await links.desligar(l.token);
+  const { apagarMinhasSalas } = await import('./tempo-real.js');
+  await apagarMinhasSalas().catch((e) => { if (e.code !== 'permission-denied') throw e; });
   const todas = await sdk.getDocs(sdk.collection(db, ...pasta()));
   for (let i = 0; i < todas.docs.length; i += 400) {
     const lote = sdk.writeBatch(db);

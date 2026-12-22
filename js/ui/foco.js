@@ -33,7 +33,9 @@ export function lembrarFoco() {
   const janela = el.closest('dialog');
   const regiao = REGIOES.find((r) => el.closest(r));
   if (!janela && !regiao) return () => {}; // topo e botões flutuantes não são redesenhados
-  const seletores = seletoresDe(el).map((s) => [s, $$(s, janela || $(regiao)).indexOf(el)]);
+  const coluna = el.closest('[data-rola]')?.dataset.rola; // na mesa, o mesmo combatente está na ordem, na grade e no mapa
+  const dentro = (raiz) => (coluna && $(`[data-rola="${coluna}"]`, raiz)) || raiz;
+  const seletores = seletoresDe(el).map((s) => [s, $$(s, dentro(janela || $(regiao))).indexOf(el)]);
   const cartao = el.closest('[data-cartao]')?.dataset.cartao;
   const visivel = el.matches(':focus-visible');
   return () => {
@@ -42,7 +44,7 @@ export function lembrarFoco() {
     if (!raiz) return;
     let alvo = null;
     for (const [s, n] of seletores) {
-      const iguais = $$(s, raiz).filter((x) => !x.disabled);
+      const iguais = $$(s, dentro(raiz)).filter((x) => !x.disabled);
       alvo ||= iguais[Math.min(Math.max(n, 0), iguais.length - 1)] || null;
     }
     alvo ||= cartao && $(`[data-cartao="${CSS.escape(cartao)}"] > h2 > .h2-titulo`, raiz);

@@ -7,23 +7,25 @@ import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
 import { mudou } from './dados.js';
 import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entradas.js';
+import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
 
 export { ordenados, fora };
 
 function linhaComb(x, vez) {
   const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
-  const ca = pj ? pj.ca : x.ca;
+  const vivo = pj && M.aoVivo?.(x.ref); // da ficha do jogador, se ele entrou na sessão
+  const ca = vivo?.ca || (pj ? pj.ca : x.ca);
   const info = x.tipo === 'pj'
-    ? [ca && `CA ${esc(ca)}`, pj?.perc && `Perc. ${esc(pj.perc)}`].filter(Boolean).join(' · ') || 'Personagem'
+    ? [ca && `CA ${esc(ca)}`, vivo && linhaAoVivo(vivo), pj?.perc && `Perc. ${esc(pj.perc)}`].filter(Boolean).join(' · ') || 'Personagem'
     : [ca && `CA ${esc(ca)}`, x.pvMax ? `PV <b class="${x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : ''}">${x.pv}</b>/${x.pvMax}` : ''].filter(Boolean).join(' · ');
-  const conds = x.cond.map((k) => CONDICOES.find((c) => c.id === k)).filter(Boolean)
+  const conds = [...new Set([...x.cond, ...(vivo?.cond || [])])].map((k) => CONDICOES.find((c) => c.id === k)).filter(Boolean)
     .map((c) => `<button type="button" class="tag todas m-cond" data-m="regra" data-id="${c.id}">${c.nome}</button>`).join('');
   return `
     <li class="m-comb ${vez ? 'vez' : ''} ${fora(x) ? 'fora' : ''}" data-uid="${x.uid}">
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" value="${x.ini}" placeholder="–" aria-label="Iniciativa de ${esc(x.nome)}">
       <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}">
         <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${esc(x.nome)}</b>${vez ? sinal('Na vez', 'sinal-vez') : ''}
-        <small>${info}${fora(x) ? ' · fora de combate' : ''}</small>${x.tipo === 'mon' && !fora(x) ? sinalPV(x.pv, x.pvMax) : ''}
+        <small>${info}${fora(x) ? ' · fora de combate' : ''}${x.oculto ? ' · escondido' : ''}</small>${x.tipo === 'mon' && !fora(x) ? sinalPV(x.pv, x.pvMax) : ''}
       </button>
       <span class="m-abrir" aria-hidden="true">›</span>
       ${conds ? `<div class="m-conds">${conds}</div>` : ''}
@@ -37,6 +39,7 @@ function abaCombate() {
   const semIni = lista.filter((x) => x.ini === '');
   const monsSemIni = semIni.filter((x) => x.tipo === 'mon');
   return `
+    ${cartaoAoVivo()}
     <section class="cartao m-turno">
       <h2>Combate ${vez ? `<small>Rodada ${cb.rodada}</small>` : ''}</h2>
       ${!lista.length
@@ -150,7 +153,8 @@ acao('limpar-ini', () => {
 acao('encerrar', async () => {
   const ok = await confirmar({ titulo: 'Encerrar o combate?', texto: 'Todos saem da lista de iniciativa e a contagem volta para a rodada 1.', botao: 'Encerrar' });
   if (!ok) return;
-  M.camp.combate = { rodada: 1, vez: null, lista: [] };
+  const { mapa } = M.camp.combate;
+  M.camp.combate = { rodada: 1, vez: null, mapa: mapa ? { ...mapa, pecas: {} } : null, lista: [] }; // o mapa e a névoa ficam
   M.sel = null;
   M.area = null;
   mudou();

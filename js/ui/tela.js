@@ -18,6 +18,7 @@ import { abaCompanheiros } from '../abas/companheiros.js';
 import { abaMagias } from '../abas/magias.js';
 import { abaItens } from '../abas/itens.js';
 import { abaAjustes } from '../abas/ajustes.js';
+import { abaSessao, atualizarFaixa } from '../abas/sessao.js';
 import { abaDiario } from '../abas/diario.js';
 import { abaAjuda } from '../abas/ajuda.js';
 import { subsDe, grupoDaAba } from './ordem.js';
@@ -28,7 +29,7 @@ import { desenharLados, tirarRepetidos, emColunas } from './computador.js';
 import { lembrarFoco, prepararAbas } from './foco.js';
 
 export const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: abaMesa, companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: guiaHTML, ajuda: abaAjuda,
 };
 
 let estavaAcimaDaCarga = null;
@@ -129,6 +130,7 @@ function nomearPagina(grupo) {
 }
 
 export function render() {
+  atualizarFaixa();
   if (Mestre.ativo()) return Mestre.render($('#conteudo'));
   const devolverFoco = lembrarFoco();
   atualizarNomesMagias();

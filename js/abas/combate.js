@@ -6,7 +6,7 @@ import { toast, destacar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
-import { nomeClasse, temEstilo, usaDuelismo, usaArmasGrandes, ataqueDeArmaCorpo, valeNoAtaque, itemAtivo } from '../nucleo/calculos.js';
+import { nomeClasse, temEstilo, usaDuelismo, usaArmasGrandes, usaArremesso, ehDeArremesso, ataqueDeArmaCorpo, valeNoAtaque, itemAtivo } from '../nucleo/calculos.js';
 import { campo, texto, selecao, marcador, ordenavel } from '../nucleo/campos.js';
 import { secaoMorte, avisoCaido } from '../combate/vida.js';
 import { cartaoEstado } from '../combate/condicoes.js';
@@ -30,7 +30,7 @@ export function abaCombate() {
       <div class="resumo-ataque">
         ${resumoAcerto(a)}
         <span>Dano <b data-calc="dano:${a.uid}"></b></span>
-        ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
+        ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${usaArremesso(a) ? '<small class="tag-estilo">Arremesso +2</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
       </div>
       <div class="botoes-rolar">
         ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
@@ -58,6 +58,7 @@ export function abaCombate() {
         </div>
         <div class="marcadores">
           ${marcador(`ataques.${i}.prof`, 'Proficiente')}
+          ${temEstilo('arremesso') && ehDeArremesso(a) && !a.distancia ? marcador(`ataques.${i}.arremessada`, 'Arremessar neste ataque (+2 do estilo)').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
           ${(temEstilo('duelismo') || temEstilo('armas-grandes')) && ataqueDeArmaCorpo(a) ? marcador(`ataques.${i}.semEstilo`, 'Não usar o estilo de luta neste ataque').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
           ${marcador(`ataques.${i}.somarMod`, 'Somar modificador ao dano')}
         </div>

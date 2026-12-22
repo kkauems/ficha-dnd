@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v131';
+const VERSAO = 'ficha-v135';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -19,6 +19,8 @@ const ARQUIVOS = [
   './css/computador.css',
   './css/ficha-computador.css',
   './css/mestre-computador.css',
+  './css/mapa.css',
+  './css/sessao.css',
   './css/acessibilidade.css',
   './js/app.js',
   './js/regras.js',
@@ -79,6 +81,7 @@ const ARQUIVOS = [
   './js/abas/habilidades-usos.js',
   './js/nucleo/habilidades.js',
   './js/nucleo/usos.js',
+  './js/nucleo/opcionais.js',
   './js/abas/escolhas.js',
   './js/abas/talentos.js',
   './js/abas/ferramentas.js',
@@ -166,6 +169,8 @@ const ARQUIVOS = [
   './js/mestre/diario.js',
   './js/mestre/campanha.js',
   './js/mestre/eventos.js',
+  './js/mestre/ao-vivo.js',
+  './js/mestre/cartao-sessao.js',
   './js/mestre/entradas.js',
   './js/mestre/area.js',
   './js/mestre/retrato.js',
@@ -173,6 +178,11 @@ const ARQUIVOS = [
   './js/mestre/mesa.js',
   './js/mestre/atalhos.js',
   './js/mestre/busca.js',
+  './js/mestre/mapa.js',
+  './js/mestre/mapa-gestos.js',
+  './js/mapa/regras.js',
+  './js/mapa/desenho.js',
+  './js/mapa/imagem.js',
   './js/lib/qrcode.js',
   './js/nuvem/config.js',
   './js/nuvem/sincronia.js',
@@ -181,7 +191,12 @@ const ARQUIVOS = [
   './js/pdf/preparar.js',
   './js/nuvem/conta.js',
   './js/nuvem/ui.js',
+  './js/nuvem/tempo-real.js', // o SDK dele (js/vendor/firebase-vivo.js) só baixa para quem usa a sessão, que já precisa de internet
+  './js/sessao/publico.js',
+  './js/sessao/jogador.js',
+  './js/abas/sessao.js',
   './js/vendor/firebase.js',
+  './js/vendor/firebase-comum.js',
   './js/tema.js',
   './js/nucleo/sinais.js',
   './js/ui/anunciar.js',

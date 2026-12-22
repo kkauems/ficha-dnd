@@ -58,10 +58,10 @@ const botaoAba = (acaoM, [id, nome, svg], atual) => `<button class="aba" data-m=
 function guardarTela(main) {
   if (!M.larga) return () => {};
   const campos = $$('input[id]', main).map((el) => [el.id, el.value, el.dataset.de]);
-  const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop]);
+  const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop, el.scrollLeft]);
   return () => {
     for (const [id, valor, de] of campos) { const el = document.getElementById(id); if (el && el.dataset.de === de && !el.value) el.value = valor; }
-    for (const [nome, y] of rolagens) { const el = $(`[data-rola="${nome}"]`, main); if (el) el.scrollTop = y; }
+    for (const [nome, y, x] of rolagens) { const el = $(`[data-rola="${nome}"]`, main); if (el) { el.scrollTop = y; el.scrollLeft = x; } }
   };
 }
 let turnoDito = null;
@@ -78,7 +78,7 @@ function mostrarVez() {
   const { vez } = M.camp.combate;
   if (!M.larga || M.aba !== 'combate' || vez === vezMostrada) return;
   vezMostrada = vez;
-  for (const sel of ['.mm-linha.vez', '.mm-card.vez']) $(sel)?.scrollIntoView({ block: 'nearest' });
+  for (const sel of ['.mm-linha.vez', '.mm-card.vez', '.mapa-peca.vez']) $(sel)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 function desenharTopo() {
   const topo = $('#topo-mestre');
@@ -89,6 +89,8 @@ function desenharTopo() {
 }
 
 export function render(main) {
+  M.renderPendente = M.arraste;
+  if (M.arraste) return; // redesenhar agora perderia a peça que está sendo arrastada
   const devolverFoco = lembrarFoco();
   M.larga = telaLarga();
   document.body.classList.toggle('mestre-largo', M.larga);
