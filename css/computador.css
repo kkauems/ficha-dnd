@@ -21,7 +21,7 @@
   /* ---------- topo ---------- */
   .topo {
     height: 70px; gap: var(--e-3);
-    padding: var(--e-3) calc(var(--e-4) * 2 + var(--topo-busca) + 120px) var(--e-3) 20px;
+    padding: var(--e-3) calc(var(--e-4) * 2 + var(--topo-busca) + 120px) var(--e-3) var(--e-4);
   }
   .topo-nome { flex: 0 1 auto; }
   .topo-status { margin-left: var(--e-2); }
@@ -38,18 +38,18 @@
   .fab-dados { right: calc(var(--e-4) + var(--topo-busca) + 60px); }
   .fab-nota, body.modo-mestre .fab-nota { right: calc(var(--e-4) + var(--topo-busca) + 8px); }
   #chip-busca {
-    right: var(--e-4); width: var(--topo-busca); padding: 0 12px;
-    display: flex; align-items: center; gap: 10px;
+    right: var(--e-4); width: var(--topo-busca); padding: 0 var(--e-3);
+    display: flex; align-items: center; gap: var(--e-2);
     background: var(--fundo); color: var(--suave); font-size: var(--t-corpo-p); text-align: left;
   }
   #chip-busca span { flex: 1; }
   kbd {
-    min-width: 22px; padding: 1px 6px; border: 1px solid var(--borda); border-radius: 6px;
+    min-width: 22px; padding: 1px var(--e-1); border: 1px solid var(--borda); border-radius: var(--r-s);
     font: 600 var(--t-micro)/1.4 var(--fonte-ui); color: var(--suave); text-align: center;
   }
 
   /* ---------- menu da esquerda ---------- */
-  body { padding-bottom: var(--e-5); }
+  body { padding-bottom: 88px; } /* o fim da página passa do aviso que estiver aberto */
   .abas, body.modo-mestre .abas {
     top: var(--topo-h, 70px); right: auto; width: var(--trilho);
     display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-3) 6px;
@@ -59,21 +59,22 @@
   .aba[aria-current="page"] { background: var(--cartao); }
 
   /* ---------- conteúdo ---------- */
-  main { padding: var(--e-4); gap: var(--e-4); }
-  #painel { gap: var(--e-4); }
+  main { padding: var(--e-4); }
+  #painel { column-gap: var(--e-4); } /* 12 px entre cartões, 16 px entre colunas */
   .sub-abas-fixas { margin: calc(var(--e-4) * -1) 0 0; padding: var(--e-4) 0 var(--e-2); }
 
   /* ---------- janelas: no centro, em vez de subirem de baixo ---------- */
-  dialog.folha { margin: auto; width: min(100% - 48px, 560px); max-height: calc(100dvh - 64px); padding: 20px; border-radius: var(--r-folha); }
+  dialog.folha { margin: auto; width: min(100% - 48px, 560px); max-height: calc(100dvh - 64px); padding: var(--e-5); border-radius: var(--r-folha); }
   dialog.folha.alta { height: min(88dvh, 860px); width: min(100% - 48px, 680px); }
   dialog.folha[open] { animation-name: janela-abrir; }
   dialog.folha.fechando { animation-name: janela-fechar; }
   dialog#busca { margin: 12vh auto auto; width: min(100% - 48px, 640px); max-height: 74dvh; }
 
-  /* ---------- avisos: no canto, longe do que está sendo lido ---------- */
-  .toasts, .toasts[popover] { left: auto; right: var(--e-4); top: calc(var(--topo-h, 70px) + var(--e-3)); width: 380px; align-items: flex-end; }
+  /* ---------- avisos: embaixo, no centro, sem cobrir as colunas dos lados ---------- */
+  .toasts, .toasts[popover] { inset: auto auto var(--e-4) 50%; width: 420px; margin-left: -210px; }
+  body:has(> .aviso-versao) .toasts { bottom: 80px; }
   dialog .toasts[popover], dialog .toasts { bottom: var(--e-4); }
-  .aviso-versao { left: auto; right: var(--e-4); bottom: var(--e-4); width: 380px; }
+  .aviso-versao { left: 50%; right: auto; bottom: var(--e-4); width: 420px; margin-left: -210px; }
 }
 
 @keyframes janela-abrir { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }

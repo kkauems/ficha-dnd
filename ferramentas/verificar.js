@@ -1,15 +1,17 @@
 // Verificação sem capturas: abre o app (ficha e modo mestre, tema claro e escuro), passa por todas as abas,
 // junta erros do console e gera uma assinatura dos estilos calculados de cada aba.
 // Uso: python3 -m http.server 8000 & node ferramentas/verificar.js /tmp/antes.json
+// Para a tela de computador: node ferramentas/verificar.js /tmp/pc.json 1440
 // Compare dois resultados com diff: assinaturas iguais = aparência igual.
 const { chromium } = require('playwright');
 const out = process.argv[2];
+const largura = Number(process.argv[3]) || 390; // 1440: tela de computador
 (async () => {
   const b = await chromium.launch();
   const res = { erros: [], vistas: {} };
   for (const modo of ['ficha', 'mestre']) {
    for (const tema of ['escuro', 'claro']) {
-    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce', colorScheme: tema === 'claro' ? 'light' : 'dark', serviceWorkers: 'block' });
+    const ctx = await b.newContext({ viewport: { width: largura, height: largura < 1024 ? 844 : 900 }, reducedMotion: 'reduce', colorScheme: tema === 'claro' ? 'light' : 'dark', serviceWorkers: 'block' });
     const p = await ctx.newPage();
     p.on('pageerror', e => res.erros.push(`${modo}: ${e.message}`));
     p.on('console', m => { if (m.type() === 'error') res.erros.push(`${modo}: ${m.text()}`); });

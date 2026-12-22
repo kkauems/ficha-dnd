@@ -1,6 +1,6 @@
 # Ficha de D&D 5e
 
-Ficha de personagem de D&D 5ª edição feita para celular. É um app web instalável (PWA): funciona offline e guarda a ficha no próprio aparelho.
+Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própria para computador. É um app web instalável (PWA): funciona offline e guarda a ficha no próprio aparelho.
 
 ## O que tem
 

@@ -1,0 +1,95 @@
+/* =====================================================================
+   Colunas da ficha do jogador no computador (js/ui/computador.js, js/abas/lados.js).
+   1024 px: menu, testes e a aba. 1280 px: mais a coluna de estado, à direita.
+   Nas abas de montar o personagem os testes dão lugar a mais colunas de cartões.
+   ===================================================================== */
+.lado { display: none; }
+
+@media (min-width: 1024px) {
+  body:not(.modo-mestre) main { max-width: none; margin-left: var(--trilho); }
+  body.com-testes:not(.modo-mestre) main { margin-left: calc(var(--trilho) + var(--e-4) + var(--lado-esq)); }
+  body.com-estado:not(.modo-mestre) main { margin-right: calc(var(--e-4) + var(--lado-dir)); }
+
+  /* A coluna de estado já mostra PV e CA. */
+  body.com-estado:not(.modo-mestre) .topo-status { display: none; }
+
+  /* ---------- colunas fixas ---------- */
+  body:not(.modo-mestre) .lado:not([hidden]) {
+    position: fixed; top: var(--topo-h, 70px); bottom: 0; z-index: 4;
+    display: flex; flex-direction: column; gap: var(--e-3);
+    padding: var(--e-4) 0; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--borda) transparent;
+  }
+  .lado-esq { left: calc(var(--trilho) + var(--e-4)); width: var(--lado-esq); }
+  .lado-dir { right: var(--e-4); width: var(--lado-dir); }
+  .lado > .cartao { flex: none; }
+
+  /* Testes: rótulo pequeno, número grande em serifa, como na ficha de papel. */
+  .lt-atributos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); }
+  .lt-atributo { display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); overflow: hidden; }
+  .lt-atributo button { border: 0; background: none; color: var(--texto); cursor: pointer; }
+  .lt-atributo small { font-size: var(--t-micro); color: var(--suave); }
+  .lt-mod { display: flex; flex-direction: column; align-items: center; padding: var(--e-1) 0; line-height: 1.1; }
+  .lt-mod small { font-weight: 700; letter-spacing: 0.04em; }
+  .lt-mod b { font: 700 var(--t-numero-m)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+  .lt-resist { display: flex; align-items: baseline; justify-content: center; gap: var(--e-1); padding: var(--e-1) 0; border-top: 1px solid var(--borda) !important; }
+  .lt-resist b { font-family: var(--fonte-livro); font-size: var(--t-corpo); font-variant-numeric: lining-nums tabular-nums; }
+  .lt-resist.prof b { color: var(--destaque); }
+
+  .lt-atributo button:focus-visible, .lt-pericias .linha-pericia:focus-visible { outline: 2px solid var(--destaque); outline-offset: -2px; border-radius: var(--r-s); }
+
+  .lt-pericias { margin-top: var(--e-3); }
+  .lt-pericias .linha-pericia { min-height: 28px; padding: 0 var(--e-1); gap: var(--e-2); font-size: var(--t-corpo-p); }
+  .lt-pericias .simbolo { width: 12px; font-size: var(--t-legenda); }
+  .lt-pericias .bonus { font-size: var(--t-corpo); min-width: 32px; }
+  .lt-passiva { display: flex; justify-content: space-between; margin: var(--e-2) 0 0; padding: var(--e-2) var(--e-1) 0; border-top: 1px solid var(--borda); color: var(--suave); font-size: var(--t-corpo-p); }
+  .lt-passiva b { color: var(--texto); font: 700 var(--t-corpo)/1.2 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+
+  /* Estado: as peças da aba Mesa, mais juntas. */
+  .lado .pv-placar { margin: 0 0 var(--e-2); }
+  .lado .mesa-pv .pv-atual { font-size: var(--t-placar); }
+  .lado .pv-acoes { grid-template-columns: 1fr 72px 1fr; margin-bottom: 0; }
+  /* "Ajustar valores" e "+ PV temporários" dividem uma linha; aberto, o ajuste ocupa a largura toda. */
+  .lado .mesa-pv { display: grid; grid-template-columns: auto 1fr; }
+  .lado .mesa-pv > * { grid-column: 1 / -1; }
+  .lado .mesa-pv > details { grid-column: 1; margin-top: var(--e-1); }
+  .lado .mesa-pv > details[open] { grid-column: 1 / -1; }
+  .lado .mesa-pv > .botao-temp { grid-column: 2; order: 1; justify-self: end; width: auto; min-height: 36px; margin-top: var(--e-1); padding: var(--e-1) 0; font-size: var(--t-corpo-p); }
+  .lado .mesa-num { min-height: 60px; padding: var(--e-1); }
+  .lado .lista-espacos li { min-height: 34px; }
+  .lado .lista-espacos .pip, .lado .mesa-recurso .pip { width: 24px; height: 24px; }
+  .lado .pip::after { inset: -3px; } /* o espaço entre eles é de 6 px */
+  .lado details summary { padding: var(--e-2) 0; }
+  .lado details[data-chave="lado-condicoes"] { margin-top: var(--e-2); }
+
+  /* ---------- cartões do meio ---------- */
+  #painel > section.cartao { width: 100%; max-width: 960px; }
+  /* Num cartão largo, os números do ataque e os botões de rolar cabem na mesma linha. */
+  #painel > .cartao .ataque { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--e-3); }
+  #painel > .cartao .ataque > :not(.resumo-ataque, .botoes-rolar) { grid-column: 1 / -1; }
+  #painel > .cartao .ataque > .botoes-rolar { display: flex; margin-top: var(--e-2); }
+  #painel > .cartao .ataque > .botoes-rolar .botao { min-width: 112px; }
+  .colunas { display: flex; align-items: flex-start; gap: var(--e-4); }
+  .coluna { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--e-3); }
+  .coluna .atributos { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Notebook baixo: os testes mais juntos, para rolar menos. */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .lt-mod b { font-size: var(--t-numero-p); }
+  .lt-resist { padding: 2px 0; }
+  .lt-pericias { margin-top: var(--e-2); }
+  .lt-pericias .linha-pericia { min-height: 24px; line-height: 1.3; }
+}
+
+/* Toque (tablet deitado): volta o alvo de 44 px do celular. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .lt-pericias .linha-pericia, .lt-resist { min-height: 44px; align-items: center; }
+  .lado .mesa-pv > .botao-temp, .lado details summary { min-height: 44px; }
+  .lado .lista-espacos li { min-height: 44px; }
+  .lado .lista-espacos .pip, .lado .mesa-recurso .pip { width: 30px; height: 30px; }
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .lt-atributo button:hover { background: color-mix(in srgb, var(--destaque) 12%, transparent); }
+}
