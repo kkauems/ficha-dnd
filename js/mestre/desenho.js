@@ -2,7 +2,7 @@
 
 import { destacar, toast } from '../interface.js';
 import { ic } from '../icones.js';
-import { $, $$, esc, M, combPorUid, desenhos, acao } from './estado.js';
+import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
 
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
@@ -37,12 +37,60 @@ const ABAS = [
   ['campanha', 'Campanha', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'],
 ];
 
+// No computador cabe tudo no menu, sem sub-abas.
+const ICONE = Object.fromEntries(ABAS.map(([id, , svg]) => [id, svg]));
+const MENU_LARGO = [
+  ['combate', 'Mesa', ICONE.sessao],
+  ['preparo', 'Preparar', '<path d="M8 6h12M8 12h12M8 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>'],
+  ['referencia', 'Tabelas', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'],
+  ['grupo', 'Grupo', ICONE.grupo],
+  ['mundo', 'Mundo', ICONE.mundo],
+  ['diario', 'Diário', '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>'],
+  ['campanha', 'Campanha', ICONE.campanha],
+];
+globalThis.matchMedia?.(LARGA)?.addEventListener?.('change', () => { if (M.camp) M.ctx.render(); });
+const botaoAba = (acaoM, [id, nome, svg], atual) => `<button class="aba" data-m="${acaoM}" data-id="${id}" aria-current="${id === atual ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`;
+
+// Na mesa do computador há campos sempre abertos (dano, nota) e colunas com rolagem própria:
+// guarda o que foi digitado, o foco e a rolagem antes de redesenhar, e devolve depois.
+function guardarTela(main) {
+  if (!M.larga) return () => {};
+  const campos = $$('input[id]', main).map((el) => [el.id, el.value, el.dataset.de]);
+  const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop]);
+  const foco = main.contains(document.activeElement) ? document.activeElement : null;
+  const seletor = !foco ? '' : foco.id ? `#${foco.id}` : ['data-m-ini', 'data-m-cena'].filter((a) => foco.hasAttribute(a)).map((a) => `[${a}="${foco.getAttribute(a)}"]`)[0]
+    || (foco.dataset.m ? `[data-m="${foco.dataset.m}"]${foco.dataset.uid ? `[data-uid="${foco.dataset.uid}"]` : ''}${foco.dataset.id ? `[data-id="${CSS.escape(foco.dataset.id)}"]` : ''}${foco.dataset.t ? `[data-t="${foco.dataset.t}"]` : ''}` : '');
+  return () => {
+    for (const [id, valor, de] of campos) { const el = document.getElementById(id); if (el && el.dataset.de === de && !el.value) el.value = valor; }
+    for (const [nome, y] of rolagens) { const el = $(`[data-rola="${nome}"]`, main); if (el) el.scrollTop = y; }
+    if (seletor) $(seletor, main)?.focus({ preventScroll: true });
+  };
+}
+let vezMostrada = null;
+/** Leva a linha e o cartão da vez para dentro da parte visível das colunas, quando a vez muda. */
+function mostrarVez() {
+  const { vez } = M.camp.combate;
+  if (!M.larga || M.aba !== 'combate' || vez === vezMostrada) return;
+  vezMostrada = vez;
+  for (const sel of ['.mm-linha.vez', '.mm-card.vez']) $(sel)?.scrollIntoView({ block: 'nearest' });
+}
+function desenharTopo() {
+  const topo = $('#topo-mestre');
+  if (!topo) return;
+  topo.innerHTML = M.larga ? desenhos.topo() : '';
+  topo.hidden = !topo.innerHTML;
+  document.documentElement.style.setProperty('--topo-h', `${$('.topo').offsetHeight}px`);
+}
+
 export function render(main) {
+  M.larga = telaLarga();
+  document.body.classList.toggle('mestre-largo', M.larga);
+  document.body.classList.toggle('mestre-mesa', M.larga && M.aba === 'combate');
   document.body.classList.add('modo-mestre');
   const nav = $('.abas');
   if (!M.navOriginal) M.navOriginal = nav.innerHTML;
   const grupo = grupoDe(M.aba);
-  nav.innerHTML = ABAS.map(([id, nome, svg]) => `<button class="aba" data-m="grupo-m" data-id="${id}" aria-current="${id === grupo ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`).join('');
+  nav.innerHTML = M.larga ? MENU_LARGO.map((a) => botaoAba('aba', a, M.aba)).join('') : ABAS.map((a) => botaoAba('grupo-m', a, grupo)).join('');
   $('#topo-nome').textContent = M.camp.nome;
   $('#topo-sub').textContent = `Modo mestre · ${M.camp.pjs.length} personage${M.camp.pjs.length === 1 ? 'm' : 'ns'}`;
   $('#topo-foto').hidden = true;
@@ -57,26 +105,30 @@ export function render(main) {
     $('#topo-vez').textContent = vez.nome;
     $('#chip-rodada').setAttribute('aria-label', `Rodada ${M.camp.combate.rodada}, vez de ${vez.nome}. Ir para o combate`);
   }
+  desenharTopo();
   const rolagem = window.scrollY;
+  const devolverTela = guardarTela(main);
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel"></div>';
   const barra = $('#barra-sub', main);
   const subs = subsDe(grupo);
-  barra.innerHTML = subs.length > 1 ? `<div class="sub-abas-fixas"><div class="sub-abas m-sub" role="tablist">${subs.map(([id, nome]) => `<button role="tab" data-m="aba" data-id="${id}" aria-selected="${id === M.aba}">${nome}</button>`).join('')}</div></div>` : '';
+  barra.innerHTML = subs.length > 1 && !M.larga ? `<div class="sub-abas-fixas"><div class="sub-abas m-sub" role="tablist">${subs.map(([id, nome]) => `<button role="tab" data-m="aba" data-id="${id}" aria-selected="${id === M.aba}">${nome}</button>`).join('')}</div></div>` : '';
   delete barra.dataset.grupo;
   const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
   $('#painel', main).innerHTML = (desenhos[M.aba] || desenhos.combate)();
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
   const painel = $('#painel', main);
   ordenarCartoes(painel);
-  if (cartoesComTitulo(painel).length > 1 || subs.length > 1) painel.insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-m="organizar">Organizar esta página</button>');
+  if (cartoesComTitulo(painel).length > 1 || (subs.length > 1 && !M.larga)) painel.insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-m="organizar">Organizar esta página</button>');
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
   window.scrollTo(0, rolagem);
+  devolverTela();
+  mostrarVez();
 }
 
 function desenharOrdem() {
   const g = grupoDe(M.aba);
   const cartoes = cartoesComTitulo($('#painel')).map(tituloDe);
-  const subs = subsDe(g);
+  const subs = M.larga ? [] : subsDe(g);
   const nomeAba = (GRUPOS_MESTRE[g].find(([id]) => id === M.aba) || [, ''])[1];
   const linha = (tipo, nome, i, n) => `
     <li><span>${esc(nome)}</span>
@@ -112,6 +164,17 @@ export function irPara(nova) {
   M.ctx.render();
   window.scrollTo(0, 0);
   destacar($('#painel'), 'anim-aba');
+}
+
+/** Vai até um registro (pj, ses, mun ou dia) na aba dele e o abre. */
+export function abrirRegistro(aba, chave, uid) {
+  M.abertas.add(uid);
+  if (M.aba === aba) M.ctx.render(); else irPara(aba);
+  const d = $(`[data-chave="${chave}:${uid}"]`);
+  if (!d) return;
+  d.open = true;
+  // Espera a janela da busca fechar, que devolve a página para onde estava.
+  setTimeout(() => { d.closest('section').scrollIntoView({ block: 'center' }); destacar(d.closest('section'), 'anim-busca'); }, 80);
 }
 
 acao('aba', (alvo) => irPara(alvo.dataset.id));

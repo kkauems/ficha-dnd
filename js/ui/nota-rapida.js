@@ -3,12 +3,10 @@ import { novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import * as Mestre from '../mestre.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
-import { $, esc } from '../nucleo/utilidades.js';
+import { $, esc, horaAgora } from '../nucleo/utilidades.js';
 import { hojeISO } from '../abas/diario.js';
 
 // Uma linha com o horário no resumo da sessão de hoje (do Diário da ficha, ou do Diário da campanha no modo mestre).
-
-const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 /** A sessão de hoje no Diário da ficha; cria uma se ainda não houver. */
 function sessaoDeHoje(criar) {

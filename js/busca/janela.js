@@ -6,9 +6,19 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { ajustarAltura } from '../nucleo/campos.js';
 import { descricoesSRD, carregarDescricoes } from '../magias/descricao.js';
 import { alternarCartao } from '../ui/cartoes.js';
+import * as Mestre from '../mestre.js';
 import { semAcento, procurar, trechoBusca, GRUPOS_BUSCA } from './indice.js';
 
-const CHAVE_BUSCAS = 'ficha-dnd:buscas';
+// A mesma janela procura na ficha ou, no modo mestre, na campanha (js/mestre/busca.js).
+const NA_FICHA = {
+  chave: 'ficha-dnd:buscas', grupos: GRUPOS_BUSCA, titulo: 'Buscar na ficha', dica: 'NPC, magia, item, anotação...', onde: 'neste personagem',
+  ajuda: 'Procure em tudo o que está no personagem: perícias, magias, itens, diário, NPCs, história e suas anotações. Sem acento também acha.',
+};
+const NA_CAMPANHA = {
+  chave: 'ficha-dnd:buscas-mestre', grupos: Mestre.GRUPOS_BUSCA, titulo: 'Buscar na campanha', dica: 'NPC, criatura, regra, magia...', onde: 'na campanha nem nas regras',
+  ajuda: 'Procure em tudo: combate, grupo, mundo, sessões, diário, criaturas, armadilhas, itens, condições, regras e magias. Sem acento também acha.',
+};
+let modo = NA_FICHA;
 let buscaAberta = { termo: '', mais: new Set() };
 
 let resultadosBusca = [];
@@ -16,18 +26,18 @@ function desenharBusca() {
   const termo = buscaAberta.termo;
   const caixa = $('#bs-resultados');
   if (!termo.trim()) {
-    const recentes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_BUSCAS)) || []; } catch { return []; } })();
+    const recentes = (() => { try { return JSON.parse(localStorage.getItem(modo.chave)) || []; } catch { return []; } })();
     caixa.innerHTML = recentes.length
       ? `<p class="dica">Buscas recentes</p><div class="tags">${recentes.map((t) => `<button type="button" class="tag todas" data-acao="bs-recente" data-termo="${esc(t)}">${esc(t)}</button>`).join('')}</div>`
-      : '<p class="dica">Procure em tudo o que está no personagem: perícias, magias, itens, diário, NPCs, história e suas anotações. Sem acento também acha.</p>';
+      : `<p class="dica">${modo.ajuda}</p>`;
     return;
   }
-  resultadosBusca = procurar(termo);
+  resultadosBusca = procurar(termo, modo === NA_CAMPANHA ? Mestre.indiceBusca() : undefined);
   if (!resultadosBusca.length) {
-    caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” neste personagem.</p>`;
+    caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” ${modo.onde}.</p>`;
     return;
   }
-  caixa.innerHTML = GRUPOS_BUSCA.map((g) => {
+  caixa.innerHTML = modo.grupos.map((g) => {
     const doGrupo = resultadosBusca.map((r, k) => ({ r, k })).filter(({ r }) => r.e.grupo === g);
     if (!doGrupo.length) return '';
     const todos = buscaAberta.mais.has(g);
@@ -48,6 +58,9 @@ function desenharBusca() {
 async function abrirBusca() {
   const dlg = $('#busca');
   buscaAberta = { termo: '', mais: new Set() };
+  modo = Mestre.ativo() ? NA_CAMPANHA : NA_FICHA;
+  $('#bs-titulo').textContent = modo.titulo;
+  $('#bs-texto').placeholder = modo.dica;
   $('#bs-texto').value = '';
   desenharBusca();
   ajustarBuscaAoTeclado();
@@ -55,6 +68,10 @@ async function abrirBusca() {
   // No iPhone, focar durante a animação de entrada faz o Safari rolar a tela para o lugar
   // onde o campo estava no meio do caminho, e a busca some. Foca só depois que ela parou.
   setTimeout(() => { if (dlg.open) $('#bs-texto').focus({ preventScroll: true }); }, 300);
+  if (modo === NA_CAMPANHA) {
+    if (await Mestre.prepararBusca() && buscaAberta.termo) desenharBusca();
+    return;
+  }
   if (!descricoesSRD) {
     try {
       await carregarDescricoes();
@@ -77,8 +94,8 @@ window.visualViewport?.addEventListener('scroll', ajustarBuscaAoTeclado);
 
 function guardarBusca(termo) {
   try {
-    const lista = [termo, ...(JSON.parse(localStorage.getItem(CHAVE_BUSCAS)) || []).filter((t) => t !== termo)].slice(0, 5);
-    localStorage.setItem(CHAVE_BUSCAS, JSON.stringify(lista));
+    const lista = [termo, ...(JSON.parse(localStorage.getItem(modo.chave)) || []).filter((t) => t !== termo)].slice(0, 5);
+    localStorage.setItem(modo.chave, JSON.stringify(lista));
   } catch { /* sem espaço */ }
 }
 

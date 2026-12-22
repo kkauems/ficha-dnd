@@ -7,6 +7,8 @@ import { $, esc, semAcento, M, pjPorUid, combPorUid, acao, editor } from './esta
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
+import { entradaDe, escolhido, fora } from './entradas.js';
+import { aplicarComAviso } from './area.js';
 
 export function abrirFolha(f) {
   M.folha = f;
@@ -22,7 +24,16 @@ export function fecharFolha() {
   M.folha = null;
 }
 
-const fracao = (nd) => ({ 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[nd] || String(nd));
+const aberta = () => Boolean($('#mestre-folha')?.open);
+/** Combatente em que os botões de PV e condição agem: o da janela aberta ou, na mesa do computador, o da ficha ao lado. */
+const combatenteAtual = () => (aberta() ? combPorUid(M.folha?.uid) : escolhido());
+
+export const fracao = (nd) => ({ 0.125: '1/8', 0.25: '1/4', 0.5: '1/2' }[nd] || String(nd));
+
+export const htmlAtaques = (m) => (m.at.length || m.lend ? `
+        <h3 class="pers-secao">Ataques${m.multi ? ' <small>(tem ataque múltiplo)</small>' : ''}</h3>
+        <ul class="m-ataques">${m.at.map((a) => `<li><b>${esc(a.n)}</b>${a.r ? ` (recarga ${a.r})` : ''}: ${[a.a != null ? `${a.a >= 0 ? '+' : ''}${a.a} para acertar` : '', a.cd ? `CD ${a.cd}` : '', a.d ? esc(a.d) : ''].filter(Boolean).join(', ')}</li>`).join('')}</ul>
+        ${m.lend ? '<p class="dica">Tem ações lendárias.</p>' : ''}` : '');
 
 function listaMonstros() {
   const termo = semAcento(M.folha.busca || '').trim();
@@ -38,7 +49,7 @@ function listaMonstros() {
 
 function desenharFolha() {
   const f = M.folha;
-  if (!f) return;
+  if (!f || (M.larga && f.tipo === 'comb')) return;
   const titulo = $('#mf-titulo');
   const corpo = $('#mf-corpo');
   if (f.tipo === 'monstro') {
@@ -106,11 +117,22 @@ function desenharFolha() {
       ${pj ? '<p class="dica">Os PV do personagem ficam com o jogador, na ficha dele.</p>' : ''}
       <h3 class="pers-secao">Condições</h3>
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
-      ${m && (m.at.length || m.lend) ? `
-        <h3 class="pers-secao">Ataques${m.multi ? ' <small>(tem ataque múltiplo)</small>' : ''}</h3>
-        <ul class="m-ataques">${m.at.map((a) => `<li><b>${esc(a.n)}</b>${a.r ? ` (recarga ${a.r})` : ''}: ${[a.a != null ? `${a.a >= 0 ? '+' : ''}${a.a} para acertar` : '', a.cd ? `CD ${a.cd}` : '', a.d ? esc(a.d) : ''].filter(Boolean).join(', ')}</li>`).join('')}</ul>
-        ${m.lend ? '<p class="dica">Tem ações lendárias.</p>' : ''}` : ''}
+      ${m ? htmlAtaques(m) : ''}
       <button type="button" class="link perigo m-espaco" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>`;
+  } else if (f.tipo === 'criatura') {
+    const m = M.monstros?.find((mm) => mm.id === f.id);
+    if (!m) return fecharFolha();
+    titulo.textContent = m.nome;
+    corpo.innerHTML = `
+      <p class="dica m-dados">CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ND ${fracao(m.nd)} · ${m.xp} XP · ${esc(m.tipo)}</p>
+      ${htmlAtaques(m)}
+      <div class="m-qtd"><span>Quantos</span>
+        <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
+        <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
+      <button type="button" class="botao largo destaque" data-m="pegar-monstro" data-id="${m.id}">Pôr no combate</button>`;
+  } else if (f.tipo === 'texto') {
+    titulo.textContent = f.titulo;
+    corpo.innerHTML = f.html;
   } else if (f.tipo === 'pj-local') {
     titulo.textContent = 'Copiar de uma ficha';
     const fichas = M.ctx.listarFichas();
@@ -122,8 +144,13 @@ function desenharFolha() {
   }
 }
 
-export async function carregarMonstros() {
-  if (M.monstros) return;
+let carregando = null;
+export function carregarMonstros() {
+  if (M.monstros) return Promise.resolve();
+  carregando ||= buscarMonstros().finally(() => { carregando = null; });
+  return carregando;
+}
+async function buscarMonstros() {
   try {
     M.monstros = await carregarDados('monstros');
   } catch {
@@ -131,9 +158,14 @@ export async function carregarMonstros() {
     toast('Não consegui carregar a lista de monstros. Use "Inimigo à mão".', 'erro');
   }
   if (M.folha?.tipo === 'monstro' || M.folha?.tipo === 'comb') desenharFolha();
+  if (M.camp && M.larga && M.aba === 'combate') M.ctx.render();
 }
 
-acao('painel', (alvo, uid) => abrirFolha({ tipo: 'comb', uid }));
+acao('painel', (alvo, uid) => {
+  if (!M.larga) return abrirFolha({ tipo: 'comb', uid });
+  M.sel = uid;
+  M.ctx.render();
+});
 acao('add-monstro', () => {
   abrirFolha({ tipo: 'monstro', busca: '', qtd: 1 });
   return carregarMonstros();
@@ -169,7 +201,12 @@ acao('monstro-mao', () => {
 });
 acao('tirar', (alvo, uid) => {
   const cb = M.camp.combate;
-  if (cb.vez === uid) proximoTurno(1);
+  // Na mesa do computador, a vez continua com o grupo se ainda houver alguém dele de pé.
+  const irmao = M.larga && cb.vez === uid && entradaDe(uid).membros.find((x) => x.uid !== uid && !fora(x));
+  if (irmao) cb.vez = irmao.uid;
+  else if (cb.vez === uid) proximoTurno(1, M.larga);
+  if (M.sel === uid) M.sel = null;
+  M.area?.delete(uid);
   cb.lista = cb.lista.filter((x) => x.uid !== uid);
   if (cb.vez === uid) cb.vez = null;
   if (M.folha?.uid === uid) fecharFolha();
@@ -177,10 +214,11 @@ acao('tirar', (alvo, uid) => {
 });
 acao('pv', (alvo, uid) => abrirFolha({ tipo: 'pv', uid }));
 acao('pv-aplicar', (alvo) => {
-  const x = combPorUid(M.folha.uid);
+  const x = combatenteAtual();
   const campo = $('#mf-qtd').value.trim();
   const qtd = campo === '' ? 1 : Math.max(0, Math.floor(Number(campo) || 0));
   if (!qtd) return;
+  if (M.larga) { $('#mf-qtd').value = ''; return aplicarComAviso([x.uid], alvo.dataset.t, qtd); }
   x.pv = alvo.dataset.t === 'dano' ? Math.max(0, x.pv - qtd) : Math.min(x.pvMax || Infinity, x.pv + qtd);
   if (x.pv === 0 && alvo.dataset.t === 'dano') toast(`${x.nome} caiu`, 'info');
   salvarCamp();
@@ -188,7 +226,7 @@ acao('pv-aplicar', (alvo) => {
   desenharFolha();
 });
 acao('pv-cheio', () => {
-  const x = combPorUid(M.folha.uid);
+  const x = combatenteAtual();
   x.pv = x.pvMax;
   salvarCamp();
   M.ctx.render();
@@ -196,7 +234,7 @@ acao('pv-cheio', () => {
 });
 acao('cond', (alvo, uid) => abrirFolha({ tipo: 'cond', uid }));
 acao('cond-alternar', (alvo) => {
-  const x = combPorUid(M.folha.uid);
+  const x = combatenteAtual();
   const id = alvo.dataset.id;
   x.cond = x.cond.includes(id) ? x.cond.filter((k) => k !== id) : [...x.cond, id];
   salvarCamp();

@@ -47,3 +47,6 @@ export function limitarNumero(valor, { min = '', max = '', inteiro = false } = {
   if (v >= lo && v <= hi) return v === valor || final ? v : null;
   return final ? Math.min(hi, Math.max(lo, v)) : null;
 }
+
+/** Hora do aparelho para as notas da sessão: "20:41". */
+export const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

@@ -7,10 +7,14 @@ import './mestre/combate.js';
 import './mestre/preparo.js';
 import './mestre/mundo.js';
 import './mestre/referencia.js';
+import './mestre/mesa.js';
+import './mestre/atalhos.js';
 
 export { iniciar } from './mestre/eventos.js';
 export { listarCampanhas } from './mestre/dados.js';
 export { render } from './mestre/desenho.js';
 export { ativo, nomeCampanha, entrar, sair, htmlCampanhas } from './mestre/campanha.js';
 export { adicionarFicha } from './mestre/grupo.js';
+export { adicionarMonstros } from './mestre/combate.js';
+export { GRUPOS_BUSCA, indiceBusca, prepararBusca } from './mestre/busca.js';
 export { sessaoDeHoje, anotar } from './mestre/diario.js';
