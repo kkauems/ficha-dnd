@@ -1,0 +1,32 @@
+# Testar as regras do Firestore e a sessão ao vivo
+
+Tudo roda em emuladores neste computador. Nada vai para o projeto de verdade do Firebase.
+
+## Preparar (uma vez)
+
+Precisa de Node 22 e Java 21. O emulador v1.21.0 é o último que aceita Java 21; os mais novos pedem Java 25.
+
+```
+mkdir -p /tmp/fb/auth && cd /tmp/fb && npm i firebase esbuild firebase-tools
+curl -o firestore.jar https://storage.googleapis.com/firebase-preview-drop/emulator/cloud-firestore-emulator-v1.21.0.jar
+java -jar firestore.jar --host 127.0.0.1 --port 8085 &
+cd auth && echo '{"emulators":{"auth":{"port":9099,"host":"127.0.0.1"},"ui":{"enabled":false}}}' > firebase.json
+../node_modules/.bin/firebase emulators:start --only auth --project demo-ficha &
+```
+
+## Regras
+
+`node --test testes/firestore/regras.test.js` carrega o `firestore.rules` do repositório no emulador e confere quem pode ler e gravar cada documento. Rode sempre que mudar as regras. O `node --test 'testes/*.test.js'` não inclui este teste, porque ele precisa do emulador ligado.
+
+## Sessão ao vivo no navegador
+
+O roteiro usa um pacote do SDK que aponta para os emuladores e troca o login Google por um de mentira. Para montar, em `/tmp/fb`:
+
+```
+npx esbuild <repositório>/testes/firestore/sdk/firebase.js <repositório>/testes/firestore/sdk/firebase-vivo.js \
+  --bundle --minify --format=esm --splitting --chunk-names=firebase-comum --outdir=sdk-teste
+```
+
+Rode com `NODE_PATH=/tmp/fb/node_modules` na frente, para o esbuild achar o pacote `firebase` a partir do repositório.
+
+Depois, com o app em http://localhost:8000: `node testes/firestore/sessao-navegador.js /tmp/fb/sdk-teste`. São 16 passos com um mestre e três jogadores, em cerca de 40 segundos. `LARGURA=390` faz o mestre no celular, e uma pasta no segundo argumento guarda as capturas.

@@ -29,7 +29,7 @@ function linha(x, { vez = false } = {}) {
   const eu = x.conta && x.conta === S.conta;
   return `
     <li class="sv-linha ${vez ? 'vez' : ''} ${x.estado === 'caido' ? 'fora' : ''} ${x.tipo}" ${vez ? 'aria-current="true"' : ''}>
-      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
+      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ' <small>inimigo</small>' : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
       ${vida(x)}${etiquetas(x)}
     </li>`;
 }
