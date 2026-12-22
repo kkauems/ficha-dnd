@@ -42,3 +42,14 @@ export const editores = [];
 export const editor = (fn) => { editores.push(fn); };
 /** O que cada sub-aba desenha no painel. */
 export const desenhos = {};
+
+/** Redesenha com dado que chegou da nuvem, sem tirar o foco de quem está digitando: nesse caso, espera sair do campo. */
+let pendente = false;
+export function redesenhar() {
+  if (!M.camp || !M.ctx) return;
+  const foco = document.activeElement;
+  if (foco?.matches?.('#conteudo input, #conteudo textarea, #conteudo select')) { pendente = true; return; }
+  pendente = false;
+  M.ctx.render();
+}
+globalThis.document?.addEventListener?.('focusout', () => { if (pendente) setTimeout(redesenhar, 0); });
