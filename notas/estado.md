@@ -48,6 +48,8 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 
 - Descrições dos antecedentes (22/12/2026, ficha-v114): 13 resumos próprios em data/descricoes-regras.json (`antecedente:Nome`), `descricaoAntecedente(nome)` em js/dados/descricoes-regras.js; aparecem no cartão da aba Ficha (ao sair do campo Antecedente) e no passo Antecedente do guia. Teste em tabelas.test.js (143 passando). Antecedentes novos do Livro do Jogador: acrescentar a chave no JSON.
 
+- Importar ficha em PDF (22/12/2026, ficha-v115): "Importar ficha" aceita .pdf e cria personagem novo (nunca sobrescreve). pdf.js (js/vendor/pdf.min.js + worker, Apache-2.0) carrega só na hora. js/importar/: pdf.js (lê texto com posição e campos), extrair-texto.js (ficha padrão achatada, ex. tradução em Canva: acha rótulos como NOME DO PERSONAGEM/RAÇA/FORÇA e pega o valor acima ou ao lado; atributos pelo par valor/modificador; perícias e salvaguardas pelo valor ao lado do nome; magias pelo círculo), extrair-campos.js (ficha oficial editável: nomes de campo em inglês), montar.js (dados → ficha; proficiência deduzida do valor impresso; avisos), rotulos.js, geometria.js. Pendente: nomes de campo e rótulos do PDF editável oficial foram escritos de memória (testar com o arquivo real); equipamento escrito fora da caixa EQUIPAMENTO cai em "Outras características"; espaços de magia, CD e bônus de ataque são recalculados pelo app. Teste: testes/importar-pdf.test.js.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
