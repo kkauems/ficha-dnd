@@ -68,6 +68,16 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Próximos: mapa quadriculado (com imagem e névoa), fichas completas das criaturas, resumo da sessão no Diário.
 - Testes: testes/mestre-mesa.test.js (215 passando no total).
 
+## Mapa quadriculado (22/12/2026, ficha-v131)
+- No centro da Mesa, "Cartões | Mapa" (tecla M). Só no computador. As peças são os combatentes do encontro; quem não está no mapa fica na bandeja embaixo ("Pôr todos" separa os lados).
+- Modelo em `combate.mapa` = {col, lin, fundo, nevoa, pecas} (js/mapa/regras.js explica cada campo). Encerrar o combate tira as peças e mantém mapa e névoa.
+- Arrastar mostra a distância (1,5 m por quadrado, diagonal conta 1); arrastar para fora tira do mapa; setas e Delete no teclado. Ferramentas Mover, Medir e Névoa; zoom com + e − ou Ctrl e roda; Ampliar esconde a iniciativa. No Dano em área, arrastar desenha o círculo e marca quem está dentro.
+- Tamanho da peça vem de `tam` em data/monstros.json (Grande 2×2, Enorme 3×3, Imenso 4×4) e muda na ficha ao lado.
+- Imagem: reduzida para até 600 KB e 1800 px, em IndexedDB (`ficha-dnd-mapas`), fora da campanha. Exportar leva a imagem junto (`mapaImagem`); importar faz uma cópia. A largura em quadrados se ajusta até bater com a imagem; a altura acompanha.
+- Para os jogadores: `mapaPublico(mapa, lista)` tira peças ocultas e inimigos na névoa; `imagemPublica(mapa)` devolve o JPEG com a parte coberta já pintada. `htmlMapa(mapa, combatentes, {leitura: true, url})` desenha sem botões nem PV.
+- Pendente: um mapa por encontro, guardado na Preparação; cone, linha e cubo no dano em área.
+- Testes: testes/mapa.test.js.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
