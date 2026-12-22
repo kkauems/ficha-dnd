@@ -7,7 +7,7 @@ import { criarMinhas } from '../sessao/minhas-rolagens.js';
 import { fraseDa, juntarRolagens, lerRespostas, lerRolagens, linhaDaRolagem } from '../sessao/rolagens.js';
 import { M, acao, redesenhar } from './estado.js';
 import { anotarRolagem } from './anotar-rolagem.js';
-import { gruposDePedidos, htmlGrupo, pedidoDaqui, receberRespostas } from './ao-vivo-pedidos.js';
+import { gruposDePedidos, htmlGrupo, htmlPista, pedidoDaqui, pistasMostradas, receberRespostas } from './ao-vivo-pedidos.js';
 
 const POUCAS = 5;
 const minhas = criarMinhas('ficha-dnd:sessao-mestre-rolagens');
@@ -67,20 +67,23 @@ export function esquecerRolagens() {
   lista = [];
 }
 
-/** Cartão "Rolagens" do Combate: pedir teste, mandar dano ou cura, e o que saiu, com os pedidos e as respostas no meio. */
+/** Cartão do Combate: pedir teste, mandar dano ou cura, entregar, mostrar, e o que saiu, com as respostas no meio. */
 export function cartaoRolagens() {
   if (!sessao || M.camp?.id !== sessao.sess.camp) return '';
   const linhas = [
     ...lista.filter((r) => !pedidoDaqui(r.p)).map((r) => ({ hora: r.hora, html: () => linhaDaRolagem(r, { eu: sessao.conta }) })),
     ...gruposDePedidos().map((g) => ({ hora: g.em, html: () => htmlGrupo(g) })),
+    ...pistasMostradas().map((p) => ({ hora: p.em, html: () => htmlPista(p) })),
   ].sort((a, b) => b.hora - a.hora);
   const mais = linhas.length - POUCAS;
   return `
     <section class="cartao" id="mv-rolagens">
-      <h2>Rolagens</h2>
+      <h2>Pedidos e rolagens</h2>
       <div class="botoes">
         <button type="button" class="botao" data-m="vivo-pedir">Pedir teste</button>
         <button type="button" class="botao" data-m="vivo-pv">Dano ou cura</button>
+        <button type="button" class="botao" data-m="vivo-entregar">Entregar</button>
+        <button type="button" class="botao" data-m="vivo-pista">Mostrar pista</button>
       </div>
       ${linhas.length ? `<ul class="sv-rolagens">${linhas.slice(0, todas ? linhas.length : POUCAS).map((x) => x.html()).join('')}</ul>` : '<p class="dica abaixo">O que os jogadores rolarem no app aparece aqui. O 20 e o 1 natural vão também para o Diário.</p>'}
       ${mais > 0 ? `<button type="button" class="link" data-m="vivo-rolagens" aria-expanded="${todas}">${todas ? 'Ver só as últimas' : `Ver mais ${mais}`}</button>` : ''}

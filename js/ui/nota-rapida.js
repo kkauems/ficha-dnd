@@ -31,6 +31,15 @@ export function abrirNota() {
   setTimeout(() => $('#nt-texto').focus(), 300);
 }
 
+/** Põe o texto no fim da sessão de hoje do Diário da ficha. Devolve o título dela. */
+export function anotarNaFicha(linha) {
+  const x = sessaoDeHoje(true);
+  x.resumo = x.resumo.trim() ? `${x.resumo.replace(/\s+$/, '')}\n${linha}` : linha;
+  salvarAgora(ficha);
+  desenhar();
+  return x.titulo || 'Sessão de hoje';
+}
+
 function salvarNota() {
   const texto = $('#nt-texto').value.trim();
   if (!texto) { $('#nt-texto').focus(); return; }
@@ -38,11 +47,7 @@ function salvarNota() {
   let titulo;
   if (Mestre.ativo()) titulo = Mestre.anotar(linha);
   else {
-    const x = sessaoDeHoje(true);
-    x.resumo = x.resumo.trim() ? `${x.resumo.replace(/\s+$/, '')}\n${linha}` : linha;
-    titulo = x.titulo || 'Sessão de hoje';
-    salvarAgora(ficha);
-    desenhar();
+    titulo = anotarNaFicha(linha);
   }
   $('#nota').close();
   toast(`Nota salva em ${titulo}`, 'sucesso');
