@@ -3,7 +3,7 @@ import {
   ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE,
   comSinal, racaPorId, classePorId,
 } from '../regras.js';
-import { descricaoRegra } from '../dados/descricoes-regras.js';
+import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { ic } from '../icones.js';
 import { toast } from '../interface.js';
@@ -39,10 +39,11 @@ export function abaFicha() {
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
         ${selecao('racaId', [['', 'Escolha a raça'], ...RACAS.map((r) => [r.id, r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}
         ${ficha.racaId === 'outra' ? campo('raca', { rotulo: 'Nome da raça' }) : ''}
-        ${campo('antecedente', { rotulo: 'Antecedente' })}
+        ${campo('antecedente', { rotulo: 'Antecedente', rerender: true })}
         ${campo('alinhamento', { rotulo: 'Alinhamento' })}
         ${campo('xp', { rotulo: 'Experiência (XP)', tipo: 'number', min: 0, modo: 'numeric' })}
       </div>
+      ${descricaoAntecedente(ficha.antecedente) ? `<p class="dica">${esc(descricaoAntecedente(ficha.antecedente))}</p>` : ''}
     </section>
 
     ${cartaoRaca()}
