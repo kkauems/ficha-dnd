@@ -325,6 +325,20 @@
 {"id":"versatilidade-marcial","nome":"Versatilidade Marcial","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca o estilo de luta."},
 {"id":"veu-natureza","nome":"Véu da Natureza","nivel":10,"efeito":"Fica invisível com a ação bônus. Troca a Camuflagem Natural.","troca":["Camuflagem Natural"]}
 ]},
+{"id":"runas","nome":"Runas","classe":"guerreiro","sub":"cavaleiro-runas","qtd":[[3,2],[7,3],[10,4],[15,5]],"itens":[
+{"id":"nuvem","nome":"Runa da Nuvem","efeito":"Vantagem em Prestidigitação e Enganação. Invocar (reação): um ataque que acertou você ou alguém a até 9 m passa para outra criatura a até 9 m, que não o atacante."},
+{"id":"fogo","nome":"Runa do Fogo","efeito":"Dobra a proficiência com ferramentas. Invocar ao acertar com arma: +2d6 de fogo e o alvo faz FOR ou fica impedido por 1 min, sofrendo 2d6 de fogo por turno."},
+{"id":"gelo","nome":"Runa do Gelo","efeito":"Vantagem em Adestrar Animais e Intimidação. Invocar (ação bônus): +2 em testes e resistências de FOR e CON por 10 min."},
+{"id":"pedra","nome":"Runa da Pedra","efeito":"Vantagem em Intuição e visão no escuro de 36 m. Invocar (reação, quando alguém termina o turno a até 9 m): SAB ou fica enfeitiçado, incapacitado e parado por 1 min."},
+{"id":"colina","nome":"Runa da Colina","nivel":7,"efeito":"Resistência a veneno e vantagem contra ele. Invocar (ação bônus): resistência a contundente, cortante e perfurante por 1 min."},
+{"id":"tempestade","nome":"Runa da Tempestade","nivel":7,"efeito":"Vantagem em Arcanismo e não é surpreendido. Invocar (ação bônus): por 1 min, sua reação dá vantagem ou desvantagem a uma rolagem de alguém a até 18 m."}
+]},
+{"id":"genio","nome":"Tipo de Gênio","classe":"bruxo","sub":"genio","qtd":[[1,1]],"itens":[
+{"id":"dao","nome":"Dao (terra)","efeito":"Dano contundente. Magias: Santuário, Crescer Espinhos, Mesclar-se às Rochas, Moldar Rochas, Muralha de Pedra."},
+{"id":"djinni","nome":"Djinni (ar)","efeito":"Dano trovejante. Magias: Onda Trovejante, Lufada de Vento, Muralha de Vento, Invisibilidade Maior, Similaridade."},
+{"id":"efreeti","nome":"Efreeti (fogo)","efeito":"Dano de fogo. Magias: Mãos Flamejantes, Raio Ardente, Bola de Fogo, Escudo de Fogo, Coluna de Chamas."},
+{"id":"marid","nome":"Marid (água)","efeito":"Dano de frio. Magias: Névoa Obscurecente, Nublar, Nevasca, Controlar a Água, Cone de Frio."}
+]},
 {"id":"modelo-armadura","nome":"Modelo de Armadura","classe":"artifice","sub":"armeiro","qtd":[[3,1]],"itens":[
 {"id":"guardiao","nome":"Guardião","efeito":"Manoplas Trovejantes: corpo a corpo, 1d8 trovejante com INT; o alvo tem desvantagem para atacar outros até seu próximo turno. Campo Defensivo: ação bônus, PV temporários iguais ao nível."},
 {"id":"infiltrador","nome":"Infiltrador","efeito":"Lançador de Raios: 27/90 m, 1d6 elétrico com INT, +1d6 uma vez por turno. +1,5 m de deslocamento e vantagem em Furtividade."}
