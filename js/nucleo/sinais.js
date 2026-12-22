@@ -14,6 +14,7 @@ export function nivelPV(pv, max) {
   return n / m <= 0.25 ? 'critico' : n / m <= 0.5 ? 'baixo' : '';
 }
 
-const PALAVRAS = { baixo: 'Ferido', critico: 'Muito ferido', caido: 'Caído' };
+// "Caído" é a condição e "Ferido" é o que a sessão ao vivo mostra aos jogadores; aqui as palavras são outras.
+const PALAVRAS = { baixo: 'PV baixo', critico: 'PV crítico', caido: 'Sem PV' };
 export const palavraPV = (pv, max) => PALAVRAS[nivelPV(pv, max)] || '';
 export const sinalPV = (pv, max) => sinal(palavraPV(pv, max), `sinal-${nivelPV(pv, max)}`);

@@ -106,7 +106,7 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-nome input { font-weight: 700; }
 .comp-nome small { color: var(--suave); font-size: var(--t-legenda); }
 .comp-ca { display: grid; place-items: center; min-width: 56px; height: 56px; border: 2px solid var(--destaque); border-radius: 12px 12px 22px 22px; }
-.comp-ca small { font-size: 10px; color: var(--suave); line-height: 1; }
+.comp-ca small { font-size: calc(10px * var(--letra)); color: var(--suave); line-height: 1; }
 .comp-ca b { font-size: var(--t-titulo); line-height: 1; }
 .comp-pv { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
 .comp-pv .botao { min-height: 44px; padding: 0; font-size: var(--t-titulo); }
@@ -120,7 +120,7 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-linha { margin: 0; }
 .comp-atrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .comp-atr { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--r-m); cursor: pointer; }
-.comp-atr small { font-size: 10px; color: var(--suave); }
+.comp-atr small { font-size: calc(10px * var(--letra)); color: var(--suave); }
 .comp-atr b { font-size: var(--t-corpo); }
 .comp-atr span { font-size: var(--t-legenda); color: var(--destaque); }
 .comp-ataques { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

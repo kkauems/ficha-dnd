@@ -98,8 +98,9 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao } = {})
   let voltarPara = null;
   const contar = () => { clearTimeout(relogio); if (!espera) relogio = setTimeout(fechar, tempo); };
   const parar = () => clearTimeout(relogio);
-  el.addEventListener('mouseenter', parar);
-  el.addEventListener('mouseleave', contar);
+  // Só conta o mouse que se mexeu: um aviso que nasce embaixo do cursor parado fecha sozinho.
+  el.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' && (ev.movementX || ev.movementY)) parar(); });
+  el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') contar(); });
   el.addEventListener('focusin', (ev) => { parar(); if (ev.relatedTarget && !el.contains(ev.relatedTarget)) voltarPara = ev.relatedTarget; });
   el.addEventListener('focusout', contar);
   el.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); fechar(); } });

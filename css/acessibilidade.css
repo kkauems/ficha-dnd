@@ -40,6 +40,37 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
   .mesa-barra span, .mm-barra i, .comp-barra i, .pip, .sub-ind, .gc-trilho > div { forced-color-adjust: none; }
 }
 
+/* ---------- 2. letra maior ---------- */
+
+/* O texto cresce pelos tokens; aqui só o que tem altura ou largura fixa. :where não ganha das peças. */
+:where([data-letra]) :is(select, input[type="date"], input[type="time"]) { height: calc(20px + 1.45 * var(--t-corpo)); }
+[data-letra] { --nav: 70px; }
+[data-letra] .mm-turno { overflow: hidden; }
+[data-letra] :is(#personagens, #ordem) li :is(strong, small, span) { white-space: normal; overflow-wrap: anywhere; }
+[data-letra="maior"] :is(.botoes, .mm-ordem) .botao { padding-left: 6px; padding-right: 6px; }
+@media (max-width: 420px) {
+  /* O nome do personagem precisa do espaço: PV e CA no topo ficam no tamanho comum. */
+  [data-letra] .topo-status b { font-size: 17px; }
+  [data-letra] .topo-status button { padding: 6px 8px; }
+  [data-letra] #chip-rodada { max-width: 116px; }
+  /* O nome do item ganha a linha inteira. */
+  [data-letra="maior"] .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  [data-letra="maior"] .item > input { grid-column: 1 / -1; }
+}
+@media (max-width: 374px) {
+  [data-letra="maior"] .grade-2 { grid-template-columns: minmax(0, 1fr); }
+  [data-letra] .topo-status svg { display: none; }
+}
+@media (min-width: 1024px) {
+  [data-letra] { --trilho: 92px; }
+  [data-letra="maior"] { --trilho: 104px; }
+}
+/* Entre 1024 e 1279 px o topo do mestre não cabe inteiro: a busca vira só o ícone. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  [data-letra] body.mestre-largo { --topo-busca: 44px; }
+  [data-letra] body.mestre-largo #chip-busca :is(span, kbd) { display: none; }
+}
+
 /* ---------- 3. cores e sinais para daltônicos ---------- */
 
 /* Dano laranja-avermelhado, cura azul, condição amarela ou oliva, temporário roxo: as quatro continuam
@@ -48,7 +79,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
   --perigo: #ec6e56; --sucesso: #6ff2fe; --aviso: #f6ed66; --info: #a08ce5; --suave: #b4bdcb;
 }
 :root[data-sinais][data-tema="claro"] {
-  --perigo: #a3300f; --sucesso: #1558b8; --aviso: #4f3f00; --info: #7a3aa0; --suave: #434e60;
+  --perigo: #b0390c; --sucesso: #014ede; --aviso: #3d3000; --info: #71408a; --suave: #434e60;
 }
 
 [data-sinais] .sinal {
@@ -60,6 +91,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-sinais] .sinal::before { content: "●" / ""; font-size: 0.8em; }
 [data-sinais] .sinal-vez { background: var(--destaque); border-color: var(--destaque); color: var(--sobre-destaque); }
 [data-sinais] .sinal-vez::before { content: "▶" / ""; }
+[data-sinais] .m-seta { display: none; }
 [data-sinais] .sinal-marcado::before { content: "✓" / ""; }
 [data-sinais] .sinal-baixo { color: var(--aviso); }
 [data-sinais] .sinal-baixo::before { content: "▼" / ""; }
@@ -105,7 +137,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-sinais] .lt-resist.prof small::after { content: " ●" / ""; }
 [data-sinais] .alerta::before { content: "! " / ""; }
 [data-sinais] .excesso::after { content: " (a mais)"; }
-[data-sinais] :is(.m-comb, .mm-linha, .mm-card).fora { opacity: 0.85; }
+[data-sinais] :is(.m-comb, .mm-linha, .mm-card).fora { opacity: 1; border-style: dashed; }
 [data-sinais] .toast-icone { color: var(--fundo); }
 [data-sinais][data-tema="claro"] .botao.perigo-cheio { color: #fff; }
 [data-sinais] .mm-conds span { font-weight: 700; }

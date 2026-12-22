@@ -65,7 +65,7 @@ export function abaHistoria() {
   const foto = /^data:image\//.test(h.foto) ? h.foto : '';
   return `
     <section class="cartao cartao-foto">
-      <button class="foto-personagem ${foto ? '' : 'vazia'}" data-acao="escolher-foto" aria-label="${foto ? 'Trocar foto' : 'Adicionar foto'}">
+      <button class="foto-personagem ${foto ? '' : 'vazia'}" data-acao="escolher-foto" aria-label="${foto ? 'Trocar foto' : 'Adicionar foto do personagem'}">
         ${foto ? `<img src="${foto}" alt="Foto de ${esc(ficha.nome || 'personagem')}">` : '<span>＋<small>Foto do personagem</small></span>'}
       </button>
       <div class="foto-acoes">

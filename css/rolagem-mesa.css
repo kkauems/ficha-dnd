@@ -87,7 +87,7 @@
 .icone.livro { font-size: var(--t-corpo); }
 .im-dados { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
 .im-dados div { background: var(--cartao-2); border-radius: 10px; padding: 6px 10px; }
-.im-dados dt { font-size: 11px; color: var(--suave); text-transform: uppercase; letter-spacing: 0.05em; }
+.im-dados dt { font-size: calc(11px * var(--letra)); color: var(--suave); text-transform: uppercase; letter-spacing: 0.05em; }
 .im-dados dd { margin: 2px 0 0; font-weight: 600; }
 .im-notas { font-size: var(--t-apoio); }
 #im-acoes { margin: 6px 0 10px; }
