@@ -31,7 +31,7 @@ export function indiceBusca() {
   for (const x of c.sessoes) {
     add('Sessões', x.titulo || 'Sessão', [x.objetivo, ...x.cenas.map((y) => y.t), ...x.encontros.map((e) => `${e.nome}: ${e.inimigos.map((i) => i.nome).join(', ')}`), x.tesouros], () => abrirRegistro('preparo', 'ses', x.uid));
   }
-  for (const d of c.diario) add('Diário', d.titulo || 'Sessão', [d.resumo, d.tesouros], () => abrirRegistro('diario', 'dia', d.uid));
+  for (const d of c.diario) add('Diário', d.titulo || 'Sessão', [d.resumo, ...d.fatos.map((f) => f.texto), d.tesouros], () => abrirRegistro('diario', 'dia', d.uid));
 
   for (const m of M.monstros || []) add('Criaturas', m.nome, [`${m.proprio ? 'Próprio, ' : ''}CA ${m.ca}, PV ${m.pv}, ND ${fracao(m.nd)}, ${m.tipo}`], () => abrirFolha({ tipo: 'criatura', id: m.id, qtd: 1 }), m.en);
   for (const x of CONDICOES) add('Condições', x.nome, [textoPuro(x.regra.join(' '))], () => M.ctx.abrirRegraCondicao(x.id));

@@ -34,6 +34,8 @@ export function normalizarCamp(c) {
   const txt = (v) => String(v ?? '');
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
   const cb = c.combate || {};
+  // O que o Diário guarda sozinho (js/mestre/registro-texto.js).
+  const fato = (f) => ({ uid: txt(f.uid) || novoUid(), tipo: f.tipo === 'combate' ? 'combate' : 'rolagem', hora: txt(f.hora), texto: txt(f.texto), xp: Math.max(0, Number(f.xp) || 0) });
   return {
     id: txt(c.id) || novoId(),
     nome: txt(c.nome) || 'Campanha',
@@ -52,7 +54,7 @@ export function normalizarCamp(c) {
       uid: txt(x.uid) || novoUid(), tipo: TIPOS_MUNDO.some(([k]) => k === x.tipo) ? x.tipo : 'npc', nome: txt(x.nome), texto: txt(x.texto),
       etiquetas: txt(x.etiquetas), feita: Boolean(x.feita),
     })),
-    diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros), sessao: txt(x.sessao) })),
+    diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros), sessao: txt(x.sessao), fatos: lista(x.fatos).map(fato) })),
     // Fichas dos jogadores ligadas à campanha (js/mestre/convite.js)
     mesa: c.mesa?.sala ? { sala: txt(c.mesa.sala), codigo: txt(c.mesa.codigo), vence: Number(c.mesa.vence) || 0, entrada: c.mesa.entrada !== false, ligacoes: Object.fromEntries(Object.entries(c.mesa.ligacoes || {}).map(([k, v]) => [k, txt(v)])) } : null,
     sessaoAtual: txt(c.sessaoAtual), // sessão mostrada na mesa do computador (vazio: a próxima não jogada)
@@ -62,10 +64,12 @@ export function normalizarCamp(c) {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
       mapa: normalizarMapa(cb.mapa),
+      quedas: (Array.isArray(cb.quedas) ? cb.quedas : []).map(txt), // personagens que caíram nesta luta
+      derrotados: lista(cb.derrotados).map((x) => ({ nome: txt(x.nome), xp: Number(x.xp) || 0 })), // caídos já tirados da lista
       lista: lista(cb.lista).map((x) => ({
         uid: txt(x.uid) || novoUid(), tipo: x.tipo === 'pj' ? 'pj' : 'mon', ref: txt(x.ref), srd: txt(x.srd), nome: txt(x.nome),
         ini: x.ini === '' || x.ini == null || !Number.isFinite(Number(x.ini)) ? '' : Number(x.ini),
-        desIni: Number(x.desIni) || 0, ca: txt(x.ca), pv: Number(x.pv) || 0, pvMax: Number(x.pvMax) || 0,
+        desIni: Number(x.desIni) || 0, ca: txt(x.ca), pv: Number(x.pv) || 0, pvMax: Number(x.pvMax) || 0, xp: Number(x.xp) || 0,
         cond: Array.isArray(x.cond) ? x.cond.filter((k) => CONDICOES.some((cd) => cd.id === k)) : [],
         ordem: Number(x.ordem) || 0,
         oculto: Boolean(x.oculto), apelido: txt(x.apelido), // o que os jogadores veem na sessão ao vivo

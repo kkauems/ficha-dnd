@@ -2,7 +2,7 @@
 
 import { CONDICOES } from '../regras.js';
 import { esc, M, pjPorUid } from './estado.js';
-import { fracao, htmlFicha, carregarMonstros } from './folha.js';
+import { fracao, htmlFicha, carregarMonstros, botoesNatural } from './folha.js';
 import { fichaDe, htmlResumo } from './ficha-criatura.js';
 import { entradaDe, fora } from './entradas.js';
 import { retrato } from './retrato.js';
@@ -46,6 +46,7 @@ function painelInimigo(x) {
     </div>` : ''}
     ${completa ? condicoes(x) + fichaHtml : fichaHtml + condicoes(x)}
     ${htmlParaJogadores(x).replace('class="pers-secao"', '')}
+    <div class="mm-links">${botoesNatural(x)}</div>
     <div class="mm-links">
       ${x.pvMax && x.pv < x.pvMax ? '<button type="button" class="link" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}
       <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>
@@ -64,6 +65,7 @@ function painelPersonagem(x) {
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
     ${condicoes(x)}
     ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}
+    <div class="mm-links">${botoesNatural(x)}</div>
     <div class="mm-links">
       ${p ? `${botaoVerFicha(p.uid)}<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
       ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Tirar retrato</button>` : ''}

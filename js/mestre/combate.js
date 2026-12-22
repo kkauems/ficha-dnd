@@ -1,7 +1,7 @@
 // Combate do modo mestre: ordem de iniciativa, turnos e rodadas, grupo e inimigos na lista.
 
 import { CONDICOES, novoUid } from '../regras.js';
-import { toast, confirmar } from '../interface.js';
+import { toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
@@ -82,7 +82,7 @@ export function adicionarGrupo(silencio = false) {
 }
 const proximaOrdem = () => Math.max(0, ...M.camp.combate.lista.map((x) => x.ordem)) + 1;
 
-export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '' }, qtd) {
+export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '', xp = 0 }, qtd) {
   const cb = M.camp.combate;
   const base = nome.trim() || 'Inimigo';
   const iguais = cb.lista.filter((x) => x.tipo === 'mon' && baseDoNome(x.nome) === base);
@@ -92,7 +92,7 @@ export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '' }, qtd) {
   for (let k = 1; k <= qtd; k++) {
     cb.lista.push({
       uid: novoUid(), tipo: 'mon', ref: '', srd, nome: numerar ? `${base} ${ultimo + k}` : base, ini: '', desIni: Number(des) || 0,
-      ca: String(ca ?? ''), pv: Number(pv) || 0, pvMax: Number(pv) || 0, cond: [], ordem: proximaOrdem(),
+      ca: String(ca ?? ''), pv: Number(pv) || 0, pvMax: Number(pv) || 0, xp: Number(xp) || 0, cond: [], ordem: proximaOrdem(),
     });
   }
   toast(`${qtd > 1 ? `${qtd}× ` : ''}${base} no combate`, 'sucesso');
@@ -117,6 +117,14 @@ export function proximoTurno(passo, emGrupo = false) {
   // Quem caiu no turno anterior não ganha a vez.
   const alvo = vezes[j].find((x) => !fora(x));
   if (alvo) cb.vez = alvo.uid;
+}
+
+/** Tira todos do combate. O botão Encerrar, que antes leva a luta ao Diário, fica em js/mestre/registro.js. */
+export function esvaziarCombate() {
+  const { mapa } = M.camp.combate;
+  M.camp.combate = { rodada: 1, vez: null, mapa: mapa ? { ...mapa, pecas: {} } : null, lista: [], quedas: [], derrotados: [] }; // o mapa e a névoa ficam
+  M.sel = null;
+  M.area = null;
 }
 
 /** Rola a iniciativa dos inimigos sem número. `emGrupo`: um número só para os iguais. */
@@ -148,15 +156,6 @@ acao('voltar-turno', () => { M.sel = null; proximoTurno(-1, M.larga); mudou(); }
 acao('limpar-ini', () => {
   for (const x of M.camp.combate.lista) x.ini = '';
   M.camp.combate.vez = null;
-  mudou();
-});
-acao('encerrar', async () => {
-  const ok = await confirmar({ titulo: 'Encerrar o combate?', texto: 'Todos saem da lista de iniciativa e a contagem volta para a rodada 1.', botao: 'Encerrar' });
-  if (!ok) return;
-  const { mapa } = M.camp.combate;
-  M.camp.combate = { rodada: 1, vez: null, mapa: mapa ? { ...mapa, pecas: {} } : null, lista: [] }; // o mapa e a névoa ficam
-  M.sel = null;
-  M.area = null;
   mudou();
 });
 
