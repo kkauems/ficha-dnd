@@ -52,7 +52,7 @@ export function htmlArea() {
   const naSessao = noCirculo.filter((x) => M.aoVivo?.(x.ref));
   const dica = n || noCirculo.length
     ? `${n} marcado${n === 1 ? '' : 's'}. ${noCirculo.length ? `Também no círculo: ${noCirculo.map((x) => esc(x.nome)).join(', ')}. ` : ''}Metade é para quem passou no teste.`
-    : M.visao === 'mapa' ? 'Arraste no mapa a partir do centro da área, ou clique nas peças.' : 'Marque os inimigos aqui ou o grupo inteiro na iniciativa.';
+    : M.camp.combate.mapa ? 'Arraste no mapa a partir do centro da área, ou clique nas peças e nos cartões.' : 'Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.';
   return `
     <div class="mm-area">
       <input id="m-area-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Valor do dano">

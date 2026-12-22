@@ -19,7 +19,7 @@ import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
-import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
+import { cartaoMapa, htmlNoMapa, mapaAmplo, mapaAtual } from './mapa.js';
 
 const nivelPv = (x) => (x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : '');
 const nomeCond = (k) => CONDICOES.find((c) => c.id === k)?.nome;
@@ -100,7 +100,7 @@ function cartaoGrade(vez, sel) {
   const mons = todos.filter((x) => x.tipo === 'mon');
   return `
     <section class="cartao mm-grade-cartao">
-      <h2>Personagens ${trocaVisao()}</h2>
+      <h2>Personagens</h2>
       ${pjs.length ? `<div class="mm-grade">${pjs.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>`
         : M.camp.pjs.length ? `<div class="mm-grade">${M.camp.pjs.map(cartaoDoGrupo).join('')}</div>`
           : '<p class="dica">Cadastre os personagens na aba Grupo.</p>'}
@@ -108,7 +108,6 @@ function cartaoGrade(vez, sel) {
     ${mons.length ? `
     <section class="cartao mm-grade-cartao">
       <h2>${mons.some((x) => x.aliado) ? 'Inimigos e aliados' : 'Inimigos'} ${botaoArea()}</h2>
-      ${htmlArea()}
       <div class="mm-grade inimigos">${mons.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>
     </section>` : ''}`;
 }
@@ -148,23 +147,25 @@ function cartaoNotas() {
 function mesa() {
   const vez = daVez();
   const x = escolhido();
-  const noMapa = M.visao === 'mapa';
   const doGrupo = M.sel?.startsWith('pj:') && pjPorUid(M.sel.slice(3)); // personagem aberto fora do combate
   const temOrdem = M.camp.combate.lista.length > 0;
   const temFicha = Boolean(doGrupo || x);
+  const mapa = mapaAtual(); // com mapa, ele vem antes dos cartões; sem, o convite para criar vem depois
+  const fixo = `${cartaoAcoes()}${htmlArea()}`.trim(); // fica à vista enquanto a coluna rola
   // Coluna sem nada para mostrar não ocupa lugar.
   return `
-    <div class="mm ${noMapa && mapaAmplo() ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'}">
+    <div class="mm ${mapaAmplo() ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'}">
       ${temOrdem ? colunaOrdem(vez) : ''}
-      ${noMapa ? cartaoMapa(vez, x) : `
       <div class="mm-centro" data-rola="centro">
         ${cartaoAgora()}
-        ${cartaoAcoes()}
+        ${fixo ? `<div class="mm-fixo">${fixo}</div>` : ''}
+        ${mapa ? cartaoMapa(vez, x) : ''}
         ${cartaoGrade(vez, x)}
+        ${mapa ? '' : cartaoMapa(vez, x)}
         <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
-      </div>`}
+      </div>
       ${temFicha ? `<section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
-        <div class="mm-ficha-corpo">${doGrupo ? htmlPainelDoGrupo(doGrupo) : `${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}`}</div>
+        <div class="mm-ficha-corpo">${doGrupo ? htmlPainelDoGrupo(doGrupo) : `${htmlPainel(x)}${htmlNoMapa(x)}`}</div>
       </section>` : ''}
     </div>`;
 }
@@ -174,8 +175,8 @@ function topo() {
   const cb = M.camp.combate;
   if (!cb.lista.length) return '';
   const vez = daVez();
-  // Na Mesa, o cartão do alto já tem o botão de começar; no mapa e nas outras abas ele fica aqui.
-  if (!vez) return M.aba === 'combate' && M.visao !== 'mapa' ? '' : '<button type="button" class="botao destaque" data-m="comecar">Começar combate <kbd>N</kbd></button>';
+  // Na Mesa, o cartão do alto já tem o botão de começar; nas outras abas ele fica aqui.
+  if (!vez) return M.aba === 'combate' ? '' : '<button type="button" class="botao destaque" data-m="comecar">Começar combate <kbd>N</kbd></button>';
   return `
     <button type="button" class="mm-turno" data-m="ir-combate"><small>Rodada ${cb.rodada}, vez de</small><b>${esc(entradaDe(vez.uid).nome)}</b></button>
     <button type="button" class="botao" data-m="voltar-turno" aria-label="Voltar um turno">Voltar</button>

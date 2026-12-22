@@ -30,7 +30,6 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   assert.equal(await ana.locator('.sv-mapa button.mapa-peca').count(), 0);
   ok('com o combate, a jogadora vê as três peças, a dela marcada na vez, sem poder mexer');
 
-  await m.click('[data-m="mesa-visao"][data-v="mapa"]');
   await m.click('[data-m="mapa-ajustes"]');
   // Metade esquerda vermelha, metade direita verde.
   const png = Buffer.from((await m.evaluate(() => {
@@ -105,10 +104,8 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-fundo')?.naturalWidth > 0);
   ok('ao recarregar, o mapa e a imagem voltam');
 
-  await m.click('[data-m="mesa-visao"][data-v="cartoes"]');
   await m.getByText('1 inimigo está na névoa').first().waitFor();
   assert.equal(await m.inputValue('[data-m-vivo="mapa"]'), 'combate');
-  await m.click('[data-m="mesa-visao"][data-v="mapa"]');
   await m.click('[data-m="vivo-mapa"][data-v="nao"]');
   await ana.locator('.sv-mapa').waitFor({ state: 'detached' });
   assert.equal(await campo('estado/mapa'), '');
