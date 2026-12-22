@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Cada pessoa lê e grava só o que está sob o próprio uid. Todo o resto é negado.
+    match /users/{uid}/fichas/{ficha} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['dados', 'rev', 'excluido', 'nome', 'em'])
+        && request.resource.data.rev is int
+        && request.resource.data.excluido is bool
+        && (request.resource.data.dados == null
+            || (request.resource.data.dados is string && request.resource.data.dados.size() < 1000000));
+    }
+  }
+}
