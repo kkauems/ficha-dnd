@@ -1,10 +1,14 @@
 // Ações com alvo que os jogadores mandam na sessão ao vivo: o mestre vê se acertou, aplica o dano (ou não) e a
 // resposta volta a quem agiu. Dano num personagem vira um pedido comum, que o jogador dele confirma.
+import { toast } from '../interface.js';
 import { julgarAtaque } from '../sessao/acoes.js';
+import { colocar } from '../mapa/regras.js';
+import { emMetros, METROS } from '../sessao/turno.js';
 import { $, esc, M, combPorUid, pjPorUid, acao, redesenhar } from './estado.js';
 import { aplicarComAviso } from './area.js';
 import { notarQuedas } from './registro-texto.js';
-import { salvarCamp } from './dados.js';
+import { mudou, salvarCamp } from './dados.js';
+import { proximoTurno } from './combate.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
 import { avisar, pedir } from './ao-vivo-pedidos.js';
 
@@ -41,6 +45,35 @@ export function resolver(a, tipo, dano = a.dano) {
   avisar(a.conta);
 }
 
+function responder(a, texto) {
+  a.res = texto;
+  sessao.guardar();
+  avisar(a.conta);
+}
+/** A ação de turno é da vez que está em jogo, e de quem a mandou. */
+function daVez(a) {
+  const { combate } = M.camp;
+  const x = combPorUid(a.alvo);
+  return x?.tipo === 'pj' && contaDoCartao(x.ref) === a.conta && combate.vez === a.alvo && combate.rodada === a.rodada;
+}
+
+/** O movimento entra direto, na vez de quem anda, a menos que o mestre tenha travado. Dá para desfazer. */
+function mover(a) {
+  if (sessao.sess.opcoes.movimento === 'travado') return responder(a, 'Não moveu: o mestre travou o movimento');
+  const { mapa } = M.camp.combate;
+  if (!daVez(a) || !mapa?.pecas[a.alvo]) return responder(a, 'Não moveu: a vez já passou');
+  const antes = [...mapa.pecas[a.alvo]];
+  colocar(mapa, a.alvo, a.casa[0], a.casa[1]);
+  responder(a, `Andou ${emMetros(a.passos * METROS)}`);
+  mudou();
+  toast(`${a.quem} andou ${emMetros(a.passos * METROS)}`, 'info', { duracao: 6000, acao: { texto: 'Desfazer', aoClicar: () => {
+    if (!M.camp?.combate.mapa?.pecas[a.alvo]) return;
+    colocar(M.camp.combate.mapa, a.alvo, antes[0], antes[1]);
+    responder(a, 'Não moveu: o mestre desfez');
+    mudou();
+  } } });
+}
+
 /** Chegaram as ações de uma pessoa. Devolve as frases das novas. No modo automático resolve o que dá para julgar. */
 export function receberAcoes(conta, quem, lista, primeira) {
   if (!daCampanha()) return [];
@@ -49,6 +82,12 @@ export function receberAcoes(conta, quem, lista, primeira) {
     if (acoes().some((x) => x.id === a.id && x.conta === conta)) continue;
     const nova = { ...a, conta, quem, res: '' };
     sessao.sess.acoes = [...acoes(), nova].slice(-GUARDADAS);
+    if (a.tipo === 'mover') { mover(nova); continue; }
+    if (a.tipo === 'fim') {
+      if (daVez(nova)) frases.push(`${quem} terminou o turno`);
+      else nova.res = 'A vez já tinha passado';
+      continue;
+    }
     frases.push(`${quem}: ${a.nome} em ${a.alvoNome}`);
     const x = combPorUid(a.alvo);
     const juizo = julgarAtaque(a, caDe(x));
@@ -57,8 +96,19 @@ export function receberAcoes(conta, quem, lista, primeira) {
       resolver(nova, juizo === 'errou' ? 'errou' : 'aplicar');
     }
   }
-  if (frases.length) sessao.guardar();
+  sessao.guardar();
   return frases;
+}
+
+function htmlFim(a) {
+  return `
+    <li class="mv-acao">
+      <p><b>${esc(a.quem)}</b> terminou o turno <small>${esc(a.nome)}</small></p>
+      <div class="botoes">
+        <button type="button" class="botao destaque" data-m="vivo-fim" data-id="${esc(a.id)}">Passar a vez</button>
+        <button type="button" class="botao" data-m="vivo-fim" data-id="${esc(a.id)}" data-v="nao">Ainda não</button>
+      </div>
+    </li>`;
 }
 
 function htmlAcao(a) {
@@ -82,12 +132,13 @@ function htmlAcao(a) {
 /** Cartão das ações que esperam o mestre, da mais antiga para a mais nova. */
 export function cartaoAcoes() {
   if (!daCampanha()) return '';
-  const abertas = acoes().filter((a) => !a.res);
+  // Aviso de fim de turno some quando a vez passa por outro caminho.
+  const abertas = acoes().filter((a) => !a.res && (a.tipo !== 'fim' || daVez(a)));
   if (!abertas.length) return '';
   return `
     <section class="cartao mv-acoes">
       <h2>Ações dos jogadores <small>${abertas.length}</small></h2>
-      <ul>${abertas.map(htmlAcao).join('')}</ul>
+      <ul>${abertas.map((a) => (a.tipo === 'fim' ? htmlFim(a) : htmlAcao(a))).join('')}</ul>
     </section>`;
 }
 
@@ -97,4 +148,15 @@ acao('vivo-acao', (alvo) => {
   const valor = $('input', alvo.closest('.mv-acao'))?.value;
   resolver(a, alvo.dataset.t, Math.max(0, Math.floor(Number(valor)) || 0));
   redesenhar();
+});
+acao('vivo-fim', (alvo) => {
+  const a = acoes().find((x) => x.id === alvo.dataset.id && !x.res);
+  if (!a) return;
+  if (alvo.dataset.v === 'nao') { responder(a, 'O mestre pediu para esperar'); return redesenhar(); }
+  const passar = daVez(a);
+  responder(a, 'Turno encerrado');
+  if (!passar) return redesenhar();
+  M.sel = null;
+  proximoTurno(1, M.larga);
+  mudou();
 });

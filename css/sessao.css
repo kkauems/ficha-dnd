@@ -156,3 +156,14 @@ p.m-info { display: block; }
 .mv-juizo small { color: var(--suave); font-family: var(--fonte-texto, inherit); font-size: var(--t-apoio); font-weight: 400; }
 .mv-acao .mv-dano { margin: var(--e-2) 0; }
 .sv-acoes b { text-align: right; }
+
+/* ---------- o turno do jogador ---------- */
+.sv-turno { border-color: var(--destaque); }
+.sv-mov { margin: 0 0 var(--e-2); }
+.sv-mov b { font-family: var(--fonte-livro); font-size: var(--t-numero-p); }
+.sv-mov small { color: var(--suave); }
+.sv-turno .tags, .sv-turno .botoes { margin-bottom: var(--e-3); }
+.sv-comuns { margin-bottom: var(--e-3); }
+.sv-comuns .tags { margin: var(--e-2) 0 0; }
+.sv-mapa.movendo .mapa-quadro { cursor: crosshair; outline: 2px solid var(--destaque); }
+.mv-acao p small { color: var(--suave); }

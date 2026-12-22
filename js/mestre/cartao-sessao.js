@@ -93,6 +93,9 @@ export function cartaoAoVivo() {
           <label class="campo"><span>Ataques dos jogadores</span><select data-m-vivo="acoes">
             <option value="confirmar" ${s.opcoes.acoes !== 'auto' ? 'selected' : ''}>Eu confirmo o dano</option>
             <option value="auto" ${s.opcoes.acoes === 'auto' ? 'selected' : ''}>Dano entra sozinho</option></select></label>
+          <label class="campo"><span>Movimento dos jogadores, no mapa</span><select data-m-vivo="movimento">
+            <option value="livre" ${s.opcoes.movimento !== 'travado' ? 'selected' : ''}>Na vez, sem perguntar</option>
+            <option value="travado" ${s.opcoes.movimento === 'travado' ? 'selected' : ''}>Travado</option></select></label>
         </div>
         <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles aparecem para os jogadores com “Começar combate” ou “Mostrar já”.</p>
         <p class="dica">Aliados aparecem desde já, mesmo na névoa, com o estado (ferido, caído) e sem os números.</p>
