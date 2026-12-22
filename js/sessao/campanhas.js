@@ -79,6 +79,8 @@ async function falhou(m, e) {
 }
 
 const timers = new Map();
+/** A ficha mudou e o envio ainda está esperando. */
+export const esperandoEnvio = (id) => timers.has(id);
 function agendar(id) {
   if (!C.lista.some((m) => m.ficha === id)) return;
   clearTimeout(timers.get(id));

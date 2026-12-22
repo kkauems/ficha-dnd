@@ -60,8 +60,8 @@ export function cartaoConvite() {
       <h2>Fichas dos jogadores ${n ? `<small>${n}</small>` : ''}</h2>
       ${msg}
       ${CV.perdida ? '<button type="button" class="botao largo" data-m="convite-esquecer">Começar um convite novo</button>' : `
-      ${n ? `<ul class="mv-lista">${CV.pessoas.map(pessoa).join('')}</ul>` : `<p class="dica">${CV.lido && !CV.ocupado ? 'Ninguém mandou a ficha ainda.' : 'Procurando as fichas…'}</p>`}
-      ${n ? `<button type="button" class="link" data-m="convite-atualizar" ${CV.ocupado ? 'disabled' : ''}>${CV.ocupado ? 'Atualizando…' : 'Atualizar agora'}</button>` : ''}
+      ${n ? `<ul class="mv-lista">${CV.pessoas.map(pessoa).join('')}</ul>` : `<p class="dica">${CV.chegou ? 'Ninguém mandou a ficha ainda. Quando chegar, aparece aqui sozinha.' : 'Procurando as fichas…'}</p>`}
+      <button type="button" class="link" data-m="convite-atualizar" ${CV.ocupado ? 'disabled' : ''}>${CV.ocupado ? 'Atualizando…' : 'Atualizar agora'}</button>
       ${convite(mesa)}`}
     </section>`;
 }

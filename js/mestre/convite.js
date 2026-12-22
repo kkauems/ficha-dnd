@@ -10,15 +10,15 @@ import { salvarCamp, listarCampanhas } from './dados.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 
 const CN = () => import('../nuvem/campanha.js');
-const ESPERA = 3 * 60000; // entre uma leitura e outra, com a campanha aberta
+const ESPERA = 30000; // entre uma leitura e outra, com o modo mestre na tela
 
-/** camp: de qual campanha é o que está aqui; pessoas: [{conta, resumo, em}]; lido: quando leu pela última vez. */
-export const CV = { camp: '', pessoas: [], ocupado: false, msg: '', lido: 0, perdida: false };
+/** camp: de qual campanha é o que está aqui; pessoas: [{conta, resumo, em}]; lido: quando começou a última leitura; chegou: se alguma já terminou. */
+export const CV = { camp: '', pessoas: [], ocupado: false, msg: '', lido: 0, chegou: false, lendo: false, perdida: false };
 export const mesaDaqui = () => M.camp?.mesa || null;
 let timer = null;
 
 export function daCampanha() {
-  if (CV.camp !== M.camp?.id) Object.assign(CV, { camp: M.camp?.id || '', pessoas: [], ocupado: false, msg: '', lido: 0, perdida: false });
+  if (CV.camp !== M.camp?.id) Object.assign(CV, { camp: M.camp?.id || '', pessoas: [], ocupado: false, msg: '', lido: 0, chegou: false, lendo: false, perdida: false });
   return CV;
 }
 /** A ficha ligada ao cartão do Grupo: {conta, resumo, em}, ou null. */
@@ -27,54 +27,89 @@ export function fichaDoCartao(pjUid) {
   return (conta && daCampanha().pessoas.find((p) => p.conta === conta)) || null;
 }
 
+async function falha(id, e) {
+  const { motivo } = await import('../nuvem/identidade.js');
+  if (CV.camp !== id) return;
+  CV.perdida = e.code === 'permission-denied' && Boolean(mesaDaqui());
+  CV.msg = CV.perdida ? 'Não encontrei as fichas desta campanha nesta conta Google.' : `Não consegui: ${motivo(e)}.`;
+}
+async function naNuvem(fn) {
+  const cn = await CN();
+  await fn(cn.mestre, await cn.quem({ google: true }));
+}
 async function tentar(fn) {
   const { id } = M.camp;
   daCampanha();
   Object.assign(CV, { ocupado: true, msg: '' });
   redesenhar();
   let ok = true;
-  try {
-    const cn = await CN();
-    await fn(cn.mestre, await cn.quem({ google: true }));
-  } catch (e) {
-    ok = false;
-    const { motivo } = await import('../nuvem/identidade.js');
-    if (CV.camp === id) {
-      CV.perdida = e.code === 'permission-denied' && Boolean(mesaDaqui());
-      CV.msg = CV.perdida ? 'Não encontrei as fichas desta campanha nesta conta Google.' : `Não consegui: ${motivo(e)}.`;
-    }
-  }
+  try { await naNuvem(fn); } catch (e) { ok = false; await falha(id, e); }
   if (CV.camp === id) CV.ocupado = false;
   redesenhar();
   return ok;
 }
 
-/** Lê o que os jogadores mandaram. Sem `agora`, só se já faz tempo. */
+/** Avisa das fichas que chegaram pela primeira vez. `mesa.chegaram` lembra de quem já foi avisado. */
+function avisarNovas(mesa) {
+  const vistas = new Set([...(mesa.chegaram || []), ...Object.keys(mesa.ligacoes)]);
+  const novas = CV.pessoas.filter((p) => !vistas.has(p.conta));
+  mesa.chegaram = [...new Set([...vistas, ...CV.pessoas.map((p) => p.conta)])];
+  for (const p of novas) toast(`Chegou a ficha de ${p.resumo.nome || 'Sem nome'}`, 'sucesso', { duracao: 6000, essencial: true });
+}
+
+/** Lê as fichas; devolve true se algo mudou. Só grava a campanha quando muda, para não subir à conta à toa. */
+async function ler(nuvem, q, camp) {
+  const { mesa } = camp;
+  const lista = await nuvem.listar(q, mesa.sala);
+  if (M.camp !== camp || camp.mesa !== mesa) return false;
+  const antes = JSON.stringify([CV.pessoas, mesa]);
+  CV.pessoas = lista.map((p) => ({ ...p, resumo: lerResumo(p.resumo) })).sort((a, b) => a.resumo.nome.localeCompare(b.resumo.nome, 'pt-BR'));
+  avisarNovas(mesa);
+  // Quem está na sessão ao vivo já manda os números na hora: os daqui podem ser mais velhos.
+  ligarPessoas(mesa.ligacoes, CV.pessoas.filter((p) => !M.aoVivo?.(mesa.ligacoes[p.conta])));
+  const mudou = antes !== JSON.stringify([CV.pessoas, mesa]);
+  if (mudou) salvarCamp();
+  return mudou;
+}
+
+const naTela = () => document.visibilityState === 'visible' && document.body.classList.contains('modo-mestre');
+
+/**
+ * Lê o que os jogadores mandaram e se repete enquanto o modo mestre está na tela. Sem `agora`, só se já
+ * faz tempo, e a tela só é redesenhada se algo mudou.
+ */
 export function atualizar(agora = false) {
   const mesa = mesaDaqui();
   if (!mesa || !contaAtiva() || !nuvemConfigurada()) return null;
   daCampanha();
-  if (CV.ocupado || (!agora && Date.now() - CV.lido < ESPERA)) return null;
+  if (CV.ocupado || CV.lendo || CV.perdida || (!agora && Date.now() - CV.lido < ESPERA)) return null;
   const { camp } = M;
   CV.lido = Date.now();
   clearTimeout(timer);
-  timer = setTimeout(() => { if (document.visibilityState === 'visible') atualizar(); }, ESPERA + 1000);
-  return tentar(async (nuvem, q) => {
-    const lista = await nuvem.listar(q, mesa.sala);
-    if (M.camp !== camp) return;
-    CV.pessoas = lista.map((p) => ({ ...p, resumo: lerResumo(p.resumo) })).sort((a, b) => a.resumo.nome.localeCompare(b.resumo.nome, 'pt-BR'));
-    // Quem está na sessão ao vivo já manda os números na hora: os daqui podem ser mais velhos.
-    ligarPessoas(mesa.ligacoes, CV.pessoas.filter((p) => !M.aoVivo?.(mesa.ligacoes[p.conta])));
-    salvarCamp();
-  });
+  timer = setTimeout(() => { if (naTela()) atualizar(); }, ESPERA + 500);
+  if (agora) return tentar(async (nuvem, q) => { await ler(nuvem, q, camp); CV.chegou = true; });
+  CV.lendo = true;
+  return (async () => {
+    let mudou = false;
+    try {
+      await naNuvem(async (nuvem, q) => { mudou = await ler(nuvem, q, camp); });
+      if (CV.camp === camp.id) { mudou ||= !CV.chegou || Boolean(CV.msg); Object.assign(CV, { chegou: true, msg: '' }); }
+    } catch (e) {
+      const antes = CV.msg;
+      await falha(camp.id, e);
+      mudou = antes !== CV.msg;
+    }
+    CV.lendo = false;
+    if (mudou) redesenhar();
+  })();
 }
-globalThis.document?.addEventListener?.('visibilitychange', () => { if (document.visibilityState === 'visible') atualizar(); });
+globalThis.document?.addEventListener?.('visibilitychange', () => { if (naTela()) atualizar(); });
 
 export const convidar = () => tentar(async (nuvem, q) => {
   const { camp } = M;
   const nova = await nuvem.convidar(q, { campanha: camp.id, nome: camp.nome.slice(0, 100) });
   camp.mesa = { ...nova, entrada: true, ligacoes: {} };
-  CV.lido = Date.now();
+  Object.assign(CV, { lido: 0, chegou: false });
   salvarCamp();
 });
 export const novoCodigo = () => tentar(async (nuvem, q) => {

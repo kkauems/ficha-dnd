@@ -7,6 +7,7 @@ import { lembrarFoco, prepararAbas } from '../ui/foco.js';
 import { anunciar } from '../ui/anunciar.js';
 import { prepararCartoes } from '../ui/cartoes.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
+import { atualizar as lerFichas } from './convite.js';
 
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
@@ -141,6 +142,7 @@ export function render(main) {
   window.scrollTo(0, rolagem);
   devolverTela();
   devolverFoco();
+  queueMicrotask(() => lerFichas()); // fichas dos jogadores chegam com qualquer aba aberta
   mostrarVez();
 }
 
