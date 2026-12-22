@@ -1,6 +1,6 @@
 // O que o mestre entrega e mostra na sessão ao vivo: dinheiro, itens, cartas e pistas com imagem, contra os emuladores.
 // Uso: node testes/firestore/entregas-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
 
 const ficha = (p) => p.evaluate(async () => { const f = (await import('./js/nucleo/estado.js')).ficha; return { po: Number(f.moedas.po), itens: f.inventario.map((x) => `${x.nome}×${x.qtd}`), diario: f.diario.sessoes.map((s) => s.resumo).join('\n') }; });
 const png = (m) => m.evaluate(() => {
@@ -83,7 +83,7 @@ roteiro('entregas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await m.fill('#vp-titulo', 'Só a Lia'); await m.fill('#vp-texto', 'Você ouve passos.');
   await m.click('[data-m="vivo-mandar-pista"]');
   await ana.locator('.sv-pista', { hasText: 'Só a Lia' }).waitFor();
-  await abaSessao(bia);
+  await abaMesa(bia);
   await bia.locator('.sv-pista', { hasText: 'Mapa rasgado' }).waitFor();
   assert.equal(await bia.locator('.sv-pista', { hasText: 'Só a Lia' }).count(), 0);
   const avisos = (await admin(`salas/${sala}/avisos`)).documents.map((d) => d.fields.dados.stringValue);

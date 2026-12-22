@@ -93,7 +93,7 @@ export const SECOES = [
   ['descanso', 'Rests', `
     <p><b>Short rest</b> (1 hour): you can spend <b>Hit Dice</b> to regain HP. For each die, roll it and add your CON. Some features come back here, like the warlock's pact magic and the monk's ki.</p>
     <p><b>Long rest</b> (8 hours, once a day): you regain all HP, all spell slots and half your Hit Dice.</p>
-    <p class="dica">Use the rest buttons in Actions → Combat: the app does the math.</p>`],
+    <p class="dica">Use the rest buttons in Adventure → Table: the app does the math.</p>`],
 
   ['magia', 'Spells', `
     <ul>
@@ -111,7 +111,7 @@ export const SECOES = [
     <ul>
       <li><b>Inspiration</b>: the DM awards it for good roleplaying. Spend it for advantage on a roll.</li>
       <li><b>Passive Perception</b> = 10 + Perception. It is what you notice without looking.</li>
-      <li><b>Conditions</b> (prone, poisoned, frightened...) change what you can do. Mark them in Actions → Combat to see the effect.</li>
+      <li><b>Conditions</b> (prone, poisoned, frightened...) change what you can do. Mark them in Adventure → Table to see the effect.</li>
       <li><b>Cover</b>: half cover gives +2 AC, three-quarters gives +5 and total cover prevents the attack.</li>
       <li><b>Leveling up</b>: the DM says when, by XP or story milestone. Use the "Level up" button on the Sheet tab.</li>
     </ul>`],
@@ -136,6 +136,6 @@ export const SECOES = [
       <li>Say <b>what</b> you want to do, not which skill you want to use. The DM picks the check.</li>
       <li>Think about your turn while others play: combat flows better.</li>
       <li>Unsure about a rule? Ask the DM. They have the final word.</li>
-      <li>During the game, keep <b>Table mode</b> open (Actions → Table): it has HP, AC, attacks, slots and spells on one screen.</li>
+      <li>During the game, keep the <b>Table</b> open (Adventure → Table): it has HP, AC, attacks, slots and spells on one screen, and shows combat in a live session.</li>
     </ul>`],
 ];

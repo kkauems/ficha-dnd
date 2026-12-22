@@ -95,6 +95,7 @@ exports.login = async (p, email) => {
   await p.getByText('Conectada como').first().waitFor();
 };
 exports.abaSessao = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.locator('[role=tab][data-aba="sessao"]').evaluate((b) => b.click()); }; // um aviso pode estar por cima
+exports.abaMesa = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.locator('[role=tab][data-aba="mesa"]').evaluate((b) => b.click()); };
 exports.entrar = async (p, codigo) => { await p.fill('#sv-codigo', codigo); await p.click('[data-acao="sessao-entrar"]'); };
 /** O mestre entra com a conta e abre a sessão. Devolve o código. */
 exports.abrirSessao = async (m) => {

@@ -39,7 +39,7 @@ export function ladoTestes() {
     </section>`;
 }
 
-/** Condições para marcar sem sair da aba. No Combate o cartão completo já está no meio. */
+/** Condições para marcar sem sair da aba. Na Mesa o cartão completo já está no meio. */
 function condicoes() {
   return `
     <details data-chave="lado-condicoes">
@@ -64,7 +64,7 @@ export function ladoEstado(aba) {
     ${secaoMorte()}
     ${avisoCaido()}
     ${mesaPV(ajustePV)}
-    ${mesaNumeros({ comTestes: false, extra: aba === 'combate' ? '' : condicoes() })}
-    ${aba === 'magias' ? '' : mesaEspacos()}
+    ${mesaNumeros({ comTestes: false, extra: aba === 'mesa' ? '' : condicoes() })}
+    ${mesaEspacos()}
     ${aba === 'combate' ? '' : mesaRecursos()}`;
 }

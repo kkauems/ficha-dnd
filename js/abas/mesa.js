@@ -1,4 +1,4 @@
-// Aba Mesa (modo mesa): o essencial da sessão numa tela.
+// Aba Mesa (em Aventura): tudo o que está acontecendo agora e o que dá para fazer com o personagem.
 // PV, números, espaços e recursos também formam a coluna de estado do computador (js/abas/lados.js);
 // lá, os cartões com data-lado saem desta aba para não aparecerem duas vezes.
 import { CONDICOES } from '../regras.js';
@@ -8,10 +8,11 @@ import { MAGIAS } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { nomeClasse, get, formatar, calc, maxRecurso } from '../nucleo/calculos.js';
-import { pipsEspacos } from '../nucleo/campos.js';
+import { campo, pipsEspacos } from '../nucleo/campos.js';
+import { cartaoEstado } from '../combate/condicoes.js';
 import { secaoMorte, avisoCaido } from '../combate/vida.js';
 import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos } from '../combate/efeitos-ativos.js';
-import { controleRecurso, ehUsoDeCaracteristica } from '../combate/recursos.js';
+import { controleRecurso, ehUsoDeCaracteristica, cartaoFonteMagia } from '../combate/recursos.js';
 import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
 
@@ -36,7 +37,7 @@ export function mesaPV(ajuste = '') {
 }
 
 /** CA, iniciativa, deslocamento, magia e as condições ativas. `comTestes`: proficiência e percepção passiva. */
-export function mesaNumeros({ comTestes = true, extra = '' } = {}) {
+export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } = {}) {
   const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
   // Classes com a mesma CD e o mesmo ataque mágico aparecem juntas, sem repetir os números.
   const gruposConj = [];
@@ -69,11 +70,17 @@ export function mesaNumeros({ comTestes = true, extra = '' } = {}) {
         <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small>${deslocEfetivo() !== ficha.deslocamento ? sinal('com efeito') : ''}</div>
         ${comTestes ? `<div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
         <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>` : ''}
-        <div class="mesa-num"><b>${esc(ficha.inspiracao)}</b><small>Inspiração</small></div>
         ${cds}
       </div>
+      <div class="campo mesa-inspiracao"><span>Pontos de inspiração</span>
+        <div class="contador">
+          <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
+          ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric', aria: 'Pontos de inspiração' })}
+          <button class="icone" data-acao="inspiracao" data-delta="1" aria-label="Ganhar inspiração">+</button>
+        </div>
+      </div>
       ${chipsCA()}
-      ${estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}${extra}
+      ${comEstado && estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}${extra}
     </section>`;
 }
 
@@ -89,7 +96,12 @@ export function mesaEspacos() {
     const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
     linhasEspacos.push(`<li><span class="nivel">P${pacto.circulo || ''}</span><span class="pips">${pipsEspacos(pacto.total, usados, 'pacto', '', 'Espaço de pacto')}</span><span class="restam">${pacto.total - usados}</span></li>`);
   }
-  return linhasEspacos.length ? `<section class="cartao" data-lado><h2>Espaços de magia</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : '';
+  const extras = ficha.magia.extras.reduce((n, x) => n + (x || 0), 0);
+  const recuperar = [
+    ficha.magia.espacos.some((e) => e.usados > 0) ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : '',
+    pacto.total > 0 && ficha.magia.pactoUsados > 0 ? '<button class="link" data-acao="recuperar-pacto">Recuperar pacto</button>' : '',
+  ].join(' ');
+  return linhasEspacos.length ? `<section class="cartao" data-lado><h2>Espaços de magia ${extras ? `<small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''} ${recuperar}</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : '';
 }
 
 /** Recursos de classe e raça e usos das características. */
@@ -103,15 +115,23 @@ export function mesaRecursos() {
     ${usosCarac ? `<section class="cartao" data-lado><h2>Usos das características</h2><ul class="mesa-recursos">${usosCarac}</ul></section>` : ''}`;
 }
 
-export function abaMesa() {
+/** Ataque que vem de uma magia de círculo gasta espaço: o botão de conjurar fica junto. */
+function conjurarDoAtaque(a) {
+  const k = a.origem?.startsWith('magia:') ? ficha.magia.lista.findIndex((m) => m.srd === a.origem.slice(6) && Number(m.nivel) > 0) : -1;
+  return k >= 0 ? `<button class="botao pequeno" data-acao="conjurar" data-i="${k}">${ic('brilho')} Conjurar</button>` : '';
+}
+
+export function abaMesa({ topo = '', fim = '' } = {}) {
   const ataques = ficha.ataques.map((a) => `
     <li class="mesa-ataque">
       <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
         <small>${a.modo === 'resist' ? `CD <span data-calc="cdAtaque:${a.uid}"></span> ${esc(nomeAtr(a.resistAtr))}` : a.modo === 'auto' ? 'Acerta sempre' : `<span data-calc="acerto:${a.uid}"></span>`} · <span data-calc="dano:${a.uid}"></span></small></div>
       <div class="mesa-ataque-botoes">
+        ${conjurarDoAtaque(a)}
         ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
         <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
       </div>
+      ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
     </li>`).join('');
 
   const magias = ficha.magia.lista.map((m, i) => ({ m, i })).filter(({ m }) => {
@@ -128,20 +148,25 @@ export function abaMesa() {
   }).join('');
 
   return `
+    ${topo}
     ${secaoMorte()}
     ${avisoCaido()}
-    ${mesaPV()}
+    ${mesaPV('<button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>')}
 
-    ${mesaNumeros()}
+    ${mesaNumeros({ comEstado: false })}
 
-    ${cartaoEfeitos(true)}
+    ${cartaoEstado()}
+    ${cartaoEfeitos()}
 
     ${ataques ? `<section class="cartao"><h2>Ataques</h2><ul class="mesa-ataques">${ataques}</ul></section>` : ''}
 
     ${mesaEspacos()}
+    ${cartaoFonteMagia()}
     ${mesaRecursos()}
 
     ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
+
+    ${fim}
 
     <section class="cartao">
       <h2>Descanso</h2>

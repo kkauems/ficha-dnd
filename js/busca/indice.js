@@ -64,7 +64,7 @@ export function indiceBusca() {
 
   ficha.ataques.forEach((a, i) => add('Combate', a.nome || 'Ataque', 'combate', [[c(`ataques.${i}.nome`), `${a.nome} ${get('dano', a.uid)}`], [c(`ataques.${i}.descricao`), a.descricao]]));
   ficha.recursos.forEach((x, i) => add('Combate', x.nome || 'Recurso', 'combate', [[c(`recursos.${i}.nome`), x.nome], [c(`recursos.${i}.descricao`), x.descricao]]));
-  for (const ef of ficha.efeitos || []) add('Combate', `Efeito: ${ef.nome}`, 'combate', [['.efeitos-cartao', resumoEfeito(catEfeito(ef)).join(', ') || ef.nome]]);
+  for (const ef of ficha.efeitos || []) add('Combate', `Efeito: ${ef.nome}`, 'mesa', [['.efeitos-cartao', resumoEfeito(catEfeito(ef)).join(', ') || ef.nome]]);
   ficha.inventario.forEach((it, i) => add('Itens', it.nome || 'Item', 'itens', [[c(`inventario.${i}.nome`), it.nome], [c(`inventario.${i}.descricao`), it.descricao]]));
 
   const d = ficha.diario;

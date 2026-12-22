@@ -1,7 +1,7 @@
 // Sessão ao vivo de ponta a ponta: um mestre e três jogadores em navegadores separados, contra os emuladores
 // do Firebase (nada vai para o projeto de verdade). Como preparar: ferramentas/testar-regras.md
 // Uso: node testes/firestore/sessao-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
 
 roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   const { p: m } = await mestre({ id: 't1', nome: 'Mina Perdida', pjs: [{ uid: 'pLia', nome: 'Lia', jogador: 'Ana', perc: '9' }, { uid: 'pTho', nome: 'Thorin' }] });
@@ -70,10 +70,12 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await ana.p.click('nav.abas [data-grupo="acoes"]');
   await ana.p.locator('.sv-faixa', { hasText: 'Você é o próximo' }).waitFor();
   await foto(ana.p, 'jogador-faixa');
+  await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '12'); await ana.p.click('[data-acao="dano"]');
   await m.locator('.mv-pessoa', { hasText: 'PV 8/20' }).waitFor();
   await bia.p.locator('.sv-linha', { hasText: 'Lia' }).filter({ hasText: '8/20' }).first().waitFor();
   ok('dano na ficha da Lia chega ao mestre e ao outro jogador');
+  await ana.p.click('nav.abas [data-grupo="acoes"]'); // fora da Mesa, a faixa volta
 
   await inimigo('Assassino', 78);
   await m.getByText('entrou escondido dos jogadores').first().waitFor();
@@ -104,7 +106,7 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
 
   await m.locator('.m-ini').first().focus();
   await m.keyboard.type('9');
-  await ana.p.click('nav.abas [data-grupo="acoes"]');
+  await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '1'); await ana.p.click('[data-acao="cura"]');
   await m.waitForTimeout(2500);
   assert.ok(await m.evaluate(() => document.activeElement.classList.contains('m-ini')), 'o campo perdeu o foco');
@@ -115,9 +117,11 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await Promise.all([m.reload(), ana.p.reload()]);
   await m.locator('.mv h2 small', { hasText: codigo }).waitFor();
   await m.locator('.mv h2 small', { hasText: '2 jogadores' }).waitFor();
+  await ana.p.click('nav.abas [data-grupo="acoes"]');
   await ana.p.locator('.sv-faixa').waitFor();
   ok('mestre e jogadora recarregam a página e voltam para a sessão');
 
+  await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '9'); await ana.p.click('[data-acao="dano"]');
   await m.locator('.mv-pessoa', { hasText: 'PV 0/20' }).waitFor({ state: 'attached' });
   await ana.p.fill('#pv-qtd', '9'); await ana.p.click('[data-acao="cura"]');
@@ -131,6 +135,7 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   if (!(await m.locator('.mv details').evaluate((d) => d.open))) await m.click('.mv summary');
   await m.click('.mv-pessoa:has-text("Thorin Escudo") [data-m="vivo-remover"]');
   await m.click('#cf-sim');
+  await abaSessao(bia.p);
   await bia.p.locator('#sv-codigo').waitFor();
   await entrar(bia.p, codigo);
   await bia.p.getByText('O mestre fechou a entrada').first().waitFor();

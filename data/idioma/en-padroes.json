@@ -14,7 +14,7 @@
 ["A campanha (.*?) não recebe mais a sua ficha: o mestre encerrou o convite ou tirou você\\.", "Campaign $1 no longer receives your sheet: the DM ended the invite or removed you."],
 ["(.*?)\\. Metade do dano se passar na resistência\\. Uma vez por descanso curto ou longo\\.", "$1. Half damage on a successful save. Once per short or long rest."],
 ["Eles digitam em Aventura, depois Sessão\\. O código vale até (.*?); o link não vence\\.", "They type it in Adventure, then Session. The code is valid until $1; the link doesn't expire."],
-["Conjure pela aba Magias \\(botão (.*?) Conjurar\\) ou marque aqui sem gastar espaço:", "Cast from the Spells tab ($1 Cast button) or mark here without spending a slot:"],
+["Conjure pela Mesa \\(botão (.*?) Conjurar\\) ou marque aqui sem gastar espaço:", "Cast from the Table ($1 Cast button) or mark here without spending a slot:"],
 ["Planeje a próxima sessão: o objetivo, as cenas, os encontros e os tesouros\\. (.*?)", "Plan the next session: goal, scenes, encounters and treasure. $1"],
 ["A sessão (.*?), de outra campanha, está aberta\\. Abrir uma aqui encerra aquela\\.", "Session $1, from another campaign, is open. Opening one here ends it."],
 ["Aparece uma faixa na tela(.*?)\\. Só funciona com o app aberto e a tela ligada\\.", "A banner appears on screen$1. Only works with the app open and the screen on."],

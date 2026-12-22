@@ -1,6 +1,6 @@
 // Fichas ligadas à campanha: o mestre e duas jogadoras (uma sem conta, outra com conta Google em dois aparelhos).
 // Uso: node testes/firestore/campanha-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, irParaOFundo, login } = require('./apoio-navegador.js');
+const { roteiro, abaMesa, abaSessao, entrar, irParaOFundo, login } = require('./apoio-navegador.js');
 
 const campanha = { id: 't1', nome: 'Mina Perdida', pjs: [{ uid: 'pLia', nome: 'Lia', jogador: 'Ana', notas: 'segredo do mestre' }] };
 const grupo = (m) => m.click('nav.abas [data-id="grupo"]');
@@ -41,7 +41,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await m.locator('#visor .fechar-x').click();
   ok('o mestre vê a ficha inteira, e o cartão do Grupo pega os números sem perder jogador e notas');
 
-  await ana.p.click('nav.abas [data-grupo="acoes"]');
+  await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '7'); await ana.p.click('[data-acao="dano"]');
   await ana.p.waitForTimeout(700); // a gravação da ficha espera a pessoa parar de mexer
   await irParaOFundo(ana.p);
@@ -82,13 +82,14 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   ok('quando o mestre abre a sessão, quem é da campanha entra com um toque, já ligada ao cartão certo');
   await m.click('[data-m="vivo-encerrar"]');
   await m.click('#cf-sim');
+  await abaSessao(ana.p);
   await ana.p.locator('#sv-codigo').waitFor();
 
   await grupo(m);
   await m.locator('.mv-pessoa', { hasText: 'Lia' }).locator('[data-m="convite-tirar"]').click();
   await m.click('#cf-sim');
   await m.locator('.mv-pessoa', { hasText: 'Lia' }).waitFor({ state: 'detached' });
-  await ana.p.click('nav.abas [data-grupo="acoes"]');
+  await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '1'); await ana.p.click('[data-acao="cura"]');
   await ana.p.waitForTimeout(700);
   await irParaOFundo(ana.p);

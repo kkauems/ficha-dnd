@@ -51,8 +51,8 @@ const APP = [
   { titulo: 'Onde fica cada coisa', html: () => P(
     computador() ? 'O menu à esquerda tem quatro áreas:' : 'O retrato no alto abre o personagem. Os botões de baixo abrem o resto:') + `<ul>
       <li>Personagem: atributos, perícias, características e história.</li>
-      <li>Ações: combate, magias, itens e o Modo mesa.</li>
-      <li>Aventura: diário, companheiros e sessão ao vivo com o Mestre.</li>
+      <li>Ações: ataques, magias e companheiros para configurar.</li>
+      <li>Aventura: a Mesa (tudo para jogar), o diário, os itens e a sessão ao vivo.</li>
       <li>Mais: ajustes e backup, Guia rápido e Ajuda.</li>
     </ul>` },
   { titulo: 'Rolar e encontrar', html: () => `<ul class="tr-icones">

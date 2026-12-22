@@ -173,7 +173,7 @@ export async function conferirSessoes(agora = false) {
 /** Entra na sessão ao vivo com a ficha ligada à campanha. */
 export function entrarNaSessao(sala) {
   irPara('sessao');
-  return entrar(C.abertas[sala], { ficha: daSala(sala)?.ficha });
+  return entrar(C.abertas[sala], { ficha: daSala(sala)?.ficha }).then(() => { if (S.fase === 'dentro' && abaAtual === 'sessao') irPara('mesa'); });
 }
 
 // ---------------- início ----------------

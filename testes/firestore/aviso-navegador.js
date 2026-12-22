@@ -1,6 +1,6 @@
 // Aviso de turno na sessão ao vivo: vibração, som e faixa na tela quando chega a vez, contra os emuladores.
 // Uso: node testes/firestore/aviso-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
 
 /** Conta as vibrações, as notas tocadas e as telas seguradas, sem fazer barulho. `semVibrar` imita o iPhone. */
 const ouvidos = (semVibrar) => ({
@@ -39,7 +39,7 @@ roteiro('aviso', async ({ pessoa, mestre, ok, foto, assert }) => {
     celular('ana', 'Lia', false), celular('bia', 'Thorin', true),
   ]);
   const codigo = await abrirSessao(m);
-  for (const p of [ana, bia]) { await abaSessao(p); await entrar(p, codigo); await p.getByText('Fora de combate').first().waitFor(); }
+  for (const p of [ana, bia]) { await abaSessao(p); await entrar(p, codigo); await p.getByText('Fora de combate').first().waitFor(); await abaSessao(p); }
   await m.locator('.mv-pessoa').nth(1).waitFor();
   assert.equal(await ana.isChecked('#sv-aviso-som'), false);
   assert.equal(await bia.isChecked('#sv-aviso-som'), true);
@@ -69,6 +69,7 @@ roteiro('aviso', async ({ pessoa, mestre, ok, foto, assert }) => {
   await ana.uncheck('#sv-aviso-ligado');
   const antes = await chamadas(ana);
   await m.locator('[data-m="proximo"]').first().click();
+  await abaMesa(ana);
   await ana.locator('.sv-vez.minha').waitFor();
   assert.equal(await ana.locator('#sv-aviso').count(), 0);
   assert.deepEqual(await chamadas(ana), antes);

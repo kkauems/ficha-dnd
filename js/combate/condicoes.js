@@ -57,7 +57,7 @@ function cartaoConcentracao() {
   return `
     <section class="cartao conc-cartao">
       <h2>Concentração</h2>
-      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ` Conjure pela aba Magias (botão ${ic('brilho')} Conjurar) ou marque aqui sem gastar espaço:` : ''}</p>
+      <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ` Conjure pela Mesa (botão ${ic('brilho')} em Magias prontas) ou marque aqui sem gastar espaço:` : ''}</p>
       ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">${ic('brilho')} ${esc(n)}</button>`).join('')}</div>` : ''}
       <details class="conc-outra" data-chave="conc-outra">
         <summary>Outra magia</summary>

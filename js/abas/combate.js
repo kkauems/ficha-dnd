@@ -1,5 +1,5 @@
-// Aba Combate: PV, CA, iniciativa, inspiração, dados de vida, descanso e ataques.
-// Os cartões de morte, condições, efeitos e recursos vêm de js/combate/.
+// Aba Combate: configuração de PV, CA, iniciativa, dados de vida, recursos e ataques.
+// O que se usa durante o jogo (dano, cura, rolagens, condições, descanso) fica na Mesa (js/abas/mesa.js).
 import { ATRIBUTOS, classePorId } from '../regras.js';
 import { ic } from '../icones.js';
 import { toast, destacar } from '../interface.js';
@@ -8,9 +8,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
 import { nomeClasse, temEstilo, usaDuelismo, usaArmasGrandes, usaArremesso, ehDeArremesso, ataqueDeArmaCorpo, valeNoAtaque, itemAtivo } from '../nucleo/calculos.js';
 import { campo, texto, selecao, marcador, ordenavel } from '../nucleo/campos.js';
-import { secaoMorte, avisoCaido } from '../combate/vida.js';
-import { cartaoEstado } from '../combate/condicoes.js';
-import { caEfetiva, deslocEfetivo, chipsCA, cartaoEfeitos } from '../combate/efeitos-ativos.js';
+import { caEfetiva, deslocEfetivo, chipsCA } from '../combate/efeitos-ativos.js';
 import { cartaoRecursos } from '../combate/recursos.js';
 
 const OPCOES_ATR_ATAQUE = [
@@ -31,14 +29,6 @@ export function abaCombate() {
         ${resumoAcerto(a)}
         <span>Dano <b data-calc="dano:${a.uid}"></b></span>
         ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${usaArremesso(a) ? '<small class="tag-estilo">Arremesso +2</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
-      </div>
-      <div class="botoes-rolar">
-        ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
-        <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
-        ${(() => {
-          const k = a.origem?.startsWith('magia:') ? ficha.magia.lista.findIndex((m) => m.srd === a.origem.slice(6) && Number(m.nivel) > 0) : -1;
-          return k >= 0 ? `<button class="botao pequeno conjurar-ataque" data-acao="conjurar" data-i="${k}">${ic('brilho')} Conjurar</button>` : '';
-        })()}
       </div>
       ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
       <details data-chave="ataque-${i}">
@@ -68,20 +58,8 @@ export function abaCombate() {
     </li>`).join('');
 
   return `
-    ${secaoMorte()}
-    ${avisoCaido()}
     <section class="cartao pv" data-lado>
       <h2>Pontos de vida</h2>
-      <div class="pv-placar">
-        <span class="pv-atual">${ficha.pv.atual}</span><span class="pv-max">/ ${ficha.pv.max}</span>
-        ${ficha.pv.temp > 0 ? `<span class="pv-temp">+${ficha.pv.temp} temp.</span>` : ''}
-      </div>
-      <div class="pv-acoes">
-        <button class="botao perigo" data-acao="dano">− Dano</button>
-        <input id="pv-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quantidade">
-        <button class="botao sucesso" data-acao="cura">+ Cura</button>
-      </div>
-      <button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>
       <div class="grade-3">
         ${campo('pv.atual', { rotulo: 'Atual', tipo: 'number', rerender: true })}
         ${campo('pv.max', { rotulo: 'Máximo', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
@@ -93,7 +71,7 @@ export function abaCombate() {
       <h2>CA, iniciativa e deslocamento</h2>
       <div class="grade-3 estatisticas">
         <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
-        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">${ic('dado')}</button></small></div>
+        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa</small></div>
         <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
       </div>
       ${chipsCA()}
@@ -111,13 +89,6 @@ export function abaCombate() {
       </details>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
-        <div class="campo"><span>Pontos de inspiração</span>
-          <div class="contador">
-            <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
-            ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric', aria: 'Pontos de inspiração' })}
-            <button class="icone" data-acao="inspiracao" data-delta="1" aria-label="Ganhar inspiração">+</button>
-          </div>
-        </div>
       </div>
       <h3>Dados de vida usados</h3>
       <ul class="lista-dv">${ficha.classes.map((c, i) => `
@@ -129,16 +100,6 @@ export function abaCombate() {
       </ul>
     </section>
 
-    <section class="cartao">
-      <h2>Descanso</h2>
-      <div class="botoes">
-        <button class="botao" data-acao="descanso-curto">Descanso curto</button>
-        <button class="botao destaque" data-acao="descanso-longo">Descanso longo</button>
-      </div>
-    </section>
-
-    ${cartaoEstado()}
-    ${cartaoEfeitos()}
     ${cartaoRecursos()}
 
     <section class="cartao">

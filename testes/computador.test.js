@@ -1,6 +1,7 @@
 // Testes da tela de computador: contas das colunas (js/ui/colunas.js) e colunas fixas (js/abas/lados.js).
 import './apoio/fetch-local.js';
 import './apoio/dom-minimo.js';
+import './apoio/armazenamento-falso.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { quantasColunas, distribuir } from '../js/ui/colunas.js';
@@ -40,9 +41,9 @@ test('coluna de estado: não repete o que a aba já mostra no meio', () => {
   const f = normalizar({ nome: 'Teste', classes: [{ classe: 'mago', nivel: 5, conj: 'completa', atrConj: 'int' }], recursos: [{ nome: 'Portento', max: 2 }] });
   definirFicha(f);
   assert.ok(ladoEstado('itens').includes('Espaços de magia') && ladoEstado('itens').includes('Portento'));
-  assert.ok(!ladoEstado('magias').includes('Espaços de magia'));
+  assert.ok(ladoEstado('magias').includes('Espaços de magia'), 'a aba Magias só ajusta os totais');
   assert.ok(!ladoEstado('combate').includes('Portento'));
-  assert.ok(!ladoEstado('combate').includes('data-acao="condicao"'));
+  assert.ok(!ladoEstado('mesa').includes('data-acao="condicao"'));
 });
 
 test('aba Mesa continua com PV, números, espaços e recursos', () => {
