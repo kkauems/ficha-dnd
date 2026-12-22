@@ -274,12 +274,36 @@ export function salvarAgora(ficha) {
   clearTimeout(timer);
   if (!ficha.id) ficha.id = novoId();
   if (!gravar(chavePersonagem(ficha.id), ficha)) return;
+  entrarNaLista(ficha.id);
+  avisarMudanca(ficha.id);
+}
+
+function entrarNaLista(id) {
   const ids = lerJSON(CHAVE_INDICE);
   const lista = Array.isArray(ids) ? ids : [];
-  if (!lista.includes(ficha.id)) {
-    lista.push(ficha.id);
+  if (!lista.includes(id)) {
+    lista.push(id);
     gravar(CHAVE_INDICE, lista);
   }
+}
+
+/** Avisa a sincronização com a nuvem (js/nuvem) que esta ficha mudou ou saiu da lista. */
+function avisarMudanca(id) {
+  if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('ficha-gravada', { detail: id }));
+}
+
+export const idsPersonagens = idsSalvos;
+export const lerTextoPersonagem = (id) => localStorage.getItem(chavePersonagem(id));
+
+/** Grava o texto de uma ficha vinda da nuvem, sem avisar a sincronização. */
+export function gravarTextoPersonagem(id, texto) {
+  if (gravar(chavePersonagem(id), texto)) entrarNaLista(id);
+}
+
+export function apagarPersonagemLocal(id) {
+  const ids = lerJSON(CHAVE_INDICE) || [];
+  gravar(CHAVE_INDICE, ids.filter((x) => x !== id));
+  localStorage.removeItem(chavePersonagem(id));
 }
 
 /** Guarda um personagem novo (com id novo) no fim da lista. */
@@ -297,6 +321,7 @@ export function excluirPersonagem(id) {
   gravar(CHAVE_INDICE, ids.filter((x) => x !== id));
   localStorage.removeItem(chavePersonagem(id));
   localStorage.removeItem(chaveBackup(id));
+  avisarMudanca(id);
   return pos;
 }
 
@@ -307,6 +332,7 @@ export function restaurarPersonagem(ficha, pos, backup) {
   ids.splice(pos < 0 ? ids.length : pos, 0, ficha.id);
   gravar(CHAVE_INDICE, ids);
   if (backup) localStorage.setItem(chaveBackup(ficha.id), backup);
+  avisarMudanca(ficha.id);
 }
 
 export function lerBackup(id) {

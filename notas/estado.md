@@ -48,6 +48,11 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 
 - Descrições dos antecedentes (22/12/2026, ficha-v111): 13 resumos próprios em data/descricoes-regras.json (`antecedente:Nome`), `descricaoAntecedente(nome)` em js/dados/descricoes-regras.js; aparecem no cartão da aba Ficha (ao sair do campo Antecedente) e no passo Antecedente do guia. Teste em tabelas.test.js (143 passando). Antecedentes novos do Livro do Jogador: acrescentar a chave no JSON.
 
+## Conta Google e sincronização (22/12/2026, ficha-v113)
+- Login Google opcional + fichas no Firestore (plano Spark, sem Storage). Código em `js/nuvem/`: config (chaves do projeto; vazio = recurso escondido), sincronia (regras puras, testadas em testes/nuvem.test.js), firebase (SDK de js/vendor/firebase.js, carregado só se a pessoa já entrou; login por popup, com redirect de reserva), conta (estado, gatilhos), ui (cartão nos Ajustes). Regras de acesso em `firestore.rules` (colar no console). Nuvem: `users/{uid}/fichas/{id}` = {dados (texto JSON), rev, excluido, nome, em}.
+- Conflito: a versão do aparelho fica e a da nuvem vira ficha "(cópia da nuvem)". Excluir propaga só se a outra ponta não mudou a ficha. Trocar de conta no mesmo aparelho pede confirmação. Apagar conta apaga fichas da nuvem e o login; fichas locais ficam.
+- Pendente: testar o login no app da tela de início do iPhone (popup em modo standalone); se falhar, plano B = Google Identity Services. Campanha do mestre e compartilhar por link não sincronizam. Ordem das fichas não sincroniza.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
