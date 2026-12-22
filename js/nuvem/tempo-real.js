@@ -123,6 +123,15 @@ export const mestre = {
     await lote.commit();
     return expira;
   },
+  /** O mapa (texto, vazio = sem mapa) e, junto, a imagem: um texto troca, '' apaga e undefined deixa a que está. */
+  async publicarMapa(q, s, dados, imagem) {
+    const em = Date.now();
+    const lote = V.writeBatch(q.db);
+    lote.set(sala(q, s.sala, 'estado', 'mapa'), { dono: q.uid, dados, em });
+    if (imagem) lote.set(sala(q, s.sala, 'imagens', 'mapa'), { nome: 'mapa', dados: imagem, para: ['todos'], em });
+    else if (imagem === '') lote.delete(sala(q, s.sala, 'imagens', 'mapa'));
+    await lote.commit();
+  },
   entrada: (q, s, aberta) => V.updateDoc(sala(q, s.sala), { entrada: aberta }),
   /** Tira o jogador, e ele não consegue voltar. */
   async remover(q, s, uid) {
@@ -157,8 +166,18 @@ export const jogador = {
     DA_PESSOA.filter((c) => c !== 'avisos').forEach((c) => lote.delete(sala(q, id, c, q.uid)));
     await lote.commit();
   },
-  /** aoEstado(texto, em) a cada mudança da mesa; aoSair() quando o mestre encerra ou tira a pessoa. */
-  ouvir(q, id, { aoEstado, aoSair, aoErro }) {
+  /** Texto da imagem que o mestre mostra, ou '' se ela já saiu. */
+  async imagem(q, id, nome) {
+    try {
+      const d = await V.getDoc(sala(q, id, 'imagens', nome));
+      return d.exists() ? String(d.data().dados || '') : '';
+    } catch (e) {
+      if (e.code === 'permission-denied') return '';
+      throw e;
+    }
+  },
+  /** aoEstado(texto, em) a cada mudança da mesa; aoMapa(texto) a cada mudança do mapa; aoSair() quando o mestre encerra ou tira a pessoa. */
+  ouvir(q, id, { aoEstado, aoMapa, aoSair, aoErro }) {
     let saiu = false;
     const sair = () => { if (!saiu) { saiu = true; parar.forEach((f) => f()); aoSair(); } };
     // Resposta só do cache não prova que o documento sumiu: espera a do servidor.
@@ -166,6 +185,7 @@ export const jogador = {
     const parar = [
       V.onSnapshot(sala(q, id, 'jogadores', q.uid), { includeMetadataChanges: true }, (d) => { if (!d.exists() && !d.metadata.fromCache) sair(); }, falhou),
       V.onSnapshot(sala(q, id, 'estado', 'mesa'), (d) => { if (d.exists()) aoEstado(String(d.data().dados || ''), Number(d.data().em) || 0); }, falhou),
+      V.onSnapshot(sala(q, id, 'estado', 'mapa'), (d) => { if (d.exists()) aoMapa(String(d.data().dados || '')); }, falhou),
     ];
     return () => parar.forEach((f) => f());
   },

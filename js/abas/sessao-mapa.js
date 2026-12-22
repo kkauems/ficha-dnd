@@ -1,0 +1,73 @@
+// Mapa na aba Sessão do jogador: o quadriculado do mestre, sem o que está na névoa. Dá para aproximar e ver nomes.
+import { htmlMapa } from '../mapa/desenho.js';
+import { registrar } from '../nucleo/acoes.js';
+import { desenhar } from '../nucleo/estado.js';
+import { $ } from '../nucleo/utilidades.js';
+import { lerPersonagem } from '../armazenamento.js';
+import { S } from '../sessao/jogador.js';
+import { MAPA, aoMudarMapa } from '../sessao/mapa-jogador.js';
+
+const ZOOM_MAX = 5;
+const est = { zoom: 1, nomes: false, x: 0, y: 0 };
+const minha = (x) => Boolean(x.conta) && x.conta === S.conta;
+
+function quadro() {
+  const { mapa, quem } = MAPA.dados;
+  const foto = lerPersonagem(S.dados.ficha)?.historia?.foto || '';
+  return htmlMapa(mapa, quem.map((x) => (minha(x) ? { ...x, nome: `${x.nome} (você)` } : x)), {
+    leitura: true, url: MAPA.url, zoom: est.zoom, vez: S.mesa?.emCombate ? S.mesa.vez : '', foto: (x) => (minha(x) ? foto : ''),
+  });
+}
+
+export function cartaoMapaSessao() {
+  if (!MAPA.dados) return '';
+  queueMicrotask(voltarRolagem); // depois que a aba entra na página
+  return `
+    <section class="cartao larga sv-mapa ${est.nomes ? 'com-nomes' : ''}">
+      <h2>Mapa <small>cada quadrado vale 1,5 m</small></h2>
+      ${quadro()}
+      <div class="sv-mapa-barra">
+        <button type="button" class="botao pequeno" data-acao="sessao-mapa-nomes" aria-pressed="${est.nomes}">Nomes</button>
+        <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="menos" aria-label="Afastar" ${est.zoom <= 1 ? 'disabled' : ''}>−</button>
+        <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="mais" aria-label="Aproximar" ${est.zoom >= ZOOM_MAX ? 'disabled' : ''}>+</button>
+      </div>
+    </section>`;
+}
+
+const area = () => $('.sv-mapa .mapa-area');
+function voltarRolagem() {
+  const a = area();
+  if (a) { a.scrollLeft = est.x; a.scrollTop = est.y; }
+}
+document.addEventListener('scroll', (ev) => {
+  if (ev.target === area()) Object.assign(est, { x: ev.target.scrollLeft, y: ev.target.scrollTop });
+}, true);
+
+/** Troca só o quadro, para quem está arrastando o mapa com o dedo não perder o lugar. */
+aoMudarMapa(() => {
+  const a = area();
+  if (!a || !MAPA.dados) { if (S.fase === 'dentro' && $('.sv-placar')) desenhar(); return; }
+  const novo = document.createRange().createContextualFragment(quadro()).firstElementChild;
+  const [velha, nova] = [$('.mapa-fundo', a), $('.mapa-fundo', novo)];
+  if (velha && nova && velha.src === nova.src) nova.replaceWith(velha); // a mesma imagem não pisca
+  a.style.cssText = novo.style.cssText;
+  a.replaceChildren(...novo.children);
+});
+
+registrar('sessao-mapa-nomes', () => { est.nomes = !est.nomes; desenhar(); });
+registrar('sessao-mapa-zoom', (alvo) => {
+  const a = area();
+  const { mapa, quem } = MAPA.dados;
+  const antes = est.zoom;
+  est.zoom = Math.min(ZOOM_MAX, Math.max(1, antes * (alvo.dataset.v === 'mais' ? 1.5 : 1 / 1.5)));
+  if (est.zoom < 1.1) est.zoom = 1;
+  // Partindo do mapa inteiro, aproxima na própria peça; depois, mantém o centro.
+  const eu = antes === 1 && mapa.pecas[quem.find(minha)?.uid];
+  const { width, height } = $('.mapa-quadro', a).getBoundingClientRect();
+  const [fx, fy] = eu ? [(eu[0] + eu[2] / 2) / mapa.col, (eu[1] + eu[2] / 2) / mapa.lin] : [(a.scrollLeft + a.clientWidth / 2) / width, (a.scrollTop + a.clientHeight / 2) / height];
+  desenhar();
+  const n = $('.sv-mapa .mapa-quadro').getBoundingClientRect();
+  const b = area();
+  Object.assign(est, { x: fx * n.width - b.clientWidth / 2, y: fy * n.height - b.clientHeight / 2 });
+  voltarRolagem();
+});
