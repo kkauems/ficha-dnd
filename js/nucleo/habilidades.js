@@ -22,7 +22,7 @@ const base = (nome) => String(nome).replace(/\s*\(.*\)\s*$/, '').trim();
 /** { tipo, recarga, resumo, usos? } de uma habilidade pelo nome (usos: fórmula de js/nucleo/usos.js); sem registro vale passiva sem resumo. */
 export function infoHabilidade(nome) {
   const n = base(nome);
-  const r = HABILIDADES[n];
+  const r = HABILIDADES[nome] || HABILIDADES[n]; // o nome inteiro primeiro: "Aproveitar o Poder Divino (clérigo)"
   if (r) return { tipo: r[0], recarga: r[1], resumo: r[2], usos: r[3] || '' };
   if (/^Canalizar Divindade:/.test(n)) return { tipo: 'A', recarga: 'cl', resumo: 'Opção de Canalizar Divindade.' };
   if (/^Característica d/.test(n)) return { tipo: 'M', recarga: '', resumo: 'Você ganha a característica da sua subclasse neste nível.' };
