@@ -37,7 +37,7 @@ exports.roteiro = async (nome, passos) => {
     p.setDefaultTimeout(T);
     p.on('pageerror', (e) => erros.push(`${quem}: ${e.message}`));
     // Gravação negada e queda de internet são parte do roteiro e o navegador as mostra no console.
-    p.on('console', (m) => { if (m.type() === 'error' && !/403|ERR_INTERNET_DISCONNECTED|Could not reach Cloud Firestore|permission/i.test(m.text())) erros.push(`${quem}: ${m.text()}`); });
+    p.on('console', (m) => { if (m.type() === 'error' && !/403|ERR_INTERNET_DISCONNECTED|ERR_TUNNEL_CONNECTION_FAILED|RPC_ERROR|Could not reach Cloud Firestore|permission/i.test(m.text())) erros.push(`${quem}: ${m.text()}`); });
     await p.addInitScript((x) => { globalThis.PROJETO_TESTE = x; }, projeto);
     if (antes) await p.addInitScript(antes.fn, antes.arg);
     await p.goto(APP);
@@ -75,6 +75,11 @@ exports.roteiro = async (nome, passos) => {
     process.exitCode = 1;
   } finally { await b.close(); }
 };
+const NUVEM = /127\.0\.0\.1:(8085|9099)/;
+const piscar = async (ctx) => { await ctx.setOffline(true); await ctx.setOffline(false); };
+/** Sem internet com o app podendo ser reaberto (como o instalado): só a nuvem some. `x` = { p, ctx }. */
+exports.nuvemFora = async ({ ctx }) => { await ctx.route(NUVEM, (rota) => rota.abort('internetdisconnected')); await piscar(ctx); };
+exports.nuvemVolta = async ({ ctx }) => { await ctx.unroute(NUVEM); await piscar(ctx); };
 /** O app vai para o fundo do celular: o que esperava para ir à nuvem vai na hora. */
 exports.irParaOFundo = (p) => p.evaluate(() => {
   const ver = (value) => Object.defineProperty(document, 'visibilityState', { value, configurable: true });

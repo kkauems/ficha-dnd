@@ -9,6 +9,7 @@ export function criarMinhas(chave) {
   let lista = [];
   let respostas = []; // aos pedidos do mestre: { id, f, v, n, k }
   let enviado = {};
+  let confirmado = {}; // o que o servidor já recebeu: sem internet, a gravação espera, e o app pode fechar antes
   let timer = null;
 
   const textos = () => ({ mesa: textoDas(lista, false), segredos: textoDas(lista, true, respostas) });
@@ -20,11 +21,18 @@ export function criarMinhas(chave) {
     const mudou = Object.fromEntries(Object.entries(agora).filter(([k, v]) => v !== enviado[k]));
     if (!Object.keys(mudou).length) return;
     enviado = agora;
-    try { await sessao.enviar(mudou); } catch { enviado = {}; } // vai junto com a próxima
+    const daqui = sessao;
+    try {
+      await daqui.enviar(mudou);
+      if (sessao !== daqui) return;
+      confirmado = { ...confirmado, ...mudou };
+      guardar();
+    } catch { enviado = {}; } // vai junto com a próxima
   }
+  const guardar = () => localStorage.setItem(chave, JSON.stringify({ sala: sessao.sala, lista, respostas, confirmado }));
   function mudar(nova) {
     lista = nova.slice(0, 30);
-    localStorage.setItem(chave, JSON.stringify({ sala: sessao.sala, lista, respostas }));
+    guardar();
     clearTimeout(timer);
     timer = setTimeout(enviar, ESPERA);
   }
@@ -40,7 +48,9 @@ export function criarMinhas(chave) {
       const daqui = g?.sala === nova.sala;
       lista = daqui && Array.isArray(g.lista) ? g.lista : [];
       respostas = daqui && Array.isArray(g.respostas) ? g.respostas : [];
-      enviado = textos();
+      confirmado = (daqui && g.confirmado) || textos();
+      enviado = { ...confirmado };
+      enviar(); // o que ficou sem chegar ao servidor da outra vez
     },
     fechar() {
       clearTimeout(timer);
@@ -48,6 +58,7 @@ export function criarMinhas(chave) {
       sessao = null;
       lista = [];
       respostas = [];
+      confirmado = {};
       localStorage.removeItem(chave);
     },
     nova: (r, secreta) => mudar([{ ...novaRolagem(r), s: secreta }, ...lista]),

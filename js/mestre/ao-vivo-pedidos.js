@@ -50,9 +50,11 @@ export function pedir(para, base) {
   redesenhar();
 }
 
-/** Quem acabou de entrar recebe o que já foi mostrado à mesa toda. */
+/** Quem entrou recebe o que é dele: o que foi mostrado à mesa toda e o que foi mandado sem chegar (mestre sem
+ *  internet que fechou o app antes de ela voltar). */
 export function entraram(contas) {
-  if (pistasMostradas().some((p) => p.para === 'todos')) contas.forEach(mandar);
+  const todos = pistasMostradas().some((p) => p.para === 'todos');
+  contas.filter((c) => todos || pedidos().some((p) => p.conta === c) || pistasMostradas().some((p) => ve(p, c))).forEach(mandar);
 }
 
 /** Mostra uma carta ou pista. para: 'todos' ou [contas]; imagem: data URL JPEG ou ''. Devolve false se não foi. */
