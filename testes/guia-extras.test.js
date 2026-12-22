@@ -53,3 +53,15 @@ test('CA inicial: armadura e escudo do kit, ou sem armadura', () => {
   assert.equal(calcularCA('monge', [], mod), 14); // 10 + DES + SAB
   assert.equal(calcularCA('mago', [], mod), 13);
 });
+
+test('guia de criação: Cavaleiro e Trapaceiro Arcano escolhem magias da lista de mago', async () => {
+  const { listaDeMagias, conjuracaoDe } = await import('../js/personagens/guia-extras.js');
+  const g = { classe: 'guerreiro', subclasse: 'cavaleiro-arcano' };
+  assert.equal(listaDeMagias(g), 'mago');
+  assert.equal(listaDeMagias({ classe: 'guerreiro', subclasse: 'campeao' }), 'guerreiro');
+  const { id, c } = conjuracaoDe(g, classePorId('guerreiro'));
+  assert.equal(id, 'cavaleiro-arcano');
+  assert.deepEqual(limitesMagia(conj(id), c, 3, 0), { truques: 2, magias: 3, circulo: 1, modo: 'conhecidas' });
+  assert.deepEqual(limitesMagia(conj('trapaceiro-arcano'), { ...c }, 7, 0), { truques: 3, magias: 5, circulo: 2, modo: 'conhecidas' });
+  assert.equal(limitesMagia(conj(id), c, 2, 0).magias, 0, 'antes do nível 3 não há magias');
+});

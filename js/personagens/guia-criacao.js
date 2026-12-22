@@ -2,11 +2,11 @@
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
-import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
+import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { incluirMagia } from '../magias/seletor.js';
-import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
+import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, listaDeMagias, conjuracaoDe, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -54,8 +54,8 @@ function passos() {
 }
 
 function limites() {
-  const c = classePorId(g.classe);
-  return limitesMagia(dados.find((d) => d.tipo === 'conjuracao' && d.id === g.classe), c, g.nivel, modificador(valorFinal(c?.atrConj || 'int')));
+  const { id, c } = conjuracaoDe(g, classePorId(g.classe));
+  return limitesMagia(dados.find((d) => d.tipo === 'conjuracao' && d.id === id), c, g.nivel, modificador(valorFinal(c?.atrConj || 'int')));
 }
 
 /** Mantém as escolhas coerentes quando algo anterior muda (classe, nível, atributos). */
@@ -68,7 +68,7 @@ function ajustar() {
   }
   if (g.subclasse && (g.nivel < nivelSubclasse(g.classe) || !subclassesDe(g.classe).some((x) => x.id === g.subclasse))) g.subclasse = '';
   const lim = limites();
-  const ok = new Set(magiasDisponiveis(g.classe, lim.circulo).map((m) => m.id));
+  const ok = new Set(magiasDisponiveis(listaDeMagias(g), lim.circulo).map((m) => m.id));
   const nv = (id) => MAGIAS.find((m) => m.id === id)?.nivel;
   let t = 0;
   let m = 0;
@@ -207,6 +207,7 @@ function terminar() {
   ficha.racaBonusAplicado = g.racaId;
   c.nivel = g.nivel;
   if (g.subclasse) c.subclasse = g.subclasse;
+  aplicarSubclasseConjuradora(c);
   ficha.antecedente = g.antecedente;
   for (const id of [...periciasAnt(), ...g.pericias]) ficha.pericias[id] = 1;
   const ant = dadosAnt();

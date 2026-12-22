@@ -75,3 +75,17 @@ test('PDF inclui talentos raciais, ferramentas e origem do Guia de Xanathar', as
   const html = htmlImpressao();
   for (const s of ['Sorte Abundante', 'nota-talento', 'Suprimentos de alquimista', 'nota-ferr', 'Origem do personagem', 'Pais:', 'Você nunca os conheceu', 'nota-origem']) assert.ok(html.includes(s), s);
 });
+
+test('PDF inclui tempo livre e treinamento só quando a ficha tem registros', async () => {
+  const { novaAtividade, novoTreino } = await import('../js/nucleo/origens.js');
+  const f = fichaNova();
+  definirFicha(f);
+  const vazio = htmlImpressao();
+  assert.ok(!vazio.includes('>Tempo livre<') && !vazio.includes('>Treinamento<'));
+  const a = novaAtividade(f, 'pesquisa', '2026-12-22');
+  a.dias = 3; a.resultado = 'resultado-tl';
+  const t = novoTreino(f, 'Élfico', 250, 1);
+  t.dias = 10;
+  const html = htmlImpressao();
+  for (const s of ['Tempo livre', 'Pesquisa', '3 d', 'resultado-tl', 'Treinamento', 'Élfico', '10/250 d']) assert.ok(html.includes(s), s);
+});

@@ -38,3 +38,10 @@ test('Magia Drow: Fogo das Fadas no nível 3 e Escuridão no 5, uma vez por desc
   assert.deepEqual(d.map((r) => r.min), [3, 5]);
   for (const r of d) assert.equal(r.max(), 1);
 });
+
+test('variantes usam as sugestões do antecedente de origem', async () => {
+  const { sugestoesDoAntecedente } = await import('../js/nucleo/personalidade.js');
+  assert.equal(sugestoesDoAntecedente('Pirata').antecedente, 'Marinheiro');
+  assert.equal(sugestoesDoAntecedente('espião').antecedente, 'Criminoso');
+  assert.equal(sugestoesDoAntecedente('Cavaleiro').antecedente, 'Nobre');
+});
