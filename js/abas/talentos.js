@@ -1,11 +1,12 @@
-// Talentos (Livro do Jogador e raciais do Guia de Xanathar) na aba Características: lista, janela de escolher e escolha do bônus (atributo, perícia).
+// Talentos (Livro do Jogador, raciais do Guia de Xanathar e do Caldeirão de Tasha) na aba Características: lista, janela de escolher e escolha do bônus (atributo, perícia).
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
-import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
+import { LIVROS, filtrarFontes, livroLigado } from '../nucleo/fontes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { toast } from '../interface.js';
+import { usosHab } from './habilidades-usos.js';
 import {
   TALENTOS, talentoPorId, bloqueioTalento, adicionarTalento, definirAtrTalento, definirPericiaTalento, removerTalento,
 } from '../nucleo/talentos.js';
@@ -20,9 +21,13 @@ function opcoes(acao, uid, ids, atual, nome) {
     </div>`;
 }
 
-/** Cartão "Talentos raciais" da aba Características. */
+/** "Livro do Jogador, Guia de Xanathar e Caldeirão de Tasha": os livros ligados que têm talentos. */
+const livrosDosTalentos = () => new Intl.ListFormat('pt-BR').format(
+  ['Livro do Jogador', ...LIVROS.map((l) => l.fonte).filter((f) => livroLigado(f) && TALENTOS.some((t) => t.fonte === f))]);
+const chaveDoTalento = (id) => `talento|${id}`;
+
+/** Cartão "Talentos" da aba Características. */
 export function cartaoTalentos() {
-  if (!mostrarCartao('Guia de Xanathar', ficha.talentos.length)) return '';
   const itens = ficha.talentos.map((x, i) => {
     const t = talentoPorId(x.id);
     if (!t) return '';
@@ -36,12 +41,13 @@ export function cartaoTalentos() {
         <p class="hab-resumo nota">${esc(t.resumo)}</p>
         ${t.atr ? opcoes('talento-atr', x.uid, t.atr, x.atr, 'Atributo aumentado') : ''}
         ${t.pericias ? opcoes('talento-pericia', x.uid, t.pericias, x.pericia, 'Perícia') : ''}
+        ${usosHab(chaveDoTalento(t.id), t.nome, '', 'Talento', '')}
         <textarea data-campo="talentos.${i}.nota" rows="2" placeholder="Anotações (escolhas, dados do livro...)">${esc(x.nota)}</textarea>
       </li>`;
   }).join('');
   return `
     <section class="cartao">
-      <h2>Talentos <small>Livro do Jogador e Guia de Xanathar</small></h2>
+      <h2>Talentos <small>${esc(livrosDosTalentos())}</small></h2>
       <ul class="lista-magias">${itens || '<li class="vazio">Nenhum talento. O bônus de atributo é somado ao escolher o atributo.</li>'}</ul>
       <button class="botao largo" data-acao="abrir-talentos">+ Escolher talento</button>
     </section>`;
@@ -54,7 +60,7 @@ registrarLista('talento', (confere) => {
 });
 
 registrar('abrir-talentos', () => abrirEscolha('talento', {
-  titulo: 'Talento', sub: 'Livro do Jogador e Guia de Xanathar. Pré-requisito de raça bloqueia; os outros pré-requisitos ficam por sua conta.',
+  titulo: 'Talento', sub: `${livrosDosTalentos()}. Pré-requisito de raça bloqueia; os outros pré-requisitos ficam por sua conta.`,
 }));
 registrar('es-talento', (alvo) => {
   const x = adicionarTalento(ficha, alvo.dataset.id);
@@ -73,7 +79,9 @@ registrar('talento-pericia', (alvo) => {
   if (definirPericiaTalento(ficha, alvo.dataset.uid, x?.pericia === alvo.dataset.id ? '' : alvo.dataset.id)) { salvarAgora(ficha); desenhar(); }
 });
 registrar('talento-remover', (alvo) => {
+  const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
   removerTalento(ficha, alvo.dataset.uid);
+  if (x) ficha.recursos = ficha.recursos.filter((r) => r.hab !== chaveDoTalento(x.id)); // os usos saem junto
   salvarAgora(ficha);
   desenhar();
 });
