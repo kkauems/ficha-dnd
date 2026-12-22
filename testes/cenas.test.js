@@ -37,6 +37,17 @@ test('a cena atual é a primeira não feita e a ordem muda sem sair da lista', (
   assert.equal(cenaAtual(s).uid, 'c');
 });
 
+test('trocar de mapa no meio do combate não revela quem estava na névoa', () => {
+  const c = camp();
+  abrirMapaDaCena(c, cenaPorUid(c, 'b'));
+  ligarNevoa(c.combate.mapa);
+  c.combate.lista.push({ uid: 'm1', tipo: 'mon', nome: 'Espreitador' });
+  c.combate.mapa.pecas.m1 = [5, 5, 1];
+  c.combate.vez = 'm1';
+  abrirMapaDaCena(c, cenaPorUid(c, 'c'));
+  assert.equal(c.combate.lista[0].oculto, true);
+});
+
 test('trocar de mapa guarda na cena o que foi revelado, e a mesa lembra de que cena veio', () => {
   const c = camp();
   assert.equal(abrirMapaDaCena(c, cenaPorUid(c, 'a')), false);

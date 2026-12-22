@@ -1,6 +1,7 @@
 // Contas das cenas preparadas: ordem, cena atual, mapa guardado em cada cena e imagens em uso. Sem DOM.
 
 import { normalizarMapa } from '../mapa/regras.js';
+import { naNevoa } from '../sessao/mapa.js';
 
 const copia = (m) => normalizarMapa(structuredClone(m));
 
@@ -23,10 +24,17 @@ export function guardarMapaDaCena(camp) {
   const cena = mapa?.cena && cenaPorUid(camp, mapa.cena);
   if (cena) cena.mapa = copia(mapa);
 }
+/** No meio do combate, quem estava na névoa do mapa que sai continua escondido dos jogadores no próximo. */
+function esconderOsDaNevoa({ mapa, vez, lista }) {
+  if (!mapa || !vez) return;
+  for (const x of lista) if (naNevoa(mapa, x)) x.oculto = true;
+}
+
 /** Põe na mesa o mapa de uma cena. O que estava lá e era de outra cena já ficou guardado nela. */
 export function abrirMapaDaCena(camp, cena) {
   if (!cena?.mapa || camp.combate.mapa?.cena === cena.uid) return Boolean(cena?.mapa);
   guardarMapaDaCena(camp);
+  esconderOsDaNevoa(camp.combate);
   camp.combate.mapa = { ...copia(cena.mapa), cena: cena.uid };
   return true;
 }
