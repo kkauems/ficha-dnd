@@ -16,6 +16,7 @@ import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 import { listaMonstros } from './lista-monstros.js';
 import { htmlEnvio, htmlLado } from './ficha-enviada.js';
+import { htmlUsos } from './usos.js';
 import { criaturaDe, botaoEditarDaLista } from './editar-combatente.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
 
@@ -129,6 +130,7 @@ export function desenharFolha() {
         </div>
         ${x.pv < x.pvMax ? '<button type="button" class="link m-espaco" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}` : ''}
       ${pj ? `<p class="dica m-info">${vivo ? `${linhaAoVivo(vivo)}, da ficha do jogador, ao vivo.` : 'Os PV do personagem ficam com o jogador, na ficha dele.'}</p>${htmlPvDoJogador(x.ref, 'm-pv-linha')}` : ''}
+      ${htmlUsos(x)}
       <h3 class="pers-secao">Condições</h3>
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
       ${pj ? '' : htmlLado(x)}

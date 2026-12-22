@@ -983,5 +983,11 @@
 "Criatura atualizada": "Creature updated",
 "Criatura atualizada e guardada na sua lista": "Creature updated and saved to your list",
 "Cópia guardada na sua lista": "Copy saved to your list",
-"Não consegui carregar a ficha desta criatura. Tente de novo.": "Couldn't load this creature's stat block. Try again."
+"Não consegui carregar a ficha desta criatura. Tente de novo.": "Couldn't load this creature's stat block. Try again.",
+"Contador de usos (opcional)": "Use counter (optional)",
+"Sem contador": "No counter",
+"Habilidade ou item": "Feature or item",
+"+ Contador de usos": "+ Use counter",
+"Ex.: Fúria": "E.g.: Rage",
+"# de # usos": "# of # uses"
 }
