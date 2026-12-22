@@ -11,6 +11,7 @@ import { campo, selecao } from '../nucleo/campos.js';
 import { caracteristicasClasse } from './caracteristicas.js';
 import { cartaoRaca } from './raca.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
+import { conviteTour } from '../ui/tour.js';
 
 export function abaFicha() {
   const atributos = ATRIBUTOS.map((a) => `
@@ -32,6 +33,8 @@ export function abaFicha() {
     </li>`).join('');
 
   return `
+    ${conviteTour()}
+
     <section class="cartao">
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}

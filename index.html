@@ -366,6 +366,23 @@
     </form>
   </dialog>
 
+  <dialog id="tour" class="folha" aria-labelledby="tr-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="tr-titulo" tabindex="-1">Primeiros passos</h2>
+          <p class="dica" id="tr-passo"></p>
+        </div>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="tr-corpo"></div>
+      <div class="botoes" id="tr-rodape">
+        <button type="button" class="botao" data-acao="tour-voltar">Voltar</button>
+        <button type="button" class="botao destaque" id="tr-proximo" data-acao="tour-proximo">Avançar</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="nivel" class="folha alta" aria-labelledby="nv-h">
     <form method="dialog">
       <div class="sel-cabecalho">

@@ -27,7 +27,7 @@ if (!navigator.serviceWorker?.controller) {
     'recorte', 'mestre/painel', 'mestre/cartao-convite', 'mestre/mapa', 'mapa/desenho', 'mestre/mapa-gestos',
     'mestre/registro', 'mestre/pedidos-folha', 'mestre/entregas-folha', 'mestre/atalhos', 'mestre/conta',
     'mestre/eventos', 'mestre/campanha', 'abas/acessibilidade', 'mestre/grupo', 'mestre/busca', 'abas/ficha',
-    'dados/descricoes-regras', 'abas/raca', 'abas/pericias', 'abas/ferramentas', 'nucleo/ferramentas',
+    'dados/descricoes-regras', 'abas/raca', 'ui/tour', 'abas/pericias', 'abas/ferramentas', 'nucleo/ferramentas',
     'abas/combate', 'combate/condicoes', 'combate/bonus-recebido', 'combate/descansos', 'abas/magias',
     'magias/descricao', 'dados-rolagem/bandeja', 'pdf/gerar', 'pdf/preparar', 'pdf/html', 'pdf/extras',
     'nucleo/origens', 'pdf/paginas', 'ui/folhas', 'ui/ordem', 'ui/cartoes', 'ui/organizar', 'ui/atualizacao',
