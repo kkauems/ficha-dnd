@@ -3,6 +3,7 @@
 import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { carregarDados } from '../dados/carregar.js';
+import { magiaPorId } from '../nucleo/catalogo.js';
 import { $, esc, semAcento, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
@@ -10,6 +11,7 @@ import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
 import { entradaDe, escolhido, fora } from './entradas.js';
 import { aplicarComAviso } from './area.js';
+import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 
 export function abrirFolha(f) {
   M.folha = f;
@@ -36,6 +38,15 @@ export const htmlAtaques = (m) => (m.at.length || m.lend ? `
         <ul class="m-ataques">${m.at.map((a) => `<li><b>${esc(a.n)}</b>${a.r ? ` (recarga ${a.r})` : ''}: ${[a.a != null ? `${a.a >= 0 ? '+' : ''}${a.a} para acertar` : '', a.cd ? `CD ${a.cd}` : '', a.d ? esc(a.d) : ''].filter(Boolean).join(', ')}</li>`).join('')}</ul>
         ${m.lend ? '<p class="dica">Tem ações lendárias.</p>' : ''}` : '');
 
+/** Os ataques em resumo ou a ficha inteira, com o botão que troca. */
+export function htmlFicha(m, resumo = '') {
+  const x = fichaDe(m);
+  if (!x) carregarFichas().then((chegou) => chegou && redesenhar());
+  const troca = `<button type="button" class="link" data-m="ver-ficha">${M.verFicha ? 'Resumir ficha' : 'Ver ficha completa'}</button>`;
+  if (x && M.verFicha) return `${troca}${htmlCriatura(x, { semNumeros: true, abrirMagia: true })}`;
+  return `${htmlAtaques(m)}${resumo}${x ? troca : ''}`;
+}
+
 function listaMonstros() {
   const termo = semAcento(M.folha.busca || '').trim();
   const achados = (M.monstros || []).filter((m) => !termo || semAcento(m.nome).includes(termo) || semAcento(m.en).includes(termo));
@@ -43,7 +54,8 @@ function listaMonstros() {
   if (!achados.length) return '<p class="dica">Nenhuma criatura com esse nome no SRD. Use "Inimigo à mão" abaixo, para um NPC ou qualquer outro.</p>';
   return `<ul class="lista-magias">${achados.slice(0, 60).map((m) => `
     <li class="sel-item">
-      <div class="sel-texto"><b>${esc(m.nome)}</b><small>ND ${fracao(m.nd)} · CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ${esc(m.tipo)}</small></div>
+      <div class="sel-texto"><b>${esc(m.nome)}</b><small>ND ${fracao(m.nd)} · CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ${esc(m.tipo)}</small>
+        <button type="button" class="link" data-m="ver-criatura" data-id="${m.id}" aria-label="Ver a ficha de ${esc(m.nome)}">Ver ficha</button></div>
       <button type="button" class="botao destaque" data-m="pegar-monstro" data-id="${m.id}" aria-label="Adicionar ${esc(m.nome)}">+</button>
     </li>`).join('')}</ul>${achados.length > 60 ? `<p class="dica">Mais ${achados.length - 60}: escreva mais do nome.</p>` : ''}`;
 }
@@ -119,20 +131,24 @@ function desenharFolha() {
       ${pj ? `<p class="dica m-info">${vivo ? `${linhaAoVivo(vivo)}, da ficha do jogador, ao vivo.` : 'Os PV do personagem ficam com o jogador, na ficha dele.'}</p>` : ''}
       <h3 class="pers-secao">Condições</h3>
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
-      ${m ? htmlAtaques(m) : ''}
+      ${m ? htmlFicha(m) : ''}
       ${htmlParaJogadores(x)}
       <button type="button" class="link perigo m-espaco" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>`;
   } else if (f.tipo === 'criatura') {
     const m = M.monstros?.find((mm) => mm.id === f.id);
     if (!m) return fecharFolha();
     titulo.textContent = m.nome;
+    const ficha = fichaDe(m);
+    if (!ficha) carregarFichas().then((chegou) => chegou && redesenhar());
     corpo.innerHTML = `
-      <p class="dica m-dados">CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ND ${fracao(m.nd)} · ${m.xp} XP · ${esc(m.tipo)}</p>
-      ${htmlAtaques(m)}
+      ${f.volta ? '<button type="button" class="link" data-m="voltar-lista">Voltar à lista</button>' : ''}
       <div class="m-qtd"><span>Quantos</span>
         <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
         <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
-      <button type="button" class="botao largo destaque" data-m="pegar-monstro" data-id="${m.id}">Pôr no combate</button>`;
+      <button type="button" class="botao largo destaque" data-m="pegar-monstro" data-id="${m.id}">${f.encontro ? 'Pôr no encontro' : 'Pôr no combate'}</button>
+      ${ficha ? htmlCriatura(ficha, { abrirMagia: true }) : `
+      <p class="dica m-espaco">CA ${m.ca} · PV ${m.pv} (${esc(m.dv)}) · ND ${fracao(m.nd)} · ${m.xp} XP · ${esc(m.tipo)}</p>
+      ${htmlAtaques(m)}`}`;
   } else if (f.tipo === 'texto') {
     titulo.textContent = f.titulo;
     corpo.innerHTML = f.html;
@@ -145,6 +161,12 @@ function desenharFolha() {
         <li class="sel-item"><div class="sel-texto"><b>${esc(x.nome || 'Sem nome')}</b><small>${esc(M.ctx.resumirFicha(x).classe)}</small></div>
         <button type="button" class="botao destaque" data-m="pegar-ficha" data-id="${x.id}" aria-label="Copiar ${esc(x.nome || 'ficha')}">+</button></li>`).join('')}</ul>`;
   }
+}
+
+/** Refaz a janela aberta e, na mesa do computador, a ficha ao lado. */
+function redesenhar() {
+  if (M.folha?.tipo === 'comb' || M.folha?.tipo === 'criatura') desenharFolha();
+  if (M.camp && M.larga && M.aba === 'combate') M.ctx.render();
 }
 
 let carregando = null;
@@ -169,6 +191,14 @@ acao('painel', (alvo, uid) => {
   M.sel = uid;
   M.ctx.render();
 });
+acao('ver-ficha', () => {
+  M.verFicha = !M.verFicha;
+  sessionStorage.setItem('ficha-dnd:mesa-ficha', M.verFicha ? 'completa' : 'resumo');
+  redesenhar();
+});
+acao('ver-magia', (alvo) => M.ctx.abrirMagia(magiaPorId.get(alvo.dataset.id)));
+acao('ver-criatura', (alvo) => abrirFolha({ ...M.folha, tipo: 'criatura', id: alvo.dataset.id, volta: true }));
+acao('voltar-lista', () => abrirFolha({ ...M.folha, tipo: 'monstro', volta: false }));
 acao('add-monstro', () => {
   abrirFolha({ tipo: 'monstro', busca: '', qtd: 1 });
   return carregarMonstros();

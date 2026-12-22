@@ -78,6 +78,8 @@ mkdir -p /tmp/srd && cd /tmp/srd
 for f in Spells Levels; do curl -sO https://raw.githubusercontent.com/5e-bits/5e-database/main/src/2014/en/5e-SRD-$f.json; done
 python3 ferramentas/gerar_srd.py /tmp/srd data
 python3 ferramentas/gerar_magias_extra.py /tmp/srd/5e-SRD-Spells.json data  # dano e descrições das magias
+python3 ferramentas/gerar_monstros.py /tmp/srd/5e-SRD-Monsters.json data/monstros.json  # lista curta das criaturas
+python3 ferramentas/gerar_fichas.py /tmp/srd/5e-SRD-Monsters.json data/monstros-fichas.json  # fichas completas em português
 ```
 
 ## Créditos
