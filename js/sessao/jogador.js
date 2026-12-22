@@ -11,6 +11,7 @@ import { DE_CAMPANHA } from '../nuvem/salas.js';
 import { resumoParaMestre } from '../personagens/lista.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
 import { esquecerMapa, receberMapa } from './mapa-jogador.js';
+import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } from './rolagens-jogador.js';
 
 const CHAVE = 'ficha-dnd:sessao'; // {codigo, sala, via, ficha, nome}
 const HASH = '#sessao=';
@@ -27,12 +28,13 @@ let timer = null;
 const guardar = (d) => (d ? localStorage.setItem(CHAVE, JSON.stringify(d)) : localStorage.removeItem(CHAVE));
 const guardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } };
 
+const naAba = () => abaAtual === 'sessao' && !Mestre.ativo();
 const ouvintes = [];
 export const aoMudarSessao = (fn) => ouvintes.push(fn);
 function mudou(parcial) {
   Object.assign(S, parcial);
   ouvintes.forEach((fn) => fn(S));
-  if (abaAtual === 'sessao' && !Mestre.ativo()) desenhar();
+  if (naAba()) desenhar();
 }
 
 function resumoDe(id) {
@@ -64,6 +66,7 @@ function limpar() {
   parar = null;
   ultimo = '';
   esquecerMapa();
+  esquecerRolagens();
   guardar(null);
 }
 function terminou() {
@@ -79,9 +82,15 @@ function receber(texto, em) {
   const trocou = mesa.vez && mesa.vez !== S.mesa?.vez;
   mudou({ mesa, em });
   const minha = minhaVez(mesa, S.conta) === 'agora';
-  if (abaAtual !== 'sessao' || Mestre.ativo()) { if (minha && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 }); }
+  if (!naAba()) { if (minha && antes !== 'agora') toast('É a sua vez!', 'aviso', { duracao: 5000 }); }
   else if (trocou) anunciar(minha ? 'É a sua vez' : `Vez de ${mesa.lista.find((x) => x.id === mesa.vez)?.nome || 'outra pessoa'}`);
 }
+
+aoMudarRolagens((novas) => {
+  if (!naAba()) return;
+  desenhar();
+  if (novas.length) anunciar(novas.join('. '));
+});
 
 async function conectar(dados) {
   const tr = await TR();
@@ -92,8 +101,10 @@ async function conectar(dados) {
   const completo = { ...dados, via: q.via };
   guardar(completo);
   parar?.();
+  abrirRolagens({ sala: dados.sala, conta: q.uid, ficha: () => S.dados?.ficha, enviar: (nome, textos) => tr.gravarRolagens(q, dados.sala, nome, textos) });
   parar = tr.jogador.ouvir(q, dados.sala, {
-    aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')), aoSair: terminou, aoErro: () => {},
+    aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')),
+    aoRolagens: receberRolagens, aoSair: terminou, aoErro: () => {},
   });
   mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
 }

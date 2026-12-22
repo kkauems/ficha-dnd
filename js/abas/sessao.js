@@ -2,7 +2,7 @@
 // A conexão fica em js/sessao/jogador.js; aqui só o desenho e os botões.
 import { CONDICOES } from '../regras.js';
 import * as Mestre from '../mestre.js';
-import { ficha, abaAtual, irPara } from '../nucleo/estado.js';
+import { ficha, abaAtual, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { sinal } from '../nucleo/sinais.js';
@@ -11,10 +11,14 @@ import { lerPersonagem } from '../armazenamento.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { S, entrar, sair, usarFichaAberta, voltar, aoMudarSessao } from '../sessao/jogador.js';
 import { ESTADOS, minhaVez } from '../sessao/publico.js';
+import { ROL } from '../sessao/rolagens-jogador.js';
+import { htmlRolagens } from '../sessao/rolagens.js';
+import { htmlQuemVe } from '../dados-rolagem/mesa.js';
 import { cartaoMapaSessao } from './sessao-mapa.js';
 import { cartaoCampanhas, cartaoConviteCampanha } from './sessao-campanhas.js';
 import { C } from '../sessao/campanhas.js';
 
+const POUCAS = 6; // rolagens à vista antes de "Ver mais"
 const nomeCond = (id) => CONDICOES.find((c) => c.id === id)?.nome || id;
 
 /** PV exatos ou, se o mestre preferiu, só o estado ("Ferido"). */
@@ -64,6 +68,19 @@ function placar(m) {
     ${minha === 'proximo' ? '<p class="dica">Você é o próximo.</p>' : ''}`;
 }
 
+/** As rolagens da mesa e quem vê as próximas da pessoa. */
+function rolagens() {
+  const quem = htmlQuemVe();
+  const n = ROL.lista.length;
+  return `
+    <section class="cartao">
+      <h2>Rolagens</h2>
+      ${n ? htmlRolagens(ROL.lista, { eu: S.conta, rotuloSecreta: 'só o mestre vê', quantas: ROL.todas ? n : POUCAS }) : '<p class="dica">O que cada um rolar no app aparece aqui, para a mesa toda.</p>'}
+      ${n > POUCAS ? `<button type="button" class="link" data-acao="sessao-rolagens" aria-expanded="${ROL.todas}">${ROL.todas ? 'Ver só as últimas' : `Ver mais ${n - POUCAS}`}</button>` : ''}
+      ${quem ? `<div class="tags rl-quem" id="sv-quem" role="group" aria-label="Quem vê as suas próximas rolagens">${quem}</div>` : ''}
+    </section>`;
+}
+
 export function abaSessao() {
   if (!nuvemConfigurada()) return '<section class="cartao"><h2>Sessão</h2><p class="dica">A sessão ao vivo precisa da nuvem, que não está configurada nesta cópia do app.</p></section>';
   const chamando = S.fase === 'fora' && C.lista.some((m) => C.abertas[m.sala]); // o mestre abriu a sessão: ela vem primeiro
@@ -93,6 +110,7 @@ function sessao(chamando) {
     </section>
     ${cartaoMapaSessao()}
     ${m?.lista.length ? `<section class="cartao"><h2>Ordem de iniciativa</h2><ol class="sv-lista">${m.lista.map((x) => linha(x, { vez: x.id === m.vez })).join('')}</ol></section>` : ''}
+    ${rolagens()}
     ${m ? `<section class="cartao"><h2>Quem está na sessão <small>${m.grupo.length}</small></h2><ul class="sv-lista">${m.grupo.map((x) => linha(x)).join('')}</ul></section>` : ''}
     <section class="cartao">
       <h2>Sua participação</h2>
@@ -105,6 +123,7 @@ function sessao(chamando) {
 registrar('sessao-entrar', () => entrar($('#sv-codigo')?.value));
 registrar('sessao-voltar', () => voltar());
 registrar('sessao-trocar', () => usarFichaAberta());
+registrar('sessao-rolagens', () => { ROL.todas = !ROL.todas; desenhar(); });
 registrar('sessao-abrir-aba', () => irPara('sessao'));
 registrar('sessao-sair', async () => {
   if (await confirmar({ titulo: 'Sair da sessão?', texto: 'O mestre deixa de ver a sua ficha ao vivo. Para voltar, use o código de novo.', botao: 'Sair' })) sair();

@@ -8,7 +8,8 @@ import { esvaziarCombate } from './combate.js';
 import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { abrirFolha, fecharFolha } from './folha.js';
 import { sessaoDaMesa } from './mesa.js';
-import { fatoNovo, houveCombate, mudarFatos, notarQuedas, textoDaRolagem, textoDoCombate, xpDoCombate } from './registro-texto.js';
+import { anotarRolagem } from './anotar-rolagem.js';
+import { fatoNovo, houveCombate, mudarFatos, notarQuedas, textoDoCombate, xpDoCombate } from './registro-texto.js';
 
 const umaLinha = (t) => t.trim().replace(/\s*\n\s*/g, '; ');
 const somar = (...partes) => partes.map(umaLinha).filter(Boolean).join('; ');
@@ -43,18 +44,7 @@ export function registrarCombate({ texto, saque = '', xp = 0 }) {
   return d;
 }
 
-/**
- * Guarda um 20 ou 1 natural no Diário de hoje; outra rolagem, ou uma secreta, não entra. Devolve o fato ou null.
- * Só salva: quem chama decide quando redesenhar.
- */
-export function anotarRolagem({ nome, titulo = '', natural, total, secreta = false }) {
-  if (!M.camp || secreta || (natural !== 20 && natural !== 1)) return null;
-  const d = sessaoDeHoje(true);
-  const fato = fatoNovo('rolagem', textoDaRolagem({ nome, titulo, natural, total }));
-  mudarFatos(d, [...d.fatos, fato]);
-  salvarCamp();
-  return fato;
-}
+export { anotarRolagem };
 
 const registroDoFato = (uid) => M.camp.diario.find((d) => d.fatos.some((f) => f.uid === uid));
 function tirarFato(uid) {

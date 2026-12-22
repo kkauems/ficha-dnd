@@ -26,7 +26,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
 
   await m.locator('[data-m="comecar"]').first().click();
   await ana.locator('.sv-mapa .mapa-peca').nth(2).waitFor();
-  assert.equal(await ana.locator('.sv-mapa .mapa-peca.pj.vez').getAttribute('aria-label'), 'Lia (você)');
+  assert.equal(await ana.locator('.sv-mapa .mapa-peca.pj.vez').getAttribute('aria-label'), 'Lia (você), na vez');
   assert.equal(await ana.locator('.sv-mapa button.mapa-peca').count(), 0);
   ok('com o combate, a jogadora vê as três peças, a dela marcada na vez, sem poder mexer');
 

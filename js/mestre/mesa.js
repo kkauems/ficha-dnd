@@ -14,6 +14,7 @@ import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
 import { htmlPainel } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
+import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
 import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
 
@@ -159,7 +160,7 @@ function mesa() {
       ${noMapa ? cartaoMapa(vez, x) : `
       <div class="mm-centro" data-rola="centro">
         ${cartaoGrade(vez, x)}
-        <div class="mm-dupla">${cartaoAoVivo()}${cartaoSessao()}${cartaoNotas()}</div>
+        <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
       </div>`}
       <section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
         ${x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
