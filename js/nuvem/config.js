@@ -3,10 +3,10 @@
 // Firestore (firestore.rules na raiz do repositório) e o login Google.
 // Enquanto `apiKey` estiver vazio, o app esconde a conta e funciona só neste aparelho.
 export const CONFIG_FIREBASE = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  appId: '',
+  apiKey: 'AIzaSyAT_sHBRpbyTJbNwfYdEf6eht_H7TnqmZY',
+  authDomain: 'ficha-dnd-3de4b.firebaseapp.com',
+  projectId: 'ficha-dnd-3de4b',
+  appId: '1:237091000986:web:25b9239f713558ebb04523',
 };
 
 export const nuvemConfigurada = () => Boolean(CONFIG_FIREBASE.apiKey && CONFIG_FIREBASE.projectId);
