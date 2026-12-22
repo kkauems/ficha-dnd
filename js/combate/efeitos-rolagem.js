@@ -57,5 +57,5 @@ export function consumirUmaVez(r) {
   const fim = [...new Set(usados)].map((u) => ficha.efeitos.find((e) => e.uid === u)).filter(Boolean).map((ef) => encerrarEfeito(ef));
   salvarAgora(ficha);
   desenhar();
-  if (fim.length) toast(fim.join(' '), 'info');
+  if (fim.length) toast(fim.join(' '), 'info', { essencial: true });
 }

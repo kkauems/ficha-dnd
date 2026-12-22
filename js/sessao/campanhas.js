@@ -71,7 +71,7 @@ async function falhou(m, e) {
   if (e.code === 'permission-denied') {
     C.lista = C.lista.filter((x) => x !== m);
     guardar();
-    toast(`A campanha ${m.nome} não recebe mais a sua ficha: o mestre encerrou o convite ou tirou você.`, 'info', { duracao: 7000 });
+    toast(`A campanha ${m.nome} não recebe mais a sua ficha: o mestre encerrou o convite ou tirou você.`, 'info', { duracao: 7000, essencial: true });
     return;
   }
   const { motivo } = await import('../nuvem/identidade.js');

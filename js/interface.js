@@ -42,13 +42,22 @@ document.addEventListener('close', (ev) => {
   else { try { el.hidePopover?.(); } catch { /* nada */ } document.body.appendChild(el); }
 }, true);
 
+export const deveMostrar = (tipo, botoes, essencial, semConfirmacoes) =>
+  !semConfirmacoes || tipo === 'erro' || tipo === 'aviso' || botoes > 0 || Boolean(essencial);
+
 /**
  * Mostra um aviso curto.
  * tipo: 'sucesso' | 'aviso' | 'erro' | 'info'
  * acao: { texto, aoClicar } para um botão como "Desfazer"; acoes: lista de vários botões.
+ * essencial: a informação só aparece neste aviso, que por isso não se desliga nos Ajustes.
  */
-export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao } = {}) {
+export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao, essencial } = {}) {
   const botoes = acoes || (acao ? [acao] : []);
+  // Ajustes: sem confirmações, sobram erros, alertas, avisos com botão e os essenciais.
+  if (!deveMostrar(tipo, botoes.length, essencial, globalThis.FichaTema?.ler().semConfirmacoes)) {
+    anunciar(mensagem); // o leitor de tela continua sabendo o que aconteceu
+    return () => {};
+  }
   const el = document.createElement('div');
   el.className = `toast toast-${tipo}`;
   el.innerHTML = `<span class="toast-icone" aria-hidden="true">${ICONES[tipo] || ''}</span><span class="toast-texto"></span>`;
