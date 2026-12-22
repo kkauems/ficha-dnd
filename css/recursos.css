@@ -9,6 +9,28 @@
 .nv-pv b { color: var(--destaque); }
 .nv-novidades { margin: 10px 0 0; padding-left: 18px; line-height: 1.5; }
 
+/* ---------- guia de criação de personagem ---------- */
+
+.gc-trilho { height: 4px; border-radius: var(--r-pilula); background: var(--borda); overflow: hidden; flex: none; }
+#gc-barra { height: 100%; width: 0; background: var(--destaque); border-radius: inherit; transition: width 0.25s var(--curva); }
+#gc-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-1) 2px; }
+#gc-corpo > p, #gc-corpo > ul { margin: 0; }
+.gc-falta { margin: 0; min-height: 1.3em; flex: none; }
+.gc-info { background: var(--cartao-2); border: 1px solid var(--borda); border-radius: var(--r-l); padding: var(--e-3) var(--e-4); display: flex; flex-direction: column; gap: var(--e-2); }
+.gc-info p, .gc-info ul { margin: 0; }
+.gc-atrs { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-2); }
+.gc-atrs .campo { margin: 0; }
+.gc-atrs small { color: var(--suave); font-size: var(--t-legenda); }
+.gc-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); }
+.gc-numero { background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-l); padding: var(--e-2); text-align: center; display: flex; flex-direction: column; }
+.gc-numero b { font-family: 'Alegreya', serif; font-size: var(--t-numero-m); font-variant-numeric: lining-nums tabular-nums; line-height: 1.1; }
+.gc-numero small { color: var(--suave); font-size: var(--t-legenda); }
+.gc-niveis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); margin: 0; }
+.gc-niveis .tag { justify-content: center; min-height: 44px; font-family: 'Alegreya', serif; font-size: var(--t-sub); }
+.tags.gc-lista .tag { min-height: 44px; }
+.gc-equip { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { #gc-barra { transition: none; } }
+
 /* ---------- guia rápido ---------- */
 
 .guia-secao { border-top: 1px solid var(--borda); padding: 4px 0; }

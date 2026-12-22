@@ -294,10 +294,17 @@
 
   <dialog id="guia-criacao" class="folha alta" aria-labelledby="gc-titulo">
     <form method="dialog">
-      <h2 id="gc-titulo">Guia de criação</h2>
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="gc-titulo">Guia de criação</h2>
+          <p class="dica" id="gc-passo"></p>
+        </div>
+        <button type="button" class="fechar-x" data-acao="gc-pular" aria-label="Pular o guia e preencher a ficha à mão"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="gc-trilho" aria-hidden="true"><div id="gc-barra"></div></div>
       <div id="gc-corpo"></div>
+      <p class="dica gc-falta" id="gc-falta" role="status"></p>
       <div class="botoes">
-        <button type="button" class="botao" data-acao="gc-pular">Pular guia</button>
         <button type="button" class="botao" id="gc-voltar" data-acao="gc-voltar">Voltar</button>
         <button type="button" class="botao destaque" id="gc-proximo" data-acao="gc-proximo">Avançar</button>
       </div>
