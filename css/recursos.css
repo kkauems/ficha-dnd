@@ -3,8 +3,6 @@
 .nv-titulo { font-size: var(--t-titulo); margin: 8px 0 4px; }
 .nv-titulo b { color: var(--destaque); }
 .nv-titulo small { color: var(--suave); font-size: var(--t-apoio); }
-#nivel h3 { margin: 16px 0 6px; font-size: var(--t-apoio); color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
-.nv-modos .tag, .nv-classes .tag { min-height: 36px; padding: 4px 14px; }
 .nv-pv { font-size: var(--t-corpo); margin: 10px 0 0; }
 .nv-pv b { color: var(--destaque); }
 .nv-novidades { margin: 10px 0 0; padding-left: 18px; line-height: 1.5; }
@@ -28,6 +26,9 @@
 .gc-niveis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); margin: 0; }
 .gc-niveis .tag { justify-content: center; min-height: 44px; font-family: 'Alegreya', serif; font-size: var(--t-sub); }
 .tags.gc-lista .tag { min-height: 44px; }
+.gc-passos { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+.gc-passos b { font-family: 'Alegreya', serif; font-size: var(--t-numero-p); font-variant-numeric: lining-nums tabular-nums; }
+.gc-passos .botao { flex: none; width: 44px; min-height: 44px; padding: 0; }
 .gc-equip { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { #gc-barra { transition: none; } }
 
@@ -144,3 +145,12 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .diario-corpo progress { width: 100%; }
 .origem-linha .magia-topo > b { flex: 1; min-width: 0; }
 .tabela-ref { display: block; overflow-x: auto; }
+
+/* ---------- guia de subir de nível (passos) ---------- */
+#nv-barra { height: 100%; width: 0; background: var(--destaque); border-radius: inherit; transition: width 0.25s var(--curva); }
+#nv-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-1) 2px; }
+#nv-corpo > p, #nv-corpo > ul { margin: 0; }
+#nv-corpo h3 { margin: var(--e-2) 0 0; font-size: var(--t-apoio); color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
+.nv-opcoes .tag { min-height: 44px; }
+.nv-opcoes .tag small { color: var(--suave); margin-left: 6px; }
+@media (prefers-reduced-motion: reduce) { #nv-barra { transition: none; } }
