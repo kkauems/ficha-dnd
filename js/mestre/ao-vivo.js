@@ -106,6 +106,14 @@ export function conferir() {
   conferida = chave;
 }
 
+/** Avisa os jogadores da campanha, uma vez por sessão. Vale também para o convite criado com ela já aberta. */
+let anunciada = '';
+async function avisarCampanha(s) {
+  const chave = M.camp?.mesa ? `${M.camp.mesa.sala}:${s.sala}` : '';
+  if (!chave || chave === anunciada) return;
+  anunciada = chave;
+  if (!(await anunciarSessao(M.camp, s)) && anunciada === chave) anunciada = ''; // tenta de novo na próxima mudança
+}
 function agendar() {
   clearTimeout(timer);
   timer = setTimeout(publicar, 600);
@@ -118,6 +126,7 @@ async function publicar() {
   const dados = JSON.stringify(montarPublico({ nome, combate, feito, ordem, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
   const mudou = dados !== ultimo;
   ultimo = dados;
+  avisarCampanha(s);
   try {
     const tr = await TR();
     const [mapa, expira] = await Promise.all([publicarMapa(tr, q, s, ordem, contaDoCartao), mudou ? tr.mestre.publicar(q, s, dados) : s.expira]);
@@ -149,6 +158,7 @@ function esquecer(msg = '') {
   rede?.parar();
   rede = null;
   ultimo = '';
+  anunciada = '';
   esquecerMapa();
   esquecerRolagens();
   esquecerPedidos();
@@ -187,6 +197,8 @@ export async function abrir() {
   if (!M.camp || AV.fase === 'abrindo') return;
   const antes = sessaoDaqui();
   if (AV.fase === 'aberta') { if (antes) return; esquecer(); }
+  // A sessão de outra campanha é apagada ao abrir esta: os jogadores de lá precisam saber que acabou.
+  if (AV.sess && AV.sess.camp !== M.camp.id) anunciarSessao(lerCamp(AV.sess.camp), null);
   Object.assign(AV, { fase: 'abrindo', msg: '', aberto: true });
   redesenhar();
   try {
@@ -200,7 +212,6 @@ export async function abrir() {
     };
     guardar();
     await ligarNaNuvem();
-    anunciarSessao(M.camp, AV.sess);
   } catch (e) {
     const { motivo } = await TR().catch(() => ({ motivo: () => 'sem internet' }));
     esquecer(e.code === 'sem-conta' ? 'Entre com sua conta Google para abrir a sessão.' : `Não consegui abrir a sessão: ${motivo(e)}.`);

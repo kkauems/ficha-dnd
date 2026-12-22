@@ -16,6 +16,7 @@ import { cartaoPedidos } from './sessao-pedidos.js';
 import { cartaoPistas } from './sessao-pistas.js';
 import { cartaoAcoesEnviadas } from './sessao-atacar.js';
 import { cartaoTurno } from './sessao-turno.js';
+import { cartaoSessaoAberta } from './sessao-campanhas.js';
 
 let anteriores = false; // "Última ação" aberta nas anteriores
 registrar('sessao-feito', () => { anteriores = !anteriores; desenhar(); });
@@ -88,7 +89,7 @@ export function vivoTopo() {
       <button type="button" class="botao largo destaque" data-acao="sessao-voltar">Tentar de novo</button>
     </section>`;
   }
-  if (S.fase !== 'dentro') return '';
+  if (S.fase !== 'dentro') return cartaoSessaoAberta();
   const m = S.mesa;
   return `
     ${cartaoPedidos()}

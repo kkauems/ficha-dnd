@@ -124,6 +124,8 @@ dialog .rl-quem { justify-content: center; margin: 0 0 var(--e-3); }
 .mv-pessoa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
 .mv-pessoa .campo { grid-column: 1 / -1; }
 .mv-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
+.sv-aberta { border-color: var(--destaque); }
+.sv-aberta .dica { margin-top: 0; }
 .sv-campanha { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3) 0; border-top: 1px solid var(--borda); }
 .mv-quem { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
 .mv-quem small { color: var(--suave); font-size: var(--t-apoio); font-variant-numeric: lining-nums tabular-nums; }
