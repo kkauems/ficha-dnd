@@ -18,6 +18,7 @@ import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-esco
 import { catEfeito, efeitosDe, caEfetiva, deslocEfetivo } from '../combate/efeitos-ativos.js';
 import { abrirRolagem } from '../dados-rolagem/rolagem.js';
 import { registrarNovoItem } from '../ui/listas.js';
+import { camposAjudante, tracosAjudante, resumoAjudante } from './ajudante.js';
 
 const PAPEIS = [['familiar', 'Familiar'], ['montaria', 'Montaria'], ['companheiro', 'Companheiro animal'], ['invocacao', 'Invocação'], ['outro', 'Outro']];
 const PAPEL_DO_GRUPO = { familiar: 'familiar', pacto: 'familiar', montaria: 'montaria', besta: 'companheiro', espirito: 'invocacao', classe: 'invocacao' };
@@ -89,7 +90,7 @@ export function abaCompanheiros() {
       <div class="comp-topo">
         <div class="comp-nome">
           ${campo(`companheiros.${i}.nome`, { placeholder: 'Nome', aria: 'Nome do companheiro', rerender: true })}
-          <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : ''].filter(Boolean).join(' · '))}</small>
+          <small>${esc([papel, cr && cr.nome !== cp.nome ? cr.nome : '', cr ? `${cr.tamanho} ${cr.tipo}` : '', resumoAjudante(cp)].filter(Boolean).join(' · '))}</small>
         </div>
         ${cp.pv <= 0 ? sinal('Caído', 'sinal-caido') : ''}<div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
       </div>
@@ -114,6 +115,7 @@ export function abaCompanheiros() {
           <p class="dica">${base ? `Os números seguem seu personagem. Sua CD de magia: ${contextoDaCriatura(base).cd}.` : `Nível de desafio ${nomeND(cr.nd)} · Dados de Vida ${esc(cr.dv)}`}</p>
         </div>
       </details>` : ''}
+      ${tracosAjudante(cp)}
       ${cp.notas.trim() ? `<p class="desc-ataque">${esc(cp.notas.trim())}</p>` : ''}
       <details data-chave="comp-editar-${cp.uid}">
         <summary>Editar ficha</summary>
@@ -124,6 +126,7 @@ export function abaCompanheiros() {
             ${campo(`companheiros.${i}.pvMax`, { rotulo: 'PV máximo', tipo: 'number', modo: 'numeric', rerender: true })}
             ${campo(`companheiros.${i}.desloc`, { rotulo: 'Deslocamento', rerender: true })}
           </div>
+          ${base ? '' : camposAjudante(cp, i, cr)}
           <div class="comp-ed-atrs">${ATRIBUTOS.map((a) => campo(`companheiros.${i}.atr.${a.id}`, { rotulo: a.sigla, tipo: 'number', modo: 'numeric', rerender: true })).join('')}</div>
           ${campo(`companheiros.${i}.sentidos`, { rotulo: 'Sentidos e perícias', rerender: true })}
           ${editarAtaques}
