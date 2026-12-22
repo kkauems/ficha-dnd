@@ -7,7 +7,7 @@ export function criarTradutor(dicionario, padroes = []) {
   const mapa = new Map(Object.entries(dicionario));
   const regras = padroes.map(([re, para]) => [new RegExp(`^(?:${re})$`, 'u'), para]);
   const saidas = new Set(mapa.values());
-  const SEPARADORES = [' · ', ' — ', ', '];
+  const SEPARADORES = [' · ', ' — ', ' / ', ', '];
 
   function nucleo(s, fundo) {
     const direto = mapa.get(s);
