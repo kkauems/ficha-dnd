@@ -107,7 +107,7 @@ test('maior círculo de magia por tipo de conjurador', () => {
 test('lista de magias da classe', () => {
   assert.equal(listaDaClasse(cl('clerigo', 1)), 'clerigo');
   assert.equal(listaDaClasse(cl('ladino', 3, { conj: 'terco' })), 'mago', 'Trapaceiro Arcano usa a lista de mago');
-  assert.equal(listaDaClasse(cl('artifice', 1)), null);
+  assert.equal(listaDaClasse(cl('artifice', 1)), 'artifice', 'lista do Caldeirão de Tasha');
   assert.equal(listaDaClasse(cl('outra', 1)), null);
   assert.equal(listaDaClasse(null), null);
 });

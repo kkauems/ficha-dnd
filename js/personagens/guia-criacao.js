@@ -5,6 +5,7 @@ import { carregarDados } from '../dados/carregar.js';
 import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
+import { filtrarFontes } from '../nucleo/fontes.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, listaDeMagias, conjuracaoDe, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
 import { toast } from '../interface.js';
@@ -32,7 +33,7 @@ const periciasOpcoes = () => {
 };
 const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
 
-const classesLista = () => CLASSES.filter((c) => c.id !== 'outra');
+const classesLista = () => filtrarFontes(CLASSES).filter((c) => c.id !== 'outra');
 const racasLista = () => RACAS.filter((r) => r.id !== 'outra');
 
 function bonusRaca() {

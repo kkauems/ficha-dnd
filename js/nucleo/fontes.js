@@ -2,10 +2,12 @@
 // Fica guardado no aparelho. Um item sem `fonte` é do Livro do Jogador/SRD e aparece sempre.
 
 const CHAVE = 'ficha-dnd:fontes';
+export const XANATHAR = 'Guia de Xanathar', TASHA = 'Caldeirão de Tasha';
 
 /** Livros que dá para desligar nos Ajustes: `fonte` é o valor do campo "fonte" nos dados. */
 export const LIVROS = [
-  { fonte: 'Guia de Xanathar', nome: 'Guia de Xanathar para Tudo' },
+  { fonte: XANATHAR, nome: 'Guia de Xanathar para Tudo' },
+  { fonte: TASHA, nome: 'Caldeirão de Tasha para Tudo' },
 ];
 
 function desligados() {

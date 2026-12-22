@@ -79,6 +79,8 @@ export function normalizar(dadosBrutos) {
   if (!ficha.id || typeof ficha.id !== 'string') ficha.id = novoId();
   ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
     .map((c) => mesclar(novaClasse(c.classe), c));
+  // Artífice de antes do Caldeirão de Tasha entrar no app: a subclasse era só um nome digitado.
+  for (const c of ficha.classes) if (c.classe === 'artifice' && !c.subclasse && c.subclasseNome) c.subclasse = 'outra';
   if (!ficha.racaId && ficha.raca) {
     const r = RACAS.find((x) => x.nome.toLowerCase() === ficha.raca.trim().toLowerCase());
     ficha.racaId = r ? r.id : 'outra';
@@ -122,7 +124,7 @@ export function normalizar(dadosBrutos) {
       uid: r.uid || novoUid(), nome: String(r.nome || ''), preset: String(r.preset || ''),
       classeUid: String(r.classeUid || ''), max: Number(r.max) || 0, usados: Number(r.usados) || 0,
       recarga: ['auto', 'curto', 'longo', 'nenhum'].includes(r.recarga) ? r.recarga : 'longo',
-      descricao: String(r.descricao || ''), hab: String(r.hab || ''),
+      descricao: String(r.descricao || ''), hab: String(r.hab || ''), ...(r.usos ? { usos: String(r.usos) } : {}),
     }));
   ficha.talentos = ficha.talentos
     .filter((x) => x && typeof x === 'object' && x.id)

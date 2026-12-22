@@ -1,5 +1,6 @@
 {
 "termos":{
+"artifice":"Especialista de Artífice",
 "barbaro":"Caminho Primitivo",
 "bardo":"Colégio de Bardo",
 "bruxo":"Patrono Transcendental",
@@ -14,6 +15,12 @@
 "patrulheiro":"Arquétipo de Patrulheiro"
 },
 "classes":{
+"artifice":[
+{"id":"alquimista","nome":"Alquimista","fonte":"Caldeirão de Tasha","caracteristicas":[[3,"Proficiência com Suprimentos de Alquimista"],[3,"Magias de Alquimista"],[3,"Elixir Experimental"],[5,"Erudito Alquímico"],[9,"Reagentes Restauradores"],[15,"Maestria Química"]],"tipoMagias":"sempre","magias":["Healing Word","Ray of Sickness","Flaming Sphere","Acid Arrow","Gaseous Form","Mass Healing Word","Blight","Death Ward","Cloudkill","Raise Dead"]},
+{"id":"armeiro","nome":"Armeiro","fonte":"Caldeirão de Tasha","caracteristicas":[[3,"Proficiência com Armadura Pesada e Ferramentas de Ferreiro"],[3,"Magias de Armeiro"],[3,"Armadura Arcana"],[3,"Modelo de Armadura"],[5,"Ataque Extra"],[9,"Modificações de Armadura"],[15,"Armadura Perfeita"]],"tipoMagias":"sempre","magias":["Magic Missile","Thunderwave","Mirror Image","Shatter","Hypnotic Pattern","Lightning Bolt","Fire Shield","Greater Invisibility","Passwall","Wall of Force"]},
+{"id":"artilheiro","nome":"Artilheiro","fonte":"Caldeirão de Tasha","caracteristicas":[[3,"Proficiência com Ferramentas de Entalhador"],[3,"Magias de Artilheiro"],[3,"Canhão Místico"],[5,"Arma de Fogo Arcana"],[9,"Canhão Explosivo"],[15,"Posição Fortificada"]],"tipoMagias":"sempre","magias":["Shield","Thunderwave","Scorching Ray","Shatter","Fireball","Wind Wall","Ice Storm","Wall of Fire","Cone of Cold","Wall of Force"]},
+{"id":"ferreiro-batalha","nome":"Ferreiro de Batalha","fonte":"Caldeirão de Tasha","caracteristicas":[[3,"Proficiência com Ferramentas de Ferreiro"],[3,"Magias de Ferreiro de Batalha"],[3,"Pronto para a Batalha"],[3,"Defensor de Aço"],[5,"Ataque Extra"],[9,"Descarga Arcana"],[15,"Defensor Aprimorado"]],"tipoMagias":"sempre","magias":["Heroism","Shield","Branding Smite","Warding Bond","Aura of Vitality","Conjure Barrage","Aura of Purity","Fire Shield","Banishing Smite","Mass Cure Wounds"]}
+],
 "barbaro":[
 {"id":"furioso","nome":"Caminho do Furioso","caracteristicas":[[3,"Frenesi"],[6,"Fúria Inconsciente"],[10,"Presença Intimidante"],[14,"Retaliação"]]},
 {"id":"totemico","nome":"Caminho do Guerreiro Totêmico","caracteristicas":[[3,"Buscador Espiritual"],[3,"Espírito Totêmico (urso, águia ou lobo)"],[6,"Aspecto da Besta"],[10,"Andarilho Espiritual"],[14,"Sintonia Totêmica"]]},

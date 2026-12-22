@@ -195,7 +195,7 @@ export function fichaNova() {
     escolhasRaca: {}, // { idDoGrupo: [idsDosItens] } — ancestralidade dracônica...
     concentracao: '', // magia em que está concentrado
     concRodada: 1, // rodada da concentração atual
-    recursos: [], // { uid, nome, preset, classeUid, max, usados, recarga: auto|curto|longo|nenhum }
+    recursos: [], // { uid, nome, preset, classeUid, max, usados, recarga: auto|curto|longo|nenhum, hab?, usos? (fórmula de js/nucleo/usos.js) }
     ca: 10,
     iniciativaBonus: 0,
     deslocamento: '9 m',
@@ -265,10 +265,11 @@ export function circuloMaximo(classe) {
 
 /**
  * De qual lista de magias do SRD a classe tira as magias.
- * Cavaleiro Arcano e Trapaceiro Arcano usam a lista de mago. Artífice e "Outra" não têm lista no SRD.
+ * Cavaleiro Arcano e Trapaceiro Arcano usam a lista de mago. "Outra" não tem lista.
+ * A do artífice (Caldeirão de Tasha) vem de data/listas-tasha.json, em js/nucleo/catalogo.js.
  */
 export function listaDaClasse(classe) {
-  const comLista = ['bardo', 'bruxo', 'clerigo', 'druida', 'feiticeiro', 'mago', 'paladino', 'patrulheiro'];
+  const comLista = ['artifice', 'bardo', 'bruxo', 'clerigo', 'druida', 'feiticeiro', 'mago', 'paladino', 'patrulheiro'];
   if (!classe) return null;
   if (comLista.includes(classe.classe)) return classe.classe;
   if (classe.conj === 'terco') return 'mago';

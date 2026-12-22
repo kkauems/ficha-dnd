@@ -2,7 +2,7 @@
 import { MOEDAS } from '../regras.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { esc } from '../nucleo/utilidades.js';
-import { itemAtivo, catDoItem } from '../nucleo/calculos.js';
+import { itemAtivo, catDoItem, limiteSintonia } from '../nucleo/calculos.js';
 import { campo, texto, selecao, marcador, ordenavel } from '../nucleo/campos.js';
 import { registrar } from '../nucleo/acoes.js';
 import { resumoEfeito } from '../efeitos.js';
@@ -40,7 +40,7 @@ export function abaItens() {
           ${texto(`inventario.${i}.descricao`, 'Descrição (propriedades, efeitos, cargas, valor)', 3)}
           ${marcador(`inventario.${i}.magico`, 'Item mágico ou especial (dá bônus)').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender')}
           ${it.magico ? `
-          ${marcador(`inventario.${i}.sintonia`, 'Exige sintonização (máximo de 3)').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender')}
+          ${marcador(`inventario.${i}.sintonia`, `Exige sintonização (máximo de ${limiteSintonia()})`).replace('data-tipo="bool"', 'data-tipo="bool" data-rerender')}
           <p class="dica">Bônus que somam sozinhos enquanto o item ${it.sintonia ? 'estiver sintonizado' : 'estiver com você'}. Ataque, dano e resistências aceitam número ou dado (1, 2, 1d4).</p>
           <div class="grade-2 item-bonus">
             ${campo(`inventario.${i}.bonus.ca`, { rotulo: 'CA', tipo: 'number', modo: 'numeric', rerender: true })}
@@ -63,7 +63,7 @@ export function abaItens() {
     </section>
     <section class="cartao">
       <h2>Inventário <small><span data-calc="peso"></span> de <span data-calc="carga"></span></small></h2>
-      ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de 3</b></p>` : ''}
+      ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de ${limiteSintonia()}</b></p>` : ''}
       ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
       ${livroLigado('Guia de Xanathar') ? '<button class="botao largo" data-acao="abrir-item-comum">+ Item mágico comum (Guia de Xanathar)</button>' : ''}
@@ -84,8 +84,8 @@ registrar('item-ataque', (alvo) => {
 registrar('sintonizar', (alvo) => {
   const it = ficha.inventario[Number(alvo.dataset.i)];
   if (!it) return;
-  if (!it.sintonizado && ficha.inventario.filter((x) => x.magico && x.sintonia && x.sintonizado).length >= 3) {
-    toast('Você já tem 3 itens sintonizados. Desfaça a sintonia de um deles antes (leva um descanso curto).', 'aviso', { duracao: 6000 });
+  if (!it.sintonizado && ficha.inventario.filter((x) => x.magico && x.sintonia && x.sintonizado).length >= limiteSintonia()) {
+    toast(`Você já tem ${limiteSintonia()} itens sintonizados. Desfaça a sintonia de um deles antes (leva um descanso curto).`, 'aviso', { duracao: 6000 });
     return;
   }
   it.sintonizado = !it.sintonizado;
