@@ -1,10 +1,9 @@
 // Teclas da mesa do mestre no computador: N próximo turno (ou começar), P voltar, A dano em área,
-// M cartões ou mapa, D valor do dano, Esc sai do dano em área. No celular, nada disto se aplica.
+// M vai ao mapa, D valor do dano, Esc sai do dano em área. No celular, nada disto se aplica.
 
 import { abrirCartaoDe } from '../ui/cartoes.js';
 import { $, M, acoes } from './estado.js';
 import { anotar } from './diario.js';
-import { mudarVisao } from './mapa.js';
 import { horaAgora } from '../nucleo/utilidades.js';
 
 const emCampo = (t) => /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
@@ -17,7 +16,7 @@ export function acaoDaTecla(tecla) {
     case 'n': return !cb.lista.length ? null : cb.vez ? 'proximo' : 'comecar';
     case 'p': return cb.vez ? 'voltar-turno' : null;
     case 'a': return M.aba === 'combate' && cb.lista.some((x) => x.tipo === 'mon') ? 'area-alternar' : null;
-    case 'm': return M.aba === 'combate' ? 'mesa-visao' : null;
+    case 'm': return M.aba === 'combate' ? 'mapa-ver' : null;
     default: return null;
   }
 }
@@ -32,7 +31,6 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   const nome = acaoDaTecla(ev.key);
-  if (nome === 'mesa-visao') { ev.preventDefault(); return mudarVisao(M.visao === 'mapa' ? 'cartoes' : 'mapa'); }
   if (nome) { ev.preventDefault(); acoes[nome](); }
 });
 

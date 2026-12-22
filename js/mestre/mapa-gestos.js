@@ -11,7 +11,7 @@ const FOLGA = 4; // px antes de um clique virar arraste
 let g = null; // gesto em andamento
 let ignorarClique = false;
 
-const noMapa = () => M.camp && M.larga && M.aba === 'combate' && M.visao === 'mapa' && mapaAtual();
+const noMapa = () => M.camp && M.larga && M.aba === 'combate' && mapaAtual();
 /** Ponto do ponteiro em quadrados (com fração). */
 function ponto(ev) {
   const r = $('.mapa-quadro').getBoundingClientRect();

@@ -146,7 +146,6 @@ test('mestre: o mapa é salvo com a campanha, aparece na mesa e fica depois de e
   assert.equal(M.camp.combate.mapa.pecas.o[2], 2, 'criatura grande ocupa 2×2');
   assert.deepEqual(normalizarCamp(JSON.parse(JSON.stringify(M.camp))).combate.mapa, M.camp.combate.mapa);
   M.larga = true;
-  M.visao = 'mapa';
   try {
     acoes['mapa-nevoa']({ dataset: { v: 'ligar' } });
     acoes['mapa-ajustes']();
@@ -156,7 +155,7 @@ test('mestre: o mapa é salvo com a campanha, aparece na mesa e fica depois de e
       for (const [, nome] of html.matchAll(/data-m="([^"]+)"/g)) assert.ok(acoes[nome], `ação ${nome}`);
       assert.ok(html.includes('mapa-quadro') && html.includes('os jogadores não veem') && !/undefined|NaN/.test(html));
     }
-  } finally { M.larga = false; M.visao = 'cartoes'; M.area = null; }
+  } finally { M.larga = false; M.area = null; }
 });
 
 test('a peça diz em palavras quem é a vez, quem está marcado e quem caiu', () => {
