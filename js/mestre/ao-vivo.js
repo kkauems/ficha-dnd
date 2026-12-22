@@ -9,6 +9,8 @@ import { comNevoa, mapaAparece } from '../sessao/mapa.js';
 import { M } from './estado.js';
 import { lerJSON, gravar, pjNovo, salvarCamp } from './dados.js';
 import { ordenados } from './entradas.js';
+import { notarQuedas } from './registro-texto.js';
+import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
 
 const CHAVE = 'ficha-dnd:sessao-mestre';
@@ -103,7 +105,8 @@ function receber(lista) {
   const novos = AV.participantes.filter((p) => !antes.has(p.conta));
   if (!primeira && novos.length) toast(`${novos.map((p) => p.resumo.nome || 'Sem nome').join(', ')} ${novos.length === 1 ? 'entrou' : 'entraram'} na sessão`, 'info');
   if (sessaoDaqui()) {
-    if (ligarAoGrupo()) salvarCamp();
+    const ligou = ligarAoGrupo();
+    if (notarQuedas() || ligou) salvarCamp();
     guardar();
   }
   agendar();
@@ -245,7 +248,7 @@ export async function encerrar() {
   redesenhar();
   try {
     await (await TR()).mestre.encerrar(q, s);
-    toast('Sessão encerrada', 'sucesso');
+    toast('Sessão encerrada', 'sucesso', sessaoDeHoje(false) ? { acao: { texto: 'Ver o Diário', aoClicar: abrirDiarioDeHoje } } : {});
   } catch {
     toast('Sem internet: a sessão vence sozinha, ou some quando você abrir outra.', 'aviso', { duracao: 6000 });
   }

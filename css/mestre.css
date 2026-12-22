@@ -90,6 +90,13 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-busca-linha { display: flex; gap: 8px; align-items: center; }
 .m-busca-linha input { flex: 1; min-width: 0; text-align: left; }
 .m-resumo { margin: 6px 0 0; color: var(--suave); font-size: var(--t-corpo-p); line-height: 1.45; white-space: pre-line; }
+.m-links { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); margin-top: var(--e-3); }
+.m-links .link { min-height: 44px; }
+/* O que o Diário guardou sozinho: hora, texto que dá para corrigir e o ✕. */
+.m-fatos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+.m-fatos li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; }
+.m-fatos textarea { min-height: 44px; field-sizing: content; }
+.m-fatos small { color: var(--suave); font-size: var(--t-apoio); font-variant-numeric: lining-nums tabular-nums; }
 .linha-check { display: flex; align-items: center; gap: 8px; }
 body.modo-mestre .abas { grid-template-columns: repeat(4, 1fr); }
 
