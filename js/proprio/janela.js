@@ -21,12 +21,22 @@ let busca = '';
 
 export const telaAtual = () => atual;
 
+/** O elemento com foco, pelo id e pelos data- dele, para devolver o foco depois de trocar o HTML. */
+const marcaDe = (el) => JSON.stringify([el.id, el.tagName, { ...el.dataset }]);
+function lembrarFoco() {
+  const el = document.activeElement;
+  if (!el?.closest?.('#pp-corpo, #pp-rodape')) return () => {};
+  const marca = marcaDe(el);
+  return () => $$('#pp-corpo *, #pp-rodape *').find((x) => marcaDe(x) === marca)?.focus({ preventScroll: true });
+}
+
 const GRUPO = 'details[data-pp-grupo]';
 /** Desenha a tela atual. Com `manter`, ficam a rolagem e os grupos abertos (o formulário só ganhou ou perdeu um campo). */
 export function desenharJanela({ manter = false } = {}) {
   const t = telas.get(atual);
   const corpo = $('#pp-corpo');
   const y = manter ? corpo.scrollTop : 0;
+  const devolverFoco = lembrarFoco();
   const abertos = manter ? $$(GRUPO, corpo).filter((d) => d.open).map((d) => d.dataset.ppGrupo) : [];
   $('#pp-titulo').textContent = t.titulo();
   $('#pp-sub').textContent = t.sub?.() || '';
@@ -36,6 +46,7 @@ export function desenharJanela({ manter = false } = {}) {
   $('#pp-rodape').innerHTML = rodape;
   $('#pp-rodape').hidden = !rodape;
   corpo.scrollTop = y;
+  devolverFoco();
 }
 
 /** Vai para uma tela da janela e a abre se estiver fechada. */
