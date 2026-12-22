@@ -9,3 +9,4 @@ globalThis.document ??= {
   querySelector: () => null,
   querySelectorAll: () => [],
 };
+globalThis.sessionStorage ??= { getItem: () => null, setItem() {}, removeItem() {} };

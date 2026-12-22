@@ -77,4 +77,5 @@ def main(origem, destino):
     print(len(lista), 'monstros,', len(js) // 1024, 'KB')
 
 
-main(*sys.argv[1:3])
+if __name__ == '__main__':
+    main(*sys.argv[1:3])

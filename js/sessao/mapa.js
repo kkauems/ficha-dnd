@@ -1,0 +1,45 @@
+// Mapa na sessão ao vivo: o que vai para os jogadores e a leitura do que chega. Só contas, sem rede nem tela.
+// A névoa e as criaturas escondidas são tiradas por mapaPublico (js/mapa/regras.js); a imagem já sai pintada.
+import { mapaPublico, normalizarMapa } from '../mapa/regras.js';
+
+/** Quando os jogadores veem o mapa: durante o combate (padrão), sempre ou nunca. */
+export const QUANDO_MAPA = { combate: 'Durante o combate', sempre: 'Sempre', nao: 'Não mostrar' };
+export const mapaAparece = (combate, quando = 'combate') => Boolean(combate.mapa) && (quando === 'sempre' || (quando === 'combate' && Boolean(combate.vez)));
+
+/** Inimigo com a peça inteira debaixo da névoa. */
+export const naNevoa = (mapa, x) => x.tipo === 'mon' && Boolean(mapa.pecas[x.uid]) && !mapaPublico(mapa, [{ ...x, oculto: false }]).pecas[x.uid];
+/** A ordem de iniciativa com quem está na névoa contado como escondido: a lista não entrega o que o mapa esconde. */
+export const comNevoa = (mapa, ordem) => ordem.map((x) => (naNevoa(mapa, x) ? { ...x, oculto: true } : x));
+
+/**
+ * O mapa que os jogadores recebem. `img` é a versão da imagem publicada (0 = sem imagem).
+ * Fora do combate só vão as peças do grupo, como na lista: inimigo preparado não aparece antes da hora.
+ */
+export function montarMapa({ mapa, ordem, emCombate, contaDoCartao, img }) {
+  const lista = emCombate ? ordem : ordem.filter((x) => x.tipo === 'pj');
+  const { col, lin, nevoa, pecas } = mapaPublico(mapa, lista);
+  const quem = lista.filter((x) => pecas[x.uid]).map((x) => {
+    const conta = x.tipo === 'pj' ? contaDoCartao(x.ref) : '';
+    return {
+      uid: x.uid, tipo: x.tipo, nome: x.apelido || x.nome, ...(conta ? { conta } : {}),
+      ...(x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0 ? { caido: true } : {}),
+    };
+  });
+  return { v: 1, col, lin, nevoa, pecas, quem, base: mapa.fundo, img };
+}
+
+const txt = (v, n) => String(v ?? '').slice(0, n);
+/** Lê o mapa recebido: { mapa, quem, base, img }, ou null quando o mestre não está mostrando mapa. */
+export function lerMapa(texto) {
+  let o;
+  try { o = JSON.parse(texto); } catch { return null; }
+  const mapa = o?.col ? normalizarMapa(o) : null;
+  if (!mapa) return null;
+  const quem = (Array.isArray(o.quem) ? o.quem : []).filter((x) => x && mapa.pecas[x.uid]).map((x) => ({
+    uid: txt(x.uid, 40), tipo: x.tipo === 'mon' ? 'mon' : 'pj', nome: txt(x.nome, 80) || 'Sem nome', conta: txt(x.conta, 128),
+    pvMax: 1, pv: x.caido ? 0 : 1, // só para o desenho marcar quem caiu
+  }));
+  return { mapa, quem, base: txt(o.base, 60), img: Number(o.img) || 0 };
+}
+/** A imagem recebida, só se for mesmo um JPEG em texto. */
+export const lerImagem = (texto) => (/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(texto || '') ? texto : '');

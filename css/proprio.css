@@ -1,4 +1,4 @@
-/* Conteúdo próprio: janela de criar e editar, etiqueta "Próprio" e ficha completa de criatura. */
+/* Conteúdo próprio: janela de criar e editar, etiqueta "Próprio" e pré-visualização. */
 
 /* ---------- etiqueta: contorno neutro, porque o destaque é só para ação e estado ---------- */
 .selo-proprio {
@@ -46,18 +46,6 @@ dialog.folha .pp-atributos input { padding: 9px 2px; text-align: center; font-fa
 .pp-previa summary { min-height: 52px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; list-style: none; }
 .pp-previa summary small { color: var(--suave); font-size: var(--t-legenda); }
 .pp-previa details[open] { padding-bottom: var(--e-3); }
-
-/* ---------- ficha completa de criatura (js/mestre/ficha-criatura.js) ---------- */
-.cr-ficha { display: flex; flex-direction: column; gap: var(--e-3); overflow-wrap: anywhere; }
-.cr-ficha > .dica { margin: 0; }
-.cr-ficha dl { margin: 0; }
-.cr-ficha dl:empty { display: none; }
-.cr-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-.cr-atributos > div { display: flex; flex-direction: column; align-items: center; padding: 6px 0; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-m); }
-.cr-atributos small, .cr-atributos span { font-size: var(--t-micro); color: var(--suave); }
-.cr-atributos b { font-family: var(--fonte-livro); font-size: var(--t-sub); font-variant-numeric: lining-nums tabular-nums; line-height: 1.2; }
-.cr-ficha .cr-linhas { display: flex; flex-direction: column; gap: var(--e-1); }
-.cr-linhas > div { display: flex; flex-wrap: wrap; gap: 0 6px; }
 
 @media (max-width: 374px) {
   .pp-atributos { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -4,6 +4,7 @@ import { CONDICOES } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva, aoMudarConta } from '../nuvem/conta.js';
+import { QUANDO_MAPA, mapaAparece, naNevoa } from '../sessao/mapa.js';
 import { esc, M, combPorUid, pjPorUid, acao, editor } from './estado.js';
 import { mudou, salvarCamp } from './dados.js';
 import { AV, sessaoDaqui, abrir, encerrar, mudarEntrada, remover, mudarOpcao, ligar, linkDaSessao, conferir, redesenhar } from './ao-vivo.js';
@@ -38,8 +39,12 @@ function participante(p) {
 }
 
 function escondidos() {
-  const n = M.camp.combate.lista.filter((x) => x.oculto).length;
-  return n ? `<p class="mv-escondidos">${plural(n, 'inimigo escondido', 'inimigos escondidos')} dos jogadores. <button type="button" class="link" data-m="vivo-mostrar">Mostrar</button></p>` : '';
+  const { combate } = M.camp;
+  const n = combate.lista.filter((x) => x.oculto).length;
+  const nevoa = mapaAparece(combate, AV.sess.opcoes.mapa) ? combate.lista.filter((x) => !x.oculto && naNevoa(combate.mapa, x)).length : 0;
+  return `
+    ${n ? `<p class="mv-escondidos">${plural(n, 'inimigo escondido', 'inimigos escondidos')} dos jogadores. <button type="button" class="link" data-m="vivo-mostrar">Mostrar</button></p>` : ''}
+    ${nevoa ? `<p class="mv-escondidos">${plural(nevoa, 'inimigo está', 'inimigos estão')} na névoa do mapa e não ${nevoa === 1 ? 'aparece' : 'aparecem'} na iniciativa dos jogadores.</p>` : ''}`;
 }
 
 export function cartaoAoVivo() {
@@ -81,11 +86,24 @@ export function cartaoAoVivo() {
           <label class="campo"><span>Inimigos, para os jogadores</span><select data-m-vivo="inimigos">
             <option value="aprox" ${s.opcoes.inimigos === 'aprox' ? 'selected' : ''}>Ferido ou caído</option>
             <option value="nada" ${s.opcoes.inimigos === 'nada' ? 'selected' : ''}>Só quando caem</option></select></label>
+          <label class="campo"><span>Mapa, para os jogadores</span><select data-m-vivo="mapa">
+            ${Object.entries(QUANDO_MAPA).map(([v, nome]) => `<option value="${v}" ${(s.opcoes.mapa || 'combate') === v ? 'selected' : ''}>${nome}</option>`).join('')}</select></label>
         </div>
         <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles só aparecem para os jogadores depois de “Começar combate”.</p>
         <button type="button" class="botao largo perigo" data-m="vivo-encerrar">Encerrar sessão</button>
       </details>
     </section>`;
+}
+
+/** No cartão do mapa, com a sessão aberta: se os jogadores estão vendo este mapa, e o botão para mudar. */
+export function linhaMapaAoVivo() {
+  const s = AV.fase === 'aberta' && sessaoDaqui();
+  if (!s) return '';
+  const { combate } = M.camp;
+  const botao = (v, nome) => `<button type="button" class="link" data-m="vivo-mapa" data-v="${v}">${nome}</button>`;
+  if (mapaAparece(combate, s.opcoes.mapa)) return `<p class="dica mv-mapa">Os jogadores estão vendo este mapa${combate.mapa.nevoa === null ? '' : ', sem o que está na névoa'}. ${botao('nao', 'Esconder')}</p>`;
+  if (s.opcoes.mapa === 'nao') return `<p class="dica mv-mapa">Os jogadores não veem este mapa. ${botao(combate.vez ? 'combate' : 'sempre', 'Mostrar')}</p>`;
+  return `<p class="dica mv-mapa">Os jogadores vão ver este mapa quando o combate começar. ${botao('sempre', 'Mostrar já')} ${botao('nao', 'Não mostrar')}</p>`;
 }
 
 /** Na ficha do inimigo: esconder dos jogadores e o nome que eles veem. */
@@ -112,6 +130,7 @@ acao('vivo-mostrar', () => {
   for (const x of M.camp.combate.lista) x.oculto = false;
   mudou();
 });
+acao('vivo-mapa', (alvo) => mudarOpcao('mapa', alvo.dataset.v));
 acao('vivo-copiar', async () => {
   try { await navigator.clipboard.writeText(linkDaSessao()); toast('Link da sessão copiado', 'sucesso'); } catch { toast(`Passe o código ${AV.sess.codigo}`, 'info'); }
 });

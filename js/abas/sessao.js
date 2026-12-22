@@ -10,6 +10,7 @@ import { lerPersonagem } from '../armazenamento.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { S, entrar, sair, usarFichaAberta, voltar, aoMudarSessao } from '../sessao/jogador.js';
 import { ESTADOS, minhaVez } from '../sessao/publico.js';
+import { cartaoMapaSessao } from './sessao-mapa.js';
 
 const nomeCond = (id) => CONDICOES.find((c) => c.id === id)?.nome || id;
 
@@ -82,6 +83,7 @@ export function abaSessao() {
       <h2>${esc(m?.nome || S.dados.nome || 'Sessão')} <small>${esc(S.dados.codigo)}</small></h2>
       ${placar(m)}
     </section>
+    ${cartaoMapaSessao()}
     ${m?.lista.length ? `<section class="cartao"><h2>Ordem de iniciativa</h2><ol class="sv-lista">${m.lista.map((x) => linha(x, { vez: x.id === m.vez })).join('')}</ol></section>` : ''}
     ${m ? `<section class="cartao"><h2>Quem está na sessão <small>${m.grupo.length}</small></h2><ul class="sv-lista">${m.grupo.map((x) => linha(x)).join('')}</ul></section>` : ''}
     <section class="cartao">

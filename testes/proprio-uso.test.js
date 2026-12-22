@@ -9,7 +9,6 @@ const guardado = new Map();
 globalThis.localStorage = {
   getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, String(v)), removeItem: (k) => guardado.delete(k),
 };
-globalThis.sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 const F = await import('../js/proprio/formato.js');
 const A = await import('../js/proprio/acervo.js');
 const C = await import('../js/proprio/catalogo.js');
@@ -21,7 +20,7 @@ const { normalizar } = await import('../js/armazenamento.js');
 const { bonusSeguro, fotoSegura, limparIds } = await import('../js/nucleo/ids.js');
 const { normalizarCamp, salvarCamp, lerCamp } = await import('../js/mestre/dados.js');
 const { M } = await import('../js/mestre/estado.js');
-const { fichaCompleta } = await import('../js/mestre/ficha-criatura.js');
+const { fichaDe, htmlCriatura } = await import('../js/mestre/ficha-criatura.js');
 
 beforeEach(() => { guardado.clear(); A.relerAcervo(); definirFicha(null); C.aplicarConteudo(); });
 const novo = (categoria, extra = {}) => F.normalizarConteudo({ ...F.novoConteudo(categoria), ...extra });
@@ -40,6 +39,7 @@ test('item próprio na mochila: arma leva o bônus só para o ataque dela', () =
 test('editar um item próprio muda as fichas, menos o que a pessoa mudou à mão', () => {
   const antes = novo('item', { nome: 'Lâmina', tipo: 'Arma', peso: 1, arma: { dano: '1d8', tipo: 'cortante' } });
   const depois = F.normalizarConteudo({ ...antes, nome: 'Lâmina Lunar', peso: 2, arma: { ...antes.arma, dano: '2d6' } });
+  definirFicha(normalizar(fichaNova())); // o ataque pronto lê a ficha aberta
   const item = { uid: 'i1', qtd: 1, proprio: antes.id, ...U.itemDaMochila(antes) };
   const f = normalizar({
     ...fichaNova(), proprio: [antes], inventario: [item, { ...item, uid: 'i2', nome: 'A espada do meu pai' }],
@@ -73,11 +73,11 @@ test('a campanha leva os monstros próprios que usa e abre em aparelho sem o ace
   const c = lerCamp('c1');
   assert.deepEqual(c.proprio.map((x) => x.nome), ['Guardião']);
   C.emprestar('campanha', c.proprio);
-  const html = fichaCompleta({ id: usado.id, proprio: true });
+  const html = htmlCriatura(fichaDe({ id: usado.id, proprio: true }));
   assert.match(html, /Pancada/);
   assert.match(html, /\+5 para acertar, 2d8\+3/);
   C.emprestar('campanha', []);
-  assert.equal(fichaCompleta({ id: usado.id, proprio: true }), '');
+  assert.equal(fichaDe({ id: usado.id, proprio: true }), null);
 });
 
 test('ids de fora perdem o que fecharia um atributo, e as referências continuam batendo', () => {

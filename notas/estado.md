@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v133).
+Atualizado em 22/12/2026 (versão do app: ficha-v135).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -65,7 +65,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Retrato no cartão do Grupo (retrato.js, 160 px dentro da campanha), copiado da ficha quando ela tem foto.
 - Corrigido também no celular: a nota rápida e "Jogada" criavam dois registros no mesmo dia; à noite o registro novo do Diário saía com a data do dia seguinte; inimigo novo repetia o número de outro.
 - Ganchos para a sessão ao vivo: `M.aoVivo(ref)` (PV, CA e condições nos cartões), evento `campanha-gravada`, campos `oculto` e `apelido` no combatente.
-- Próximos: mapa quadriculado (com imagem e névoa), fichas completas das criaturas, resumo da sessão no Diário.
+- Próximo: resumo da sessão no Diário.
 - Testes: testes/mestre-mesa.test.js (215 passando no total).
 
 ## Mapa quadriculado (22/12/2026, ficha-v131)
@@ -77,6 +77,14 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Para os jogadores: `mapaPublico(mapa, lista)` tira peças ocultas e inimigos na névoa; `imagemPublica(mapa)` devolve o JPEG com a parte coberta já pintada. `htmlMapa(mapa, combatentes, {leitura: true, url})` desenha sem botões nem PV.
 - Pendente: um mapa por encontro, guardado na Preparação; cone, linha e cubo no dano em área.
 - Testes: testes/mapa.test.js.
+
+## Fichas completas das criaturas (22/12/2026, ficha-v136)
+- As 334 criaturas do SRD 5.1 têm a ficha inteira em português (data/monstros-fichas.json, 557 KB, só carrega quando o mestre abre uma criatura).
+- Na Mesa: o resumo (ataques, atributos, defesas, deslocamento, sentidos) aparece sempre; "Ver ficha completa" troca para a ficha inteira. Também na busca, em "Ver ficha" ao adicionar inimigo e na janela do combatente no celular. Nomes de magias abrem a descrição.
+- Formato combinado com o conteúdo próprio: `htmlCriatura(x)` em js/mestre/ficha-criatura.js.
+- Para corrigir uma frase: `ferramentas/fichas_frases.tsv` e depois `python3 ferramentas/gerar_fichas.py`. O teste confere números, idioma e magias.
+- Pendente: rolar o ataque, o dano e os testes de resistência da criatura pela ficha.
+- Testes: testes/criatura.test.js.
 
 ## O que está quebrado
 - Nenhum erro conhecido.
@@ -97,7 +105,9 @@ Regra do texto: só nomes, níveis, números e mecânica em palavras próprias, 
 Etapas: T1 livro ligável e artífice; T2 características opcionais de classe e listas ampliadas; T3 subclasses de bárbaro, bardo, clérigo, druida; T4 subclasses das outras classes; T5 magias e criaturas invocadas; T6 talentos e origem personalizada; T7 itens mágicos; T8 mestre (patronos de grupo, ajudantes, perigos, negociar com monstros).
 - Etapa T1 (22/12/2026, feita, ficha-v130): livro no cartão Livros. Artífice completo: características por nível, 4 subclasses (Alquimista, Armeiro, Artilheiro, Ferreiro de Batalha) com magias sempre preparadas, 16 infusões corrigidas mais 49 itens de Replicar Item Mágico por nível, Modelo de Armadura, truques e preparadas nos guias, perícias e equipamento inicial corrigidos, sintonização de 4, 5 e 6 itens nos níveis 10, 14 e 18. data/listas-tasha.json: lista de magias do artífice e listas ampliadas das outras classes (`naLista`, `ampliadaNaLista` em js/nucleo/catalogo.js; as ampliadas só valem com o livro ligado e aparecem com selo no seletor). Usos por fórmula: 4º campo de data/habilidades.json ("prof", "int", "1;6:2;15:3"), lido por js/nucleo/usos.js; o recurso criado guarda `usos` e o máximo acompanha nível e atributo; o Combate sugere essas habilidades. Guia de criação passou a respeitar livros desligados. Teste: testes/tasha-artifice.test.js.
 - Etapa T2 (22/12/2026, feita, ficha-v132): características opcionais de todas as classes, no grupo `opcionais-<classe>` de data/opcoes.json (`opcional`, `troca`, `trocaGrupos`, `caracs`, `sub`), ligadas uma a uma na aba Características; as que substituem tiram a original e o grupo de escolhas dela (js/nucleo/opcionais.js). Também 5 estilos de luta (Combate com Armas de Arremesso soma +2 quando o ataque está marcado como arremessado), 7 manobras, 2 metamagias, Pacto do Talismã, 8 invocações e a manobra da Técnica Superior (`requer`). Orientação Mágica do feiticeiro some com o livro desligado. Teste: testes/tasha-opcionais.test.js.
-T3 e T4 (feitas juntas): 26 subclasses, em `data/subclasses.json` (fonte Tasha), com os resumos e usos em `data/habilidades.json`. Runas e tipo de gênio são escolhas em `data/opcoes.json` (`runas`, `genio`); as magias que dependem do gênio ficam em `magiasPor` da subclasse, lidas por `magiasDaSubclasse`. Quando o nome de uma característica já existia em outra subclasse, a nova leva um parêntese que faz parte da chave ("Olhos da Noite (90 m)", "Lâminas Psíquicas (ladino)"). Conjuração Poderosa agora soma SAB também na Sepultura (Xanathar) e na Paz. Bônus que dependem de estar ligado (Canção da Lâmina, Forma Estelar, Poder do Gigante) ficam no resumo, não entram sozinhos na conta. Invocar… e Lasca Mental aparecem nas subclasses quando a T5 puser as magias no catálogo; aí tirar o filtro `doTasha` de `testes/magias-xge.test.js` e `DO_TASHA` de `testes/tasha-subclasses.test.js`.
+T3 e T4 (feitas juntas): 26 subclasses, em `data/subclasses.json` (fonte Tasha), com os resumos e usos em `data/habilidades.json`. Runas e tipo de gênio são escolhas em `data/opcoes.json` (`runas`, `genio`); as magias que dependem do gênio ficam em `magiasPor` da subclasse, lidas por `magiasDaSubclasse`. Quando o nome de uma característica já existia em outra subclasse, a nova leva um parêntese que faz parte da chave ("Olhos da Noite (90 m)", "Lâminas Psíquicas (ladino)"). Conjuração Poderosa agora soma SAB também na Sepultura (Xanathar) e na Paz. Bônus que dependem de estar ligado (Canção da Lâmina, Forma Estelar, Poder do Gigante) ficam no resumo, não entram sozinhos na conta.
+
+T5: 21 magias em `data/magias-tce.json` (ids `tce-`), com ataque pronto e efeito ativo quando há (Lasca Mental, Fortaleza do Intelecto, Mortalha Espiritual, Aparência Extraplanar). 15 criaturas em `data/criaturas-tce.json` (9 espíritos das magias Invocar… e 6 companheiros de classe), com formas e fórmulas no lugar dos números; `js/nucleo/criaturas.js` calcula pelo nível, proficiência, ataque mágico e círculo do espaço, e `atualizarEscala` refaz os números do companheiro quando a conta muda, mantendo o que o jogador digitou até lá. Na aba Companheiros, o cartão ganhou Forma e Espaço usado. Teste: testes/tasha-magias.test.js. Junto: dano de "energia" nos resumos do Tasha virou "força", o termo que o app já usava.
 
 Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm).
 
@@ -125,5 +135,6 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
   - Segredos: `montarPublico` (js/sessao/publico.js) monta o que vai para a nuvem. Inimigo escondido (`oculto`) não vai, nem na vez dele (a marca fica em quem agiu antes); `apelido` é o nome que os jogadores veem; antes de "Começar combate" nada do combate vai; inimigo que entra no meio do combate começa escondido.
   - Documentos: `codigos/{CÓDIGO}` aponta para `salas/{sala}` (id aleatório de 24 letras), com `jogadores/{uid}` (resumo, cada um grava o seu) e `estado/mesa` (só o mestre grava). Vale 12 horas desde a última mudança, no máximo 24 nas regras. Encerrar apaga tudo.
   - As regras já preveem, sem uso ainda: sala do tipo campanha com `fichas/{uid}`, `rolagens`, `segredos`, `avisos`, `imagens`, `conteudo`, `estado/mapa`, `users/{uid}/campanhas`, `users/{uid}/conteudo` e `users/{uid}/mesas`.
+  - Mapa para os jogadores (22/12/2026, ficha-v135): `estado/mapa` leva quadrados, névoa e posições (`montarMapa`, js/sessao/mapa.js), e `imagens/mapa` leva a imagem com a névoa já pintada (`imagemPublica`, até 300 KB). A imagem só vai de novo quando ela, o tamanho ou a névoa mudam; mover peça manda só posições (js/mestre/ao-vivo-mapa.js). Inimigo com a peça inteira na névoa conta como escondido também na iniciativa dos jogadores (`comNevoa`). O mestre escolhe entre durante o combate (padrão), sempre ou nunca; fora do combate só vão as peças do grupo. O jogador aproxima, vê nomes e não mexe em nada (js/abas/sessao-mapa.js).
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).

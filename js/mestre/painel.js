@@ -2,10 +2,10 @@
 
 import { CONDICOES } from '../regras.js';
 import { esc, M, pjPorUid } from './estado.js';
-import { fracao, htmlAtaques, carregarMonstros } from './folha.js';
+import { fracao, htmlFicha, carregarMonstros } from './folha.js';
+import { fichaDe, htmlResumo } from './ficha-criatura.js';
 import { entradaDe, fora } from './entradas.js';
 import { retrato } from './retrato.js';
-import { fichaCompleta } from './ficha-criatura.js';
 import { nivelDoPj } from './encontros.js';
 import { htmlParaJogadores } from './cartao-sessao.js';
 
@@ -25,7 +25,9 @@ function irmaos(x) {
 function painelInimigo(x) {
   if (x.srd && !M.monstros) carregarMonstros();
   const m = x.srd && M.monstros?.find((mm) => mm.id === x.srd);
-  const completa = fichaCompleta(m);
+  const ficha = fichaDe(m);
+  const fichaHtml = m ? htmlFicha(m, ficha ? htmlResumo(ficha) : '').replace('class="pers-secao"', '') : '';
+  const completa = ficha && M.verFicha; // a ficha inteira é longa: as condições sobem para continuar à mão
   const sub = m ? [m.tipo, `ND ${fracao(m.nd)}`, `${m.xp.toLocaleString('pt-BR')} XP`].join(' · ') : 'Inimigo à mão';
   return `
     <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc(sub)}</p></div></header>
@@ -41,10 +43,8 @@ function painelInimigo(x) {
       <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">Dano</button>
       <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">Cura</button>
     </div>` : ''}
-    ${completa ? '' : m ? htmlAtaques(m).replace('class="pers-secao"', '') : ''}
-    ${condicoes(x)}
+    ${completa ? condicoes(x) + fichaHtml : fichaHtml + condicoes(x)}
     ${htmlParaJogadores(x).replace('class="pers-secao"', '')}
-    ${completa ? `<h3>Ficha</h3>${completa}` : ''}
     <div class="mm-links">
       ${x.pvMax && x.pv < x.pvMax ? '<button type="button" class="link" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}
       <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>

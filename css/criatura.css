@@ -1,0 +1,16 @@
+/* Ficha de criatura (js/mestre/ficha-criatura.js): atributos em seis colunas, linhas de defesa e o texto das ações. */
+.cr-ficha > .dica { margin: var(--e-3) 0 0; }
+.cr-atributos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: var(--e-3) 0; }
+.cr-atributos div { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 2px; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-m); }
+.cr-atributos small { color: var(--suave); font-size: var(--t-legenda); }
+.cr-atributos span { order: 1; font: 700 var(--t-sub)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+.cr-atributos b { order: 2; color: var(--suave); font-weight: 400; font-size: var(--t-legenda); font-variant-numeric: lining-nums tabular-nums; }
+.cr-linhas { margin: 0 0 var(--e-3); line-height: 1.4; }
+.cr-linhas dt, .cr-linhas dd { display: inline; margin: 0; }
+.cr-linhas dt { font-weight: 700; }
+.cr-linhas dt::after { content: ": "; }
+.cr-ficha .im-texto h4 { margin: var(--e-4) 0 var(--e-2); padding-bottom: 4px; border-bottom: 1px solid var(--borda); font: 700 var(--t-sub)/1.2 var(--fonte-livro); }
+.cr-ficha .im-texto p { margin: 0 0 var(--e-2); line-height: 1.45; }
+.cr-magia { display: inline; min-height: 0; padding: 0; margin: 0; font: inherit; text-align: left; }
+.mm [data-m="ver-ficha"] { margin-top: var(--e-2); }
+.mm-ficha-corpo > .cr-ficha { break-inside: auto; }
