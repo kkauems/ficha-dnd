@@ -5,7 +5,8 @@
 // versão deste aparelho fica com o id original e a da nuvem vira uma ficha nova ("cópia").
 //
 // local:  ids(), ler(id) -> texto|null, gravar(id, texto), apagar(id), meta(id) -> {r,h}|null,
-//         definirMeta(id, m|null), metaIds(), copiar(texto) -> id novo
+//         definirMeta(id, m|null), metaIds(), copiar(texto) -> id novo,
+//         mesclar(id, texto) -> texto com os dois lados, ou null se vira cópia (opcional)
 // remoto: listar() -> [{id, rev, dados, excluido}], obter(id) -> doc|null,
 //         enviar(id, texto, revEsperada) -> rev nova (lança ErroRev se a nuvem mudou),
 //         excluir(id, revEsperada)
@@ -59,6 +60,11 @@ async function uma(id, { local, remoto, somente, r }) {
     if (m && !localMudou) {
       local.gravar(id, doc.dados);
       local.definirMeta(id, { r: doc.rev, h: resumo(local.ler(id)) });
+      return 'baixada';
+    }
+    const junto = local.mesclar?.(id, doc.dados);
+    if (junto) {
+      local.definirMeta(id, { r: junto === doc.dados ? doc.rev : await remoto.enviar(id, junto, doc.rev), h: resumo(junto) });
       return 'baixada';
     }
     // Os dois lados mudaram: a nuvem vira cópia, este aparelho continua com o original.

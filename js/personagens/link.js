@@ -20,7 +20,7 @@ function compactarMagias(f) {
   const c = structuredClone(f);
   c.magia.lista = c.magia.lista.map((m) => {
     const s = m.srd && magiaPorId.get(m.srd);
-    if (!s) return m;
+    if (!s || s.proprio) return m; // a magia própria só entra no catálogo de lá depois que a ficha abre
     const x = { ...m };
     if (x.nome === s.nome) delete x.nome;
     if (x.nomeEn === s.en) delete x.nomeEn;

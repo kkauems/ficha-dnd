@@ -6,6 +6,7 @@ import { sincronizar } from './sincronia.js';
 import {
   idsPersonagens, lerTextoPersonagem, gravarTextoPersonagem, apagarPersonagemLocal, adicionarPersonagem,
 } from '../armazenamento.js';
+import { ID_ACERVO, textoAcervo, receberAcervo, mesclarAcervo } from '../proprio/acervo.js';
 
 const K_ATIVA = 'ficha-dnd:nuvem:ativa'; // "1" se o jogador entrou nesta conta neste aparelho
 const K_UID = 'ficha-dnd:nuvem:uid'; // dono das fichas deste aparelho (para não misturar contas)
@@ -25,12 +26,21 @@ export const contaAtiva = () => localStorage.getItem(K_ATIVA) === '1';
 function lerMeta(id) {
   try { return JSON.parse(localStorage.getItem(P_META + id)) || null; } catch { return null; }
 }
+// O conteúdo próprio (js/proprio/acervo.js) sincroniza junto das fichas, com o id reservado ID_ACERVO.
+const doAcervo = (id) => id === ID_ACERVO;
 export const local = {
-  ids: idsPersonagens,
-  ler: lerTextoPersonagem,
-  gravar: gravarTextoPersonagem,
-  apagar: apagarPersonagemLocal,
-  meta: lerMeta,
+  ids: () => [...idsPersonagens(), ...(textoAcervo() ? [ID_ACERVO] : [])],
+  ler: (id) => (doAcervo(id) ? textoAcervo() : lerTextoPersonagem(id)),
+  gravar(id, texto) {
+    if (!doAcervo(id)) return gravarTextoPersonagem(id, texto);
+    const erro = receberAcervo(texto);
+    if (erro) throw new Error(erro);
+  },
+  apagar: (id) => { if (!doAcervo(id)) apagarPersonagemLocal(id); }, // excluir um conteúdo vai dentro do acervo; ele inteiro nunca some
+  /** Os dois lados mudaram: o acervo junta tudo em vez de virar cópia. As fichas devolvem null. */
+  mesclar: (id, texto) => (doAcervo(id) ? mesclarAcervo(texto) : null),
+  // Acervo vazio aqui é aparelho novo (ou dados limpos), nunca um pedido para excluir o da nuvem.
+  meta: (id) => (doAcervo(id) && !textoAcervo() ? null : lerMeta(id)),
   definirMeta: (id, m) => (m ? localStorage.setItem(P_META + id, JSON.stringify(m)) : localStorage.removeItem(P_META + id)),
   metaIds: () => Object.keys(localStorage).filter((k) => k.startsWith(P_META)).map((k) => k.slice(P_META.length)),
   copiar(texto) {
@@ -148,6 +158,7 @@ export async function apagarTudo() {
 
 /** Chamado na abertura do app: só carrega o SDK se a pessoa já tinha entrado antes. */
 export async function iniciarConta(confirmarTroca) {
+  if (lerTextoPersonagem(ID_ACERVO) !== null) apagarPersonagemLocal(ID_ACERVO); // uma versão antiga do app o baixou como se fosse ficha
   window.addEventListener('ficha-gravada', (ev) => agendar(ev.detail));
   window.addEventListener('online', () => { ultimaCompleta = 0; sincronizarSeAntigo(); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizarSeAntigo(); });

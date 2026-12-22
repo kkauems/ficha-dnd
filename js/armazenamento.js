@@ -2,6 +2,7 @@
 import { fichaNova, novaClasse, novoUid, CLASSES, RACAS, ATRIBUTOS } from './regras.js';
 import { ehProprio, normalizarLista } from './proprio/formato.js';
 import { conteudoDaFicha } from './proprio/usados.js';
+import { ID_ACERVO } from './proprio/acervo.js';
 
 // Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
 const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
@@ -231,7 +232,7 @@ function migrarParaLista() {
 function idsSalvos() {
   const ids = lerJSON(CHAVE_INDICE);
   if (!Array.isArray(ids)) return migrarParaLista();
-  return ids.filter((id) => typeof id === 'string' && localStorage.getItem(chavePersonagem(id)) !== null);
+  return ids.filter((id) => typeof id === 'string' && id !== ID_ACERVO && localStorage.getItem(chavePersonagem(id)) !== null);
 }
 
 /** Lê um personagem pelo id (ou null se não existir). */
