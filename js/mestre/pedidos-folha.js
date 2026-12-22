@@ -47,7 +47,7 @@ function abrirPv(quanto = new Map(), qtd = '') {
       <ul class="mv-quanto m-espaco">${pessoas().map((p) => `
         <li data-conta="${esc(p.conta)}"><span>${esc(p.nome)}</span><div class="tags" role="group" aria-label="Quanto para ${esc(p.nome)}">${chip(p.conta, '', 'Nada')}${chip(p.conta, 'metade', 'Metade')}${chip(p.conta, 'tudo', 'Inteiro')}</div></li>`).join('')}</ul>
       <button type="button" class="botao largo destaque m-espaco" data-m="vivo-mandar-pv">Mandar</button>
-      <p class="dica abaixo">O jogador confirma na ficha dele, e ainda pode levar a metade se tiver resistência.</p>`,
+      <p class="dica abaixo">Entra direto na ficha. Escolha Metade para quem resistiu; dá para desfazer na lista.</p>`,
   });
 }
 
@@ -97,7 +97,7 @@ acao('vivo-pv-ja', (alvo) => {
   if (qtd < 1 || !p) { campo.focus(); return toast(p ? 'Diga quanto.' : 'Este personagem não está na sessão.', 'aviso'); }
   campo.value = '';
   pedir([p], { tipo: alvo.dataset.t, qtd, dt: '' });
-  return toast(`Mandado a ${p.nome}: ${fraseDoPedido({ tipo: alvo.dataset.t, qtd })}. Falta confirmar na ficha.`, 'sucesso');
+  return toast(`Mandado a ${p.nome}: ${fraseDoPedido({ tipo: alvo.dataset.t, qtd })}`, 'sucesso');
 });
 document.addEventListener('keydown', (ev) => {
   const botao = ev.key === 'Enter' && { 'vp-ja': '[data-m="vivo-pv-ja"][data-t="dano"]', 'vp-qtd': '[data-m="vivo-mandar-pv"]', 'vp-cd': '[data-m="vivo-mandar-teste"]' }[ev.target.id];

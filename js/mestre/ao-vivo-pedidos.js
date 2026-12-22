@@ -7,7 +7,7 @@ import { esc, M, novoId, acao, redesenhar } from './estado.js';
 import { salvarCamp } from './dados.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
 
-const GUARDADOS = 40;
+const GUARDADOS = 120;
 const PISTAS = 10; // o que cabe em lerPistas()
 let sessao = null; // { sess (a de ao-vivo.js: pedidos = [{ id, g: grupo, conta, nome, cd, resp, fora (tirado), ...pedido }], pistas = [{ id, t, x, img, em, para: 'todos' | [contas], vistas: [contas] }]), guardar(), enviar(conta, texto), imagem(id, dados), tirarImagem(id) }
 const esperas = new Map(); // conta → timer
@@ -108,6 +108,11 @@ function porIniciativa(conta, valor) {
   salvarCamp();
 }
 
+/** Condição posta ou tirada no combate também muda na ficha de quem está na sessão. */
+export function condicaoAoVivo(ref, nome, cond, on) {
+  if (M.aoVivo?.(ref)) pedir([{ conta: contaDoCartao(ref), nome }], { tipo: 'cond', cond, on });
+}
+
 /** Campo de dano e cura na ficha do personagem que está na sessão. */
 export function htmlPvDoJogador(ref, classe) {
   if (!M.aoVivo?.(ref)) return '';
@@ -117,13 +122,13 @@ export function htmlPvDoJogador(ref, classe) {
       <button type="button" class="botao perigo" data-m="vivo-pv-ja" data-t="dano" data-ref="${ref}">Dano</button>
       <button type="button" class="botao sucesso" data-m="vivo-pv-ja" data-t="cura" data-ref="${ref}">Cura</button>
     </div>
-    <p class="dica abaixo">Vai para o jogador, que confirma na ficha dele.</p>`;
+    <p class="dica abaixo">Entra direto na ficha do jogador.</p>`;
 }
 
 /** Os pedidos feitos juntos, do mais novo para o mais antigo: [{ g, em, lista }]. */
 export function gruposDePedidos() {
   const grupos = new Map();
-  for (const p of pedidos()) if (!p.fora) grupos.set(p.g, [...(grupos.get(p.g) || []), p]);
+  for (const p of pedidos()) if (!p.fora && p.tipo !== 'desfaz') grupos.set(p.g, [...(grupos.get(p.g) || []), p]);
   return [...grupos].map(([g, lista]) => ({ g, em: lista[0].em, lista })).reverse();
 }
 
@@ -143,17 +148,27 @@ export function htmlGrupo({ g, lista }) {
       <div class="mv-pedido-topo"><span><b>${esc(nome)}</b>${p.cd ? ` CD ${p.cd}` : ''}${detalheDoPedido(p) ? ` <small>${detalheDoPedido(p)}</small>` : ''}</span>
         <button type="button" class="icone" data-m="vivo-tirar-pedido" data-g="${g}" aria-label="Tirar o pedido: ${esc(nome)}">✕</button></div>
       <ul>${lista.map(linha).join('')}</ul>
+      ${p.tipo === 'teste' ? '' : `<button type="button" class="link" data-m="vivo-desfazer" data-g="${g}">Desfazer</button>`}
       ${p.q?.startsWith('resist:') && respondeu ? `<button type="button" class="link" data-m="vivo-pv" data-g="${g}">Mandar o dano</button>` : ''}
     </li>`;
 }
 
-acao('vivo-tirar-pedido', (alvo) => {
-  const doGrupo = pedidos().filter((p) => p.g === alvo.dataset.g);
-  const contas = new Set(doGrupo.filter((p) => !p.resp).map((p) => p.conta));
+/** Tira o grupo da lista. `desfaz`: quem já recebeu volta atrás, e quem ainda não recebeu não recebe. */
+function tirar(g, desfaz) {
+  const doGrupo = pedidos().filter((p) => p.g === g);
+  const contas = new Set(doGrupo.filter((p) => !p.resp || desfaz(p)).map((p) => p.conta));
+  const voltas = doGrupo.filter((p) => p.tipo !== 'teste' && desfaz(p)).map((p) => ({ tipo: 'desfaz', ref: p.id, conta: p.conta, nome: p.nome, id: `${p.id}x`, g: '', em: Date.now() }));
   for (const p of doGrupo) p.fora = true; // fica guardado para a rolagem dele não voltar como solta
+  sessao.sess.pedidos = [...pedidos(), ...voltas].slice(-GUARDADOS);
   sessao.guardar();
   contas.forEach(mandar);
   redesenhar();
+}
+// Tirar da lista não desfaz o que já entrou; o que ainda não chegou é cancelado.
+acao('vivo-tirar-pedido', (alvo) => tirar(alvo.dataset.g, (p) => !p.resp));
+acao('vivo-desfazer', (alvo) => {
+  tirar(alvo.dataset.g, () => true);
+  toast('Desfeito nas fichas dos jogadores', 'info');
 });
 
 /** Uma carta ou pista e quem já abriu, como linha da lista de rolagens. */

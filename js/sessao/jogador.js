@@ -13,7 +13,7 @@ import { vigiarRede } from './conexao.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
 import { esquecerMapa, receberMapa } from './mapa-jogador.js';
 import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } from './rolagens-jogador.js';
-import { abrirPedidos, aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido } from './pedidos-jogador.js';
+import { abrirPedidos, aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido, aplicarDoMestre } from './pedidos-jogador.js';
 import { fraseDoPedido } from './pedidos.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 import { avisarTurno, tirarAviso, seguirSessao, sairDaSessao } from './aviso-turno.js';
@@ -110,15 +110,13 @@ aoMudarPedidos((novos, pistas) => {
   mudou({});
   if (!novos.length && !pistas.length) return;
   vibrar([60, 60, 60]);
-  const entrega = (p) => p.tipo === 'item';
-  const frase = [
-    ...frasesDe('O mestre pede', novos.filter((p) => !entrega(p)).map(fraseDoPedido)),
-    ...frasesDe('O mestre entrega', novos.filter(entrega).map(fraseDoPedido)),
-    ...frasesDe('O mestre mostra', pistas.map((p) => p.t)),
-  ].join('. ');
+  // Dano, cura e entregas já entraram na ficha e avisaram; aqui, o que pede a atenção da pessoa.
+  const testes = novos.filter((p) => p.tipo === 'teste');
+  const frase = [...frasesDe('O mestre pede', testes.map(fraseDoPedido)), ...frasesDe('O mestre mostra', pistas.map((p) => p.t))].join('. ');
+  if (!frase) return;
   if (naAba()) return anunciar(frase);
-  const [p] = novos;
-  const direto = novos.length === 1 && !pistas.length && p.tipo === 'teste' && !Mestre.ativo() && ficha.id === S.dados?.ficha;
+  const [p] = testes;
+  const direto = testes.length === 1 && !pistas.length && !Mestre.ativo() && ficha.id === S.dados?.ficha;
   toast(frase, 'aviso', { duracao: 9000, acao: direto ? { texto: 'Rolar', aoClicar: () => rolarPedido(p.id) } : { texto: 'Ver', aoClicar: () => abrirAba() } });
 });
 function abrirAba(aba = 'mesa') {
@@ -144,7 +142,7 @@ async function conectar(dados, { novo = false } = {}) {
     if (naAba()) anunciar(semRede ? 'Sem internet' : 'A internet voltou');
   });
   abrirRolagens({ sala: dados.sala, conta: q.uid, ficha: () => S.dados?.ficha, enviar: (nome, textos) => tr.gravarRolagens(q, dados.sala, nome, textos) });
-  abrirPedidos((id) => tr.jogador.imagem(q, dados.sala, `pista-${id}`));
+  abrirPedidos((id) => tr.jogador.imagem(q, dados.sala, `pista-${id}`), () => S.dados?.ficha || dados.ficha);
   parar = tr.jogador.ouvir(q, dados.sala, {
     aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')),
     aoRolagens: receberRolagens, aoPedidos: receberPedidos, aoSair: terminou, aoErro: () => {},
@@ -196,6 +194,7 @@ export function usarFichaAberta() {
   const dados = { ...S.dados, ficha: ficha.id };
   guardar(dados);
   mudou({ dados });
+  if (aplicarDoMestre()) mudou({});
   return enviarResumo();
 }
 

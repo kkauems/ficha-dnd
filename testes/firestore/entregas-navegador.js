@@ -33,22 +33,18 @@ roteiro('entregas', async ({ mestre, jogador, admin, ok, foto, assert }) => {
 
   await entregar({ quem: ['Lia', 'Thorin'], po: '101' });
   await m.getByText('Sobraram 1 PO').first().waitFor();
-  for (const p of [ana, bia]) await p.locator('.sv-pedidos h2', { hasText: 'O mestre entrega' }).waitFor();
-  await ana.locator('.sv-pedidos li', { hasText: '50 PO' }).locator('[data-acao="pedido-pegar"]').click();
-  await bia.click('[data-acao="pedido-nao"]');
   await grupo('50 PO').locator('li', { hasText: 'Lia' }).filter({ hasText: 'pegou' }).waitFor();
-  await grupo('50 PO').locator('li', { hasText: 'Thorin' }).filter({ hasText: 'não pegou' }).waitFor();
-  assert.deepEqual([(await ficha(ana)).po, (await ficha(bia)).po], [50, 0]);
-  ok('o dinheiro é dividido, só entra na ficha de quem aceita e o mestre vê quem pegou');
+  await grupo('50 PO').locator('li', { hasText: 'Thorin' }).filter({ hasText: 'pegou' }).waitFor();
+  await abaMesa(ana);
+  assert.deepEqual([(await ficha(ana)).po, (await ficha(bia)).po], [50, 50]);
+  ok('o dinheiro é dividido, entra direto nas fichas e o mestre vê quem recebeu');
 
   await entregar({ quem: ['Lia'], item: 'corda de seda (15 m)' });
   await entregar({ quem: ['Lia'], item: 'Chave enferrujada', qtd: '2', desc: 'Abre alguma coisa na mina.' });
-  await ana.locator('.sv-pedidos li', { hasText: 'Chave enferrujada ×2' }).getByText('Abre alguma coisa na mina.').waitFor();
+  await ana.locator('.cartao', { hasText: 'Do mestre' }).getByText('Chave enferrujada ×2').waitFor();
   await foto(ana, 'jogador-entrega');
-  assert.equal(await bia.locator('.sv-pedidos').count(), 0);
-  for (let i = 0; i < 2; i++) await ana.locator('[data-acao="pedido-pegar"]').first().click();
-  await ana.locator('.sv-pedidos').waitFor({ state: 'detached' });
   assert.deepEqual((await ficha(ana)).itens, ['Corda de seda (15 m)×1', 'Chave enferrujada×2']);
+  assert.deepEqual((await ficha(bia)).itens, []);
   const itens = await ana.evaluate(async () => (await import('./js/nucleo/estado.js')).ficha.inventario.map((x) => [x.peso > 0, x.descricao]));
   assert.ok(itens[0][0] && itens[0][1].length > 3, 'item da lista vem com peso e descrição');
   ok('item da lista vem completo, item escrito na hora vem com a descrição, e só quem foi marcado recebe');
