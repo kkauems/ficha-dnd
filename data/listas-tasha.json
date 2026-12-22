@@ -1,0 +1,11 @@
+{
+"artifice":["Acid Splash","Create Bonfire","Dancing Lights","Fire Bolt","Frostbite","Guidance","Light","Mage Hand","Magic Stone","Mending","Message","Poison Spray","Prestidigitation","Ray of Frost","Resistance","Shocking Grasp","Spare the Dying","Thorn Whip","Thunderclap","Absorb Elements","Alarm","Catapult","Cure Wounds","Detect Magic","Disguise Self","Expeditious Retreat","Faerie Fire","False Life","Feather Fall","Grease","Identify","Jump","Longstrider","Purify Food and Drink","Sanctuary","Snare","Aid","Alter Self","Arcane Lock","Blur","Continual Flame","Darkvision","Enhance Ability","Enlarge/Reduce","Heat Metal","Invisibility","Lesser Restoration","Levitate","Magic Mouth","Magic Weapon","Protection from Poison","Pyrotechnics","Rope Trick","See Invisibility","Skywrite","Spider Climb","Web","Blink","Catnap","Create Food and Water","Dispel Magic","Elemental Weapon","Flame Arrows","Fly","Glyph of Warding","Haste","Protection from Energy","Revivify","Tiny Servant","Water Breathing","Water Walk","Arcane Eye","Elemental Bane","Fabricate","Freedom of Movement","Secret Chest","Faithful Hound","Private Sanctum","Resilient Sphere","Stone Shape","Stoneskin","Animate Objects","Arcane Hand","Creation","Greater Restoration","Skill Empowerment","Transmute Rock","Wall of Stone"],
+"bardo":["Color Spray","Command","Aid","Enlarge/Reduce","Mirror Image","Mass Healing Word","Slow","Phantasmal Killer","Telepathic Bond","Heroes' Feast","Antipathy/Sympathy","Prismatic Wall"],
+"clerigo":["Aura of Vitality","Aura of Life","Aura of Purity","Sunbeam","Sunburst","Power Word Heal"],
+"druida":["Protection from Evil and Good","Augury","Continual Flame","Enlarge/Reduce","Aura of Vitality","Elemental Weapon","Revivify","Divination","Fire Shield","Cone of Cold","Flesh to Stone","Symbol","Incendiary Cloud"],
+"paladino":["Gentle Repose","Prayer of Healing","Warding Bond"],
+"patrulheiro":["Entangle","Searing Smite","Aid","Enhance Ability","Gust of Wind","Magic Weapon","Elemental Weapon","Meld into Stone","Revivify","Dominate Beast","Greater Restoration"],
+"feiticeiro":["Grease","Flame Blade","Flaming Sphere","Magic Weapon","Vampiric Touch","Fire Shield","Arcane Hand","Flesh to Stone","Freezing Sphere","Demiplane"],
+"bruxo":["Mislead","Planar Binding","Teleportation Circle","Gate","Weird"],
+"mago":["Augury","Enhance Ability","Speak with Dead","Divination"]
+}

@@ -1,6 +1,6 @@
 {
 "classes":[
-{"id":"artifice","nome":"Artífice","dv":"d8","conj":"meia-cima","atrConj":"int","resist":["con","int"]},
+{"id":"artifice","nome":"Artífice","dv":"d8","conj":"meia-cima","atrConj":"int","resist":["con","int"],"fonte":"Caldeirão de Tasha"},
 {"id":"barbaro","nome":"Bárbaro","dv":"d12","conj":"nenhuma","atrConj":"int","resist":["for","con"]},
 {"id":"bardo","nome":"Bardo","dv":"d8","conj":"completa","atrConj":"car","resist":["des","car"]},
 {"id":"bruxo","nome":"Bruxo","dv":"d8","conj":"pacto","atrConj":"car","resist":["sab","car"]},

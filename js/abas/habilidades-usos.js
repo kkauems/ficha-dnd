@@ -5,7 +5,7 @@ import { novoUid } from '../regras.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
-import { get, classePorUid, presetDe, presetAtivo, maxRecurso, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
+import { get, classePorUid, presetDe, presetAtivo, maxRecurso, maximoAutomatico, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { campo, selecao } from '../nucleo/campos.js';
 import { controleRecurso, TEXTO_RECARGA } from '../combate/recursos.js';
 import { TIPOS_HAB, RECARGAS_HAB, infoHabilidade } from '../nucleo/habilidades.js';
@@ -68,13 +68,14 @@ export function ajusteUsosHab(chave, nome, classeUid) {
   if (i < 0) return '';
   const r = ficha.recursos[i];
   const preset = Boolean(presetAtivo(r));
+  const auto = maximoAutomatico(r);
   const opcoes = [...(preset ? [['auto', 'Automática']] : []), ['curto', 'Descanso curto'], ['longo', 'Descanso longo'], ['nenhum', 'Sem recarga']];
   return `
     <div class="grade-2">
-      ${preset ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
+      ${auto ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
       ${selecao(`recursos.${i}.recarga`, opcoes, { rotulo: 'Recupera no', rerender: true })}
     </div>
-    ${preset ? '<p class="dica">O máximo segue o nível. Mude também na aba Combate.</p>' : ''}`;
+    ${auto ? '<p class="dica">O máximo segue o nível. Para outro valor, toque no número na aba Combate.</p>' : ''}`;
 }
 
 registrar('hab-usos', (alvo) => {
@@ -87,9 +88,10 @@ registrar('hab-usos', (alvo) => {
       max: p.max(c, (atr) => get('mod', atr)), usados: 0, recarga: 'auto', descricao: p.descricao || '',
     });
   } else {
+    const { recarga, usos } = infoHabilidade(nome);
     ficha.recursos.push({
-      uid: novoUid(), nome, preset: '', classeUid: '', hab: chave, max: 1, usados: 0,
-      recarga: RECARGA_PADRAO[infoHabilidade(nome).recarga] || 'longo', descricao: '',
+      uid: novoUid(), nome, preset: '', classeUid: usos ? c?.uid || '' : '', hab: chave, max: 1, usados: 0,
+      recarga: RECARGA_PADRAO[recarga] || 'longo', descricao: '', ...(usos ? { usos } : {}),
     });
   }
   salvarAgora(ficha);
