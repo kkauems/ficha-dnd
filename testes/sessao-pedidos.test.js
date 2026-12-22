@@ -72,3 +72,36 @@ test('cartas e pistas: só o que o app conhece, e no máximo dez', () => {
   assert.ok(doc.length < 100_000, 'cabe no documento de avisos');
   assert.ok(!doc.includes('vistas') && !doc.includes('para'));
 });
+
+test('o que o mestre faz entra direto na ficha, uma vez só, e dá para desfazer', async () => {
+  const guardado = new Map();
+  globalThis.localStorage = { getItem: (k) => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, String(v)), removeItem: (k) => guardado.delete(k) };
+  const falso = () => new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => '' : falso()), apply: () => falso(), set: () => true });
+  Object.assign(document, { createElement: falso, body: falso(), querySelector: () => null });
+  globalThis.window ??= { dispatchEvent() {}, matchMedia: () => ({ matches: true }) };
+  const E = await import('../js/nucleo/estado.js');
+  const { fichaNova } = await import('../js/regras.js');
+  const { entrarNaFicha } = await import('../js/sessao/do-mestre.js');
+  E.definirFicha(fichaNova());
+  const ficha = E.ficha;
+  Object.assign(ficha.pv, { max: 20, atual: 8, temp: 3 });
+  ficha.concentracao = 'Bênção';
+  const dano = lerPedido({ id: 'd1', tipo: 'dano', qtd: 15 });
+  assert.deepEqual(entrarNaFicha(dano), { f: 'sim', v: '15' });
+  assert.deepEqual([ficha.pv.atual, ficha.pv.temp, ficha.concentracao], [0, 0, '']);
+  assert.ok(ficha.condicoes.includes('inconsciente'));
+  entrarNaFicha(dano); // de novo: não soma
+  assert.equal(ficha.doMestre.filter((r) => r.id === 'd1').length, 1);
+  entrarNaFicha(lerPedido({ id: 'd1x', tipo: 'desfaz', ref: 'd1' }));
+  assert.deepEqual([ficha.pv.atual, ficha.pv.temp, ficha.concentracao, ficha.condicoes], [8, 3, 'Bênção', []]);
+  // desfeito antes de chegar: não entra depois
+  entrarNaFicha(lerPedido({ id: 'd2x', tipo: 'desfaz', ref: 'd2' }));
+  entrarNaFicha(lerPedido({ id: 'd2', tipo: 'dano', qtd: 5 }));
+  assert.equal(ficha.pv.atual, 8);
+  entrarNaFicha(lerPedido({ id: 'c1', tipo: 'cond', cond: 'envenenado', on: true }));
+  assert.deepEqual(ficha.condicoes, ['envenenado']);
+  entrarNaFicha(lerPedido({ id: 'i1', tipo: 'item', moedas: { po: 4 }, itens: [{ nome: 'Corda' }] }));
+  assert.equal(ficha.inventario.at(-1).nome, 'Corda');
+  entrarNaFicha(lerPedido({ id: 'i1x', tipo: 'desfaz', ref: 'i1' }));
+  assert.ok(!ficha.inventario.some((x) => x.nome === 'Corda'));
+});

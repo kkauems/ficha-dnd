@@ -8,7 +8,7 @@ import { $, esc, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
-import { htmlPvDoJogador } from './ao-vivo-pedidos.js';
+import { condicaoAoVivo, htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
 import { entradaDe, escolhido, fora } from './entradas.js';
 import { aplicarComAviso } from './area.js';
@@ -280,6 +280,7 @@ acao('cond-alternar', (alvo) => {
   const x = combatenteAtual();
   const id = alvo.dataset.id;
   x.cond = x.cond.includes(id) ? x.cond.filter((k) => k !== id) : [...x.cond, id];
+  if (x.tipo === 'pj') condicaoAoVivo(x.ref, x.nome, id, x.cond.includes(id));
   notarQuedas();
   salvarCamp();
   M.ctx.render();

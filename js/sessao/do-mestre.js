@@ -1,0 +1,85 @@
+// O que o mestre faz entra direto na ficha do jogador: dano, cura, PV temporários, condição, entrega e o
+// desfazer. Cada um fica anotado em `ficha.doMestre`, junto da própria ficha: o mesmo pedido nunca entra
+// duas vezes, nem depois de sair da sessão e voltar, e o mestre pode desfazer.
+import { CONDICOES } from '../regras.js';
+import { toast } from '../interface.js';
+import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { mudarPV, ajustarQueda } from '../combate/vida.js';
+import { receberEntrega } from './entregas.js';
+import { fraseDoPedido } from './pedidos.js';
+
+const GUARDADOS = 60;
+const num = (v) => Number(v) || 0;
+export const registros = () => ficha.doMestre || [];
+export const jaEntrou = (id) => registros().some((r) => r.id === id);
+
+function anotar(r) {
+  ficha.doMestre = [r, ...registros().filter((x) => x.id !== r.id)].slice(0, GUARDADOS);
+  salvarAgora(ficha);
+  desenhar();
+}
+
+function mudarCondicao(id, ligada) {
+  const tem = ficha.condicoes.includes(id);
+  if (tem === ligada) return false;
+  ficha.condicoes = ligada ? [...ficha.condicoes, id] : ficha.condicoes.filter((c) => c !== id);
+  return true;
+}
+
+function desfazer(ref) {
+  const r = registros().find((x) => x.id === ref);
+  // Ainda não tinha chegado: fica anotado para nunca entrar.
+  if (!r) return { id: ref, desfeito: true, frase: '' };
+  if (r.desfeito) return null;
+  if (r.tipo === 'cond') { if (r.mudou) mudarCondicao(r.cond, !r.on); }
+  else if (r.tipo === 'item') {
+    for (const [m, v] of Object.entries(r.moedas || {})) ficha.moedas[m] = Math.max(0, num(ficha.moedas[m]) - v);
+    ficha.inventario = ficha.inventario.filter((x) => !r.itens.includes(x.uid));
+  } else {
+    const antes = num(ficha.pv.atual);
+    ficha.pv.atual = Math.max(0, Math.min(Math.max(num(ficha.pv.max), antes), antes - r.pv));
+    ficha.pv.temp = Math.max(0, num(ficha.pv.temp) - r.temp);
+    ajustarQueda(antes);
+    if (num(ficha.pv.atual) <= 0 && r.morte) ficha.morte = { ...r.morte };
+    if (r.pv < 0) for (const c of r.postas) mudarCondicao(c, false);
+    if (r.conc && !ficha.concentracao) ficha.concentracao = r.conc;
+  }
+  r.desfeito = true;
+  toast(`O mestre desfez: ${r.frase}`, 'info', { duracao: 6000, essencial: true });
+  return r;
+}
+
+/** Aplica um pedido que não é teste. Devolve o que responder ao mestre: { f: 'sim' | 'nao', v }. */
+export function entrarNaFicha(p) {
+  if (jaEntrou(p.id)) return { f: 'sim', v: registros().find((r) => r.id === p.id).v || '' };
+  if (p.tipo === 'desfaz') {
+    const r = desfazer(p.ref);
+    if (r) anotar(r);
+    anotar({ id: p.id, frase: '' });
+    return { f: 'sim', v: '' };
+  }
+  const base = { id: p.id, tipo: p.tipo, frase: fraseDoPedido(p), em: Date.now() };
+  if (p.tipo === 'cond') {
+    const mudou = mudarCondicao(p.cond, p.on);
+    anotar({ ...base, cond: p.cond, on: p.on, mudou });
+    const nome = CONDICOES.find((c) => c.id === p.cond)?.nome || p.cond;
+    toast(p.on ? `O mestre pôs: ${nome}` : `O mestre tirou: ${nome}`, 'aviso', { duracao: 6000, essencial: true });
+    return { f: 'sim', v: '' };
+  }
+  if (p.tipo === 'item') {
+    const de = ficha.inventario.length;
+    receberEntrega(ficha, p);
+    anotar({ ...base, moedas: p.moedas, itens: ficha.inventario.slice(de).map((x) => x.uid) });
+    toast(`O mestre entregou: ${base.frase}`, 'sucesso', { duracao: 6000, essencial: true });
+    return { f: 'sim', v: '' };
+  }
+  const antes = { pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), conc: ficha.concentracao, morte: { ...ficha.morte }, cond: [...ficha.condicoes] };
+  if (!mudarPV(p.tipo, p.qtd)) return { f: 'nao', v: '' }; // morto não recebe cura
+  const pv = num(ficha.pv.atual) - antes.pv;
+  const v = String(p.tipo === 'cura' ? pv : p.qtd);
+  anotar({
+    ...base, v, pv, temp: num(ficha.pv.temp) - antes.temp, conc: antes.conc, morte: antes.morte,
+    postas: ficha.condicoes.filter((c) => !antes.cond.includes(c)),
+  });
+  return { f: 'sim', v };
+}
