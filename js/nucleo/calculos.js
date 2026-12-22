@@ -7,6 +7,7 @@ import {
 import { ARMAS } from '../dados/carregar.js';
 import { ANCESTRAIS, RECURSOS_RACA } from '../dados/opcoes.js';
 import { calcularUsos } from './usos.js';
+import { foiTrocada } from './opcionais.js';
 import { MAGIAS } from './catalogo.js';
 import { ficha } from './estado.js';
 
@@ -275,6 +276,7 @@ export function bonusDanoCaracteristicas(a) {
     if (anc && tipo === anc.dano) return get('mod', 'car');
   }
   if (c.classe === 'mago' && c.subclasse === 'evocacao' && n >= 10 && s?.escola === 'Evocação') return get('mod', 'int');
-  if (c.classe === 'clerigo' && ['luz', 'conhecimento'].includes(c.subclasse) && n >= 8 && s?.nivel === 0) return get('mod', 'sab');
+  if (c.classe === 'clerigo' && ['luz', 'conhecimento', 'sepultura', 'paz'].includes(c.subclasse) && n >= 8 && s?.nivel === 0
+    && !foiTrocada(c, 'Conjuração Poderosa')) return get('mod', 'sab');
   return 0;
 }
