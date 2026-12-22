@@ -133,6 +133,19 @@ function ajustarZoom() {
 
 let dadosVisor = null;
 
+/** Mostra uma ficha recebida no visor, só para leitura. `copia`: oferece guardar uma cópia. */
+export async function abrirVisor(dados, { titulo, em, copia = true }) {
+  dadosVisor = dados;
+  $('#visor-titulo').textContent = titulo;
+  $('#visor-info').textContent = `Só leitura, como estava em ${quando(em)}.`;
+  $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
+  $('[data-acao="visor-copia"]').hidden = !copia;
+  await desenharPaginas(dadosVisor);
+  ampliado = false;
+  if (!$('#visor').open) $('#visor').showModal();
+  ajustarZoom();
+}
+
 /** Se o app abriu por um link de leitura (#ver=código), mostra a ficha. Devolve true se tratou. */
 export async function receberVisao() {
   if (!location.hash.startsWith(PREFIXO)) return false;
@@ -143,14 +156,7 @@ export async function receberVisao() {
     const fb = await FB();
     const r = await fb.links.ler(token);
     if (!r) { toast('Este link foi desligado ou não existe.', 'erro', { duracao: 6000 }); return true; }
-    dadosVisor = JSON.parse(r.dados);
-    $('#visor-titulo').textContent = r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada';
-    $('#visor-info').textContent = `Só leitura. Publicada em ${quando(r.em)}.`;
-    $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
-    await desenharPaginas(dadosVisor);
-    ampliado = false;
-    if (!$('#visor').open) $('#visor').showModal();
-    ajustarZoom();
+    await abrirVisor(JSON.parse(r.dados), { titulo: r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada', em: r.em });
   } catch (e) {
     toast(`Não consegui abrir a ficha do link: ${motivo(e)}.`, 'erro', { duracao: 6000 });
   }

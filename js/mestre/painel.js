@@ -8,6 +8,7 @@ import { entradaDe, fora } from './entradas.js';
 import { retrato } from './retrato.js';
 import { nivelDoPj } from './encontros.js';
 import { htmlParaJogadores } from './cartao-sessao.js';
+import { botaoVerFicha } from './cartao-convite.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
 
@@ -66,7 +67,7 @@ function painelPersonagem(x) {
     ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}
     <div class="mm-links">${botoesNatural(x)}</div>
     <div class="mm-links">
-      ${p ? `<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
+      ${p ? `${botaoVerFicha(p.uid)}<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
       ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Tirar retrato</button>` : ''}
       <button type="button" class="link" data-m="abrir-pj" data-uid="${p.uid}">Editar cartão${nivelDoPj(p) ? '' : ' (falta o nível)'}</button>` : ''}
       <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>

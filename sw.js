@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v140';
+const VERSAO = 'ficha-v141';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -178,7 +178,7 @@ const ARQUIVOS = [
   './js/mestre/diario.js', './js/mestre/registro.js', './js/mestre/registro-texto.js',
   './js/mestre/campanha.js',
   './js/mestre/eventos.js',
-  './js/mestre/ao-vivo.js', './js/mestre/ao-vivo-mapa.js',
+  './js/mestre/ao-vivo.js', './js/mestre/ao-vivo-mapa.js', './js/mestre/convite.js', './js/mestre/cartao-convite.js', './js/mestre/ligacoes.js',
   './js/mestre/cartao-sessao.js',
   './js/mestre/entradas.js',
   './js/mestre/area.js',
@@ -200,10 +200,10 @@ const ARQUIVOS = [
   './js/pdf/preparar.js',
   './js/nuvem/conta.js',
   './js/nuvem/ui.js',
-  './js/nuvem/tempo-real.js', // o SDK dele (js/vendor/firebase-vivo.js) só baixa para quem usa a sessão, que já precisa de internet
+  './js/nuvem/tempo-real.js', './js/nuvem/identidade.js', './js/nuvem/salas.js', './js/nuvem/campanha.js', // o SDK dele (js/vendor/firebase-vivo.js) só baixa para quem usa a sessão, que já precisa de internet
   './js/sessao/publico.js',
-  './js/sessao/jogador.js', './js/sessao/mapa-jogador.js', './js/sessao/mapa.js',
-  './js/abas/sessao.js', './js/abas/sessao-mapa.js',
+  './js/sessao/jogador.js', './js/sessao/mapa-jogador.js', './js/sessao/mapa.js', './js/sessao/campanhas.js',
+  './js/abas/sessao.js', './js/abas/sessao-mapa.js', './js/abas/sessao-campanhas.js',
   './js/vendor/firebase.js',
   './js/vendor/firebase-comum.js',
   './js/tema.js',

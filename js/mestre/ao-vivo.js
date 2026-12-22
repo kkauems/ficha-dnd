@@ -6,12 +6,14 @@ import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva } from '../nuvem/conta.js';
 import { lerResumo, montarPublico } from '../sessao/publico.js';
 import { comNevoa, mapaAparece } from '../sessao/mapa.js';
-import { M } from './estado.js';
-import { lerJSON, gravar, pjNovo, salvarCamp } from './dados.js';
+import { M, redesenhar } from './estado.js';
+import { lerCamp, lerJSON, gravar, salvarCamp } from './dados.js';
 import { ordenados } from './entradas.js';
 import { notarQuedas } from './registro-texto.js';
 import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
+import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
+import { anunciarSessao } from './convite.js';
 
 const CHAVE = 'ficha-dnd:sessao-mestre';
 const TR = () => import('../nuvem/tempo-real.js');
@@ -29,20 +31,9 @@ let timer = null;
 export const sessaoDaqui = () => (AV.sess && AV.sess.camp === M.camp?.id ? AV.sess : null);
 const guardar = () => (AV.sess ? gravar(CHAVE, AV.sess) : localStorage.removeItem(CHAVE));
 
-/** Redesenha o modo mestre sem tirar o foco de quem está digitando: nesse caso, espera sair do campo. */
-let pendente = false;
-export function redesenhar() {
-  if (!M.camp || !M.ctx) return;
-  const foco = document.activeElement;
-  if (foco?.matches?.('#conteudo input, #conteudo textarea, #conteudo select')) { pendente = true; return; }
-  pendente = false;
-  M.ctx.render();
-}
-document.addEventListener('focusout', () => { if (pendente) setTimeout(redesenhar, 0); });
-
 // ---------------- o que o mestre vê ----------------
 
-export const contaDoCartao = (ref) => Object.entries(AV.sess?.ligacoes || {}).find(([, pj]) => pj === ref)?.[0] || '';
+export const contaDoCartao = (ref) => contaDe(AV.sess?.ligacoes, ref);
 /** Dados ao vivo do cartão do Grupo: { pv, pvMax, temp, ca, cond, conc, exaustao, morto, em } ou null se ele não está na sessão. */
 export function aoVivo(ref) {
   if (!sessaoDaqui() || !ref) return null;
@@ -53,44 +44,11 @@ export function aoVivo(ref) {
 
 M.aoVivo = aoVivo; // os cartões da mesa do computador leem daqui
 
-const igual = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const DO_CARTAO = ['classe', 'ca', 'perc', 'intu', 'inv', 'cd'];
-
-/** Liga quem entrou ao cartão de mesmo nome e mantém os números do cartão em dia. Devolve true se a campanha mudou. */
-function ligarAoGrupo() {
-  const { ligacoes } = AV.sess;
-  let mudou = false;
-  for (const p of AV.participantes) {
-    if (!M.camp.pjs.some((x) => x.uid === ligacoes[p.conta])) {
-      delete ligacoes[p.conta];
-      const livre = M.camp.pjs.find((x) => p.resumo.nome.trim() && igual(x.nome, p.resumo.nome) && !contaDoCartao(x.uid));
-      if (livre) ligacoes[p.conta] = livre.uid;
-    }
-    mudou = atualizarCartao(p) || mudou;
-  }
-  return mudou;
-}
-function atualizarCartao({ conta, resumo }) {
-  const pj = M.camp.pjs.find((x) => x.uid === AV.sess.ligacoes[conta]);
-  if (!pj) return false;
-  const novo = { ...Object.fromEntries(DO_CARTAO.map((k) => [k, resumo[k]])), pvMax: String(resumo.pvMax) };
-  if (Object.entries(novo).every(([k, v]) => pj[k] === v)) return false;
-  Object.assign(pj, novo, { atualizado: new Date().toLocaleDateString('pt-BR') });
-  return true;
-}
 /** Liga quem entrou a um cartão do Grupo, ou cria um cartão novo (`pjUid` = 'novo'). */
 export function ligar(conta, pjUid) {
   const p = AV.participantes.find((x) => x.conta === conta);
   if (!p || !sessaoDaqui()) return;
-  let uid = pjUid;
-  if (uid === 'novo') {
-    const pj = pjNovo({ nome: p.resumo.nome });
-    M.camp.pjs.push(pj);
-    uid = pj.uid;
-  }
-  for (const [c, pj] of Object.entries(AV.sess.ligacoes)) if (pj === uid) delete AV.sess.ligacoes[c];
-  if (uid) AV.sess.ligacoes[conta] = uid; else delete AV.sess.ligacoes[conta];
-  atualizarCartao(p);
+  ligarA(AV.sess.ligacoes, p, pjUid);
   guardar();
   salvarCamp();
   redesenhar();
@@ -105,7 +63,7 @@ function receber(lista) {
   const novos = AV.participantes.filter((p) => !antes.has(p.conta));
   if (!primeira && novos.length) toast(`${novos.map((p) => p.resumo.nome || 'Sem nome').join(', ')} ${novos.length === 1 ? 'entrou' : 'entraram'} na sessão`, 'info');
   if (sessaoDaqui()) {
-    const ligou = ligarAoGrupo();
+    const ligou = ligarPessoas(AV.sess.ligacoes, AV.participantes);
     if (notarQuedas() || ligou) salvarCamp();
     guardar();
   }
@@ -156,7 +114,7 @@ async function publicar() {
   try {
     const tr = await TR();
     const [mapa, expira] = await Promise.all([publicarMapa(tr, q, s, ordem, contaDoCartao), mudou ? tr.mestre.publicar(q, s, dados) : s.expira]);
-    if (expira !== s.expira) { s.expira = expira; guardar(); }
+    if (expira !== s.expira) { s.expira = expira; guardar(); anunciarSessao(M.camp, s); }
     if ((mapa || mudou) && AV.msg) { AV.msg = ''; redesenhar(); }
   } catch (e) {
     if (AV.sess !== s) return; // encerrada enquanto publicava
@@ -210,12 +168,13 @@ export async function abrir() {
     q = await tr.quem({ google: true });
     const s = await tr.mestre.abrir(q, { campanha: M.camp.id, nome: M.camp.nome.slice(0, 100) });
     AV.sess = {
-      camp: M.camp.id, opcoes: { grupo: 'exato', inimigos: 'aprox', mapa: 'combate' }, ligacoes: {},
+      camp: M.camp.id, opcoes: { grupo: 'exato', inimigos: 'aprox', mapa: 'combate' }, ligacoes: { ...M.camp.mesa?.ligacoes },
       vistos: M.camp.combate.lista.filter((x) => x.tipo === 'mon').map((x) => x.uid),
       ...(antes?.sala === s.sala ? antes : {}), ...s,
     };
     guardar();
     await ligarNaNuvem();
+    anunciarSessao(M.camp, AV.sess);
   } catch (e) {
     const { motivo } = await TR().catch(() => ({ motivo: () => 'sem internet' }));
     esquecer(e.code === 'sem-conta' ? 'Entre com sua conta Google para abrir a sessão.' : `Não consegui abrir a sessão: ${motivo(e)}.`);
@@ -246,6 +205,7 @@ export async function encerrar() {
   const s = AV.sess;
   esquecer();
   redesenhar();
+  anunciarSessao(M.camp?.id === s.camp ? M.camp : lerCamp(s.camp), null);
   try {
     await (await TR()).mestre.encerrar(q, s);
     toast('Sessão encerrada', 'sucesso', sessaoDeHoje(false) ? { acao: { texto: 'Ver o Diário', aoClicar: abrirDiarioDeHoje } } : {});
