@@ -17,7 +17,11 @@
 .morte .botao.largo { margin: 8px 0 4px; }
 
 .rl-modos { justify-content: center; margin: 4px 0 10px; }
-.rl-modos .tag { min-height: 36px; padding: 4px 14px; }
+.rl-modos .tag, .rl-como .tag { min-height: 36px; padding: 4px 14px; }
+.rl-como { justify-content: center; margin: 0 0 4px; }
+.rl-manual { display: grid; gap: var(--e-3); padding: var(--e-4); background: var(--cartao-2); border-radius: var(--r-xl); }
+.rl-manual[hidden], .rl-resultado[hidden] { display: none; }
+.rl-manual input { text-align: center; font-size: var(--t-numero); }
 .rl-resultado { text-align: center; padding: 14px 8px; background: var(--cartao-2); border-radius: var(--r-xl); }
 .rl-total { display: flex; justify-content: center; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .rl-total b { font-size: var(--t-placar); line-height: 1.05; font-variant-numeric: lining-nums tabular-nums; }
