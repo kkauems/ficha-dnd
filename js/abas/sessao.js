@@ -20,6 +20,7 @@ import { cartaoPistas } from './sessao-pistas.js';
 import { pendentes } from '../sessao/pedidos-jogador.js';
 import { fraseDoPedido } from '../sessao/pedidos.js';
 import { cartaoCampanhas, cartaoConviteCampanha } from './sessao-campanhas.js';
+import { avisarTurno, ajustarTela, destravarSom, prefAviso, salvarPrefAviso, seguraTela, vibra } from '../sessao/aviso-turno.js';
 import { C } from '../sessao/campanhas.js';
 
 const POUCAS = 6; // rolagens à vista antes de "Ver mais"
@@ -85,6 +86,17 @@ function rolagens() {
     </section>`;
 }
 
+/** Como o celular chama quando chega a vez. */
+function aviso() {
+  const p = prefAviso();
+  return `
+      <label class="marcador"><input type="checkbox" id="sv-aviso-ligado" ${p.ligado ? 'checked' : ''}><span>Avisar quando for a minha vez</span></label>
+      ${p.ligado ? `
+      <label class="marcador"><input type="checkbox" id="sv-aviso-som" ${p.som ? 'checked' : ''}><span>Tocar um som</span></label>${seguraTela() ? `
+      <label class="marcador"><input type="checkbox" id="sv-aviso-tela" ${p.tela ? 'checked' : ''}><span>Manter a tela ligada no combate</span></label>` : ''}
+      <p class="dica">Aparece uma faixa na tela${vibra() ? ' e o celular vibra' : '. O iPhone não deixa sites vibrarem, e o som não sai no modo silencioso'}. Só funciona com o app aberto e a tela ligada. <button type="button" class="link" data-acao="aviso-testar">Testar</button></p>` : ''}`;
+}
+
 export function abaSessao() {
   if (!nuvemConfigurada()) return '<section class="cartao"><h2>Sessão</h2><p class="dica">A sessão ao vivo precisa da nuvem, que não está configurada nesta cópia do app.</p></section>';
   const chamando = S.fase === 'fora' && C.lista.some((m) => C.abertas[m.sala]); // o mestre abriu a sessão: ela vem primeiro
@@ -121,13 +133,23 @@ function sessao(chamando) {
     <section class="cartao">
       <h2>Sua participação</h2>
       <p class="dica">Você está com <strong>${esc(minha?.nome || 'Sem nome')}</strong>. Mudanças de PV, CA e condições na ficha chegam ao mestre sozinhas.${S.em ? ` Mesa atualizada às ${new Date(S.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p>
+      ${aviso()}
       ${outra ? `<button type="button" class="botao largo" data-acao="sessao-trocar">Usar ${esc(ficha.nome || 'a ficha aberta')} na sessão</button>` : ''}
       <button type="button" class="botao largo perigo" data-acao="sessao-sair">Sair da sessão</button>
     </section>`;
 }
 
-registrar('sessao-entrar', () => entrar($('#sv-codigo')?.value));
-registrar('sessao-voltar', () => voltar());
+registrar('sessao-entrar', () => { destravarSom(); entrar($('#sv-codigo')?.value); });
+registrar('aviso-testar', () => { destravarSom(); avisarTurno(); });
+document.addEventListener('change', (ev) => {
+  const chave = { 'sv-aviso-ligado': 'ligado', 'sv-aviso-som': 'som', 'sv-aviso-tela': 'tela' }[ev.target.id];
+  if (!chave) return;
+  salvarPrefAviso({ [chave]: ev.target.checked });
+  destravarSom();
+  ajustarTela();
+  desenhar();
+});
+registrar('sessao-voltar', () => { destravarSom(); voltar(); });
 registrar('sessao-trocar', () => usarFichaAberta());
 registrar('sessao-rolagens', () => { ROL.todas = !ROL.todas; desenhar(); });
 registrar('sessao-abrir-aba', () => irPara('sessao'));

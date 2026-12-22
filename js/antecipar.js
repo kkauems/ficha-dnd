@@ -35,11 +35,11 @@ if (!navigator.serviceWorker?.controller) {
     'proprio/campos', 'proprio/trocas', 'proprio/pacote', 'personagens/subir-nivel', 'nucleo/nivel-regras',
     'personagens/subir-nivel-passos', 'personagens/guia-criacao', 'personagens/guia-extras', 'nuvem/ui',
     'personagens/backup', 'personagens/lista', 'personagens/link', 'personagens/link-nuvem', 'sessao/jogador',
-    'nuvem/salas', 'sessao/mapa-jogador', 'sessao/rolagens-jogador', 'sessao/pedidos-jogador', 'sessao/campanhas',
-    'ui/tela', 'abas/historia', 'abas/origens', 'abas/personalidade', 'nucleo/personalidade', 'abas/itens',
-    'abas/ajustes', 'idioma/cartao', 'abas/sessao', 'abas/sessao-mapa', 'abas/sessao-pedidos',
-    'abas/sessao-pistas', 'abas/sessao-campanhas', 'abas/ajuda', 'ui/topo', 'ui/computador', 'abas/lados',
-    'ui/colunas', 'ui/navegacao', 'ui/editor-valor', 'ui/edicao',
+    'nuvem/salas', 'sessao/mapa-jogador', 'sessao/rolagens-jogador', 'sessao/pedidos-jogador',
+    'sessao/aviso-turno', 'sessao/campanhas', 'ui/tela', 'abas/historia', 'abas/origens', 'abas/personalidade',
+    'nucleo/personalidade', 'abas/itens', 'abas/ajustes', 'idioma/cartao', 'abas/sessao', 'abas/sessao-mapa',
+    'abas/sessao-pedidos', 'abas/sessao-pistas', 'abas/sessao-campanhas', 'abas/ajuda', 'ui/topo',
+    'ui/computador', 'abas/lados', 'ui/colunas', 'ui/navegacao', 'ui/editor-valor', 'ui/edicao',
   ]; // fim de MODULOS
   const DADOS = [
     'regras', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades',
