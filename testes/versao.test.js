@@ -64,7 +64,7 @@ function publicar(ap, arquivos, sobDemanda = {}) {
   const self = {
     addEventListener: (t, fn) => { sw.ouvintes[t] = fn; },
     skipWaiting: async () => { sw.assumiu = true; },
-    clients: { claim: async () => {} }, registration: { scope: BASE },
+    clients: { claim: async () => {}, matchAll: async () => (ap.abertas || []).map((id) => ({ id })) }, registration: { scope: BASE },
   };
   const fetch = async (x) => {
     if (ap.semRede) throw new TypeError('sem rede');
@@ -78,9 +78,12 @@ function publicar(ap, arquivos, sobDemanda = {}) {
   const esperar = (t, extra = {}) => { let p; sw.ouvintes[t]({ ...extra, waitUntil: (x) => { p = x; } }); return p; };
   sw.instalar = () => esperar('install');
   sw.ativar = () => esperar('activate');
-  sw.pedir = async (f, mode = 'cors') => {
-    let r;
-    sw.ouvintes.fetch({ request: { url: new URL(f, BASE).href, method: 'GET', mode }, respondWith: (x) => { r = x; } });
+  // `pagina` é quem pede; numa abertura (navigate), a página que vai nascer.
+  sw.pedir = async (f, mode = 'cors', pagina = '') => {
+    let r, anotado;
+    const quem = mode === 'navigate' ? { resultingClientId: pagina } : { clientId: pagina };
+    sw.ouvintes.fetch({ request: { url: new URL(f, BASE).href, method: 'GET', mode }, ...quem, respondWith: (x) => { r = x; }, waitUntil: (x) => { anotado = x; } });
+    await anotado;
     return r && (await r).text();
   };
   return sw;
@@ -174,4 +177,25 @@ test('biblioteca sob demanda: só baixa quando usada e sobrevive à troca de ver
 test('o que não é do app passa direto', async () => {
   const sw = publicar(aparelho(), V1);
   assert.equal(await sw.pedir('notas/estado.md'), undefined);
+});
+
+test('página aberta continua na versão dela depois de a nova assumir em outra aba', async () => {
+  const ap = aparelho();
+  const sw1 = publicar(ap, V1);
+  await sw1.instalar();
+  await sw1.ativar();
+  await sw1.pedir('./', 'navigate', 'velha');
+  const sw2 = publicar(ap, { ...V1, './js/a.js': 'a2' });
+  await sw2.instalar();
+  ap.abertas = ['velha', 'sem-anotacao'];
+  await sw2.ativar();
+  await sw2.pedir('./', 'navigate', 'nova');
+  for (const pagina of ['velha', 'sem-anotacao']) assert.equal(await sw2.pedir('js/a.js', 'cors', pagina), 'a1', pagina);
+  assert.equal(await sw2.pedir('js/a.js', 'cors', 'nova'), 'a2');
+  // Fechadas as antigas, a versão velha sai do aparelho na próxima troca.
+  ap.abertas = ['nova'];
+  const sw3 = publicar(ap, { ...V1, './js/a.js': 'a3' });
+  await sw3.instalar();
+  await sw3.ativar();
+  assert.equal([...ap.guardado.keys()].filter((k) => k.startsWith('ficha-')).length, 2, 'a da página nova e a atual');
 });
