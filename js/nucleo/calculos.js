@@ -7,6 +7,7 @@ import {
 import { ARMAS } from '../dados/carregar.js';
 import { ANCESTRAIS, RECURSOS_RACA } from '../dados/opcoes.js';
 import { calcularUsos } from './usos.js';
+import { foiTrocada } from './opcionais.js';
 import { MAGIAS } from './catalogo.js';
 import { ficha } from './estado.js';
 
@@ -251,12 +252,17 @@ export const armaDoAtaque = (a) => (a?.origem?.startsWith('arma:') ? ARMAS.find(
 export const ataqueDeArmaCorpo = (a) => a && !a.distancia && !a.origem?.startsWith('magia:') && a.origem !== 'sopro';
 /** Duelismo: +2 de dano com arma corpo a corpo de uma mão (não vale em armas de duas mãos). */
 export const usaDuelismo = (a) => temEstilo('duelismo') && !a.semEstilo && ataqueDeArmaCorpo(a) && !armaDoAtaque(a)?.props.includes('2');
+/** Arma com a propriedade arremesso (o ataque com ela pode ser marcado como arremessado). */
+export const ehDeArremesso = (a) => Boolean(armaDoAtaque(a)?.props.includes('r'));
+/** Combate com Armas de Arremesso: +2 de dano no ataque à distância com arma de arremesso. */
+export const usaArremesso = (a) => temEstilo('arremesso') && ehDeArremesso(a) && Boolean(a.distancia || a.arremessada);
 /** Armas Grandes: rerrola 1 e 2 no dano de armas de duas mãos ou versáteis. */
 export const usaArmasGrandes = (a) => temEstilo('armas-grandes') && !a.semEstilo && ataqueDeArmaCorpo(a) && ['2', 'v'].some((x) => armaDoAtaque(a)?.props.includes(x));
 export const defesaAtiva = () => temEstilo('defesa') && !ficha.semArmadura;
 
 export function bonusDanoCaracteristicas(a) {
-  if (usaDuelismo(a)) return 2;
+  const deEstilo = (usaArremesso(a) ? 2 : 0) + (usaDuelismo(a) ? 2 : 0);
+  if (deEstilo) return deEstilo;
   if (!a.origem?.startsWith('magia:')) return 0;
   const c = classePorUid(a.classeUid);
   if (!c) return 0;
@@ -270,6 +276,7 @@ export function bonusDanoCaracteristicas(a) {
     if (anc && tipo === anc.dano) return get('mod', 'car');
   }
   if (c.classe === 'mago' && c.subclasse === 'evocacao' && n >= 10 && s?.escola === 'Evocação') return get('mod', 'int');
-  if (c.classe === 'clerigo' && ['luz', 'conhecimento'].includes(c.subclasse) && n >= 8 && s?.nivel === 0) return get('mod', 'sab');
+  if (c.classe === 'clerigo' && ['luz', 'conhecimento', 'sepultura', 'paz'].includes(c.subclasse) && n >= 8 && s?.nivel === 0
+    && !foiTrocada(c, 'Conjuração Poderosa')) return get('mod', 'sab');
   return 0;
 }

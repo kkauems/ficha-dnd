@@ -6,7 +6,12 @@
 {"id":"duelismo","nome":"Duelismo","efeito":"+2 no dano com arma corpo a corpo em uma mão e nenhuma outra arma."},
 {"id":"armas-grandes","nome":"Combate com Armas Grandes","efeito":"Rerrola 1 e 2 nos dados de dano de armas de duas mãos ou versáteis."},
 {"id":"protecao","nome":"Proteção","efeito":"Com escudo, usa a reação para dar desvantagem num ataque contra um aliado próximo."},
-{"id":"duas-armas","nome":"Combate com Duas Armas","efeito":"Soma o modificador no dano do ataque com a segunda arma."}
+{"id":"duas-armas","nome":"Combate com Duas Armas","efeito":"Soma o modificador no dano do ataque com a segunda arma."},
+{"id":"cegas","nome":"Luta às Cegas","efeito":"Percepção às cegas de 3 m: enxerga o que não está atrás de cobertura total, mesmo cego, no escuro ou invisível.","fonte":"Caldeirão de Tasha"},
+{"id":"interceptacao","nome":"Interceptação","efeito":"Reação: quando alguém que você vê a até 1,5 m é atingido, reduz o dano em 1d10 + proficiência. Exige escudo ou arma na mão.","fonte":"Caldeirão de Tasha"},
+{"id":"arremesso","nome":"Combate com Armas de Arremesso","efeito":"Saca a arma de arremesso como parte do ataque. +2 no dano quando acerta um ataque à distância com ela.","fonte":"Caldeirão de Tasha"},
+{"id":"desarmada","nome":"Combate Desarmado","efeito":"Golpe desarmado causa 1d6 + FOR contundente (1d8 sem arma nem escudo). No começo do seu turno, causa 1d4 contundente a uma criatura que você agarra.","fonte":"Caldeirão de Tasha"},
+{"id":"tecnica-superior","nome":"Técnica Superior","efeito":"Aprende uma manobra do Mestre de Batalha e ganha um dado de superioridade (d6), que volta no descanso curto ou longo.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"manobras","nome":"Manobras","classe":"guerreiro","sub":"mestre-batalha","qtd":[[3,3],[7,5],[10,7],[15,9]],"itens":[
 {"id":"comandante","nome":"Golpe do Comandante","efeito":"Abre mão de um ataque para um aliado atacar com sua reação, somando o dado de superioridade."},
@@ -24,19 +29,32 @@
 {"id":"reunir","nome":"Reunir","efeito":"Ação bônus: um aliado ganha PV temporários iguais ao dado + CAR."},
 {"id":"contra-ataque","nome":"Contra-ataque","efeito":"Reação quando erram você: ataca de volta somando o dado ao dano."},
 {"id":"abrangente","nome":"Ataque Abrangente","efeito":"Ao acertar, causa o dado de dano a outra criatura próxima."},
-{"id":"derrubador","nome":"Ataque Derrubador","efeito":"Soma o dado ao dano; o alvo faz teste de FOR ou cai."}
+{"id":"derrubador","nome":"Ataque Derrubador","efeito":"Soma o dado ao dano; o alvo faz teste de FOR ou cai."},
+{"id":"emboscada","nome":"Emboscada","efeito":"Soma o dado a um teste de DES (Furtividade) ou à iniciativa, se não estiver incapacitado.","fonte":"Caldeirão de Tasha"},
+{"id":"isca-troca","nome":"Isca e Troca","efeito":"No seu turno, troca de lugar com alguém disposto a 1,5 m (gasta 1,5 m do deslocamento, sem ataque de oportunidade). Você ou ele soma o dado à CA até seu próximo turno.","fonte":"Caldeirão de Tasha"},
+{"id":"preparar-se","nome":"Preparar-se","efeito":"Reação: quando uma criatura entra no alcance da sua arma corpo a corpo, ataca e soma o dado ao dano.","fonte":"Caldeirão de Tasha"},
+{"id":"presenca-comando","nome":"Presença de Comando","efeito":"Soma o dado a um teste de Intimidação, Atuação ou Persuasão.","fonte":"Caldeirão de Tasha"},
+{"id":"golpe-agarrador","nome":"Golpe Agarrador","efeito":"Depois de acertar corpo a corpo, ação bônus para agarrar o alvo, somando o dado ao teste de Atletismo.","fonte":"Caldeirão de Tasha"},
+{"id":"arremesso-rapido","nome":"Arremesso Rápido","efeito":"Ação bônus: ataque com arma de arremesso, sacando-a na hora; soma o dado ao dano.","fonte":"Caldeirão de Tasha"},
+{"id":"avaliacao-tatica","nome":"Avaliação Tática","efeito":"Soma o dado a um teste de Investigação, História ou Intuição.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"estilo-paladino","nome":"Estilo de Luta","classe":"paladino","qtd":[[2,1]],"itens":[
 {"id":"defesa","nome":"Defesa","efeito":"+1 na CA usando armadura."},
 {"id":"duelismo","nome":"Duelismo","efeito":"+2 no dano com arma corpo a corpo em uma mão e nenhuma outra arma."},
 {"id":"armas-grandes","nome":"Combate com Armas Grandes","efeito":"Rerrola 1 e 2 nos dados de dano de armas de duas mãos ou versáteis."},
-{"id":"protecao","nome":"Proteção","efeito":"Com escudo, usa a reação para dar desvantagem num ataque contra um aliado próximo."}
+{"id":"protecao","nome":"Proteção","efeito":"Com escudo, usa a reação para dar desvantagem num ataque contra um aliado próximo."},
+{"id":"cegas","nome":"Luta às Cegas","efeito":"Percepção às cegas de 3 m: enxerga o que não está atrás de cobertura total, mesmo cego, no escuro ou invisível.","fonte":"Caldeirão de Tasha"},
+{"id":"interceptacao","nome":"Interceptação","efeito":"Reação: quando alguém que você vê a até 1,5 m é atingido, reduz o dano em 1d10 + proficiência. Exige escudo ou arma na mão.","fonte":"Caldeirão de Tasha"},
+{"id":"abencoado","nome":"Guerreiro Abençoado","efeito":"Aprende 2 truques de clérigo, que contam como de paladino e usam CAR. Pode trocar um ao subir de nível.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"estilo-patrulheiro","nome":"Estilo de Luta","classe":"patrulheiro","qtd":[[2,1]],"itens":[
 {"id":"arquearia","nome":"Arquearia","efeito":"+2 nas jogadas de ataque com armas à distância."},
 {"id":"defesa","nome":"Defesa","efeito":"+1 na CA usando armadura."},
 {"id":"duelismo","nome":"Duelismo","efeito":"+2 no dano com arma corpo a corpo em uma mão e nenhuma outra arma."},
-{"id":"duas-armas","nome":"Combate com Duas Armas","efeito":"Soma o modificador no dano do ataque com a segunda arma."}
+{"id":"duas-armas","nome":"Combate com Duas Armas","efeito":"Soma o modificador no dano do ataque com a segunda arma."},
+{"id":"cegas","nome":"Luta às Cegas","efeito":"Percepção às cegas de 3 m: enxerga o que não está atrás de cobertura total, mesmo cego, no escuro ou invisível.","fonte":"Caldeirão de Tasha"},
+{"id":"arremesso","nome":"Combate com Armas de Arremesso","efeito":"Saca a arma de arremesso como parte do ataque. +2 no dano quando acerta um ataque à distância com ela.","fonte":"Caldeirão de Tasha"},
+{"id":"druidico","nome":"Guerreiro Druídico","efeito":"Aprende 2 truques de druida, que contam como de patrulheiro e usam SAB. Pode trocar um ao subir de nível.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"inimigo-favorito","nome":"Inimigo Favorito","classe":"patrulheiro","qtd":[[1,1],[6,2],[14,3]],"itens":[
 {"id":"aberra-es","nome":"Aberrações","efeito":"Vantagem para rastrear e lembrar informações sobre eles."},
@@ -86,7 +104,8 @@
 {"id":"pacto","nome":"Dádiva do Pacto","classe":"bruxo","qtd":[[3,1]],"itens":[
 {"id":"corrente","nome":"Pacto da Corrente","efeito":"Familiar especial (diabrete, pseudodragão, quasit ou duende). Adicione em Ações → Companheiros."},
 {"id":"lamina","nome":"Pacto da Lâmina","efeito":"Cria uma arma de pacto na mão."},
-{"id":"tomo","nome":"Pacto do Tomo","efeito":"Livro das Sombras com três truques de qualquer classe."}
+{"id":"tomo","nome":"Pacto do Tomo","efeito":"Livro das Sombras com três truques de qualquer classe."},
+{"id":"talisma","nome":"Pacto do Talismã","efeito":"Amuleto: quem o usa soma 1d4 a um teste de atributo em que falhou, um número de vezes igual à sua proficiência por descanso longo.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"invocacoes","nome":"Invocações Místicas","classe":"bruxo","qtd":[[2,2],[5,3],[7,4],[9,5],[12,6],[15,7],[18,8]],"itens":[
 {"id":"agonizante","nome":"Rajada Agonizante","rajada":true,"efeito":"Soma CAR ao dano de cada raio da Rajada Mística."},
@@ -120,7 +139,15 @@
 {"id":"reinos-distantes","nome":"Visões de Reinos Distantes","nivel":15,"efeito":"Olho Arcano à vontade."},
 {"id":"voz-correntes","nome":"Voz do Mestre das Correntes","pacto":"corrente","efeito":"Fala e percebe pelo familiar a qualquer distância."},
 {"id":"sussurros-sepultura","nome":"Sussurros da Sepultura","nivel":9,"efeito":"Falar com os Mortos à vontade."},
-{"id":"visao-bruxa","nome":"Visão da Bruxa","nivel":15,"efeito":"Vê a forma verdadeira de metamorfos e ilusões a 9 m."}
+{"id":"visao-bruxa","nome":"Visão da Bruxa","nivel":15,"efeito":"Vê a forma verdadeira de metamorfos e ilusões a 9 m."},
+{"id":"mente-mistica","nome":"Mente Mística","efeito":"Vantagem nas resistências de CON para manter a concentração.","fonte":"Caldeirão de Tasha"},
+{"id":"vinculo-talisma","nome":"Vínculo do Talismã","nivel":12,"pacto":"talisma","efeito":"Com uma ação, você se teleporta até quem usa o talismã, ou ele até você, se estiverem no mesmo plano. Usos: proficiência por descanso longo.","fonte":"Caldeirão de Tasha"},
+{"id":"escriba-distante","nome":"Escriba Distante","nivel":5,"pacto":"tomo","efeito":"Nomes escritos numa página do tomo (até a proficiência): conjura Enviar Mensagem para eles sem espaço nem componentes.","fonte":"Caldeirão de Tasha"},
+{"id":"dadiva-protetores","nome":"Dádiva dos Protetores","nivel":9,"pacto":"tomo","efeito":"Quem tem o nome no tomo (até a proficiência) e cairia a 0 PV fica com 1 PV. Uma vez por descanso longo.","fonte":"Caldeirão de Tasha"},
+{"id":"investidura-corrente","nome":"Investidura do Mestre das Correntes","pacto":"corrente","efeito":"O familiar voa ou nada 12 m, ataca com sua ação bônus com golpes mágicos e usa a sua CD; com reação, você dá a ele resistência a um dano.","fonte":"Caldeirão de Tasha"},
+{"id":"protecao-talisma","nome":"Proteção do Talismã","nivel":7,"pacto":"talisma","efeito":"Quem usa o talismã soma 1d4 a uma resistência em que falhou. Usos: proficiência por descanso longo.","fonte":"Caldeirão de Tasha"},
+{"id":"reprimenda-talisma","nome":"Reprimenda do Talismã","pacto":"talisma","efeito":"Reação quando quem usa o talismã é atingido por alguém que você vê a até 9 m: dano psíquico igual à proficiência e empurra até 3 m.","fonte":"Caldeirão de Tasha"},
+{"id":"servidao-imortal","nome":"Servidão Imortal","nivel":5,"efeito":"Conjura Animar os Mortos sem gastar espaço, uma vez por descanso longo.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"metamagia","nome":"Metamagia","classe":"feiticeiro","qtd":[[3,2],[10,3],[17,4]],"itens":[
 {"id":"cuidadosa","nome":"Magia Cuidadosa","custo":"1 ponto","efeito":"Aliados escolhidos passam automaticamente no teste da magia."},
@@ -130,7 +157,9 @@
 {"id":"elevada","nome":"Magia Elevada","custo":"3 pontos","efeito":"Um alvo tem desvantagem no primeiro teste contra a magia."},
 {"id":"acelerada","nome":"Magia Acelerada","custo":"2 pontos","efeito":"Magia de 1 ação vira ação bônus."},
 {"id":"sutil","nome":"Magia Sutil","custo":"1 ponto","efeito":"Sem componentes verbais e somáticos."},
-{"id":"gemea","nome":"Magia Gêmea","custo":"nível da magia (1 para truque)","efeito":"Magia de um alvo afeta um segundo alvo."}
+{"id":"gemea","nome":"Magia Gêmea","custo":"nível da magia (1 para truque)","efeito":"Magia de um alvo afeta um segundo alvo."},
+{"id":"perseguidora","nome":"Magia Perseguidora","custo":2,"efeito":"Ao errar um ataque de magia, rola o d20 de novo e usa o novo resultado. Pode somar com outra metamagia na mesma magia.","fonte":"Caldeirão de Tasha"},
+{"id":"transmutada","nome":"Magia Transmutada","custo":1,"efeito":"Troca o tipo de dano da magia entre ácido, frio, fogo, elétrico, veneno e trovejante.","fonte":"Caldeirão de Tasha"}
 ]},
 {"id":"ancestral-feiticeiro","nome":"Ancestral Dracônico","classe":"feiticeiro","sub":"draconica","qtd":[[1,1]],"itens":"ancestrais"},
 {"id":"totem-3","nome":"Espírito Totêmico","classe":"barbaro","sub":"totemico","qtd":[[3,1]],"itens":[
@@ -243,6 +272,72 @@
 {"id":"rep-anel-livre","nome":"Replicar: Anel da Ação Livre","nivel":14,"efeito":"Ignora terreno difícil e paralisia mágica. Sintonização."},
 {"id":"rep-anel-protecao","nome":"Replicar: Anel de Proteção","nivel":14,"efeito":"+1 na CA e nas resistências. Sintonização."},
 {"id":"rep-anel-ariete","nome":"Replicar: Anel do Aríete","nivel":14,"efeito":"3 cargas de golpe de energia que empurra. Sintonização."}
+]},
+{"id":"manobra-tecnica","nome":"Manobra da Técnica Superior","classe":"guerreiro","requer":["estilo-guerreiro","tecnica-superior"],"qtd":[[1,1]],"itens":"manobras"},
+{"id":"opcionais-barbaro","nome":"Características opcionais","classe":"barbaro","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[3,1],[7,2]],"itens":[
+{"id":"conhecimento-primitivo","nome":"Conhecimento Primitivo","nivel":3,"efeito":"Mais uma perícia da lista de bárbaro, e outra no nível 10.","caracs":[[3,"Conhecimento Primitivo"],[10,"Conhecimento Primitivo"]]},
+{"id":"bote-instintivo","nome":"Bote Instintivo","nivel":7,"efeito":"Ao entrar em Fúria, move-se até metade do deslocamento."}
+]},
+{"id":"opcionais-bardo","nome":"Características opcionais","classe":"bardo","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[2,1],[4,2]],"itens":[
+{"id":"inspiracao-magica","nome":"Inspiração Mágica","nivel":2,"efeito":"Quem tem seu dado de inspiração pode somá-lo à cura ou ao dano de uma magia."},
+{"id":"versatilidade-bardo","nome":"Versatilidade de Bardo","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca uma perícia da Especialização ou um truque."}
+]},
+{"id":"opcionais-clerigo","nome":"Características opcionais","classe":"clerigo","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[2,1],[4,2],[8,3]],"itens":[
+{"id":"aproveitar-poder","nome":"Aproveitar o Poder Divino","nivel":2,"efeito":"Gasta Canalizar Divindade para recuperar um espaço de magia.","caracs":[[2,"Aproveitar o Poder Divino (clérigo)"]]},
+{"id":"versatilidade-truques","nome":"Versatilidade em Truques","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca um truque de clérigo por outro."},
+{"id":"golpes-abencoados","nome":"Golpes Abençoados","nivel":8,"efeito":"+1d8 radiante uma vez por turno, com truque ou arma. Troca o Golpe Divino ou a Conjuração Poderosa do domínio.","troca":["Golpe Divino","Conjuração Poderosa"]}
+]},
+{"id":"opcionais-druida","nome":"Características opcionais","classe":"druida","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[2,1],[4,2]],"itens":[
+{"id":"companheiro-selvagem","nome":"Companheiro Selvagem","nivel":2,"efeito":"Gasta uma Forma Selvagem para conjurar Encontrar Familiar."},
+{"id":"versatilidade-truques","nome":"Versatilidade em Truques","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca um truque de druida por outro."}
+]},
+{"id":"opcionais-feiticeiro","nome":"Características opcionais","classe":"feiticeiro","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[4,1]],"itens":[
+{"id":"versatilidade-feiticeiro","nome":"Versatilidade de Feiticeiro","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca uma metamagia ou um truque."}
+]},
+{"id":"opcionais-guerreiro","nome":"Características opcionais","classe":"guerreiro","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[4,1]],"itens":[
+{"id":"versatilidade-marcial","nome":"Versatilidade Marcial","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca o estilo de luta ou uma manobra."}
+]},
+{"id":"opcionais-ladino","nome":"Características opcionais","classe":"ladino","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[3,1]],"itens":[
+{"id":"mira-firme","nome":"Mira Firme","nivel":3,"efeito":"Ação bônus: vantagem no próximo ataque, se não se mover no turno."}
+]},
+{"id":"opcionais-bruxo","nome":"Características opcionais","classe":"bruxo","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[4,1]],"itens":[
+{"id":"versatilidade-mistica","nome":"Versatilidade Mística","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca um truque, a Dádiva do Pacto ou, do nível 12 em diante, uma magia da Arcana Mística."}
+]},
+{"id":"opcionais-mago","nome":"Características opcionais","classe":"mago","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[3,1]],"itens":[
+{"id":"formulas-truques","nome":"Fórmulas de Truques","nivel":3,"efeito":"No fim do descanso longo, troca um truque de mago por outro."}
+]},
+{"id":"opcionais-monge","nome":"Características opcionais","classe":"monge","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[2,1],[3,2],[4,3],[5,4]],"itens":[
+{"id":"arma-dedicada","nome":"Arma Dedicada","nivel":2,"efeito":"Treina uma arma para contar como arma de monge."},
+{"id":"ataque-ki","nome":"Ataque Impulsionado por Ki","nivel":3,"efeito":"Se gastou ki na ação, ataca com a ação bônus."},
+{"id":"cura-acelerada","nome":"Cura Acelerada","nivel":4,"efeito":"Ação e 2 ki: recupera PV."},
+{"id":"mira-focada","nome":"Mira Focada","nivel":5,"efeito":"Gasta 1 a 3 ki para somar ao ataque que errou."}
+]},
+{"id":"opcionais-paladino","nome":"Características opcionais","classe":"paladino","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[3,1],[4,2]],"itens":[
+{"id":"aproveitar-poder","nome":"Aproveitar o Poder Divino","nivel":3,"efeito":"Gasta Canalizar Divindade para recuperar um espaço de magia.","caracs":[[3,"Aproveitar o Poder Divino (paladino)"]]},
+{"id":"versatilidade-marcial","nome":"Versatilidade Marcial","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca o estilo de luta."}
+]},
+{"id":"opcionais-patrulheiro","nome":"Características opcionais","classe":"patrulheiro","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[1,2],[2,3],[3,5],[4,6],[10,7]],"itens":[
+{"id":"adversario-favorito","nome":"Adversário Favorito","efeito":"Marca um alvo e causa dano extra. Troca o Inimigo Favorito.","troca":["Inimigo Favorito"],"trocaGrupos":["inimigo-favorito"]},
+{"id":"explorador-habil","nome":"Explorador Hábil","efeito":"Perícia dobrada e idiomas; no 6 e no 10, mais mobilidade e vigor. Troca o Explorador Natural.","troca":["Explorador Natural"],"trocaGrupos":["explorador-natural"],"caracs":[[1,"Explorador Hábil: Astuto"],[6,"Explorador Hábil: Andarilho"],[10,"Explorador Hábil: Incansável"]]},
+{"id":"foco-druidico","nome":"Foco Druídico","nivel":2,"efeito":"Usa um foco druídico nas magias de patrulheiro."},
+{"id":"percepcao-primitiva","nome":"Percepção Primitiva","nivel":3,"efeito":"Aprende magias de falar com a natureza. Troca a Consciência Primitiva.","troca":["Consciência Primitiva"]},
+{"id":"companheiro-primitivo","nome":"Companheiro Primitivo","nivel":3,"efeito":"Fera da terra, do mar ou do céu. Só para Mestre das Feras; troca o Companheiro do Patrulheiro.","troca":["Companheiro do Patrulheiro"],"sub":"mestre-feras"},
+{"id":"versatilidade-marcial","nome":"Versatilidade Marcial","nivel":4,"efeito":"Nos níveis de aumento de atributo, troca o estilo de luta."},
+{"id":"veu-natureza","nome":"Véu da Natureza","nivel":10,"efeito":"Fica invisível com a ação bônus. Troca a Camuflagem Natural.","troca":["Camuflagem Natural"]}
+]},
+{"id":"runas","nome":"Runas","classe":"guerreiro","sub":"cavaleiro-runas","qtd":[[3,2],[7,3],[10,4],[15,5]],"itens":[
+{"id":"nuvem","nome":"Runa da Nuvem","efeito":"Vantagem em Prestidigitação e Enganação. Invocar (reação): um ataque que acertou você ou alguém a até 9 m passa para outra criatura a até 9 m, que não o atacante."},
+{"id":"fogo","nome":"Runa do Fogo","efeito":"Dobra a proficiência com ferramentas. Invocar ao acertar com arma: +2d6 de fogo e o alvo faz FOR ou fica impedido por 1 min, sofrendo 2d6 de fogo por turno."},
+{"id":"gelo","nome":"Runa do Gelo","efeito":"Vantagem em Adestrar Animais e Intimidação. Invocar (ação bônus): +2 em testes e resistências de FOR e CON por 10 min."},
+{"id":"pedra","nome":"Runa da Pedra","efeito":"Vantagem em Intuição e visão no escuro de 36 m. Invocar (reação, quando alguém termina o turno a até 9 m): SAB ou fica enfeitiçado, incapacitado e parado por 1 min."},
+{"id":"colina","nome":"Runa da Colina","nivel":7,"efeito":"Resistência a veneno e vantagem contra ele. Invocar (ação bônus): resistência a contundente, cortante e perfurante por 1 min."},
+{"id":"tempestade","nome":"Runa da Tempestade","nivel":7,"efeito":"Vantagem em Arcanismo e não é surpreendido. Invocar (ação bônus): por 1 min, sua reação dá vantagem ou desvantagem a uma rolagem de alguém a até 18 m."}
+]},
+{"id":"genio","nome":"Tipo de Gênio","classe":"bruxo","sub":"genio","qtd":[[1,1]],"itens":[
+{"id":"dao","nome":"Dao (terra)","efeito":"Dano contundente. Magias: Santuário, Crescer Espinhos, Mesclar-se às Rochas, Moldar Rochas, Muralha de Pedra."},
+{"id":"djinni","nome":"Djinni (ar)","efeito":"Dano trovejante. Magias: Onda Trovejante, Lufada de Vento, Muralha de Vento, Invisibilidade Maior, Similaridade."},
+{"id":"efreeti","nome":"Efreeti (fogo)","efeito":"Dano de fogo. Magias: Mãos Flamejantes, Raio Ardente, Bola de Fogo, Escudo de Fogo, Coluna de Chamas."},
+{"id":"marid","nome":"Marid (água)","efeito":"Dano de frio. Magias: Névoa Obscurecente, Nublar, Nevasca, Controlar a Água, Cone de Frio."}
 ]},
 {"id":"modelo-armadura","nome":"Modelo de Armadura","classe":"artifice","sub":"armeiro","qtd":[[3,1]],"itens":[
 {"id":"guardiao","nome":"Guardião","efeito":"Manoplas Trovejantes: corpo a corpo, 1d8 trovejante com INT; o alvo tem desvantagem para atacar outros até seu próximo turno. Campo Defensivo: ação bônus, PV temporários iguais ao nível."},

@@ -1,0 +1,120 @@
+// Sessão ao vivo: o que sai do aparelho do mestre e o que sai do aparelho do jogador.
+// Só contas, sem rede nem tela. É aqui que os segredos do mestre ficam de fora: criatura
+// escondida, PV e CA dos inimigos, iniciativas e notas nunca entram no que é publicado.
+import { CONDICOES } from '../regras.js';
+
+/** Só consoantes: não forma palavra sem querer e não confunde O com 0 nem I com 1. */
+const LETRAS = 'BCDFGHJKLMNPQRSTVWXYZ';
+export function novoCodigo() {
+  let c = '';
+  while (c.length < 4) {
+    const [n] = crypto.getRandomValues(new Uint8Array(1));
+    if (n < 252) c += LETRAS[n % LETRAS.length]; // 252 = 12 × 21: todas as letras com a mesma chance
+  }
+  return c;
+}
+/** O código como a pessoa digitou (minúsculas, espaços, traços) ou '' se não serve. */
+export function lerCodigo(texto) {
+  const c = String(texto || '').toUpperCase().replace(/[\s.-]/g, '');
+  return /^[A-Z]{4}$/.test(c) ? c : '';
+}
+
+export const ESTADOS = { ileso: 'Ileso', ferido: 'Ferido', 'muito-ferido': 'Muito ferido', caido: 'Caído' };
+export function estadoDe(pv, max) {
+  if (!(max > 0)) return '';
+  if (pv <= 0) return 'caido';
+  return pv >= max ? 'ileso' : pv > max / 2 ? 'ferido' : 'muito-ferido';
+}
+
+const txt = (v, n = 80) => String(v ?? '').slice(0, n);
+const num = (v) => Math.max(0, Math.min(99999, Math.floor(Number(v)) || 0));
+const conds = (v) => (Array.isArray(v) ? CONDICOES.map((c) => c.id).filter((id) => v.includes(id)) : []);
+const lerJSON = (t) => { try { const o = JSON.parse(t); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+
+/** Resumo que o jogador manda ao mestre. `base` vem de resumoParaMestre(ficha). */
+export function resumoDoJogador(ficha, base) {
+  return {
+    ...base,
+    pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), cond: conds(ficha.condicoes),
+    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao), morto: ficha.morte?.falhas >= 3,
+  };
+}
+/** Lê um resumo recebido. Vem do aparelho de outra pessoa: nada entra sem conferir. */
+export function lerResumo(texto) {
+  const r = lerJSON(texto);
+  return {
+    nome: txt(r.nome), classe: txt(r.classe, 120), ca: txt(r.ca, 6), pvMax: num(r.pvMax), perc: txt(r.perc, 6), intu: txt(r.intu, 6),
+    inv: txt(r.inv, 6), cd: txt(r.cd, 20), pv: num(r.pv), temp: num(r.temp), cond: conds(r.cond), conc: txt(r.conc),
+    exaustao: Math.min(6, num(r.exaustao)), morto: Boolean(r.morto),
+  };
+}
+
+const vidaPublica = (r, modo) => ({
+  estado: r.morto ? 'caido' : estadoDe(r.pv, r.pvMax),
+  ...(modo === 'exato' ? { pv: r.pv, max: r.pvMax, temp: r.temp } : {}),
+});
+
+/**
+ * De quem é a vez, para os jogadores. Na vez de uma criatura escondida, a marca fica em quem
+ * agiu antes dela: nada na tela denuncia que existe alguém ali.
+ */
+export function vezPublica(ordem, vez, rodada) {
+  let i = ordem.findIndex((x) => x.uid === vez);
+  if (i < 0) return { vez: null, rodada };
+  const serve = (x) => x.uid === vez || !(x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0);
+  for (let n = 0; n < ordem.length; n++) {
+    if (!ordem[i].oculto && serve(ordem[i])) return { vez: ordem[i].uid, rodada };
+    if (--i < 0) { i = ordem.length - 1; rodada -= 1; }
+    if (rodada < 1) return { vez: null, rodada: 1 };
+  }
+  return { vez: null, rodada: Math.max(1, rodada) };
+}
+
+/**
+ * O estado que os jogadores recebem.
+ * ordem: combatentes na ordem de iniciativa; participantes: [{ conta, resumo }];
+ * contaDoCartao(uid do cartão) → conta de quem joga com ele; opcoes: { grupo: 'exato' | 'aprox', inimigos: 'aprox' | 'nada' }
+ */
+export function montarPublico({ nome, combate, ordem, participantes, contaDoCartao, opcoes }) {
+  const porConta = new Map(participantes.map((p) => [p.conta, p.resumo]));
+  const emCombate = Boolean(combate.vez); // antes de "Começar combate" o mestre ainda está preparando
+  const lista = !emCombate ? [] : ordem.filter((x) => !x.oculto).map((x) => {
+    if (x.tipo === 'pj') {
+      const conta = contaDoCartao(x.ref);
+      const r = conta && porConta.get(conta);
+      return {
+        id: x.uid, tipo: 'pj', nome: x.nome, cond: conds([...x.cond, ...(r?.cond || [])]),
+        ...(r ? { conta, ...vidaPublica(r, opcoes.grupo) } : {}),
+      };
+    }
+    const estado = estadoDe(x.pv, x.pvMax);
+    return { id: x.uid, tipo: 'mon', nome: x.apelido || x.nome, cond: conds(x.cond), estado: opcoes.inimigos === 'aprox' || estado === 'caido' ? estado : '' };
+  });
+  return {
+    v: 1, nome: txt(nome), emCombate, ...(emCombate ? vezPublica(ordem, combate.vez, combate.rodada) : { vez: null, rodada: 1 }), lista,
+    grupo: participantes.map(({ conta, resumo: r }) => ({ conta, nome: r.nome || 'Sem nome', classe: r.classe, cond: r.cond, exaustao: r.exaustao, ...vidaPublica(r, opcoes.grupo) }))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
+  };
+}
+
+/** Lê o estado recebido do mestre, com os campos sempre no formato que a tela espera. */
+export function lerPublico(texto) {
+  const p = lerJSON(texto);
+  const pessoa = (x) => ({
+    id: txt(x.id, 40), conta: txt(x.conta, 128), tipo: x.tipo === 'mon' ? 'mon' : 'pj', nome: txt(x.nome) || 'Sem nome', classe: txt(x.classe, 120),
+    cond: conds(x.cond), exaustao: Math.min(6, num(x.exaustao)), estado: ESTADOS[x.estado] ? x.estado : '',
+    pv: Number.isFinite(x.pv) ? num(x.pv) : null, max: num(x.max), temp: num(x.temp),
+  });
+  const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').map(pessoa) : []);
+  return { nome: txt(p.nome), emCombate: Boolean(p.emCombate), rodada: Math.max(1, num(p.rodada)), vez: p.vez ? txt(p.vez, 40) : null, lista: lista(p.lista), grupo: lista(p.grupo) };
+}
+
+/** 'agora' se é a vez desta conta, 'proximo' se é a seguinte, '' se não. */
+export function minhaVez(mesa, conta) {
+  if (!mesa?.emCombate || !mesa.vez || !conta) return '';
+  const ativos = mesa.lista.filter((x) => x.id === mesa.vez || !(x.tipo === 'mon' && x.estado === 'caido'));
+  const i = ativos.findIndex((x) => x.id === mesa.vez);
+  if (i < 0) return '';
+  if (ativos[i].conta === conta) return 'agora';
+  return ativos[(i + 1) % ativos.length].conta === conta ? 'proximo' : '';
+}

@@ -26,7 +26,8 @@ export function infoHabilidade(nome) {
   const daRaca = racaPorId(ficha?.racaId)?.detalhes?.get(nome); // raça própria: o texto é da pessoa
   if (daRaca) return { ...daRaca, proprio: true };
   const n = base(nome);
-  const r = Object.hasOwn(HABILIDADES, n) && HABILIDADES[n];
+  const tem = (k) => Object.hasOwn(HABILIDADES, k) && HABILIDADES[k];
+  const r = tem(nome) || tem(n); // o nome inteiro primeiro: "Aproveitar o Poder Divino (clérigo)"
   if (r) return { tipo: r[0], recarga: r[1], resumo: r[2], usos: r[3] || '' };
   if (/^Canalizar Divindade:/.test(n)) return { tipo: 'A', recarga: 'cl', resumo: 'Opção de Canalizar Divindade.' };
   if (/^Característica d/.test(n)) return { tipo: 'M', recarga: '', resumo: 'Você ganha a característica da sua subclasse neste nível.' };

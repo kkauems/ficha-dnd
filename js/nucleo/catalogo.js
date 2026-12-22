@@ -36,7 +36,9 @@ export function magiasDaSubclasse(c) {
   const sub = subclasseDe(c);
   if (!sub?.magias) return [];
   const max = circuloMaximo(c);
-  return sub.magias.map((n) => magiaPorEn.get(n.toLowerCase())).filter((m) => m && m.nivel <= max);
+  // Algumas dependem de uma escolha da subclasse (ex.: o tipo de gênio): `magiasPor` = { grupo, <id da opção>: [nomes] }.
+  const porEscolha = sub.magiasPor ? (c.escolhas?.[sub.magiasPor.grupo] || []).flatMap((id) => sub.magiasPor[id] || []) : [];
+  return [...sub.magias, ...porEscolha].map((n) => magiaPorEn.get(n.toLowerCase())).filter((m) => m && m.nivel <= max);
 }
 
 /** Dados de uma magia da ficha no catálogo (SRD, livros ou própria). */

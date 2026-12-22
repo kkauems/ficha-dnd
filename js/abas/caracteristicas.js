@@ -6,6 +6,8 @@ import { SUBCLASSES } from '../dados/subclasses.js';
 import { ficha, salvar } from '../nucleo/estado.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { nomeClasse } from '../nucleo/calculos.js';
+import { livroLigado } from '../nucleo/fontes.js';
+import { opcionaisDaClasse, foiTrocada } from '../nucleo/opcionais.js';
 import { esc } from '../nucleo/utilidades.js';
 import { campo, ordenavel, selecao } from '../nucleo/campos.js';
 import { blocoEscolhas, gruposDaRaca, gruposDaClasse } from './escolhas.js';
@@ -21,10 +23,10 @@ export function listaCaracteristicas(c) {
   const nivel = Number(c.nivel) || 0;
   // Com a subclasse escolhida, os itens genéricos "Característica do ..." dão lugar às dela.
   const base = (CARACTERISTICAS_SRD[c.classe] || [])
-    .filter(([n, nome]) => n <= nivel && !(sub && /^Característica d/.test(nome)))
+    .filter(([n, nome, fonte]) => n <= nivel && !(sub && /^Característica d/.test(nome)) && livroLigado(fonte) && !foiTrocada(c, nome))
     .map(([n, nome]) => [n, nome, false]);
-  const daSub = (sub?.caracteristicas || []).filter(([n]) => n <= nivel).map(([n, nome]) => [n, nome, true]);
-  return [...base, ...daSub].sort((a, b) => a[0] - b[0]);
+  const daSub = (sub?.caracteristicas || []).filter(([n, nome]) => n <= nivel && !foiTrocada(c, nome)).map(([n, nome]) => [n, nome, true]);
+  return [...base, ...opcionaisDaClasse(c).map(([n, nome]) => [n, nome, false]), ...daSub].sort((a, b) => a[0] - b[0]);
 }
 
 export function caracteristicasClasse(c) {

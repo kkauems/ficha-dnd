@@ -60,6 +60,7 @@ import { iniciarNuvem } from './nuvem/ui.js';
 import { lembrarBackup } from './personagens/backup.js';
 import { resumoParaMestre, abrirPersonagens } from './personagens/lista.js';
 import { receberFichaDoLink } from './personagens/link.js';
+import { iniciarSessao } from './sessao/jogador.js';
 import { ABAS, render } from './ui/tela.js'; // desenho da tela e abas Itens, História, Ajustes, Ajuda
 import { irPara } from './ui/navegacao.js'; // troca de aba e cliques
 import './ui/edicao.js'; // campos da ficha
@@ -82,4 +83,6 @@ Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, abrirMagia: (s) =
 render();
 setTimeout(lembrarBackup, 1500);
 iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)
+iniciarSessao(); // js/sessao/jogador.js: volta à sessão em que a pessoa estava, ou abre o link #sessao=
+Mestre.retomarSessao(); // js/mestre/ao-vivo.js: volta à sessão que o mestre deixou aberta
 receberFichaDoLink(); // js/personagens/link.js (também ao mudar o endereço)
