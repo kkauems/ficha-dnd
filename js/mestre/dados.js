@@ -22,7 +22,7 @@ export const indice = () => (Array.isArray(lerJSON(CH_INDICE)) ? lerJSON(CH_INDI
 
 export const TIPOS_MUNDO = [['npc', 'NPC', 'NPCs'], ['lugar', 'Lugar', 'Lugares'], ['faccao', 'Facção', 'Facções'], ['missao', 'Missão', 'Missões'], ['gancho', 'Gancho', 'Ganchos']];
 export const pjNovo = (x = {}) => ({
-  uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', ...x,
+  uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', foto: '', ...x,
 });
 
 export function normalizarCamp(c) {
@@ -47,8 +47,9 @@ export function normalizarCamp(c) {
       uid: txt(x.uid) || novoUid(), tipo: TIPOS_MUNDO.some(([k]) => k === x.tipo) ? x.tipo : 'npc', nome: txt(x.nome), texto: txt(x.texto),
       etiquetas: txt(x.etiquetas), feita: Boolean(x.feita),
     })),
-    diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros) })),
-    pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))),
+    diario: lista(c.diario).map((x) => ({ uid: txt(x.uid) || novoUid(), data: txt(x.data), titulo: txt(x.titulo), resumo: txt(x.resumo), xp: txt(x.xp), tesouros: txt(x.tesouros), sessao: txt(x.sessao) })),
+    sessaoAtual: txt(c.sessaoAtual), // sessão mostrada na mesa do computador (vazio: a próxima não jogada)
+    pjs: lista(c.pjs).map((p) => pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])))).map((p) => ({ ...p, foto: p.foto.startsWith('data:image/') ? p.foto : '' })),
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
@@ -58,6 +59,7 @@ export function normalizarCamp(c) {
         desIni: Number(x.desIni) || 0, ca: txt(x.ca), pv: Number(x.pv) || 0, pvMax: Number(x.pvMax) || 0,
         cond: Array.isArray(x.cond) ? x.cond.filter((k) => CONDICOES.some((cd) => cd.id === k)) : [],
         ordem: Number(x.ordem) || 0,
+        oculto: Boolean(x.oculto), apelido: txt(x.apelido), // o que os jogadores veem na sessão ao vivo
       })),
     },
   };
@@ -66,6 +68,7 @@ export function normalizarCamp(c) {
 export function salvarCamp() {
   if (!M.camp) return;
   gravar(chCamp(M.camp.id), M.camp);
+  globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: M.camp.id }));
 }
 export function lerCamp(id) {
   const c = lerJSON(chCamp(id));

@@ -60,10 +60,10 @@ test('ordem de iniciativa e turnos pulam quem caiu', () => {
 });
 
 test('todo botão do modo mestre tem ação registrada e toda sub-aba tem desenho', () => {
-  const nomes = 'aba abrir-campanha add-grupo add-monstro comecar cond cond-alternar encerrar encontro-combate enviar-diario etiqueta excluir-campanha excluir-diario excluir-mundo excluir-pj excluir-sessao exportar filtro-mundo grupo-m importar inimigo-encontro ir-combate limpar-busca limpar-ini monstro-mao nova-campanha nova-cena nova-sessao novo-diario novo-encontro novo-mundo novo-pj or-mover or-padrao organizar painel pegar-ficha pegar-monstro pj-local proximo pv pv-aplicar pv-cheio qtd ref-anotar-armadilha ref-anotar-encontro ref-guardar-armadilha ref-guardar-encontro ref-sortear ref-sortear-item regra regras rolar-ini sair sessao-jogada tirar tirar-cena tirar-encontro tirar-inimigo ver-pj voltar-turno'.split(' ');
+  const nomes = 'aba abrir-campanha abrir-pj abrir-sessao add-grupo add-monstro area-alternar area-aplicar area-grupo area-marcar comecar cond cond-alternar encerrar encontro-combate enviar-diario etiqueta excluir-campanha excluir-diario excluir-mundo excluir-pj excluir-sessao exportar filtro-mundo grupo-m importar inimigo-encontro ir-combate limpar-busca limpar-ini monstro-mao nova-campanha nova-cena nova-sessao nova-sessao-mesa novo-diario novo-encontro novo-mundo novo-pj or-mover or-padrao organizar painel pegar-ficha pegar-monstro pj-local proximo pv pv-aplicar pv-cheio qtd ref-anotar-armadilha ref-anotar-encontro ref-guardar-armadilha ref-guardar-encontro ref-sortear ref-sortear-item regra regras retrato-escolher retrato-tirar rolar-ini sair sessao-jogada tirar tirar-cena tirar-encontro tirar-inimigo ver-pj voltar-turno'.split(' ');
   assert.deepEqual(Object.keys(acoes).sort(), nomes.sort());
-  assert.deepEqual(Object.keys(desenhos).sort(), ['campanha', 'combate', 'diario', 'grupo', 'mundo', 'preparo', 'referencia']);
-  assert.equal(editores.length, 12);
+  assert.deepEqual(Object.keys(desenhos).sort(), ['campanha', 'combate', 'diario', 'grupo', 'mundo', 'preparo', 'referencia', 'topo']);
+  assert.equal(editores.length, 13);
 });
 
 test('campos de busca do mestre não redesenham a lista no "change" (o toque no resultado se perdia ao sair do campo)', () => {

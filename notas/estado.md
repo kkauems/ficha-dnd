@@ -56,6 +56,18 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Link de leitura (22/12/2026, ficha-v127): em Compartilhar, quem entrou com Google cria um link `#ver=código` que abre a ficha só para leitura, sem conta, com as páginas do PDF (js/personagens/link-nuvem.js, js/pdf/preparar.js) e botão de salvar cópia. É um retrato: só muda quando o dono toca em Atualizar. Vai sem foto e sem diário. Nuvem: `compartilhadas/{código}` = {dono, dados, nome, em}, índice em `users/{uid}/links/{código}` = {ficha, nome, em}; a janela lista também links de outras fichas (inclusive excluídas) para desligar, e apagar a conta apaga todos. Depende de publicar o firestore.rules novo no console; sem isso só este recurso avisa que falta, o resto segue igual. Regras conferidas no emulador do Firestore (36 casos).
 - Pendente: testar o login no app da tela de início do iPhone (popup em modo standalone); se falhar, plano B = Google Identity Services. Campanha do mestre não sincroniza. Ordem das fichas não sincroniza.
 
+## Modo mestre no computador (22/12/2026, ficha-v128)
+- A partir de 1024 px o modo mestre usa a tela toda; abaixo disso nada mudou (24 telas do celular iguais às da main, pixel a pixel, claro e escuro). A parte comum com a ficha (menu à esquerda, topo, janelas no centro) está em css/computador.css; a do mestre em css/mestre-computador.css, sob `body.mestre-largo` e `body.mestre-mesa`.
+- Mesa (js/mestre/mesa.js): ordem de iniciativa, grade de cartões (personagens e inimigos com retrato, CA, PV, condições), sessão em jogo, notas de hoje e a ficha de quem está na vez ou do escolhido (painel.js). Turno no topo em todas as abas. O menu mostra as 7 áreas, sem sub-abas.
+- Inimigos iguais com a mesma iniciativa são uma entrada só (entradas.js) e jogam juntos; mudar a iniciativa de um o separa. Nada novo no modelo: no celular a lista continua um a um.
+- Dano em área (area.js): marcar inimigos ou o grupo, Dano, Metade ou Cura, com Desfazer. Teclas (atalhos.js): N próximo, P voltar, A área, D campo de dano, Enter aplica, Tab ou Enter passa para a próxima iniciativa, / busca.
+- Busca do mestre (busca.js): campanha inteira, criaturas, condições, regras, magias, armadilhas e itens comuns, na mesma janela da ficha (js/busca/janela.js escolhe o índice).
+- Retrato no cartão do Grupo (retrato.js, 160 px dentro da campanha), copiado da ficha quando ela tem foto.
+- Corrigido também no celular: a nota rápida e "Jogada" criavam dois registros no mesmo dia; à noite o registro novo do Diário saía com a data do dia seguinte; inimigo novo repetia o número de outro.
+- Ganchos para a sessão ao vivo: `M.aoVivo(ref)` (PV, CA e condições nos cartões), evento `campanha-gravada`, campos `oculto` e `apelido` no combatente.
+- Próximos: mapa quadriculado (com imagem e névoa), fichas completas das criaturas, resumo da sessão no Diário.
+- Testes: testes/mestre-mesa.test.js (215 passando no total).
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 

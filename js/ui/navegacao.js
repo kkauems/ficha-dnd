@@ -49,7 +49,7 @@ async function aoClicar(ev) {
   }
   const secaoPers = ev.target.closest('[data-pers]');
   if (secaoPers) return mostrarSecaoPers(secaoPers.dataset.pers);
-  if (Mestre.ativo() && ev.target.closest('#topo-retrato, #chip-pv, #chip-ca, #chip-busca')) return;
+  if (Mestre.ativo() && ev.target.closest('#topo-retrato, #chip-pv, #chip-ca')) return;
   if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : (ultimaAbaDoGrupo.personagem || 'ficha'));
   if (ev.target.closest('#chip-ca')) return irPara('combate');
   if (ev.target.closest('#chip-dados')) return abrirDados();

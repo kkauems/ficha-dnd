@@ -4,6 +4,7 @@ import { toast, confirmar } from '../interface.js';
 import { $, esc, M, pjPorUid, acao, editor, desenhos } from './estado.js';
 import { pjNovo, salvarCamp, mudou } from './dados.js';
 import { abrirFolha, fecharFolha } from './folha.js';
+import { copiarFoto } from './retrato.js';
 
 const CAMPOS_PJ = [['ca', 'CA'], ['pvMax', 'PV máximo'], ['cd', 'CD de magia'], ['perc', 'Percepção passiva'], ['intu', 'Intuição passiva'], ['inv', 'Investigação passiva']];
 
@@ -47,10 +48,12 @@ export function adicionarFicha(ficha) {
   if (!M.camp) return;
   const r = M.ctx.resumirFicha(ficha);
   const hoje = new Date().toLocaleDateString('pt-BR');
-  const igual = M.camp.pjs.find((p) => p.nome.trim().toLowerCase() === r.nome.trim().toLowerCase() && r.nome.trim());
-  if (igual) Object.assign(igual, { ...r, jogador: igual.jogador, notas: igual.notas, atualizado: hoje });
-  else M.camp.pjs.push(pjNovo({ ...r, atualizado: hoje }));
+  let pj = M.camp.pjs.find((p) => p.nome.trim().toLowerCase() === r.nome.trim().toLowerCase() && r.nome.trim());
+  const igual = Boolean(pj);
+  if (igual) Object.assign(pj, { ...r, jogador: pj.jogador, notas: pj.notas, atualizado: hoje });
+  else M.camp.pjs.push(pj = pjNovo({ ...r, atualizado: hoje }));
   salvarCamp();
+  copiarFoto(pj, ficha.historia?.foto);
   M.aba = 'grupo';
   sessionStorage.setItem('ficha-dnd:abaMestre', M.aba);
   M.ctx.render();
