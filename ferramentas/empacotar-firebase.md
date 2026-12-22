@@ -10,7 +10,7 @@ mkdir /tmp/fb && cd /tmp/fb && npm i firebase esbuild
 cat > firebase.js <<'X'
 export { initializeApp } from 'firebase/app';
 export { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, reauthenticateWithPopup, reauthenticateWithRedirect, onAuthStateChanged, signOut, deleteUser, signInAnonymously } from 'firebase/auth';
-export { getFirestore, doc, getDoc, getDocs, collection, runTransaction, writeBatch } from 'firebase/firestore/lite';
+export { getFirestore, doc, getDoc, getDocs, collection, query, where, documentId, runTransaction, writeBatch } from 'firebase/firestore/lite';
 X
 cat > firebase-vivo.js <<'X'
 export { getFirestore, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, writeBatch, onSnapshot, arrayUnion } from 'firebase/firestore';
