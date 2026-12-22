@@ -158,7 +158,11 @@ main { overflow-x: clip; }
 /* Descrição longa: 3 linhas e "ver mais" */
 .desc-ataque:not(.aberta) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 .ver-mais { display: block; margin: 2px 0 0 15px; font-size: var(--t-apoio); }
-.mesa-ataque-botoes { display: flex; gap: 6px; flex: none; }
+.mesa-ataque-botoes { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; }
+/* A descrição e o "ver mais" ficam sempre embaixo do nome e dos botões. */
+.mesa-ataque > .desc-ataque, .mesa-ataque > .ver-mais { flex-basis: 100%; }
+.mesa-ataque > .desc-ataque { margin-top: 0; }
+.mesa-ataque > .ver-mais { margin: -4px 0 0; padding-left: 15px; text-align: left; }
 .mesa-ataque-botoes .botao { min-height: 38px; padding: 6px 10px; }
 
 /* Ícones desenhados (no lugar dos emojis) */
