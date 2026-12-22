@@ -7,6 +7,7 @@ import { textoND, xpDoND } from '../dados/xp-nd.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import { carregarDados } from '../dados/carregar.js';
+import { idiomaAtual } from '../idioma/preferencia.js';
 import { conteudoPorId } from '../proprio/catalogo.js';
 import { M } from './estado.js';
 
@@ -24,7 +25,7 @@ export function numerosDaAcao(a) {
   return p.length ? `${esc(p.join(', '))}.` : '';
 }
 /** O texto do livro já traz os números ("+4 para acertar"): só se escreve o resumo quando ele não os tem. */
-const resumoSeFalta = (a) => (/para acertar|\bCD \d/i.test(a.d) ? '' : numerosDaAcao(a));
+const resumoSeFalta = (a) => (/para acertar|to hit|\b(CD|DC) \d/i.test(a.d) ? '' : numerosDaAcao(a));
 
 const secao = (titulo, html, aviso = '') => (html ? `<h4>${titulo}</h4>${aviso ? `<p>${aviso}</p>` : ''}${html}` : '');
 
@@ -32,6 +33,8 @@ const FEMININOS = /^(aberração|besta|fada|monstruosidade|planta)/i;
 const noFeminino = (t) => t.replace(/\bmau\b/g, 'má').replace(/\bbom\b/g, 'boa').replace(/\b(neutr|caótic|Médi|Miúd|Pequen|Imens)o\b/g, '$1a');
 /** "Humanoide Pequeno (goblinoide), neutro e mau": tipo e tamanho na ordem e no gênero do português. */
 export function linhaTipo(x) {
+  // ficha em inglês (data/monstros-fichas-en.json): "Small humanoid (goblinoid), neutral evil"
+  if (/^(Tiny|Small|Medium|Large|Huge|Gargantuan)$/.test(x.tamanho)) return `${x.tamanho} ${x.tipo}, ${x.tendencia}`;
   const [tipo, ...resto] = (x.tipo || '').split(' ');
   const inicio = [tipo, x.tamanho].filter(Boolean).join(' ');
   const t = [inicio && inicio[0].toUpperCase() + inicio.slice(1), ...resto].filter(Boolean).join(' ') + (x.tendencia ? `, ${x.tendencia}` : '');
@@ -99,7 +102,7 @@ let carregando = null;
 /** Busca as fichas do SRD uma vez. Devolve true quando elas acabaram de chegar e a tela precisa ser refeita. */
 export function carregarFichas() {
   if (M.fichas) return Promise.resolve(false);
-  carregando ||= carregarDados('monstros-fichas')
+  carregando ||= carregarDados(idiomaAtual() === 'en' ? 'monstros-fichas-en' : 'monstros-fichas')
     .then((dados) => { M.fichas = dados; return true; })
     .catch(() => false) // sem internet e sem cache: a tela segue com o resumo de data/monstros.json
     .finally(() => { carregando = null; });

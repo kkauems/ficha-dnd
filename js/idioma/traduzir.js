@@ -17,6 +17,9 @@ export function criarTradutor(dicionario, padroes = []) {
     const numeros = s.match(/\d+/g);
     const molde = numeros && mapa.get(s.replace(/\d+/g, '#'));
     if (molde !== undefined && numeros) { let i = 0; return molde.replace(/#/g, () => numeros[i++] ?? ''); }
+    // Rótulo com pontuação no fim ("Vendaval:", "Região."): vale a chave sem ela.
+    const fim = /^(.*\p{L})([:.])$/u.exec(s);
+    if (fim && mapa.has(fim[1])) return mapa.get(fim[1]) + fim[2];
     for (const [re, para] of regras) {
       const m = re.exec(s);
       if (m) return para.replace(/\$(\d)/g, (_, n) => traduzir(m[Number(n)] ?? '', fundo + 1));

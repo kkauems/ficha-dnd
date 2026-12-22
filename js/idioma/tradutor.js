@@ -14,9 +14,10 @@ async function ler(nome) {
 
 export async function ligarTraducao() {
   // As descrições do jogo (en-conteudo) são o arquivo grande: sem ele, a tela segue em inglês.
-  const [tela, jogo, padroes, conteudo] = await Promise.all(
-    [...ARQUIVOS.map(ler), ler('conteudo').catch(() => ({}))]);
-  const traduzir = criarTradutor({ ...conteudo, ...jogo, ...tela }, padroes);
+  // Monstros e modo mestre também são opcionais. Nomes de monstro têm a menor prioridade.
+  const [tela, jogo, padroes, conteudo, mestre, monstros] = await Promise.all(
+    [...ARQUIVOS.map(ler), ...['conteudo', 'mestre', 'monstros'].map((n) => ler(n).catch(() => ({})))]);
+  const traduzir = criarTradutor({ ...monstros, ...conteudo, ...jogo, ...mestre, ...tela }, padroes);
   const feitos = new WeakMap(); // nó de texto -> o que escrevemos nele
 
   const pulado = (el) => !el || el.closest(PULAR);

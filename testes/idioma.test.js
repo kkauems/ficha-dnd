@@ -42,3 +42,22 @@ test('descrições do jogo: nada vazio e todas as magias do SRD têm texto em in
   assert.deepEqual(Object.keys(pt).filter((id) => !en[id]?.d), []);
   assert.equal(criarTradutor(conteudo)(Object.keys(conteudo)[0]), Object.values(conteudo)[0]);
 });
+
+test('modo mestre: frases com nomes e rótulos com pontuação, sem pegar texto alheio', () => {
+  const m = criarTradutor({ ...ler('monstros'), ...ler('jogo'), ...ler('mestre'), ...ler('interface') }, ler('padroes'));
+  assert.equal(m('Rodada 2, vez de Ana'), "Round 2, Ana's turn");
+  assert.equal(m('Vendaval:'), 'Windstorm:');
+  assert.equal(m('Poção de Xyz'), 'Poção de Xyz');
+  assert.equal(m('Meu nível de sono é alto.'), 'Meu nível de sono é alto.');
+});
+
+test('fichas de monstros em inglês têm as mesmas criaturas, ações e números', () => {
+  const dado = (n) => JSON.parse(readFileSync(new URL(`../data/${n}.json`, import.meta.url), 'utf8'));
+  const pt = dado('monstros-fichas');
+  const en = dado('monstros-fichas-en');
+  assert.deepEqual(Object.keys(en), Object.keys(pt));
+  for (const [id, x] of Object.entries(pt)) {
+    assert.deepEqual([en[id].ca, en[id].pv, en[id].nome], [x.ca, x.pv, x.nome], id);
+    assert.deepEqual(en[id].acoes.map((a) => [a.acerto, a.dano, a.cd]), x.acoes.map((a) => [a.acerto, a.dano, a.cd]), id);
+  }
+});

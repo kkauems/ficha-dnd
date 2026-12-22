@@ -188,5 +188,4 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## App em inglês (22/12/2026)
 - Parte 1 (feita): escolha de idioma nos Ajustes (ou `?lang=en`), telas da ficha, janelas e nomes do jogo em inglês. Dados salvos e sessão ao vivo continuam em português, então mestre e jogador podem usar idiomas diferentes. Testes em testes/idioma.test.js.
 - Parte 2 (feita): descrições em inglês. `data/idioma/en-conteudo.json` (habilidades, opções, subclasses, talentos, ferramentas, origens, tempo livre, itens, magias não SRD, familiares, espíritos, ajudantes, regras resumidas, antecedentes e personalidade), carregado pelo tradutor; `data/idioma/en-magias-srd.json` (texto original do SRD, com atribuição), escolhido por `carregarDescricoes()`. Os dois ficam em `SOB_DEMANDA` (quem usa só português não baixa). Texto novo em data/ pede a frase inteira em en-conteudo.json (chave = frase em português, sem # no lugar de números).
-- Ficou para a parte 3: fichas completas dos monstros (data/monstros-fichas.json, monstros.json), armadilhas, encontros e tabelas do mestre.
-- Falta parte 3: modo mestre, PDF, guia rápido e guia de criação.
+- Parte 3 (feita): modo mestre, tabelas do mestre, fichas de monstros (texto do SRD), PDF, guia rápido e guia de criação em inglês. Nomes salvos (monstros, itens, campanhas) continuam em português; só a tela traduz.

@@ -1,9 +1,10 @@
 // Guia rápido de D&D 5e para quem está começando. Texto próprio, resumindo as regras básicas.
 
 import { ic } from './icones.js';
+import { idiomaAtual } from './idioma/preferencia.js';
 import { REGRAS_RESUMO, corpoRegra } from './guia-regras.js';
 
-export const SECOES = [
+const SECOES_PT = [
   ['comeco', 'Como o jogo funciona', `
     <p>Um jogador é o <b>Mestre</b>: ele descreve o mundo, interpreta os outros personagens e decide o que acontece. Os outros jogadores controlam um personagem cada.</p>
     <p>O jogo é uma conversa em três passos:</p>
@@ -141,6 +142,9 @@ export const SECOES = [
       <li>Durante o jogo, deixe aberto o <b>Modo mesa</b> (em Ações → Mesa): ele tem PV, CA, ataques, espaços e magias numa tela só.</li>
     </ul>`],
 ];
+
+// Em inglês o guia vem de guia-en.js (baixado só nesse caso); sem ele, fica o português.
+export const SECOES = idiomaAtual() === 'en' ? await import('./guia-en.js').then((m) => m.SECOES, () => SECOES_PT) : SECOES_PT;
 
 export function guiaHTML() {
   return `
