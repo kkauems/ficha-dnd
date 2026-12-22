@@ -6,6 +6,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { toast, confirmar, destacar } from '../interface.js';
 import { recortarFoto } from '../recorte.js';
 import { cartaoOrigens } from './origens.js';
+import { sugestoesPersonalidade } from './personalidade.js';
 
 const TAMANHO_FOTO = 1600; // maior lado da imagem usada no recorte, em pixels
 
@@ -90,6 +91,7 @@ export function abaHistoria() {
 
     <section class="cartao">
       <h2>Personalidade</h2>
+      ${sugestoesPersonalidade()}
       ${texto('historia.personalidade', 'Traços de personalidade', 3)}
       ${texto('historia.ideais', 'Ideais', 2)}
       ${texto('historia.vinculos', 'Vínculos', 2)}
