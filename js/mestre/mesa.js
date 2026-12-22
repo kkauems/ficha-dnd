@@ -12,6 +12,7 @@ import { sessaoDeHoje } from './diario.js';
 import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
 import { htmlPainel } from './painel.js';
+import { cartaoAoVivo } from './cartao-sessao.js';
 import { botaoArea, htmlArea } from './area.js';
 import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
 
@@ -76,6 +77,7 @@ function cartaoCombatente(x, vez, sel) {
       <b class="mm-nome">${esc(x.nome)}</b>
       ${(x.tipo === 'mon' || vivo) && pvMax ? `<span class="mm-vida ${nivelPv({ pv, pvMax })}"><span class="so-leitor">PV </span><b>${pv}</b>/${pvMax}</span><span class="mm-barra ${nivelPv({ pv, pvMax })}"><i style="width:${Math.max(0, Math.min(100, Math.round((pv / pvMax) * 100)))}%"></i></span>` : ''}
       ${linha ? `<span class="mm-sub">${linha}</span>` : ''}
+      ${x.oculto ? '<span class="mm-sub">Escondido</span>' : ''}
       ${conds.length ? `<span class="mm-conds">${conds.map((c) => `<span>${c}</span>`).join('')}</span>` : ''}
     </button>`;
 }
@@ -155,7 +157,7 @@ function mesa() {
       ${noMapa ? cartaoMapa(vez, x) : `
       <div class="mm-centro" data-rola="centro">
         ${cartaoGrade(vez, x)}
-        <div class="mm-dupla">${cartaoSessao()}${cartaoNotas()}</div>
+        <div class="mm-dupla">${cartaoAoVivo()}${cartaoSessao()}${cartaoNotas()}</div>
       </div>`}
       <section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
         ${x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
