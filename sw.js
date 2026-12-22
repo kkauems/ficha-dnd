@@ -7,7 +7,7 @@
 const ARQUIVOS = {
   './css/abas.css': '8c9480ed9e',
   './css/acessibilidade.css': '0cef158276',
-  './css/acrescimos.css': '0a8836becc',
+  './css/acrescimos.css': '534bab6845',
   './css/base.css': '7345a5d3a9',
   './css/componentes.css': 'a246aa53c0',
   './css/computador.css': '25408074dc',
@@ -21,7 +21,7 @@ const ARQUIVOS = {
   './css/pdf.css': '318d43a4e1',
   './css/proprio.css': 'dbaff568ca',
   './css/recursos.css': 'fe62fd9549',
-  './css/rolagem-mesa.css': '98717bdf5a',
+  './css/rolagem-mesa.css': 'b7ae34c9c1',
   './css/sessao.css': '8d09ef5413',
   './css/topo-janelas.css': '40f18adcc8',
   './data/ajudantes.json': '0e91a20d13',
