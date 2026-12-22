@@ -16,7 +16,7 @@ export function abrirEscolha(tipo, extra = {}) {
   const titulos = {
     arma: ['Arma da lista', 'Acerto e dano calculados com seus atributos e proficiência.'],
     magia: ['Magia ou sopro', 'Magias que causam dano. As suas aparecem primeiro.'],
-    criatura: ['Familiar ou companheiro', 'Criaturas do SRD com CA, PV e ataques prontos. Você pode editar tudo depois.'],
+    criatura: ['Familiar ou companheiro', 'Criaturas com CA, PV e ataques prontos. Você pode editar tudo depois.'],
   };
   const [t, s] = titulos[tipo] || [extra.titulo, extra.sub];
   $('#es-titulo').textContent = t;

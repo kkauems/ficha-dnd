@@ -160,7 +160,9 @@ export function normalizar(dadosBrutos) {
     ca: num(x.ca, 10), pvMax: num(x.pvMax, 1), pv: num(x.pv, num(x.pvMax, 1)), desloc: txt(x.desloc),
     atr: Object.fromEntries(['for', 'des', 'con', 'int', 'sab', 'car'].map((a) => [a, num(x.atr?.[a], 10)])),
     sentidos: txt(x.sentidos), notas: txt(x.notas),
-    acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo) })),
+    acoes: lista(x.acoes).map((a) => ({ n: txt(a.n), acerto: num(a.acerto), dano: txt(a.dano), tipo: txt(a.tipo), ...(a.semAcerto ? { semAcerto: true } : {}) })),
+    ...(x.circulo ? { circulo: num(x.circulo) } : {}),
+    ...(x.escala && typeof x.escala === 'object' ? { escala: { id: txt(x.escala.id), chave: txt(x.escala.chave), pv: num(x.escala.pv) } } : {}),
   }));
   // O antigo campo de texto livre de características vira um item da lista (um lugar só).
   if (String(ficha.tracos || '').trim()) {

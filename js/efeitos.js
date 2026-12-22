@@ -82,6 +82,10 @@ export const EFEITOS_MAGIA = {
   'xge-warding-wind': { nota: 'Desvantagem em ataques à distância contra você; vantagem contra vento e gás.' },
   'xge-guardian-of-nature': { nota: 'Fera Primal (+9 m, vantagem em ataques de arma) ou Árvore Grande (PV temporários, vantagem em Des).' },
   'xge-invulnerability': { nota: 'Imune a todo dano.' },
+  'tce-mind-sliver': { resist: '-1d4', umaVez: true, padrao: 'outro', nota: 'Só na próxima resistência, até o fim do seu próximo turno.' },
+  'tce-intellect-fortress': { vant: { resist: ['int', 'sab', 'car'] }, nota: 'Resistência a dano psíquico.' },
+  'tce-spirit-shroud': { dano: '1d8', nota: 'Só contra quem está a até 3 m (radiante, necrótico ou frio); o ferido não recupera PV até seu próximo turno.' },
+  'tce-otherworldly-guise': { ca: 2, nota: 'Voo de 12 m, dois ataques, armas mágicas com o atributo de conjuração e imunidades do plano escolhido.' },
   'xge-primordial-ward': { nota: 'Resistência a ácido, frio, fogo, elétrico e trovão.' },
 };
 
