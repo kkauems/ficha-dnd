@@ -53,6 +53,7 @@ import './ui/eventos.js';
 import './busca/janela.js';
 import './personagens/subir-nivel.js';
 import './personagens/guia-criacao.js';
+import { iniciarNuvem } from './nuvem/ui.js';
 import { lembrarBackup } from './personagens/backup.js';
 import { resumoParaMestre, abrirPersonagens } from './personagens/lista.js';
 import { receberFichaDoLink } from './personagens/link.js';
@@ -77,4 +78,5 @@ if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 setTimeout(lembrarBackup, 1500);
+iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)
 receberFichaDoLink(); // js/personagens/link.js (também ao mudar o endereço)
