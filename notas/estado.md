@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v129).
+Atualizado em 22/12/2026 (versão do app: ficha-v132).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -68,6 +68,16 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Próximos: mapa quadriculado (com imagem e névoa), fichas completas das criaturas, resumo da sessão no Diário.
 - Testes: testes/mestre-mesa.test.js (215 passando no total).
 
+## Mapa quadriculado (22/12/2026, ficha-v131)
+- No centro da Mesa, "Cartões | Mapa" (tecla M). Só no computador. As peças são os combatentes do encontro; quem não está no mapa fica na bandeja embaixo ("Pôr todos" separa os lados).
+- Modelo em `combate.mapa` = {col, lin, fundo, nevoa, pecas} (js/mapa/regras.js explica cada campo). Encerrar o combate tira as peças e mantém mapa e névoa.
+- Arrastar mostra a distância (1,5 m por quadrado, diagonal conta 1); arrastar para fora tira do mapa; setas e Delete no teclado. Ferramentas Mover, Medir e Névoa; zoom com + e − ou Ctrl e roda; Ampliar esconde a iniciativa. No Dano em área, arrastar desenha o círculo e marca quem está dentro.
+- Tamanho da peça vem de `tam` em data/monstros.json (Grande 2×2, Enorme 3×3, Imenso 4×4) e muda na ficha ao lado.
+- Imagem: reduzida para até 600 KB e 1800 px, em IndexedDB (`ficha-dnd-mapas`), fora da campanha. Exportar leva a imagem junto (`mapaImagem`); importar faz uma cópia. A largura em quadrados se ajusta até bater com a imagem; a altura acompanha.
+- Para os jogadores: `mapaPublico(mapa, lista)` tira peças ocultas e inimigos na névoa; `imagemPublica(mapa)` devolve o JPEG com a parte coberta já pintada. `htmlMapa(mapa, combatentes, {leitura: true, url})` desenha sem botões nem PV.
+- Pendente: um mapa por encontro, guardado na Preparação; cone, linha e cubo no dano em área.
+- Testes: testes/mapa.test.js.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
@@ -108,7 +118,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 
 - Tela de computador da ficha (22/12/2026, ficha-v129): a partir de 1024 px, menu à esquerda, topo com dados, nota e busca, e janelas no centro (css/computador.css, comum ao modo mestre). Em Ações e Aventura, coluna fixa de testes à esquerda (atributos, resistências e perícias, um clique rola); a partir de 1280 px, coluna de estado à direita em todas as abas (PV, CA, condições, espaços e recursos), feita com as peças da aba Mesa (js/abas/mesa.js, js/abas/lados.js). O que está na coluna de estado sai do meio, e ela esconde espaços em Magias e recursos no Combate, para nada aparecer duas vezes. Os cartões se dividem em até três colunas quando há largura (js/ui/computador.js, contas em js/ui/colunas.js); a coluna de cada cartão não muda enquanto a aba está aberta. No Combate do computador os ataques vêm primeiro, se a pessoa não mudou a ordem. Celular conferido: 13 abas idênticas pixel a pixel às da versão anterior a 390 px. Testes: testes/computador.test.js.
 
-- Sessão ao vivo (22/12/2026, ficha-v131): o mestre (com conta Google) abre a sessão no cartão "Sessão ao vivo" do Combate e passa um código de 4 letras ou o link `#sessao=CÓDIGO`; o jogador entra em Aventura › Sessão, sem conta (login anônimo) ou com a conta Google. Jogador vê rodada, vez, ordem, condições e PV do grupo; dos inimigos, só ileso, ferido, muito ferido ou caído. Mestre vê PV, CA, condições e concentração de quem entrou, liga cada um a um cartão do Grupo (sozinho quando o nome é igual), tira alguém, fecha a entrada e escolhe se os PV do grupo são exatos.
+- Sessão ao vivo (22/12/2026, ficha-v132): o mestre (com conta Google) abre a sessão no cartão "Sessão ao vivo" do Combate e passa um código de 4 letras ou o link `#sessao=CÓDIGO`; o jogador entra em Aventura › Sessão, sem conta (login anônimo) ou com a conta Google. Jogador vê rodada, vez, ordem, condições e PV do grupo; dos inimigos, só ileso, ferido, muito ferido ou caído. Mestre vê PV, CA, condições e concentração de quem entrou, liga cada um a um cartão do Grupo (sozinho quando o nome é igual), tira alguém, fecha a entrada e escolhe se os PV do grupo são exatos.
   - Segredos: `montarPublico` (js/sessao/publico.js) monta o que vai para a nuvem. Inimigo escondido (`oculto`) não vai, nem na vez dele (a marca fica em quem agiu antes); `apelido` é o nome que os jogadores veem; antes de "Começar combate" nada do combate vai; inimigo que entra no meio do combate começa escondido.
   - Documentos: `codigos/{CÓDIGO}` aponta para `salas/{sala}` (id aleatório de 24 letras), com `jogadores/{uid}` (resumo, cada um grava o seu) e `estado/mesa` (só o mestre grava). Vale 12 horas desde a última mudança, no máximo 24 nas regras. Encerrar apaga tudo.
   - As regras já preveem, sem uso ainda: sala do tipo campanha com `fichas/{uid}`, `rolagens`, `segredos`, `avisos`, `imagens`, `conteudo`, `estado/mapa`, `users/{uid}/campanhas`, `users/{uid}/conteudo` e `users/{uid}/mesas`.

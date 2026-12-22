@@ -152,7 +152,8 @@ acao('limpar-ini', () => {
 acao('encerrar', async () => {
   const ok = await confirmar({ titulo: 'Encerrar o combate?', texto: 'Todos saem da lista de iniciativa e a contagem volta para a rodada 1.', botao: 'Encerrar' });
   if (!ok) return;
-  M.camp.combate = { rodada: 1, vez: null, lista: [] };
+  const { mapa } = M.camp.combate;
+  M.camp.combate = { rodada: 1, vez: null, mapa: mapa ? { ...mapa, pecas: {} } : null, lista: [] }; // o mapa e a névoa ficam
   M.sel = null;
   M.area = null;
   mudou();

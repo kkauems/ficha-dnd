@@ -3,6 +3,7 @@
 import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { M, novoId } from './estado.js';
+import { normalizarMapa } from '../mapa/regras.js';
 
 export const CH_INDICE = 'ficha-dnd:campanhas';
 export const CH_ATUAL = 'ficha-dnd:campanha';
@@ -53,6 +54,7 @@ export function normalizarCamp(c) {
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
       vez: cb.vez ? txt(cb.vez) : null,
+      mapa: normalizarMapa(cb.mapa),
       lista: lista(cb.lista).map((x) => ({
         uid: txt(x.uid) || novoUid(), tipo: x.tipo === 'pj' ? 'pj' : 'mon', ref: txt(x.ref), srd: txt(x.srd), nome: txt(x.nome),
         ini: x.ini === '' || x.ini == null || !Number.isFinite(Number(x.ini)) ? '' : Number(x.ini),

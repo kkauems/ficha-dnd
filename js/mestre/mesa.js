@@ -13,6 +13,8 @@ import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
 import { htmlPainel } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
+import { botaoArea, htmlArea } from './area.js';
+import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
 
 const nivelPv = (x) => (x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : '');
 const nomeCond = (k) => CONDICOES.find((c) => c.id === k)?.nome;
@@ -95,20 +97,13 @@ function cartaoGrade(vez, sel) {
   const mons = todos.filter((x) => x.tipo === 'mon');
   return `
     <section class="cartao mm-grade-cartao">
-      <h2>Personagens</h2>
+      <h2>Personagens ${trocaVisao()}</h2>
       ${pjs.length ? `<div class="mm-grade">${pjs.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>`
         : M.camp.pjs.length ? `<div class="mm-grade">${M.camp.pjs.map(cartaoDoGrupo).join('')}</div>`
           : '<p class="dica">Cadastre os personagens na aba Grupo.</p>'}
       ${mons.length ? `
-      <h2>Inimigos <button type="button" class="botao pequeno" data-m="area-alternar" aria-pressed="${Boolean(M.area)}">Dano em área <kbd>A</kbd></button></h2>
-      ${M.area ? `
-      <div class="mm-area">
-        <input id="m-area-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Valor do dano">
-        <button type="button" class="botao perigo" data-m="area-aplicar" data-t="dano">Dano</button>
-        <button type="button" class="botao perigo" data-m="area-aplicar" data-t="metade">Metade</button>
-        <button type="button" class="botao sucesso" data-m="area-aplicar" data-t="cura">Cura</button>
-        <p class="dica" aria-live="polite">${M.area.size ? `${M.area.size} marcado${M.area.size === 1 ? '' : 's'}. Metade é para quem passou no teste.` : 'Marque os inimigos aqui ou o grupo inteiro na iniciativa.'}</p>
-      </div>` : ''}
+      <h2>Inimigos ${botaoArea()}</h2>
+      ${htmlArea()}
       <div class="mm-grade inimigos">${mons.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>` : ''}
     </section>`;
 }
@@ -155,15 +150,17 @@ function cartaoNotas() {
 function mesa() {
   const vez = daVez();
   const x = escolhido();
+  const noMapa = M.visao === 'mapa';
   return `
-    <div class="mm">
+    <div class="mm ${noMapa && mapaAmplo() ? 'amplo' : ''}">
       ${colunaOrdem(vez)}
+      ${noMapa ? cartaoMapa(vez, x) : `
       <div class="mm-centro" data-rola="centro">
         ${cartaoGrade(vez, x)}
         <div class="mm-dupla">${cartaoAoVivo()}${cartaoSessao()}${cartaoNotas()}</div>
-      </div>
+      </div>`}
       <section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
-        ${x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
+        ${x ? `<div class="mm-ficha-corpo">${htmlPainel(x)}${noMapa ? htmlNoMapa(x) : ''}</div>` : '<h2>Ficha</h2><p class="dica">Quem está na vez aparece aqui, com PV, ataques e condições. Clique em um cartão para ver outro.</p>'}
       </section>
     </div>`;
 }
