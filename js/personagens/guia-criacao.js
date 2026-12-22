@@ -3,7 +3,7 @@
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
 import { aplicarRaca, aplicarPresetClasse } from '../abas/ficha.js';
-import { descricaoRegra } from '../dados/descricoes-regras.js';
+import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, magiasDisponiveis, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
@@ -126,7 +126,7 @@ function htmlPasso() {
   if (g.passo === 'magias') return htmlMagias(g, limites());
   if (g.passo === 'antecedente') {
     return `<p class="dica">Dá duas perícias. Pode pular e preencher depois.</p><div class="tags gc-lista">${antecedentes().map((a) => `<button type="button" class="tag todas" data-acao="gc-antecedente" data-nome="${esc(a.nome)}" aria-pressed="${a.nome === g.antecedente}">${esc(a.nome)}</button>`).join('')}</div>
-      ${g.antecedente ? `<p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.</p>` : ''}`;
+      ${g.antecedente ? `<div class="gc-info"><p>${esc(descricaoAntecedente(g.antecedente))}</p><p class="dica"><b>Perícias:</b> ${periciasAnt().map(nomePericia).join(', ')}.</p></div>` : ''}`;
   }
   if (g.passo === 'pericias') {
     const qtd = dadosClasse()?.qtd || 0;

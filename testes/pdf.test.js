@@ -57,3 +57,21 @@ test('PDF: características de classe levam o resumo, o tipo e a recarga', () =>
   assert.ok(html.includes('resistência a dano contundente'));
   assert.ok(!html.includes('Você ganha a característica da sua subclasse'), 'escolha de subclasse sem texto genérico');
 });
+
+test('PDF inclui talentos raciais, ferramentas e origem do Guia de Xanathar', async () => {
+  const { adicionarTalento } = await import('../js/nucleo/talentos.js');
+  const { adicionarFerramenta } = await import('../js/nucleo/ferramentas.js');
+  const { sortearOrigem } = await import('../js/nucleo/origens.js');
+  const f = fichaNova();
+  definirFicha(f);
+  const vazio = htmlImpressao();
+  assert.ok(!vazio.includes('Origem do personagem') && !vazio.includes('>Ferramentas<'));
+  const t = adicionarTalento(f, 'xge-bountiful-luck');
+  t.nota = 'nota-talento';
+  const fe = adicionarFerramenta(f, 'xge-suprimentos-alquimista');
+  fe.nota = 'nota-ferr';
+  sortearOrigem(f, 'pais', () => 1);
+  f.historia.origem[0].nota = 'nota-origem';
+  const html = htmlImpressao();
+  for (const s of ['Sorte Abundante', 'nota-talento', 'Suprimentos de alquimista', 'nota-ferr', 'Origem do personagem', 'Pais:', 'Você nunca os conheceu', 'nota-origem']) assert.ok(html.includes(s), s);
+});
