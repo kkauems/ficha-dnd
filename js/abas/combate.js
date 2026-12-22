@@ -113,7 +113,7 @@ export function abaCombate() {
         <div class="campo"><span>Pontos de inspiração</span>
           <div class="contador">
             <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
-            ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric' })}
+            ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric', aria: 'Pontos de inspiração' })}
             <button class="icone" data-acao="inspiracao" data-delta="1" aria-label="Ganhar inspiração">+</button>
           </div>
         </div>
@@ -122,7 +122,7 @@ export function abaCombate() {
       <ul class="lista-dv">${ficha.classes.map((c, i) => `
         <li>
           <span>${esc(c.nome || classePorId(c.classe)?.nome || 'Classe')} <small>${esc(c.dv)}</small></span>
-          ${campo(`classes.${i}.dvUsados`, { tipo: 'number', min: 0, max: c.nivel, modo: 'numeric' })}
+          ${campo(`classes.${i}.dvUsados`, { tipo: 'number', min: 0, max: c.nivel, modo: 'numeric', aria: `Dados de vida usados: ${c.nome || classePorId(c.classe)?.nome || 'classe'}` })}
           <small>de ${esc(c.nivel)}</small>
         </li>`).join('')}
       </ul>

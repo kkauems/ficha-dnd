@@ -3,6 +3,7 @@
 
 import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
+import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { $, esc, M, pjPorUid, sessaoPorUid, acao, acoes, editor, desenhos } from './estado.js';
 import './combate.js';
 import { mudou } from './dados.js';
@@ -32,7 +33,7 @@ function linhaOrdem(e, vez) {
     <li class="mm-linha ${x.tipo} ${ativa ? 'vez' : ''} ${dePe ? '' : 'fora'}" ${ativa ? 'aria-current="true"' : ''}>
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" ${grupo ? `data-uids="${uids.join(' ')}"` : ''} value="${e.ini}" placeholder="–" aria-label="Iniciativa de ${esc(e.nome)}">
       <button type="button" data-m="${marca ? 'area-grupo' : 'painel'}" data-uid="${x.uid}" ${marca ? `data-uids="${uids.join(' ')}" aria-pressed="${uids.some((u) => M.area.has(u))}"` : ''}>
-        <b>${esc(e.nome)}${grupo ? ` <small>×${e.membros.length}</small>` : ''}</b>${sub ? `<small>${esc(sub)}</small>` : ''}
+        <b>${esc(e.nome)}${grupo ? ` <small>×${e.membros.length}</small>` : ''}</b>${ativa ? sinal('Na vez', 'sinal-vez') : ''}${sub ? `<small>${esc(sub)}</small>` : ''}
       </button>
     </li>`;
 }
@@ -75,7 +76,8 @@ function cartaoCombatente(x, vez, sel) {
       ${ca ? `<span class="mm-ca" title="Classe de armadura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg><span class="so-leitor">CA </span>${esc(ca)}</span>` : ''}
       ${retrato(x)}
       <b class="mm-nome">${esc(x.nome)}</b>
-      ${(x.tipo === 'mon' || vivo) && pvMax ? `<span class="mm-vida ${nivelPv({ pv, pvMax })}"><span class="so-leitor">PV </span><b>${pv}</b>/${pvMax}</span><span class="mm-barra ${nivelPv({ pv, pvMax })}"><i style="width:${Math.max(0, Math.min(100, Math.round((pv / pvMax) * 100)))}%"></i></span>` : ''}
+      ${vez?.uid === x.uid ? sinal('Na vez', 'sinal-vez') : ''}${marcado ? sinal('Marcado', 'sinal-marcado') : ''}
+      ${(x.tipo === 'mon' || vivo) && pvMax ? `<span class="mm-vida ${nivelPv({ pv, pvMax })}"><span class="so-leitor">PV </span><b>${pv}</b>/${pvMax}</span><span class="mm-barra ${nivelPv({ pv, pvMax })}"><i style="width:${Math.max(0, Math.min(100, Math.round((pv / pvMax) * 100)))}%"></i></span>${sinalPV(pv, pvMax)}` : ''}
       ${linha ? `<span class="mm-sub">${linha}</span>` : ''}
       ${x.oculto ? '<span class="mm-sub">Escondido</span>' : ''}
       ${conds.length ? `<span class="mm-conds">${conds.map((c) => `<span>${c}</span>`).join('')}</span>` : ''}
