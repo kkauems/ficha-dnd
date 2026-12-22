@@ -14,6 +14,7 @@ import { TEXTO_RECARGA } from '../combate/recursos.js';
 import { infoHabilidade, TIPOS_HAB, RECARGAS_HAB } from '../nucleo/habilidades.js';
 const TIPOS_CARAC_PDF = { A: 'ação', B: 'ação bônus', R: 'reação', E: 'ativa', M: 'escolha' }; // passiva fica sem rótulo
 import { classeSemPreparo } from '../magias/lista.js';
+import { talentosPDF, ferramentasPDF, origemPDF } from './extras.js';
 
 // Texto sobre linhas pautadas (o fundo do bloco tem as linhas para escrever à mão).
 // Espaço duro (comum em texto colado) não quebra linha e faz o texto vazar da caixa.
@@ -169,6 +170,9 @@ export function htmlImpressao() {
     const info = [x.origem, TIPOS_CARAC_PDF[x.tipo]].filter(Boolean).map(esc).join(' · ');
     return `<li><b>${esc(x.nome)}</b>${info ? ` <small>(${info})</small>` : ''}${x.descricao ? ` — ${esc(x.descricao)}` : ''}${rc ? ` ${nomeUsos(rc)}` : ''}</li>`;
   }).join('');
+  const talentos = talentosPDF(f);
+  const ferramentas = ferramentasPDF(f);
+  const origem = origemPDF(f);
   const recursos = f.recursos.filter((rc) => !dosUsos.has(rc.hab)).map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
   const pagina2 = `
     <div class="im-pagina">
@@ -179,11 +183,13 @@ export function htmlImpressao() {
       <div class="pd-colunas pd-2">
         <div class="pd-col">
           ${pdBloco('Aparência do personagem', `${foto ? `<div class="pd-foto-area">${foto}</div>` : ''}${pdTexto(h.aparencia, foto ? 3 : 10)}`)}
+          ${origem ? pdBloco('Origem do personagem', origem) : ''}
           ${pdBloco('História do personagem', pdTexto(h.historia, 20), 'pautado pd-crescer')}
         </div>
         <div class="pd-col">
           ${pdBloco('Aliados e organizações', pdTexto(h.aliados, 7))}
-          ${pdBloco('Características e talentos adicionais', `${ativas.join('') + suas ? `<ul class="pd-carac">${ativas.join('')}${suas}</ul>` : ''}${ativas.join('') + suas ? '' : pdTexto('', 8)}`)}
+          ${pdBloco('Características e talentos adicionais', `${ativas.length + suas.length + talentos.length ? `<ul class="pd-carac">${ativas.join('')}${talentos.join('')}${suas}</ul>` : pdTexto('', 8)}`)}
+          ${ferramentas ? pdBloco('Ferramentas', ferramentas) : ''}
           ${pdBloco('Recursos de classe', `<ul class="pd-carac" style="min-height:60px">${recursos}</ul>`)}
           ${pdBloco('Tesouros', pdTexto(h.tesouros, 6))}
           ${pdBloco('Anotações', pdTexto(f.notas, 6), 'pautado pd-crescer')}

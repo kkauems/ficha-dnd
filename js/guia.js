@@ -1,6 +1,7 @@
 // Guia rápido de D&D 5e para quem está começando. Texto próprio, resumindo as regras básicas.
 
 import { ic } from './icones.js';
+import { REGRAS_RESUMO, corpoRegra } from './guia-regras.js';
 
 export const SECOES = [
   ['comeco', 'Como o jogo funciona', `
@@ -150,6 +151,15 @@ export function guiaHTML() {
         <details class="guia-secao" data-chave="guia-${id}">
           <summary>${titulo}</summary>
           <div class="guia-corpo">${corpo}</div>
+        </details>`).join('')}
+    </section>
+    <section class="cartao guia">
+      <h2>Regras de referência</h2>
+      <p class="dica">Resumo em palavras próprias, para consultar durante o jogo. Na dúvida, vale o livro e a palavra do Mestre.</p>
+      ${REGRAS_RESUMO.map((r) => `
+        <details class="guia-secao" data-chave="guia-${r.id}">
+          <summary>${r.titulo}</summary>
+          <div class="guia-corpo">${corpoRegra(r)}</div>
         </details>`).join('')}
     </section>`;
 }

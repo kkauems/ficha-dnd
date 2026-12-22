@@ -313,11 +313,19 @@
 
   <dialog id="nivel" class="folha alta" aria-labelledby="nv-h">
     <form method="dialog">
-      <h2 id="nv-h">Subir de nível</h2>
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="nv-h">Subir de nível</h2>
+          <p class="dica" id="nv-passo"></p>
+        </div>
+        <button type="button" class="fechar-x" data-acao="nv-cancelar" aria-label="Cancelar e fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="gc-trilho" aria-hidden="true"><div id="nv-barra"></div></div>
       <div id="nv-corpo"></div>
+      <p class="dica gc-falta" id="nv-falta" role="status"></p>
       <div class="botoes">
-        <button class="botao" value="cancelar">Cancelar</button>
-        <button class="botao destaque" value="ok" id="nv-confirmar">Subir de nível</button>
+        <button type="button" class="botao" id="nv-voltar" data-acao="nv-voltar">Voltar</button>
+        <button type="button" class="botao destaque" id="nv-proximo" data-acao="nv-proximo">Avançar</button>
       </div>
     </form>
   </dialog>

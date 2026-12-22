@@ -24,7 +24,7 @@ test('95 magias do Guia, com dados completos e sem repetir id', () => {
 
 test('contagem por círculo', () => {
   const por = (n) => XGE.filter((m) => m.nivel === n).length;
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(por), [11, 10, 12, 12, 10, 17, 12, 4, 4, 3]);
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(por), [12, 10, 12, 12, 10, 16, 12, 4, 4, 3]);
 });
 
 test('o livro desligado esconde as magias do Guia', () => {

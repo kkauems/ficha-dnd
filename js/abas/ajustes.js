@@ -4,6 +4,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
 import { textoUltimoBackup } from '../personagens/backup.js';
+import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
 
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
@@ -70,6 +71,7 @@ function cartoesBackup() {
 
 export function abaAjustes() {
   return `
+    ${cartaoConta()}
     ${cartoesBackup()}
     ${cartaoAparencia()}
     ${cartaoLivros()}
