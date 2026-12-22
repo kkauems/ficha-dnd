@@ -2,7 +2,7 @@ import { initializeApp as ia } from 'firebase/app';
 import { getAuth as ga, connectAuthEmulator, signInWithCredential, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore as gf, connectFirestoreEmulator } from 'firebase/firestore/lite';
 export { GoogleAuthProvider, signInWithRedirect, getRedirectResult, reauthenticateWithRedirect, onAuthStateChanged, signOut, deleteUser, signInAnonymously } from 'firebase/auth';
-export { doc, getDoc, getDocs, collection, runTransaction, writeBatch } from 'firebase/firestore/lite';
+export { doc, getDoc, getDocs, collection, query, where, documentId, runTransaction, writeBatch } from 'firebase/firestore/lite';
 export const initializeApp = (cfg, nome) => ia({ ...cfg, apiKey: 'demo', projectId: globalThis.PROJETO_TESTE || 'demo-ficha' }, nome);
 const auths = new Map();
 export function getAuth(app) { if (!auths.has(app)) { const a = ga(app); connectAuthEmulator(a, 'http://127.0.0.1:9099', { disableWarnings: true }); auths.set(app, a); } return auths.get(app); }

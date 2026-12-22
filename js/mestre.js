@@ -9,7 +9,9 @@ import './mestre/mundo.js';
 import './mestre/referencia.js';
 import './mestre/mesa.js';
 import './mestre/mapa-gestos.js';
+import './mestre/registro.js';
 import './mestre/atalhos.js';
+import './mestre/conta.js';
 
 export { retomar as retomarSessao } from './mestre/ao-vivo.js';
 export { iniciar } from './mestre/eventos.js';

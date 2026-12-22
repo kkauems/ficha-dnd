@@ -20,8 +20,12 @@ exports.roteiro = async (nome, passos) => {
   const ok = (texto) => console.log(`✓ ${++n}. ${texto}`);
   const admin = async (caminho) => (await fetch(`${FS}/v1/${raiz}/${caminho}`, { headers: { authorization: 'Bearer owner' } })).json();
   const regras = fs.readFileSync(path.join(__dirname, '../../firestore.rules'), 'utf8');
-  const r = await fetch(`${FS}/emulator/v1/projects/${projeto}:securityRules`, { method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: regras }] } }) });
-  assert.equal(r.status, 200);
+  /** Publica as regras do repositório, ou uma versão mudada por `trocar`. */
+  const publicarRegras = async (trocar = (t) => t) => {
+    const r = await fetch(`${FS}/emulator/v1/projects/${projeto}:securityRules`, { method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: trocar(regras) }] } }) });
+    assert.equal(r.status, 200);
+  };
+  await publicarRegras();
   await fetch(`${FS}/emulator/v1/${raiz}`, { method: 'DELETE' });
 
   const b = await chromium.launch();
@@ -61,7 +65,7 @@ exports.roteiro = async (nome, passos) => {
   }
   const foto = async (p, arquivo) => { if (CAPTURAS) await p.screenshot({ path: path.join(CAPTURAS, `${arquivo}.png`) }); };
   try {
-    await passos({ pessoa, mestre, jogador, admin, ok, foto, assert, APP });
+    await passos({ publicarRegras, pessoa, mestre, jogador, admin, ok, foto, assert, APP });
     assert.deepEqual(erros, []);
     ok('nenhum erro no console');
   } catch (e) {
@@ -70,6 +74,20 @@ exports.roteiro = async (nome, passos) => {
     if (CAPTURAS) for (const [i, c] of b.contexts().entries()) for (const p of c.pages()) await p.screenshot({ path: path.join(CAPTURAS, `falha-${nome}-${i}.png`) }).catch(() => {});
     process.exitCode = 1;
   } finally { await b.close(); }
+};
+/** O app vai para o fundo do celular: o que esperava para ir à nuvem vai na hora. */
+exports.irParaOFundo = (p) => p.evaluate(() => {
+  const ver = (value) => Object.defineProperty(document, 'visibilityState', { value, configurable: true });
+  ver('hidden');
+  document.dispatchEvent(new Event('visibilitychange'));
+  ver('visible');
+});
+/** A pessoa entra com a conta Google (de mentira) dela. */
+exports.login = async (p, email) => {
+  await p.evaluate((x) => localStorage.setItem('teste:email', x), email);
+  await p.evaluate(async () => (await import('./js/nucleo/estado.js')).irPara('ajustes'));
+  await p.click('[data-acao="nuvem-entrar"]');
+  await p.getByText('Conectada como').first().waitFor();
 };
 exports.abaSessao = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.click('[role=tab][data-aba="sessao"]'); };
 exports.entrar = async (p, codigo) => { await p.fill('#sv-codigo', codigo); await p.click('[data-acao="sessao-entrar"]'); };

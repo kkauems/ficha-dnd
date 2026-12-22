@@ -8,7 +8,7 @@ import {
   novoMapa, normalizarMapa, redimensionar, colocar, vagaLivre, porTodos, tirarSemDono, ladoDoTamanho, distancia, metros,
   ligarNevoa, pintarNevoa, coberto, caminhoNevoa, noCirculo, mapaPublico,
 } from '../js/mapa/regras.js';
-import { htmlMapa } from '../js/mapa/desenho.js';
+import { htmlMapa, htmlPeca } from '../js/mapa/desenho.js';
 
 globalThis.sessionStorage ??= globalThis.localStorage;
 const { M, acoes, desenhos } = await import('../js/mestre/estado.js');
@@ -157,4 +157,12 @@ test('mestre: o mapa é salvo com a campanha, aparece na mesa e fica depois de e
       assert.ok(html.includes('mapa-quadro') && html.includes('os jogadores não veem') && !/undefined|NaN/.test(html));
     }
   } finally { M.larga = false; M.visao = 'cartoes'; M.area = null; }
+});
+
+test('a peça diz em palavras quem é a vez, quem está marcado e quem caiu', () => {
+  const rotulo = (x, op) => htmlPeca(x, [0, 0, 1], op).match(/aria-label="([^"]*)"/)[1];
+  const g = { uid: 'g', tipo: 'mon', nome: 'Goblin 2', pv: 3, pvMax: 7 };
+  assert.equal(rotulo(g, { vez: 'g', marcados: new Set(['g']) }), 'Goblin 2, na vez, marcado, PV 3 de 7');
+  assert.equal(rotulo({ ...g, pv: 0, oculto: true }), 'Goblin 2, fora de combate, PV 0 de 7, os jogadores não veem');
+  assert.equal(rotulo({ ...g, oculto: true }, { leitura: true, vez: 'g' }), 'Goblin 2, na vez', 'na tela do jogador, sem PV');
 });

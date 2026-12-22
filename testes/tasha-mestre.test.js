@@ -126,4 +126,5 @@ test('guardar, anotar, sortear e criar a sessão zero uma vez só', () => {
   acoes['tce-sessao-zero'](); acoes['tce-sessao-zero']();
   assert.equal(M.camp.diario.length, n + 1);
   assert.match(M.camp.diario[0].resumo, /LIMITES\n- /);
+  assert.match(desenhos.diario(), /Sessão zero/, 'o Diário desenha o registro criado pelas Tabelas');
 });

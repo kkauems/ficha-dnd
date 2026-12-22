@@ -1,7 +1,6 @@
 // Tabelas do mestre com o conteúdo do Caldeirão de Tasha: ajudantes, conversa com criaturas, patronos do grupo,
 // perigos naturais, regiões sobrenaturais e sessão zero. Aparecem só com o livro ligado nos Ajustes.
 
-import { novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { TASHA } from '../nucleo/fontes.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
@@ -12,7 +11,7 @@ import { mudou } from './dados.js';
 import { nivelMedio } from './encontros.js';
 import { guardarNoMundo } from './mundo.js';
 import { abrirRegistro } from './desenho.js';
-import { anotar, hojeISO } from './diario.js';
+import { anotar, registroNovo } from './diario.js';
 
 const est = { ajudante: AJUDANTES[0].id, nivel: 0, conversa: '', nd: '', patrono: '', perigo: '', regiao: '', sorteio: '' };
 const por = (lista, id) => lista.find((x) => x.id === id) || null;
@@ -149,7 +148,7 @@ acao('tce-anotar-regiao', () => {
 acao('tce-sessao-zero', () => {
   let d = sessaoZero();
   if (!d) {
-    d = { uid: novoUid(), data: hojeISO(), titulo: 'Sessão zero', resumo: roteiroSessaoZero(), xp: '', tesouros: '' };
+    d = registroNovo({ titulo: 'Sessão zero', resumo: roteiroSessaoZero() });
     M.camp.diario.unshift(d);
     mudou();
   }

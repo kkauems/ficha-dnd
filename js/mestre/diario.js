@@ -4,13 +4,16 @@ import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
+import { irPara } from './desenho.js';
 import { xpDaSessao } from './encontros.js';
+import { contarFatos, fatosParaEnviar, htmlFatos } from './registro-texto.js';
 
-function textoWhatsApp(d) {
+export function textoWhatsApp(d) {
   const data = d.data ? new Date(`${d.data}T12:00`).toLocaleDateString('pt-BR') : '';
   return [
     `*${d.titulo || 'Sessão'}*${data ? ` (${data})` : ''}`,
     d.resumo.trim(),
+    ...fatosParaEnviar(d),
     d.xp.trim() ? `${M.camp.progressao === 'xp' ? 'XP' : 'Progresso'}: ${d.xp.trim()}` : '',
     d.tesouros.trim() ? `Tesouros: ${d.tesouros.trim()}` : '',
   ].filter(Boolean).join('\n\n');
@@ -20,18 +23,19 @@ function abaDiario() {
   return `
     <section class="cartao">
       <h2>Diário <small>${M.camp.diario.length}</small></h2>
-      <p class="dica">O que aconteceu em cada sessão. O botão Enviar monta um resumo pronto para o grupo do WhatsApp.</p>
+      <p class="dica">O que aconteceu em cada sessão. O combate encerrado e os 20 e 1 naturais que você anotar entram sozinhos no registro do dia. O botão Enviar monta um resumo pronto para o grupo do WhatsApp.</p>
       <button type="button" class="botao largo destaque" data-m="novo-diario">+ Registrar sessão</button>
     </section>
     ${M.camp.diario.map((d) => `
     <section class="cartao m-reg">
       <details data-chave="dia:${d.uid}" ${M.abertas.has(d.uid) ? 'open' : ''}>
-        <summary><b>${esc(d.titulo || 'Sessão')}</b><small>${d.data ? new Date(`${d.data}T12:00`).toLocaleDateString('pt-BR') : ''}</small></summary>
+        <summary><b>${esc(d.titulo || 'Sessão')}</b><small>${d.data ? new Date(`${d.data}T12:00`).toLocaleDateString('pt-BR') : ''}${contarFatos(d) ? ` · ${contarFatos(d)}` : ''}</small></summary>
         <div class="grade-2">
           <label class="campo"><span>Título</span><input data-m-diario="${d.uid}" data-k="titulo" value="${esc(d.titulo)}" autocomplete="off"></label>
           <label class="campo"><span>Data</span><input type="date" data-m-diario="${d.uid}" data-k="data" value="${esc(d.data)}"></label>
         </div>
         <label class="campo m-espaco"><span>Resumo</span><textarea data-m-diario="${d.uid}" data-k="resumo" rows="4" placeholder="O que o grupo fez, quem conheceu, o que ficou em aberto">${esc(d.resumo)}</textarea></label>
+        ${htmlFatos(d)}
         <div class="grade-2 m-espaco">
           <label class="campo"><span>${M.camp.progressao === 'xp' ? 'XP de cada um' : 'Marco'}</span><input data-m-diario="${d.uid}" data-k="xp" value="${esc(d.xp)}" autocomplete="off" placeholder="${M.camp.progressao === 'xp' ? 'Ex.: 300' : 'Ex.: sobem para o nível 4'}"></label>
           <label class="campo"><span>Tesouros entregues</span><input data-m-diario="${d.uid}" data-k="tesouros" value="${esc(d.tesouros)}" autocomplete="off"></label>
@@ -45,16 +49,29 @@ function abaDiario() {
     </section>`).join('')}`;
 }
 
-export const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-/** A entrada de hoje no Diário da campanha; cria uma se ainda não houver. */
-export function sessaoDeHoje(criar) {
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const hojeISO = () => iso(new Date());
+export const registroNovo = (x = {}) => ({ uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '', sessao: '', fatos: [], ...x });
+/**
+ * A entrada de hoje no Diário da campanha; cria uma se ainda não houver. Até as 5 da manhã, a de ontem
+ * continua valendo: a sessão que passa da meia-noite é uma só.
+ */
+export function sessaoDeHoje(criar, agora = new Date()) {
   if (!M.camp) return null;
-  let d = M.camp.diario.find((x) => x.data === hojeISO());
+  const ontem = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() - 1);
+  let d = M.camp.diario.find((x) => x.data === iso(agora)) || (agora.getHours() < 5 && M.camp.diario.find((x) => x.data === iso(ontem)));
   if (!d && criar) {
-    d = { uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
+    d = registroNovo({ data: iso(agora) });
     M.camp.diario.unshift(d);
   }
-  return d;
+  return d || null;
+}
+/** Vai ao Diário com a entrada de hoje aberta. */
+export function abrirDiarioDeHoje() {
+  const d = sessaoDeHoje(false);
+  if (!d) return;
+  M.abertas.add(d.uid);
+  irPara('diario');
 }
 /**
  * Leva a sessão planejada ao Diário e devolve o registro. Aproveita o que já for dela ou o do dia
@@ -62,9 +79,9 @@ export function sessaoDeHoje(criar) {
  */
 export function registrarSessao(x) {
   const livre = (data) => data && M.camp.diario.find((d) => !d.sessao && d.data === data);
-  let d = M.camp.diario.find((y) => y.sessao === x.uid) || livre(hojeISO()) || livre(x.data);
+  let d = M.camp.diario.find((y) => y.sessao === x.uid) || livre(hojeISO()) || livre(sessaoDeHoje(false)?.data) || livre(x.data);
   if (!d) {
-    d = { uid: novoUid(), data: x.data || hojeISO(), titulo: '', resumo: '', xp: '', tesouros: '' };
+    d = registroNovo({ data: x.data || hojeISO(), titulo: '' });
     M.camp.diario.unshift(d);
   }
   d.sessao = x.uid;
@@ -86,7 +103,7 @@ export function anotar(linha) {
 desenhos.diario = abaDiario;
 
 acao('novo-diario', () => {
-  const d = { uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
+  const d = registroNovo();
   M.camp.diario.unshift(d);
   M.abertas.add(d.uid);
   mudou();

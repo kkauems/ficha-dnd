@@ -9,6 +9,8 @@ import { comNevoa, mapaAparece } from '../sessao/mapa.js';
 import { M, redesenhar } from './estado.js';
 import { lerCamp, lerJSON, gravar, salvarCamp } from './dados.js';
 import { ordenados } from './entradas.js';
+import { notarQuedas } from './registro-texto.js';
+import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 import { anunciarSessao } from './convite.js';
@@ -61,7 +63,8 @@ function receber(lista) {
   const novos = AV.participantes.filter((p) => !antes.has(p.conta));
   if (!primeira && novos.length) toast(`${novos.map((p) => p.resumo.nome || 'Sem nome').join(', ')} ${novos.length === 1 ? 'entrou' : 'entraram'} na sessão`, 'info');
   if (sessaoDaqui()) {
-    if (ligarPessoas(AV.sess.ligacoes, AV.participantes)) salvarCamp();
+    const ligou = ligarPessoas(AV.sess.ligacoes, AV.participantes);
+    if (notarQuedas() || ligou) salvarCamp();
     guardar();
   }
   agendar();
@@ -205,7 +208,7 @@ export async function encerrar() {
   anunciarSessao(M.camp?.id === s.camp ? M.camp : lerCamp(s.camp), null);
   try {
     await (await TR()).mestre.encerrar(q, s);
-    toast('Sessão encerrada', 'sucesso');
+    toast('Sessão encerrada', 'sucesso', sessaoDeHoje(false) ? { acao: { texto: 'Ver o Diário', aoClicar: abrirDiarioDeHoje } } : {});
   } catch {
     toast('Sem internet: a sessão vence sozinha, ou some quando você abrir outra.', 'aviso', { duracao: 6000 });
   }
