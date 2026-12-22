@@ -102,7 +102,7 @@ test('ficha com campos preenchíveis (nomes da ficha oficial)', () => {
   const d = extrairDeCampos({
     CharacterName: 'Bram', 'ClassLevel': 'Fighter 3 / Rogue 2', Race: 'Half-Orc', STR: '16', DEX: '12', CON: '14', INT: '8', WIS: '10', CHA: '10',
     'ST Strength': '5', 'ST Dexterity': '1', Athletics: '5', Acrobatics: '1', AC: '17', HPMax: '40', 'Wpn Name': 'Greatsword',
-    'Wpn1 AtkBonus': '+5', 'Wpn1 Damage': '2d6+3', GP: '15', 'Spells 1014': 'Mage Hand',
+    'Wpn1 AtkBonus': '+5', 'Wpn1 Damage': '2d6+3', GP: '15', Speed: '30', 'Spells 1014': 'Mage Hand',
   });
   const { ficha } = montarFicha(d);
   assert.deepEqual(ficha.classes.map((c) => [c.classe, c.nivel]), [['guerreiro', 3], ['ladino', 2]]);
@@ -112,7 +112,9 @@ test('ficha com campos preenchíveis (nomes da ficha oficial)', () => {
   assert.equal(ficha.resist.des, false);
   assert.equal(ficha.pericias.atletismo, 1);
   assert.equal(ficha.moedas.po, 15);
+  assert.equal(ficha.ataques[0].nome, 'Greatsword');
   assert.equal(ficha.ataques[0].dano, '2d6');
+  assert.equal(ficha.deslocamento, '9 m');
   assert.equal(ficha.ataques[0].bonus, 5 - 3); // total impresso − modificador de Força
   assert.ok(ficha.magia.lista.some((m) => m.srd === 'mage-hand'));
 });

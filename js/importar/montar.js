@@ -60,9 +60,9 @@ export function proficienciaPorValor(valor, mod, prof) {
 }
 
 function atacar(linha, ficha) {
-  const texto = linha.join(' ').replace(/\s+/g, ' ').trim();
-  const dado = texto.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?/);
   const bonusCel = linha.find((c) => /^[+\-−]\d+$/.test(c.trim()));
+  const texto = linha.filter((c) => c !== bonusCel).join(' ').replace(/\s+/g, ' ').trim();
+  const dado = texto.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?/);
   const atr = /dest|\bdes\b|arremesso|besta|arco|pistola|fund|dex|ranged|bow|crossbow/i.test(texto) ? 'des' : 'for';
   const total = bonusCel ? Number(bonusCel.replace('−', '-')) : null;
   const nome = texto.slice(0, dado ? dado.index : undefined).replace(/[\s\-–—:]+$/, '').trim() || texto;
@@ -124,7 +124,12 @@ export function montarFicha(d) {
   }
   const ini = parseInt(d.iniciativa, 10);
   if (Number.isFinite(ini)) f.iniciativaBonus = ini - modificador(f.atr.des);
-  if (d.desloc) f.deslocamento = String(d.desloc).replace(/(\d)m\b/, '$1 m');
+  if (d.desloc) {
+    const pes = String(d.desloc).trim().match(/^(\d+)\s*(?:ft\.?|feet|pés|pes)?$/i);
+    // Ficha em inglês usa pés (30 ft = 9 m); número solto múltiplo de 5 também é tratado como pés.
+    f.deslocamento = pes && Number(pes[1]) % 5 === 0 && Number(pes[1]) >= 10
+      ? `${Math.round(Number(pes[1]) * 0.3 * 2) / 2} m` : String(d.desloc).replace(/(\d)m\b/, '$1 m');
+  }
   if (d.inspiracao && /\d|x|✓/i.test(d.inspiracao)) f.inspiracao = 1;
   for (const [k, v] of Object.entries(d.moedas || {})) if (k in f.moedas) f.moedas[k] = Number(v) || 0;
 
