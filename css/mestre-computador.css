@@ -1,0 +1,166 @@
+/* =====================================================================
+   Modo mestre na tela de computador (a partir de 1024 px). Menu, topo e janelas vêm de css/computador.css.
+   body.mestre-largo: qualquer aba do mestre; body.mestre-mesa: só a Mesa, que cabe na tela sem rolar a página.
+   Ouro só para a vez, a escolha e o botão principal; personagem em azul, inimigo em vermelho.
+   ===================================================================== */
+
+.topo-mestre[hidden] { display: none; }
+/* A descrição da magia é a mesma da ficha, mas o mestre não tem ataques onde pôr. */
+body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
+
+@media (min-width: 1024px) {
+  body.mestre-largo { --topo-busca: 200px; --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
+  body.mestre-largo #chip-busca { display: flex; }
+  body.mestre-largo .topo-status { display: none; }
+
+  /* ---------- turno no topo ---------- */
+  .topo-mestre { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--e-2); }
+  .topo-mestre .botao { white-space: nowrap; width: auto; }
+  .topo-mestre kbd, .mm kbd { margin-left: 6px; border-color: color-mix(in srgb, currentColor 40%, transparent); color: inherit; opacity: .8; }
+  .mm-turno { all: unset; box-sizing: border-box; min-width: 0; flex: 0 1 auto; display: flex; flex-direction: column; padding: 2px var(--e-3); cursor: pointer; border-radius: var(--r-m); }
+  .mm-turno:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
+  .mm-turno small { color: var(--suave); font-size: var(--t-legenda); line-height: 1.2; white-space: nowrap; }
+  .mm-turno b { font-family: var(--fonte-livro); font-size: var(--t-titulo); line-height: 1.15; color: var(--destaque); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- outras abas: a largura toda, em colunas ---------- */
+  body.mestre-largo main { max-width: none; margin: 0 0 0 var(--trilho); }
+  body.mestre-largo:not(.mestre-mesa) #painel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; width: 100%; max-width: 1280px; margin: 0 auto; }
+  body.mestre-largo:not(.mestre-mesa) #painel > :first-child .botao.largo.destaque { width: auto; min-width: 240px; }
+  body.mestre-largo:not(.mestre-mesa) #painel > :first-child, body.mestre-largo #painel > .organizar-pagina { grid-column: 1 / -1; }
+  body.mestre-largo #painel > .m-lista { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; gap: var(--e-4); }
+  body.mestre-largo #painel > .cartao { margin: 0; }
+
+  /* ---------- Mesa: três colunas, cada uma com a sua rolagem ---------- */
+  body.mestre-mesa { overflow: hidden; padding-bottom: 0; }
+  body.mestre-mesa main { height: calc(100dvh - var(--topo-h, 70px)); padding: var(--e-4); }
+  body.mestre-mesa #barra-sub { display: none; }
+  body.mestre-mesa #painel { height: 100%; display: block; }
+  .mm { height: 100%; display: grid; gap: var(--e-4); grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .mm .cartao { margin: 0; }
+  .mm h2 { display: flex; align-items: center; min-height: 28px; gap: var(--e-2); margin: 0 0 var(--e-3); }
+  .mm h2 .botao, .mm h2 .link { margin-left: auto; }
+  .mm h2 .botao.pequeno { font-family: var(--fonte-ui); font-size: var(--t-corpo-p); }
+  .mm h3 { margin: var(--e-4) 0 var(--e-2); font-size: var(--t-corpo-p); font-weight: 700; color: var(--suave); }
+  .mm-ordem, .mm-centro, .mm-ficha { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; min-height: 0; }
+  .mm-centro { display: flex; flex-direction: column; gap: var(--e-4); }
+  .mm-links { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); margin-top: var(--e-3); }
+  .mm-links .link { min-height: 36px; }
+
+  /* ordem de iniciativa */
+  .mm-ordem ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .mm-ordem .botoes { margin-top: var(--e-3); }
+  .mm-linha { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--e-2); padding: 4px; border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--cartao-2); }
+  .mm-linha.vez { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 12%, var(--cartao-2)); }
+  .mm-linha.fora { opacity: .5; }
+  .mm-linha .m-ini { width: 48px; height: 40px; min-height: 0; padding: 0; text-align: center; font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; appearance: textfield; border-color: color-mix(in srgb, var(--mm-inimigo) 65%, var(--borda)); }
+  .mm-linha.pj .m-ini { border-color: color-mix(in srgb, var(--mm-pj) 65%, var(--borda)); }
+  .mm-linha .m-ini::-webkit-inner-spin-button { display: none; }
+  .mm-linha button { all: unset; box-sizing: border-box; min-width: 0; min-height: 40px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; border-radius: var(--r-s); padding: 0 4px; }
+  .mm-linha button:focus-visible { outline: 2px solid var(--destaque); }
+  .mm-linha button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--perigo); }
+  .mm-linha b { line-height: 1.2; overflow-wrap: anywhere; }
+  .mm-linha b small { color: var(--suave); font-size: var(--t-corpo-p); }
+  .mm-linha > button > small { color: var(--suave); font-size: var(--t-legenda); line-height: 1.2; }
+
+  /* grade de cartões */
+  .mm-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--e-3); }
+  .mm-grade + h2 { margin-top: var(--e-5); }
+  .mm-card { all: unset; box-sizing: border-box; position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--e-3) var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-l); background: color-mix(in srgb, var(--mm-inimigo) 7%, var(--cartao-2)); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+  .mm-card.pj { background: color-mix(in srgb, var(--mm-pj) 9%, var(--cartao-2)); }
+  .mm-card:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .mm-card.sel { box-shadow: 0 0 0 2px color-mix(in srgb, var(--texto) 55%, transparent); }
+  .mm-card.vez { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 13%, var(--cartao-2)); box-shadow: 0 0 0 1px var(--destaque); }
+  .mm-card.marcado { border-color: var(--perigo); background: color-mix(in srgb, var(--perigo) 16%, var(--cartao-2)); box-shadow: 0 0 0 2px var(--perigo); }
+  .mm-card.fora { opacity: .5; }
+  .mm-card.fora .mm-nome { text-decoration: line-through; }
+  .mm-card:disabled { cursor: default; opacity: .55; }
+  .mm-retrato { width: 60px; height: 60px; flex: none; display: grid; place-items: center; position: relative; border-radius: 50%; background: var(--fundo); border: 2px solid var(--mm-inimigo); color: var(--texto); font: 700 var(--t-numero-p)/1 var(--fonte-livro); }
+  .mm-retrato.pj { border-color: var(--mm-pj); }
+  .mm-card.vez .mm-retrato { border-color: var(--destaque); }
+  .mm-retrato img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+  .mm-retrato small { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; border-radius: var(--r-pilula); background: var(--cartao); border: 1px solid var(--mm-inimigo); font: 700 var(--t-legenda)/1 var(--fonte-ui); font-variant-numeric: lining-nums; }
+  .mm-ini, .mm-ca { position: absolute; top: 8px; font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+  .mm-ini { left: 8px; min-width: 26px; height: 26px; box-sizing: border-box; display: grid; place-items: center; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-s); font-size: var(--t-corpo-p); }
+  .mm-ca { right: 6px; width: 32px; height: 32px; display: grid; place-items: center; font-size: var(--t-corpo-p); }
+  .mm-ca svg { position: absolute; inset: 0; width: 32px; height: 32px; fill: var(--fundo); stroke: var(--borda); stroke-width: 1.4; }
+  .mm-ca { isolation: isolate; }
+  .mm-ca svg { z-index: -1; }
+  .mm-nome { max-width: 100%; margin-top: 2px; line-height: 1.2; overflow-wrap: anywhere; }
+  .mm-sub { color: var(--suave); font-size: var(--t-apoio); line-height: 1.25; }
+  .mm-vida { color: var(--suave); font: 500 var(--t-corpo)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+  .mm-vida b { font-size: var(--t-titulo); color: var(--texto); }
+  .mm-vida.meio b { color: var(--aviso); }
+  .mm-vida.zero b { color: var(--perigo); }
+  .mm-barra { width: 100%; height: 6px; overflow: hidden; border-radius: var(--r-pilula); background: var(--fundo); }
+  .mm-barra i { display: block; height: 100%; border-radius: inherit; background: var(--sucesso); transition: width .25s; }
+  .mm-barra.meio i { background: var(--aviso); }
+  .mm-conds { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
+  .mm-conds span { padding: 1px 8px; border-radius: var(--r-pilula); font-size: var(--t-legenda); color: var(--aviso); border: 1px solid color-mix(in srgb, var(--aviso) 45%, transparent); }
+
+  /* dano em área */
+  .mm h2 [data-m="area-alternar"][aria-pressed="true"] { border-color: var(--perigo); color: var(--perigo); }
+  .mm-area { display: grid; grid-template-columns: 96px repeat(3, minmax(0, 120px)); gap: var(--e-2); align-items: center; padding: var(--e-3); margin-bottom: var(--e-3); border: 1px solid color-mix(in srgb, var(--perigo) 45%, var(--borda)); border-radius: var(--r-l); position: sticky; top: 0; z-index: 2; background: var(--cartao-2); }
+  .mm-area input, .mm-pv input { text-align: center; font: 700 var(--t-titulo)/1 var(--fonte-livro); }
+  .mm-area .dica { grid-column: 1 / -1; margin: 0; }
+
+  /* sessão e notas */
+  .mm-dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); align-items: start; }
+  .mm-notas { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
+  .mm-cenas, .mm-encontros, .mm-lista-notas { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .mm-cenas label { display: flex; align-items: center; gap: var(--e-2); min-height: 36px; cursor: pointer; }
+  .mm-cenas .feita span { color: var(--suave); text-decoration: line-through; }
+  .mm-encontros { gap: var(--e-2); margin: 0; }
+  .mm-encontros li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
+  .mm-encontros small { display: block; color: var(--suave); font-size: var(--t-apoio); line-height: 1.3; }
+  .mm-encontros .botao { flex: none; }
+  #m-nota { width: 100%; text-align: left; }
+  .mm-lista-notas { gap: 6px; line-height: 1.35; }
+  .mm-lista-notas small { color: var(--suave); margin-right: 4px; font-variant-numeric: lining-nums tabular-nums; }
+
+  /* ficha do combatente */
+  .mm-ficha { grid-column: 1 / -1; }
+  .mm-ficha-topo { display: flex; align-items: center; gap: var(--e-3); margin-bottom: var(--e-3); }
+  .mm-ficha-topo h2 { margin: 0; }
+  .mm-ficha-topo .dica { margin: 2px 0 0; }
+  .mm-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
+  .mm-num { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--e-2) 4px; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-l); }
+  .mm-num b { font: 700 var(--t-numero-p)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+  .mm-num i { font-style: normal; font-size: var(--t-corpo); color: var(--suave); }
+  .mm-num small { color: var(--suave); font-size: var(--t-legenda); text-align: center; line-height: 1.15; }
+  .mm-pv { display: grid; grid-template-columns: 84px 1fr 1fr; gap: var(--e-2); margin-top: var(--e-3); }
+  .mm .m-ataques { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; line-height: 1.35; }
+  .mm-irmaos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--e-3); }
+  .mm-irmaos button { min-width: 40px; min-height: 36px; padding: 0 8px; border: 1px solid var(--borda); border-radius: var(--r-s); background: var(--cartao-2); color: var(--texto); font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums; cursor: pointer; }
+  .mm-irmaos button[aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+  .mm-irmaos .fora { opacity: .45; text-decoration: line-through; }
+}
+
+/* A ficha ao lado, a partir de 1280 px. Antes disso ela fica embaixo, na largura toda. */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .mm { grid-template-rows: minmax(0, 1.7fr) minmax(0, 1fr); }
+  .mm-ficha-corpo { columns: 2; column-gap: var(--e-5); }
+  .mm-ficha-corpo > * { break-inside: avoid; }
+  .mm-ficha h3 { break-after: avoid; }
+}
+@media (min-width: 1280px) {
+  .mm { grid-template-columns: 250px minmax(0, 1fr) 320px; }
+  .mm-ficha { grid-column: auto; }
+}
+@media (min-width: 1440px) { .mm { grid-template-columns: var(--lado-esq) minmax(0, 1fr) var(--lado-dir); } }
+@media (min-width: 1680px) {
+  .mm { grid-template-columns: 340px minmax(0, 1fr) 400px; }
+  .mm-grade { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .mm-card:not(.vez):not(.marcado):not(:disabled):hover { border-color: color-mix(in srgb, var(--texto) 45%, var(--borda)); }
+  .mm-linha:not(.vez):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao-2)); }
+  .mm-turno:hover b { text-decoration: underline; text-underline-offset: 4px; }
+}
+/* Toque (iPad deitado): os alvos menores crescem. */
+@media (min-width: 1024px) and (pointer: coarse) {
+  .mm-links .link, .mm-cenas label, .mm-irmaos button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .mm-card, .mm-barra i { transition: none; } }
+
+/* Só para leitores de tela. */
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

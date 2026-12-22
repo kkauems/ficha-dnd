@@ -13,8 +13,16 @@ export const M = {
   navOriginal: '',
   folha: null, // o que a folha do mestre mostra agora
   monstros: null, // carregados só quando o mestre procura um
+  larga: false, // tela de computador (a mesa em colunas); no celular nada muda
+  sel: null, // combatente escolhido na mesa do computador (vazio: quem está na vez)
+  aoVivo: null, // sessão ao vivo: (uid do cartão do Grupo) => {pv, pvMax, temp, ca, cond} | null
+  area: null, // dano em área: Set com os inimigos marcados, ou null quando desligado
   abertas: new Set(), // sessões, registros e entradas do diário abertos para editar
 };
+
+/** Tela de computador: a partir daqui o modo mestre usa a largura toda (css/mestre-computador.css). */
+export const LARGA = '(min-width: 1024px)';
+export const telaLarga = () => Boolean(globalThis.matchMedia?.(LARGA)?.matches);
 
 export const pjPorUid = (uid) => M.camp.pjs.find((p) => p.uid === uid);
 export const combPorUid = (uid) => M.camp.combate.lista.find((x) => x.uid === uid);

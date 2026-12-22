@@ -13,6 +13,8 @@ export function entrar(id) {
   const c = lerCamp(id);
   if (!c) return toast('Não encontrei essa campanha', 'erro');
   M.camp = c;
+  M.sel = null;
+  M.area = null;
   localStorage.setItem(CH_MODO, 'mestre');
   localStorage.setItem(CH_ATUAL, c.id);
   M.ctx.render();
@@ -24,7 +26,10 @@ export function sair() {
   salvarCamp();
   M.camp = null;
   localStorage.removeItem(CH_MODO);
-  document.body.classList.remove('modo-mestre');
+  M.sel = null;
+  M.area = null;
+  document.body.classList.remove('modo-mestre', 'mestre-largo', 'mestre-mesa');
+  if ($('#topo-mestre')) { $('#topo-mestre').innerHTML = ''; $('#topo-mestre').hidden = true; }
   $('#chip-rodada').hidden = true;
   $('.topo-status').hidden = false;
   if (M.navOriginal) { $('.abas').innerHTML = M.navOriginal; M.navOriginal = ''; }

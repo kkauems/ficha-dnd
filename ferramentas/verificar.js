@@ -29,9 +29,9 @@ const out = process.argv[2];
       let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
       return n + ':' + h;
     });
-    const nAbas = await p.locator('nav.abas .aba').count();
+    const nAbas = await p.locator('nav.abas .aba:visible').count();
     for (let i = (modo === 'ficha' ? -1 : 0); i < nAbas; i++) {
-      const bt = i < 0 ? p.locator('#topo-retrato') : p.locator('nav.abas .aba').nth(i);
+      const bt = i < 0 ? p.locator('#topo-retrato') : p.locator('nav.abas .aba:visible').nth(i);
       await bt.click(); await p.waitForTimeout(400);
       const nome = i < 0 ? 'Personagem' : (await bt.innerText()).trim();
       const subs = p.locator('.sub-abas-fixas [role=tab]');

@@ -1,0 +1,67 @@
+// Ficha do combatente na mesa do computador: PV, ataques, condições e, nos personagens, o que o mestre consulta.
+
+import { CONDICOES } from '../regras.js';
+import { esc, M, pjPorUid } from './estado.js';
+import { fracao, htmlAtaques, carregarMonstros } from './folha.js';
+import { entradaDe, fora } from './entradas.js';
+import { retrato } from './retrato.js';
+import { nivelDoPj } from './encontros.js';
+
+const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
+
+const condicoes = (x) => `
+  <h3>Condições</h3>
+  <div class="tags condicoes">${CONDICOES.map((c) => `<button type="button" class="tag cond" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</button>`).join('')}</div>`;
+
+/** Os outros do mesmo grupo, para trocar de um para o outro sem voltar à lista. */
+function irmaos(x) {
+  const membros = entradaDe(x.uid)?.membros || [];
+  if (membros.length < 2) return '';
+  return `<div class="mm-irmaos" role="group" aria-label="Do mesmo grupo">${membros.map((y) => `<button type="button" class="${fora(y) ? 'fora' : ''}" data-m="painel" data-uid="${y.uid}" aria-pressed="${y.uid === x.uid}" aria-label="${esc(y.nome)}, PV ${y.pv}">${esc(y.nome.match(/\d+$/)?.[0] || y.nome)}</button>`).join('')}</div>`;
+}
+
+function painelInimigo(x) {
+  if (x.srd && !M.monstros) carregarMonstros();
+  const m = x.srd && M.monstros?.find((mm) => mm.id === x.srd);
+  const sub = m ? [m.tipo, `ND ${fracao(m.nd)}`, `${m.xp.toLocaleString('pt-BR')} XP`].join(' · ') : 'Inimigo à mão';
+  return `
+    <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc(sub)}</p></div></header>
+    ${irmaos(x)}
+    <div class="mm-nums">
+      ${numero(x.pvMax ? `${x.pv}<i>/${x.pvMax}</i>` : '–', 'PV')}
+      ${numero(esc(x.ca) || '–', 'CA')}
+      ${numero(`${x.desIni >= 0 ? '+' : '−'}${Math.abs(x.desIni)}`, 'Iniciativa')}
+    </div>
+    ${x.pvMax ? `
+    <div class="mm-pv">
+      <input id="mf-qtd" data-de="${x.uid}" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quanto (vazio vale 1)">
+      <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">Dano</button>
+      <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">Cura</button>
+    </div>` : ''}
+    ${m ? htmlAtaques(m).replace('class="pers-secao"', '') : ''}
+    ${condicoes(x)}
+    <div class="mm-links">
+      ${x.pvMax && x.pv < x.pvMax ? '<button type="button" class="link" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}
+      <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>
+    </div>`;
+}
+
+function painelPersonagem(x) {
+  const p = pjPorUid(x.ref);
+  return `
+    <header class="mm-ficha-topo">${retrato(x)}<div><h2>${esc(x.nome)}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
+    ${p ? `
+    <div class="mm-nums">${numero(esc(p.ca) || '–', 'CA')}${numero(esc(p.pvMax) || '–', 'PV máximo')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
+    <h3>Passivas</h3>
+    <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
+    ${condicoes(x)}
+    ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}
+    <div class="mm-links">
+      ${p ? `<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
+      ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Tirar retrato</button>` : ''}
+      <button type="button" class="link" data-m="abrir-pj" data-uid="${p.uid}">Editar cartão${nivelDoPj(p) ? '' : ' (falta o nível)'}</button>` : ''}
+      <button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>
+    </div>`;
+}
+
+export const htmlPainel = (x) => (x.tipo === 'pj' ? painelPersonagem(x) : painelInimigo(x));
