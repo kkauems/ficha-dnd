@@ -9,6 +9,7 @@ import { definirFicha } from '../js/nucleo/estado.js';
 import { executar } from '../js/nucleo/acoes.js';
 import { abrirRolagem } from '../js/dados-rolagem/rolagem.js';
 import { abrirDados } from '../js/dados-rolagem/bandeja.js';
+import { lerCampos } from '../js/dados-rolagem/manual.js';
 
 // Elementos falsos: o bastante para a janela e a bandeja escreverem e serem lidas.
 let pagina;
@@ -139,4 +140,54 @@ test('Campeão: 19 natural é crítico a partir do nível 3, 18 a partir do 15; 
   f.classes[0].nivel = 15;
   abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: 'Ataque', bonus: 5 });
   assert.match(el('#rl-nota').textContent, /Acerto crítico/);
+});
+
+/** Liga "digito o que saiu" e devolve a função que preenche os campos e confirma. */
+function dadosDaMesa(t) {
+  guardado.set('ficha-dnd:dados', JSON.stringify({ manual: true }));
+  t.after(() => guardado.delete('ficha-dnd:dados'));
+  return (...valores) => {
+    el('#rl-manual').querySelectorAll = () => valores.map((value) => ({ value: String(value), focus() {} }));
+    executar('rl-confirmar', { dataset: {} });
+  };
+}
+
+test('meus dados: a rolagem só sai depois de digitar, com o bônus da ficha', (t) => {
+  const digitar = dadosDaMesa(t);
+  executar('rolar', { dataset: { tipo: 'atr', arg: 'des' } });
+  assert.equal(el('#rl-resultado').hidden, true);
+  assert.match(el('#rl-manual').innerHTML, /O que saiu no d20/);
+  digitar(12);
+  assert.equal(el('#rl-resultado').hidden, false);
+  assert.match(el('#rl-detalhe').innerHTML, /^d20 \[12\] \+ 2 = 14$/);
+});
+
+test('meus dados: vantagem pede os dois d20 e o dano pede a soma, dobrada no crítico', (t) => {
+  const digitar = dadosDaMesa(t);
+  abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Teste', bonus: 1, modo: 'van' });
+  digitar(4, 20);
+  assert.match(el('#rl-detalhe').innerHTML, /2d20 \[4, 20\] → 20 \+ 1 = 21/);
+  abrirRolagem({ tipo: 'dano', titulo: 'Dano', expr: '1d8+3', modo: 'critico' });
+  assert.match(el('#rl-manual').innerHTML, /Soma de 2d8/);
+  digitar(11);
+  assert.match(el('#rl-detalhe').innerHTML, /2d8 \[11\] \+ 3 = 14/);
+});
+
+test('meus dados: número fora do dado, vazio ou quebrado é recusado', () => {
+  const campos = [{ min: 1, max: 20 }, { min: 2, max: 16 }];
+  assert.deepEqual(lerCampos(campos, ['20', '2']), { valores: [20, 2] });
+  assert.deepEqual(lerCampos(campos, ['21', '2']), { erro: 0 });
+  assert.deepEqual(lerCampos(campos, ['3', '']), { erro: 1 });
+  assert.deepEqual(lerCampos(campos, ['3', '4.5']), { erro: 1 });
+});
+
+test('meus dados: teste contra a morte só marca depois de digitar', (t) => {
+  const digitar = dadosDaMesa(t);
+  const f = fichaNova();
+  f.pv = { atual: 0, max: 10, temp: 0 };
+  definirFicha(f);
+  executar('rolar-morte', { dataset: {} });
+  assert.equal(f.morte.falhas, 0);
+  digitar(1);
+  assert.equal(f.morte.falhas, 2);
 });

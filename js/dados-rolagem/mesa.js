@@ -51,7 +51,8 @@ export function mandarRolagem(r, totais, linhas) {
 registrar('quem-ve', (alvo) => {
   const foco = alvo.dataset.v;
   const caixa = alvo.parentElement;
-  lado()?.mudar(foco === 'segredo', Boolean(alvo.closest('#rolagem')));
+  // Com a rolagem ainda por digitar, a escolha é só para ela: não muda a anterior.
+  lado()?.mudar(foco === 'segredo', Boolean(alvo.closest('#rolagem')) && !$('#rl-manual')?.innerHTML);
   desenharQuemVe();
   caixa?.querySelector(`[data-v="${foco}"]`)?.focus();
 });

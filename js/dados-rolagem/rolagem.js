@@ -9,9 +9,11 @@ import { get, ataquePorUid, expressaoDano, usaArmasGrandes } from '../nucleo/cal
 import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from '../combate/efeitos-rolagem.js';
 import { ajustarQueda } from '../combate/vida.js';
 import { dado, rolarExpressao } from './sorteio.js';
-import { vibrar } from './preferencias.js';
+import { vibrar, prefDados, salvarPrefDados } from './preferencias.js';
+import { modoManual, registrarJanela, dadosDigitados, htmlCampos, lerCampos } from './manual.js';
 import { animarDados } from './animacao.js';
-import { mandarRolagem } from './mesa.js';
+import { mandarRolagem, desenharQuemVe } from './mesa.js';
+import { toast } from '../interface.js';
 import { anunciar } from '../ui/anunciar.js';
 
 /** Menor resultado natural que é crítico num ataque: 20, ou 19 / 18 com o Crítico Aprimorado / Superior do Campeão. */
@@ -22,7 +24,8 @@ export function limiteCritico() {
 }
 const foiCritico = (r) => (r.naturais || []).some((v) => v === 20 || (r.categoria === 'ataque' && v >= limiteCritico()));
 
-let rolagem = null; // { tipo: 'd20' | 'dano' | 'morte', titulo, bonus, uid, vezes, modo, nota }
+let rolagem = null; // { tipo: 'd20' | 'dano' | 'livre' | 'morte' | 'pedir', titulo, bonus, uid, vezes, modo, nota }
+let campos = []; // o que falta digitar, quando a pessoa usa os próprios dados
 const historicoRolagens = [];
 
 /** Desvantagem automática por exaustão e condições. */
@@ -65,6 +68,16 @@ function rolarAgora() {
   const linhas = [];
   let nota = r.motivo || '';
   r.naturais = [];
+  // 'pedir' só existe para digitar; o teste contra a morte já marcado não se repete.
+  r.digitado = r.tipo === 'pedir' || (modoManual() && !r.feito);
+  const meus = r.digitado ? dadosDigitados(r.valores) : null;
+  const d20 = (rotulo) => (meus ? meus.d20(rotulo) : dado(20));
+  if (r.tipo === 'pedir') {
+    const res = rolarExpressao(r.expr, false, false, meus.grupo(''));
+    if (!r.valores) return pedirDados(r, meus.campos);
+    $('#rolagem').close();
+    return r.aoResultado(res.total);
+  }
   if (r.tipo === 'dano' || r.tipo === 'livre') {
     // Usa o texto do dano (já com a escala e o valor que a pessoa digitou por cima, se houver).
     let texto = r.expr != null ? String(r.expr) : String(get('dano', r.uid));
@@ -73,8 +86,9 @@ function rolarAgora() {
     if (mv) { vezes = Number(mv[1]); texto = texto.slice(mv[0].length); }
     let soma = 0;
     for (let k = 0; k < vezes; k++) {
-      const res = rolarExpressao(texto, r.modo === 'critico', r.tipo === 'dano' && r.uid && usaArmasGrandes(ataquePorUid(r.uid)));
-      const ex = rolarExtras(r, r.modo === 'critico');
+      const raio = vezes > 1 ? ` (raio ${k + 1})` : '';
+      const res = rolarExpressao(texto, r.modo === 'critico', r.tipo === 'dano' && r.uid && usaArmasGrandes(ataquePorUid(r.uid)), meus?.grupo(raio));
+      const ex = rolarExtras(r, r.modo === 'critico', meus);
       const total = Math.max(0, res.total + ex.total);
       soma += total;
       linhas.push(`${vezes > 1 ? `Raio ${k + 1}: ` : ''}${res.detalhe}${ex.texto} = ${total}`);
@@ -87,16 +101,21 @@ function rolarAgora() {
     else if (tipo) nota = `Dano ${tipo}${r.modo === 'critico' ? ', crítico (dados dobrados)' : ''}.`;
     else if (r.modo === 'critico') nota = 'Crítico: dados dobrados.';
   } else if (r.tipo === 'morte') {
+    const n = r.resultado ?? d20('O que saiu no d20');
+    if (meus && !r.valores) return pedirDados(r, meus.campos);
+    if (!r.feito) Object.assign(r, { resultado: n, texto: marcarMorte(n), feito: true });
     totais.push(r.resultado);
     linhas.push(`d20 [${r.resultado}]`);
     nota = r.texto;
   } else {
     for (let k = 0; k < r.vezes; k++) {
-      const a = dado(20);
-      const b = dado(20);
+      const raio = r.vezes > 1 ? ` (raio ${k + 1})` : '';
+      const dois = r.modo !== 'normal';
+      const a = d20(`${dois ? 'Primeiro d20' : 'O que saiu no d20'}${raio}`);
+      const b = meus && !dois ? a : d20(`Segundo d20${raio}`);
       const usa = r.modo === 'van' ? Math.max(a, b) : r.modo === 'des' ? Math.min(a, b) : a;
       r.naturais.push(usa);
-      const ex = rolarExtras(r, false);
+      const ex = rolarExtras(r, false, meus);
       totais.push(usa + r.bonus + ex.total);
       const sinal = r.bonus < 0 ? `− ${-r.bonus}` : `+ ${r.bonus}`;
       linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal}${ex.texto} = ${usa + r.bonus + ex.total}`);
@@ -106,6 +125,10 @@ function rolarAgora() {
     if (r.motivo && !nota.includes(r.motivo)) nota = [r.motivo, nota].filter(Boolean).join(' ');
   }
 
+  if (meus && !r.valores && meus.campos.length) return pedirDados(r, meus.campos);
+  if (r.tipo === 'dano' && meus && r.uid && usaArmasGrandes(ataquePorUid(r.uid))) nota = [nota, 'Armas grandes: role de novo os 1 e 2 antes de somar.'].filter(Boolean).join(' ');
+
+  mostrarCampos(false);
   const classeNat = (k) => (r.tipo !== 'dano' && r.tipo !== 'morte' ? (r.naturais[k] === 20 ? 'nat20' : r.naturais[k] === 1 ? 'nat1' : '') : '');
   animarDados(totais, totais.map((_, k) => classeNat(k)), r);
   $('#rl-detalhe').innerHTML = linhas.map(esc).join('<br>');
@@ -113,16 +136,10 @@ function rolarAgora() {
   $('#rl-nota').hidden = !nota;
   anunciar(`${r.titulo}: ${totais.join(', ')}. ${nota}`);
 
-  const modos = r.tipo === 'd20'
-    ? [['des', 'Desvantagem'], ['normal', 'Normal'], ['van', 'Vantagem']]
-    : r.tipo === 'dano' ? [['normal', 'Normal'], ['critico', 'Crítico']] : [];
-  $('#rl-modos').innerHTML = modos.map(([id, nome]) =>
-    `<button type="button" class="tag todas" data-acao="rl-modo" data-modo="${id}" aria-pressed="${r.modo === id}">${nome}</button>`).join('');
-  $('#rl-extras').innerHTML = (r.extras || []).map((x) =>
-    `<button type="button" class="tag todas" data-acao="rl-extra" data-uid="${x.uid}" aria-pressed="${!r.extrasOff.has(x.uid)}">${esc(sinalExpr(x.expr))} ${esc(x.nome)}</button>`).join('');
-  $('#rl-extras').hidden = !(r.extras || []).length;
+  desenharOpcoes(r);
   consumirUmaVez(r);
   mandarRolagem(r, totais, linhas);
+  r.depois?.();
   $('#rl-de-novo').hidden = r.tipo === 'morte';
   $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
   $('#rl-dano').innerHTML = `${ic('dado')} ${foiCritico(r) ? 'Dano crítico' : 'Dano'}`;
@@ -133,9 +150,60 @@ function rolarAgora() {
     || '<li class="vazio">As rolagens anteriores aparecem aqui.</li>';
 }
 
-/** Teste contra a morte: rola e já marca na ficha. */
-function rolarMorte() {
-  const n = dado(20);
+/** As etiquetas do alto: como rolar, vantagem ou crítico, e os extras dos efeitos. */
+function desenharOpcoes(r) {
+  const tag = (acao, dados, nome, ligado) => `<button type="button" class="tag todas" data-acao="${acao}" ${dados} aria-pressed="${ligado}">${nome}</button>`;
+  $('#rl-como').innerHTML = r.tipo === 'pedir' || r.feito ? ''
+    : tag('rl-como', 'data-v="app"', 'Rolar no app', !r.digitado) + tag('rl-como', 'data-v="meus"', 'Digitar meus dados', Boolean(r.digitado));
+  const modos = r.tipo === 'd20'
+    ? [['des', 'Desvantagem'], ['normal', 'Normal'], ['van', 'Vantagem']]
+    : r.tipo === 'dano' ? [['normal', 'Normal'], ['critico', 'Crítico']] : [];
+  $('#rl-modos').innerHTML = modos.map(([id, nome]) => tag('rl-modo', `data-modo="${id}"`, nome, r.modo === id)).join('');
+  $('#rl-extras').innerHTML = (r.extras || []).map((x) =>
+    tag('rl-extra', `data-uid="${x.uid}"`, `${esc(sinalExpr(x.expr))} ${esc(x.nome)}`, !r.extrasOff.has(x.uid))).join('');
+  $('#rl-extras').hidden = !(r.extras || []).length;
+}
+
+/** Troca o resultado pelos campos de digitar (ou volta). */
+function mostrarCampos(sim) {
+  $('#rl-manual').hidden = !sim;
+  if (!sim) $('#rl-manual').innerHTML = '';
+  $('#rl-resultado').hidden = sim;
+}
+
+/** Mostra o que falta digitar; a rolagem só conta (histórico, sessão, efeitos) depois de confirmada. */
+function pedirDados(r, pedidos) {
+  campos = pedidos;
+  desenharOpcoes(r);
+  mostrarCampos(true);
+  $('#rl-manual').innerHTML = htmlCampos(campos);
+  $('#rl-de-novo').hidden = true;
+  $('#rl-dano').hidden = true;
+  if (r.tipo === 'pedir') { $('#rl-quem').innerHTML = ''; $('#rl-quem').hidden = true; } else desenharQuemVe();
+  setTimeout(() => $('#rl-manual').querySelector?.('input')?.focus(), 30);
+}
+
+function confirmar() {
+  const entradas = [...$('#rl-manual').querySelectorAll('input')];
+  const { valores, erro } = lerCampos(campos, entradas.map((e) => e.value));
+  if (!valores) {
+    const c = campos[erro];
+    toast(`Digite um número de ${c.min} a ${c.max}.`, 'aviso');
+    entradas[erro]?.focus();
+    return;
+  }
+  rolagem.valores = valores;
+  rolarAgora();
+}
+
+/** Pede os dados outra vez (outro modo, outro extra, "Rolar de novo"). */
+function refazer() {
+  rolagem.valores = null;
+  return rolarAgora();
+}
+
+/** Teste contra a morte: marca o resultado na ficha e devolve o texto. */
+function marcarMorte(n) {
   const m = ficha.morte;
   let texto;
   if (n === 20) {
@@ -157,7 +225,7 @@ function rolarMorte() {
   if (n === 20) vibrar([40, 60, 40, 60, 160]);
   salvarAgora(ficha);
   desenhar();
-  abrirRolagem({ tipo: 'morte', titulo: 'Teste contra a morte', resultado: n, texto });
+  return texto;
 }
 
 /** `doPedido`: { pedido: id, doMestre: 'van' | 'des' | '', segredo } quando o mestre pediu o teste na sessão ao vivo. */
@@ -186,13 +254,20 @@ registrar('rolar-dano', (alvo) => {
 registrar('rl-modo', (alvo) => {
   rolagem.modo = alvo.dataset.modo;
   rolagem.motivo = '';
-  return rolarAgora();
+  return refazer();
 });
-registrar('rl-de-novo', () => rolarAgora());
+registrar('rl-de-novo', () => refazer());
+registrar('rl-confirmar', () => confirmar());
+registrar('rl-como', (alvo) => {
+  const manual = alvo.dataset.v === 'meus';
+  if (manual === modoManual()) return;
+  salvarPrefDados({ ...prefDados(), manual });
+  return refazer();
+});
 registrar('rl-extra', (alvo) => {
   const u = alvo.dataset.uid;
   if (rolagem.extrasOff.has(u)) rolagem.extrasOff.delete(u); else rolagem.extrasOff.add(u);
-  return rolarAgora();
+  return refazer();
 });
 registrar('rl-dano', () => {
   const critico = foiCritico(rolagem);
@@ -200,4 +275,12 @@ registrar('rl-dano', () => {
   const a = ataquePorUid(rolagem.uid);
   return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a?.nome || 'ataque'}`, uid: rolagem.uid, modo: critico ? 'critico' : 'normal' });
 });
-registrar('rolar-morte', () => rolarMorte());
+registrar('rolar-morte', () => abrirRolagem({ tipo: 'morte', titulo: 'Teste contra a morte' }));
+
+// Enter nos campos confirma, em vez de fechar a janela.
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target.closest?.('#rl-manual')) return;
+  ev.preventDefault();
+  confirmar();
+});
+registrarJanela(abrirRolagem);

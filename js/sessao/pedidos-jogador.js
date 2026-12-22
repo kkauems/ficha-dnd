@@ -47,16 +47,10 @@ export function rolarPedido(id) {
   const p = achar(id);
   if (!p) return;
   const [tipo, arg] = p.q.split(':');
-  rolarTeste(tipo, arg, { pedido: p.id, doMestre: p.modo, segredo: p.seg });
+  // Com os próprios dados, a resposta só sai depois de digitar: o cartão se atualiza aí.
+  rolarTeste(tipo, arg, { pedido: p.id, doMestre: p.modo, segredo: p.seg, depois: () => ouvinte([], [], []) });
   ouvinte([], [], []);
 }
-/** O resultado do dado da mesa, no lugar de rolar no app. */
-export function responderTeste(id, valor) {
-  if (!achar(id)) return;
-  minhas.responder(id, 'sim', { v: valor });
-  ouvinte([], [], []);
-}
-
 /** Tudo o que não é teste entra na ficha da sessão assim que ela está aberta. Devolve quantos entraram. */
 export function aplicarDoMestre() {
   if (ficha.id !== daSessao()) return 0;
