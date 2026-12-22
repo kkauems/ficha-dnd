@@ -15,6 +15,7 @@ import { esquecerMapa, receberMapa } from './mapa-jogador.js';
 import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } from './rolagens-jogador.js';
 import { abrirPedidos, aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido, aplicarDoMestre } from './pedidos-jogador.js';
 import { fraseDoPedido } from './pedidos.js';
+import { esquecerAcoesEnviadas } from './acoes-jogador.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 import { avisarTurno, tirarAviso, seguirSessao, sairDaSessao } from './aviso-turno.js';
 
@@ -77,6 +78,7 @@ function limpar() {
   esquecerMapa();
   esquecerRolagens();
   esquecerPedidos();
+  esquecerAcoesEnviadas();
   sairDaSessao();
   guardar(null);
 }
@@ -106,8 +108,12 @@ aoMudarRolagens((novas) => {
 });
 
 const frasesDe = (rotulo, lista) => (lista.length ? [`${rotulo}: ${lista.join('. ')}`] : []);
-aoMudarPedidos((novos, pistas) => {
+aoMudarPedidos((novos, pistas, respondidas) => {
   mudou({});
+  if (respondidas.length) {
+    if (naAba()) anunciar(respondidas.join('. '));
+    else toast(respondidas.join('. '), 'info', { duracao: 5000, essencial: true });
+  }
   if (!novos.length && !pistas.length) return;
   vibrar([60, 60, 60]);
   // Dano, cura e entregas já entraram na ficha e avisaram; aqui, o que pede a atenção da pessoa.
@@ -116,7 +122,7 @@ aoMudarPedidos((novos, pistas) => {
   if (!frase) return;
   if (naAba()) return anunciar(frase);
   const [p] = testes;
-  const direto = testes.length === 1 && !pistas.length && !Mestre.ativo() && ficha.id === S.dados?.ficha;
+  const direto = testes.length === 1 && !['acerto', 'dano'].includes(p.q) && !pistas.length && !Mestre.ativo() && ficha.id === S.dados?.ficha;
   toast(frase, 'aviso', { duracao: 9000, acao: direto ? { texto: 'Rolar', aoClicar: () => rolarPedido(p.id) } : { texto: 'Ver', aoClicar: () => abrirAba() } });
 });
 function abrirAba(aba = 'mesa') {

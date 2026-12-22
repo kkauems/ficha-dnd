@@ -1,6 +1,7 @@
 // O que o mestre manda a um jogador na sessão ao vivo: teste, dano, cura, PV temporários, condição, entrega e o
 // desfazer. Só contas, sem rede nem tela. O teste o jogador rola; o resto entra direto na ficha (do-mestre.js).
 import { ATRIBUTOS, CONDICOES, PERICIAS } from '../regras.js';
+import { lerResultados } from './acoes.js';
 import { fraseDaEntrega, lerEntrega, lerPistas } from './entregas.js';
 
 const LIMITE = 40; // sem resposta, no documento de cada jogador: quem está sem internet não perde nada
@@ -12,6 +13,8 @@ const nome = (lista, id) => lista.find((x) => x.id === id)?.nome || '';
 export function nomeDoTeste(q) {
   const [tipo, arg] = String(q).split(':');
   if (q === 'iniciativa') return 'Iniciativa';
+  if (q === 'acerto') return 'Rolagem de acerto';
+  if (q === 'dano') return 'Rolagem de dano';
   if (tipo === 'pericia') return nome(PERICIAS, arg);
   const atributo = nome(ATRIBUTOS, arg);
   if (!atributo) return '';
@@ -20,7 +23,7 @@ export function nomeDoTeste(q) {
 
 /** O pedido em uma frase: "Percepção", "28 de dano (fogo)", "8 de cura". */
 export function fraseDoPedido(p) {
-  if (p.tipo === 'teste') return nomeDoTeste(p.q);
+  if (p.tipo === 'teste') return `${nomeDoTeste(p.q)}${p.alvoNome ? ` em ${p.alvoNome}` : ''}`;
   if (p.tipo === 'item') return fraseDaEntrega(p);
   if (p.tipo === 'cond') return `${p.on ? '' : 'sem '}${nome(CONDICOES, p.cond)}`;
   if (p.tipo === 'desfaz') return 'desfazer';
@@ -36,7 +39,12 @@ export function detalheDoPedido(p) {
 export function lerPedido(p) {
   if (!p || typeof p !== 'object' || !p.id) return null;
   const base = { id: txt(p.id, 40), tipo: p.tipo, em: Number(p.em) || 0 };
-  if (p.tipo === 'teste') return nomeDoTeste(p.q) ? { ...base, q: String(p.q), modo: Object.hasOwn(MODOS, p.modo) ? p.modo : '', seg: Boolean(p.seg) } : null;
+  if (p.tipo === 'teste') {
+    if (!nomeDoTeste(p.q)) return null;
+    // Acerto e dano podem vir com o alvo: aí a resposta vira uma ação para o mestre aplicar.
+    const alvo = (p.q === 'acerto' || p.q === 'dano') && p.alvo ? { alvo: txt(p.alvo, 40), alvoNome: txt(p.alvoNome, 80) } : {};
+    return { ...base, q: String(p.q), modo: Object.hasOwn(MODOS, p.modo) ? p.modo : '', seg: Boolean(p.seg), ...alvo };
+  }
   if (p.tipo === 'cond') return nome(CONDICOES, p.cond) ? { ...base, cond: String(p.cond), on: Boolean(p.on) } : null;
   if (p.tipo === 'desfaz') return p.ref ? { ...base, ref: txt(p.ref, 40) } : null;
   if (p.tipo === 'item') { const e = lerEntrega(p); return e && { ...base, ...e }; }
@@ -46,12 +54,14 @@ export function lerPedido(p) {
 }
 
 /** O texto do documento do jogador: só o que lerPedido() conhece. A CD e o nome de quem mais recebeu ficam de fora. */
-export const textoDosPedidos = (lista, pistas = []) => JSON.stringify({ v: 1, l: lista.map(lerPedido).filter(Boolean).slice(-LIMITE), p: lerPistas(pistas) });
-/** O documento que chegou: { pedidos, pistas }. */
+export const textoDosPedidos = (lista, pistas = [], resultados = []) => JSON.stringify({
+  v: 1, l: lista.map(lerPedido).filter(Boolean).slice(-LIMITE), p: lerPistas(pistas), ...(resultados.length ? { a: lerResultados(resultados) } : {}),
+});
+/** O documento que chegou: { pedidos, pistas, resultados (das ações com alvo) }. */
 export function lerPedidos(texto) {
   let o;
   try { o = JSON.parse(texto); } catch { /* vazio ou torto */ }
-  return { pedidos: Array.isArray(o?.l) ? o.l.map(lerPedido).filter(Boolean).slice(-LIMITE) : [], pistas: lerPistas(o?.p) };
+  return { pedidos: Array.isArray(o?.l) ? o.l.map(lerPedido).filter(Boolean).slice(-LIMITE) : [], pistas: lerPistas(o?.p), resultados: lerResultados(o?.a) };
 }
 
 /** Como o mestre lê a resposta. passou: true, false ou null (sem CD, ou não é teste). resp: { f, v, n, k } ou undefined. */

@@ -118,6 +118,11 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Pedido do Kauê: o jogador não aceita nem corta pela metade. Dano, cura, PV temporários, condição (botões do combatente) e entrega entram na ficha sozinhos (js/sessao/do-mestre.js); metade é o mestre que escolhe antes de mandar, e "Desfazer" reverte.
 - Cada pedido aplicado fica em `ficha.doMestre` (60 últimos): não entra duas vezes e dá para desfazer. Com outra ficha aberta, espera a ficha da sessão. Teste só é rolado pelo jogador (app ou total do dado da mesa).
 
+## Ataque com alvo na sessão ao vivo (22/12/2026)
+- Etapa 1 do pedido do Kauê (interagir com personagens e inimigos): botão "Alvo" nos ataques da Mesa; o mestre vê acerto contra a CA e aplica (ou modo automático, opção no cartão da sessão). Números do app ou do dado da mesa, e podem ficar em branco. "Pedir teste" ganhou rolagem de acerto e de dano, com alvo opcional.
+- A ação vai em `segredos/{uid}.a`; o resultado volta em `avisos/{uid}.a`. Sem mudança nas regras. Arquivos: js/sessao/acoes.js, acoes-jogador.js, js/abas/sessao-atacar.js, js/mestre/ao-vivo-acoes.js. Teste: testes/acoes-alvo.test.js e testes/firestore/ataque-navegador.js.
+- Faltam: turno do jogador (movimento no mapa, ação, ação bônus, reação, ações comuns, "Terminar turno" que o mestre confirma); magias com alvo (vários alvos, resistência, cura, condições); criaturas atacando; habilidades e registro.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 

@@ -1,0 +1,43 @@
+// Ações com alvo na sessão ao vivo (ataque num inimigo ou em outro personagem): formato que viaja e contas.
+// Sem rede nem tela. A ação vai no documento que só o mestre lê; o resultado volta junto dos pedidos.
+// Os números podem vir do app ou do dado da mesa, e nenhum é obrigatório: sem eles, o mestre decide na conversa.
+
+export const LIMITE_ACOES = 6; // ações guardadas no documento de cada jogador
+const txt = (v, n) => String(v ?? '').slice(0, n);
+/** Número digitado ou rolado, ou null se ficou em branco. */
+export const numeroOuNada = (v) => {
+  const n = Math.floor(Number(v));
+  return v === '' || v === null || v === undefined || !Number.isFinite(n) ? null : Math.max(-99, Math.min(9999, n));
+};
+
+/** Confere uma ação { id, alvo, alvoNome, nome, acerto, natural, dano, dt, certo (acerta sem rolar), em }. null se não serve. */
+export function lerAcao(a) {
+  if (!a || typeof a !== 'object' || !a.id || !a.alvo || !a.nome) return null;
+  const dano = numeroOuNada(a.dano);
+  return {
+    id: txt(a.id, 40), alvo: txt(a.alvo, 40), alvoNome: txt(a.alvoNome, 80), nome: txt(a.nome, 80),
+    acerto: numeroOuNada(a.acerto), natural: a.natural === 20 || a.natural === 1 ? a.natural : 0,
+    dano: dano === null ? null : Math.max(0, dano), dt: txt(a.dt, 30), certo: Boolean(a.certo), em: Number(a.em) || 0,
+  };
+}
+export const novaAcao = (a, em = Date.now()) => lerAcao({ ...a, id: `a${em.toString(36)}${Math.random().toString(36).slice(2, 6)}`, em });
+
+/** As ações no documento de um jogador. */
+export function lerAcoes(texto) {
+  let o;
+  try { o = JSON.parse(texto); } catch { return []; }
+  return Array.isArray(o?.a) ? o.a.map(lerAcao).filter(Boolean).slice(0, LIMITE_ACOES) : [];
+}
+
+/** 'acertou', 'errou' ou null quando falta número ou CA para saber. 20 natural sempre acerta e 1 sempre erra. */
+export function julgarAtaque(a, ca) {
+  if (a.natural === 1) return 'errou';
+  if (a.natural === 20 || a.certo) return 'acertou';
+  const alvo = Math.floor(Number(ca));
+  if (a.acerto === null || !(alvo > 0)) return null;
+  return a.acerto >= alvo ? 'acertou' : 'errou';
+}
+
+/** O que volta ao jogador: [{ id, t: frase }]. Não leva CA nem PV do alvo. */
+export const lerResultados = (lista) => (Array.isArray(lista) ? lista : [])
+  .filter((r) => r && typeof r === 'object' && r.id).slice(-12).map((r) => ({ id: txt(r.id, 40), t: txt(r.t, 80) }));

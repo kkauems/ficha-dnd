@@ -4,7 +4,7 @@ import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { toast } from '../interface.js';
 import { TIPOS_DANO } from '../proprio/formato.js';
 import { fraseDoPedido, nomeDoTeste, resultadoDoPedido } from '../sessao/pedidos.js';
-import { $, $$, esc, acao } from './estado.js';
+import { $, $$, esc, M, acao } from './estado.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
 import { gruposDePedidos, pedir } from './ao-vivo-pedidos.js';
 import { abrirFolha, fecharFolha } from './folha.js';
@@ -23,7 +23,9 @@ function abrirTeste() {
       <div class="tags" role="group" aria-label="Quem rola">${pessoas().map((p) => `<button type="button" class="tag todas" data-m="vivo-quem" data-conta="${esc(p.conta)}" aria-pressed="true">${esc(p.nome)}</button>`).join('')}</div>
       <label class="campo m-espaco"><span>Teste</span><select id="vp-q">
         <option value="iniciativa" ${ultimo.q === 'iniciativa' ? 'selected' : ''}>Iniciativa</option>
+        <optgroup label="Ataques">${opcoes([['acerto', 'Rolagem de acerto'], ['dano', 'Rolagem de dano']], ultimo.q)}</optgroup>
         ${grupo('Perícias', 'pericia', PERICIAS)}${grupo('Resistências', 'resist', ATRIBUTOS)}${grupo('Atributos', 'atributo', ATRIBUTOS)}</select></label>
+      ${M.camp.combate.lista.length ? `<label class="campo m-espaco"><span>Alvo do acerto ou dano</span><select id="vp-alvo">${opcoes([['', 'Sem alvo'], ...M.camp.combate.lista.map((x) => [x.uid, esc(x.oculto ? `${x.nome} (escondido)` : x.nome)])])}</select></label>` : ''}
       <div class="grade-2 m-espaco">
         <label class="campo"><span>CD, só você vê</span><input id="vp-cd" type="number" inputmode="numeric" min="1" max="40" placeholder="Sem CD"></label>
         <label class="campo"><span>Dados</span><select id="vp-modo">${opcoes([['', 'Normal'], ['van', 'Com vantagem'], ['des', 'Com desvantagem']], ultimo.modo)}</select></label>
@@ -74,8 +76,10 @@ acao('vivo-mandar-teste', () => {
   if (!para.length) return toast('Escolha quem vai rolar.', 'aviso');
   ultimo = { q: $('#vp-q').value, modo: $('#vp-modo').value, seg: $('#vp-seg').checked };
   const cd = Math.floor(Number($('#vp-cd').value)) || 0;
+  const x = ['acerto', 'dano'].includes(ultimo.q) && M.camp.combate.lista.find((c) => c.uid === $('#vp-alvo')?.value);
   fecharFolha();
-  pedir(para, { tipo: 'teste', ...ultimo, cd: cd > 0 ? cd : 0 });
+  // O nome que o jogador vê é o mesmo da iniciativa dele: apelido no lugar do nome.
+  pedir(para, { ...(x ? { alvo: x.uid, alvoNome: x.oculto ? 'um alvo escondido' : x.apelido || x.nome } : {}), tipo: 'teste', ...ultimo, cd: cd > 0 ? cd : 0 });
   return toast(`Pedido a ${listar(para.map((p) => p.nome))}: ${fraseDoPedido({ tipo: 'teste', ...ultimo })}`, 'sucesso');
 });
 acao('vivo-mandar-pv', () => {

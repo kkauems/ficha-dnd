@@ -16,6 +16,7 @@ import { retrato } from './retrato.js';
 import { htmlPainel, htmlPainelDoGrupo } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
 import { cartaoAgora } from './agora.js';
+import { cartaoAcoes } from './ao-vivo-acoes.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
 import { cartaoMapa, htmlNoMapa, mapaAmplo, trocaVisao } from './mapa.js';
@@ -158,6 +159,7 @@ function mesa() {
       ${noMapa ? cartaoMapa(vez, x) : `
       <div class="mm-centro" data-rola="centro">
         ${cartaoAgora()}
+        ${cartaoAcoes()}
         ${cartaoGrade(vez, x)}
         <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
       </div>`}

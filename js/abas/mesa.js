@@ -121,12 +121,14 @@ function conjurarDoAtaque(a) {
   return k >= 0 ? `<button class="botao pequeno" data-acao="conjurar" data-i="${k}">${ic('brilho')} Conjurar</button>` : '';
 }
 
-export function abaMesa({ topo = '', fim = '' } = {}) {
+/** `doAtaque(a)`: botão a mais em cada ataque (na sessão ao vivo, escolher o alvo). */
+export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
   const ataques = ficha.ataques.map((a) => `
     <li class="mesa-ataque">
       <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
         <small>${a.modo === 'resist' ? `CD <span data-calc="cdAtaque:${a.uid}"></span> ${esc(nomeAtr(a.resistAtr))}` : a.modo === 'auto' ? 'Acerta sempre' : `<span data-calc="acerto:${a.uid}"></span>`} · <span data-calc="dano:${a.uid}"></span></small></div>
       <div class="mesa-ataque-botoes">
+        ${doAtaque(a)}
         ${conjurarDoAtaque(a)}
         ${a.modo === 'resist' || a.modo === 'auto' ? '' : `<button class="botao pequeno" data-acao="rolar-ataque" data-uid="${a.uid}">${ic('dado')} Ataque</button>`}
         <button class="botao pequeno" data-acao="rolar-dano" data-uid="${a.uid}">${ic('dado')} Dano</button>
