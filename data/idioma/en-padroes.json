@@ -9,7 +9,7 @@
 ["Tirar o contador (.*?)", "Remove the $1 counter"],
 ["Gastar um uso de (.*?)", "Spend one use of $1"],
 ["Devolver um uso de (.*?)", "Give back one use of $1"],
-[", sem a foto e o diário, e recebe as mudanças quando você salvar\\. Ele não consegue mudar nada nela, e você pode sair quando quiser\\.(.*?)", ", without photo and journal, and gets the changes when you save. They can't change anything in it, and you can leave whenever you like.$1"],
+[", sem a foto e o diário, e recebe as mudanças quando você salvar\\. Fora da sessão ao vivo ele não muda nada nela, e você pode sair quando quiser\\.(.*?)", ", without photo and journal, and gets the changes when you save. Outside a live session they can't change anything in it, and you can leave whenever you like.$1"],
 ["Ficha publicada em (.*?)\\. Quem tiver o link vê a ficha como estava nesse momento, sem poder editar\\. Se mudar a ficha, use “Atualizar”\\.", "Sheet published on $1. Anyone with the link sees it as it was then, without editing. If you change the sheet, use “Update”."],
 ["Bônus que somam sozinhos enquanto o item (.*?)\\. Ataque, dano e resistências aceitam número ou dado \\(1, 2, 1d4\\)\\.", "Bonuses that add themselves while the item $1. Attack, damage and saves accept a number or die (1, 2, 1d4)."],
 ["Levantar gasta metade do seu deslocamento \\((.*?)\\)\\. Até lá, ataques corpo a corpo contra você têm vantagem\\.", "Standing up costs half your speed ($1). Until then, melee attacks against you have advantage."],
@@ -174,6 +174,8 @@
 ["Se todos acertarem:(?: (.*?))?", "If all hit: $1"],
 ["(\\d+|[+−-]\\d+|) \\(cópia\\)", "$1 (copy)"],
 ["A sessão de (.*?) está aberta", "The $1 session is open"],
+["(.*?) está com sessão aberta", "$1 has a session open"],
+["Com a ficha de (.*?)\\.", "With $1's sheet."],
 ["Último backup há (.*?) dias\\.", "Last backup $1 days ago."],
 ["Ela entra no lugar de (.*?)\\.", "It replaces $1."],
 ["· (.*?) dado(.*?) de vida de volta", "· $1 Hit Die$2 back"],
@@ -450,5 +452,10 @@
 ["Dano: (\\d+)", "Damage: $1"],
 ["Curou: (\\d+)", "Healed: $1"],
 ["Andou (.*) m", "Moved $1 m"],
-["Saiu a condição: (.*)", "Condition removed: $1"]
+["Saiu a condição: (.*)", "Condition removed: $1"],
+["Ataque \\(([+−-]?\\d+)\\)", "Attack ($1)"],
+["Dano \\((.*)\\)", "Damage ($1)"],
+["(.*): acertou", "$1: hit"],
+["(.*): errou", "$1: miss"],
+["(\\d+) de dano em (.*)", "$1 damage to $2"]
 ]

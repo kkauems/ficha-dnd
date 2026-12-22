@@ -1052,5 +1052,10 @@
 "O mestre ainda não mostrou o mapa.": "The GM hasn't shown the map yet.",
 "Mapa dos jogadores": "Player map",
 "Tela cheia": "Full screen",
-"O navegador bloqueou a janela. Permita janelas para este site e tente de novo.": "The browser blocked the window. Allow pop-ups for this site and try again."
+"O navegador bloqueou a janela. Permita janelas para este site e tente de novo.": "The browser blocked the window. Allow pop-ups for this site and try again.",
+"Atacar": "Attack",
+"Aplicar dano": "Apply damage",
+"Errou": "Missed",
+"Não está na sessão: o jogador anota o dano.": "Not in the session: the player writes the damage down.",
+"Role ou digite o dano.": "Roll or type the damage."
 }

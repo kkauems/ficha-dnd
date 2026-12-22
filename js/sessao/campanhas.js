@@ -8,12 +8,16 @@ import { ficha, abaAtual, desenhar, irPara, salvarAgora } from '../nucleo/estado
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { conta, aoMudarConta, aoReceber } from '../nuvem/conta.js';
 import { fichaPublica, resumo } from '../nuvem/sincronia.js';
+import { anunciar } from '../ui/anunciar.js';
 import { resumoParaMestre } from '../personagens/lista.js';
-import { S, entrar } from './jogador.js';
+import { S, entrar, aoMudarSessao } from './jogador.js';
 import { resumoDoJogador } from './publico.js';
 
 const CHAVE = 'ficha-dnd:mesas';
 const HASH = '#campanha=';
+const RONDA = 10000; // com o app à vista, de quanto em quanto tempo ver se já é hora de perguntar pela sessão
+const PERTO = 20000; // na Mesa e na aba Sessão, onde a pessoa espera por ela
+const LONGE = 60000; // nas outras abas
 const ESPERA = 60000; // depois da última mudança na ficha; durante a sessão ao vivo, os PV já vão na hora
 const CN = () => import('../nuvem/campanha.js');
 
@@ -26,7 +30,8 @@ function ler() {
 function guardar() {
   if (C.lista.length) localStorage.setItem(CHAVE, JSON.stringify(C.lista)); else localStorage.removeItem(CHAVE);
 }
-const mostrar = () => { if (abaAtual === 'sessao' && !Mestre.ativo()) desenhar(); };
+const naSessao = () => (abaAtual === 'sessao' || abaAtual === 'mesa') && !Mestre.ativo();
+const mostrar = () => { if (naSessao()) desenhar(); };
 export const daSala = (sala) => C.lista.find((m) => m.sala === sala);
 
 // ---------------- mandar a ficha ----------------
@@ -153,24 +158,41 @@ export async function sairDaCampanha(sala) {
 
 let conferido = 0;
 const avisadas = new Set();
-/** Pergunta à nuvem se o mestre abriu a sessão de alguma campanha. Sem `agora`, no máximo uma vez por minuto. */
+/** Pergunta à nuvem se o mestre abriu a sessão de alguma campanha. Sem `agora`, só se já faz um tempo. */
 export async function conferirSessoes(agora = false) {
-  if (!C.lista.length || (!agora && Date.now() - conferido < 60000)) return;
+  if (!C.lista.length || (!agora && Date.now() - conferido < (naSessao() ? PERTO : LONGE))) return;
   conferido = Date.now();
   let mudou = false;
   for (const m of [...C.lista]) {
     try {
       const cn = await CN();
       const s = await cn.jogador.sessao(await cn.quem({ via: m.via }), m.sala);
+      const abriu = Boolean(s) && !C.abertas[m.sala];
       mudou ||= (C.abertas[m.sala] || '') !== (s?.codigo || '');
       C.abertas[m.sala] = s?.codigo || '';
-      if (s && S.fase === 'fora' && !avisadas.has(s.codigo) && abaAtual !== 'sessao' && !Mestre.ativo()) {
+      if (!s || S.fase !== 'fora' || Mestre.ativo()) continue;
+      if (abriu && naSessao()) anunciar(`A sessão de ${m.nome} está aberta`);
+      else if (!naSessao() && !avisadas.has(s.codigo)) {
         toast(`A sessão de ${m.nome} está aberta`, 'info', { duracao: 9000, acao: { texto: 'Entrar', aoClicar: () => entrarNaSessao(m.sala) } });
       }
-      if (s) avisadas.add(s.codigo);
+      avisadas.add(s.codigo);
     } catch (e) { if (e.code === 'permission-denied') { await falhou(m, e); mudou = true; } }
   }
   if (mudou) mostrar();
+}
+/** Enquanto o app está à vista e fora de uma sessão: o aviso aparece e some sem reabrir nada. */
+function ronda() {
+  if (document.visibilityState === 'visible' && S.fase === 'fora' && globalThis.navigator?.onLine !== false) conferirSessoes();
+}
+/** Saiu de uma sessão: pergunta de novo, para não oferecer a que o mestre acabou de encerrar. */
+let fase = S.fase;
+function aoSairDaSessao() {
+  const saiu = S.fase === 'fora' && (fase === 'dentro' || fase === 'caiu');
+  fase = S.fase;
+  if (!saiu) return;
+  C.abertas = {};
+  mostrar();
+  setTimeout(conferirSessoes, 3000, true); // o mestre avisa o fim e só depois apaga a sala
 }
 /** Entra na sessão ao vivo com a ficha ligada à campanha. */
 export function entrarNaSessao(sala) {
@@ -219,6 +241,8 @@ export function iniciarCampanhas() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') adiantar(); else conferirSessoes(); });
   aoMudarConta(trazerDaConta);
   aoReceber(() => { conferiuIndice = false; trazerDaConta(); }); // chegou ficha de outro aparelho: ela pode estar numa campanha
+  aoMudarSessao(aoSairDaSessao);
+  setInterval(ronda, RONDA);
   trazerDaConta();
   receberLink();
   if (C.lista.length) { enviarTudo(); conferirSessoes(); }
