@@ -129,8 +129,11 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-sinais] .pip-morte.sucessos.marcado::before { content: "✓" / ""; }
 [data-sinais] .pip-morte.falhas.marcado::before { content: "✕" / ""; }
 
-/* Personagem é redondo, inimigo é quadrado: no retrato e na ordem de iniciativa. */
+/* Personagem é redondo, inimigo é quadrado: no retrato, na ordem de iniciativa e na peça do mapa. */
 [data-sinais] :is(.mm-retrato.mon, .mm-retrato.mon img) { border-radius: var(--r-l); }
+[data-sinais] .mapa-peca.mon :is(.mapa-rosto, .mapa-rosto img) { border-radius: 16%; }
+[data-sinais] .mapa-peca.mon .mapa-pv { background: var(--fundo); outline: 1px solid var(--suave); }
+[data-sinais] .mapa-pv.meio b { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--fundo) 3px 5px); }
 [data-sinais] .mm-linha > button > b::before { content: "●" / ""; margin-right: 6px; font-size: 0.7em; vertical-align: 0.15em; color: var(--mm-pj); }
 [data-sinais] .mm-linha.mon > button > b::before { content: "■" / ""; color: var(--mm-inimigo); }
 

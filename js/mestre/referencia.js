@@ -1,4 +1,4 @@
-// Tabelas do mestre (Guia de Xanathar, etapa X9): armadilhas, encontros aleatórios e itens mágicos comuns.
+// Tabelas do mestre: armadilhas, encontros aleatórios (Guia de Xanathar) e itens mágicos (Xanathar e Tasha).
 // Tudo é consulta e sorteio; o que interessa pode ir para o Mundo (gancho) ou para o resumo da sessão.
 
 import { novoUid } from '../regras.js';
@@ -10,11 +10,12 @@ import { nivelMedio } from './encontros.js';
 import { irPara } from './desenho.js';
 import { anotar } from './diario.js';
 import {
-  ARMADILHAS, AMBIENTES, ITENS_COMUNS, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
+  ARMADILHAS, AMBIENTES, ITENS_MAGICOS, RARIDADES, detalheItem, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
   GRAVIDADES, CD_ARMADILHA, ATAQUE_ARMADILHA, FAIXAS_NIVEL, faixaDoNivel,
 } from '../dados/referencia-mestre.js';
 
-const est = { armadilha: '', ambiente: AMBIENTES[0]?.id || '', nivel: 0, sorteio: null, buscaItem: '' };
+const est = { armadilha: '', ambiente: AMBIENTES[0]?.id || '', nivel: 0, sorteio: null, buscaItem: '', raridade: '' };
+const ITENS_VISIVEIS = 40; // a lista inteira passa de cem; busca e raridade mostram o resto
 const nivelUsado = () => est.nivel || nivelMedio() || 1;
 const nomeGravidade = (id) => GRAVIDADES.find(([g]) => g === id)?.[1] || id;
 
@@ -62,20 +63,27 @@ function cartaoEncontros() {
     </section>`;
 }
 
+const itensDaRaridade = () => filtrarFontes(ITENS_MAGICOS, []).filter((i) => !est.raridade || i.raridade === est.raridade);
+
 function listaItens() {
   const termo = est.buscaItem.trim().toLowerCase();
-  const itens = filtrarFontes(ITENS_COMUNS, []).filter((i) => !termo || `${i.nome} ${i.en} ${i.resumo}`.toLowerCase().includes(termo));
-  return itens.map((i) => `<li><b>${esc(i.nome)}</b> <small>${esc(i.tipo)}${i.sintonia ? ' · sintonização' : ''}</small><br><small>${esc(i.resumo)}</small></li>`).join('') || '<li class="vazio">Nada encontrado.</li>';
+  const itens = itensDaRaridade().filter((i) => !termo || `${i.nome} ${i.en} ${i.quem || ''} ${i.resumo}`.toLowerCase().includes(termo));
+  const resto = itens.length - ITENS_VISIVEIS;
+  return (itens.slice(0, ITENS_VISIVEIS).map((i) => `<li><b>${esc(i.nome)}</b> <small>${esc(detalheItem(i))}</small><br><small>${esc(i.resumo)}</small></li>`).join('') || '<li class="vazio">Nada encontrado.</li>')
+    + (resto > 0 ? `<li class="vazio">Mais ${resto}: busque pelo nome ou escolha a raridade.</li>` : '');
 }
 
 function cartaoItens() {
   return `
     <section class="cartao">
-      <h2>Itens mágicos comuns <small>${ITENS_COMUNS.length}</small></h2>
-      <input type="search" data-m-ref="busca-item" value="${esc(est.buscaItem)}" placeholder="Buscar item" autocomplete="off">
+      <h2>Itens mágicos <small>${filtrarFontes(ITENS_MAGICOS, []).length}</small></h2>
+      <div class="grade-2">
+        <label class="campo"><span>Buscar</span><input type="search" data-m-ref="busca-item" value="${esc(est.buscaItem)}" placeholder="Nome, classe ou efeito" autocomplete="off"></label>
+        <label class="campo"><span>Raridade</span><select data-m-ref="raridade"><option value="">Todas</option>${RARIDADES.map((r) => `<option ${r === est.raridade ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+      </div>
       <ul id="m-ref-itens" class="m-lista m-espaco">${listaItens()}</ul>
       <button type="button" class="botao m-espaco" data-m="ref-sortear-item">🎲 Item aleatório</button>
-      <p class="dica">Os jogadores podem acrescentar estes itens no inventário (Itens › Item mágico comum).</p>
+      <p class="dica">Os jogadores podem acrescentar estes itens no inventário (Itens › Item mágico da lista).</p>
     </section>`;
 }
 
@@ -83,7 +91,7 @@ desenhos.referencia = () => `${cartaoArmadilhas()}${cartaoEncontros()}${cartaoIt
 
 /** Para a busca do mestre: abre a armadilha ou filtra o item na aba Tabelas. */
 export function abrirArmadilha(id) { est.armadilha = id; mostrarTabelas(); }
-export function abrirItemComum(nome) { est.buscaItem = nome; mostrarTabelas('#m-ref-itens'); }
+export function abrirItemMagico(nome) { est.buscaItem = nome; est.raridade = ''; mostrarTabelas('#m-ref-itens'); }
 function mostrarTabelas(alvo) {
   if (M.aba === 'referencia') M.ctx.render(); else irPara('referencia');
   if (alvo) setTimeout(() => document.querySelector(alvo)?.closest('section').scrollIntoView({ block: 'start' }), 80);
@@ -116,7 +124,7 @@ acao('ref-anotar-encontro', () => {
   if (est.sorteio) toast(`Anotado em ${anotar(`Encontro aleatório (${ambientePorId(est.ambiente).nome}): ${est.sorteio.texto}.`)}`, 'sucesso');
 });
 acao('ref-sortear-item', () => {
-  const lista = filtrarFontes(ITENS_COMUNS, []);
+  const lista = itensDaRaridade();
   if (!lista.length) return;
   est.buscaItem = lista[Math.floor(Math.random() * lista.length)].nome;
   M.ctx.render();
@@ -135,6 +143,7 @@ editor((el, ev) => {
   if (ev.type !== 'change') return true;
   if (k === 'armadilha') est.armadilha = el.value;
   else if (k === 'ambiente') { est.ambiente = el.value; est.sorteio = null; }
+  else if (k === 'raridade') est.raridade = el.value;
   else if (k === 'nivel') est.nivel = Math.max(0, Math.min(20, Math.round(Number(el.value)) || 0));
   M.ctx.render();
   return true;

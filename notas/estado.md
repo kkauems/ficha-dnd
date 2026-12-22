@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v140).
+Atualizado em 22/12/2026 (versão do app: ficha-v143).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -65,7 +65,6 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Retrato no cartão do Grupo (retrato.js, 160 px dentro da campanha), copiado da ficha quando ela tem foto.
 - Corrigido também no celular: a nota rápida e "Jogada" criavam dois registros no mesmo dia; à noite o registro novo do Diário saía com a data do dia seguinte; inimigo novo repetia o número de outro.
 - Ganchos para a sessão ao vivo: `M.aoVivo(ref)` (PV, CA e condições nos cartões), evento `campanha-gravada`, campos `oculto` e `apelido` no combatente.
-- Próximo: resumo da sessão no Diário.
 - Testes: testes/mestre-mesa.test.js (215 passando no total).
 
 ## Mapa quadriculado (22/12/2026, ficha-v131)
@@ -95,6 +94,14 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
 - Testes: testes/acessibilidade.test.js.
 
+## Resumo da sessão no Diário (22/12/2026, ficha-v142)
+- Encerrar combate abre uma janela com o texto pronto para corrigir (inimigos, quantos caíram, rodadas, quem do grupo caiu), o saque (com o planejado da sessão a um clique) e, na campanha por XP, o XP de quem caiu. "Encerrar e anotar" leva tudo ao Diário de hoje; sem luta começada, continua a pergunta simples.
+- Modelo: cada registro do Diário tem `fatos` = [{uid, tipo: combate ou rolagem, hora, texto, xp}], à parte do resumo que o mestre escreve. O saque entra em `tesouros`; o XP de cada um é a soma dividida pelo grupo e para de mudar se alguém o trocar à mão. No combate, `quedas` guarda quem caiu (condição Inconsciente ou 0 PV ao vivo) e `derrotados` os inimigos caídos já tirados da lista.
+- "Anotar 20 natural" e "Anotar 1 natural" ficam na ficha do combatente, para o dado físico. Para as rolagens que chegarem pela sessão ao vivo: `anotarRolagem({nome, titulo, natural, total, secreta})` em js/mestre/registro.js, que só guarda 20 e 1 naturais e nunca as secretas.
+- O texto pode ir para o grupo (Enviar resumo): inimigo escondido fica de fora e apelido troca o nome.
+- Até as 5 da manhã, notas e combates entram no registro de ontem, se houver: a sessão que passa da meia-noite é uma só.
+- Testes: testes/registro.test.js.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
@@ -120,7 +127,9 @@ T5: 21 magias em `data/magias-tce.json` (ids `tce-`), com ataque pronto e efeito
 
 T6: 15 talentos em `data/talentos.json` (ids `tce-`); os que têm usos por descanso têm registro de mesmo nome em `data/habilidades.json`, e o cartão mostra "Controlar usos" (sai junto ao remover o talento). O cartão Talentos agora aparece sempre, por causa dos do Livro do Jogador. Raça "Linhagem Personalizada" em `data/regras.json` (`valorEscolha`: 2). O cartão da raça saiu de ficha.js para `js/abas/raca.js`, e a conta dos bônus ficou em `js/nucleo/origem.js`: `ficha.racaBonusEm` guarda em que atributo entrou cada bônus, dá para mover mesmo depois de somado, e os "+1 à escolha" (Meio-Elfo, Humano Variante) agora também se escolhem ali. Teste: testes/tasha-origem.test.js.
 
-Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm); a tabela de troca de proficiências da origem personalizada (o app só descreve por alto, no cartão da raça).
+T7: 47 itens em `data/itens-tasha.json`. Item com três raridades leva `graus` e vira três entradas (+1, +2, +3) ao carregar; `ITENS_MAGICOS` (js/dados/referencia-mestre.js) junta os comuns do Xanathar e os do Tasha, por raridade. Item do inventário ganhou os bônus `ataqueMagia` e `cdMagia`, que entram em get('ataqueMagia') e get('cdMagia'); o modelo vazio é `bonusVazio()` em regras.js. A janela "Item mágico da lista" (js/abas/itens-magicos.js, antes itens-comuns.js) e a tabela do mestre têm todos, com filtro de raridade no mestre. Teste: testes/tasha-itens.test.js.
+
+Conferir com o livro (Tasha): tradução oficial dos nomes; se a tabela de Replicar Item do Tasha inclui os dois itens de Eberron que ficaram de fora (Ventilating Lungs, Arcane Propulsion Arm); a tabela de troca de proficiências da origem personalizada (o app só descreve por alto, no cartão da raça); as histórias dos 20 Dentes de Dahlver-Nar e a tabela de falhas do Cajado de Rao, que o app só resume.
 
 ## Livro do Jogador (iniciado em 22/12/2026; regra: só nomes, números e resumos próprios, `"fonte":"Livro do Jogador"` quando for conteúdo do livro; o que não é SRD vai marcado "conferir com o livro")
 - Etapa L1 (22/12/2026, feita, ficha-v112): 6 sub-raças em data/regras.json (Anão da Montanha, Elfo da Floresta, Drow, Halfling Robusto, Gnomo da Floresta, Humano Variante com `escolha: 2`), descrições em data/descricoes-regras.json, 11 habilidades em data/habilidades.json e talentos raciais do Guia de Xanathar apontando para as sub-raças certas (Alta Magia Drow só para drow etc.). Não SRD, de memória: conferir com o livro. Pendente: magias inatas (Magia Drow, Ilusionista Nato) ainda não viram magias na ficha; talento e perícia do Humano Variante são escolhidos à mão. Teste: testes/racas-livro.test.js (145 passando).

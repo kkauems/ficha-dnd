@@ -1,7 +1,7 @@
 // Guia opcional de criação: nome, raça, classe, atributos (conjunto padrão), antecedente, perícias, equipamento, nível e PV.
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
 import { guardarBonusDoGuia } from '../nucleo/origem.js';
-import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, modificador, comSinal } from '../regras.js';
+import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, bonusVazio, modificador, comSinal } from '../regras.js';
 import { carregarDados } from '../dados/carregar.js';
 import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
@@ -218,7 +218,7 @@ function terminar() {
   if (g.equip) {
     if (ant?.po) ficha.moedas.po = (ficha.moedas.po || 0) + ant.po;
     for (const [nome, qtd, peso, descricao] of [...(dadosClasse()?.equip || []), ...(ant?.equip || [])]) {
-      ficha.inventario.push({ uid: novoUid(), nome, qtd, peso, descricao, magico: false, sintonia: false, sintonizado: false, bonus: { ca: 0, ataque: '', dano: '', resist: '', desloc: 0, alcance: 'todos', ataques: [] } });
+      ficha.inventario.push({ uid: novoUid(), nome, qtd, peso, descricao, magico: false, sintonia: false, sintonizado: false, bonus: bonusVazio() });
     }
   }
   for (const id of g.magiasEsc) {

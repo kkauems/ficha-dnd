@@ -11,12 +11,14 @@ import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
 import { entradaDe, escolhido, fora } from './entradas.js';
 import { aplicarComAviso } from './area.js';
+import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 
 export function abrirFolha(f) {
   M.folha = f;
   desenharFolha();
   const dlg = $('#mestre-folha');
+  dlg.classList.toggle('alta', !f.curta);
   if (!dlg.open) dlg.showModal();
   if (f.tipo === 'monstro') setTimeout(() => $('#mf-busca')?.focus(), 300);
   if (f.tipo === 'pv') setTimeout(() => $('#mf-qtd')?.focus(), 300);
@@ -37,6 +39,9 @@ export const htmlAtaques = (m) => (m.at.length || m.lend ? `
         <h3 class="pers-secao">Ataques${m.multi ? ' <small>(tem ataque múltiplo)</small>' : ''}</h3>
         <ul class="m-ataques">${m.at.map((a) => `<li><b>${esc(a.n)}</b>${a.r ? ` (recarga ${a.r})` : ''}: ${[a.a != null ? `${a.a >= 0 ? '+' : ''}${a.a} para acertar` : '', a.cd ? `CD ${a.cd}` : '', a.d ? esc(a.d) : ''].filter(Boolean).join(', ')}</li>`).join('')}</ul>
         ${m.lend ? '<p class="dica">Tem ações lendárias.</p>' : ''}` : '');
+
+/** 20 ou 1 que saiu no dado de alguém: vai para o Diário de hoje (js/mestre/registro.js). */
+export const botoesNatural = (x) => [20, 1].map((v) => `<button type="button" class="link" data-m="natural" data-uid="${x.uid}" data-v="${v}">Anotar ${v} natural</button>`).join('');
 
 /** Os ataques em resumo ou a ficha inteira, com o botão que troca. */
 export function htmlFicha(m, resumo = '') {
@@ -133,7 +138,7 @@ function desenharFolha() {
       <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
       ${m ? htmlFicha(m) : ''}
       ${htmlParaJogadores(x)}
-      <button type="button" class="link perigo m-espaco" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>`;
+      <div class="m-links">${botoesNatural(x)}<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button></div>`;
   } else if (f.tipo === 'criatura') {
     const m = M.monstros?.find((mm) => mm.id === f.id);
     if (!m) return fecharFolha();
@@ -215,7 +220,7 @@ acao('pegar-monstro', (alvo) => {
     fecharFolha();
     return mudou();
   }
-  adicionarMonstros({ nome: m.nome, ca: m.ca, pv: m.pv, des: m.des, srd: m.id }, M.folha.qtd);
+  adicionarMonstros({ nome: m.nome, ca: m.ca, pv: m.pv, des: m.des, srd: m.id, xp: m.xp }, M.folha.qtd);
   fecharFolha();
   mudou();
 });
@@ -234,6 +239,7 @@ acao('monstro-mao', () => {
 });
 acao('tirar', (alvo, uid) => {
   const cb = M.camp.combate;
+  notarDerrotado(combPorUid(uid));
   // Na mesa do computador, a vez continua com o grupo se ainda houver alguém dele de pé.
   const irmao = M.larga && cb.vez === uid && entradaDe(uid).membros.find((x) => x.uid !== uid && !fora(x));
   if (irmao) cb.vez = irmao.uid;
@@ -270,6 +276,7 @@ acao('cond-alternar', (alvo) => {
   const x = combatenteAtual();
   const id = alvo.dataset.id;
   x.cond = x.cond.includes(id) ? x.cond.filter((k) => k !== id) : [...x.cond, id];
+  notarQuedas();
   salvarCamp();
   M.ctx.render();
   desenharFolha();

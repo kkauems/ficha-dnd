@@ -118,6 +118,16 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   await ana.p.locator('.sv-faixa').waitFor();
   ok('mestre e jogadora recarregam a página e voltam para a sessão');
 
+  await ana.p.fill('#pv-qtd', '9'); await ana.p.click('[data-acao="dano"]');
+  await m.locator('.mv-pessoa', { hasText: 'PV 0/20' }).waitFor({ state: 'attached' });
+  await ana.p.fill('#pv-qtd', '9'); await ana.p.click('[data-acao="cura"]');
+  await m.locator('.mv-pessoa', { hasText: 'PV 9/20' }).waitFor({ state: 'attached' });
+  await m.locator('[data-m="encerrar"]').first().click();
+  assert.match(await m.inputValue('#fc-texto'), /Lia/);
+  await m.click('[data-m="encerrar-anotando"]');
+  await ana.p.locator('.sv-faixa').waitFor({ state: 'hidden' });
+  ok('quem caiu a 0 PV durante o combate entra no registro do Diário, mesmo já de pé');
+
   if (!(await m.locator('.mv details').evaluate((d) => d.open))) await m.click('.mv summary');
   await m.click('.mv-pessoa:has-text("Thorin Escudo") [data-m="vivo-remover"]');
   await m.click('#cf-sim');
@@ -133,6 +143,7 @@ roteiro('sessao', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
 
   await m.click('[data-m="vivo-encerrar"]');
   await m.click('#cf-sim');
+  await m.getByText('Ver o Diário').first().waitFor();
   await ana.p.getByText('A sessão terminou').first().waitFor();
   await ana.p.waitForTimeout(800);
   for (const c of ['salas', 'codigos', `salas/${sala}/jogadores`, `salas/${sala}/estado`]) assert.deepEqual(await admin(c), {}, `sobrou algo em ${c}`);

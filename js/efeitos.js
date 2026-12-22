@@ -131,6 +131,11 @@ export function resumoEfeito(cat, pvMaxAplicado = 0) {
     if (cat.ataque) p.push(`${sinal(cat.ataque)} nos ataques`);
     if (cat.resist) p.push(`${sinal(cat.resist)} ${cat.umaVez ? 'numa resistência' : 'nas resistências'}`);
   }
+  if (cat.ataqueMagia && cat.ataqueMagia === cat.cdMagia) p.push(`${sinal(cat.ataqueMagia)} no ataque e na CD de magia`);
+  else {
+    if (cat.ataqueMagia) p.push(`${sinal(cat.ataqueMagia)} no ataque mágico`);
+    if (cat.cdMagia) p.push(`${sinal(cat.cdMagia)} na CD de magia`);
+  }
   if (cat.teste) p.push(`${sinal(cat.teste)} ${cat.umaVez ? 'num teste de atributo' : 'nos testes'}`);
   if (cat.dano) p.push(`${sinal(cat.dano)} de dano`);
   const v = cat.vant || {};

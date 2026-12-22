@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v141';
+const VERSAO = 'ficha-v143';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -48,6 +48,7 @@ const ARQUIVOS = [
   './data/armadilhas.json',
   './data/encontros-aleatorios.json',
   './data/itens-comuns.json',
+  './data/itens-tasha.json',
   './data/equipamento.json',
   './data/regras-resumo.json',
   './data/tempo-livre.json',
@@ -95,7 +96,7 @@ const ARQUIVOS = [
   './js/abas/ferramentas.js',
   './js/abas/origens.js',
   './js/abas/personalidade.js',
-  './js/abas/itens-comuns.js',
+  './js/abas/itens-magicos.js',
   './js/abas/equipamento-livro.js',
   './js/dados/equipamento.js',
   './js/dados/referencia-mestre.js',
@@ -175,7 +176,7 @@ const ARQUIVOS = [
   './js/mestre/preparo.js',
   './js/mestre/mundo.js',
   './js/mestre/referencia.js',
-  './js/mestre/diario.js',
+  './js/mestre/diario.js', './js/mestre/registro.js', './js/mestre/registro-texto.js',
   './js/mestre/campanha.js',
   './js/mestre/eventos.js',
   './js/mestre/ao-vivo.js', './js/mestre/ao-vivo-mapa.js', './js/mestre/convite.js', './js/mestre/conta.js', './js/mestre/cartao-convite.js', './js/mestre/ligacoes.js',
