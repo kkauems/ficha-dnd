@@ -65,7 +65,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Retrato no cartão do Grupo (retrato.js, 160 px dentro da campanha), copiado da ficha quando ela tem foto.
 - Corrigido também no celular: a nota rápida e "Jogada" criavam dois registros no mesmo dia; à noite o registro novo do Diário saía com a data do dia seguinte; inimigo novo repetia o número de outro.
 - Ganchos para a sessão ao vivo: `M.aoVivo(ref)` (PV, CA e condições nos cartões), evento `campanha-gravada`, campos `oculto` e `apelido` no combatente.
-- Próximos: mapa quadriculado (com imagem e névoa), fichas completas das criaturas, resumo da sessão no Diário.
+- Próximo: resumo da sessão no Diário.
 - Testes: testes/mestre-mesa.test.js (215 passando no total).
 
 ## Mapa quadriculado (22/12/2026, ficha-v131)
@@ -77,6 +77,14 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Para os jogadores: `mapaPublico(mapa, lista)` tira peças ocultas e inimigos na névoa; `imagemPublica(mapa)` devolve o JPEG com a parte coberta já pintada. `htmlMapa(mapa, combatentes, {leitura: true, url})` desenha sem botões nem PV.
 - Pendente: um mapa por encontro, guardado na Preparação; cone, linha e cubo no dano em área.
 - Testes: testes/mapa.test.js.
+
+## Fichas completas das criaturas (22/12/2026, ficha-v136)
+- As 334 criaturas do SRD 5.1 têm a ficha inteira em português (data/monstros-fichas.json, 557 KB, só carrega quando o mestre abre uma criatura).
+- Na Mesa: o resumo (ataques, atributos, defesas, deslocamento, sentidos) aparece sempre; "Ver ficha completa" troca para a ficha inteira. Também na busca, em "Ver ficha" ao adicionar inimigo e na janela do combatente no celular. Nomes de magias abrem a descrição.
+- Formato combinado com o conteúdo próprio: `htmlCriatura(x)` em js/mestre/ficha-criatura.js.
+- Para corrigir uma frase: `ferramentas/fichas_frases.tsv` e depois `python3 ferramentas/gerar_fichas.py`. O teste confere números, idioma e magias.
+- Pendente: rolar o ataque, o dano e os testes de resistência da criatura pela ficha.
+- Testes: testes/criatura.test.js.
 
 ## O que está quebrado
 - Nenhum erro conhecido.
