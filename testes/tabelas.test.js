@@ -110,6 +110,7 @@ test('todo antecedente do guia tem descrição', async () => {
   for (const n of nomes) assert.ok(descricaoAntecedente(n), n);
   assert.equal(descricaoAntecedente('  nobre '), descricaoAntecedente('Nobre'));
   assert.equal(descricaoAntecedente('Inexistente'), '');
+});
 
 test('Cavaleiro Arcano e Trapaceiro Arcano conjuram como um terço de conjurador (INT)', async () => {
   const { aplicarSubclasseConjuradora } = await import('../js/abas/ficha.js');

@@ -92,6 +92,10 @@ export function concluirDescansoCurto() {
 }
 
 async function descansoLongo() {
+  if ((Number(ficha.pv.atual) || 0) <= 0) {
+    toast('Sem PV não há descanso longo: o livro exige ao menos 1 PV no início. Cure o personagem antes.', 'aviso', { duracao: 6000 });
+    return;
+  }
   const ok = await confirmar({
     titulo: 'Fazer um descanso longo?',
     texto: 'Recupera PV (seus e dos companheiros), espaços de magia, recursos e metade dos dados de vida. Tira 1 de exaustão.',
