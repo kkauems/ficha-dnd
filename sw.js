@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar sem internet.
 // Ao mudar qualquer arquivo do app, aumente a VERSAO: isso instala o service worker novo
 // e mostra o aviso de nova versão para quem está com o app aberto.
-const VERSAO = 'ficha-v117';
+const VERSAO = 'ficha-v118';
 const ARQUIVOS = [
   './',
   './index.html',
@@ -37,6 +37,7 @@ const ARQUIVOS = [
   './data/encontros-aleatorios.json',
   './data/itens-comuns.json',
   './data/equipamento.json',
+  './data/regras-resumo.json',
   './data/tempo-livre.json',
   './data/armas.json',
   './data/ataques-magia.json',
@@ -49,6 +50,7 @@ const ARQUIVOS = [
   './data/descricoes-regras.json',
   './js/interface.js',
   './js/guia.js',
+  './js/guia-regras.js',
   './js/compartilhar.js',
   './js/efeitos.js',
   './js/nucleo/estado.js',
