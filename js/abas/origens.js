@@ -2,11 +2,12 @@
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { ORIGENS, tabelaPorId, sortearOrigem, sortearTodas, removerOrigem } from '../nucleo/origens.js';
 
 export function cartaoOrigens() {
   const tabelas = filtrarFontes(ORIGENS, ficha.historia.origem.map((x) => x.tabela));
+  if (!mostrarCartao('Guia de Xanathar', ficha.historia.origem.length)) return '';
   const linhas = tabelas.map((t) => {
     const i = ficha.historia.origem.findIndex((x) => x.tabela === t.id);
     const x = ficha.historia.origem[i];

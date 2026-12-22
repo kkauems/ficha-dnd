@@ -6,10 +6,9 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { ajustarAltura } from '../nucleo/campos.js';
 import { descricoesSRD, carregarDescricoes } from '../magias/descricao.js';
 import { alternarCartao } from '../ui/cartoes.js';
-import { semAcento, procurar, trechoBusca } from './indice.js';
+import { semAcento, procurar, trechoBusca, GRUPOS_BUSCA } from './indice.js';
 
 const CHAVE_BUSCAS = 'ficha-dnd:buscas';
-const GRUPOS_BUSCA = ['Ficha', 'Características', 'Magias', 'Combate', 'Itens', 'Diário', 'História', 'Companheiros', 'Guia rápido', 'Magias que você pode aprender'];
 let buscaAberta = { termo: '', mais: new Set() };
 
 let resultadosBusca = [];

@@ -3,7 +3,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { campo, texto } from '../nucleo/campos.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { toast } from '../interface.js';
 import {
@@ -13,6 +13,7 @@ import {
 const hoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 export function cartaoTempoLivre() {
+  if (!mostrarCartao('Guia de Xanathar', ficha.diario.tempoLivre.length)) return '';
   const itens = ficha.diario.tempoLivre.map((x, i) => {
     const a = atividadePorId(x.atividade);
     if (!a) return '';
@@ -45,6 +46,7 @@ export function cartaoTempoLivre() {
 }
 
 export function cartaoTreinamento() {
+  if (!mostrarCartao('Guia de Xanathar', ficha.diario.treinos.length)) return '';
   const itens = ficha.diario.treinos.map((x, i) => `
     <li class="diario-item${x.feito ? ' feita' : ''}">
      <div class="diario-corpo">
@@ -84,7 +86,7 @@ registrar('es-tempo-livre', (alvo) => {
   if (!x) return;
   gravar();
   document.querySelector('#escolha')?.close();
-  toast(`${atividadePorId(x.atividade).nome} registrada`, 'sucesso');
+  toast(`Atividade registrada: ${atividadePorId(x.atividade).nome}`, 'sucesso');
 });
 registrar('tl-remover', (alvo) => { ficha.diario.tempoLivre.splice(Number(alvo.dataset.i), 1); gravar(); });
 registrar('tl-complicacao', (alvo) => {

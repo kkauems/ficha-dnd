@@ -2,7 +2,7 @@
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
-import { filtrarFontes } from '../nucleo/fontes.js';
+import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { toast } from '../interface.js';
@@ -22,6 +22,7 @@ function opcoes(acao, uid, ids, atual, nome) {
 
 /** Cartão "Talentos raciais" da aba Características. */
 export function cartaoTalentos() {
+  if (!mostrarCartao('Guia de Xanathar', ficha.talentos.length)) return '';
   const itens = ficha.talentos.map((x, i) => {
     const t = talentoPorId(x.id);
     if (!t) return '';
