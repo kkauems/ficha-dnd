@@ -13,6 +13,8 @@ export const M = {
   navOriginal: '',
   folha: null, // o que a folha do mestre mostra agora
   monstros: null, // carregados só quando o mestre procura um
+  fichas: null, // fichas completas do SRD por id (data/monstros-fichas.json), também sob demanda
+  verFicha: sessionStorage.getItem('ficha-dnd:mesa-ficha') === 'completa', // a ficha do inimigo inteira ou só o resumo
   larga: false, // tela de computador (a mesa em colunas); no celular nada muda
   sel: null, // combatente escolhido na mesa do computador (vazio: quem está na vez)
   visao: sessionStorage.getItem('ficha-dnd:mesa-visao') === 'mapa' ? 'mapa' : 'cartoes', // o centro da mesa do computador

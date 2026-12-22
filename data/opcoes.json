@@ -210,7 +210,7 @@
 {"id":"foco-aprimorado","nome":"Foco Arcano Aprimorado","efeito":"+1 nas jogadas de ataque de magia (+2 no nível 10) e ignora meia cobertura. Sintonização."},
 {"id":"defesa-aprimorada","nome":"Defesa Aprimorada","efeito":"+1 na CA da armadura ou do escudo (+2 no nível 10)."},
 {"id":"arma-aprimorada","nome":"Arma Aprimorada","efeito":"+1 no ataque e no dano da arma (+2 no nível 10)."},
-{"id":"servo-homunculo","nome":"Servo Homúnculo","efeito":"De uma gema de 100 po: construto Miúdo voador, CA 13, PV 1 + INT + nível; obedece com sua ação bônus (1d4 + proficiência de energia a 9 m)."},
+{"id":"servo-homunculo","nome":"Servo Homúnculo","efeito":"De uma gema de 100 po: construto Miúdo voador, CA 13, PV 1 + INT + nível; obedece com sua ação bônus (1d4 + proficiência de força a 9 m)."},
 {"id":"afiador-mente","nome":"Afiador de Mente","efeito":"4 cargas (volta 1d4 ao amanhecer): reação e 1 carga transformam em sucesso uma falha na resistência de CON para manter a concentração."},
 {"id":"disparo-repetido","nome":"Disparo Repetido","efeito":"Arma de munição: +1 no ataque e no dano, ignora recarga e cria a própria munição. Sintonização."},
 {"id":"arma-retornavel","nome":"Arma Retornável","efeito":"Arma de arremesso: +1 no ataque e no dano e volta à mão depois do ataque."},
@@ -222,7 +222,7 @@
 {"id":"armadura-resistente","nome":"Armadura Resistente","nivel":6,"efeito":"Resistência a um tipo de dano escolhido ao infundir. Sintonização."},
 {"id":"anel-magia","nome":"Anel Recarregador de Magia","nivel":6,"efeito":"Uma vez por dia, com uma ação, recupera um espaço de magia de até 3º nível. Sintonização."},
 {"id":"elmo-alerta","nome":"Elmo da Percepção","nivel":10,"efeito":"Vantagem na iniciativa e não pode ser surpreendido, a não ser incapacitado. Sintonização."},
-{"id":"armadura-propulsao","nome":"Armadura de Propulsão Arcana","nivel":14,"efeito":"+1,5 m de deslocamento, manoplas de 1d8 de energia que podem ser arremessadas (6/18 m) e voltam; não sai contra a sua vontade e substitui membros. Sintonização."},
+{"id":"armadura-propulsao","nome":"Armadura de Propulsão Arcana","nivel":14,"efeito":"+1,5 m de deslocamento, manoplas de 1d8 de força que podem ser arremessadas (6/18 m) e voltam; não sai contra a sua vontade e substitui membros. Sintonização."},
 {"id":"rep-jarro-alquimico","nome":"Replicar: Jarro Alquímico","efeito":"Verte por dia uma quantidade de água, óleo, vinho, ácido ou outro líquido."},
 {"id":"rep-bolsa-carga","nome":"Replicar: Bolsa de Carga","efeito":"Leva até 250 kg pesando sempre 7,5 kg."},
 {"id":"rep-gorro-agua","nome":"Replicar: Gorro da Respiração Aquática","efeito":"Bolha de ar na cabeça embaixo d'água."},
@@ -242,7 +242,7 @@
 {"id":"rep-botas-saltos","nome":"Replicar: Botas de Caminhar e Saltar","nivel":10,"efeito":"Deslocamento 9 m e salto triplicado. Sintonização."},
 {"id":"rep-botas-inverno","nome":"Replicar: Botas do Inverno","nivel":10,"efeito":"Resistência a frio e anda bem na neve. Sintonização."},
 {"id":"rep-bracadeiras-arqueiro","nome":"Replicar: Braçadeiras do Arqueiro","nivel":10,"efeito":"Proficiência e +2 no dano com arcos. Sintonização."},
-{"id":"rep-broche-escudo","nome":"Replicar: Broche da Proteção Mágica","nivel":10,"efeito":"Resistência a energia e imunidade a Mísseis Mágicos. Sintonização."},
+{"id":"rep-broche-escudo","nome":"Replicar: Broche da Proteção Mágica","nivel":10,"efeito":"Resistência a dano de força e imunidade a Mísseis Mágicos. Sintonização."},
 {"id":"rep-manto-protecao","nome":"Replicar: Manto de Proteção","nivel":10,"efeito":"+1 na CA e nas resistências. Sintonização."},
 {"id":"rep-olhos-aguia","nome":"Replicar: Olhos da Águia","nivel":10,"efeito":"Vantagem em Percepção pela visão. Sintonização."},
 {"id":"rep-manoplas-ogro","nome":"Replicar: Manoplas da Força do Ogro","nivel":10,"efeito":"FOR 19. Sintonização."},
@@ -271,7 +271,7 @@
 {"id":"rep-trompa-explosao","nome":"Replicar: Trompa da Explosão","nivel":14,"efeito":"Cone de 9 m, 5d6 trovejante."},
 {"id":"rep-anel-livre","nome":"Replicar: Anel da Ação Livre","nivel":14,"efeito":"Ignora terreno difícil e paralisia mágica. Sintonização."},
 {"id":"rep-anel-protecao","nome":"Replicar: Anel de Proteção","nivel":14,"efeito":"+1 na CA e nas resistências. Sintonização."},
-{"id":"rep-anel-ariete","nome":"Replicar: Anel do Aríete","nivel":14,"efeito":"3 cargas de golpe de energia que empurra. Sintonização."}
+{"id":"rep-anel-ariete","nome":"Replicar: Anel do Aríete","nivel":14,"efeito":"3 cargas de golpe de força que empurra. Sintonização."}
 ]},
 {"id":"manobra-tecnica","nome":"Manobra da Técnica Superior","classe":"guerreiro","requer":["estilo-guerreiro","tecnica-superior"],"qtd":[[1,1]],"itens":"manobras"},
 {"id":"opcionais-barbaro","nome":"Características opcionais","classe":"barbaro","opcional":true,"fonte":"Caldeirão de Tasha","qtd":[[3,1],[7,2]],"itens":[

@@ -34,10 +34,8 @@ test('o livro desligado esconde as magias do Guia', () => {
 test('magias de subclasse que antes faltavam são encontradas', () => {
   const nomes = ['Elemental Weapon', 'Searing Smite', 'Armor of Agathys', 'Phantasmal Force', 'Dissonant Whispers', 'Pass without Trace'];
   for (const n of nomes) assert.ok(magiaPorEn.get(n.toLowerCase()), n);
-  // As magias do Caldeirão de Tasha (Summon…, Mind Sliver) entram no catálogo na etapa T5.
-  const doTasha = /^(Summon |Mind Sliver)/;
   for (const lista of Object.values(SUBCLASSES)) {
-    for (const sub of lista) for (const n of (sub.magias || []).filter((x) => !doTasha.test(x))) assert.ok(magiaPorEn.get(n.toLowerCase()), `${sub.id}: ${n}`);
+    for (const sub of lista) for (const n of sub.magias || []) assert.ok(magiaPorEn.get(n.toLowerCase()), `${sub.id}: ${n}`);
   }
   assert.equal(typeof magiasDaSubclasse, 'function');
 });
