@@ -174,3 +174,10 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
   - Rolagens na sessão (22/12/2026, ficha-v146): cada rolagem da janela vai para `rolagens/{uid}` (a mesa toda lê) ou `segredos/{uid}` (só o mestre), as 8 últimas de cada, 0,7 s depois, quando o dado para. A escolha "Quem vê" fica na janela, na bandeja e na aba Sessão; trocar na janela também muda a rolagem que está na tela. A secreta do mestre não sai do aparelho. O 20 e o 1 natural dos jogadores entram no Diário uma vez (`sess.rolagens` guarda os ids já vistos). Rolagem de uma ficha que não está na sessão não é mandada.
   - No Firebase, à mão: publicar firestore.rules e ligar o login Anônimo (Authentication › Método de login). Sem o anônimo, o jogador precisa entrar com a conta Google.
   - Testes: testes/sessao.test.js; com emulador, testes/firestore/regras.test.js (16) e testes/firestore/sessao-navegador.js (mestre e três jogadores, 16 passos, no computador e no celular).
+
+## Velocidade e tamanho (22/12/2026)
+- O app abre pelo que está guardado no aparelho (antes conferia cerca de 240 arquivos na internet a cada abertura). Versão nova em segundo plano, só o que mudou, com aviso para atualizar. `VERSAO` manual acabou: `node ferramentas/versao.js`.
+- Primeira visita: `js/antecipar.js` pede módulos e dados de uma vez.
+- Abas com muitas caixas de texto medem todas antes de mudar (`ajustarAlturas`); a busca monta o índice uma vez por abertura.
+- Medido com processador 6x mais lento e rede simulada, não em aparelho real.
+- Ficou de fora: separar o modo mestre (só pesaria na primeira visita) e a aba Magias, que ainda leva perto de 0,4 s nesse processador para desenhar 45 magias (`content-visibility` ajudaria, mas mexe na rolagem).

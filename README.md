@@ -70,7 +70,12 @@ Depois abra http://localhost:8000.
 
 ## Atualizar
 
-Ao mudar qualquer arquivo, aumente `VERSAO` em `sw.js` para os celulares baixarem a versão nova.
+Depois de mudar, criar ou apagar qualquer arquivo do app, rode `node ferramentas/versao.js` antes do commit.
+Ele atualiza em `sw.js` a marca de cada arquivo, e é por ela que os celulares sabem o que baixar.
+
+O app abre pelo que está guardado no aparelho, sem esperar a internet. A versão nova é baixada em segundo plano,
+só com os arquivos que mudaram, e vale depois que a pessoa toca no aviso ou fecha o app. Em `localhost` é o
+contrário (rede primeiro), para não atrapalhar quem está desenvolvendo.
 
 ## Dados do SRD
 

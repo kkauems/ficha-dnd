@@ -5,12 +5,32 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fichaNova } from '../js/regras.js';
 import { definirFicha } from '../js/nucleo/estado.js';
-import { semAcento, trechoBusca, procurar, GRUPOS_BUSCA } from '../js/busca/indice.js';
+import { semAcento, semAcentoRapido, trechoBusca, procurar, indiceBusca, GRUPOS_BUSCA } from '../js/busca/indice.js';
 
 test('semAcento: tira acentos e maiúsculas sem mudar o tamanho', () => {
   const t = semAcento('Ação Mágica');
   assert.equal(t.join(''), 'acao magica');
   assert.equal(t.length, 'Ação Mágica'.length);
+});
+
+test('semAcentoRapido: igual ao semAcento em todos os textos do índice', () => {
+  definirFicha(fichaNova());
+  for (const e of indiceBusca()) {
+    for (const t of [e.titulo, ...e.campos.map(([, x]) => x)]) assert.equal(semAcentoRapido(t), semAcento(t).join(''));
+  }
+  assert.equal(semAcentoRapido(null), '');
+});
+
+test('procurar: a mesma lista serve para várias buscas seguidas', () => {
+  const f = fichaNova();
+  f.diario.npcs.push({ uid: 'n1', nome: 'Bartolo', papel: 'Taverneiro', local: '', atitude: '', notas: 'Devolveu a poção' });
+  definirFicha(f);
+  const lista = indiceBusca();
+  for (const q of ['b', 'bartolo', 'pocao', 'fogo', 'cobertura', 'zzz']) {
+    const resumo = (res) => res.map((r) => [r.e.titulo, r.pontos, r.campo, r.trecho]);
+    assert.deepEqual(resumo(procurar(q, lista)), resumo(procurar(q)), q);
+  }
+  assert.match(procurar('pocao', lista).find((r) => r.e.titulo === 'Bartolo').trecho, /<mark>poção<\/mark>/);
 });
 
 test('trechoBusca: marca o termo no texto original, com acento', () => {
