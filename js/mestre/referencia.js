@@ -7,6 +7,7 @@ import { filtrarFontes } from '../nucleo/fontes.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
 import { mudou } from './dados.js';
 import { nivelMedio } from './encontros.js';
+import { irPara } from './desenho.js';
 import { anotar } from './diario.js';
 import {
   ARMADILHAS, AMBIENTES, ITENS_COMUNS, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
@@ -79,6 +80,14 @@ function cartaoItens() {
 }
 
 desenhos.referencia = () => `${cartaoArmadilhas()}${cartaoEncontros()}${cartaoItens()}`;
+
+/** Para a busca do mestre: abre a armadilha ou filtra o item na aba Tabelas. */
+export function abrirArmadilha(id) { est.armadilha = id; mostrarTabelas(); }
+export function abrirItemComum(nome) { est.buscaItem = nome; mostrarTabelas('#m-ref-itens'); }
+function mostrarTabelas(alvo) {
+  if (M.aba === 'referencia') M.ctx.render(); else irPara('referencia');
+  if (alvo) setTimeout(() => document.querySelector(alvo)?.closest('section').scrollIntoView({ block: 'start' }), 80);
+}
 
 function guardar(nome, texto, etiquetas) {
   M.camp.mundo.unshift({ uid: novoUid(), tipo: 'gancho', nome, texto, etiquetas, feita: false });

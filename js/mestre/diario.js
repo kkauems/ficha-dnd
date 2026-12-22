@@ -4,6 +4,7 @@ import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
+import { xpDaSessao } from './encontros.js';
 
 function textoWhatsApp(d) {
   const data = d.data ? new Date(`${d.data}T12:00`).toLocaleDateString('pt-BR') : '';
@@ -44,7 +45,7 @@ function abaDiario() {
     </section>`).join('')}`;
 }
 
-const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+export const hojeISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 /** A entrada de hoje no Diário da campanha; cria uma se ainda não houver. */
 export function sessaoDeHoje(criar) {
   if (!M.camp) return null;
@@ -53,6 +54,24 @@ export function sessaoDeHoje(criar) {
     d = { uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
     M.camp.diario.unshift(d);
   }
+  return d;
+}
+/**
+ * Leva a sessão planejada ao Diário e devolve o registro. Aproveita o que já for dela ou o do dia
+ * (o das notas rápidas) em vez de criar outro, e não troca nada que já foi escrito.
+ */
+export function registrarSessao(x) {
+  const livre = (data) => data && M.camp.diario.find((d) => !d.sessao && d.data === data);
+  let d = M.camp.diario.find((y) => y.sessao === x.uid) || livre(hojeISO()) || livre(x.data);
+  if (!d) {
+    d = { uid: novoUid(), data: x.data || hojeISO(), titulo: '', resumo: '', xp: '', tesouros: '' };
+    M.camp.diario.unshift(d);
+  }
+  d.sessao = x.uid;
+  x.jogada = true;
+  if (!d.titulo.trim() || /^Sessão \d+$/.test(d.titulo)) d.titulo = x.titulo || d.titulo;
+  if (!d.tesouros.trim()) d.tesouros = x.tesouros;
+  if (!d.xp.trim() && M.camp.progressao === 'xp' && xpDaSessao(x)) d.xp = String(Math.floor(xpDaSessao(x) / Math.max(1, M.camp.pjs.length)));
   return d;
 }
 /** Acrescenta uma linha ao resumo da sessão de hoje e devolve o título dela. */
@@ -67,7 +86,7 @@ export function anotar(linha) {
 desenhos.diario = abaDiario;
 
 acao('novo-diario', () => {
-  const d = { uid: novoUid(), data: new Date().toISOString().slice(0, 10), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
+  const d = { uid: novoUid(), data: hojeISO(), titulo: `Sessão ${M.camp.diario.length + 1}`, resumo: '', xp: '', tesouros: '' };
   M.camp.diario.unshift(d);
   M.abertas.add(d.uid);
   mudou();

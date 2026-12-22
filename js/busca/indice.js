@@ -94,12 +94,12 @@ function indiceBusca() {
   return L;
 }
 
-/** Procura todos os termos; título vale mais que o texto. Devolve os resultados com o trecho para mostrar. */
-export function procurar(termo) {
+/** Procura todos os termos na lista (a ficha, ou a do modo mestre); título vale mais que o texto. Devolve os resultados com o trecho para mostrar. */
+export function procurar(termo, lista = indiceBusca()) {
   const termos = semAcento(termo.trim()).join('').split(/\s+/).filter((t) => t.length > 0);
   if (!termos.length) return [];
   const res = [];
-  for (const e of indiceBusca()) {
+  for (const e of lista) {
     const tit = semAcento(`${e.titulo} ${e.alt || ''}`).join('');
     const textos = e.campos.map(([, t]) => semAcento(t).join(''));
     const tudo = `${tit} ${textos.join(' ')}`;

@@ -60,6 +60,7 @@
 
   /* ---------- conteúdo ---------- */
   main { padding: var(--e-4); }
+  #painel { column-gap: var(--e-4); } /* 12 px entre cartões, 16 px entre colunas */
   .sub-abas-fixas { margin: calc(var(--e-4) * -1) 0 0; padding: var(--e-4) 0 var(--e-2); }
 
   /* ---------- janelas: no centro, em vez de subirem de baixo ---------- */

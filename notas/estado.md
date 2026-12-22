@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v128).
+Atualizado em 22/12/2026 (versão do app: ficha-v129).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -56,6 +56,18 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Link de leitura (22/12/2026, ficha-v127): em Compartilhar, quem entrou com Google cria um link `#ver=código` que abre a ficha só para leitura, sem conta, com as páginas do PDF (js/personagens/link-nuvem.js, js/pdf/preparar.js) e botão de salvar cópia. É um retrato: só muda quando o dono toca em Atualizar. Vai sem foto e sem diário. Nuvem: `compartilhadas/{código}` = {dono, dados, nome, em}, índice em `users/{uid}/links/{código}` = {ficha, nome, em}; a janela lista também links de outras fichas (inclusive excluídas) para desligar, e apagar a conta apaga todos. Depende de publicar o firestore.rules novo no console; sem isso só este recurso avisa que falta, o resto segue igual. Regras conferidas no emulador do Firestore (36 casos).
 - Pendente: testar o login no app da tela de início do iPhone (popup em modo standalone); se falhar, plano B = Google Identity Services. Campanha do mestre não sincroniza. Ordem das fichas não sincroniza.
 
+## Modo mestre no computador (22/12/2026, ficha-v128)
+- A partir de 1024 px o modo mestre usa a tela toda; abaixo disso nada mudou (21 telas do celular iguais às da main, pixel a pixel, claro e escuro). A parte comum com a ficha (menu à esquerda, topo, janelas no centro) está em css/computador.css; a do mestre em css/mestre-computador.css, sob `body.mestre-largo` e `body.mestre-mesa`.
+- Mesa (js/mestre/mesa.js): ordem de iniciativa, grade de cartões (personagens e inimigos com retrato, CA, PV, condições), sessão em jogo, notas de hoje e a ficha de quem está na vez ou do escolhido (painel.js). Turno no topo em todas as abas. O menu mostra as 7 áreas, sem sub-abas.
+- Inimigos iguais com a mesma iniciativa são uma entrada só (entradas.js) e jogam juntos; mudar a iniciativa de um o separa. Nada novo no modelo: no celular a lista continua um a um.
+- Dano em área (area.js): marcar inimigos ou o grupo, Dano, Metade ou Cura, com Desfazer. Teclas (atalhos.js): N próximo, P voltar, A área, D campo de dano, Enter aplica, Tab ou Enter passa para a próxima iniciativa, / busca.
+- Busca do mestre (busca.js): campanha inteira, criaturas, condições, regras, magias, armadilhas e itens comuns, na mesma janela da ficha (js/busca/janela.js escolhe o índice).
+- Retrato no cartão do Grupo (retrato.js, 160 px dentro da campanha), copiado da ficha quando ela tem foto.
+- Corrigido também no celular: a nota rápida e "Jogada" criavam dois registros no mesmo dia; à noite o registro novo do Diário saía com a data do dia seguinte; inimigo novo repetia o número de outro.
+- Ganchos para a sessão ao vivo: `M.aoVivo(ref)` (PV, CA e condições nos cartões), evento `campanha-gravada`, campos `oculto` e `apelido` no combatente.
+- Próximos: mapa quadriculado (com imagem e névoa), fichas completas das criaturas, resumo da sessão no Diário.
+- Testes: testes/mestre-mesa.test.js (215 passando no total).
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 
@@ -88,4 +100,4 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 
 - Lacunas pequenas (22/12/2026, ficha-v126): (1) Cavaleiro Arcano e Trapaceiro Arcano ganham truques e magias conhecidas (tabela do terço de conjurador: truques 2/3 e 3/4 no nível 10; 3 magias no nível 3 até 13 no 20) em data/subir-nivel.json (guia de subir de nível, `novasMagias(classe, nivel, subclasse)`) e data/guia-criacao.json (guia de criação, `conjuracaoDe`/`listaDeMagias`); ambos usam a lista de mago e passam a conjurar (INT, terço) ao escolher a subclasse. A restrição de escolas (abjuração/evocação; encantamento/ilusão) não é imposta, só vale na mesa. (2) 6 itens mágicos comuns do Xanathar em data/itens-comuns.json (agora 48), conferidos em fonte pública (aidedd, wikidot); resumos próprios. (3) Variantes Espião, Cavaleiro e Pirata em data/guia-criacao.json (`variante`, mesmas perícias do original, característica própria: Servidores, Má Fama), com descrição e as sugestões de personalidade do antecedente de origem; Mercador de guilda segue de fora. De memória do livro: Servidores e Má Fama (conferir). (4) PDF: cartões "Tempo livre" e "Treinamento" na página 2 (js/pdf/extras.js), só quando a ficha tem registros. Testes: 198 passando.
 
-- Tela de computador da ficha (22/12/2026, ficha-v128): a partir de 1024 px, menu à esquerda, topo com dados, nota e busca, e janelas no centro (css/computador.css, comum ao modo mestre). Em Ações e Aventura, coluna fixa de testes à esquerda (atributos, resistências e perícias, um clique rola); a partir de 1280 px, coluna de estado à direita em todas as abas (PV, CA, condições, espaços e recursos), feita com as peças da aba Mesa (js/abas/mesa.js, js/abas/lados.js). O que está na coluna de estado sai do meio, e ela esconde espaços em Magias e recursos no Combate, para nada aparecer duas vezes. Os cartões se dividem em até três colunas quando há largura (js/ui/computador.js, contas em js/ui/colunas.js); a coluna de cada cartão não muda enquanto a aba está aberta. No Combate do computador os ataques vêm primeiro, se a pessoa não mudou a ordem. Celular conferido: 13 abas idênticas pixel a pixel às da versão anterior a 390 px. Testes: testes/computador.test.js.
+- Tela de computador da ficha (22/12/2026, ficha-v129): a partir de 1024 px, menu à esquerda, topo com dados, nota e busca, e janelas no centro (css/computador.css, comum ao modo mestre). Em Ações e Aventura, coluna fixa de testes à esquerda (atributos, resistências e perícias, um clique rola); a partir de 1280 px, coluna de estado à direita em todas as abas (PV, CA, condições, espaços e recursos), feita com as peças da aba Mesa (js/abas/mesa.js, js/abas/lados.js). O que está na coluna de estado sai do meio, e ela esconde espaços em Magias e recursos no Combate, para nada aparecer duas vezes. Os cartões se dividem em até três colunas quando há largura (js/ui/computador.js, contas em js/ui/colunas.js); a coluna de cada cartão não muda enquanto a aba está aberta. No Combate do computador os ataques vêm primeiro, se a pessoa não mudou a ordem. Celular conferido: 13 abas idênticas pixel a pixel às da versão anterior a 390 px. Testes: testes/computador.test.js.

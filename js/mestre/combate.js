@@ -5,16 +5,9 @@ import { toast, confirmar } from '../interface.js';
 import { ic } from '../icones.js';
 import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
 import { mudou } from './dados.js';
+import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entradas.js';
 
-/** Ordem da mesa: maior iniciativa primeiro; sem número vai para o fim; empate fica na ordem em que entrou. */
-export function ordenados() {
-  return [...M.camp.combate.lista].sort((a, b) => {
-    const sa = a.ini === '' ? -Infinity : a.ini;
-    const sb = b.ini === '' ? -Infinity : b.ini;
-    return sb - sa || (b.desIni - a.desIni) || a.ordem - b.ordem;
-  });
-}
-export const fora = (x) => x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0;
+export { ordenados, fora };
 
 function linhaComb(x, vez) {
   const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
@@ -88,44 +81,46 @@ const proximaOrdem = () => Math.max(0, ...M.camp.combate.lista.map((x) => x.orde
 export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '' }, qtd) {
   const cb = M.camp.combate;
   const base = nome.trim() || 'Inimigo';
-  const iguais = cb.lista.filter((x) => x.tipo === 'mon' && x.nome.replace(/ \d+$/, '') === base).length;
-  const numerar = qtd > 1 || iguais > 0;
+  const iguais = cb.lista.filter((x) => x.tipo === 'mon' && baseDoNome(x.nome) === base);
+  // Conta a partir do maior número em uso: quem saiu do combate não deixa o nome repetir.
+  const ultimo = Math.max(iguais.length, ...iguais.map((x) => Number(x.nome.slice(base.length)) || 0));
+  const numerar = qtd > 1 || iguais.length > 0;
   for (let k = 1; k <= qtd; k++) {
     cb.lista.push({
-      uid: novoUid(), tipo: 'mon', ref: '', srd, nome: numerar ? `${base} ${iguais + k}` : base, ini: '', desIni: Number(des) || 0,
+      uid: novoUid(), tipo: 'mon', ref: '', srd, nome: numerar ? `${base} ${ultimo + k}` : base, ini: '', desIni: Number(des) || 0,
       ca: String(ca ?? ''), pv: Number(pv) || 0, pvMax: Number(pv) || 0, cond: [], ordem: proximaOrdem(),
     });
   }
   toast(`${qtd > 1 ? `${qtd}× ` : ''}${base} no combate`, 'sucesso');
 }
 
-export function proximoTurno(passo) {
+/** Passa a vez. `emGrupo` (mesa do computador): inimigos iguais com a mesma iniciativa jogam juntos. */
+export function proximoTurno(passo, emGrupo = false) {
   const cb = M.camp.combate;
-  const lista = ordenados().filter((x) => !fora(x) || x.uid === cb.vez);
-  if (!lista.length) return;
-  let i = lista.findIndex((x) => x.uid === cb.vez);
+  const daVez = (x) => x.uid === cb.vez;
+  const vezes = (emGrupo ? entradas().map((e) => e.membros) : ordenados().map((x) => [x]))
+    .filter((m) => m.some((x) => !fora(x) || daVez(x)));
+  if (!vezes.length) return;
+  let i = vezes.findIndex((m) => m.some(daVez));
   if (i < 0) i = passo > 0 ? -1 : 0;
   let j = i + passo;
-  if (j >= lista.length) { j = 0; cb.rodada += 1; toast(`Rodada ${cb.rodada}`, 'info'); }
+  if (j >= vezes.length) { j = 0; cb.rodada += 1; toast(`Rodada ${cb.rodada}`, 'info'); }
   if (j < 0) {
     if (cb.rodada <= 1) return;
-    j = lista.length - 1;
+    j = vezes.length - 1;
     cb.rodada -= 1;
   }
   // Quem caiu no turno anterior não ganha a vez.
-  const alvo = lista[j];
-  if (fora(alvo) && alvo.uid !== cb.vez) return;
-  cb.vez = alvo.uid;
+  const alvo = vezes[j].find((x) => !fora(x));
+  if (alvo) cb.vez = alvo.uid;
 }
 
-function rolarIniciativas() {
-  let n = 0;
-  for (const x of M.camp.combate.lista) {
-    if (x.tipo !== 'mon' || x.ini !== '') continue;
-    x.ini = d20() + (Number(x.desIni) || 0);
-    n++;
-  }
-  if (n) toast(`Iniciativa rolada para ${n === 1 ? '1 inimigo' : `${n} inimigos`}`, 'sucesso');
+/** Rola a iniciativa dos inimigos sem número. `emGrupo`: um número só para os iguais. */
+export function rolarIniciativas(emGrupo = false, rolar = d20) {
+  const sem = M.camp.combate.lista.filter((x) => x.tipo === 'mon' && x.ini === '');
+  const grupos = emGrupo ? entradas().filter((e) => e.membros[0].tipo === 'mon' && e.ini === '').map((e) => e.membros) : sem.map((x) => [x]);
+  for (const membros of grupos) definirIniciativa(membros.map((x) => x.uid), rolar() + (Number(membros[0].desIni) || 0));
+  if (sem.length) toast(`Iniciativa rolada para ${sem.length === 1 ? '1 inimigo' : `${sem.length} inimigos`}`, 'sucesso');
 }
 function d20() {
   const v = new Uint32Array(1);
@@ -136,15 +131,16 @@ function d20() {
 desenhos.combate = abaCombate;
 
 acao('add-grupo', () => { adicionarGrupo(); mudou(); });
-acao('rolar-ini', () => { rolarIniciativas(); mudou(); });
+acao('rolar-ini', () => { rolarIniciativas(M.larga); mudou(); });
 acao('comecar', () => {
   const lista = ordenados();
+  M.sel = null;
   M.camp.combate.vez = lista[0]?.uid || null;
   M.camp.combate.rodada = 1;
   mudou();
 });
-acao('proximo', () => { proximoTurno(1); mudou(); });
-acao('voltar-turno', () => { proximoTurno(-1); mudou(); });
+acao('proximo', () => { M.sel = null; proximoTurno(1, M.larga); mudou(); });
+acao('voltar-turno', () => { M.sel = null; proximoTurno(-1, M.larga); mudou(); });
 acao('limpar-ini', () => {
   for (const x of M.camp.combate.lista) x.ini = '';
   M.camp.combate.vez = null;
@@ -154,6 +150,8 @@ acao('encerrar', async () => {
   const ok = await confirmar({ titulo: 'Encerrar o combate?', texto: 'Todos saem da lista de iniciativa e a contagem volta para a rodada 1.', botao: 'Encerrar' });
   if (!ok) return;
   M.camp.combate = { rodada: 1, vez: null, lista: [] };
+  M.sel = null;
+  M.area = null;
   mudou();
 });
 
@@ -161,8 +159,8 @@ editor((el, ev) => {
   if (!(el.dataset?.mIni && ev.type === 'change')) return false;
   const x = combPorUid(el.dataset.mIni);
   if (!x) return true;
-  const v = el.value.trim();
-  x.ini = v === '' || !Number.isFinite(Number(v)) ? '' : Math.round(Number(v));
+  // Na mesa do computador, o campo do grupo vale para todos os membros.
+  definirIniciativa(el.dataset.uids ? el.dataset.uids.split(' ') : [x.uid], el.value);
   mudou();
   return true;
 });
