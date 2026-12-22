@@ -8,8 +8,9 @@ export function salvarPrefDados(p) {
   try { localStorage.setItem(CHAVE_PREF_DADOS, JSON.stringify(p)); } catch { /* sem espaço: segue com o padrão */ }
 }
 
+/** Antes do primeiro toque na página o navegador recusa vibrar, e reclama no console. */
 export function vibrar(padrao) {
-  if (prefDados().vibrar && navigator.vibrate) {
+  if (prefDados().vibrar && navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) {
     try { navigator.vibrate(padrao); } catch { /* aparelho sem vibração */ }
   }
 }

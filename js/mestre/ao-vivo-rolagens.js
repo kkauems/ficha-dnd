@@ -4,9 +4,10 @@ import { toast } from '../interface.js';
 import { anunciar } from '../ui/anunciar.js';
 import { registrarLado } from '../dados-rolagem/mesa.js';
 import { criarMinhas } from '../sessao/minhas-rolagens.js';
-import { fraseDa, htmlRolagens, juntarRolagens, lerRolagens } from '../sessao/rolagens.js';
+import { fraseDa, juntarRolagens, lerRespostas, lerRolagens, linhaDaRolagem } from '../sessao/rolagens.js';
 import { M, acao, redesenhar } from './estado.js';
 import { anotarRolagem } from './anotar-rolagem.js';
+import { gruposDePedidos, htmlGrupo, pedidoDaqui, receberRespostas } from './ao-vivo-pedidos.js';
 
 const POUCAS = 5;
 const minhas = criarMinhas('ficha-dnd:sessao-mestre-rolagens');
@@ -48,9 +49,11 @@ export function receberRolagens(docs, secretas) {
   const primeira = !porTipo[tipo];
   porTipo[tipo] = docs.filter((d) => d.conta !== sessao.conta).map((d) => ({ conta: d.conta, nome: d.nome || 'Sem nome', secreta: secretas, r: lerRolagens(d.dados) }));
   juntar(primeira);
-  const novas = notarNovas();
-  if (!primeira && novas.length && M.camp?.id === sessao.sess.camp) {
-    const frase = novas.map((r) => `${fraseDa(r)}${r.secreta ? ' (secreta)' : ''}`).join('. ');
+  const respostas = secretas ? docs.flatMap((d) => receberRespostas(d.conta, lerRespostas(d.dados))) : [];
+  const soltas = notarNovas().filter((r) => !pedidoDaqui(r.p)); // a que responde a um pedido é avisada pela resposta
+  const frases = [...respostas, ...(primeira ? [] : soltas.map((r) => `${fraseDa(r)}${r.secreta ? ' (secreta)' : ''}`))];
+  if (frases.length && M.camp?.id === sessao.sess.camp) {
+    const frase = frases.join('. ');
     // Com a lista na tela, só o leitor de tela precisa do aviso; no mapa e nas outras abas ele aparece.
     if (document.querySelector('#mv-rolagens')) anunciar(frase); else toast(frase, 'info', { duracao: 5000 });
   }
@@ -64,14 +67,22 @@ export function esquecerRolagens() {
   lista = [];
 }
 
-/** Cartão "Rolagens" do Combate; sem rolagem nenhuma ele não ocupa a tela. */
+/** Cartão "Rolagens" do Combate: pedir teste, mandar dano ou cura, e o que saiu, com os pedidos e as respostas no meio. */
 export function cartaoRolagens() {
-  if (!sessao || M.camp?.id !== sessao.sess.camp || !lista.length) return '';
-  const mais = lista.length - POUCAS;
+  if (!sessao || M.camp?.id !== sessao.sess.camp) return '';
+  const linhas = [
+    ...lista.filter((r) => !pedidoDaqui(r.p)).map((r) => ({ hora: r.hora, html: () => linhaDaRolagem(r, { eu: sessao.conta }) })),
+    ...gruposDePedidos().map((g) => ({ hora: g.em, html: () => htmlGrupo(g) })),
+  ].sort((a, b) => b.hora - a.hora);
+  const mais = linhas.length - POUCAS;
   return `
     <section class="cartao" id="mv-rolagens">
       <h2>Rolagens</h2>
-      ${htmlRolagens(lista, { eu: sessao.conta, quantas: todas ? lista.length : POUCAS })}
+      <div class="botoes">
+        <button type="button" class="botao" data-m="vivo-pedir">Pedir teste</button>
+        <button type="button" class="botao" data-m="vivo-pv">Dano ou cura</button>
+      </div>
+      ${linhas.length ? `<ul class="sv-rolagens">${linhas.slice(0, todas ? linhas.length : POUCAS).map((x) => x.html()).join('')}</ul>` : '<p class="dica abaixo">O que os jogadores rolarem no app aparece aqui. O 20 e o 1 natural vão também para o Diário.</p>'}
       ${mais > 0 ? `<button type="button" class="link" data-m="vivo-rolagens" aria-expanded="${todas}">${todas ? 'Ver só as últimas' : `Ver mais ${mais}`}</button>` : ''}
     </section>`;
 }

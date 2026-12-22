@@ -42,14 +42,15 @@ let noCirculo = []; // personagens dentro do último círculo marcado no mapa: o
 export function marcarSo(uids) {
   const dentro = uids.map(combPorUid).filter(Boolean);
   M.area = new Set(dentro.filter((x) => x.tipo === 'mon' && !fora(x)).map((x) => x.uid));
-  noCirculo = dentro.filter((x) => x.tipo === 'pj').map((x) => x.nome);
+  noCirculo = dentro.filter((x) => x.tipo === 'pj').map((x) => ({ nome: x.nome, ref: x.ref }));
 }
 export const botaoArea = () => `<button type="button" class="botao pequeno" data-m="area-alternar" aria-pressed="${Boolean(M.area)}">Dano em área <kbd>A</kbd></button>`;
 export function htmlArea() {
   if (!M.area) return '';
   const n = M.area.size;
+  const naSessao = noCirculo.filter((x) => M.aoVivo?.(x.ref));
   const dica = n || noCirculo.length
-    ? `${n} marcado${n === 1 ? '' : 's'}. ${noCirculo.length ? `Também no círculo: ${noCirculo.map(esc).join(', ')}. ` : ''}Metade é para quem passou no teste.`
+    ? `${n} marcado${n === 1 ? '' : 's'}. ${noCirculo.length ? `Também no círculo: ${noCirculo.map((x) => esc(x.nome)).join(', ')}. ` : ''}Metade é para quem passou no teste.`
     : M.visao === 'mapa' ? 'Arraste no mapa a partir do centro da área, ou clique nas peças.' : 'Marque os inimigos aqui ou o grupo inteiro na iniciativa.';
   return `
     <div class="mm-area">
@@ -58,6 +59,7 @@ export function htmlArea() {
       <button type="button" class="botao perigo" data-m="area-aplicar" data-t="metade">Metade</button>
       <button type="button" class="botao sucesso" data-m="area-aplicar" data-t="cura">Cura</button>
       <p class="dica" aria-live="polite">${dica}</p>
+      ${naSessao.length ? `<button type="button" class="link" data-m="vivo-pv" data-refs="${naSessao.map((x) => x.ref).join(',')}">Mandar o dano a ${naSessao.map((x) => esc(x.nome)).join(', ')}</button>` : ''}
     </div>`;
 }
 

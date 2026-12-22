@@ -15,6 +15,9 @@ import { ROL } from '../sessao/rolagens-jogador.js';
 import { htmlRolagens } from '../sessao/rolagens.js';
 import { htmlQuemVe } from '../dados-rolagem/mesa.js';
 import { cartaoMapaSessao } from './sessao-mapa.js';
+import { cartaoPedidos } from './sessao-pedidos.js';
+import { pendentes } from '../sessao/pedidos-jogador.js';
+import { fraseDoPedido } from '../sessao/pedidos.js';
 import { cartaoCampanhas, cartaoConviteCampanha } from './sessao-campanhas.js';
 import { C } from '../sessao/campanhas.js';
 
@@ -75,7 +78,7 @@ function rolagens() {
   return `
     <section class="cartao">
       <h2>Rolagens</h2>
-      ${n ? htmlRolagens(ROL.lista, { eu: S.conta, rotuloSecreta: 'só o mestre vê', quantas: ROL.todas ? n : POUCAS }) : '<p class="dica">O que cada um rolar no app aparece aqui, para a mesa toda.</p>'}
+      ${n ? htmlRolagens(ROL.lista.slice(0, ROL.todas ? n : POUCAS), { eu: S.conta, rotuloSecreta: 'só o mestre vê' }) : '<p class="dica">O que cada um rolar no app aparece aqui, para a mesa toda.</p>'}
       ${n > POUCAS ? `<button type="button" class="link" data-acao="sessao-rolagens" aria-expanded="${ROL.todas}">${ROL.todas ? 'Ver só as últimas' : `Ver mais ${n - POUCAS}`}</button>` : ''}
       ${quem ? `<div class="tags rl-quem" id="sv-quem" role="group" aria-label="Quem vê as suas próximas rolagens">${quem}</div>` : ''}
     </section>`;
@@ -104,6 +107,7 @@ function sessao(chamando) {
   const minha = lerPersonagem(S.dados.ficha);
   const outra = S.dados.ficha !== ficha.id;
   return `
+    ${cartaoPedidos()}
     <section class="cartao sv-placar">
       <h2>${esc(m?.nome || S.dados.nome || 'Sessão')} <small>${esc(S.dados.codigo)}</small></h2>
       ${placar(m)}
@@ -132,11 +136,12 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.id === 'sv-codigo') { ev.preventDefault(); entrar(ev.target.value); }
 });
 
-/** Faixa acima do menu, nas outras abas: rodada e de quem é a vez. Um toque leva à sessão. */
+/** Faixa acima do menu, nas outras abas: o que o mestre pediu ou, em combate, de quem é a vez. Um toque leva à sessão. */
 export function atualizarFaixa() {
   let el = $('#sv-faixa');
   const m = S.mesa;
-  const mostrar = S.fase === 'dentro' && m?.emCombate && !Mestre.ativo() && abaAtual !== 'sessao';
+  const pedidos = S.fase === 'dentro' ? pendentes() : [];
+  const mostrar = S.fase === 'dentro' && (m?.emCombate || pedidos.length) && !Mestre.ativo() && abaAtual !== 'sessao';
   if (!mostrar) { if (el) el.hidden = true; return; }
   if (!el) {
     el = document.createElement('button');
@@ -146,9 +151,14 @@ export function atualizarFaixa() {
     el.dataset.acao = 'sessao-abrir-aba';
     document.body.append(el);
   }
+  el.hidden = false;
+  if (pedidos.length) {
+    el.classList.add('minha');
+    el.innerHTML = `<small>O mestre pede</small><b>${esc(fraseDoPedido(pedidos[0]))}${pedidos.length > 1 ? ` e mais ${pedidos.length - 1}` : ''}</b>`;
+    return;
+  }
   const minha = minhaVez(m, S.conta);
   const quem = m.lista.find((x) => x.id === m.vez);
-  el.hidden = false;
   el.classList.toggle('minha', minha === 'agora');
   el.innerHTML = `<small>Rodada ${m.rodada}</small><b>${minha === 'agora' ? 'É a sua vez' : minha === 'proximo' ? 'Você é o próximo' : quem ? `Vez de ${esc(quem.nome)}` : 'Combate'}</b>`;
 }

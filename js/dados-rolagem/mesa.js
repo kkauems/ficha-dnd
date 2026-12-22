@@ -6,6 +6,7 @@ import { $ } from '../nucleo/utilidades.js';
 /**
  * Um lado da sessão: { ativo(), segredo: quem vê a rolagem secreta ("Só o mestre"), secreta(): a escolha
  * que vale para a próxima, nova(rolagem), mudar(secreta, aDaTela): troca a escolha e, se pedido, a última rolagem }
+ * A rolagem que responde a um pedido do mestre leva `pedido` (o id) e, se ele pediu em segredo, `secreta`.
  */
 const lados = [];
 export const registrarLado = (lado) => lados.push(lado);
@@ -41,8 +42,10 @@ export function mandarRolagem(r, totais, linhas) {
   lado()?.nova({
     titulo: r.titulo, valor: totais.join(' · '), detalhe: linhas.join(' / '),
     modo: ['van', 'des', 'critico'].includes(r.modo) ? r.modo : '', natural: naturalDe(r, linhas),
+    pedido: r.pedido || '', secreta: Boolean(r.segredo),
   });
   desenharQuemVe();
+  if (r.segredo && lado()) $('#rl-quem').innerHTML = '<span class="rl-quem-rotulo">O mestre pediu em segredo: só ele vê o resultado.</span>';
 }
 
 registrar('quem-ve', (alvo) => {
