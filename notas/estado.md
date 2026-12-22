@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026 (versão do app: ficha-v141).
+Atualizado em 22/12/2026 (versão do app: ficha-v142).
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.
@@ -94,7 +94,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Falta: o mapa e a aba Sessão ainda não têm forma nem palavra para personagem, inimigo e vez com os sinais ligados (as regras estão no design system); recorte da foto só com mouse ou toque. Não houve teste com VoiceOver ou TalkBack num aparelho de verdade.
 - Testes: testes/acessibilidade.test.js.
 
-## Resumo da sessão no Diário (22/12/2026, ficha-v141)
+## Resumo da sessão no Diário (22/12/2026, ficha-v142)
 - Encerrar combate abre uma janela com o texto pronto para corrigir (inimigos, quantos caíram, rodadas, quem do grupo caiu), o saque (com o planejado da sessão a um clique) e, na campanha por XP, o XP de quem caiu. "Encerrar e anotar" leva tudo ao Diário de hoje; sem luta começada, continua a pergunta simples.
 - Modelo: cada registro do Diário tem `fatos` = [{uid, tipo: combate ou rolagem, hora, texto, xp}], à parte do resumo que o mestre escreve. O saque entra em `tesouros`; o XP de cada um é a soma dividida pelo grupo e para de mudar se alguém o trocar à mão. No combate, `quedas` guarda quem caiu (condição Inconsciente ou 0 PV ao vivo) e `derrotados` os inimigos caídos já tirados da lista.
 - "Anotar 20 natural" e "Anotar 1 natural" ficam na ficha do combatente, para o dado físico. Para as rolagens que chegarem pela sessão ao vivo: `anotarRolagem({nome, titulo, natural, total, secreta})` em js/mestre/registro.js, que só guarda 20 e 1 naturais e nunca as secretas.
