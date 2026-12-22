@@ -26,6 +26,7 @@ export function abaPericias() {
 
   return `
     <section class="cartao destaque-linha">
+      <h2>Percepção e proficiência</h2>
       <div class="numero-grande"><span data-calc="passiva"></span><small>Percepção passiva</small></div>
       <div class="numero-grande"><span data-calc="prof"></span><small>Proficiência</small></div>
     </section>
@@ -36,7 +37,8 @@ export function abaPericias() {
     </section>
     ${cartaoFerramentas()}
     <section class="cartao">
-      ${texto('proficiencias', 'Outras proficiências e idiomas', 4)}
+      <h2>Outras proficiências e idiomas</h2>
+      ${texto('proficiencias', '<span class="so-leitor">Outras proficiências e idiomas</span>', 4)}
     </section>`;
 }
 

@@ -200,3 +200,6 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 
 ## Primeiros passos (22/12/2026)
 - Tour curto e opcional (js/ui/tour.js): convite na aba Ficha em branco e botão em Mais → Ajuda. Dois caminhos (nunca joguei / já joguei). Visto fica em `ficha-dnd:tour`. Textos em en-interface.json, conferidos por testes/tour.test.js.
+
+## Cartões recolhíveis em todo o app (22/12/2026)
+- Modo mestre, colunas do computador e cartões que não tinham título (CA, iniciativa e deslocamento, entre outros) agora recolhem. Regra no design system.

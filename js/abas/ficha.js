@@ -36,6 +36,7 @@ export function abaFicha() {
     ${conviteTour()}
 
     <section class="cartao">
+      <h2>Identidade</h2>
       <div class="grade-2">
         ${campo('nome', { rotulo: 'Nome do personagem', classe: 'largo' })}
         ${selecao('racaId', [['', 'Escolha a raça'], ...filtrarFontes(RACAS, [ficha.racaId]).map((r) => [r.id, r.proprio ? `${r.nome} (própria)` : r.nome]), ['outra', 'Outra']], { rotulo: 'Raça', rerender: true })}

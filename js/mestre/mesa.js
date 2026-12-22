@@ -105,11 +105,13 @@ function cartaoGrade(vez, sel) {
       ${pjs.length ? `<div class="mm-grade">${pjs.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>`
         : M.camp.pjs.length ? `<div class="mm-grade">${M.camp.pjs.map(cartaoDoGrupo).join('')}</div>`
           : '<p class="dica">Cadastre os personagens na aba Grupo.</p>'}
-      ${mons.length ? `
+    </section>
+    ${mons.length ? `
+    <section class="cartao mm-grade-cartao">
       <h2>Inimigos ${botaoArea()}</h2>
       ${htmlArea()}
-      <div class="mm-grade inimigos">${mons.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>` : ''}
-    </section>`;
+      <div class="mm-grade inimigos">${mons.map((x) => cartaoCombatente(x, vez, sel)).join('')}</div>
+    </section>` : ''}`;
 }
 
 // ---- sessão e notas ----

@@ -90,6 +90,7 @@ export function abaCombate() {
     </section>
 
     <section class="cartao">
+      <h2>CA, iniciativa e deslocamento</h2>
       <div class="grade-3 estatisticas">
         <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
         <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa <button class="dado" data-acao="rolar" data-tipo="iniciativa" aria-label="Rolar iniciativa">${ic('dado')}</button></small></div>

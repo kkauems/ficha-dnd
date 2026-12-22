@@ -21,6 +21,7 @@ export function mesaPV(ajuste = '') {
   const estadoPV = pv.atual <= 0 ? 'critico' : pct <= 25 ? 'critico' : pct <= 50 ? 'baixo' : '';
   return `
     <section class="cartao mesa-pv ${estadoPV}" data-lado>
+      <h2>Pontos de vida</h2>
       <div class="mesa-pv-topo">
         <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
           ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}${sinalPV(pv.atual, pv.max)}</div>
@@ -61,6 +62,7 @@ export function mesaNumeros({ comTestes = true, extra = '' } = {}) {
 
   return `
     <section class="cartao" data-lado>
+      <h2>Números da mesa</h2>
       <div class="mesa-nums">
         <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small>${caEfetiva() !== caBase() ? sinal('com efeito') : ''}</div>
         <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
@@ -142,6 +144,7 @@ export function abaMesa() {
     ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 
     <section class="cartao">
+      <h2>Descanso</h2>
       <div class="botoes">
         <button class="botao" data-acao="descanso-curto">Descanso curto</button>
         <button class="botao destaque" data-acao="descanso-longo">Descanso longo</button>

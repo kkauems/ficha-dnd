@@ -1,6 +1,7 @@
 // Teclas da mesa do mestre no computador: N próximo turno (ou começar), P voltar, A dano em área,
 // M cartões ou mapa, D valor do dano, Esc sai do dano em área. No celular, nada disto se aplica.
 
+import { abrirCartaoDe } from '../ui/cartoes.js';
 import { $, M, acoes } from './estado.js';
 import { anotar } from './diario.js';
 import { mudarVisao } from './mapa.js';
@@ -27,7 +28,7 @@ document.addEventListener('keydown', (ev) => {
   if (emCampo(ev.target)) return;
   if (ev.key.toLowerCase() === 'd' && M.aba === 'combate') {
     const campo = $('#m-area-qtd') || $('#mf-qtd');
-    if (campo) { ev.preventDefault(); campo.focus(); campo.select(); }
+    if (campo) { ev.preventDefault(); abrirCartaoDe(campo); campo.focus(); campo.select(); }
     return;
   }
   const nome = acaoDaTecla(ev.key);
