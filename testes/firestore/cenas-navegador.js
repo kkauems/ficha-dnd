@@ -47,6 +47,7 @@ roteiro('cenas', async ({ mestre, jogador, admin, ok, assert }) => {
   }, [fn, arg]);
   const abrirCena = (i) => acao('acoes["cena-mapa-abrir"](null, a)', `c${i}`);
   const esperar = () => m.waitForTimeout(2500);
+  const enviar = () => acao('acoes["mapa-publicar"]()'); // o mapa só vai quando o mestre confirma
 
   await esperar();
   assert.equal(await estadoMapa(), null);
@@ -56,6 +57,7 @@ roteiro('cenas', async ({ mestre, jogador, admin, ok, assert }) => {
   await abrirCena(1);
   await acao('M.camp.combate.mapa.col = 20; M.camp.combate.mapa.lin = 20; acoes["mapa-nevoa"]({ dataset: { v: "ligar" } })');
   await acao('await acoes["encontro-combate"](null, "e1"); for (const x of M.camp.combate.lista) M.camp.combate.mapa.pecas[x.uid] = x.tipo === "pj" ? [1, 1, 1] : [15, 15, 1]; const { pintarNevoa } = await import("./js/mapa/regras.js"); pintarNevoa(M.camp.combate.mapa, [0, 0], [3, 3], true); acoes.comecar()');
+  await enviar();
   await esperar();
   let pub = await estadoMapa();
   assert.equal(pub.col, 20);
@@ -67,6 +69,9 @@ roteiro('cenas', async ({ mestre, jogador, admin, ok, assert }) => {
 
   await abrirCena(2);
   await esperar();
+  assert.equal((await estadoMapa()).col, 20, 'a cena nova foi sem confirmar');
+  await enviar();
+  await esperar();
   pub = await estadoMapa();
   assert.equal(pub.col, 60);
   assert.ok(!(await nuvem()).includes('Espreitador'), 'ao trocar de mapa, o inimigo que estava na névoa apareceu na iniciativa');
@@ -76,6 +81,7 @@ roteiro('cenas', async ({ mestre, jogador, admin, ok, assert }) => {
   ok('trocar de cena no meio do combate não revela quem estava na névoa');
 
   await abrirCena(1);
+  await enviar();
   await esperar();
   assert.equal((await estadoMapa()).col, 20);
   assert.equal(await m.evaluate(async () => (await import('./js/mestre/estado.js')).M.camp.combate.mapa.nevoa.slice(0, 4)), '1111');

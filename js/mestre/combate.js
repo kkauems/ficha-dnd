@@ -114,8 +114,8 @@ export function proximoTurno(passo, emGrupo = false) {
 
 /** Tira todos do combate. O botão Encerrar, que antes leva a luta ao Diário, fica em js/mestre/registro.js. */
 export function esvaziarCombate() {
-  const { mapa } = M.camp.combate;
-  M.camp.combate = { rodada: 1, vez: null, mapa: mapa ? { ...mapa, pecas: {} } : null, lista: [], quedas: [], derrotados: [] }; // o mapa e a névoa ficam
+  const { mapa, publicado } = M.camp.combate;
+  M.camp.combate = { rodada: 1, vez: null, mapa: mapa ? { ...mapa, pecas: {} } : null, publicado: publicado ? { ...publicado, pecas: {} } : null, lista: [], quedas: [], derrotados: [] }; // o mapa e a névoa ficam
   M.sel = null;
   M.area = null;
 }

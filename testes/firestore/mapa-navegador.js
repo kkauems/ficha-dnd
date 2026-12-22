@@ -40,8 +40,13 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   })).split(',')[1], 'base64');
   const [seletor] = await Promise.all([m.waitForEvent('filechooser'), m.click('[data-m="mapa-imagem"]')]);
   await seletor.setFiles({ name: 'mapa.png', mimeType: 'image/png', buffer: png });
+  /** O que o mestre muda no mapa só vai depois de confirmar. */
+  const enviar = () => m.locator('[data-m="mapa-publicar"]').first().click();
+  await m.locator('.mapa-envio').waitFor();
+  assert.equal(await ana.locator('.sv-mapa .mapa-fundo').count(), 0);
+  await enviar();
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-fundo')?.naturalWidth > 0);
-  ok('a imagem de fundo chega à jogadora');
+  ok('a imagem de fundo só chega à jogadora quando o mestre confirma');
 
   /** Cor da imagem publicada no ponto dado (0 a 1). */
   const cor = async (x, y) => ana.evaluate(async ([src, fx, fy]) => {
@@ -54,14 +59,17 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
 
   await m.click('[data-m="mapa-ferramenta"][data-v="nevoa"]');
   await m.locator('[data-m="mapa-nevoa"][data-v="ligar"]').first().click();
+  await enviar();
   await ana.waitForFunction(() => document.querySelectorAll('.sv-mapa .mapa-peca').length === 1);
   /** Arrasta com o mouse do mestre, de um quadrado a outro. */
   const arrastar = async (...pontos) => {
+    await m.locator('.mapa-quadro').evaluate((e) => e.scrollIntoView({ block: 'center' }));
     const q = await m.locator('.mapa-quadro').boundingBox();
     const [de, ate] = pontos.map(([x, y]) => [q.x + ((x + 0.5) * q.width) / 20, q.y + ((y + 0.5) * q.width) / 20]);
     await m.mouse.move(...de); await m.mouse.down(); await m.mouse.move(...ate, { steps: 4 }); await m.mouse.up();
   };
   await arrastar([0, 0], [8, 6]);
+  await enviar();
   await ana.locator('.sv-mapa .mapa-peca[aria-label="Goblin"]').waitFor();
   assert.equal(await ana.getByText('Ogro').count(), 0);
   assert.ok(!(await campo('estado/mapa')).includes('Ogro') && !(await campo('estado/mesa')).includes('Ogro'));
@@ -76,6 +84,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   const quando = (await admin(`salas/${sala}/imagens/mapa`)).fields.em.integerValue;
   await m.click('[data-m="mapa-ferramenta"][data-v="mover"]');
   await arrastar([2, 2], [6, 5]);
+  await enviar();
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-peca.pj').style.getPropertyValue('--x') === '6');
   assert.equal((await admin(`salas/${sala}/imagens/mapa`)).fields.em.integerValue, quando);
   ok('mover uma peça chega na hora e não manda a imagem de novo');
@@ -92,6 +101,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   const antes = await ana.locator('.sv-mapa .mapa-area').evaluate((a) => a.scrollLeft);
   assert.ok(antes > 0);
   await arrastar([6, 5], [7, 5]);
+  await enviar();
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-peca.pj').style.getPropertyValue('--x') === '7');
   await m.locator('[data-m="proximo"]').first().click();
   await ana.getByText('Vez de Goblin').first().waitFor();

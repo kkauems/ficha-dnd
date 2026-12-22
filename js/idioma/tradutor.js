@@ -48,15 +48,23 @@ export async function ligarTraducao() {
     no.childNodes.forEach(percorrer);
   }
 
-  new MutationObserver((mudancas) => {
+  const observador = new MutationObserver((mudancas) => {
     for (const m of mudancas) {
       if (m.type === 'characterData') texto(m.target);
       else if (m.type === 'attributes') atributo(m.target, m.attributeName);
       else m.addedNodes.forEach(percorrer);
     }
-  }).observe(document.documentElement, {
+  });
+  const observar = (doc) => observador.observe(doc.documentElement, {
     subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATRIBUTOS,
   });
+  observar(document);
+  // Janelas que o app abre (mapa dos jogadores) também são traduzidas.
+  globalThis.traduzirDocumento = (doc) => {
+    observar(doc);
+    percorrer(doc.head);
+    percorrer(doc.body);
+  };
 
   document.documentElement.lang = 'en';
   percorrer(document.head.querySelector('title'));

@@ -4,6 +4,7 @@ import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { M, novoId } from './estado.js';
 import { normalizarMapa } from '../mapa/regras.js';
+import { acompanhar } from '../mapa/rascunho.js';
 import { guardarMapaDaCena } from './cenas-regras.js';
 import { ehProprio, normalizarConteudo, normalizarLista } from '../proprio/formato.js';
 import { proprioPorId } from '../proprio/acervo.js';
@@ -83,6 +84,8 @@ export function normalizarCamp(c) {
       vez: cb.vez ? txt(cb.vez) : null,
       ...(cb.aVista ? { aVista: true } : {}), // inimigos à vista dos jogadores antes do combate
       mapa: mapaDaMesa(cb.mapa),
+      // O que os jogadores veem. Campanha antiga (sem o campo) começa mostrando o mapa da mesa.
+      publicado: mapaDaMesa(cb.publicado === undefined ? cb.mapa : cb.publicado),
       quedas: (Array.isArray(cb.quedas) ? cb.quedas : []).map(txt), // personagens que caíram nesta luta
       derrotados: lista(cb.derrotados).map((x) => ({ nome: txt(x.nome), xp: Number(x.xp) || 0 })), // caídos já tirados da lista
       lista: lista(cb.lista).map((x) => ({
@@ -111,8 +114,13 @@ export function gravarCamp(c) {
   if (!indice().includes(c.id)) gravar(CH_INDICE, [...indice(), c.id]);
   globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: c.id }));
 }
+const CH_NA_HORA = 'ficha-dnd:mapa-na-hora';
+/** Preferência do aparelho: mandar o mapa aos jogadores a cada mudança, sem confirmar. */
+export const envioNaHora = () => globalThis.localStorage?.getItem(CH_NA_HORA) === '1';
+export const mudarEnvioNaHora = (sim) => (sim ? localStorage.setItem(CH_NA_HORA, '1') : localStorage.removeItem(CH_NA_HORA));
 export function salvarCamp() {
   if (!M.camp) return;
+  acompanhar(M.camp.combate, envioNaHora());
   guardarMapaDaCena(M.camp);
   M.camp.proprio = monstrosUsados(M.camp);
   gravarCamp(M.camp);

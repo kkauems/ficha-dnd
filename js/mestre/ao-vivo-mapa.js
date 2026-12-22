@@ -2,6 +2,7 @@
 // A imagem só vai de novo quando ela, o tamanho ou a névoa mudam; mover peças manda só as posições.
 import { imagemPublica } from '../mapa/imagem.js';
 import { mapaAparece, montarMapa } from '../sessao/mapa.js';
+import { mapaVisto } from '../mapa/rascunho.js';
 import { M } from './estado.js';
 
 let ultimo = null; // null: ainda não publicou nada nesta conexão
@@ -18,7 +19,7 @@ export function publicarMapa(tr, q, s, ordem, contaDoCartao) {
 }
 
 async function gravar(tr, q, s, ordem, contaDoCartao) {
-  const { combate } = M.camp;
+  const combate = { ...M.camp.combate, mapa: mapaVisto(M.camp.combate) };
   if (!mapaAparece(combate, s.opcoes.mapa)) {
     if (ultimo === '') return false;
     await tr.mestre.publicarMapa(q, s, '', '');

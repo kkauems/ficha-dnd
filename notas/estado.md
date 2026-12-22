@@ -256,3 +256,8 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 
 ## Mapa em cartão próprio (22/12/2026)
 - Sem o alternador Cartões/Mapa: o mapa e os cartões aparecem juntos na Mesa (computador). "Ações dos jogadores" e dano em área ficam presos no alto do centro.
+
+## Janela dos jogadores e rascunho do mapa (22/12/2026)
+- "Janela dos jogadores" no cartão do mapa abre outra janela só com o que os jogadores veem; funciona sem sessão e sem internet (js/mestre/mapa-janela.js).
+- Mudanças no mapa ficam em rascunho até "Mostrar aos jogadores" (janela e sessão ao vivo). Regras em js/mapa/rascunho.js, teste em testes/mapa-rascunho.test.js. Movimento do jogador na própria vez entra direto, sem levar o rascunho junto.
+- Não testado: sessão ao vivo com emulador (confirmação chegando ao celular, movimento com rascunho pendente).

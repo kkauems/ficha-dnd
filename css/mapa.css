@@ -100,3 +100,20 @@ button.mapa-peca { cursor: grab; }
   .mapa-bandeja .botao { margin-left: auto; }
 }
 @media (min-width: 1680px) { .mm.amplo { grid-template-columns: minmax(0, 1fr) 400px; } }
+
+/* ---------- mudanças que os jogadores ainda não veem ---------- */
+.mapa-envio { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); padding: var(--e-2) var(--e-3); border: 1px solid var(--destaque); border-radius: var(--r-m); background: var(--cartao-2); }
+.mapa-envio { min-height: 70px; box-sizing: border-box; }
+.mapa-envio p { margin: 0; flex: 1 1 220px; font-weight: 700; }
+.mapa-envio.em-dia { border-color: var(--borda); background: none; }
+.mapa-envio.em-dia p { font-weight: 400; }
+
+/* ---------- janela dos jogadores (js/mestre/mapa-janela.js) ---------- */
+body.janela-jogadores { display: flex; flex-direction: column; gap: var(--e-2); height: 100vh; height: 100dvh; max-width: none; margin: 0; padding: var(--e-2); box-sizing: border-box; overflow: hidden; background: var(--fundo); }
+.janela-quadro { flex: 1; min-height: 0; display: flex; }
+.janela-quadro .mapa-area.leitura { flex: 1; min-width: 0; container-type: size; border: 0; }
+.janela-quadro .leitura .mapa-quadro { --c: min(100cqw / var(--col), 100cqh / var(--lin)); }
+.janela-vazia { margin: auto; color: var(--texto); font-size: var(--t-corpo); }
+.janela-barra { display: flex; justify-content: flex-end; gap: var(--e-2); }
+.janela-barra [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+:fullscreen .janela-barra { display: none; }
