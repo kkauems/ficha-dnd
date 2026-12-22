@@ -1,6 +1,7 @@
 // PV dos inimigos na mesa do computador: dano, metade e cura em um ou em vários de uma vez (dano em área),
 // com desfazer. No celular, o PV continua um a um pela janela do combatente (folha.js).
 
+import { anotar, nomeNaMesa } from './feito.js';
 import { abrirCartaoDe } from '../ui/cartoes.js';
 import { toast } from '../interface.js';
 import { $, esc, M, combPorUid, acao } from './estado.js';
@@ -26,7 +27,7 @@ export function aplicarEmVarios(uids, tipo, qtd) {
 }
 
 /** Aplica, redesenha e avisa com o botão Desfazer. */
-export function aplicarComAviso(uids, tipo, qtd) {
+export function aplicarComAviso(uids, tipo, qtd, aoDesfazer) {
   if (!uids.length || !qtd) return false;
   const r = aplicarEmVarios(uids, tipo, qtd);
   if (!r.quantos) return false;
@@ -34,7 +35,16 @@ export function aplicarComAviso(uids, tipo, qtd) {
   const valor = tipo === 'metade' ? Math.floor(qtd / 2) : qtd;
   const alvo = r.quantos === 1 ? combPorUid(uids[0]).nome : `${r.quantos} inimigos`;
   const caiu = r.cairam.length ? ` ${r.quantos === 1 ? 'Caiu.' : `${r.cairam.length === 1 ? 'Caiu' : 'Caíram'}: ${r.cairam.join(', ')}.`}` : '';
-  toast(`${valor} de ${tipo === 'cura' ? 'cura' : 'dano'} em ${alvo}.${caiu}`, 'info', { acao: { texto: 'Desfazer', aoClicar: () => { if (!M.camp) return; r.desfazer(); mudou(); } } });
+  toast(`${valor} de ${tipo === 'cura' ? 'cura' : 'dano'} em ${alvo}.${caiu}`, 'info', { acao: { texto: 'Desfazer', aoClicar: () => { if (!M.camp) return; r.desfazer(); aoDesfazer?.(); mudou(); } } });
+  return true;
+}
+
+/** O dano ou a cura que o próprio mestre aplica: vai também para a "Última ação". */
+export function aplicarAnotando(uids, tipo, qtd) {
+  const nomes = uids.map(nomeNaMesa).filter(Boolean).join(', ');
+  const valor = tipo === 'metade' ? Math.floor(qtd / 2) : qtd;
+  const tirar = anotar({ a: nomes, r: `${tipo === 'cura' ? 'Curou' : 'Dano'}: ${valor}` }, uids);
+  if (!aplicarComAviso(uids, tipo, qtd, tirar)) { tirar(); return false; }
   return true;
 }
 
@@ -52,7 +62,7 @@ export function htmlArea() {
   const naSessao = noCirculo.filter((x) => M.aoVivo?.(x.ref));
   const dica = n || noCirculo.length
     ? `${n} marcado${n === 1 ? '' : 's'}. ${noCirculo.length ? `Também no círculo: ${noCirculo.map((x) => esc(x.nome)).join(', ')}. ` : ''}Metade é para quem passou no teste.`
-    : M.visao === 'mapa' ? 'Arraste no mapa a partir do centro da área, ou clique nas peças.' : 'Marque os inimigos aqui ou o grupo inteiro na iniciativa.';
+    : M.camp.combate.mapa ? 'Arraste no mapa a partir do centro da área, ou clique nas peças e nos cartões.' : 'Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.';
   return `
     <div class="mm-area">
       <input id="m-area-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Valor do dano">
@@ -92,5 +102,5 @@ acao('area-aplicar', (alvo) => {
   const uids = [...M.area];
   noCirculo = [];
   M.area.clear(); // o valor fica no campo: dá para marcar quem passou no teste e tocar em Metade
-  aplicarComAviso(uids, alvo.dataset.t, qtd);
+  aplicarAnotando(uids, alvo.dataset.t, qtd);
 });

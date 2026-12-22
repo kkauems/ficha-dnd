@@ -8,6 +8,7 @@ import { emMetros, METROS } from '../sessao/turno.js';
 import { $, esc, M, combPorUid, pjPorUid, acao, redesenhar } from './estado.js';
 import { nomeAtr } from '../nucleo/utilidades.js';
 import { aplicarComAviso } from './area.js';
+import { anotar, nomeNaMesa } from './feito.js';
 import { notarQuedas } from './registro-texto.js';
 import { mudou, salvarCamp } from './dados.js';
 import { proximoTurno } from './combate.js';
@@ -45,7 +46,7 @@ function darPv(x, tipo, qtd, dt = '') {
     return;
   }
   const conta = naSessao(x);
-  if (conta) pedir([{ conta, nome: x.nome }], { tipo, qtd, dt });
+  if (conta) pedir([{ conta, nome: x.nome }], { tipo, qtd, dt, daAcao: true });
 }
 
 /**
@@ -63,7 +64,7 @@ export function resolver(a, tipo, valor = a.tipo === 'cura' ? a.qtd : a.dano) {
   if (a.tipo === 'cond') {
     if (!nao && x) {
       if (!x.cond.includes(a.cond)) x.cond = [...x.cond, a.cond];
-      if (x.tipo === 'pj') condicaoAoVivo(x.ref, x.nome, a.cond, true);
+      if (x.tipo === 'pj') condicaoAoVivo(x.ref, x.nome, a.cond, true, true);
       mudou();
     }
     return responder(a, nao ? 'Resistiu' : `Condição: ${nomeCond(a.cond)}`);
@@ -79,6 +80,8 @@ export function resolver(a, tipo, valor = a.tipo === 'cura' ? a.qtd : a.dano) {
 
 function responder(a, texto) {
   a.res = texto;
+  if (a.tipo === 'mover') { if (!texto.startsWith('Não')) anotar({ q: a.quem, r: texto }, [a.alvo]); }
+  else if (a.tipo !== 'fim') anotar({ q: a.quem, o: a.nome, a: nomeNaMesa(a.alvo) || a.alvoNome, r: texto }, [a.alvo]);
   sessao.guardar();
   avisar(a.conta);
 }

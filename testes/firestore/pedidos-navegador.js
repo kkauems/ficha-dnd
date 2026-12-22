@@ -76,13 +76,13 @@ roteiro('pedidos', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   ok('o dano mandado pela ficha da Lia chega só a ela e não entra de novo ao reabrir o app');
 
   if (await m.evaluate(() => innerWidth >= 1024)) {
-    await m.evaluate(async () => { const [{ M }, a] = await Promise.all([import('./js/mestre/estado.js'), import('./js/mestre/area.js')]); M.visao = 'mapa'; M.area = new Set(); a.marcarSo(['cLia']); M.ctx.render(); });
+    await m.evaluate(async () => { const [{ M }, a] = await Promise.all([import('./js/mestre/estado.js'), import('./js/mestre/area.js')]); M.area = new Set(); a.marcarSo(['cLia']); M.ctx.render(); });
     await m.fill('#m-area-qtd', '9');
     await m.getByText('Mandar o dano a Lia').click();
     assert.equal(await m.inputValue('#vp-qtd'), '9');
     assert.deepEqual(await m.locator('.mv-quanto [aria-pressed="true"]').allInnerTexts(), ['Inteiro', 'Nada']);
     await m.click('#mestre-folha .fechar-x');
-    await m.evaluate(async () => { const { M } = await import('./js/mestre/estado.js'); M.visao = 'cartoes'; M.area = null; M.ctx.render(); });
+    await m.evaluate(async () => { const { M } = await import('./js/mestre/estado.js'); M.area = null; M.ctx.render(); });
     ok('quem está no círculo do mapa já vem marcado para receber o dano');
   }
 

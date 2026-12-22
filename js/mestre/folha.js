@@ -11,7 +11,8 @@ import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { condicaoAoVivo, htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { adicionarMonstros, proximoTurno } from './combate.js';
 import { entradaDe, escolhido, fora } from './entradas.js';
-import { aplicarComAviso } from './area.js';
+import { aplicarAnotando } from './area.js';
+import { anotar, nomeNaMesa } from './feito.js';
 import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 import { listaMonstros } from './lista-monstros.js';
@@ -261,9 +262,10 @@ acao('pv-aplicar', (alvo) => {
   const campo = $('#mf-qtd').value.trim();
   const qtd = campo === '' ? 1 : Math.max(0, Math.floor(Number(campo) || 0));
   if (!qtd) return;
-  if (M.larga) { $('#mf-qtd').value = ''; return aplicarComAviso([x.uid], alvo.dataset.t, qtd); }
+  if (M.larga) { $('#mf-qtd').value = ''; return aplicarAnotando([x.uid], alvo.dataset.t, qtd); }
   x.pv = alvo.dataset.t === 'dano' ? Math.max(0, x.pv - qtd) : Math.min(x.pvMax || Infinity, x.pv + qtd);
   if (x.pv === 0 && alvo.dataset.t === 'dano') toast(`${x.nome} caiu`, 'info');
+  if (x.tipo === 'mon') anotar({ a: nomeNaMesa(x.uid), r: `${alvo.dataset.t === 'dano' ? 'Dano' : 'Curou'}: ${qtd}` }, [x.uid]);
   salvarCamp();
   M.ctx.render();
   desenharFolha();
@@ -281,6 +283,7 @@ acao('cond-alternar', (alvo) => {
   const id = alvo.dataset.id;
   x.cond = x.cond.includes(id) ? x.cond.filter((k) => k !== id) : [...x.cond, id];
   if (x.tipo === 'pj') condicaoAoVivo(x.ref, x.nome, id, x.cond.includes(id));
+  else anotar({ a: nomeNaMesa(x.uid), r: `${x.cond.includes(id) ? 'Condição' : 'Saiu a condição'}: ${CONDICOES.find((c) => c.id === id)?.nome || id}` }, [x.uid]);
   notarQuedas();
   salvarCamp();
   M.ctx.render();

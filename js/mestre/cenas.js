@@ -9,6 +9,7 @@ import { TIPOS_MUNDO, salvarCamp, mudou } from './dados.js';
 import { abrirRegistro } from './desenho.js';
 import { cenaPorUid, moverCena, abrirMapaDaCena } from './cenas-regras.js';
 import { soltarImagens } from './imagens.js';
+import { mostrarMapa } from './mapa.js';
 
 const tipoDe = (r) => TIPOS_MUNDO.find(([k]) => k === r.tipo)?.[1] || '';
 /** Nome digitado pela pessoa (fica fora da tradução), ou o texto padrão. */
@@ -155,13 +156,12 @@ acao('cena-mapa-imagem', (alvo, uid) => {
 /** Põe o mapa da cena na mesa (e, com sessão ao vivo, para os jogadores). */
 export function abrirMapa(uid) {
   if (!abrirMapaDaCena(M.camp, cenaPorUid(M.camp, uid))) return false;
-  M.visao = 'mapa';
-  sessionStorage.setItem('ficha-dnd:mesa-visao', 'mapa');
   return true;
 }
 acao('cena-mapa-abrir', (alvo, uid) => {
   if (!abrirMapa(uid)) return;
   mudou();
+  mostrarMapa();
   toast(M.larga ? 'Mapa na mesa' : 'Mapa aberto. Para ver e mexer nele, use o computador.', 'sucesso', { essencial: !M.larga });
 });
 

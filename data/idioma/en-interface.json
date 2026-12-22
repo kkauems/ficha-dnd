@@ -2641,5 +2641,8 @@
 "O movimento ainda não saiu do seu aparelho. Confira a internet.": "The move has not left your device yet. Check your connection.",
 "Não moveu: o mestre travou o movimento": "Not moved: the GM locked movement",
 "Não moveu: a vez já passou": "Not moved: the turn has passed",
-"Não moveu: o mestre desfez": "Not moved: the GM undid it"
+"Não moveu: o mestre desfez": "Not moved: the GM undid it",
+"Última ação": "Last action",
+"Ver anteriores": "See earlier",
+"Ver só a última": "See only the last"
 }

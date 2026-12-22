@@ -124,6 +124,7 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - A ação vai em `segredos/{uid}.a`; o resultado volta em `avisos/{uid}.a`. Sem mudança nas regras. Arquivos: js/sessao/acoes.js, acoes-jogador.js, js/abas/sessao-atacar.js, js/mestre/ao-vivo-acoes.js. Teste: testes/acoes-alvo.test.js e testes/firestore/ataque-navegador.js.
 - Etapa 2 (turno): cartão "Seu turno" (js/abas/sessao-turno.js; contas em js/sessao/turno.js): movimento, ação, bônus, reação, ações comuns, "Terminar turno" que o mestre confirma. Mover a peça entra direto (mestre desfaz ou trava). Teste: testes/turno.test.js e testes/firestore/turno-navegador.js.
 - Etapa 3 (magias): magia com resistência pede vários alvos e o mestre resolve um a um; conjurar magia sem ataque abre "Usar em alguém" (cura, condição, outra coisa), também no cartão do turno; espaço gasto só no conjurar. Arquivos: js/abas/sessao-magia.js, js/magias/cura.js (só curas do Livro do Jogador). Teste: testes/firestore/magia-navegador.js.
+- Cartão "Última ação" (js/sessao/feito.js, js/mestre/feito.js; guardado em `camp.feito`, vai aos jogadores no estado público). Mover sem resposta aparece pendente no mapa do jogador.
 - Faltam: magias com alvo (vários alvos, resistência, cura, condições); criaturas atacando; habilidades e registro.
 
 ## O que está quebrado
@@ -253,3 +254,6 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Colunas vazias somem no computador; no celular o turno vem antes da sessão ao vivo.
 - Falta: confirmação de ataques e "Terminar turno" (outra conversa) logo abaixo desse cartão.
 - Entrar na sessão sem código (22/12/2026): quem está na campanha vê o cartão "X está com sessão aberta" no alto da aba Sessão e da Mesa (toast nas outras abas). O app pergunta à nuvem a cada 20 s nessas abas e a cada 60 s nas outras, só quando à vista e fora de sessão (js/sessao/campanhas.js, `ronda`). O mestre avisa a campanha também quando o convite é criado com a sessão já aberta. Regras do Firestore sem mudança.
+
+## Mapa em cartão próprio (22/12/2026)
+- Sem o alternador Cartões/Mapa: o mapa e os cartões aparecem juntos na Mesa (computador). "Ações dos jogadores" e dano em área ficam presos no alto do centro.

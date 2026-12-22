@@ -1036,5 +1036,7 @@
 "Falhou": "Failed",
 "Passou: metade": "Passed: half",
 "Passou: nada": "Passed: nothing",
-"Cura": "Healing"
+"Cura": "Healing",
+"Arraste no mapa a partir do centro da área, ou clique nas peças e nos cartões.": "Drag on the map from the center of the area, or click the tokens and cards.",
+"Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.": "Mark enemies on the cards, or the whole group in the initiative list."
 }

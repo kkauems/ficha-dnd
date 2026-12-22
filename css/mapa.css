@@ -74,16 +74,15 @@ button.mapa-peca { cursor: grab; }
 
 /* ---------- ferramentas do mestre (computador) ---------- */
 @media (min-width: 1024px) {
-  .mm .mm-visao { display: inline-flex; margin: -6px 0 -6px auto; font-family: var(--fonte-ui); font-size: var(--t-corpo-p); font-weight: 600; }
-  .mm-visao button { min-height: 36px; padding: 0 var(--e-3); }
   .mm.amplo { grid-template-columns: minmax(0, 1fr) 320px; }
+  .mm.amplo.sem-ficha { grid-template-columns: minmax(0, 1fr); }
   .mm.amplo .mm-ordem { display: none; }
   .mapa-cartao { display: flex; flex-direction: column; gap: var(--e-3); min-height: 0; }
   .mapa-cartao > h2 { margin: 0; }
-  .mapa-cartao > .mm-area { position: static; margin: 0; grid-template-columns: 96px repeat(3, minmax(0, 104px)) minmax(160px, 1fr); }
-  .mapa-cartao > .mm-area .dica { grid-column: auto; }
   .mapa-cartao > .botoes { max-width: 420px; }
-  .mapa-cartao .mapa-area { flex: 1; min-height: 220px; }
+  /* O mapa é um cartão na coluna do centro: altura própria, para sobrar espaço dos cartões abaixo. */
+  .mapa-cartao .mapa-area { flex: none; height: clamp(320px, 58dvh, 760px); }
+  .mm.amplo .mapa-cartao .mapa-area { height: max(360px, calc(100dvh - var(--topo-h, 70px) - 170px)); }
   .mapa-barra { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
   .mapa-barra .dica { margin: 0; }
   .mapa-barra .campo { flex-direction: row; align-items: center; gap: var(--e-2); }

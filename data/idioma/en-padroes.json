@@ -448,5 +448,9 @@
 ["Cura \\((.*)\\)", "Healing ($1)"],
 ["Condição: (.*)", "Condition: $1"],
 ["Falhou: (\\d+) de dano\\. Caiu", "Failed: $1 damage. Down"],
-["Passou: (\\d+) de dano\\. Caiu", "Passed: $1 damage. Down"]
+["Passou: (\\d+) de dano\\. Caiu", "Passed: $1 damage. Down"],
+["Dano: (\\d+)", "Damage: $1"],
+["Curou: (\\d+)", "Healed: $1"],
+["Andou (.*) m", "Moved $1 m"],
+["Saiu a condição: (.*)", "Condition removed: $1"]
 ]
