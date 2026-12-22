@@ -158,7 +158,9 @@ async function imprimir() {
     const nome = `ficha-${(ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-')}.pdf`;
     const arquivo = new File([blob], nome, { type: 'application/pdf' });
     // O compartilhamento do iPhone só abre a partir de um toque, então o PDF pronto vira um botão.
-    toast('PDF pronto', 'sucesso', { duracao: 15000, acao: { texto: 'Abrir', aoClicar: () => entregarPDF(arquivo) } });
+    const acoes = [{ texto: 'Baixar', aoClicar: () => baixarArquivo(arquivo) }];
+    if (navigator.canShare?.({ files: [arquivo] })) acoes.unshift({ texto: 'Compartilhar', aoClicar: () => entregarPDF(arquivo) });
+    toast('PDF pronto', 'sucesso', { duracao: 15000, acoes });
   } catch (e) {
     toast(`Não consegui gerar o PDF: ${e.message}`, 'erro');
   } finally {

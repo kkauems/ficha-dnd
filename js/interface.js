@@ -45,21 +45,22 @@ document.addEventListener('close', (ev) => {
 /**
  * Mostra um aviso curto.
  * tipo: 'sucesso' | 'aviso' | 'erro' | 'info'
- * acao: { texto, aoClicar } para um botão como "Desfazer".
+ * acao: { texto, aoClicar } para um botão como "Desfazer"; acoes: lista de vários botões.
  */
-export function toast(mensagem, tipo = 'sucesso', { acao, duracao } = {}) {
+export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao } = {}) {
+  const botoes = acoes || (acao ? [acao] : []);
   const el = document.createElement('div');
   el.className = `toast toast-${tipo}`;
   el.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
   el.innerHTML = `<span class="toast-icone" aria-hidden="true">${ICONES[tipo] || ''}</span><span class="toast-texto"></span>`;
   el.querySelector('.toast-texto').textContent = mensagem;
-  if (acao) {
+  for (const a of botoes) {
     const b = document.createElement('button');
     b.className = 'toast-acao';
-    b.textContent = acao.texto;
+    b.textContent = a.texto;
     b.addEventListener('click', () => {
       fechar();
-      acao.aoClicar();
+      a.aoClicar();
     });
     el.appendChild(b);
   }
@@ -79,7 +80,7 @@ export function toast(mensagem, tipo = 'sucesso', { acao, duracao } = {}) {
     el.classList.add('saindo');
     setTimeout(() => el.remove(), reduzirMovimento() ? 0 : 200);
   }
-  const tempo = duracao ?? (acao ? 5000 : tipo === 'erro' ? 4500 : 2600);
+  const tempo = duracao ?? (botoes.length ? 5000 : tipo === 'erro' ? 4500 : 2600);
   setTimeout(fechar, tempo);
   if (tipo === 'erro' || tipo === 'aviso') navigator.vibrate?.(tipo === 'erro' ? [30, 40, 30] : 20);
   return fechar;
