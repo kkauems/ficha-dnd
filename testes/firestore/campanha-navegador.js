@@ -24,8 +24,13 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   assert.deepEqual(await admin(`salas/${sala}/fichas`), {}, 'a ficha saiu antes do sim');
   await foto(ana.p, 'convite-jogadora');
   await ana.p.click('[data-acao="campanha-aceitar"]');
-  await ana.p.getByText('Ficha de Lia. Último envio: agora há pouco').first().waitFor();
+  await ana.p.getByText('Ficha de Lia entregue ao mestre agora há pouco.').first().waitFor();
   ok('sem conta, a jogadora digita o código, vê o que o mestre vai receber e só então manda a ficha');
+
+  // Sem reabrir nem tocar em nada: a tela do mestre lê sozinha.
+  await m.locator('.mv-pessoa', { hasText: 'PV 20/20' }).waitFor({ timeout: 45000 });
+  await m.getByText('Chegou a ficha de Lia').first().waitFor();
+  ok('a ficha chega ao mestre sem reabrir o app, com aviso');
 
   const atualizar = async () => { await m.evaluate(async () => { await (await import('./js/mestre/convite.js')).atualizar(true); }); };
   await atualizar();
@@ -54,7 +59,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await login(bia.p, 'bia@exemplo.com');
   await bia.p.goto(`${APP}#campanha=${sala}.${encodeURIComponent('Mina Perdida')}`);
   await bia.p.click('[data-acao="campanha-aceitar"]');
-  await bia.p.getByText('Ficha de Thorin. Último envio').first().waitFor();
+  await bia.p.getByText('Ficha de Thorin entregue ao mestre').first().waitFor();
   const outro = await jogador('bia no computador', 'Rascunho', 5);
   await login(outro.p, 'bia@exemplo.com');
   await outro.p.waitForFunction(() => (JSON.parse(localStorage.getItem('ficha-dnd:mesas')) || []).length === 1);
