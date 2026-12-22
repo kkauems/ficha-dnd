@@ -3,6 +3,7 @@ import { toast } from '../interface.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $ } from '../nucleo/utilidades.js';
 import { abrirRolagem } from './rolagem.js';
+import { desenharQuemVe } from './mesa.js';
 
 const FACES = [4, 6, 8, 10, 12, 20, 100];
 let bandeja = { dados: {}, mod: 0 };
@@ -25,6 +26,7 @@ function desenharBandeja() {
 
 export function abrirDados() {
   desenharBandeja();
+  desenharQuemVe();
   $('#dados').showModal();
 }
 

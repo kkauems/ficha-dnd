@@ -102,7 +102,7 @@ export function lerPublico(texto) {
   const p = lerJSON(texto);
   const pessoa = (x) => ({
     id: txt(x.id, 40), conta: txt(x.conta, 128), tipo: x.tipo === 'mon' ? 'mon' : 'pj', nome: txt(x.nome) || 'Sem nome', classe: txt(x.classe, 120),
-    cond: conds(x.cond), exaustao: Math.min(6, num(x.exaustao)), estado: ESTADOS[x.estado] ? x.estado : '',
+    cond: conds(x.cond), exaustao: Math.min(6, num(x.exaustao)), estado: Object.hasOwn(ESTADOS, x.estado) ? x.estado : '',
     pv: Number.isFinite(x.pv) ? num(x.pv) : null, max: num(x.max), temp: num(x.temp),
   });
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').map(pessoa) : []);

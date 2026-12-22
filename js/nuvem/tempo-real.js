@@ -24,6 +24,18 @@ export async function apagarMinhasSalas() {
   for (const d of r.docs) await apagarSala(q, d.id, d.data().codigo);
 }
 
+const rolou = (d) => ({ conta: d.id, nome: String(d.data().nome || ''), dados: String(d.data().dados || '') });
+/** Ouve uma coleção de rolagens da sala: aoMudar([{conta, nome, dados (texto)}]). */
+const ouvirRolagens = (q, id, colecao, aoMudar, aoErro) => V.onSnapshot(V.collection(q.db, 'salas', id, colecao), (r) => aoMudar(r.docs.map(rolou)), aoErro);
+/** As últimas rolagens de quem fala. mesa: todos leem; segredos: só o mestre (e só jogador tem). Vem só o que mudou. */
+export async function gravarRolagens(q, id, nome, { mesa, segredos }) {
+  const lote = V.writeBatch(q.db);
+  const doc = (dados) => ({ nome: nome.slice(0, 100), dados, em: Date.now() });
+  if (mesa !== undefined) lote.set(sala(q, id, 'rolagens', q.uid), doc(mesa));
+  if (segredos !== undefined) lote.set(sala(q, id, 'segredos', q.uid), doc(segredos));
+  await lote.commit();
+}
+
 export const mestre = {
   /** Abre a sessão da campanha (ou volta à que já está aberta) e apaga as antigas. */
   async abrir(q, { campanha, nome }) {
@@ -78,11 +90,16 @@ export const mestre = {
     await lote.commit();
   },
   encerrar: (q, s) => apagarSala(q, s.sala, s.codigo),
-  /** aoMudar([{conta, resumo (texto), em}]) a cada mudança. Devolve a função que para de ouvir. */
-  ouvir(q, s, aoMudar, aoErro) {
-    return V.onSnapshot(V.collection(q.db, 'salas', s.sala, 'jogadores'), (r) => {
-      aoMudar(r.docs.map((d) => ({ conta: d.id, resumo: String(d.data().resumo || ''), em: Number(d.data().em) || 0 })));
-    }, aoErro);
+  /** aoGrupo([{conta, resumo (texto), em}]) e aoRolagens(lista, secretas) a cada mudança. Devolve a função que para de ouvir. */
+  ouvir(q, s, { aoGrupo, aoRolagens, aoErro }) {
+    const parar = [
+      V.onSnapshot(V.collection(q.db, 'salas', s.sala, 'jogadores'), (r) => {
+        aoGrupo(r.docs.map((d) => ({ conta: d.id, resumo: String(d.data().resumo || ''), em: Number(d.data().em) || 0 })));
+      }, aoErro),
+      ouvirRolagens(q, s.sala, 'rolagens', (l) => aoRolagens(l, false), aoErro),
+      ouvirRolagens(q, s.sala, 'segredos', (l) => aoRolagens(l, true), aoErro),
+    ];
+    return () => parar.forEach((f) => f());
   },
 };
 
@@ -104,8 +121,9 @@ export const jogador = {
       throw e;
     }
   },
-  /** aoEstado(texto, em) a cada mudança da mesa; aoMapa(texto) a cada mudança do mapa; aoSair() quando o mestre encerra ou tira a pessoa. */
-  ouvir(q, id, { aoEstado, aoMapa, aoSair, aoErro }) {
+  /** aoEstado(texto, em) a cada mudança da mesa; aoMapa(texto) a cada mudança do mapa;
+   *  aoRolagens(lista) a cada rolagem à vista da mesa; aoSair() quando o mestre encerra ou tira a pessoa. */
+  ouvir(q, id, { aoEstado, aoMapa, aoRolagens, aoSair, aoErro }) {
     let saiu = false;
     const sair = () => { if (!saiu) { saiu = true; parar.forEach((f) => f()); aoSair(); } };
     // Resposta só do cache não prova que o documento sumiu: espera a do servidor.
@@ -114,6 +132,7 @@ export const jogador = {
       V.onSnapshot(sala(q, id, 'jogadores', q.uid), { includeMetadataChanges: true }, (d) => { if (!d.exists() && !d.metadata.fromCache) sair(); }, falhou),
       V.onSnapshot(sala(q, id, 'estado', 'mesa'), (d) => { if (d.exists()) aoEstado(String(d.data().dados || ''), Number(d.data().em) || 0); }, falhou),
       V.onSnapshot(sala(q, id, 'estado', 'mapa'), (d) => { if (d.exists()) aoMapa(String(d.data().dados || '')); }, falhou),
+      ouvirRolagens(q, id, 'rolagens', aoRolagens, falhou),
     ];
     return () => parar.forEach((f) => f());
   },

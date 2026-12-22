@@ -12,6 +12,7 @@ import { ordenados } from './entradas.js';
 import { notarQuedas } from './registro-texto.js';
 import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
+import { abrirRolagens, esquecerRolagens, receberRolagens } from './ao-vivo-rolagens.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 import { anunciarSessao } from './convite.js';
 
@@ -141,16 +142,21 @@ function esquecer(msg = '') {
   parar = null;
   ultimo = '';
   esquecerMapa();
+  esquecerRolagens();
   Object.assign(AV, { fase: 'fechada', sess: null, participantes: [], recebeu: false, msg });
   guardar();
 }
 async function ligarNaNuvem() {
   const tr = await TR();
   parar?.();
+  const { sala } = AV.sess;
   AV.recebeu = false;
-  parar = tr.mestre.ouvir(q, AV.sess, receber, (e) => {
+  abrirRolagens({ sess: AV.sess, conta: q.uid, guardar, enviar: (textos) => tr.gravarRolagens(q, sala, 'Mestre', textos) });
+  parar = tr.mestre.ouvir(q, AV.sess, {
+    aoGrupo: receber,
+    aoRolagens: receberRolagens,
     // Sala apagada: a sessão foi encerrada em outro aparelho.
-    if (e.code === 'permission-denied') { esquecer('Esta sessão foi encerrada.'); redesenhar(); } else falhou(e);
+    aoErro: (e) => { if (e.code === 'permission-denied') { esquecer('Esta sessão foi encerrada.'); redesenhar(); } else falhou(e); },
   });
   AV.fase = 'aberta';
   AV.msg = '';

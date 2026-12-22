@@ -33,6 +33,22 @@
 .sv-conds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--e-1); }
 .sv-linha .sv-conds .tag { font-size: var(--t-apoio); color: var(--aviso); border-color: color-mix(in srgb, var(--aviso) 45%, var(--borda)); }
 
+/* ---------- rolagens: lista do jogador e do mestre, e "Quem vê" ---------- */
+.sv-rolagens { list-style: none; margin: 0; padding: 0; }
+.sv-rolagens li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); min-height: 48px; padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
+.sv-rolagens li:first-child { border-top: 0; }
+.sv-rolou { min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.sv-rolou small, .sv-saiu small { color: var(--suave); font-size: var(--t-apoio); }
+.sv-rolou > small:last-child { display: block; font-variant-numeric: lining-nums tabular-nums; }
+.sv-saiu { max-width: 40vw; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; text-align: right; }
+.sv-saiu b { font-family: var(--fonte-livro); font-size: var(--t-numero-p); font-variant-numeric: lining-nums tabular-nums; }
+.sv-rolagens .nat20 .sv-saiu :is(b, small:not(.sv-secreta)) { color: var(--sucesso); }
+.sv-rolagens .nat1 .sv-saiu :is(b, small:not(.sv-secreta)) { color: var(--perigo); }
+.rl-quem { align-items: center; }
+dialog .rl-quem { justify-content: center; margin: 0 0 var(--e-3); }
+.rl-quem-rotulo { color: var(--suave); font-size: var(--t-apoio); }
+.rl-quem .tag { min-height: 36px; padding: 4px 14px; }
+
 /* ---------- jogador: mapa ---------- */
 /* O dedo sobre o mapa inteiro ou sobre uma peça continua rolando a página. */
 .sv-mapa .mapa-area { max-height: 60vh; max-height: 60svh; overscroll-behavior: auto; }

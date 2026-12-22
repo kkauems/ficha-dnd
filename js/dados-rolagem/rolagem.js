@@ -11,6 +11,7 @@ import { ajustarQueda } from '../combate/vida.js';
 import { dado, rolarExpressao } from './sorteio.js';
 import { vibrar } from './preferencias.js';
 import { animarDados } from './animacao.js';
+import { mandarRolagem } from './mesa.js';
 import { anunciar } from '../ui/anunciar.js';
 
 /** Menor resultado natural que é crítico num ataque: 20, ou 19 / 18 com o Crítico Aprimorado / Superior do Campeão. */
@@ -120,6 +121,7 @@ function rolarAgora() {
     `<button type="button" class="tag todas" data-acao="rl-extra" data-uid="${x.uid}" aria-pressed="${!r.extrasOff.has(x.uid)}">${esc(sinalExpr(x.expr))} ${esc(x.nome)}</button>`).join('');
   $('#rl-extras').hidden = !(r.extras || []).length;
   consumirUmaVez(r);
+  mandarRolagem(r, totais, linhas);
   $('#rl-de-novo').hidden = r.tipo === 'morte';
   $('#rl-dano').hidden = !(r.tipo === 'd20' && (r.uid || r.danoExpr));
   $('#rl-dano').innerHTML = `${ic('dado')} ${foiCritico(r) ? 'Dano crítico' : 'Dano'}`;

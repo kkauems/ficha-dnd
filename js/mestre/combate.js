@@ -8,6 +8,7 @@ import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.j
 import { mudou } from './dados.js';
 import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entradas.js';
 import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
+import { cartaoRolagens } from './ao-vivo-rolagens.js';
 
 export { ordenados, fora };
 
@@ -52,6 +53,7 @@ function abaCombate() {
           : '<button type="button" class="botao destaque largo-2" data-m="comecar">Começar combate</button>'}
       </div>` : ''}
     </section>
+    ${cartaoRolagens()}
     <section class="cartao">
       <h2>Ordem de iniciativa ${lista.length ? `<small>${lista.length}</small>` : ''}</h2>
       ${lista.length ? `<ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>` : ''}
