@@ -60,7 +60,7 @@ export function prepararCartoes(painel, aba = abaAtual, secs = null) {
     if (!$(':scope > .h2-titulo', h2)) {
       const span = document.createElement('span');
       span.className = 'h2-titulo';
-      for (const n of [...h2.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.matches('small, button, a'))) span.appendChild(n); else break; }
+      for (const n of [...h2.childNodes]) { if (n.nodeType === 3 || (n.nodeType === 1 && !n.matches('small, button, a') && !n.querySelector('button, a'))) span.appendChild(n); else break; }
       h2.prepend(span);
     }
     const chave = `${aba}:${titulo}`;
