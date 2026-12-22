@@ -13,7 +13,7 @@ import { notarQuedas } from './registro-texto.js';
 import { abrirDiarioDeHoje, sessaoDeHoje } from './diario.js';
 import { esquecerMapa, publicarMapa } from './ao-vivo-mapa.js';
 import { abrirRolagens, esquecerRolagens, receberRolagens } from './ao-vivo-rolagens.js';
-import { abrirPedidos, esquecerPedidos } from './ao-vivo-pedidos.js';
+import { abrirPedidos, entraram, esquecerPedidos } from './ao-vivo-pedidos.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 import { anunciarSessao } from './convite.js';
 
@@ -69,6 +69,7 @@ function receber(lista) {
     if (notarQuedas() || ligou) salvarCamp();
     guardar();
   }
+  if (novos.length) entraram(novos.map((p) => p.conta));
   agendar();
   redesenhar();
 }
@@ -154,7 +155,10 @@ async function ligarNaNuvem() {
   const { sess } = AV;
   AV.recebeu = false;
   abrirRolagens({ sess: AV.sess, conta: q.uid, guardar, enviar: (textos) => tr.gravarRolagens(q, sess.sala, 'Mestre', textos) });
-  abrirPedidos({ sess, guardar, enviar: (conta, texto) => tr.mestre.avisar(q, sess, conta, texto) });
+  abrirPedidos({
+    sess, guardar, enviar: (conta, texto) => tr.mestre.avisar(q, sess, conta, texto),
+    imagem: (id, dados) => tr.mestre.mostrarImagem(q, sess, id, dados), tirarImagem: (id) => tr.mestre.tirarImagem(q, sess, id),
+  });
   parar = tr.mestre.ouvir(q, AV.sess, {
     aoGrupo: receber,
     aoRolagens: receberRolagens,

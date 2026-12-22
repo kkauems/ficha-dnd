@@ -1,18 +1,22 @@
-// Pedidos aos jogadores na sessão ao vivo: teste, dano, cura e PV temporários. Guarda o que foi pedido, manda a
-// cada um só o dele e anota as respostas. A CD fica aqui: quem compara é o aparelho do mestre.
-// As janelas de pedir ficam em pedidos-folha.js; a lista, no cartão Rolagens (ao-vivo-rolagens.js).
+// Pedidos aos jogadores na sessão ao vivo (teste, dano, cura, PV temporários, entregas) e as cartas e pistas
+// mostradas. Guarda o que foi mandado, manda a cada um só o dele e anota as respostas. A CD fica aqui: quem compara é
+// o aparelho do mestre. As janelas ficam em pedidos-folha.js e entregas-folha.js; a lista, em ao-vivo-rolagens.js.
 import { toast } from '../interface.js';
 import { detalheDoPedido, fraseDoPedido, resultadoDoPedido, textoDosPedidos } from '../sessao/pedidos.js';
 import { esc, M, novoId, acao, redesenhar } from './estado.js';
 import { salvarCamp } from './dados.js';
-import { contaDoCartao } from './ao-vivo.js';
+import { AV, contaDoCartao } from './ao-vivo.js';
 
 const GUARDADOS = 40;
-let sessao = null; // { sess (a de ao-vivo.js: pedidos = [{ id, g: grupo, conta, nome, cd, resp, fora (tirado), ...pedido }]), guardar(), enviar(conta, texto) }
+const PISTAS = 10; // o que cabe em lerPistas()
+let sessao = null; // { sess (a de ao-vivo.js: pedidos = [{ id, g: grupo, conta, nome, cd, resp, fora (tirado), ...pedido }], pistas = [{ id, t, x, img, em, para: 'todos' | [contas], vistas: [contas] }]), guardar(), enviar(conta, texto), imagem(id, dados), tirarImagem(id) }
 const esperas = new Map(); // conta → timer
 
 const pedidos = () => sessao?.sess.pedidos || [];
 export const pedidoDaqui = (id) => pedidos().some((p) => p.id === id);
+export const pistasMostradas = () => sessao?.sess.pistas || [];
+const ve = (pista, conta) => pista.para === 'todos' || pista.para.includes(conta);
+const destinos = (para) => (para === 'todos' ? AV.participantes.map((p) => p.conta) : para);
 
 export function abrirPedidos(nova) { sessao = nova; }
 export function esquecerPedidos() {
@@ -26,7 +30,7 @@ async function mandar(conta) {
   clearTimeout(esperas.get(conta));
   esperas.delete(conta);
   try {
-    await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora)));
+    await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora), pistasMostradas().filter((p) => ve(p, conta))));
     return true;
   } catch {
     toast('O pedido não chegou ao jogador. Confira a internet e tente de novo.', 'erro');
@@ -46,10 +50,40 @@ export function pedir(para, base) {
   redesenhar();
 }
 
+/** Quem acabou de entrar recebe o que já foi mostrado à mesa toda. */
+export function entraram(contas) {
+  if (pistasMostradas().some((p) => p.para === 'todos')) contas.forEach(mandar);
+}
+
+/** Mostra uma carta ou pista. para: 'todos' ou [contas]; imagem: data URL JPEG ou ''. Devolve false se não foi. */
+export async function mostrarPista(para, { t, x, imagem }) {
+  if (!sessao) return false;
+  const pista = { id: novoId(), t, x, img: Boolean(imagem), em: Date.now(), para, vistas: [] };
+  try {
+    if (imagem) await sessao.imagem(`pista-${pista.id}`, { nome: t, dados: imagem, para: para === 'todos' ? ['todos'] : para });
+  } catch {
+    toast('A imagem não foi enviada. Confira a internet e tente de novo.', 'erro');
+    return false;
+  }
+  const lista = [...pistasMostradas(), pista];
+  for (const velha of lista.slice(0, -PISTAS)) if (velha.img) sessao.tirarImagem(`pista-${velha.id}`).catch(() => {});
+  sessao.sess.pistas = lista.slice(-PISTAS);
+  sessao.guardar();
+  destinos(para).forEach(mandar);
+  redesenhar();
+  return true;
+}
+
 /** Respostas de uma pessoa: anota as que são dela. Devolve as frases das novas. */
 export function receberRespostas(conta, respostas) {
   const frases = [];
+  let viu = false;
   for (const { id, ...resp } of respostas) {
+    const pista = pistasMostradas().find((x) => x.id === id);
+    if (pista) {
+      if (ve(pista, conta) && !pista.vistas.includes(conta)) { pista.vistas.push(conta); viu = true; }
+      continue;
+    }
     const p = pedidos().find((x) => x.id === id && x.conta === conta);
     if (!p || JSON.stringify(p.resp) === JSON.stringify(resp)) continue;
     const primeira = !p.resp;
@@ -59,7 +93,7 @@ export function receberRespostas(conta, respostas) {
     const r = resultadoDoPedido(p);
     frases.push(`${p.nome}: ${fraseDoPedido(p)}, ${[p.tipo === 'teste' ? r.valor : r.texto, p.tipo === 'teste' ? r.texto : r.valor].filter(Boolean).join(' ')}`);
   }
-  if (frases.length) sessao.guardar();
+  if (frases.length || viu) sessao.guardar();
   return frases;
 }
 
@@ -117,5 +151,25 @@ acao('vivo-tirar-pedido', (alvo) => {
   for (const p of doGrupo) p.fora = true; // fica guardado para a rolagem dele não voltar como solta
   sessao.guardar();
   contas.forEach(mandar);
+  redesenhar();
+});
+
+/** Uma carta ou pista e quem já abriu, como linha da lista de rolagens. */
+export function htmlPista(p) {
+  const nomes = AV.participantes.filter((x) => ve(p, x.conta)).map((x) => ({ nome: x.resumo.nome || 'Sem nome', viu: p.vistas.includes(x.conta) }));
+  return `
+    <li class="mv-pedido">
+      <div class="mv-pedido-topo"><span><b>${esc(p.t)}</b> <small>${p.img ? 'pista com imagem' : 'pista'}</small></span>
+        <button type="button" class="icone" data-m="vivo-tirar-pista" data-id="${esc(p.id)}" aria-label="Tirar a pista: ${esc(p.t)}">✕</button></div>
+      <ul>${nomes.map((x) => `<li class="${x.viu ? 'passou' : ''}"><span>${esc(x.nome)}</span><span>${x.viu ? 'abriu' : 'não abriu'}</span></li>`).join('')}</ul>
+    </li>`;
+}
+acao('vivo-tirar-pista', (alvo) => {
+  const p = pistasMostradas().find((x) => x.id === alvo.dataset.id);
+  if (!p) return;
+  sessao.sess.pistas = pistasMostradas().filter((x) => x !== p);
+  sessao.guardar();
+  if (p.img) sessao.tirarImagem(`pista-${p.id}`).catch(() => {});
+  destinos(p.para).forEach(mandar);
   redesenhar();
 });

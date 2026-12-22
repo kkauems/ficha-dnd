@@ -15,7 +15,8 @@ import { ROL } from '../sessao/rolagens-jogador.js';
 import { htmlRolagens } from '../sessao/rolagens.js';
 import { htmlQuemVe } from '../dados-rolagem/mesa.js';
 import { cartaoMapaSessao } from './sessao-mapa.js';
-import { cartaoPedidos } from './sessao-pedidos.js';
+import { cartaoPedidos, tituloDosPedidos } from './sessao-pedidos.js';
+import { cartaoPistas } from './sessao-pistas.js';
 import { pendentes } from '../sessao/pedidos-jogador.js';
 import { fraseDoPedido } from '../sessao/pedidos.js';
 import { cartaoCampanhas, cartaoConviteCampanha } from './sessao-campanhas.js';
@@ -112,6 +113,7 @@ function sessao(chamando) {
       <h2>${esc(m?.nome || S.dados.nome || 'Sessão')} <small>${esc(S.dados.codigo)}</small></h2>
       ${placar(m)}
     </section>
+    ${cartaoPistas()}
     ${cartaoMapaSessao()}
     ${m?.lista.length ? `<section class="cartao"><h2>Ordem de iniciativa</h2><ol class="sv-lista">${m.lista.map((x) => linha(x, { vez: x.id === m.vez })).join('')}</ol></section>` : ''}
     ${rolagens()}
@@ -154,7 +156,7 @@ export function atualizarFaixa() {
   el.hidden = false;
   if (pedidos.length) {
     el.classList.add('minha');
-    el.innerHTML = `<small>O mestre pede</small><b>${esc(fraseDoPedido(pedidos[0]))}${pedidos.length > 1 ? ` e mais ${pedidos.length - 1}` : ''}</b>`;
+    el.innerHTML = `<small>${tituloDosPedidos(pedidos)}</small><b>${esc(fraseDoPedido(pedidos[0]))}${pedidos.length > 1 ? ` e mais ${pedidos.length - 1}` : ''}</b>`;
     return;
   }
   const minha = minhaVez(m, S.conta);

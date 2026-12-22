@@ -12,7 +12,7 @@ import { resumoParaMestre } from '../personagens/lista.js';
 import { lerCodigo, lerPublico, minhaVez, resumoDoJogador } from './publico.js';
 import { esquecerMapa, receberMapa } from './mapa-jogador.js';
 import { abrirRolagens, aoMudarRolagens, esquecerRolagens, receberRolagens } from './rolagens-jogador.js';
-import { aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido } from './pedidos-jogador.js';
+import { abrirPedidos, aoMudarPedidos, esquecerPedidos, receberPedidos, rolarPedido } from './pedidos-jogador.js';
 import { fraseDoPedido } from './pedidos.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 
@@ -96,14 +96,20 @@ aoMudarRolagens((novas) => {
   if (novas.length) anunciar(novas.join('. '));
 });
 
-aoMudarPedidos((novos) => {
+const frasesDe = (rotulo, lista) => (lista.length ? [`${rotulo}: ${lista.join('. ')}`] : []);
+aoMudarPedidos((novos, pistas) => {
   mudou({});
-  if (!novos.length) return;
+  if (!novos.length && !pistas.length) return;
   vibrar([60, 60, 60]);
-  const frase = `O mestre pede: ${novos.map(fraseDoPedido).join('. ')}`;
+  const entrega = (p) => p.tipo === 'item';
+  const frase = [
+    ...frasesDe('O mestre pede', novos.filter((p) => !entrega(p)).map(fraseDoPedido)),
+    ...frasesDe('O mestre entrega', novos.filter(entrega).map(fraseDoPedido)),
+    ...frasesDe('O mestre mostra', pistas.map((p) => p.t)),
+  ].join('. ');
   if (naAba()) return anunciar(frase);
   const [p] = novos;
-  const direto = novos.length === 1 && p.tipo === 'teste' && !Mestre.ativo() && ficha.id === S.dados?.ficha;
+  const direto = novos.length === 1 && !pistas.length && p.tipo === 'teste' && !Mestre.ativo() && ficha.id === S.dados?.ficha;
   toast(frase, 'aviso', { duracao: 9000, acao: direto ? { texto: 'Rolar', aoClicar: () => rolarPedido(p.id) } : { texto: 'Ver', aoClicar: abrirAba } });
 });
 function abrirAba() {
@@ -121,6 +127,7 @@ async function conectar(dados) {
   guardar(completo);
   parar?.();
   abrirRolagens({ sala: dados.sala, conta: q.uid, ficha: () => S.dados?.ficha, enviar: (nome, textos) => tr.gravarRolagens(q, dados.sala, nome, textos) });
+  abrirPedidos((id) => tr.jogador.imagem(q, dados.sala, `pista-${id}`));
   parar = tr.jogador.ouvir(q, dados.sala, {
     aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')),
     aoRolagens: receberRolagens, aoPedidos: receberPedidos, aoSair: terminou, aoErro: () => {},
