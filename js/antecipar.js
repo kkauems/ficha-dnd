@@ -43,8 +43,8 @@ if (!navigator.serviceWorker?.controller) {
     'sessao/pedidos-jogador', 'sessao/acoes-jogador', 'sessao/do-mestre', 'sessao/aviso-turno',
     'sessao/campanhas', 'ui/tela', 'abas/historia', 'abas/origens', 'abas/personalidade', 'nucleo/personalidade',
     'abas/mesa-sessao', 'abas/sessao-mapa', 'sessao/turno-jogador', 'abas/sessao-pedidos', 'abas/sessao-atacar',
-    'abas/sessao-pistas', 'abas/sessao-turno', 'abas/sessao-magia', 'magias/cura', 'abas/itens', 'abas/ajustes',
-    'idioma/cartao', 'abas/sessao', 'abas/sessao-campanhas', 'abas/ajuda', 'ui/topo', 'ui/computador',
+    'abas/sessao-pistas', 'abas/sessao-turno', 'abas/sessao-magia', 'magias/cura', 'abas/sessao-campanhas',
+    'abas/itens', 'abas/ajustes', 'idioma/cartao', 'abas/sessao', 'abas/ajuda', 'ui/topo', 'ui/computador',
     'abas/lados', 'ui/colunas', 'ui/navegacao', 'ui/editor-valor', 'ui/edicao',
   ]; // fim de MODULOS
   const DADOS = [

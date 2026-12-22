@@ -15,6 +15,7 @@ import { cartaoPedidos } from './sessao-pedidos.js';
 import { cartaoPistas } from './sessao-pistas.js';
 import { cartaoAcoesEnviadas } from './sessao-atacar.js';
 import { cartaoTurno } from './sessao-turno.js';
+import { cartaoSessaoAberta } from './sessao-campanhas.js';
 
 const POUCAS = 6; // rolagens à vista antes de "Ver mais"
 const nomeCond = (id) => CONDICOES.find((c) => c.id === id)?.nome || id;
@@ -85,7 +86,7 @@ export function vivoTopo() {
       <button type="button" class="botao largo destaque" data-acao="sessao-voltar">Tentar de novo</button>
     </section>`;
   }
-  if (S.fase !== 'dentro') return '';
+  if (S.fase !== 'dentro') return cartaoSessaoAberta();
   const m = S.mesa;
   return `
     ${cartaoPedidos()}

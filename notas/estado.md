@@ -252,3 +252,4 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Cartão do alto (js/mestre/agora.js) com o momento e a próxima ação; avisos de quem os jogadores não veem saíram da Sessão ao vivo para ele.
 - Colunas vazias somem no computador; no celular o turno vem antes da sessão ao vivo.
 - Falta: confirmação de ataques e "Terminar turno" (outra conversa) logo abaixo desse cartão.
+- Entrar na sessão sem código (22/12/2026): quem está na campanha vê o cartão "X está com sessão aberta" no alto da aba Sessão e da Mesa (toast nas outras abas). O app pergunta à nuvem a cada 20 s nessas abas e a cada 60 s nas outras, só quando à vista e fora de sessão (js/sessao/campanhas.js, `ronda`). O mestre avisa a campanha também quando o convite é criado com a sessão já aberta. Regras do Firestore sem mudança.

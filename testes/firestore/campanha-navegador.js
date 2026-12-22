@@ -72,15 +72,21 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   ok('com conta Google, o link funciona e a campanha aparece também no outro aparelho da pessoa');
 
   await m.click('nav.abas [data-id="combate"], nav.abas [data-id="sessao"]');
+  // Ana já está com o app aberto na aba Sessão: o cartão aparece e some sem reabrir nada.
+  await abaSessao(ana.p);
   await m.click('[data-m="vivo-abrir"]');
   await m.locator('.mv-codigo').waitFor();
-  await m.waitForTimeout(500);
-  await ana.p.reload();
-  await ana.p.getByText('A sessão de Mina Perdida está aberta').first().waitFor();
-  await ana.p.evaluate(async () => (await import('./js/nucleo/estado.js')).irPara('sessao'));
-  await ana.p.locator('[data-acao="campanha-sessao"]').waitFor();
+  await ana.p.getByText('Mina Perdida está com sessão aberta').waitFor({ timeout: 45000 });
   await foto(ana.p, 'campanha-sessao-aberta');
-  await ana.p.locator('.toast-acao', { hasText: 'Entrar' }).click();
+  await m.click('[data-m="vivo-encerrar"]');
+  await m.click('#cf-sim');
+  await ana.p.locator('.sv-aberta').waitFor({ state: 'detached', timeout: 45000 });
+  await m.click('[data-m="vivo-abrir"]');
+  await m.locator('.mv-codigo').waitFor();
+  await abaMesa(ana.p);
+  await ana.p.locator('.sv-aberta [data-acao="campanha-sessao"]').waitFor({ timeout: 45000 });
+  await foto(ana.p, 'campanha-sessao-mesa');
+  await ana.p.locator('.sv-aberta [data-acao="campanha-sessao"]').click();
   await ana.p.getByText('Fora de combate').first().waitFor();
   await m.locator('.mv-pessoa', { hasText: 'PV 13/20' }).waitFor();
   assert.equal(await m.locator('.mv-pessoa select').count(), 0);
