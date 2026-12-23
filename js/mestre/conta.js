@@ -84,7 +84,7 @@ async function relerAberta() {
   const { sair } = await import('./campanha.js');
   sair();
   M.ctx.render();
-  toast(`${nome} foi excluída em outro lugar`, 'info', { duracao: 6000, essencial: true });
+  toast(`${nome} foi excluída em outro aparelho`, 'info', { duracao: 6000, essencial: true });
 }
 globalThis.window?.addEventListener('storage', (ev) => { if (M.camp && ev.key === chCamp(M.camp.id)) relerAberta(); });
 

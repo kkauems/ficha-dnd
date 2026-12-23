@@ -184,7 +184,7 @@ const ARQUIVOS = {
   './js/mestre/cenas-regras.js': 'fa0ba09588',
   './js/mestre/cenas.js': '2a021c3e54',
   './js/mestre/combate.js': '74eaa3ff15',
-  './js/mestre/conta.js': '0bc0bdf8df',
+  './js/mestre/conta.js': 'c180134e7e',
   './js/mestre/convite.js': 'd65f7ab2a9',
   './js/mestre/dados.js': '4dbfdc84e1',
   './js/mestre/desenho.js': '9e70f032ea',
