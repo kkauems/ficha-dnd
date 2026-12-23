@@ -180,3 +180,9 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .mm-links .link, .mm-irmaos button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .mm-card, .mm-barra i { transition: none; } }
+
+/* Painel lateral do mestre: com lugar, fica ao lado e os cartões se apertam. */
+@media (min-width: 1280px) {
+  body.mestre-largo.com-lateral:not(.mestre-mesa) main { padding-right: 456px; }
+  body.mestre-largo #lateral { box-shadow: none; }
+}

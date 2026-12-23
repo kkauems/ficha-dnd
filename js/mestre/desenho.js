@@ -9,6 +9,7 @@ import { prepararCartoes } from '../ui/cartoes.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
 import { atualizar as lerFichas } from './convite.js';
 import { emColunasMestre, esquecerColunas } from './colunas-mestre.js';
+import { lateralMestre } from './lateral.js';
 
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
@@ -143,6 +144,7 @@ export function render(main) {
   prepararCartoes(painel, `m-${M.aba}`, $$('section.cartao', painel));
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
   $$(':scope > section.cartao', painel).forEach((sec, i) => { sec.dataset.pos = i; });
+  lateralMestre(main, painel);
   emColunasMestre(painel);
   emColunasMestre($('#m-lista-mundo', painel));
   window.scrollTo(0, rolagem);

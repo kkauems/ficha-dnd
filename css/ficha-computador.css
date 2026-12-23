@@ -93,3 +93,8 @@
 @media (min-width: 1024px) and (hover: hover) {
   .lt-atributo button:hover { background: color-mix(in srgb, var(--destaque) 12%, transparent); }
 }
+
+/* Na ficha larga o painel entra no lugar da coluna de estado, sem mexer nos cartões. */
+@media (min-width: 1280px) {
+  body.com-estado:not(.modo-mestre) #lateral { width: calc(var(--lado-dir) + var(--e-4) * 2); box-shadow: none; }
+}

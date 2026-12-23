@@ -5,6 +5,7 @@ import { confirmar, toast } from '../interface.js';
 import { $, esc, semAcento, M, acao, editor, desenhos } from './estado.js';
 import { TIPOS_MUNDO, salvarCamp, mudou } from './dados.js';
 import { emColunasMestre } from './colunas-mestre.js';
+import { lateralMestre } from './lateral.js';
 
 let filtroMundo = '';
 let buscaMundo = '';
@@ -105,6 +106,6 @@ editor((el, ev) => {
   if (ev?.type === 'change') return true; // ao sair do campo: redesenhar aqui perderia o toque num resultado
   buscaMundo = el.value;
   const lista = $('#m-lista-mundo');
-  if (lista) { lista.innerHTML = listaMundo(); emColunasMestre(lista); }
+  if (lista) { lista.innerHTML = listaMundo(); lateralMestre(lista.closest('main'), lista, false); emColunasMestre(lista); }
   return true;
 });

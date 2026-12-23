@@ -1,6 +1,7 @@
 // Tela de computador da ficha: colunas fixas dos lados (testes e estado) e cartões do meio em colunas.
 // No celular (menos de 1024 px) nada aqui age: a página é a de sempre, numa coluna só.
 import { prepararCartoes } from './cartoes.js';
+import { aplicarLateral } from './lateral.js';
 import { abaAtual, desenhar, quandoTrocarFicha } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
 import * as Mestre from '../mestre.js';
@@ -44,6 +45,15 @@ export function tirarRepetidos(painel) {
     if (ataques) painel.prepend(ataques);
   }
 }
+
+// Itens de lista que abrem no painel lateral, pelo começo do data-chave.
+const NO_PAINEL = ['magia', 'item', 'ataque', 'sua', 'carac', 'recurso', 'sessao', 'missao', 'npc', 'comp-texto', 'comp-editar'];
+const lateral = {
+  seletor: NO_PAINEL.map((p) => `details[data-chave^="${p}-"]`).join(', '),
+  ativo: () => TELA.matches && !Mestre.ativo(),
+  redesenhar: () => desenhar(),
+};
+export const lateralFicha = (main, painel) => aplicarLateral(main, painel, lateral);
 
 let colunasAtuais = 1;
 let lembranca = { chave: '', colunas: new Map() };
