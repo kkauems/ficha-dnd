@@ -155,7 +155,7 @@ acao('importar', () => {
       if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
       const c = normalizarCamp({ ...dados, id: novoId() });
       await trazerImagens(c, dados);
-      gravarCamp(c);
+      if (!gravarCamp(c)) return; // o aviso de falta de espaço já apareceu
       salvarCamp();
       entrar(c.id);
       toast(`${c.nome} importada`, 'sucesso');

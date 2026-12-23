@@ -110,9 +110,10 @@ function monstrosUsados(c) {
 }
 /** Grava a campanha e avisa quem acompanha (sessão ao vivo, conta Google). */
 export function gravarCamp(c) {
-  gravar(chCamp(c.id), c);
+  if (!gravar(chCamp(c.id), c)) return false;
   if (!indice().includes(c.id)) gravar(CH_INDICE, [...indice(), c.id]);
   globalThis.dispatchEvent?.(new CustomEvent('campanha-gravada', { detail: c.id }));
+  return true;
 }
 const CH_NA_HORA = 'ficha-dnd:mapa-na-hora';
 /** Preferência do aparelho: mandar o mapa aos jogadores a cada mudança, sem confirmar. */

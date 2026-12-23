@@ -1,9 +1,8 @@
 // Cartão "Conta" nos Ajustes e as ações de entrar, sincronizar, sair e apagar.
-import { ficha, abaAtual, desenhar, definirFicha, avisarTrocaDeFicha } from '../nucleo/estado.js';
+import { abaAtual, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc, haQuanto } from '../nucleo/utilidades.js';
 import { toast, confirmar } from '../interface.js';
-import { lerPersonagem } from '../armazenamento.js';
 import { conta, contaDisponivel, aoMudarConta, aoReceber, entrar, sair, sincronizarAgora, apagarTudo, iniciarConta } from './conta.js';
 
 const trocaDeConta = () => confirmar({
@@ -59,15 +58,10 @@ registrar('nuvem-apagar', async () => {
   if (ok && await apagarTudo()) toast('Conta e dados da nuvem apagados', 'sucesso');
 });
 
-// Redesenha os Ajustes quando o estado da conta muda, e reabre a ficha se ela chegou da nuvem.
+// Redesenha os Ajustes quando o estado da conta muda, e a tela quando chegam fichas.
 aoMudarConta(() => { if (abaAtual === 'ajustes') desenhar(); });
 aoReceber((rel) => {
-  const aberta = [...rel.baixadas, ...rel.apagadas].includes(ficha.id);
-  if (aberta) {
-    const nova = lerPersonagem(ficha.id);
-    if (nova) { definirFicha(nova); avisarTrocaDeFicha(); }
-  }
-  desenhar();
+  desenhar(); // a ficha aberta já foi relida (js/ui/outras-abas.js)
   if (rel.conflitos.length) toast('Uma ficha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000, essencial: true });
 });
 

@@ -191,7 +191,7 @@ registrar('visor-copia', async () => {
   }
   const nova = await importarJSON(blob);
   salvarAgora(ficha);
-  salvarAgora(nova);
+  if (!salvarAgora(nova)) return; // o aviso de falta de espaço já apareceu
   trocarPara(nova);
   irPara('ficha');
   toast(`Cópia de ${nova.nome || 'ficha'} salva neste aparelho`, 'sucesso');

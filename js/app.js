@@ -51,6 +51,7 @@ import './abas/equipamento-livro.js';
 import './abas/mesa.js';
 import './ui/nota-rapida.js';
 import './ui/eventos.js';
+import './ui/outras-abas.js';
 import './busca/janela.js';
 import './proprio/janela.js';
 import './proprio/editor.js';

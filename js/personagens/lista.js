@@ -152,7 +152,7 @@ async function aoEscolherArquivo(ev) {
       ({ ficha: nova, avisos } = await (await import('../importar/pdf.js')).importarPDF(arquivo));
     } else nova = await importarJSON(arquivo);
     salvarAgora(ficha);
-    salvarAgora(nova);
+    if (!salvarAgora(nova)) throw new Error('não há espaço neste aparelho.');
     if ($('#personagens').open) $('#personagens').close();
     trocarPara(nova);
     irPara('ficha');
