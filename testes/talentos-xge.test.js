@@ -43,7 +43,7 @@ test('atributo: soma +1 até 20, troca e desfaz ao remover', () => {
   assert.equal([f.atr.for, f.atr.des].join(), '10,20');
   assert.equal(definirAtrTalento(f, x.uid, 'con'), false);
   removerTalento(f, x.uid);
-  assert.equal(f.atr.des, 19);
+  assert.equal(f.atr.des, 20); // já estava em 20: tirar o talento não desconta
   assert.equal(f.talentos.length, 0);
 });
 

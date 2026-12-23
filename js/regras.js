@@ -293,7 +293,7 @@ export const RECURSOS_CLASSE = [
   { id: 'inspiracao-bardo', classe: 'bardo', nome: 'Inspiração de bardo', min: 1, max: (c, mod) => Math.max(1, mod('car')), recarga: (c) => (nv(c) >= 5 ? 'curto' : 'longo') },
   { id: 'furia', classe: 'barbaro', nome: 'Fúria', min: 1, max: (c) => { const n = nv(c); return n < 3 ? 2 : n < 6 ? 3 : n < 12 ? 4 : n < 17 ? 5 : 6; }, ilimitado: (c) => nv(c) >= 20, recarga: () => 'longo' },
   { id: 'canalizar-clerigo', classe: 'clerigo', nome: 'Canalizar Divindade', min: 2, max: (c) => (nv(c) >= 18 ? 3 : nv(c) >= 6 ? 2 : 1), recarga: () => 'curto' },
-  { id: 'forma-selvagem', classe: 'druida', nome: 'Forma Selvagem', min: 2, max: () => 2, recarga: () => 'curto' },
+  { id: 'forma-selvagem', classe: 'druida', nome: 'Forma Selvagem', min: 2, max: () => 2, ilimitado: (c) => nv(c) >= 20, recarga: () => 'curto' },
   { id: 'retomar-folego', classe: 'guerreiro', nome: 'Retomar o Fôlego', min: 1, max: () => 1, recarga: () => 'curto' },
   { id: 'surto-acao', classe: 'guerreiro', nome: 'Surto de Ação', min: 2, max: (c) => (nv(c) >= 17 ? 2 : 1), recarga: () => 'curto' },
   { id: 'indomavel', classe: 'guerreiro', nome: 'Indomável', min: 9, max: (c) => (nv(c) >= 17 ? 3 : nv(c) >= 13 ? 2 : 1), recarga: () => 'longo' },

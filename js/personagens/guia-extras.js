@@ -24,7 +24,8 @@ const degrau = (tabela, nivel) => tabela.reduce((q, [n, v]) => (nivel >= n ? v :
 /** Quantas magias a classe escolhe: { truques, magias, circulo, modo } (zeros se não há o que escolher). */
 export function limitesMagia(dadosConj, classeRegras, nivel, modConj) {
   if (!dadosConj || !classeRegras) return { truques: 0, magias: 0, circulo: 0, modo: '' };
-  const circulo = circuloMaximo({ nivel, conj: classeRegras.conj });
+  // Bruxo: acima do 5º só pela Arcana Mística, fora das magias conhecidas.
+  const circulo = Math.min(classeRegras.conj === 'pacto' ? 5 : 9, circuloMaximo({ nivel, conj: classeRegras.conj }));
   let magias = 0;
   if (circulo > 0) {
     if (dadosConj.modo === 'conhecidas') magias = dadosConj.conhecidas[nivel - 1] || 0;

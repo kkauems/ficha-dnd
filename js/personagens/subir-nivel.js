@@ -49,6 +49,7 @@ const dadoVidaFaces = (c) => Number(String(c.dv || 'd8').replace(/\D/g, '')) || 
 function pvExtraPorNivel(c) {
   const extras = [];
   if (ficha.racaId === 'anao-colina') extras.push(['Tenacidade Anã', 1]);
+  if (ficha.talentos.some((t) => t.id === 'phb-vigoroso')) extras.push(['Vigoroso', 2]);
   if (c.classe === 'feiticeiro' && (c.subclasse === 'draconica' || s?.subclasse === 'draconica')) extras.push(['Resiliência Dracônica', 1]);
   return extras;
 }
@@ -105,7 +106,7 @@ function passosDe(c) {
 
 function listasMagia(c) {
   const jaTem = new Set(ficha.magia.lista.map((m) => m.srd));
-  const { max, lista } = comNivelNovo(c, () => ({ max: circuloMaximo(c), lista: listaDaClasse(c) || c.classe }));
+  const { max, lista } = comNivelNovo(c, () => ({ max: c.conj === 'pacto' ? Math.min(5, circuloMaximo(c)) : circuloMaximo(c), lista: listaDaClasse(c) || c.classe }));
   const base = filtrarFontes(MAGIAS, []);
   return { truques: magiasDisponiveis(base, lista, max, jaTem, true), magias: magiasDisponiveis(base, lista, max, jaTem, false) };
 }
@@ -115,6 +116,7 @@ const talentoEscolhido = () => s.aum.tipo === 'talento' && (s.aum.talento || s.a
 
 /** O que falta para o Avançar liberar. */
 function faltaTexto(passo) {
+  if (passo === 'aumento' && s.aum.tipo === 'atr' && !aumentoEscolhido()) return 'Escolha os atributos ou toque em “Decidir depois”.';
   if (passo === 'pv' && ganhoPV(classePorUid(s.uid)) === null) return s.modo === 'rolar' ? 'Role o dado para continuar.' : 'Digite os PV ganhos para continuar.';
   return '';
 }
@@ -223,6 +225,8 @@ function confirmarSubida() {
   aplicarSubclasseConjuradora(c);
   c.nivel = (Number(c.nivel) || 0) + 1;
   if (aumentoEscolhido()) aplicarAumento(ficha, s.aum);
+  const vigor = ficha.talentos.find((t) => t.id === 'phb-vigoroso');
+  if (vigor?.pv) vigor.pv += 2; // o ganho deste nível já está no total
   if (s.aum.tipo === 'talento') {
     const x = s.aum.talento && adicionarTalento(ficha, s.aum.talento);
     if (x) { if (s.aum.tAtr) definirAtrTalento(ficha, x.uid, s.aum.tAtr); if (s.aum.tPericia) definirPericiaTalento(ficha, x.uid, s.aum.tPericia); }
