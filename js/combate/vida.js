@@ -108,8 +108,17 @@ function aplicarPV(tipo) {
 }
 
 /** Aplica dano, cura ou PV temporários (tipo: 'dano' | 'cura' | 'temp') e avisa o que mudou. Devolve false se não aplicou. */
-export function mudarPV(tipo, qtd) {
+export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
   const pv = ficha.pv;
+  const dono = ficha.id;
+  const copia = structuredClone({ pv: ficha.pv, morte: ficha.morte, condicoes: ficha.condicoes, concentracao: ficha.concentracao, efeitos: ficha.efeitos });
+  const desfazer = semDesfazer ? [] : [{ texto: 'Desfazer', aoClicar: () => {
+    if (ficha.id !== dono) return;
+    Object.assign(ficha, structuredClone(copia));
+    salvarAgora(ficha);
+    desenhar();
+    toast('Desfeito', 'info');
+  } }];
   const antes = pv.atual;
   const concAntes = ficha.concentracao;
   if (tipo === 'temp') {
@@ -118,7 +127,7 @@ export function mudarPV(tipo, qtd) {
     pv.temp = Math.max(pv.temp, qtd);
     salvarAgora(ficha);
     desenhar();
-    toast(pv.temp > anterior ? `${pv.temp} PV temporários` : `Já tem ${anterior} temporários (não somam)`, pv.temp > anterior ? 'sucesso' : 'aviso');
+    toast(pv.temp > anterior ? `${pv.temp} PV temporários` : `Já tem ${anterior} temporários (não somam)`, pv.temp > anterior ? 'sucesso' : 'aviso', { acoes: pv.temp > anterior ? desfazer : [] });
     return true;
   }
   if (tipo === 'dano') {
@@ -167,7 +176,7 @@ export function mudarPV(tipo, qtd) {
     salvarAgora(ficha);
     desenhar();
     destacar($('.pv-atual'), 'pulso-dano');
-    toast(avisos.join(' '), tipoToast, { acao, duracao: acao ? 9000 : undefined });
+    toast(avisos.join(' '), tipoToast, { acoes: [...(acao ? [acao] : []), ...desfazer], duracao: acao ? 9000 : 6000 });
   } else {
     if (estadoVida() === 'morto') {
       toast('O personagem está morto: cura comum não traz de volta. Limpe as marcas se foi revivido.', 'erro', { duracao: 6000 });
@@ -179,8 +188,9 @@ export function mudarPV(tipo, qtd) {
     desenhar();
     destacar($('.pv-atual'), 'pulso-cura');
     const curado = pv.atual - antes;
+    const levantar = voltou ? [{ texto: 'Levantar', aoClicar: () => { tirarCondicao('caido'); salvarAgora(ficha); desenhar(); } }] : [];
     toast(curado ? `+${curado} PV${voltou ? '. Você acorda, ainda caído.' : ''}` : 'PV já está no máximo', curado ? 'sucesso' : 'aviso',
-      voltou ? { duracao: 7000, acao: { texto: 'Levantar', aoClicar: () => { tirarCondicao('caido'); salvarAgora(ficha); desenhar(); } } } : undefined);
+      { acoes: curado ? [...levantar, ...desfazer] : levantar, duracao: voltou ? 7000 : 5000 });
   }
   navigator.vibrate?.(15);
   return true;

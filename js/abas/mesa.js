@@ -161,7 +161,8 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
     ${cartaoEstado()}
     ${cartaoEfeitos()}
 
-    ${ataques ? `<section class="cartao"><h2>Ataques</h2><ul class="mesa-ataques">${ataques}</ul></section>` : ''}
+    <section class="cartao"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
+      : '<p class="dica">Nenhum ataque ainda.</p><button type="button" class="botao largo" data-acao="escolher-arma">Arma da lista</button>'}</section>
 
     ${mesaEspacos()}
     ${cartaoFonteMagia()}

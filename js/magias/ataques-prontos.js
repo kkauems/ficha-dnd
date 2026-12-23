@@ -56,7 +56,7 @@ registrarLista('arma', (confere) => {
   let html = '';
   const grupos = [['Próprias', (a) => a.proprio], ['Armas simples', (a) => a.simples && !a.proprio], ['Armas marciais', (a) => !a.simples && !a.proprio]];
   for (const [titulo, filtro] of grupos) {
-    const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo));
+    const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo, a.id === 'bordao' ? 'Cajado' : ''));
     if (!itens.length) continue;
     html += `<li class="subtitulo"><span>${titulo}</span></li>`;
     html += itens.map((a) => itemEscolha('es-arma', a.id, a.nome,

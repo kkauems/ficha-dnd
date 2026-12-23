@@ -74,7 +74,7 @@ export function entrarNaFicha(p) {
     return { f: 'sim', v: '' };
   }
   const antes = { pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), conc: ficha.concentracao, morte: { ...ficha.morte }, cond: [...ficha.condicoes] };
-  if (!mudarPV(p.tipo, p.qtd)) return { f: 'nao', v: '' }; // morto não recebe cura
+  if (!mudarPV(p.tipo, p.qtd, { semDesfazer: true })) return { f: 'nao', v: '' }; // morto não recebe cura
   const pv = num(ficha.pv.atual) - antes.pv;
   const v = String(p.tipo === 'cura' ? pv : p.qtd);
   anotar({

@@ -32,8 +32,40 @@ HTMLDialogElement.prototype.showModal = function abrirAnimado() {
   if (!document.querySelector('dialog[open]')) rolagemAntesDaJanela = window.scrollY;
   this._devolverFoco = lembrarFoco();
   prepararAbas(this);
-  return abrirNativo.call(this);
+  abrirNativo.call(this);
+  abertas.splice(0, abertas.length, ...abertas.filter((d) => d !== this && d.open), this);
+  empilhar();
 };
+// Botão voltar do sistema: com janela aberta, fecha a janela em vez de sair do app. Uma entrada no
+// histórico enquanto houver janela; ao fechar a última pela tela, a entrada é desfeita.
+const abertas = [];
+let empilhada = false;
+let voltando = false;
+function empilhar() {
+  if (empilhada || voltando) return;
+  history.pushState({ folha: true }, '');
+  empilhada = true;
+}
+window.addEventListener('popstate', () => {
+  if (voltando) {
+    voltando = false;
+    if (document.querySelector('dialog[open]')) empilhar(); // outra janela abriu nesse meio-tempo
+    return;
+  }
+  if (!empilhada) return;
+  empilhada = false;
+  const topo = abertas.filter((d) => d.open).at(-1);
+  if (!topo) return;
+  topo.close('');
+  if (abertas.some((d) => d.open && d !== topo)) empilhar();
+});
+document.addEventListener('close', () => setTimeout(() => {
+  if (!empilhada || document.querySelector('dialog[open]')) return;
+  empilhada = false;
+  voltando = true;
+  history.back();
+}, 0), true);
+
 // Ao fechar a última janela, a página volta para onde estava antes de abrir.
 document.addEventListener('close', (ev) => {
   if (!(ev.target instanceof HTMLDialogElement) || rolagemAntesDaJanela === null) return;
