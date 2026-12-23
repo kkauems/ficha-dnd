@@ -26,9 +26,9 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   body.mestre-largo main { max-width: none; margin: 0 0 0 var(--trilho); }
   body.mestre-largo:not(.mestre-mesa) #painel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; width: 100%; max-width: 1280px; margin: 0 auto; }
   body.mestre-largo:not(.mestre-mesa) #painel > :first-child .botao.largo.destaque { width: auto; min-width: 240px; }
-  body.mestre-largo:not(.mestre-mesa) #painel > :first-child, body.mestre-largo #painel > .organizar-pagina { grid-column: 1 / -1; }
+  body.mestre-largo:not(.mestre-mesa) #painel > :first-child, body.mestre-largo #painel > .organizar-pagina, body.mestre-largo #painel .colunas { grid-column: 1 / -1; }
   body.mestre-largo #painel > .m-lista { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; gap: var(--e-4); }
-  body.mestre-largo #painel > .cartao { margin: 0; }
+  body.mestre-largo #painel > .cartao, body.mestre-largo #painel .coluna > .cartao { margin: 0; max-width: none; }
 
   /* ---------- Mesa: três colunas, cada uma com a sua rolagem ---------- */
   body.mestre-mesa { overflow: hidden; padding-bottom: 0; }
@@ -180,3 +180,9 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .mm-links .link, .mm-irmaos button { min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) { .mm-card, .mm-barra i { transition: none; } }
+
+/* Painel lateral do mestre: com lugar, fica ao lado e os cartões se apertam. */
+@media (min-width: 1280px) {
+  body.mestre-largo.com-lateral:not(.mestre-mesa) main { padding-right: 456px; }
+  body.mestre-largo #lateral { box-shadow: none; }
+}
