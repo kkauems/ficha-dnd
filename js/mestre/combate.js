@@ -6,7 +6,7 @@ import { ic } from '../icones.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
 import { mudou } from './dados.js';
-import { ordenados, fora, entradas, baseDoNome, definirIniciativa } from './entradas.js';
+import { ordenados, fora, entradas, entradaDe, baseDoNome, definirIniciativa } from './entradas.js';
 import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { cartaoRoteiro } from './roteiro.js';
@@ -110,6 +110,17 @@ export function proximoTurno(passo, emGrupo = false) {
   // Quem caiu no turno anterior não ganha a vez.
   const alvo = vezes[j].find((x) => !fora(x));
   if (alvo) cb.vez = alvo.uid;
+}
+
+/** Tira um combatente; se era a vez dele, passa antes (senão o combate voltaria à rodada 1). */
+export function tirarDoCombate(uid, emGrupo = false) {
+  const cb = M.camp.combate;
+  // Na mesa do computador, a vez continua com o grupo se ainda houver alguém dele de pé.
+  const irmao = emGrupo && cb.vez === uid && entradaDe(uid).membros.find((x) => x.uid !== uid && !fora(x));
+  if (irmao) cb.vez = irmao.uid;
+  else if (cb.vez === uid) proximoTurno(1, emGrupo);
+  cb.lista = cb.lista.filter((x) => x.uid !== uid);
+  if (cb.vez === uid) cb.vez = null;
 }
 
 /** Tira todos do combate. O botão Encerrar, que antes leva a luta ao Diário, fica em js/mestre/registro.js. */

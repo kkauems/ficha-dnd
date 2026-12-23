@@ -4,6 +4,7 @@ import { toast, confirmar } from '../interface.js';
 import { $, esc, M, pjPorUid, acao, editor, desenhos } from './estado.js';
 import { pjNovo, salvarCamp, mudou } from './dados.js';
 import { abrirFolha, fecharFolha } from './folha.js';
+import { tirarDoCombate } from './combate.js';
 import { copiarFoto } from './retrato.js';
 import { statDaFicha } from './ficha-jogador.js';
 import { cartaoConvite, botaoVerFicha } from './cartao-convite.js';
@@ -87,7 +88,7 @@ acao('excluir-pj', async (alvo, uid) => {
   const ok = await confirmar({ titulo: `Tirar ${p?.nome || 'este personagem'} do grupo?`, texto: 'Só o cartão do modo mestre é apagado. A ficha do jogador não muda.', botao: 'Tirar' });
   if (!ok) return;
   M.camp.pjs = M.camp.pjs.filter((x) => x.uid !== uid);
-  M.camp.combate.lista = M.camp.combate.lista.filter((x) => x.ref !== uid);
+  for (const x of M.camp.combate.lista.filter((c) => c.ref === uid)) tirarDoCombate(x.uid, M.larga);
   mudou();
 });
 acao('pj-local', () => abrirFolha({ tipo: 'pj-local' }));

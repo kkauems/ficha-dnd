@@ -9,8 +9,8 @@ import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { condicaoAoVivo, htmlPvDoJogador } from './ao-vivo-pedidos.js';
-import { adicionarMonstros, proximoTurno } from './combate.js';
-import { entradaDe, escolhido, fora } from './entradas.js';
+import { adicionarMonstros, tirarDoCombate } from './combate.js';
+import { escolhido, fora } from './entradas.js';
 import { aplicarAnotando } from './area.js';
 import { anotar, nomeNaMesa } from './feito.js';
 import { notarDerrotado, notarQuedas } from './registro-texto.js';
@@ -247,14 +247,9 @@ acao('monstro-mao', () => {
 acao('tirar', (alvo, uid) => {
   const cb = M.camp.combate;
   notarDerrotado(combPorUid(uid));
-  // Na mesa do computador, a vez continua com o grupo se ainda houver alguém dele de pé.
-  const irmao = M.larga && cb.vez === uid && entradaDe(uid).membros.find((x) => x.uid !== uid && !fora(x));
-  if (irmao) cb.vez = irmao.uid;
-  else if (cb.vez === uid) proximoTurno(1, M.larga);
+  tirarDoCombate(uid, M.larga);
   if (M.sel === uid) M.sel = null;
   M.area?.delete(uid);
-  cb.lista = cb.lista.filter((x) => x.uid !== uid);
-  if (cb.vez === uid) cb.vez = null;
   if (M.folha?.uid === uid) fecharFolha();
   mudou();
 });
