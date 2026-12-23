@@ -37,7 +37,7 @@ export function resumoDoJogador(ficha, base) {
   return {
     ...base,
     pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), cond: conds(ficha.condicoes),
-    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao), morto: ficha.morte?.falhas >= 3,
+    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao), morto: ficha.morte?.falhas >= 3 || ficha.exaustao >= 6,
   };
 }
 /** Lê um resumo recebido. Vem do aparelho de outra pessoa: nada entra sem conferir. */

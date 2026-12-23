@@ -16,7 +16,7 @@ if (!navigator.serviceWorker?.controller) {
     'nucleo/origem', 'abas/caracteristicas', 'abas/escolhas', 'abas/habilidades-lista', 'magias/lista',
     'abas/habilidades-usos', 'combate/recursos', 'abas/talentos', 'nucleo/talentos', 'abas/companheiros',
     'nucleo/criaturas', 'combate/efeitos-ativos', 'dados-rolagem/manual', 'dados-rolagem/preferencias',
-    'dados-rolagem/sorteio', 'dados-rolagem/rolagem', 'combate/efeitos-rolagem', 'combate/vida',
+    'dados-rolagem/sorteio', 'combate/vida', 'dados-rolagem/rolagem', 'combate/efeitos-rolagem',
     'dados-rolagem/animacao', 'dados-rolagem/mesa', 'ui/listas', 'abas/ajudante', 'nucleo/ajudantes',
     'magias/ataques-prontos', 'mestre/entradas', 'mestre/folha', 'mestre/encontros', 'mestre/cartao-sessao',
     'nuvem/config', 'nuvem/conta', 'nuvem/firebase', 'nuvem/sincronia', 'mestre/mapa-envio', 'mestre/imagens',

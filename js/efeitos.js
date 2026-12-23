@@ -163,7 +163,7 @@ export function deslocComEfeitos(texto, cats) {
   if (!m) return t;
   let v = Number(m[1].replace(',', '.'));
   for (const c of cats) if (c.desloc) v += c.desloc;
-  for (const c of cats) if (c.deslocX) v *= c.deslocX;
+  for (const c of cats) if (c.deslocX !== undefined) v *= c.deslocX;
   const fmt = (Math.round(v * 10) / 10).toString().replace('.', ',');
   return t.replace(m[1], fmt);
 }

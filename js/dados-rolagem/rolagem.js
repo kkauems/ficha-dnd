@@ -216,6 +216,7 @@ function marcarMorte(n) {
     texto = '1 natural: contam duas falhas.';
   } else if (n >= 10) {
     m.sucessos = Math.min(3, m.sucessos + 1);
+    if (m.sucessos >= 3) m.falhas = 0;
     texto = m.sucessos >= 3 ? 'Sucesso. Três sucessos: você está estável.' : `Sucesso (${m.sucessos} de 3).`;
   } else {
     m.falhas = Math.min(3, m.falhas + 1);

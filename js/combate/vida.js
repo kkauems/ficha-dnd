@@ -18,10 +18,13 @@ function pipsMorte(tipo, marcados) {
 /** Situação do personagem: de pé, caído a 0 PV, estável ou morto. */
 export function estadoVida() {
   const { sucessos, falhas } = ficha.morte;
-  if (falhas >= 3) return 'morto';
+  if (falhas >= 3 || ficha.exaustao >= 6) return 'morto'; // exaustão 6 mata; baixar o nível desfaz
   if ((Number(ficha.pv.atual) || 0) > 0) return 'ok';
   return sucessos >= 3 ? 'estavel' : 'caido';
 }
+
+/** PV máximo que vale agora: a exaustão 4 ou maior corta pela metade. */
+export const pvMaxEfetivo = () => (ficha.exaustao >= 4 ? Math.floor(ficha.pv.max / 2) : ficha.pv.max);
 
 export const tirarCondicao = (id) => { ficha.condicoes = ficha.condicoes.filter((c) => c !== id); };
 const porCondicao = (id) => { if (!ficha.condicoes.includes(id)) ficha.condicoes = [...ficha.condicoes, id]; };
@@ -53,7 +56,7 @@ export function secaoMorte() {
   const titulos = {
     caido: ['Você caiu!', 'Inconsciente com 0 PV. No início de cada turno seu, role um teste contra a morte.'],
     estavel: ['Estável', 'Três sucessos: você não morre, mas segue inconsciente com 0 PV. Recupera 1 PV em 1d4 horas, ou antes com cura.'],
-    morto: ['Morto', 'Três falhas. Só magia como Revivificar traz o personagem de volta.'],
+    morto: ['Morto', ficha.exaustao >= 6 ? 'Exaustão 6. Se foi engano, diminua a exaustão.' : 'Três falhas. Só magia como Revivificar traz o personagem de volta.'],
     ok: ['Testes contra a morte', 'Marcas que sobraram de quando você caiu.'],
   };
   const [titulo, texto] = titulos[estado];
@@ -170,7 +173,7 @@ export function mudarPV(tipo, qtd) {
       toast('O personagem está morto: cura comum não traz de volta. Limpe as marcas se foi revivido.', 'erro', { duracao: 6000 });
       return false;
     }
-    pv.atual = Math.min(pv.max, pv.atual + qtd);
+    pv.atual = Math.max(pv.atual, Math.min(pvMaxEfetivo(), pv.atual + qtd));
     const voltou = ajustarQueda(antes) === 'acordou';
     salvarAgora(ficha);
     desenhar();
@@ -193,6 +196,7 @@ registrar('morte', (alvo) => {
   const n = ficha.morte[tipo];
   ficha.morte[tipo] = k < n ? k : k + 1;
   if (ficha.morte[tipo] === 3 && n < 3) {
+    if (tipo === 'sucessos') ficha.morte.falhas = 0; // estabilizar zera as falhas
     if (tipo === 'sucessos') toast('Estabilizado: fica com 0 PV, inconsciente, mas não morre.', 'sucesso', { duracao: 5000 });
     else toast('Três falhas: o personagem morreu.', 'erro', { duracao: 5000 });
   }

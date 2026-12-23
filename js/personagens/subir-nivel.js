@@ -1,6 +1,6 @@
 // Guia de subir de nível, em passos como o guia de criação: classe (se houver mais de uma), PV, subclasse,
 // aumento de atributo ou talento, magias novas e resumo. Nada muda na ficha até o último passo (com Desfazer).
-import { circuloMaximo, novoUid, listaDaClasse } from '../regras.js';
+import { circuloMaximo, novoUid, listaDaClasse, modificador } from '../regras.js';
 import { aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { toast } from '../interface.js';
@@ -63,6 +63,17 @@ function ganhoPV(c) {
   else base = s.manual === '' ? null : Math.floor(Number(s.manual)) || 0;
   if (base === null) return null;
   return s.modo === 'manual' ? Math.max(0, base) : Math.max(1, base + con + extra);
+}
+
+/** PV que a Constituição maior (aumento ou talento) dá aos níveis: o modificador vale para todos eles. */
+function pvDaConMaior(antes, depois, niveis) {
+  return Math.max(0, depois - antes) * niveis;
+}
+function conDepois() {
+  const copia = structuredClone(ficha);
+  if (aumentoEscolhido()) aplicarAumento(copia, s.aum);
+  const talento = s.aum.tipo === 'talento' && s.aum.talento && s.aum.tAtr === 'con' ? 1 : 0;
+  return (Number(copia.atr.con) || 10) + talento - (Number(ficha.atr.con) || 10);
 }
 
 /** Roda `fn` com a classe já no nível novo e a subclasse escolhida, e desfaz. */
@@ -159,7 +170,9 @@ function corpoDoPasso(passo, c) {
   if (passo === 'aumento') return passoAumento(s);
   if (passo === 'magias') return passoMagias(s, novasMagias(c.classe, nivel, subDe(c)), listasMagia(c));
   const { novas, novidades, prof } = novidadesDe(c);
-  return passoResumo(c, nivel, ganhoPV(c), novas, novidades, escolhasTexto(c), prof);
+  const base = Number(ficha.atr.con) || 10;
+  const retro = pvDaConMaior(modificador(base), modificador(base + conDepois()), get('nivelTotal') + 1);
+  return passoResumo(c, nivel, ganhoPV(c) + retro, novas, novidades, escolhasTexto(c), prof);
 }
 
 function desenharSubida() {
@@ -205,6 +218,7 @@ function confirmarSubida() {
   const ganho = ganhoPV(c);
   if (ganho === null) return;
   const copia = structuredClone(ficha);
+  const conAntes = get('mod', 'con');
   if (s.subclasse) c.subclasse = s.subclasse;
   aplicarSubclasseConjuradora(c);
   c.nivel = (Number(c.nivel) || 0) + 1;
@@ -218,14 +232,15 @@ function confirmarSubida() {
     const m = MAGIAS.find((x) => x.id === id);
     if (m) incluirMagia(m, c.uid);
   }
-  ficha.pv.max = (Number(ficha.pv.max) || 0) + ganho;
+  const total = ganho + pvDaConMaior(conAntes, get('mod', 'con'), get('nivelTotal'));
+  ficha.pv.max = (Number(ficha.pv.max) || 0) + total;
   const pvAntesNivel = Number(ficha.pv.atual) || 0;
-  ficha.pv.atual = pvAntesNivel + ganho;
+  ficha.pv.atual = pvAntesNivel + total;
   ajustarQueda(pvAntesNivel);
   salvarAgora(ficha);
   desenhar();
   $('#nivel').close();
-  toast(`${nomeClasse(c)} nível ${c.nivel}! +${ganho} PV`, 'sucesso', {
+  toast(`${nomeClasse(c)} nível ${c.nivel}! +${total} PV`, 'sucesso', {
     acao: { texto: 'Desfazer', aoClicar: () => { definirFicha(copia); salvarAgora(ficha); desenhar(); } },
   });
 }
