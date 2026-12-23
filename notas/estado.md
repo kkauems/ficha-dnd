@@ -1,6 +1,11 @@
 # Estado do projeto
 
-Atualizado em 22/12/2026.
+Atualizado em 23/12/2026.
+
+## Auditoria de 23/12/2026 (PR 127)
+- Lista de 51 falhas e melhorias (documento "Falhas e melhorias da Ficha D&D"; relatórios em /mnt/project-files/ficha-dnd/auditoria/). Corrigidas no PR 127, menos o item 44 (carregar o modo mestre só quando usado: refatoração grande, fica para depois) e o tamanho do código de sala do item 42.
+- As mudanças em firestore.rules (criar link de leitura e gravar na conta só com Google) só valem depois que o Kauê publicar as regras à mão.
+- Ficha agora na versão 8: app antigo não abre ficha mais nova.
 
 ## O que funciona
 - Ficha completa de D&D 5e para celular (PWA offline): atributos, perícias, resistências, PV/CA/iniciativa, ataques, magias, itens, características, história e foto. Lista detalhada no README.

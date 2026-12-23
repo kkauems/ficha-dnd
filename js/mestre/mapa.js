@@ -7,6 +7,7 @@ import { htmlMapa, htmlPeca } from '../mapa/desenho.js';
 import { imagemAberta, reduzirImagem, guardarImagem } from '../mapa/imagem.js';
 import { $, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { mudou } from './dados.js';
+import { desfazivel } from './desfazer.js';
 import { soltarImagens } from './imagens.js';
 import { ordenados } from './entradas.js';
 import { carregarMonstros } from './folha.js';
@@ -165,14 +166,16 @@ acao('mapa-lado', (alvo, uid) => {
   mudou();
 });
 acao('mapa-nevoa', (alvo) => {
-  const mapa = mapaAtual();
-  if (alvo.dataset.v === 'desligar') mapa.nevoa = null;
-  else {
+  const v = alvo.dataset.v;
+  const mudar = () => {
+    const mapa = mapaAtual();
+    if (v === 'desligar') { mapa.nevoa = null; return; }
     ligarNevoa(mapa);
-    if (alvo.dataset.v === 'tudo') pintarNevoa(mapa, [0, 0], [mapa.col, mapa.lin], true);
-    est.ferramenta = alvo.dataset.v === 'tudo' ? 'cobrir' : 'revelar';
-  }
-  mudou();
+    if (v === 'tudo') pintarNevoa(mapa, [0, 0], [mapa.col, mapa.lin], true);
+    est.ferramenta = v === 'tudo' ? 'cobrir' : 'revelar';
+  };
+  if (mapaAtual().nevoa === null) { mudar(); return mudou(); }
+  desfazivel(v === 'desligar' ? 'Névoa tirada' : v === 'tudo' ? 'Mapa coberto' : 'Mapa revelado', () => M.camp.combate, 'mapa', mudar);
 });
 acao('mapa-imagem', () => {
   if (est.ocupado) return;
@@ -230,9 +233,11 @@ editor((el, ev) => {
   if (!k) return false;
   if (ev.type !== 'change') return true;
   const mapa = mapaAtual();
-  redimensionar(mapa, k === 'col' ? el.value : mapa.col, k === 'lin' ? el.value : mapa.lin);
-  if (k === 'col') seguirImagem(mapa);
-  mudou();
+  desfazivel('Tamanho do mapa mudou', () => M.camp.combate, 'mapa', () => {
+    const atual = mapaAtual();
+    redimensionar(atual, k === 'col' ? el.value : atual.col, k === 'lin' ? el.value : atual.lin);
+    if (k === 'col') seguirImagem(atual);
+  });
   return true;
 });
 

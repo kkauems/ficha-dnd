@@ -1,7 +1,7 @@
 // O que os efeitos ativos somam nas rolagens: dados extras, vantagem e bônus que valem uma vez.
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
-import { valeNoAtaque, ehNumero } from '../nucleo/calculos.js';
+import { valeNoAtaque, ehNumero, ehDeMagia } from '../nucleo/calculos.js';
 import { rolarExpressao } from '../dados-rolagem/sorteio.js';
 import { catEfeito, efeitosDe, encerrarEfeito } from './efeitos-ativos.js';
 
@@ -17,6 +17,7 @@ export function extrasDaRolagem(r) {
     const cat = catEfeito(ef);
     if ((campo === 'ataque' || campo === 'dano') && !valeNoAtaque(ef, r.uid)) return [];
     if (ef.item && ehNumero(cat?.[campo]) && (campo === 'resist' || r.uid)) return []; // já está no número
+    if (campo === 'dano' && cat?.soArma && ehDeMagia(r.uid)) return []; // Marca do Caçador, Favor Divino
     return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
   });
 }
@@ -34,13 +35,14 @@ export function vantagemPorEfeito(r) {
 }
 
 /** Rola os extras ligados. Devolve o total e o texto para a linha da rolagem. */
-export function rolarExtras(r, critico, digitados = null) {
+export function rolarExtras(r, critico, digitados = null, vez = 0) {
   let total = 0;
   let texto = '';
   for (const x of r.extras || []) {
     if (r.extrasOff?.has(x.uid)) continue;
     const neg = String(x.expr).trim().startsWith('-');
-    const res = rolarExpressao(String(x.expr).trim().replace(/^-/, ''), critico, false, digitados?.grupo(` (${x.nome})`));
+    const rolar = () => rolarExpressao(String(x.expr).trim().replace(/^-/, ''), critico, false, digitados?.grupo(` (${x.nome})`));
+    const res = digitados || !r.guardados ? rolar() : (r.guardados[`${x.uid}:${vez}`] ??= rolar());
     total += neg ? -res.total : res.total;
     texto += ` ${neg ? '−' : '+'} ${res.detalhe} (${x.nome})`;
   }

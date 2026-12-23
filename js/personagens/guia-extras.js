@@ -24,7 +24,8 @@ const degrau = (tabela, nivel) => tabela.reduce((q, [n, v]) => (nivel >= n ? v :
 /** Quantas magias a classe escolhe: { truques, magias, circulo, modo } (zeros se não há o que escolher). */
 export function limitesMagia(dadosConj, classeRegras, nivel, modConj) {
   if (!dadosConj || !classeRegras) return { truques: 0, magias: 0, circulo: 0, modo: '' };
-  const circulo = circuloMaximo({ nivel, conj: classeRegras.conj });
+  // Bruxo: acima do 5º só pela Arcana Mística, fora das magias conhecidas.
+  const circulo = Math.min(classeRegras.conj === 'pacto' ? 5 : 9, circuloMaximo({ nivel, conj: classeRegras.conj }));
   let magias = 0;
   if (circulo > 0) {
     if (dadosConj.modo === 'conhecidas') magias = dadosConj.conhecidas[nivel - 1] || 0;
@@ -92,7 +93,7 @@ export function cabeMagia(g, lim, id) {
 const ARMADURAS = { 'Armadura de couro': [11, null], 'Armadura de couro batido': [12, null], 'Cota de escamas': [14, 2], 'Cota de malha': [16, 0] }; // [base, máximo do mod DES (null = sem limite)]
 
 /** CA inicial: armadura e escudo do kit (se o equipamento for adicionado) ou, sem armadura, 10 + DES (bárbaro soma CON, monge soma SAB). */
-export function calcularCA(classe, equip, mod) {
+export function calcularCA(classe, equip, mod, subclasse = '') {
   const nomes = (equip || []).map(([n]) => n);
   const armadura = nomes.find((n) => n in ARMADURAS);
   const escudo = nomes.some((n) => n === 'Escudo' || n === 'Escudo de madeira') ? 2 : 0;
@@ -101,5 +102,7 @@ export function calcularCA(classe, equip, mod) {
     return base + (maxDes === null ? mod.des : Math.min(maxDes, mod.des)) + escudo;
   }
   const extra = classe === 'barbaro' ? mod.con : classe === 'monge' ? mod.sab : 0;
-  return 10 + mod.des + extra + escudo;
+  // Resiliência Dracônica: sem armadura, a CA parte de 13.
+  const base = classe === 'feiticeiro' && subclasse === 'draconica' ? 13 : 10;
+  return base + mod.des + extra + escudo;
 }

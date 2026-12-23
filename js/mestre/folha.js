@@ -9,8 +9,9 @@ import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { condicaoAoVivo, htmlPvDoJogador } from './ao-vivo-pedidos.js';
-import { adicionarMonstros, proximoTurno } from './combate.js';
-import { entradaDe, escolhido, fora } from './entradas.js';
+import { adicionarMonstros, tirarDoCombate } from './combate.js';
+import { desfazivel } from './desfazer.js';
+import { escolhido, fora } from './entradas.js';
 import { aplicarAnotando } from './area.js';
 import { anotar, nomeNaMesa } from './feito.js';
 import { notarDerrotado, notarQuedas } from './registro-texto.js';
@@ -245,18 +246,14 @@ acao('monstro-mao', () => {
   mudou();
 });
 acao('tirar', (alvo, uid) => {
-  const cb = M.camp.combate;
-  notarDerrotado(combPorUid(uid));
-  // Na mesa do computador, a vez continua com o grupo se ainda houver alguém dele de pé.
-  const irmao = M.larga && cb.vez === uid && entradaDe(uid).membros.find((x) => x.uid !== uid && !fora(x));
-  if (irmao) cb.vez = irmao.uid;
-  else if (cb.vez === uid) proximoTurno(1, M.larga);
+  const nome = combPorUid(uid)?.nome || 'Criatura';
   if (M.sel === uid) M.sel = null;
   M.area?.delete(uid);
-  cb.lista = cb.lista.filter((x) => x.uid !== uid);
-  if (cb.vez === uid) cb.vez = null;
   if (M.folha?.uid === uid) fecharFolha();
-  mudou();
+  desfazivel(`${nome} saiu do combate`, () => M.camp, 'combate', () => {
+    notarDerrotado(combPorUid(uid));
+    tirarDoCombate(uid, M.larga);
+  });
 });
 acao('pv', (alvo, uid) => abrirFolha({ tipo: 'pv', uid }));
 acao('pv-aplicar', (alvo) => {
@@ -265,9 +262,10 @@ acao('pv-aplicar', (alvo) => {
   const qtd = campo === '' ? 1 : Math.max(0, Math.floor(Number(campo) || 0));
   if (!qtd) return;
   if (M.larga) { $('#mf-qtd').value = ''; return aplicarAnotando([x.uid], alvo.dataset.t, qtd); }
+  // No celular o dano na criatura também tem "Desfazer".
+  if (x.tipo === 'mon') { aplicarAnotando([x.uid], alvo.dataset.t, qtd); return desenharFolha(); }
   x.pv = alvo.dataset.t === 'dano' ? Math.max(0, x.pv - qtd) : Math.min(x.pvMax || Infinity, x.pv + qtd);
   if (x.pv === 0 && alvo.dataset.t === 'dano') toast(`${x.nome} caiu`, 'info');
-  if (x.tipo === 'mon') anotar({ a: nomeNaMesa(x.uid), r: `${alvo.dataset.t === 'dano' ? 'Dano' : 'Curou'}: ${qtd}` }, [x.uid]);
   salvarCamp();
   M.ctx.render();
   desenharFolha();

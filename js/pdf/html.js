@@ -89,13 +89,13 @@ export function htmlImpressao() {
     const info = infoHabilidade(nome);
     const resumo = info.tipo === 'M' ? '' : info.resumo; // "Escolha" só aponta para outra lista: sem texto
     const como = [info.tipo !== 'P' && info.tipo !== 'M' ? TIPOS_HAB[info.tipo].toLowerCase() : '', RECARGAS_HAB[info.recarga]?.toLowerCase()].filter(Boolean).join(', ');
-    const texto = `${resumo ? `<span> — ${esc(resumo)}</span>` : ''}${nota ? `<span> — ${esc(nota)}</span>` : ''}`;
+    const texto = `${resumo ? ` — <span>${esc(resumo)}</span>` : ''}${nota ? ` — <span data-sem-traducao>${esc(nota)}</span>` : ''}`;
     if (['A', 'B', 'R', 'E'].includes(info.tipo)) {
-      const rotulo = [origem, TIPOS_HAB[info.tipo].toLowerCase(), RECARGAS_HAB[info.recarga]?.toLowerCase()].filter(Boolean).map(esc).join(' · ');
+      const rotulo = [origem, TIPOS_HAB[info.tipo].toLowerCase(), RECARGAS_HAB[info.recarga]?.toLowerCase()].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(' · ');
       ativas.push(`<li><b>${esc(nome)}</b> <small>(${rotulo})</small>${texto}</li>`);
       return '';
     }
-    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${como ? ` <small>(${esc(como)})</small>` : ''}${texto}</li>`;
+    return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${como ? ` <small>(${como.split(', ').map((x) => `<span>${esc(x)}</span>`).join(', ')})</small>` : ''}${texto}</li>`;
   };
   let carac = '';
   if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null, r.nome)).join('')}</ul>`;

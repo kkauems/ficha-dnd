@@ -58,6 +58,7 @@ async function uma(id, { local, remoto, somente, r }) {
     }
     if (doc.dados === l) { local.definirMeta(id, { r: doc.rev, h: lh }); return; }
     if (m && !localMudou) {
+      if (local.ler(id) !== l) throw new ErroRev(); // editada enquanto a nuvem respondia: compara de novo
       local.gravar(id, doc.dados);
       local.definirMeta(id, { r: doc.rev, h: resumo(local.ler(id)) });
       return 'baixada';

@@ -10,7 +10,7 @@ const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
 const CHAVE_INDICE = 'ficha-dnd:personagens';
 const CHAVE_ATUAL = 'ficha-dnd:atual';
 const CHAVE_BACKUP_ANTIGA = 'ficha-dnd:ultimoBackup';
-const chavePersonagem = (id) => `ficha-dnd:p:${id}`;
+export const chavePersonagem = (id) => `ficha-dnd:p:${id}`;
 const chaveBackup = (id) => `ficha-dnd:backup:${id}`;
 
 export const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -132,7 +132,7 @@ export function normalizar(dadosBrutos) {
   ficha.racaBonusEm = { raca: String(ficha.racaBonusEm?.raca || ''), em: (Array.isArray(ficha.racaBonusEm?.em) ? ficha.racaBonusEm.em : []).map((x) => (x === '-' || ATRIBUTOS.some((a) => a.id === x) ? x : '')) };
   ficha.talentos = ficha.talentos
     .filter((x) => x && typeof x === 'object' && x.id)
-    .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), atr: String(x.atr || ''), pericia: String(x.pericia || ''), nota: String(x.nota || '') }));
+    .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), atr: String(x.atr || ''), pericia: String(x.pericia || ''), nota: String(x.nota || ''), ...(Number(x.pv) ? { pv: Number(x.pv) } : {}), ...(x.ganhou === 0 ? { ganhou: 0 } : {}) }));
   ficha.ferramentas = ficha.ferramentas
     .filter((x) => x && typeof x === 'object' && x.id)
     .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), nivel: x.nivel === 2 ? 2 : 1, atr: ATRIBUTOS.some((a) => a.id === x.atr) ? x.atr : '', nota: String(x.nota || '') }));
@@ -251,6 +251,7 @@ export function lerPersonagem(id) {
   if (!dados || typeof dados !== 'object') return null;
   const ficha = normalizar(dados);
   ficha.id = id;
+  conhecida.set(ficha, JSON.stringify({ ...ficha, proprio: conteudoDaFicha(ficha) }));
   return ficha;
 }
 
@@ -279,19 +280,41 @@ export function definirAtual(id) {
   localStorage.setItem(CHAVE_ATUAL, id);
 }
 
+// Como cada ficha aberta estava na última vez em que foi lida ou gravada aqui. Sem mudança, não grava:
+// uma aba parada não pode pôr a versão velha por cima do que outra aba (ou a nuvem) escreveu.
+const conhecida = new WeakMap();
 let timer = null;
+let pendente = null;
 export function salvar(ficha) {
   clearTimeout(timer);
+  pendente = ficha;
   timer = setTimeout(() => salvarAgora(ficha), 250);
 }
 
-export function salvarAgora(ficha) {
+/** Grava o que ainda esperava o atraso (antes de comparar com a nuvem). */
+export function gravarPendente() {
+  if (pendente) salvarAgora(pendente);
+}
+
+export function descartarPendente() {
   clearTimeout(timer);
+  pendente = null;
+}
+
+/** Grava a ficha. Devolve false se não deu (aparelho sem espaço ou ficha excluída em outro lugar). */
+export function salvarAgora(ficha) {
+  descartarPendente();
   if (!ficha.id) ficha.id = novoId();
   ficha.proprio = conteudoDaFicha(ficha);
-  if (!gravar(chavePersonagem(ficha.id), ficha)) return;
+  const texto = JSON.stringify(ficha);
+  const antes = conhecida.get(ficha);
+  if (antes === texto) return true;
+  if (antes && localStorage.getItem(chavePersonagem(ficha.id)) === null) return false;
+  if (!gravar(chavePersonagem(ficha.id), texto)) return false;
+  conhecida.set(ficha, texto);
   entrarNaLista(ficha.id);
   avisarMudanca(ficha.id);
+  return true;
 }
 
 function entrarNaLista(id) {
@@ -311,27 +334,43 @@ function avisarMudanca(id) {
 export const idsPersonagens = idsSalvos;
 export const lerTextoPersonagem = (id) => localStorage.getItem(chavePersonagem(id));
 
+/** Ficha de um app mais novo: abrir aqui apagaria os campos que este não conhece. */
+function exigirVersao(dados) {
+  if (Number(dados.versao) > fichaNova().versao) throw new Error('Esta ficha é de uma versão mais nova do app. Atualize o app neste aparelho.');
+}
+
 /** Grava o texto de uma ficha vinda da nuvem, sem avisar a sincronização. */
 export function gravarTextoPersonagem(id, texto) {
-  if (gravar(chavePersonagem(id), texto)) entrarNaLista(id);
+  let dados = null;
+  try { dados = JSON.parse(texto); } catch { /* texto de fora: grava como está */ }
+  if (dados) exigirVersao(dados);
+  if (!gravar(chavePersonagem(id), texto)) throw new Error('Sem espaço neste aparelho para guardar a ficha da nuvem.');
+  entrarNaLista(id);
+  avisarTrocaPorFora(id);
+}
+
+/** A ficha mudou sem ser pela tela (nuvem): quem a tem aberta relê (js/ui/outras-abas.js). */
+function avisarTrocaPorFora(id) {
+  if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('ficha-trocada', { detail: id }));
 }
 
 export function apagarPersonagemLocal(id) {
   const ids = lerJSON(CHAVE_INDICE) || [];
   gravar(CHAVE_INDICE, ids.filter((x) => x !== id));
   localStorage.removeItem(chavePersonagem(id));
+  avisarTrocaPorFora(id);
 }
 
 /** Guarda um personagem novo (com id novo) no fim da lista. */
 export function adicionarPersonagem(ficha) {
   ficha.id = novoId();
-  salvarAgora(ficha);
+  if (!salvarAgora(ficha)) throw new Error('Sem espaço neste aparelho.');
   return ficha;
 }
 
 /** Tira o personagem da lista. Devolve a posição dele, para poder desfazer. */
 export function excluirPersonagem(id) {
-  clearTimeout(timer);
+  descartarPendente();
   const ids = lerJSON(CHAVE_INDICE) || [];
   const pos = ids.indexOf(id);
   gravar(CHAVE_INDICE, ids.filter((x) => x !== id));
@@ -386,10 +425,12 @@ export function exportarJSON(ficha) {
 
 export async function importarJSON(arquivo) {
   const texto = await arquivo.text();
-  const dados = JSON.parse(texto);
+  let dados;
+  try { dados = JSON.parse(texto); } catch { throw new Error('O arquivo está corrompido ou não é uma ficha.'); }
   if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !dados.atr) {
     throw new Error('Este arquivo não parece ser uma ficha.');
   }
+  exigirVersao(dados);
   const ficha = normalizar(dados);
   ficha.id = novoId(); // entra como personagem novo, sem sobrescrever nenhum
   return ficha;

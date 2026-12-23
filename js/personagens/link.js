@@ -124,7 +124,7 @@ export async function receberFichaDoLink() {
     if (!ok) return;
     const nova = await importarJSON(new Blob([JSON.stringify(dados)]));
     salvarAgora(ficha);
-    salvarAgora(nova);
+    if (!salvarAgora(nova)) throw new Error('não há espaço neste aparelho.');
     trocarPara(nova);
     irPara('ficha');
     toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');

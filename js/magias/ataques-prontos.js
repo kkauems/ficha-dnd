@@ -48,15 +48,37 @@ const MARCIAIS_POR_CLASSE = {
   druida: ['cimitarra'],
 };
 
-/** O personagem tem proficiência nesta arma (as simples todos têm; as marciais dependem da classe)? */
-export const proficienteComArma = (w, classes) => Boolean(w.simples
-  || classes.some((c) => CLASSES_MARCIAIS.has(c.classe) || MARCIAIS_POR_CLASSE[c.classe]?.includes(w.id)));
+// Quem não tem todas as armas simples (Livro do Jogador).
+const DO_CONJURADOR = ['adaga', 'dardo', 'funda', 'bordao', 'besta-leve'];
+const SIMPLES_POR_CLASSE = {
+  mago: DO_CONJURADOR, feiticeiro: DO_CONJURADOR,
+  druida: ['clava', 'adaga', 'dardo', 'azagaia', 'maca', 'bordao', 'foice-curta', 'funda', 'lanca'],
+};
+const SUBCLASSES_MARCIAIS = new Set(['guerra', 'tempestade', 'hexblade']);
+const ELFICAS = ['espada-longa', 'espada-curta', 'arco-curto', 'arco-longo'];
+const ANAS = ['machado-batalha', 'machadinha', 'martelo-leve', 'martelo-guerra'];
+const POR_RACA = { 'alto-elfo': ELFICAS, 'elfo-floresta': ELFICAS, drow: ['rapieira', 'espada-curta', 'besta-mao'], 'anao-colina': ANAS, 'anao-montanha': ANAS };
+
+/** O personagem tem proficiência nesta arma (pela classe, subclasse ou raça)? */
+export function proficienteComArma(w, classes, raca = '') {
+  if (POR_RACA[raca]?.includes(w.id)) return true;
+  return classes.some((c) => CLASSES_MARCIAIS.has(c.classe) || SUBCLASSES_MARCIAIS.has(c.subclasse)
+    || MARCIAIS_POR_CLASSE[c.classe]?.includes(w.id)
+    || (w.simples && (!SIMPLES_POR_CLASSE[c.classe] || SIMPLES_POR_CLASSE[c.classe].includes(w.id))))
+    || (!classes.length && Boolean(w.simples));
+}
+
+/** Artes Marciais: espada curta e armas simples corpo a corpo, sem as pesadas nem as de duas mãos. */
+function armaDeMonge(w) {
+  if (w.id === 'espada-curta') return true;
+  return Boolean(w.simples) && !w.distancia && !(w.props || []).includes('2');
+}
 
 registrarLista('arma', (confere) => {
   let html = '';
   const grupos = [['Próprias', (a) => a.proprio], ['Armas simples', (a) => a.simples && !a.proprio], ['Armas marciais', (a) => !a.simples && !a.proprio]];
   for (const [titulo, filtro] of grupos) {
-    const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo));
+    const itens = ARMAS.filter((a) => filtro(a) && confere(a.nome, a.tipo, a.id === 'bordao' ? 'Cajado' : ''));
     if (!itens.length) continue;
     html += `<li class="subtitulo"><span>${titulo}</span></li>`;
     html += itens.map((a) => itemEscolha('es-arma', a.id, a.nome,
@@ -93,11 +115,14 @@ registrarLista('magia', (confere, busca) => {
 
 /** O ataque desta arma para a ficha aberta (sem uid). */
 export function ataqueDaArma(w) {
-  const usaDes = w.distancia || (w.acuidade && get('mod', 'des') > get('mod', 'for'));
-  const prof = proficienteComArma(w, ficha.classes);
+  const monge = armaDeMonge(w) ? Number(ficha.classes.find((c) => c.classe === 'monge')?.nivel) || 0 : 0;
+  const usaDes = w.distancia || ((w.acuidade || monge) && get('mod', 'des') > get('mod', 'for'));
+  const prof = proficienteComArma(w, ficha.classes, ficha.racaId);
+  const marcial = monge ? (monge >= 17 ? 10 : monge >= 11 ? 8 : monge >= 5 ? 6 : 4) : 0;
+  const dano = marcial > Number(String(w.dano).split('d')[1] || 0) ? `1d${marcial}` : w.dano;
   return {
     nome: w.nome, origem: `arma:${w.id}`, atr: usaDes ? 'des' : 'for', prof, bonus: 0,
-    dano: w.dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,
+    dano, tipoDano: w.tipo, somarMod: true, bonusDano: 0, distancia: w.distancia,
     descricao: [w.propriedades, w.versatil ? `Versátil: ${w.versatil} com as duas mãos` : ''].filter(Boolean).join('. '),
   };
 }

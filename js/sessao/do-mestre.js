@@ -4,7 +4,7 @@
 import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
-import { mudarPV, ajustarQueda } from '../combate/vida.js';
+import { mudarPV, ajustarQueda, pvMaxEfetivo } from '../combate/vida.js';
 import { receberEntrega } from './entregas.js';
 import { fraseDoPedido } from './pedidos.js';
 
@@ -37,7 +37,7 @@ function desfazer(ref) {
     ficha.inventario = ficha.inventario.filter((x) => !r.itens.includes(x.uid));
   } else {
     const antes = num(ficha.pv.atual);
-    ficha.pv.atual = Math.max(0, Math.min(Math.max(num(ficha.pv.max), antes), antes - r.pv));
+    ficha.pv.atual = Math.max(0, Math.min(Math.max(pvMaxEfetivo(), antes), antes - r.pv));
     ficha.pv.temp = Math.max(0, num(ficha.pv.temp) - r.temp);
     ajustarQueda(antes);
     if (num(ficha.pv.atual) <= 0 && r.morte) ficha.morte = { ...r.morte };
@@ -74,7 +74,7 @@ export function entrarNaFicha(p) {
     return { f: 'sim', v: '' };
   }
   const antes = { pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), conc: ficha.concentracao, morte: { ...ficha.morte }, cond: [...ficha.condicoes] };
-  if (!mudarPV(p.tipo, p.qtd)) return { f: 'nao', v: '' }; // morto não recebe cura
+  if (!mudarPV(p.tipo, p.qtd, { semDesfazer: true })) return { f: 'nao', v: '' }; // morto não recebe cura
   const pv = num(ficha.pv.atual) - antes.pv;
   const v = String(p.tipo === 'cura' ? pv : p.qtd);
   anotar({

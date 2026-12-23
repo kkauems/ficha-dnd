@@ -9,6 +9,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
 import { avancarTempo } from './efeitos-ativos.js';
+import { pvMaxEfetivo } from './vida.js';
 
 /** Magia em concentração: a da lista da ficha com esse nome, se houver. */
 function magiaConcentrada() {
@@ -120,6 +121,8 @@ export function cartaoEstado() {
     </section>`;
 }
 
+const INCAPACITAM = ['atordoado', 'inconsciente', 'incapacitado', 'paralisado', 'petrificado'];
+
 // ---------- ações ----------
 
 registrar('fim-concentracao', () => {
@@ -133,6 +136,11 @@ registrar('condicao', (alvo) => {
   const id = alvo.dataset.id;
   const tinha = ficha.condicoes.includes(id);
   ficha.condicoes = tinha ? ficha.condicoes.filter((c) => c !== id) : [...ficha.condicoes, id];
+  if (!tinha && INCAPACITAM.includes(id) && ficha.concentracao) {
+    const perdida = ficha.concentracao;
+    ficha.concentracao = '';
+    toast(`Concentração em ${perdida} perdida.`, 'aviso', { essencial: true, duracao: 7000, acao: { texto: 'Desfazer', aoClicar: () => { ficha.concentracao = perdida; salvarAgora(ficha); desenhar(); } } });
+  }
   if ($('#regra').open) desenharRegra();
   salvarAgora(ficha);
   desenhar();
@@ -144,6 +152,8 @@ registrar('exaustao', (alvo) => {
   const antes = ficha.exaustao;
   ficha.exaustao = Math.min(6, Math.max(0, antes + Number(alvo.dataset.delta)));
   if (ficha.exaustao === antes) return;
+  ficha.pv.atual = Math.min(ficha.pv.atual, pvMaxEfetivo());
+  if (ficha.exaustao >= 6) ficha.concentracao = '';
   if (ficha.exaustao > antes) toast(`Exaustão ${ficha.exaustao}: ${EXAUSTAO[ficha.exaustao]}`, ficha.exaustao >= 6 ? 'erro' : 'aviso');
   salvarAgora(ficha);
   desenhar();

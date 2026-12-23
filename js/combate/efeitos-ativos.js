@@ -8,6 +8,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { get, efeitosItens, defesaAtiva, companheiroPorUid } from '../nucleo/calculos.js';
 import { comDado } from '../dados-rolagem/manual.js';
+import { ajustarQueda, estadoVida } from './vida.js';
 
 /** O que o efeito faz: do item, da magia do catálogo e/ou do que foi digitado ao receber. */
 export const catEfeito = (ef) => ef?.cat || (ef?.custom ? { ...(EFEITOS_MAGIA[ef.srd] || {}), ...ef.custom } : EFEITOS_MAGIA[ef?.srd] || null);
@@ -16,13 +17,15 @@ export const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? 
 /** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
 export const valeParaMim = (ef) => ef.alvos.some((a) => a.tipo === 'eu') || (ef.proprio && Boolean(catEfeito(ef)?.paraConjurador));
 const valeParaComp = (ef, uid) => ef.alvos.some((a) => a.tipo === 'comp' && a.uid === uid);
+// A mesma magia não soma consigo (a própria e a recebida valem uma vez).
+const semRepetidos = (lista) => lista.filter((ef, i) => lista.findIndex((x) => (x.srd || x.nome.toLowerCase()) === (ef.srd || ef.nome.toLowerCase())) === i);
 export const efeitosDe = (compUid) => [
-  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef))),
+  ...semRepetidos((ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef)))),
   ...(compUid ? [] : efeitosItens()),
 ];
 /** Efeitos no corpo do alvo (CA, deslocamento): só quem foi alvo de verdade. */
 const catsCorpo = (compUid) => [
-  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu'))),
+  ...semRepetidos((ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu')))),
   ...(compUid ? [] : efeitosItens()),
 ].map(catEfeito).filter(Boolean);
 
@@ -40,13 +43,20 @@ export function chipsCA() {
   return `<div class="tags ca-alt" role="group" aria-label="Escolher a CA">${chip('', 'Base', ficha.ca)}${ficha.caAlt.map((x) => chip(x.uid, x.nome || 'Alternativa', x.valor)).join('')}</div>`;
 }
 
+// Condições e exaustão que mexem no deslocamento do personagem.
+const PARADO = ['agarrado', 'contido', 'paralisado', 'atordoado', 'inconsciente', 'petrificado'];
+function catsEstado() {
+  if (ficha.exaustao >= 5 || ficha.condicoes.some((c) => PARADO.includes(c))) return [{ deslocX: 0 }];
+  return ficha.exaustao >= 2 ? [{ deslocX: 0.5 }] : [];
+}
+
 export function caEfetiva(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
   return caComEfeitos(cp ? cp.ca : caBase() + (defesaAtiva() ? 1 : 0), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
 }
 export function deslocEfetivo(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
-  return deslocComEfeitos(cp ? cp.desloc : ficha.deslocamento, catsCorpo(compUid));
+  return deslocComEfeitos(cp ? cp.desloc : ficha.deslocamento, [...catsCorpo(compUid), ...(cp ? [] : catsEstado())]);
 }
 
 /** Cria o efeito e aplica o que muda a ficha na hora (PV máximo, PV temporários, condição). */
@@ -60,7 +70,13 @@ export function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, pr
   const euAlvo = alvos.some((a) => a.tipo === 'eu');
   if (cat?.pvMax) {
     const n = cat.pvMax(nivel);
-    if (euAlvo) { ficha.pv.max += n; ficha.pv.atual += n; ef.aplicado.pvMax = n; }
+    if (euAlvo) {
+      const antes = Number(ficha.pv.atual) || 0;
+      const morto = estadoVida() === 'morto';
+      ficha.pv.max += n;
+      if (!morto) { ficha.pv.atual += n; ajustarQueda(antes); } // a 0 PV, o bônus acorda
+      ef.aplicado.pvMax = n;
+    }
     for (const a of alvos) {
       const cp = a.tipo === 'comp' && companheiroPorUid(a.uid);
       if (cp) { cp.pvMax += n; cp.pv += n; ef.aplicado.comp[cp.uid] = n; }

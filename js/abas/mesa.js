@@ -10,7 +10,7 @@ import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { nomeClasse, get, formatar, calc, maxRecurso } from '../nucleo/calculos.js';
 import { campo, pipsEspacos } from '../nucleo/campos.js';
 import { cartaoEstado } from '../combate/condicoes.js';
-import { secaoMorte, avisoCaido } from '../combate/vida.js';
+import { secaoMorte, avisoCaido, pvMaxEfetivo } from '../combate/vida.js';
 import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos } from '../combate/efeitos-ativos.js';
 import { controleRecurso, ehUsoDeCaracteristica, cartaoFonteMagia } from '../combate/recursos.js';
 import { magiaPronta } from '../magias/lista.js';
@@ -18,14 +18,15 @@ import { podeConjurar } from '../magias/conjurar.js';
 
 export function mesaPV(ajuste = '') {
   const pv = ficha.pv;
-  const pct = pv.max > 0 ? Math.max(0, Math.min(100, Math.round((pv.atual / pv.max) * 100))) : 0;
+  const max = pvMaxEfetivo();
+  const pct = max > 0 ? Math.max(0, Math.min(100, Math.round((pv.atual / max) * 100))) : 0;
   const estadoPV = pv.atual <= 0 ? 'critico' : pct <= 25 ? 'critico' : pct <= 50 ? 'baixo' : '';
   return `
     <section class="cartao mesa-pv ${estadoPV}" data-lado>
       <h2>Pontos de vida</h2>
       <div class="mesa-pv-topo">
-        <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${pv.max}</span>
-          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}${sinalPV(pv.atual, pv.max)}</div>
+        <div class="pv-placar"><span class="pv-atual">${pv.atual}</span><span class="pv-max">/ ${max}</span>
+          ${pv.temp > 0 ? `<span class="pv-temp">+${pv.temp} temp.</span>` : ''}${sinalPV(pv.atual, max)}</div>
       </div>
       <div class="mesa-barra"><span style="width:${pct}%"></span></div>
       <div class="pv-acoes">
@@ -160,7 +161,8 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
     ${cartaoEstado()}
     ${cartaoEfeitos()}
 
-    ${ataques ? `<section class="cartao"><h2>Ataques</h2><ul class="mesa-ataques">${ataques}</ul></section>` : ''}
+    <section class="cartao"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
+      : '<p class="dica">Nenhum ataque ainda.</p><button type="button" class="botao largo" data-acao="escolher-arma">Arma da lista</button>'}</section>
 
     ${mesaEspacos()}
     ${cartaoFonteMagia()}

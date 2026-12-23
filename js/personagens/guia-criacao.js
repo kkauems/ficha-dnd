@@ -2,14 +2,15 @@
 // Nada muda na ficha até o último passo; "Pular" deixa a ficha em branco.
 import { guardarBonusDoGuia } from '../nucleo/origem.js';
 import { ATRIBUTOS, CLASSES, RACAS, PERICIAS, racaPorId, classePorId, novaClasse, novoUid, bonusVazio, modificador, comSinal } from '../regras.js';
-import { carregarDados } from '../dados/carregar.js';
+import { carregarDados, ARMAS } from '../dados/carregar.js';
+import { ataqueDaArma } from '../magias/ataques-prontos.js';
 import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '../abas/ficha.js';
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, listaDeMagias, conjuracaoDe, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
-import { toast } from '../interface.js';
+import { toast, confirmar } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
@@ -86,7 +87,8 @@ function ajustar() {
 function pvInicial() {
   const c = classePorId(g.classe);
   const faces = Number(String(c?.dv || 'd8').replace(/\D/g, '')) || 8;
-  const extra = g.racaId === 'anao-colina' ? 1 : 0; // Tenacidade Anã: +1 PV por nível
+  // Tenacidade Anã e Resiliência Dracônica: +1 PV por nível cada.
+  const extra = (g.racaId === 'anao-colina' ? 1 : 0) + (g.classe === 'feiticeiro' && g.subclasse === 'draconica' ? 1 : 0);
   const con = modificador(valorFinal('con'));
   const subidas = (g.nivel - 1) * Math.max(1, Math.floor(faces / 2) + 1 + con + extra); // média por nível acima do 1º
   return Math.max(1, faces + con + extra) + subidas;
@@ -231,7 +233,12 @@ function terminar() {
     incluirMagia(m, c.uid);
     if (limites().modo === 'preparadas' && m.nivel > 0) ficha.magia.lista.at(-1).preparada = true;
   }
-  ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])));
+  // As armas do kit já entram nos ataques da Mesa.
+  if (g.equip) {
+    const nomes = new Set([...(dadosClasse()?.equip || []), ...(dadosAnt()?.equip || [])].map(([n]) => n.toLowerCase()));
+    for (const w of ARMAS.filter((a) => nomes.has(a.nome.toLowerCase()))) ficha.ataques.push({ uid: novoUid(), ...ataqueDaArma(w) });
+  }
+  ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])), g.subclasse);
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
   salvarAgora(ficha);
@@ -249,7 +256,19 @@ export async function abrirGuiaCriacao() {
 }
 
 registrar('guia-criacao', abrirGuiaCriacao);
-registrar('gc-pular', () => $('#guia-criacao').close());
+/** Fecha o guia; com escolhas feitas, pergunta antes de jogar fora. */
+async function sairDoGuia() {
+  if ((g?.racaId || g?.classe || g?.nome !== (ficha.nome || ''))
+    && !await confirmar({ titulo: 'Sair do guia?', texto: 'As escolhas feitas até aqui se perdem.', botao: 'Sair' })) return;
+  $('#guia-criacao').close();
+}
+registrar('gc-pular', sairDoGuia);
+// Esc e o botão voltar passam pela mesma pergunta (antes do fechamento padrão das janelas).
+window.addEventListener('cancel', (ev) => {
+  if (ev.target.id !== 'guia-criacao') return;
+  ev.preventDefault();
+  sairDoGuia();
+}, true);
 registrar('gc-voltar', () => { const l = passos(); g.passo = l[Math.max(0, l.indexOf(g.passo) - 1)]; desenharGuia(); });
 registrar('gc-proximo', () => {
   if (!podeAvancar()) return;

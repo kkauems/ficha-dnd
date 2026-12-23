@@ -6,7 +6,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { get, calc, classePorUid, nomeClasse, recargaDe } from '../nucleo/calculos.js';
 import { comDado } from '../dados-rolagem/manual.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
-import { ajustarQueda } from './vida.js';
+import { ajustarQueda, estadoVida, pvMaxEfetivo } from './vida.js';
 import { avancarTempo } from './efeitos-ativos.js';
 
 // ---------- descansos ----------
@@ -67,6 +67,7 @@ function toastDescanso(texto, copia) {
 }
 
 export function concluirDescansoCurto() {
+  if (estadoVida() === 'morto') { toast('O personagem está morto: descanso não traz de volta.', 'erro', { duracao: 6000 }); return; }
   const copia = structuredClone(ficha);
   let dados = 0;
   for (const c of ficha.classes) {
@@ -77,7 +78,7 @@ export function concluirDescansoCurto() {
   const pv = ficha.pv;
   const antes = pv.atual;
   const cura = Math.max(0, Math.floor(Number($('#dc-pv').value) || 0));
-  pv.atual = Math.min(pv.max, pv.atual + cura);
+  pv.atual = Math.max(pv.atual, Math.min(pvMaxEfetivo(), pv.atual + cura));
   ajustarQueda(antes);
   ficha.magia.pactoUsados = 0;
   for (const r of ficha.recursos) if (recargaDe(r) === 'curto') r.usados = 0;
@@ -92,6 +93,7 @@ export function concluirDescansoCurto() {
 }
 
 async function descansoLongo() {
+  if (estadoVida() === 'morto') { toast('O personagem está morto: descanso não traz de volta.', 'erro', { duracao: 6000 }); return; }
   if ((Number(ficha.pv.atual) || 0) <= 0) {
     toast('Sem PV não há descanso longo: o livro exige ao menos 1 PV no início. Cure o personagem antes.', 'aviso', { duracao: 6000 });
     return;
@@ -106,7 +108,8 @@ async function descansoLongo() {
   const copia = structuredClone(ficha);
   const fimEfeitos = avancarTempo(4800);
   const pvAntes = ficha.pv.atual;
-  ficha.pv.atual = ficha.pv.max;
+  if (ficha.exaustao > 0) ficha.exaustao -= 1; // antes dos PV: o máximo depende dela
+  ficha.pv.atual = pvMaxEfetivo();
   ficha.pv.temp = 0;
   ajustarQueda(pvAntes);
   ficha.morte = { sucessos: 0, falhas: 0 };
@@ -126,7 +129,6 @@ async function descansoLongo() {
     recuperar -= volta;
     dados += volta;
   }
-  if (ficha.exaustao > 0) ficha.exaustao -= 1;
   salvarAgora(ficha);
   desenhar();
   toastDescanso(`Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}${fimEfeitos.length ? ` · ${fimEfeitos.length} efeito${fimEfeitos.length > 1 ? 's' : ''} terminou${fimEfeitos.length > 1 ? 'ram' : ''}` : ''}`, copia);

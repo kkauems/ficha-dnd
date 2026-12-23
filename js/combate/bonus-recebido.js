@@ -69,12 +69,20 @@ function preencherBonus() {
   $('#bn-auto').hidden = !dica;
 }
 
+/** As resistências que o bônus conhecido cobre (Velocidade: só Destreza); digitado à mão vale para todas. */
+function resistDoCatalogo(nome) {
+  const igual = (n) => n.toLowerCase() === nome.toLowerCase();
+  const comum = Object.entries(BONUS_COMUNS).find(([n]) => igual(n))?.[1].custom;
+  const magia = MAGIAS.find((x) => igual(x.nome) && EFEITOS_MAGIA[x.id]);
+  return (comum || (magia && EFEITOS_MAGIA[magia.id]))?.vant?.resist || 'todas';
+}
+
 function receberBonus() {
   const nome = $('#bn-nome').value.trim();
   if (!nome) return toast('Dê um nome ao bônus', 'aviso');
   const val = (id) => $(`#bn-${id}`).value.trim().replace(/^\+/, '');
   const vant = {};
-  for (const b of $$('[data-acao="bn-van"][aria-pressed="true"]')) vant[b.dataset.id] = b.dataset.id === 'resist' ? 'todas' : true;
+  for (const b of $$('[data-acao="bn-van"][aria-pressed="true"]')) vant[b.dataset.id] = b.dataset.id === 'resist' ? resistDoCatalogo(nome) : true;
   const custom = {
     ca: Number(val('ca')) || 0, desloc: Number(val('desloc')) || 0,
     ataque: val('ataque'), dano: val('dano'), resist: val('resist'), teste: val('teste'),

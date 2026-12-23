@@ -125,6 +125,7 @@ export function procurar(termo, lista = indiceBusca()) {
     if (!termos.every((t) => tudo.includes(t))) continue;
     let pontos = termos.filter((t) => tit.includes(t)).length * 10;
     if (tit.startsWith(termos[0])) pontos += 5;
+    if (tit.trim() === termos.join(' ')) pontos += 100; // o nome exato vem primeiro
     const k = textos.findIndex((t) => termos.some((x) => t.includes(x)));
     // O trecho só é montado para os resultados que a janela mostra.
     res.push({ e, pontos, campo: k >= 0 ? k : 0, get trecho() { return k >= 0 ? trechoBusca(e.campos[k][1], termos) : ''; } });

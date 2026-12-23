@@ -115,7 +115,13 @@ export function redimensionar(mapa, col, lin) {
   }
   mapa.col = c;
   mapa.lin = l;
-  for (const [uid, [x, y]] of Object.entries(mapa.pecas)) colocar(mapa, uid, x, y);
+  // Peça que ficaria em cima de outra vai para o lugar livre mais perto.
+  const antigas = Object.entries(mapa.pecas);
+  mapa.pecas = {};
+  for (const [uid, [x, y, lado = 1]] of antigas) {
+    const dentro = [entre(x, 0, mapa.col - lado), entre(y, 0, mapa.lin - lado)];
+    colocar(mapa, uid, ...(livre(mapa, lado, ...dentro) ? dentro : vagaLivre(mapa, lado, dentro)), lado);
+  }
 }
 
 /**

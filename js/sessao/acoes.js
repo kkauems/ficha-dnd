@@ -43,6 +43,16 @@ export function lerAcoes(texto) {
   return Array.isArray(o?.a) ? o.a.map(lerAcao).filter(Boolean).slice(0, LIMITE_ACOES) : [];
 }
 
+/**
+ * Junta uma ação à lista que o mestre lembra. O limite é por jogador e maior que o que cabe no documento
+ * dele: se fosse um limite único, com a mesa cheia uma ação resolvida sairia da memória e voltaria como nova.
+ */
+export function juntarAcao(lista, nova) {
+  const tudo = [...lista, nova];
+  let sobra = tudo.filter((x) => x.conta === nova.conta).length - LIMITE_ACOES * 2;
+  return sobra > 0 ? tudo.filter((x) => x.conta !== nova.conta || sobra-- <= 0) : tudo;
+}
+
 /** 'acertou', 'errou' ou null quando falta número ou CA para saber. 20 natural sempre acerta e 1 sempre erra. */
 export function julgarAtaque(a, ca) {
   if (a.natural === 1) return 'errou';

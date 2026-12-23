@@ -18,16 +18,20 @@ const local = {
   ids: indice,
   ler: (id) => localStorage.getItem(chCamp(id)),
   // Guarda já no formato atual: abrir a campanha não pode parecer uma mudança.
-  gravar: (id, texto) => semDevolver(() => gravarCamp({ ...normalizarCamp(JSON.parse(texto)), id })),
+  gravar: (id, texto) => semDevolver(() => guardar({ ...normalizarCamp(JSON.parse(texto)), id })),
   apagar: (id) => semDevolver(() => { soltarImagem(lerCamp(id)); apagarCamp(id); }),
   ...metaCom('ficha-dnd:sync-campanha:'),
   copiar(texto) {
     const c = normalizarCamp({ ...JSON.parse(texto), id: novoId() });
     c.nome = `${c.nome} (cópia da nuvem)`;
-    semDevolver(() => gravarCamp(c));
+    semDevolver(() => guardar(c));
     return c.id;
   },
 };
+/** Sem espaço, a sincronização precisa saber que não guardou (senão destruiria a versão da nuvem). */
+function guardar(c) {
+  if (!gravarCamp(c)) throw new Error('Sem espaço neste aparelho para guardar a campanha da nuvem.');
+}
 function semDevolver(fn) {
   recebendo = true;
   try { fn(); } finally { recebendo = false; }
@@ -61,22 +65,28 @@ async function acertarImagens({ imagens }) {
 
 async function depois(rel, fb) {
   const aberta = M.camp?.id;
-  if (aberta && rel.baixadas.includes(aberta)) {
-    M.camp = lerCamp(aberta);
-    emprestar('campanha', M.camp.proprio); // monstros próprios que vieram com ela
-    redesenhar();
-  }
-  if (aberta && rel.apagadas.includes(aberta)) {
-    const { nome } = M.camp;
-    M.camp = null; // antes de sair: sair() gravaria a campanha de novo
-    const { sair } = await import('./campanha.js');
-    sair();
-    M.ctx.render();
-    toast(`${nome} foi excluída em outro aparelho`, 'info', { duracao: 6000, essencial: true });
-  }
+  if (aberta && (rel.baixadas.includes(aberta) || rel.apagadas.includes(aberta))) await relerAberta();
   if (rel.conflitos.length) toast('A campanha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000, essencial: true });
   await acertarImagens(fb);
 }
+
+/** A campanha aberta mudou por fora (nuvem ou outra aba): relê, para não gravar a versão velha por cima. */
+async function relerAberta() {
+  const nova = lerCamp(M.camp.id);
+  if (nova) {
+    M.camp = nova;
+    emprestar('campanha', M.camp.proprio); // monstros próprios que vieram com ela
+    redesenhar();
+    return;
+  }
+  const { nome } = M.camp;
+  M.camp = null; // antes de sair: sair() gravaria a campanha de novo
+  const { sair } = await import('./campanha.js');
+  sair();
+  M.ctx.render();
+  toast(`${nome} foi excluída em outro aparelho`, 'info', { duracao: 6000, essencial: true });
+}
+globalThis.window?.addEventListener('storage', (ev) => { if (M.camp && ev.key === chCamp(M.camp.id)) relerAberta(); });
 
 registrarPasta({ tipo: 'campanhas', local, remoto: (fb) => fb.campanhas, espera: 15000, depois });
 globalThis.window?.addEventListener('campanha-gravada', (ev) => { if (!recebendo) agendar('campanhas', ev.detail); });

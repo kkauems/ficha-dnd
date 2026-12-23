@@ -18,6 +18,7 @@ import { prepararAbas } from '../ui/foco.js';
 import { diasDesdeBackup } from './backup.js';
 import { abrirGuiaCriacao } from './guia-criacao.js';
 import { importarSePacote } from '../proprio/trocas.js';
+import { importarSeTudo } from './backup-tudo.js';
 
 /** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
 export function resumoParaMestre(f) {
@@ -57,7 +58,7 @@ function desenharPersonagens() {
           <span class="pers-texto">
             <strong${f.nome ? ' data-sem-traducao' : ''}>${esc(f.nome || 'Sem nome')}</strong>
             <small>${esc(resumoPersonagem(f))}</small>
-            <small>${atual ? 'Aberto agora · ' : ''}PV ${f.pv.atual}/${f.pv.max} · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
+            <small>${atual ? '<span>Aberto agora</span> · ' : ''}<span>PV ${f.pv.atual}/${f.pv.max}</span> · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
           </span>
         </button>
         <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${esc(f.nome || 'personagem')}">⧉</button>
@@ -143,6 +144,7 @@ async function aoEscolherArquivo(ev) {
   const arquivo = ev.target.files?.[0];
   if (!arquivo) return;
   try {
+    if (await importarSeTudo(arquivo)) return; // o backup de tudo (js/personagens/backup-tudo.js)
     if (await importarSePacote(arquivo)) return; // um pacote de conteúdo próprio, não uma ficha
     const ehPDF = /\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf';
     let avisos = [];
@@ -152,7 +154,7 @@ async function aoEscolherArquivo(ev) {
       ({ ficha: nova, avisos } = await (await import('../importar/pdf.js')).importarPDF(arquivo));
     } else nova = await importarJSON(arquivo);
     salvarAgora(ficha);
-    salvarAgora(nova);
+    if (!salvarAgora(nova)) throw new Error('não há espaço neste aparelho.');
     if ($('#personagens').open) $('#personagens').close();
     trocarPara(nova);
     irPara('ficha');
@@ -179,13 +181,14 @@ registrar('abrir-personagem', (alvo) => {
   trocarPara(f);
   toast(`${f.nome || 'Personagem'} aberto`, 'info');
 });
+const emBranco = (f) => !f.nome && !f.racaId && !f.classes.some((c) => c.classe || c.nome) && !f.inventario.length
+  && !f.ataques.length && !f.magia.lista.length;
 registrar('novo-personagem', () => {
   if (Mestre.ativo()) Mestre.sair();
   salvarAgora(ficha);
   $('#personagens').close();
-  trocarPara(adicionarPersonagem(fichaNova()));
+  if (!emBranco(ficha)) trocarPara(adicionarPersonagem(fichaNova())); // a que está vazia serve
   irPara('ficha');
-  toast('Personagem novo criado', 'sucesso');
   abrirGuiaCriacao();
 });
 registrar('duplicar-personagem', (alvo) => {

@@ -2,10 +2,10 @@
 // resposta volta a quem agiu. Dano, cura e condição num personagem entram direto na ficha dele.
 import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
-import { julgarAtaque } from '../sessao/acoes.js';
+import { julgarAtaque, juntarAcao } from '../sessao/acoes.js';
 import { colocar } from '../mapa/regras.js';
 import { mapaVisto, mesmoTerreno } from '../mapa/rascunho.js';
-import { emMetros, METROS } from '../sessao/turno.js';
+import { emMetros, METROS, movimento } from '../sessao/turno.js';
 import { $, esc, M, combPorUid, pjPorUid, acao, redesenhar } from './estado.js';
 import { nomeAtr } from '../nucleo/utilidades.js';
 import { aplicarComAviso } from './area.js';
@@ -16,7 +16,6 @@ import { proximoTurno } from './combate.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
 import { avisar, condicaoAoVivo, pedir } from './ao-vivo-pedidos.js';
 
-const GUARDADAS = 60; // mais que o que cabe nos documentos de todos: resolvida não volta como nova
 let sessao = null; // { sess (a de ao-vivo.js: acoes = [{ conta, quem, res, ...ação }]), guardar() }
 
 export function abrirAcoes(nova) { sessao = nova; }
@@ -98,8 +97,13 @@ function mover(a) {
   if (sessao.sess.opcoes.movimento === 'travado') return responder(a, 'Não moveu: o mestre travou o movimento');
   const mapa = mapaVisto(M.camp.combate); // a jogada vale no mapa que a pessoa vê
   if (!daVez(a) || !mapa?.pecas[a.alvo]) return responder(a, 'Não moveu: a vez já passou');
+  // Confere de novo aqui: o aparelho do jogador pode ter outra versão do mapa (ou ter sido adulterado).
+  // Só a própria peça entra na conta, para uma casa com inimigo escondido não se denunciar pela recusa.
   const antes = [...mapa.pecas[a.alvo]];
-  andar(a.alvo, a.casa);
+  const feito = movimento({ ...mapa, pecas: { [a.alvo]: antes } }, a.alvo, a.casa, Infinity);
+  if (feito.erro !== undefined) return responder(a, 'Não moveu: o caminho não está livre');
+  a.passos = feito.passos;
+  andar(a.alvo, feito.casa);
   responder(a, `Andou ${emMetros(a.passos * METROS)}`);
   mudou();
   toast(`${a.quem} andou ${emMetros(a.passos * METROS)}`, 'info', { duracao: 6000, acao: { texto: 'Desfazer', aoClicar: () => {
@@ -124,7 +128,7 @@ export function receberAcoes(conta, quem, lista, primeira) {
   for (const a of [...lista].reverse()) {
     if (acoes().some((x) => x.id === a.id && x.conta === conta)) continue;
     const nova = { ...a, conta, quem, res: '' };
-    sessao.sess.acoes = [...acoes(), nova].slice(-GUARDADAS);
+    sessao.sess.acoes = juntarAcao(acoes(), nova);
     if (a.tipo === 'mover') { mover(nova); continue; }
     if (a.tipo === 'fim') {
       if (daVez(nova)) frases.push(`${quem} terminou o turno`);

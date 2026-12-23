@@ -1,4 +1,5 @@
 // Aba Perícias: proficiência (nenhuma, proficiente, especialista), percepção passiva e idiomas.
+import { toast } from '../interface.js';
 import { PERICIAS } from '../regras.js';
 import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
@@ -44,7 +45,16 @@ export function abaPericias() {
 
 registrar('ciclar-pericia', (alvo) => {
   const id = alvo.dataset.id;
-  ficha.pericias[id] = ((ficha.pericias[id] || 0) + 1) % 3;
+  const dono = ficha.id;
+  const antes = ficha.pericias[id] || 0;
+  ficha.pericias[id] = (antes + 1) % 3;
   salvarAgora(ficha);
   desenhar();
+  const nome = PERICIAS.find((p) => p.id === id)?.nome || id;
+  toast(`${nome}: ${TITULO_PROF[ficha.pericias[id]].toLowerCase()}`, 'info', { acao: { texto: 'Desfazer', aoClicar: () => {
+    if (ficha.id !== dono) return;
+    ficha.pericias[id] = antes;
+    salvarAgora(ficha);
+    desenhar();
+  } } });
 });

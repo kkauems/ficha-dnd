@@ -1,5 +1,6 @@
 // Campanha: entrar e sair do modo mestre, aba Campanha, lista de campanhas, backup e exclusão.
 
+import { contaAtiva } from '../nuvem/conta.js';
 import { toast, confirmar, destacar } from '../interface.js';
 import { ic } from '../icones.js';
 import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
@@ -119,7 +120,7 @@ acao('sair', () => {
 acao('regras', () => M.ctx.abrirRegraCondicao());
 acao('regra', (alvo) => M.ctx.abrirRegraCondicao(alvo.dataset.id));
 acao('excluir-campanha', async () => {
-  const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: `O grupo e o combate desta campanha serão apagados deste aparelho. Exporte antes se quiser guardar.${M.camp.mesa ? ' As fichas que os jogadores ligaram a ela saem da nuvem; as deles não mudam.' : ''}` });
+  const ok = await confirmar({ titulo: `Excluir ${M.camp.nome}?`, texto: `Grupo, combate, preparação, mapas, Mundo e Diário desta campanha serão apagados deste aparelho${contaAtiva() ? ' e da sua conta Google' : ''}. Exporte antes se quiser guardar.${M.camp.mesa ? ' As fichas que os jogadores ligaram a ela saem da nuvem; as deles não mudam.' : ''}` });
   if (!ok) return;
   const { id } = M.camp;
   soltarImagem(M.camp);
@@ -155,7 +156,7 @@ acao('importar', () => {
       if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
       const c = normalizarCamp({ ...dados, id: novoId() });
       await trazerImagens(c, dados);
-      gravarCamp(c);
+      if (!gravarCamp(c)) return; // o aviso de falta de espaço já apareceu
       salvarCamp();
       entrar(c.id);
       toast(`${c.nome} importada`, 'sucesso');

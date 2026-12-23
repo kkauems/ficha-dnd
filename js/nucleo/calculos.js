@@ -70,17 +70,24 @@ export const nivelBruxo = () => ficha.classes
   .filter((c) => c.conj === 'pacto')
   .reduce((s, c) => s + (Number(c.nivel) || 0), 0);
 
+const temTalento = (id) => (ficha.talentos || []).some((t) => t.id === id);
+const nivelDe = (classe) => Number(ficha.classes.find((c) => c.classe === classe)?.nivel) || 0;
+/** Pau para Toda Obra (bardo 2): meia proficiência onde não há proficiência. */
+const meiaProficiencia = () => (nivelDe('bardo') >= 2 ? Math.floor(get('prof') / 2) : 0);
+/** Aura de Proteção (paladino 6): Carisma, no mínimo +1, nas suas resistências. */
+const auraDeProtecao = () => (nivelDe('paladino') >= 6 ? Math.max(1, get('mod', 'car')) : 0);
+
 export const AUTO = {
   nivelTotal: () => nivelTotal(ficha.classes),
   prof: () => bonusProficiencia(get('nivelTotal')),
   mod: (atr) => modificador(ficha.atr[atr]),
-  resist: (atr) => get('mod', atr) + (ficha.resist[atr] ? get('prof') : 0) + bonusFixoItens('resist'),
+  resist: (atr) => get('mod', atr) + (ficha.resist[atr] ? get('prof') : 0) + bonusFixoItens('resist') + auraDeProtecao(),
   pericia(id) {
     const p = PERICIAS.find((x) => x.id === id);
-    return get('mod', p.atr) + (ficha.pericias[id] || 0) * get('prof');
+    return get('mod', p.atr) + (ficha.pericias[id] ? ficha.pericias[id] * get('prof') : meiaProficiencia());
   },
-  passiva: () => 10 + get('pericia', 'percepcao'),
-  iniciativa: () => get('mod', 'des') + (Number(ficha.iniciativaBonus) || 0),
+  passiva: () => 10 + get('pericia', 'percepcao') + (temTalento('phb-observador') ? 5 : 0),
+  iniciativa: () => get('mod', 'des') + (Number(ficha.iniciativaBonus) || 0) + meiaProficiencia() + (temTalento('phb-alerta') ? 5 : 0),
   acerto(uid) {
     const a = ataquePorUid(uid);
     if (!a) return 0;
@@ -227,8 +234,11 @@ export const ehNumero = (v) => /^[+-]?\d+$/.test(String(v ?? '').trim());
 /** Bônus fixos (números) dos itens ativos: já entram no acerto, no dano e nas resistências mostrados. */
 /** Itens mágicos com bônus de ataque/dano: marcar ou desmarcar aqui muda a mesma escolha do item. */
 /** Se o bônus de ataque/dano de um item vale neste ataque: em todos, em nenhum ou só nos marcados. */
+/** O ataque é de uma magia ou do sopro, não de uma arma. */
+export const ehDeMagia = (ataqueUid) => /^(magia:|sopro)/.test(ataquePorUid(ataqueUid)?.origem || '');
 export function valeNoAtaque(ef, ataqueUid) {
   if (!ef.item) return !ef.ataqueUid || ef.ataqueUid === ataqueUid;
+  if (ef.alcance === 'todos' && ehDeMagia(ataqueUid)) return false; // arma +1 não melhora magia
   if (ef.alcance === 'nenhum') return false;
   if (ef.alcance === 'alguns') return Boolean(ataqueUid) && ef.ataques.includes(ataqueUid);
   return true;

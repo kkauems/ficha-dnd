@@ -29,13 +29,13 @@ export const EFEITOS_MAGIA = {
   barkskin: { caMin: 16 },
   aid: { pvMax: (n) => 5 * Math.max(1, n - 1) },
   heroism: { nota: 'Imune a amedrontado; PV temporários iguais ao modificador de conjuração no começo de cada turno.' },
-  'divine-favor': { dano: '1d4 radiante' },
+  'divine-favor': { dano: '1d4 radiante', soArma: true },
   'phb-hex': {
     dano: '1d6 necrótico', paraConjurador: true, padrao: 'outro',
     nota: 'O alvo tem desvantagem nos testes de um atributo à sua escolha.',
   },
   'hunters-mark': {
-    dano: '1d6', paraConjurador: true, padrao: 'outro',
+    dano: '1d6', soArma: true, paraConjurador: true, padrao: 'outro',
     nota: 'Vantagem em Percepção e Sobrevivência para achar o alvo.',
   },
   invisibility: { cond: 'invisivel', nota: 'Acaba se o alvo atacar ou conjurar uma magia.' },
@@ -163,7 +163,7 @@ export function deslocComEfeitos(texto, cats) {
   if (!m) return t;
   let v = Number(m[1].replace(',', '.'));
   for (const c of cats) if (c.desloc) v += c.desloc;
-  for (const c of cats) if (c.deslocX) v *= c.deslocX;
+  for (const c of cats) if (c.deslocX !== undefined) v *= c.deslocX;
   const fmt = (Math.round(v * 10) / 10).toString().replace('.', ',');
   return t.replace(m[1], fmt);
 }

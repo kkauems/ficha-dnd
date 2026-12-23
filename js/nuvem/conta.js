@@ -4,7 +4,7 @@ import { nuvemConfigurada } from './config.js';
 import * as FB from './firebase.js';
 import { sincronizar } from './sincronia.js';
 import {
-  idsPersonagens, lerTextoPersonagem, gravarTextoPersonagem, apagarPersonagemLocal, adicionarPersonagem,
+  idsPersonagens, lerTextoPersonagem, gravarTextoPersonagem, apagarPersonagemLocal, adicionarPersonagem, gravarPendente,
 } from '../armazenamento.js';
 import { ID_ACERVO, textoAcervo, receberAcervo, mesclarAcervo } from '../proprio/acervo.js';
 
@@ -36,7 +36,11 @@ const doAcervo = (id) => id === ID_ACERVO;
 const metaFichas = metaCom(P_META);
 export const local = {
   ids: () => [...idsPersonagens(), ...(textoAcervo() ? [ID_ACERVO] : [])],
-  ler: (id) => (doAcervo(id) ? textoAcervo() : lerTextoPersonagem(id)),
+  ler(id) {
+    if (doAcervo(id)) return textoAcervo();
+    gravarPendente(); // uma edição esperando o atraso também conta
+    return lerTextoPersonagem(id);
+  },
   gravar(id, texto) {
     if (!doAcervo(id)) return gravarTextoPersonagem(id, texto);
     const erro = receberAcervo(texto);
@@ -78,8 +82,11 @@ const pendentes = new Map(); // tipo → {ids, timer}
 const semRede = (e) => !navigator.onLine || /network|offline|unavailable|Failed to fetch/i.test(`${e.code} ${e.message}`);
 async function sincronizarPasta(p, somente) {
   const rel = await sincronizar({ local: p.local, remoto: p.remoto(FB), somente });
-  if (rel.erros.length) throw rel.erros[0].erro;
-  await p.depois?.(rel, FB);
+  try {
+    await p.depois?.(rel, FB); // o que chegou vale mesmo que outro item tenha falhado
+  } finally {
+    if (rel.erros.length) throw rel.erros[0].erro;
+  }
   return rel;
 }
 
@@ -91,6 +98,7 @@ export async function sincronizarAgora({ somente = null } = {}) {
   rodando = (async () => {
     try {
       let fichas = null;
+      let falhaDasFichas = null;
       for (const p of pastas) {
         if (somente && somente.tipo !== p.tipo) continue;
         try {
@@ -98,10 +106,12 @@ export async function sincronizarAgora({ somente = null } = {}) {
           if (p.tipo === 'fichas') fichas = rel;
           delete conta.erros[p.tipo];
         } catch (e) {
-          if (p.tipo === 'fichas' || semRede(e)) throw e;
-          conta.erros[p.tipo] = e;
+          if (semRede(e)) throw e;
+          if (p.tipo === 'fichas') falhaDasFichas = e;
+          else conta.erros[p.tipo] = e;
         }
       }
+      if (falhaDasFichas) throw falhaDasFichas;
       const ultima = Date.now();
       localStorage.setItem(K_ULTIMA, String(ultima));
       mudou({ estado: 'ok', ultima, msg: '' });

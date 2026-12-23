@@ -68,6 +68,8 @@ function cartoesBackup() {
         <button class="botao" data-acao="exportar">Exportar ficha</button>
         <button class="botao" data-acao="importar">Importar ficha (JSON ou PDF)</button>
       </div>
+      <button class="botao largo" data-acao="exportar-tudo">Exportar tudo</button>
+      <p class="dica abaixo">“Exportar tudo” leva num arquivo só as fichas, as campanhas (sem as imagens dos mapas) e o conteúdo próprio. Importe pelo mesmo botão “Importar ficha”.</p>
       <p class="dica abaixo">A ficha importada entra como um personagem novo, sem apagar nenhum.</p>
     </section>
     <section class="cartao">

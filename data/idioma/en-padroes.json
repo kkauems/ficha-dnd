@@ -1,4 +1,7 @@
 [
+["(.+) saiu do combate", "$1 left the combat"],
+["Concentração em (.+) perdida\\.", "Concentration on $1 lost."],
+["Importadas (\\d+) fichas e (\\d+) campanhas", "Imported $1 sheets and $2 campaigns"],
 ["Primeiro d20 \\(raio (\\d+)\\)", "First d20 (ray $1)"],
 ["Segundo d20 \\(raio (\\d+)\\)", "Second d20 (ray $1)"],
 ["O que saiu no d(\\d+) \\(raio (\\d+)\\)", "What the d$1 showed (ray $2)"],

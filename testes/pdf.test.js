@@ -51,7 +51,7 @@ test('PDF: características de classe levam o resumo, o tipo e a recarga', () =>
   definirFicha(f);
   const html = htmlImpressao();
   const p5 = html.slice(html.indexOf('Características e talentos adicionais'));
-  assert.ok(p5.includes('Fúria') && p5.includes('ação bônus · descanso longo'), 'ativas vão para a página de talentos');
+  assert.ok(p5.includes('Fúria') && p5.replace(/<\/?span[^>]*>/g, '').includes('ação bônus · descanso longo'), 'ativas vão para a página de talentos');
   assert.ok(!html.slice(0, html.indexOf('Características e talentos adicionais')).includes('<b>Fúria</b>'), 'e saem da página 1');
   assert.ok(html.includes('Defesa sem Armadura'), 'passivas ficam na página 1');
   assert.ok(html.includes('resistência a dano contundente'));

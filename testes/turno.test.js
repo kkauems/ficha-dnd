@@ -31,3 +31,13 @@ test('mover e terminar o turno são conferidos ao chegar', () => {
   assert.equal(lerAcao({ ...base, tipo: 'fim' }).rodada, 2);
   assert.ok(!('tipo' in lerAcao({ ...base, tipo: 'qualquer' })));
 });
+
+test('mesa cheia: ação já resolvida não sai da memória do mestre', async () => {
+  const { juntarAcao, LIMITE_ACOES } = await import('../js/sessao/acoes.js');
+  let lista = [];
+  for (let n = 0; n < LIMITE_ACOES; n++) for (const conta of ['a', 'b', 'c', 'd', 'e', 'f']) lista = juntarAcao(lista, { conta, id: `${conta}${n}` });
+  assert.equal(lista.length, 6 * LIMITE_ACOES);
+  for (let n = 0; n < LIMITE_ACOES * 2; n++) lista = juntarAcao(lista, { conta: 'a', id: `novo${n}` });
+  assert.equal(lista.filter((x) => x.conta === 'a').length, LIMITE_ACOES * 2);
+  assert.equal(lista.filter((x) => x.conta === 'b').length, LIMITE_ACOES);
+});
