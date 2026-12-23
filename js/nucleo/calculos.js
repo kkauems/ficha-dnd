@@ -227,8 +227,11 @@ export const ehNumero = (v) => /^[+-]?\d+$/.test(String(v ?? '').trim());
 /** Bônus fixos (números) dos itens ativos: já entram no acerto, no dano e nas resistências mostrados. */
 /** Itens mágicos com bônus de ataque/dano: marcar ou desmarcar aqui muda a mesma escolha do item. */
 /** Se o bônus de ataque/dano de um item vale neste ataque: em todos, em nenhum ou só nos marcados. */
+/** O ataque é de uma magia ou do sopro, não de uma arma. */
+export const ehDeMagia = (ataqueUid) => /^(magia:|sopro)/.test(ataquePorUid(ataqueUid)?.origem || '');
 export function valeNoAtaque(ef, ataqueUid) {
   if (!ef.item) return !ef.ataqueUid || ef.ataqueUid === ataqueUid;
+  if (ef.alcance === 'todos' && ehDeMagia(ataqueUid)) return false; // arma +1 não melhora magia
   if (ef.alcance === 'nenhum') return false;
   if (ef.alcance === 'alguns') return Boolean(ataqueUid) && ef.ataques.includes(ataqueUid);
   return true;

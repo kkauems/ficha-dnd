@@ -54,7 +54,9 @@ export function abrirRolagem(r) {
     else if (aFavor) { rolagem.modo = 'van'; rolagem.motivo = aFavor; rolagem.vantEf = van?.uid; }
   }
   rolagem.extras = extrasDaRolagem(rolagem);
-  rolagem.extrasOff = new Set();
+  // Bônus de uma vez (Inspiração, Orientação) começam desligados: a pessoa decide depois de ver o dado.
+  rolagem.extrasOff = new Set(rolagem.extras.filter((x) => x.umaVez).map((x) => x.uid));
+  rolagem.guardados = {};
   rolagem.consumido = false;
   $('#rl-titulo').textContent = rolagem.titulo;
   rolarAgora();
@@ -71,7 +73,9 @@ function rolarAgora() {
   // 'pedir' só existe para digitar; o teste contra a morte já marcado não se repete.
   r.digitado = r.tipo === 'pedir' || (modoManual() && !r.feito);
   const meus = r.digitado ? dadosDigitados(r.valores) : null;
-  const d20 = (rotulo) => (meus ? meus.d20(rotulo) : dado(20));
+  // O que já saiu fica guardado: ligar um extra depois não rola o resto de novo.
+  const guardado = (chave, rolar) => (meus ? rolar() : (r.guardados[chave] ??= rolar()));
+  const d20 = (rotulo) => (meus ? meus.d20(rotulo) : guardado(rotulo, () => dado(20)));
   if (r.tipo === 'pedir') {
     const res = rolarExpressao(r.expr, false, false, meus.grupo(''));
     if (!r.valores) return pedirDados(r, meus.campos);
@@ -87,8 +91,8 @@ function rolarAgora() {
     let soma = 0;
     for (let k = 0; k < vezes; k++) {
       const raio = vezes > 1 ? ` (raio ${k + 1})` : '';
-      const res = rolarExpressao(texto, r.modo === 'critico', r.tipo === 'dano' && r.uid && usaArmasGrandes(ataquePorUid(r.uid)), meus?.grupo(raio));
-      const ex = rolarExtras(r, r.modo === 'critico', meus);
+      const res = guardado(`dano${k}`, () => rolarExpressao(texto, r.modo === 'critico', r.tipo === 'dano' && r.uid && usaArmasGrandes(ataquePorUid(r.uid)), meus?.grupo(raio)));
+      const ex = rolarExtras(r, r.modo === 'critico', meus, k);
       const total = Math.max(0, res.total + ex.total);
       soma += total;
       linhas.push(`${vezes > 1 ? `Raio ${k + 1}: ` : ''}${res.detalhe}${ex.texto} = ${total}`);
@@ -115,7 +119,7 @@ function rolarAgora() {
       const b = meus && !dois ? a : d20(`Segundo d20${raio}`);
       const usa = r.modo === 'van' ? Math.max(a, b) : r.modo === 'des' ? Math.min(a, b) : a;
       r.naturais.push(usa);
-      const ex = rolarExtras(r, false, meus);
+      const ex = rolarExtras(r, false, meus, k);
       totais.push(usa + r.bonus + ex.total);
       const sinal = r.bonus < 0 ? `− ${-r.bonus}` : `+ ${r.bonus}`;
       linhas.push(`${r.vezes > 1 ? `Raio ${k + 1}: ` : ''}${r.modo === 'normal' ? `d20 [${a}]` : `2d20 [${a}, ${b}] → ${usa}`} ${sinal}${ex.texto} = ${usa + r.bonus + ex.total}`);
@@ -255,9 +259,10 @@ registrar('rolar-dano', (alvo) => {
 registrar('rl-modo', (alvo) => {
   rolagem.modo = alvo.dataset.modo;
   rolagem.motivo = '';
+  rolagem.guardados = {};
   return refazer();
 });
-registrar('rl-de-novo', () => refazer());
+registrar('rl-de-novo', () => { rolagem.guardados = {}; return refazer(); });
 registrar('rl-confirmar', () => confirmar());
 registrar('rl-como', (alvo) => {
   const manual = alvo.dataset.v === 'meus';

@@ -17,13 +17,15 @@ export const nomeAlvo = (a) => (a.tipo === 'eu' ? 'você' : a.tipo === 'comp' ? 
 /** O efeito vale para você: você é alvo, ou o bônus é de quem conjurou (Bruxaria, Marca do Caçador). */
 export const valeParaMim = (ef) => ef.alvos.some((a) => a.tipo === 'eu') || (ef.proprio && Boolean(catEfeito(ef)?.paraConjurador));
 const valeParaComp = (ef, uid) => ef.alvos.some((a) => a.tipo === 'comp' && a.uid === uid);
+// A mesma magia não soma consigo (a própria e a recebida valem uma vez).
+const semRepetidos = (lista) => lista.filter((ef, i) => lista.findIndex((x) => (x.srd || x.nome.toLowerCase()) === (ef.srd || ef.nome.toLowerCase())) === i);
 export const efeitosDe = (compUid) => [
-  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef))),
+  ...semRepetidos((ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : valeParaMim(ef)))),
   ...(compUid ? [] : efeitosItens()),
 ];
 /** Efeitos no corpo do alvo (CA, deslocamento): só quem foi alvo de verdade. */
 const catsCorpo = (compUid) => [
-  ...(ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu'))),
+  ...semRepetidos((ficha.efeitos || []).filter((ef) => (compUid ? valeParaComp(ef, compUid) : ef.alvos.some((a) => a.tipo === 'eu')))),
   ...(compUid ? [] : efeitosItens()),
 ].map(catEfeito).filter(Boolean);
 
