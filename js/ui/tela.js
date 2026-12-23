@@ -149,7 +149,6 @@ export function render() {
   nomearPagina(grupo);
   for (const d of $$('details[data-chave]', main)) if (abertos.has(d.dataset.chave)) d.open = true;
   for (const b of $$('.aba')) b.setAttribute('aria-current', b.dataset.grupo === grupo ? 'page' : 'false');
-  $('#topo-retrato').classList.toggle('ativo', grupo === 'personagem');
   atualizarCalculos();
   prepararCartoes($('#painel', main));
   ordenarCartoes($('#painel', main));

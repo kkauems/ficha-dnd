@@ -52,11 +52,10 @@ async function aoClicar(ev) {
   const secaoPers = ev.target.closest('[data-pers]');
   if (secaoPers) return mostrarSecaoPers(secaoPers.dataset.pers);
   if (Mestre.ativo() && ev.target.closest('#topo-retrato, #chip-pv, #chip-ca')) return;
-  if (ev.target.closest('#topo-retrato')) return irPara(grupoDaAba(abaAtual) === 'personagem' ? 'ficha' : abaDoGrupo('personagem', ultimaAbaDoGrupo.personagem));
   if (ev.target.closest('#chip-ca')) return irPara('combate');
   if (ev.target.closest('#chip-dados')) return abrirDados();
   if (ev.target.closest('#chip-nota')) return abrirNota();
-  if (ev.target.closest('#topo-trocar')) return abrirPersonagens();
+  if (ev.target.closest('#topo-retrato, #topo-trocar')) return abrirPersonagens();
   const alvo = ev.target.closest('[data-acao], [data-aba], [data-grupo], #chip-pv');
   if (!alvo) return;
   if (alvo.id === 'chip-pv') return irPara('mesa');

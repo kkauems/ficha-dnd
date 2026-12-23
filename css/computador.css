@@ -5,7 +5,7 @@
    Colunas da ficha: css/ficha-computador.css. Colunas do mestre: css/mestre-computador.css.
    ===================================================================== */
 
-/* Só existem no computador (ex.: o botão Personagem do menu, que no celular é o retrato). */
+/* Só existem no computador (ex.: o texto e o atalho do botão Buscar). */
 .so-computador { display: none; }
 
 @media (min-width: 1024px) {
@@ -25,7 +25,6 @@
   }
   .topo-nome { flex: 0 1 auto; }
   .topo-status { margin-left: var(--e-2); }
-  .topo-abrir { display: none; } /* o menu já tem Personagem */
 
   /* Dados, nota e busca saem do canto de baixo e entram no topo. */
   .fab-dados, .fab-busca, .fab-nota, body.modo-mestre .fab-nota {

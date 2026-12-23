@@ -49,7 +49,7 @@ const computador = () => matchMedia('(min-width: 1024px)').matches;
 
 const APP = [
   { titulo: 'Onde fica cada coisa', html: () => P(
-    computador() ? 'O menu à esquerda tem quatro áreas:' : 'O retrato no alto abre o personagem. Os botões de baixo abrem o resto:') + `<ul>
+    computador() ? 'O menu à esquerda tem quatro áreas:' : 'Os botões de baixo têm quatro áreas:') + `<ul>
       <li>Personagem: atributos, perícias, características e história.</li>
       <li>Ações: ataques, magias e companheiros para configurar.</li>
       <li>Aventura: a Mesa (tudo para jogar), o diário, os itens e a sessão ao vivo.</li>
@@ -62,7 +62,7 @@ const APP = [
       <li>${ic('lapis')}<span>O lápis guarda uma nota rápida no Diário.</span></li>
     </ul>` },
   { titulo: 'Sua ficha fica guardada', html: () => P(
-    'Tudo é salvo sozinho neste aparelho e funciona sem internet. Toque no nome, no alto, para trocar ou criar personagens.',
+    'Tudo é salvo sozinho neste aparelho e funciona sem internet. Toque no retrato ou no nome, no alto, para trocar ou criar personagens.',
     'Para não perder nada ao trocar de celular, faça um backup ou entre com a conta Google em Mais → Ajustes e backup.') },
 ];
 
