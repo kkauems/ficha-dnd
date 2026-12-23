@@ -179,13 +179,14 @@ registrar('abrir-personagem', (alvo) => {
   trocarPara(f);
   toast(`${f.nome || 'Personagem'} aberto`, 'info');
 });
+const emBranco = (f) => !f.nome && !f.racaId && !f.classes.some((c) => c.classe || c.nome) && !f.inventario.length
+  && !f.ataques.length && !f.magia.lista.length;
 registrar('novo-personagem', () => {
   if (Mestre.ativo()) Mestre.sair();
   salvarAgora(ficha);
   $('#personagens').close();
-  trocarPara(adicionarPersonagem(fichaNova()));
+  if (!emBranco(ficha)) trocarPara(adicionarPersonagem(fichaNova())); // a que está vazia serve
   irPara('ficha');
-  toast('Personagem novo criado', 'sucesso');
   abrirGuiaCriacao();
 });
 registrar('duplicar-personagem', (alvo) => {

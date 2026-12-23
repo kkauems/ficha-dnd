@@ -10,7 +10,7 @@ import { MAGIAS } from '../nucleo/catalogo.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, listaDeMagias, conjuracaoDe, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
-import { toast } from '../interface.js';
+import { toast, confirmar } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
@@ -256,7 +256,19 @@ export async function abrirGuiaCriacao() {
 }
 
 registrar('guia-criacao', abrirGuiaCriacao);
-registrar('gc-pular', () => $('#guia-criacao').close());
+/** Fecha o guia; com escolhas feitas, pergunta antes de jogar fora. */
+async function sairDoGuia() {
+  if ((g?.racaId || g?.classe || g?.nome !== (ficha.nome || ''))
+    && !await confirmar({ titulo: 'Sair do guia?', texto: 'As escolhas feitas até aqui se perdem.', botao: 'Sair' })) return;
+  $('#guia-criacao').close();
+}
+registrar('gc-pular', sairDoGuia);
+// Esc e o botão voltar passam pela mesma pergunta (antes do fechamento padrão das janelas).
+window.addEventListener('cancel', (ev) => {
+  if (ev.target.id !== 'guia-criacao') return;
+  ev.preventDefault();
+  sairDoGuia();
+}, true);
 registrar('gc-voltar', () => { const l = passos(); g.passo = l[Math.max(0, l.indexOf(g.passo) - 1)]; desenharGuia(); });
 registrar('gc-proximo', () => {
   if (!podeAvancar()) return;

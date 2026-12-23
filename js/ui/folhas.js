@@ -56,8 +56,9 @@ window.addEventListener('popstate', () => {
   empilhada = false;
   const topo = abertas.filter((d) => d.open).at(-1);
   if (!topo) return;
-  topo.close('');
-  if (abertas.some((d) => d.open && d !== topo)) empilhar();
+  // Como o Esc: quem tem escolhas a perder (o guia) pergunta antes de fechar.
+  if (topo.dispatchEvent(new Event('cancel', { cancelable: true }))) topo.close('');
+  if (abertas.some((d) => d.open && (d !== topo || d.id === 'guia-criacao'))) empilhar();
 });
 document.addEventListener('close', () => setTimeout(() => {
   if (!empilhada || document.querySelector('dialog[open]')) return;

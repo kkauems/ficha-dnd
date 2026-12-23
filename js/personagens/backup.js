@@ -28,7 +28,7 @@ export function lembrarBackup() {
   const chave = `ficha-dnd:lembrouBackup:${ficha.id}`;
   if (Date.now() - (Number(localStorage.getItem(chave)) || 0) < 3 * 864e5) return;
   try { localStorage.setItem(chave, String(Date.now())); } catch { /* sem espaço */ }
-  setTimeout(() => toast(d === null ? 'Esta ficha ainda não tem backup.' : `Último backup há ${d} dias.`, 'info', {
+  setTimeout(() => !document.querySelector('dialog[open]') && toast(d === null ? 'Esta ficha ainda não tem backup.' : `Último backup há ${d} dias.`, 'info', {
     duracao: 6000,
     acao: { texto: 'Exportar', aoClicar: () => exportarComAviso() },
   }), 1500);
