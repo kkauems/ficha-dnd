@@ -1,4 +1,5 @@
 // Gravação segura: ficha sem mudança não sobrescreve o disco, e a falta de espaço não passa em silêncio.
+import './apoio/dom-minimo.js';
 import './apoio/armazenamento-falso.js';
 import './apoio/fetch-local.js';
 import test from 'node:test';
