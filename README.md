@@ -10,10 +10,12 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Ataques com acerto e dano calculados
 - Rolar dados com um toque: perícias, testes de atributo, resistências, iniciativa, ataque e dano (com vantagem, desvantagem e crítico) e teste contra a morte, com histórico; exaustão e condições já sugerem desvantagem
 - Ataques prontos: armas do SRD, magias de dano (truques sobem de dano nos níveis 5, 11 e 17, Rajada Mística em raios com Rajada Agonizante) e Arma de Sopro do draconato
-- Familiares e companheiros (Ações → Companheiros): 47 criaturas do SRD (Encontrar Familiar, Pacto da Corrente, Encontrar Montaria e bestas) com CA, PV, atributos e ataques para rolar, ou um companheiro personalizado; traços traduzidos em `ferramentas/criaturas_pt.txt`, gerados por `python3 ferramentas/gerar_criaturas.py /tmp/srd/5e-SRD-Monsters.json ferramentas/criaturas_pt.txt js/dados/criaturas.js`
+- Familiares e companheiros (Ações → Companheiros): 47 criaturas do SRD (Encontrar Familiar, Pacto da Corrente, Encontrar Montaria e bestas) com CA, PV, atributos e ataques para rolar, ou um companheiro personalizado; traços traduzidos em `ferramentas/criaturas_pt.txt`, gerados por `python3 ferramentas/gerar_criaturas.py /tmp/srd/5e-SRD-Monsters.json ferramentas/criaturas_pt.txt data/criaturas.json`
 - Conjurar e efeitos ativos (Ações → Magias, botão ✦): escolhe o espaço e o alvo (você, companheiro ou outra criatura); magias como Velocidade, Escudo, Bênção e Bruxaria aplicam CA, deslocamento, dados extras e vantagem enquanto duram (catálogo em `js/efeitos.js`), e acabam por tempo, rodada ou fim da concentração
 - Itens mágicos (Aventura → Itens): marque o item como mágico, com ou sem sintonização (até 3), e os bônus de CA, deslocamento, ataque, dano e resistências somam sozinhos; CA alternativa (Combate) troca entre "base" e "com escudo"; receber bônus de outro jogador (Mesa → Efeitos ativos)
 - PDF: texto que não cabe numa caixa vai inteiro para uma página de continuação (a caixa mostra "Texto completo na pág. X"), texto justificado, páginas numeradas e páginas opcionais com a descrição de cada magia
+- Livros opcionais (Xanathar e Tasha), conteúdo próprio e interface também em inglês
+- "Exportar tudo" (Ajustes): fichas, campanhas (sem as imagens dos mapas) e conteúdo próprio num arquivo só
 - Estilos de luta automáticos: Duelismo (+2 de dano), Arquearia (+2 no acerto), Defesa (+1 na CA com armadura) e Combate com Armas Grandes (rola de novo 1 e 2 no dano)
 - Cartões recolhíveis: toque no título de um cartão para esconder ou mostrar o conteúdo (o app lembra)
 - Organizar (↑ ↓) a ordem de ataques, itens, recursos, características, companheiros, CAs alternativas, links e magias

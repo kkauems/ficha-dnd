@@ -262,6 +262,8 @@ export async function remover(conta) {
   delete AV.sess.ligacoes[conta];
   guardar();
   try { await (await TR()).mestre.remover(q, AV.sess, conta); } catch (e) { falhou(e); }
+  // Entrando como convidada, a pessoa ganha outra identidade: fechar a entrada é o que impede de voltar.
+  if (AV.sess.entrada) toast('Para a pessoa não voltar com outra conta, feche a entrada.', 'aviso', { duracao: 8000, acao: { texto: 'Fechar a entrada', aoClicar: () => AV.sess && mudarEntrada(false) } });
 }
 export function mudarOpcao(chave, valor) {
   AV.sess.opcoes[chave] = valor;

@@ -176,7 +176,7 @@ export function fichaNova() {
   for (const p of PERICIAS) pericias[p.id] = 0; // 0 nada, 1 proficiente, 2 especialista
 
   return {
-    versao: 7,
+    versao: 8,
     id: '',
     nome: '',
     classes: [novaClasse()],

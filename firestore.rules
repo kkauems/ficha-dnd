@@ -11,7 +11,7 @@ service cloud.firestore {
     // próprio uid. Todo caminho que não aparece neste arquivo é negado.
     match /users/{uid}/{tipo}/{id} {
       allow read, delete: if eu(uid) && tipo in ['fichas', 'campanhas', 'conteudo'];
-      allow create, update: if eu(uid) && tipo in ['fichas', 'campanhas', 'conteudo']
+      allow create, update: if eu(uid) && comGoogle() && tipo in ['fichas', 'campanhas', 'conteudo']
         && novo().keys().hasOnly(['dados', 'rev', 'excluido', 'nome', 'em'])
         && novo().rev is int && novo().excluido is bool
         && (novo().dados == null || texto('dados', 1000000));
@@ -36,7 +36,7 @@ service cloud.firestore {
     // o código lê (get); ninguém consegue listar (sem "list"). Só o dono grava, atualiza e apaga.
     match /compartilhadas/{token} {
       allow get: if true;
-      allow create: if request.auth != null && token.size() >= 20 && compartilhada();
+      allow create: if comGoogle() && token.size() >= 20 && compartilhada();
       allow update: if request.auth != null && resource.data.dono == request.auth.uid && compartilhada();
       allow delete: if request.auth != null && (resource == null || resource.data.dono == request.auth.uid);
     }

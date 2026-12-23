@@ -334,8 +334,16 @@ function avisarMudanca(id) {
 export const idsPersonagens = idsSalvos;
 export const lerTextoPersonagem = (id) => localStorage.getItem(chavePersonagem(id));
 
+/** Ficha de um app mais novo: abrir aqui apagaria os campos que este não conhece. */
+function exigirVersao(dados) {
+  if (Number(dados.versao) > fichaNova().versao) throw new Error('Esta ficha é de uma versão mais nova do app. Atualize o app neste aparelho.');
+}
+
 /** Grava o texto de uma ficha vinda da nuvem, sem avisar a sincronização. */
 export function gravarTextoPersonagem(id, texto) {
+  let dados = null;
+  try { dados = JSON.parse(texto); } catch { /* texto de fora: grava como está */ }
+  if (dados) exigirVersao(dados);
   if (!gravar(chavePersonagem(id), texto)) throw new Error('Sem espaço neste aparelho para guardar a ficha da nuvem.');
   entrarNaLista(id);
   avisarTrocaPorFora(id);
@@ -422,6 +430,7 @@ export async function importarJSON(arquivo) {
   if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !dados.atr) {
     throw new Error('Este arquivo não parece ser uma ficha.');
   }
+  exigirVersao(dados);
   const ficha = normalizar(dados);
   ficha.id = novoId(); // entra como personagem novo, sem sobrescrever nenhum
   return ficha;

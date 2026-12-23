@@ -40,7 +40,10 @@ function desenharBusca() {
     caixa.innerHTML = `<p class="dica">Nada com “${esc(termo)}” ${modo.onde}.</p>`;
     return;
   }
-  caixa.innerHTML = modo.grupos.map((g) => {
+  // Quem tem o nome exato puxa o grupo dele para o alto.
+  const exato = resultadosBusca[0]?.pontos >= 100 ? resultadosBusca[0].e.grupo : '';
+  const grupos = exato ? [exato, ...modo.grupos.filter((g) => g !== exato)] : modo.grupos;
+  caixa.innerHTML = grupos.map((g) => {
     const doGrupo = resultadosBusca.map((r, k) => ({ r, k })).filter(({ r }) => r.e.grupo === g);
     if (!doGrupo.length) return '';
     const todos = buscaAberta.mais.has(g);
