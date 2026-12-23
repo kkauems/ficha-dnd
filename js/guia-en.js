@@ -132,7 +132,7 @@ export const SECOES = [
 
   ['dicas', 'Tips for the first session', `
     <ul>
-      <li>Read your class and race features on the character sheet (tap the portrait) → Features. They say what makes you special.</li>
+      <li>Read your class and race features under Character → Features. They say what makes you special.</li>
       <li>Say <b>what</b> you want to do, not which skill you want to use. The DM picks the check.</li>
       <li>Think about your turn while others play: combat flows better.</li>
       <li>Unsure about a rule? Ask the DM. They have the final word.</li>

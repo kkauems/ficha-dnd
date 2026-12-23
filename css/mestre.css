@@ -134,7 +134,7 @@ body.modo-mestre .fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-botto
 #nt-texto { width: 100%; margin: 4px 0 0; }
 .nt-ultimas { list-style: none; margin: 12px 0 0; padding: 0; color: var(--suave); font-size: var(--t-corpo-p); display: flex; flex-direction: column; gap: 4px; }
 
-/* Retrato do topo: selo de ficha deixa claro que é um botão. */
+/* Retrato do topo: o selo de setas deixa claro que ele troca de personagem. */
 .topo-abrir {
   position: absolute; left: -6px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%;
   display: grid; place-items: center; background: var(--destaque); border: 2px solid var(--fundo); color: var(--sobre-destaque);
@@ -142,7 +142,6 @@ body.modo-mestre .fab-nota { bottom: calc(var(--nav) + env(safe-area-inset-botto
 }
 .topo-abrir svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .topo-retrato:active .topo-abrir { transform: scale(.9); }
-.topo-retrato.ativo .topo-abrir { background: var(--cartao); color: var(--destaque); border-color: var(--destaque); }
 body.modo-mestre .topo-abrir { display: none; }
 
 /* Mestre: rodada e vez no topo */

@@ -135,7 +135,7 @@ const SECOES_PT = [
 
   ['dicas', 'Dicas para a primeira sessão', `
     <ul>
-      <li>Leia as características da sua classe e raça na ficha do personagem (toque no retrato) → Características. Elas dizem o que você faz de especial.</li>
+      <li>Leia as características da sua classe e raça em Personagem → Características. Elas dizem o que você faz de especial.</li>
       <li>Diga <b>o que</b> quer fazer, não qual perícia quer usar. O Mestre escolhe o teste.</li>
       <li>Pense no turno enquanto os outros jogam: assim o combate flui.</li>
       <li>Na dúvida sobre uma regra, pergunte ao Mestre. A palavra final é dele.</li>

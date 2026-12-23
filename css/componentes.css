@@ -164,7 +164,7 @@ details summary::marker { color: var(--destaque); }
 .topo { padding-top: calc(env(safe-area-inset-top) + 18px); padding-bottom: 12px; }
 .toasts { top: calc(env(safe-area-inset-top) + 84px); }
 
-.abas { grid-template-columns: repeat(3, 1fr); padding: 0 6px env(safe-area-inset-bottom); }
+.abas { grid-template-columns: repeat(4, 1fr); padding: 0 6px env(safe-area-inset-bottom); }
 .aba {
   gap: 4px; height: var(--nav); padding: 0;
   font-size: var(--t-legenda); color: var(--suave);
