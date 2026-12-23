@@ -10,6 +10,7 @@ import { XP_ND, adicionarAoEncontro } from './encontros.js';
 import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
 import { condicaoAoVivo, htmlPvDoJogador } from './ao-vivo-pedidos.js';
 import { adicionarMonstros, tirarDoCombate } from './combate.js';
+import { desfazivel } from './desfazer.js';
 import { escolhido, fora } from './entradas.js';
 import { aplicarAnotando } from './area.js';
 import { anotar, nomeNaMesa } from './feito.js';
@@ -245,13 +246,14 @@ acao('monstro-mao', () => {
   mudou();
 });
 acao('tirar', (alvo, uid) => {
-  const cb = M.camp.combate;
-  notarDerrotado(combPorUid(uid));
-  tirarDoCombate(uid, M.larga);
+  const nome = combPorUid(uid)?.nome || 'Criatura';
   if (M.sel === uid) M.sel = null;
   M.area?.delete(uid);
   if (M.folha?.uid === uid) fecharFolha();
-  mudou();
+  desfazivel(`${nome} saiu do combate`, () => M.camp, 'combate', () => {
+    notarDerrotado(combPorUid(uid));
+    tirarDoCombate(uid, M.larga);
+  });
 });
 acao('pv', (alvo, uid) => abrirFolha({ tipo: 'pv', uid }));
 acao('pv-aplicar', (alvo) => {
@@ -260,9 +262,10 @@ acao('pv-aplicar', (alvo) => {
   const qtd = campo === '' ? 1 : Math.max(0, Math.floor(Number(campo) || 0));
   if (!qtd) return;
   if (M.larga) { $('#mf-qtd').value = ''; return aplicarAnotando([x.uid], alvo.dataset.t, qtd); }
+  // No celular o dano na criatura também tem "Desfazer".
+  if (x.tipo === 'mon') { aplicarAnotando([x.uid], alvo.dataset.t, qtd); return desenharFolha(); }
   x.pv = alvo.dataset.t === 'dano' ? Math.max(0, x.pv - qtd) : Math.min(x.pvMax || Infinity, x.pv + qtd);
   if (x.pv === 0 && alvo.dataset.t === 'dano') toast(`${x.nome} caiu`, 'info');
-  if (x.tipo === 'mon') anotar({ a: nomeNaMesa(x.uid), r: `${alvo.dataset.t === 'dano' ? 'Dano' : 'Curou'}: ${qtd}` }, [x.uid]);
   salvarCamp();
   M.ctx.render();
   desenharFolha();

@@ -6,6 +6,7 @@ import { ic } from '../icones.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
 import { mudou } from './dados.js';
+import { desfazivel } from './desfazer.js';
 import { ordenados, fora, entradas, entradaDe, baseDoNome, definirIniciativa } from './entradas.js';
 import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
@@ -159,9 +160,10 @@ acao('comecar', () => {
 acao('proximo', () => { M.sel = null; proximoTurno(1, M.larga); mudou(); });
 acao('voltar-turno', () => { M.sel = null; proximoTurno(-1, M.larga); mudou(); });
 acao('limpar-ini', () => {
-  for (const x of M.camp.combate.lista) x.ini = '';
-  M.camp.combate.vez = null;
-  mudou();
+  desfazivel('Iniciativas apagadas', () => M.camp, 'combate', () => {
+    for (const x of M.camp.combate.lista) x.ini = '';
+    M.camp.combate.vez = null;
+  });
 });
 
 editor((el, ev) => {

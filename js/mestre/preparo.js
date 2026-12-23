@@ -7,6 +7,8 @@ import { salvarCamp, mudou } from './dados.js';
 import { niveisDoGrupo, nivelMedio, dificuldade } from './encontros.js';
 import { registrarSessao } from './diario.js';
 import { adicionarGrupo, adicionarMonstros } from './combate.js';
+import { baseDoNome } from './entradas.js';
+import { desfazivel } from './desfazer.js';
 import { abrirFolha, carregarMonstros } from './folha.js';
 import { irPara } from './desenho.js';
 import { htmlCenas } from './cenas.js';
@@ -89,20 +91,24 @@ acao('novo-encontro', (alvo, uid) => {
   mudou();
 });
 acao('tirar-encontro', (alvo, uid) => {
-  for (const x of M.camp.sessoes) x.encontros = x.encontros.filter((e) => e.uid !== uid);
-  mudou();
+  desfazivel('Encontro excluído', () => M.camp, 'sessoes', () => {
+    for (const x of M.camp.sessoes) x.encontros = x.encontros.filter((e) => e.uid !== uid);
+  });
 });
 acao('inimigo-encontro', (alvo, uid) => {
   abrirFolha({ tipo: 'monstro', busca: '', qtd: 1, encontro: uid });
   return carregarMonstros();
 });
 acao('tirar-inimigo', (alvo, uid) => {
-  for (const x of M.camp.sessoes) for (const e of x.encontros) e.inimigos = e.inimigos.filter((i) => i.uid !== uid);
-  mudou();
+  desfazivel('Inimigo tirado do encontro', () => M.camp, 'sessoes', () => {
+    for (const x of M.camp.sessoes) for (const e of x.encontros) e.inimigos = e.inimigos.filter((i) => i.uid !== uid);
+  });
 });
-acao('encontro-combate', (alvo, uid) => {
+acao('encontro-combate', async (alvo, uid) => {
   const e = encontroPorUid(uid);
   if (!e?.inimigos.length) return toast('Este encontro ainda não tem inimigos', 'aviso');
+  const ja = e.inimigos.some((i) => M.camp.combate.lista.some((x) => x.tipo === 'mon' && baseDoNome(x.nome) === i.nome.trim()));
+  if (ja && !await confirmar({ titulo: 'Levar de novo?', texto: 'Já há criaturas com esses nomes no combate. Levar mais uma cópia do encontro?', botao: 'Levar', perigo: false })) return;
   for (const i of e.inimigos) adicionarMonstros(i, i.qtd);
   adicionarGrupo(true);
   M.camp.sessaoAtual = M.camp.sessoes.find((x) => x.encontros.includes(e))?.uid || '';
