@@ -263,3 +263,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - "Janela dos jogadores" no cartão do mapa abre outra janela só com o que os jogadores veem; funciona sem sessão e sem internet (js/mestre/mapa-janela.js).
 - Mudanças no mapa ficam em rascunho até "Mostrar aos jogadores" (janela e sessão ao vivo). Regras em js/mapa/rascunho.js, teste em testes/mapa-rascunho.test.js. Movimento do jogador na própria vez entra direto, sem levar o rascunho junto.
 - Não testado: sessão ao vivo com emulador (confirmação chegando ao celular, movimento com rascunho pendente).
+
+## Cartões do mestre no computador (23/12/2026)
+- Abas do mestre fora a Mesa usam as mesmas colunas da ficha (js/mestre/colunas-mestre.js): cartão fechado não deixa vão, e o primeiro cartão ocupa a largura toda.
+- No computador, o que se abre num cartão (ficha e mestre) vai para um painel lateral (js/ui/lateral.js), um por vez.

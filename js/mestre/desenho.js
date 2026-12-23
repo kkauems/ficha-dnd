@@ -8,6 +8,8 @@ import { anunciar } from '../ui/anunciar.js';
 import { prepararCartoes } from '../ui/cartoes.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
 import { atualizar as lerFichas } from './convite.js';
+import { emColunasMestre, esquecerColunas } from './colunas-mestre.js';
+import { lateralMestre } from './lateral.js';
 
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
@@ -24,7 +26,9 @@ function ordenarPor(itens, chave, salva) {
 const subsDe = (g) => ordenarPor(GRUPOS_MESTRE[g] || [], ([id]) => id, ordem.subs[g]);
 // Cartões que mudam de lugar: os que têm título (os da lista, como cada registro do Mundo, ficam onde estão).
 const tituloDe = (sec) => [...(($(':scope > h2 > .h2-titulo', sec) || $(':scope > h2', sec))?.childNodes || [])].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
-const cartoesComTitulo = (painel) => $$(':scope > section.cartao', painel).filter((sec) => tituloDe(sec));
+// Já em colunas (computador), a ordem da tela está em data-pos.
+const cartoesComTitulo = (painel) => $$(':scope > section.cartao, :scope > .colunas > .coluna > section.cartao', painel)
+  .sort((a, b) => (a.dataset.pos || 0) - (b.dataset.pos || 0)).filter((sec) => tituloDe(sec));
 function ordenarCartoes(painel) {
   const secs = cartoesComTitulo(painel);
   const salva = ordem.cartoes[M.aba];
@@ -139,6 +143,10 @@ export function render(main) {
   if (cartoesComTitulo(painel).length > 1 || (subs.length > 1 && !M.larga)) painel.insertAdjacentHTML('beforeend', '<button type="button" class="link organizar-pagina" data-m="organizar">Organizar esta página</button>');
   prepararCartoes(painel, `m-${M.aba}`, $$('section.cartao', painel));
   for (const t of $$('textarea', main)) { t.style.height = 'auto'; t.style.height = `${t.scrollHeight + 2}px`; }
+  $$(':scope > section.cartao', painel).forEach((sec, i) => { sec.dataset.pos = i; });
+  lateralMestre(main, painel);
+  emColunasMestre(painel);
+  emColunasMestre($('#m-lista-mundo', painel));
   window.scrollTo(0, rolagem);
   devolverTela();
   devolverFoco();
@@ -171,6 +179,7 @@ function moverOrdem(tipo, i, dir) {
   [lista[i], lista[j]] = [lista[j], lista[i]];
   if (tipo === 'sub') ordem.subs[g] = lista; else ordem.cartoes[M.aba] = lista;
   salvarOrdem();
+  esquecerColunas();
   M.ctx.render();
   desenharOrdem();
   const alvo = $(`#or-corpo [data-m="or-mover"][data-tipo="${tipo}"][data-i="${j}"][data-dir="${dir}"]`);
@@ -206,6 +215,7 @@ acao('or-padrao', () => {
   delete ordem.cartoes[M.aba];
   delete ordem.subs[grupoDe(M.aba)];
   salvarOrdem();
+  esquecerColunas();
   M.ctx.render();
   desenharOrdem();
   toast('Ordem original de volta', 'sucesso');

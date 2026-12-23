@@ -63,6 +63,17 @@
   #painel { column-gap: var(--e-4); } /* 12 px entre cartões, 16 px entre colunas */
   .sub-abas-fixas { margin: calc(var(--e-4) * -1) 0 0; padding: var(--e-4) 0 var(--e-2); }
 
+  /* ---------- painel lateral (js/ui/lateral.js): o que se abre num cartão ---------- */
+  #lateral:not([hidden]) { display: block; position: fixed; top: var(--topo-h); right: 0; bottom: 0; z-index: 15; width: 440px; overflow-y: auto; overscroll-behavior: contain; padding: var(--e-4); box-sizing: border-box; background: var(--fundo); border-left: 1px solid var(--borda); box-shadow: var(--sombra-fab); }
+  #lateral > .cartao { margin: 0; }
+  #lateral details.com-titulo > summary { display: none; }
+  .lateral-x { display: grid; place-items: center; margin: 0 0 var(--e-2) auto; }
+  button.lateral-aqui { all: unset; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; padding: var(--e-2) var(--e-3); cursor: pointer; border: 1px solid var(--destaque); border-radius: var(--r-m); color: var(--destaque); }
+  section.lateral-aqui { border-color: var(--destaque); }
+  section.lateral-aqui > button { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; cursor: pointer; border-radius: var(--r-s); }
+  .lateral-aqui:focus-visible, section.lateral-aqui > button:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+  .lateral-aqui small { color: var(--suave); font-size: var(--t-apoio); }
+
   /* ---------- janelas: no centro, em vez de subirem de baixo ---------- */
   dialog.folha { margin: auto; width: min(100% - 48px, 560px); max-height: calc(100dvh - 64px); padding: var(--e-5); border-radius: var(--r-folha); }
   dialog.folha.alta { height: min(88dvh, 860px); width: min(100% - 48px, 680px); }

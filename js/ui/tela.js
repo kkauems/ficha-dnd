@@ -28,7 +28,7 @@ import { subsDe, grupoDaAba } from './ordem.js';
 import { prepararCartoes, ordenarCartoes } from './cartoes.js';
 import { botaoOrganizar } from './organizar.js';
 import { atualizarTopo } from './topo.js';
-import { desenharLados, tirarRepetidos, emColunas } from './computador.js';
+import { desenharLados, tirarRepetidos, emColunas, lateralFicha } from './computador.js';
 import { lembrarFoco, prepararAbas } from './foco.js';
 
 export const ABAS = {
@@ -155,6 +155,7 @@ export function render() {
   ordenarCartoes($('#painel', main));
   tirarRepetidos($('#painel', main));
   botaoOrganizar($('#painel', main), grupo);
+  lateralFicha(main, $('#painel', main));
   emColunas($('#painel', main));
   ajustarAlturas($$('textarea', main));
   // Descrições longas (itens, ataques, recursos) mostram 3 linhas; um toque abre o resto.

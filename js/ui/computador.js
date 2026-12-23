@@ -1,12 +1,13 @@
 // Tela de computador da ficha: colunas fixas dos lados (testes e estado) e cartões do meio em colunas.
 // No celular (menos de 1024 px) nada aqui age: a página é a de sempre, numa coluna só.
 import { prepararCartoes } from './cartoes.js';
+import { aplicarLateral } from './lateral.js';
 import { abaAtual, desenhar, quandoTrocarFicha } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
 import * as Mestre from '../mestre.js';
 import { ladoTestes, ladoEstado } from '../abas/lados.js';
 import { ordemSalva } from './ordem.js';
-import { VAO, quantasColunas, distribuir } from './colunas.js';
+import { VAO, quantasColunas, montarColunas } from './colunas.js';
 
 const tela = (largura) => globalThis.matchMedia?.(`(min-width: ${largura}px)`) || { matches: false };
 const TELA = tela(1024); // menu à esquerda e coluna de testes
@@ -45,6 +46,15 @@ export function tirarRepetidos(painel) {
   }
 }
 
+// Itens de lista que abrem no painel lateral, pelo começo do data-chave.
+const NO_PAINEL = ['magia', 'item', 'ataque', 'sua', 'carac', 'recurso', 'sessao', 'missao', 'npc', 'comp-texto', 'comp-editar'];
+const lateral = {
+  seletor: NO_PAINEL.map((p) => `details[data-chave^="${p}-"]`).join(', '),
+  ativo: () => TELA.matches && !Mestre.ativo(),
+  redesenhar: () => desenhar(),
+};
+export const lateralFicha = (main, painel) => aplicarLateral(main, painel, lateral);
+
 let colunasAtuais = 1;
 let lembranca = { chave: '', colunas: new Map() };
 quandoTrocarFicha(() => { lembranca = { chave: '', colunas: new Map() }; });
@@ -64,24 +74,11 @@ export function emColunas(painel) {
   const altura = new Map([...painel.children].map((el) => [el, el.offsetHeight]));
   painel.style.width = '';
 
-  let seguidos = [];
-  const fechar = () => {
-    const n = Math.min(colunasAtuais, seguidos.length);
-    if (n > 1) {
-      const caixa = document.createElement('div');
-      caixa.className = 'colunas';
-      const colunas = Array.from({ length: n }, () => Object.assign(document.createElement('div'), { className: 'coluna' }));
-      seguidos[0].before(caixa);
-      const onde = distribuir(seguidos.map((s) => altura.get(s)), n, seguidos.map((s) => lembranca.colunas.get(s.dataset.ordem)));
-      seguidos.forEach((s, i) => { lembranca.colunas.set(s.dataset.ordem, onde[i]); colunas[onde[i]].append(s); });
-      caixa.append(...colunas);
-    }
-    seguidos = [];
-  };
-  for (const el of [...painel.children]) {
-    if (el.matches('section.cartao:not(.larga)')) seguidos.push(el); else fechar();
-  }
-  fechar();
+  montarColunas(painel, colunasAtuais, lembranca.colunas, {
+    alturaDe: (el) => altura.get(el),
+    chaveDe: (el) => el.dataset.ordem,
+    ehCartao: (el) => el.matches('section.cartao:not(.larga)'),
+  });
 }
 
 // A janela mudou de tamanho: redesenha só quando muda o número de colunas ou as colunas dos lados.

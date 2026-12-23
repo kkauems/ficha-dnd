@@ -22,7 +22,8 @@ if (!navigator.serviceWorker?.controller) {
     'nuvem/config', 'nuvem/conta', 'nuvem/firebase', 'nuvem/sincronia', 'mestre/mapa-envio', 'mestre/imagens',
     'mapa/imagem', 'mestre/ao-vivo', 'sessao/publico', 'sessao/feito', 'mestre/registro-texto', 'mestre/diario',
     'mestre/desenho', 'idioma/original', 'ui/cartoes', 'ui/ordem', 'mestre/convite', 'mestre/ligacoes',
-    'mestre/ao-vivo-mapa', 'mestre/ao-vivo-rolagens', 'sessao/minhas-rolagens', 'sessao/acoes', 'sessao/rolagens',
+    'mestre/colunas-mestre', 'ui/colunas', 'mestre/lateral', 'ui/lateral', 'mestre/ao-vivo-mapa',
+    'mestre/ao-vivo-rolagens', 'sessao/minhas-rolagens', 'sessao/acoes', 'sessao/rolagens',
     'mestre/anotar-rolagem', 'mestre/ao-vivo-acoes', 'sessao/turno', 'mestre/area', 'mestre/feito',
     'mestre/ao-vivo-pedidos', 'sessao/pedidos', 'sessao/entregas', 'sessao/conexao', 'mestre/mapa-janela',
     'mapa/desenho', 'mestre/lista-monstros', 'mestre/ficha-jogador', 'personagens/ficha-monstro',
@@ -46,8 +47,7 @@ if (!navigator.serviceWorker?.controller) {
     'abas/mesa-sessao', 'abas/sessao-mapa', 'sessao/turno-jogador', 'abas/sessao-pedidos', 'abas/sessao-atacar',
     'abas/sessao-pistas', 'abas/sessao-turno', 'abas/sessao-opcoes', 'sessao/opcoes-turno', 'abas/sessao-magia',
     'magias/cura', 'abas/sessao-campanhas', 'abas/itens', 'abas/ajustes', 'idioma/cartao', 'abas/sessao',
-    'abas/ajuda', 'ui/topo', 'ui/computador', 'abas/lados', 'ui/colunas', 'ui/navegacao', 'ui/editor-valor',
-    'ui/edicao',
+    'abas/ajuda', 'ui/topo', 'ui/computador', 'abas/lados', 'ui/navegacao', 'ui/editor-valor', 'ui/edicao',
   ]; // fim de MODULOS
   const DADOS = [
     'regras', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades',
