@@ -140,6 +140,7 @@ const SECOES_PT = [
       <li>Pense no turno enquanto os outros jogam: assim o combate flui.</li>
       <li>Na dúvida sobre uma regra, pergunte ao Mestre. A palavra final é dele.</li>
       <li>Durante o jogo, deixe aberta a <b>Mesa</b> (em Aventura → Mesa): ela tem PV, CA, ataques, espaços e magias numa tela só e mostra o combate da sessão ao vivo.</li>
+      <li>No celular, <b>deslize o dedo</b> de lado para trocar de aba. <b>Segure um ataque</b> para rolar com vantagem ou desvantagem.</li>
     </ul>`],
 ];
 
