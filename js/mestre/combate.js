@@ -13,6 +13,7 @@ import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { cartaoRoteiro } from './roteiro.js';
 import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
+import { cartaoRecados } from './ao-vivo-recados.js';
 import { cartaoFeito } from './feito.js';
 import { marcaDeTroca, linkVoltarOrdem } from './ordem.js';
 import { esquecer } from './movimentos.js';
@@ -48,6 +49,7 @@ function abaCombate() {
   const comAliado = monsSemIni.some((x) => x.aliado);
   return `
     ${cartaoAgora()}
+    ${cartaoRecados()}
     ${cartaoAcoes()}
     ${cartaoFeito()}
     ${lista.length ? `<section class="cartao">

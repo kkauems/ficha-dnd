@@ -143,6 +143,9 @@ Regra do texto: o livro não é SRD. Só nomes, níveis, números e mecânica re
 - Criatura ataca pela ficha (js/mestre/atacar.js): acerto e dano rolados ou digitados, dano direto na ficha do jogador. Cartão do turno agrupa ataques, magias e habilidades por ação, bônus e reação (js/abas/sessao-opcoes.js). Teste: testes/firestore/criaturas-navegador.js.
 - Faltam: magias com alvo (vários alvos, resistência, cura, condições); criaturas atacando; habilidades e registro.
 
+## Recado secreto ao mestre (24/12/2026)
+- O jogador manda pelo botão no placar da Mesa; vai em `segredos/{uid}.m` (só ele e o mestre leem) e o "lido" volta em `avisos/{uid}.m`. Sem mudança nas regras. Arquivos: js/sessao/recados.js, recados-jogador.js, js/abas/sessao-recado.js, js/mestre/ao-vivo-recados.js. Teste: testes/recados.test.js e testes/firestore/recado-navegador.js.
+
 ## O que está quebrado
 - Nenhum erro conhecido.
 

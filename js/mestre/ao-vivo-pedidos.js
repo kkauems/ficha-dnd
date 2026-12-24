@@ -28,13 +28,14 @@ export function esquecerPedidos() {
 }
 
 const resultadosDe = (conta) => (sessao?.sess.acoes || []).filter((a) => a.conta === conta && a.res).map((a) => ({ id: a.id, t: a.res }));
+const lidosDe = (conta) => (sessao?.sess.recados || []).filter((r) => r.conta === conta && r.lido).map((r) => r.id);
 
 /** O documento do jogador só leva o que ainda espera resposta: quem sai e entra de novo não vê os antigos. */
 export async function avisar(conta) {
   clearTimeout(esperas.get(conta));
   esperas.delete(conta);
   try {
-    await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora), pistasMostradas().filter((p) => ve(p, conta)), resultadosDe(conta)));
+    await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora), pistasMostradas().filter((p) => ve(p, conta)), resultadosDe(conta), lidosDe(conta)));
     return true;
   } catch {
     toast('O pedido não chegou ao jogador. Confira a internet e tente de novo.', 'erro');
@@ -69,7 +70,7 @@ export function pedir(para, { daAcao = false, ...base }) {
  *  internet que fechou o app antes de ela voltar). */
 export function entraram(contas) {
   const todos = pistasMostradas().some((p) => p.para === 'todos');
-  contas.filter((c) => todos || resultadosDe(c).length || pedidos().some((p) => p.conta === c) || pistasMostradas().some((p) => ve(p, c))).forEach(avisar);
+  contas.filter((c) => todos || resultadosDe(c).length || lidosDe(c).length || pedidos().some((p) => p.conta === c) || pistasMostradas().some((p) => ve(p, c))).forEach(avisar);
 }
 
 /** Mostra uma carta ou pista. para: 'todos' ou [contas]; imagem: data URL JPEG ou ''. Devolve false se não foi. */
