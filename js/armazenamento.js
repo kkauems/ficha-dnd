@@ -6,6 +6,7 @@ import { ehProprio, normalizarLista } from './proprio/formato.js';
 import { conteudoDaFicha } from './proprio/usados.js';
 import { ID_ACERVO } from './proprio/acervo.js';
 import { bonusSeguro, fotoSegura, limparIds } from './nucleo/ids.js';
+import { limparFavoritos } from './nucleo/favoritos.js';
 
 // Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
 const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
@@ -149,6 +150,7 @@ export function normalizar(dadosBrutos) {
     const dono = donos.get(r.hab);
     return Boolean(dono && dono.nome.trim() && r.max > 0);
   });
+  ficha.favoritos = limparFavoritos(ficha.favoritos);
   if (!ficha.notasCarac || typeof ficha.notasCarac !== 'object' || Array.isArray(ficha.notasCarac)) ficha.notasCarac = {};
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
   const txt = (v) => String(v ?? '');

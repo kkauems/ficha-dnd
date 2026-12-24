@@ -46,3 +46,18 @@ export function movimento(mapa, uid, [x, y], restante) {
   const bate = Object.entries(mapa.pecas).some(([k, [ox, oy, ol = 1]]) => k !== uid && cx < ox + ol && ox < cx + lado && cy < oy + ol && oy < cy + lado);
   return bate ? { erro: 'Essa casa está ocupada.' } : { casa: [cx, cy], passos };
 }
+
+/** Casas até onde a peça `uid` pode ir com o que resta: as mesmas em que o toque é aceito por `movimento`. */
+export function alcance(mapa, uid, restante) {
+  const p = mapa.pecas[uid];
+  if (!p) return [];
+  const [px, py, lado = 1] = p;
+  const raio = Math.floor(restante / METROS);
+  const casas = [];
+  for (let y = Math.max(0, py - raio); y <= Math.min(mapa.lin - lado, py + raio); y++) {
+    for (let x = Math.max(0, px - raio); x <= Math.min(mapa.col - lado, px + raio); x++) {
+      if (movimento(mapa, uid, [x, y], restante).passos) casas.push([x, y]);
+    }
+  }
+  return casas;
+}

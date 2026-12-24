@@ -229,6 +229,7 @@ export function fichaNova() {
     talentos: [], // talentos raciais: { uid, id, atr, pericia, nota } (js/nucleo/talentos.js)
     ferramentas: [], // proficiências em ferramentas: { uid, id, nivel, atr, nota } (js/nucleo/ferramentas.js)
     notasCarac: {}, // anotações nas características automáticas, por chave
+    favoritos: [], // fixados no alto da Mesa: "tipo:id" (js/nucleo/favoritos.js)
     tracos: '', // texto livre de características e talentos
     notas: '',
     diario: { campanha: '', mestre: '', sessoes: [], missoes: [], npcs: [], tempoLivre: [], treinos: [] },
