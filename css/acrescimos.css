@@ -243,17 +243,11 @@ dialog .toasts[popover], dialog .toasts { top: calc(env(safe-area-inset-top) + 8
 .diario-corpo > .magia-topo > .nota { white-space: nowrap; font-size: var(--t-legenda); }
 /* Link "Buscar descrição" nas características: área de toque de 40 px. */
 .dica.abaixo a { display: inline-flex; align-items: center; min-height: 40px; }
-/* No celular, busca e nota só aparecem depois do botão "mais" (no mestre fica só a nota, sempre à vista). */
+/* No celular, busca e nota ficam sempre à vista, empilhados sobre o dado e centrados nele (dado: 54 px a 14 px do canto). */
 @media (max-width: 1023px) {
-  .fab-mais { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); }
-  .fab-mais svg { stroke-width: 3; stroke-linecap: round; }
-  body:not(.modo-mestre) :is(#chip-busca, #chip-nota):not(.no-fim) { visibility: hidden; opacity: 0; }
-  body.fabs-abertos:not(.modo-mestre) :is(#chip-busca, #chip-nota):not(.no-fim) { visibility: visible; opacity: 1; }
-  body:not(.modo-mestre) #chip-busca { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 132px); }
-  body:not(.modo-mestre) #chip-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 186px); }
+  body:not(.modo-mestre) #chip-busca { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 76px); }
+  body:not(.modo-mestre) #chip-nota { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 130px); }
 }
-body.modo-mestre #chip-mais { display: none; }
-@media (min-width: 1024px) { #chip-mais { display: none; } }
 
 /* Item do inventário em telas estreitas: o nome na linha toda. */
 @media (max-width: 374px) {

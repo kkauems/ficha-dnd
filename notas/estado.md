@@ -321,3 +321,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Revisão do modo mestre e da sessão ao vivo (24/12/2026)
 - Corrigido: CA da fera para quem está na Forma Selvagem (`resumoEmJogo` em js/sessao/publico.js); iniciativa pedida pela sessão passa por `definirIniciativa`; "Começar combate" não dá a vez a caído; XP planejado cede ao XP dos combates.
 - Conferido no Chromium, sem nuvem: desenhos no mapa do jogador e druida transformado na mesa do mestre. Falta um teste com dois aparelhos reais.
+
+## Espaçamento e botões flutuantes (24/12/2026)
+- Regra "nada encosta" (design system) aplicada no fim de css/moderno.css.
+- Botão "mais" removido: no celular, nota e busca ficam empilhadas sobre o dado.
