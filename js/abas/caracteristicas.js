@@ -10,7 +10,7 @@ import { livroLigado } from '../nucleo/fontes.js';
 import { opcionaisDaClasse, foiTrocada } from '../nucleo/opcionais.js';
 import { esc } from '../nucleo/utilidades.js';
 import { campo, ordenavel, selecao } from '../nucleo/campos.js';
-import { blocoEscolhas, gruposDaRaca, gruposDaClasse } from './escolhas.js';
+import { blocoEscolhas, gruposDaRaca, gruposDaClasse, gruposGerais } from './escolhas.js';
 import { itemHab, listaHab, barraFiltroHab, seloTipo, filtroHab } from './habilidades-lista.js';
 import { usosHab, ajusteUsosHab } from './habilidades-usos.js';
 import { cartaoTalentos } from './talentos.js';
@@ -95,6 +95,8 @@ export function abaCaracteristicas() {
   return `
     ${barraFiltroHab(tipos)}
     ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
+    ${gruposGerais().length ? `<section class="cartao"><h2>Presentes Sombrios <small>Guia de Van Richten</small></h2>
+      <p class="dica">Dados pelo mestre em histórias de horror: poderes com um preço.</p>${blocoEscolhas(gruposGerais(), null)}</section>` : ''}
     ${cartaoTalentos()}
     <section class="cartao">
       <h2>Suas características e talentos</h2>

@@ -10,6 +10,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { escolha, abrirEscolha, itemEscolha, desenharEscolha, registrarLista } from '../nucleo/janela-escolha.js';
 import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { grupoTrocado } from '../nucleo/opcionais.js';
+import { usosHab } from './habilidades-usos.js';
 
 /** Grupos de escolha que valem para uma classe da ficha agora. */
 export function gruposDaClasse(c) {
@@ -19,6 +20,8 @@ export function gruposDaClasse(c) {
     && mostrarCartao(g.fonte, c.escolhas?.[g.id]?.length) && !grupoTrocado(c, g.id));
 }
 export const gruposDaRaca = () => GRUPOS_OPCOES.filter((g) => g.raca && g.raca === ficha.racaId);
+/** Grupos que não dependem de classe nem raça (Presente Sombrio), se o livro estiver ligado ou já houver escolha. */
+export const gruposGerais = () => GRUPOS_OPCOES.filter((g) => g.geral && mostrarCartao(g.fonte, ficha.escolhasRaca?.[g.id]?.length));
 export const grupoPorId = (id) => GRUPOS_OPCOES.find((g) => g.id === id);
 
 export function escolhasDe(grupo, classeUid) {
@@ -56,10 +59,11 @@ export function blocoEscolhas(grupos, c) {
         <ul class="lista-escolhas">${itens.map((x) => `
           <li>
             <div><b>${esc(x.nome)}</b><small>${esc(x.efeito)}${x.custo ? ` · ${x.custo} PF` : ''}</small>
-              ${invalidos.includes(x) ? `<small class="aviso-lista">${esc(bloqueioOpcao(x, c))}</small>` : ''}</div>
+              ${invalidos.includes(x) ? `<small class="aviso-lista">${esc(bloqueioOpcao(x, c))}</small>` : ''}
+              ${x.usos ? usosHab(`presente|${x.id}`, x.nome, '', g.nome, '') : ''}</div>
             <button class="icone perigo" data-acao="tirar-opcao" data-g="${g.id}" data-classe="${uid}" data-id="${x.id}" aria-label="Remover ${esc(x.nome)}">✕</button>
           </li>`).join('')}</ul>
-        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">${g.opcional ? '+ Característica opcional' : `+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}`}</button>` : ''}
+        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">${g.opcional ? '+ Característica opcional' : g.botao || `+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}`}</button>` : ''}
         ${falta < 0 ? `<p class="dica">Você tem ${-falta} a mais do que o nível permite.</p>` : ''}
       </div>`;
   }).join('');
@@ -79,6 +83,7 @@ registrar('tirar-opcao', (alvo) => {
   const lista = dono?.[alvo.dataset.g];
   if (!lista) return;
   dono[alvo.dataset.g] = lista.filter((x) => x !== alvo.dataset.id);
+  if (grupoPorId(alvo.dataset.g)?.geral) ficha.recursos = ficha.recursos.filter((r) => r.hab !== `presente|${alvo.dataset.id}`);
   salvarAgora(ficha);
   desenhar();
 });
@@ -105,6 +110,7 @@ function escolherOpcao(id) {
   const lista = dono[grupo.id] ||= [];
   const qtd = c ? grupo.qtd(Number(c.nivel) || 0, c) : grupo.qtd(get('nivelTotal'));
   if (lista.includes(id)) return;
+  if (qtd === 1 && grupo.geral) ficha.recursos = ficha.recursos.filter((r) => r.hab !== `presente|${lista[0]}`);
   if (qtd === 1) lista.length = 0;
   else if (lista.length >= qtd) return toast(`Você já tem ${qtd}. Remova uma para trocar.`, 'aviso');
   lista.push(id);
@@ -132,7 +138,7 @@ registrar('abrir-opcoes', (alvo) => {
   return abrirEscolha('opcao', {
     grupo: g, classeUid: alvo.dataset.classe || '', titulo: g.nome,
     sub: g.opcional ? `${g.fonte}. As que trocam uma característica original a tiram da lista; remover traz a original de volta.`
-      : `${c ? `${nomeClasse(c)} nível ${c.nivel}` : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
+      : `${c ? `${nomeClasse(c)} nível ${c.nivel}` : g.geral ? g.fonte : 'Raça'}: ${qtd} ${qtd === 1 ? 'escolha' : 'escolhas'}. Opções sem o pré-requisito ficam bloqueadas.`,
   });
 });
 registrar('es-opcao', (alvo) => escolherOpcao(alvo.dataset.id));
