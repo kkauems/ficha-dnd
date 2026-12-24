@@ -180,6 +180,18 @@ export const links = {
     });
     return { token, em };
   },
+  /** Atualização automática: só altera um link que existe (nunca religa um desligado). Sem leituras. */
+  async atualizar(token, texto) {
+    const dados = caber(texto);
+    let nome = '';
+    try { nome = String(JSON.parse(texto).nome || '').slice(0, 100); } catch { /* sem nome */ }
+    const em = Date.now();
+    const lote = sdk.writeBatch(db);
+    lote.update(refPublica(token), { dados, nome, em });
+    lote.update(refIndice(token), { nome, em });
+    await lote.commit();
+    return em;
+  },
   async desligar(token) {
     const lote = sdk.writeBatch(db);
     lote.delete(refPublica(token));

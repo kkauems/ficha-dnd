@@ -326,6 +326,16 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Regra "nada encosta" (design system) aplicada no fim de css/moderno.css.
 - Botão "mais" removido: no celular, nota e busca ficam empilhadas sobre o dado.
 
+## Guia de Van Richten para Ravenloft (pedido em 24/12/2026; mesmo padrão do Tasha)
+Regra do texto: só nomes, níveis, números e mecânica em palavras próprias. Tudo com `"fonte":"Guia de Van Richten"` (`RICHTEN` em js/nucleo/fontes.js).
+Etapas: R1 livro ligável, Colégio dos Espíritos e O Morto-Vivo; R2 linhagens e antecedentes; R3 Presentes Sombrios; R4 monstros; R5 tabelas do mestre.
+- R1 (feita): testes/richten-subclasses.test.js. A tabela de contos está resumida no resumo de "Contos do Além".
+
+Conferir com o livro (Van Richten): tradução oficial dos nomes.
+
+## Link de leitura automático (24/12/2026)
+- O link se atualiza sozinho cerca de 1 minuto depois da última mudança (no máximo 5 min de edição contínua) e ao ir para o fundo; o que ficar sem enviar sai na próxima abertura (js/personagens/link-auto.js). São 2 gravações por envio, só se o que vai no link mudou. O firestore.rules não mudou. Teste: testes/link-auto.test.js; falta conferir no Firebase de verdade.
+
 ## Guia do Aventureiro Astral (pedido em 24/12/2026)
 Só o Astral Adventurer's Guide da caixa Spelljammer. `"fonte":"Guia do Aventureiro Astral"` (nome em português do app, não oficial). Regra do texto igual à do Tasha.
 - Etapa A1 (24/12/2026): livro ligável; magias Bolha de Ar e Criar Timão de Spelljamming (data/magias-aag.json); Timão de Spelljamming e Planetário do Espaço Selvagem (data/itens-aag.json); antecedentes Errante Astral e Nascido no Espaço Selvagem no guia de criação (campo `talento`, que entra sozinho). Teste: testes/astral.test.js.
