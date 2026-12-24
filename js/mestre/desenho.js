@@ -1,5 +1,6 @@
 // Desenho do modo mestre: abas de baixo, sub-abas, topo, painel e a ordem escolhida de cartões e sub-abas.
 
+import { vizinha } from '../ui/gestos-abas-contas.js';
 import { textoDoNo } from '../idioma/original.js';
 import { destacar, toast } from '../interface.js';
 import { ic } from '../icones.js';
@@ -189,6 +190,16 @@ export function irPara(nova) {
   M.ctx.render();
   window.scrollTo(0, 0);
   destacar($('#painel'), 'anim-aba');
+}
+
+/** Deslizar o dedo: a aba ao lado, na ordem do menu e das sub-abas. */
+export function passarAba(dir) {
+  const abas = Object.keys(GRUPOS_MESTRE).flatMap((g) => subsDe(g).map(([id]) => id));
+  const nova = vizinha(abas, M.aba, dir);
+  if (!nova) return;
+  irPara(nova);
+  $('#painel').classList.remove('anim-aba');
+  destacar($('#painel'), dir > 0 ? 'anim-vem-dir' : 'anim-vem-esq');
 }
 
 /** Vai até um registro (pj, ses, mun ou dia) na aba dele e o abre. */
