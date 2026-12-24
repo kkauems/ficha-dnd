@@ -8,6 +8,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { get } from '../nucleo/calculos.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 import { deslocEfetivo } from './efeitos-ativos.js';
+import { danoNaForma } from '../nucleo/forma.js';
 
 function pipsMorte(tipo, marcados) {
   return Array.from({ length: 3 }, (_, k) => `
@@ -37,6 +38,7 @@ export function ajustarQueda(antes, { massivo = false } = {}) {
     porCondicao('inconsciente');
     porCondicao('caido');
     ficha.concentracao = '';
+    ficha.forma = null; // inconsciente: a Forma Selvagem acaba
     vibrar([80, 60, 200]);
     return 'caiu';
   }
@@ -111,7 +113,7 @@ function aplicarPV(tipo) {
 export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
   const pv = ficha.pv;
   const dono = ficha.id;
-  const copia = structuredClone({ pv: ficha.pv, morte: ficha.morte, condicoes: ficha.condicoes, concentracao: ficha.concentracao, efeitos: ficha.efeitos });
+  const copia = structuredClone({ pv: ficha.pv, morte: ficha.morte, condicoes: ficha.condicoes, concentracao: ficha.concentracao, efeitos: ficha.efeitos, forma: ficha.forma || null });
   const desfazer = semDesfazer ? [] : [{ texto: 'Desfazer', aoClicar: () => {
     if (ficha.id !== dono) return;
     Object.assign(ficha, structuredClone(copia));
@@ -132,10 +134,15 @@ export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
   }
   if (tipo === 'dano') {
     const absorvido = Math.min(pv.temp, qtd);
-    const resto = qtd - absorvido;
+    let resto = qtd - absorvido;
     pv.temp -= absorvido;
-    pv.atual = Math.max(0, pv.atual - resto);
     const avisos = [];
+    if (ficha.forma && resto > 0) {
+      const nome = ficha.forma.nome;
+      resto = danoNaForma(ficha, resto);
+      avisos.push(ficha.forma ? `${nome}: ${ficha.forma.pv} de ${ficha.forma.pvMax} PV.` : `A forma de ${nome} caiu: você voltou ao normal.`);
+    }
+    pv.atual = Math.max(0, pv.atual - resto);
     let tipoToast = 'info';
     let acao;
     if (antes === 0 && resto > 0) {
@@ -151,7 +158,7 @@ export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
       ajustarQueda(antes, { massivo });
       avisos.push(massivo ? 'Dano massivo: morte instantânea.' : 'Você caiu: inconsciente com 0 PV. Role os testes contra a morte.');
       tipoToast = 'erro';
-    } else {
+    } else if (!avisos.length) {
       avisos.push(`−${qtd} PV${absorvido ? ` (${absorvido} nos temporários)` : ''}`);
     }
     if (concAntes) {
@@ -181,6 +188,16 @@ export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
     if (estadoVida() === 'morto') {
       toast('O personagem está morto: cura comum não traz de volta. Limpe as marcas se foi revivido.', 'erro', { duracao: 6000 });
       return false;
+    }
+    const forma = ficha.forma;
+    if (forma) {
+      // Na Forma Selvagem a cura vai para a fera.
+      const eram = forma.pv;
+      forma.pv = Math.min(forma.pvMax, forma.pv + qtd);
+      salvarAgora(ficha);
+      desenhar();
+      toast(forma.pv > eram ? `${forma.nome}: +${forma.pv - eram} PV` : `${forma.nome} já está no máximo`, forma.pv > eram ? 'sucesso' : 'aviso', { acoes: forma.pv > eram ? desfazer : [] });
+      return true;
     }
     pv.atual = Math.max(pv.atual, Math.min(pvMaxEfetivo(), pv.atual + qtd));
     const voltou = ajustarQueda(antes) === 'acordou';

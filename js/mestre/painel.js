@@ -1,5 +1,6 @@
 // Ficha do combatente na mesa do computador: PV, ataques, condições e, nos personagens, o que o mestre consulta.
 
+import { textoForma } from './cartao-sessao.js';
 import { CONDICOES } from '../regras.js';
 import { esc, M, pjPorUid } from './estado.js';
 import { fracao, htmlFicha, carregarMonstros, botoesNatural } from './folha.js';
@@ -73,6 +74,7 @@ function painelPersonagem(x, p = pjPorUid(x.ref)) {
     <header class="mm-ficha-topo">${retrato(x || p)}<div><h2>${esc(x?.nome || p?.nome || 'Sem nome')}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
     ${p ? `
     <div class="mm-nums">${pv}${numero(esc(vivo?.ca || p.ca) || '–', 'CA')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
+    ${vivo?.forma ? `<p class="dica">${textoForma(vivo.forma)}</p>` : ''}
     ${htmlPvDoJogador(p.uid, 'mm-pv')}
     <h3>Passivas</h3>
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}

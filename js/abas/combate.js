@@ -10,6 +10,7 @@ import { nomeClasse, temEstilo, usaDuelismo, usaArmasGrandes, usaArremesso, ehDe
 import { campo, texto, selecao, marcador, ordenavel } from '../nucleo/campos.js';
 import { caEfetiva, deslocEfetivo, chipsCA } from '../combate/efeitos-ativos.js';
 import { cartaoRecursos } from '../combate/recursos.js';
+import { cartaoForma } from '../combate/forma-selvagem.js';
 
 const OPCOES_ATR_ATAQUE = [
   ['for', 'FOR'], ['des', 'DES'], ['acuidade', 'FOR ou DES (acuidade)'],
@@ -100,6 +101,7 @@ export function abaCombate() {
       </ul>
     </section>
 
+    ${cartaoForma()}
     ${cartaoRecursos()}
 
     <section class="cartao">

@@ -114,6 +114,7 @@ async function descansoLongo() {
   ajustarQueda(pvAntes);
   ficha.morte = { sucessos: 0, falhas: 0 };
   ficha.concentracao = '';
+  ficha.forma = null;
   // Companheiros também descansam.
   for (const cp of ficha.companheiros) cp.pv = Number(cp.pvMax) || cp.pv;
   for (const e of ficha.magia.espacos) e.usados = 0;

@@ -1,6 +1,10 @@
 # Estado do projeto
 
-Atualizado em 23/12/2026.
+Atualizado em 24/12/2026.
+
+## Forma Selvagem (24/12/2026)
+- Druida 2+ transforma em besta do SRD ou própria (Mesa e Combate), com limites do LdJ 2014 (ND, voo, natação; Círculo da Lua e elementais). Dano e cura vão para a fera e o excesso passa ao druida; o mestre vê a transformação na sessão ao vivo. Teste: testes/forma.test.js.
+- Não feito: os testes e resistências da própria ficha não trocam sozinhos pelos valores da fera (usar os do cartão); aparições no PDF.
 
 <<<<<<< HEAD
 ## Vez e ordem dos turnos (24/12/2026)
