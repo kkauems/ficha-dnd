@@ -103,8 +103,9 @@ let carregando = null;
 /** Busca as fichas do SRD uma vez. Devolve true quando elas acabaram de chegar e a tela precisa ser refeita. */
 export function carregarFichas() {
   if (M.fichas) return Promise.resolve(false);
-  carregando ||= carregarDados(idiomaAtual() === 'en' ? 'monstros-fichas-en' : 'monstros-fichas')
-    .then((dados) => { M.fichas = dados; return true; })
+  const fim = idiomaAtual() === 'en' ? '-en' : '';
+  carregando ||= Promise.all([carregarDados(`monstros-fichas${fim}`), carregarDados(`monstros-fichas-livros${fim}`)])
+    .then(([srd, livros]) => { M.fichas = { ...srd, ...livros }; return true; })
     .catch(() => false) // sem internet e sem cache: a tela segue com o resumo de data/monstros.json
     .finally(() => { carregando = null; });
   return carregando;

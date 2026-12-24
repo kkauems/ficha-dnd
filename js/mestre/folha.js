@@ -184,6 +184,12 @@ function redesenhar() {
   if (M.camp && M.larga && M.aba === 'combate') M.ctx.render();
 }
 
+/** Põe as criaturas dos livros na mesma lista (o conteúdo próprio troca os dele nela), por nome. */
+function juntarLivros(lista, livros) {
+  if (!lista.some((m) => m.fonte)) lista.push(...livros);
+  return lista.sort((a, b) => (Boolean(b.proprio) - Boolean(a.proprio)) || a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
 let carregando = null;
 export function carregarMonstros() {
   if (M.monstros) return Promise.resolve();
@@ -192,7 +198,8 @@ export function carregarMonstros() {
 }
 async function buscarMonstros() {
   try {
-    M.monstros = await carregarDados('monstros');
+    const [srd, livros] = await Promise.all([carregarDados('monstros'), carregarDados('monstros-livros')]);
+    M.monstros = juntarLivros(srd, livros);
   } catch {
     M.monstros = [];
     toast('Não consegui carregar a lista de monstros. Use "Criatura à mão".', 'erro');
