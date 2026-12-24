@@ -1,6 +1,7 @@
 // Retrato redondo de cada combatente: a foto do personagem ou a inicial do nome (com o número, nos inimigos).
 
 import { toast } from '../interface.js';
+import { corHex } from '../nucleo/cor.js';
 import { recortarFoto } from '../recorte.js';
 import { esc, pjPorUid, acao } from './estado.js';
 import { mudou } from './dados.js';
@@ -13,7 +14,8 @@ export function retrato(x) {
   const nome = (x.nome || '?').trim();
   const numero = !pj && nome.match(/ (\d+)$/)?.[1];
   const dentro = pj?.foto ? `<img src="${esc(pj.foto)}" alt="">` : `${esc([...nome][0]?.toUpperCase() || '?')}${numero ? `<small>${numero}</small>` : ''}`;
-  return `<span class="mm-retrato ${pj ? 'pj' : 'mon'}" aria-hidden="true">${dentro}</span>`;
+  const cor = corHex(pj?.cor);
+  return `<span class="mm-retrato ${pj ? 'pj' : 'mon'}"${cor ? ` style="--cor-pj:${cor}"` : ''} aria-hidden="true">${dentro}</span>`;
 }
 
 /** Reduz a foto (data URL) para o tamanho do retrato. */

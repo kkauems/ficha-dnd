@@ -3,7 +3,7 @@
 import { imagemPublica } from '../mapa/imagem.js';
 import { mapaAparece, montarMapa } from '../sessao/mapa.js';
 import { mapaVisto } from '../mapa/rascunho.js';
-import { M } from './estado.js';
+import { M, pjPorUid } from './estado.js';
 
 let ultimo = null; // null: ainda não publicou nada nesta conexão
 let imagem = { chave: '', versao: 0 };
@@ -35,7 +35,7 @@ async function gravar(tr, q, s, ordem, contaDoCartao) {
     nova = chave ? await imagemPublica(mapa, { limite: 300_000 }) : '';
     versao = nova ? Date.now() : 0;
   }
-  const dados = JSON.stringify(montarMapa({ mapa, ordem, emCombate: Boolean(combate.vez), aVista: combate.aVista, contaDoCartao, img: versao }));
+  const dados = JSON.stringify(montarMapa({ mapa, ordem, emCombate: Boolean(combate.vez), aVista: combate.aVista, contaDoCartao, corDoCartao: (ref) => pjPorUid(ref)?.cor, img: versao }));
   if (dados === ultimo) return false;
   await tr.mestre.publicarMapa(q, s, dados, nova);
   imagem = { chave, versao };
