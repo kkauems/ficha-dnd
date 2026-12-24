@@ -6,6 +6,7 @@ import { anotar } from './feito.js';
 import { toast } from '../interface.js';
 import { detalheDoPedido, fraseDoPedido, resultadoDoPedido, textoDosPedidos } from '../sessao/pedidos.js';
 import { esc, M, novoId, acao, redesenhar } from './estado.js';
+import { definirIniciativa } from './entradas.js';
 import { salvarCamp } from './dados.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
 
@@ -121,7 +122,7 @@ function porIniciativa(conta, valor) {
   if (!Number.isFinite(valor) || M.camp?.id !== sessao.sess.camp) return;
   const x = M.camp.combate.lista.find((c) => c.tipo === 'pj' && contaDoCartao(c.ref) === conta);
   if (!x || x.ini === valor) return;
-  x.ini = valor;
+  definirIniciativa([x.uid], valor); // como a digitada: desfaz a troca de ordem de quem ganhou número novo
   salvarCamp();
 }
 

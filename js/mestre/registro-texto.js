@@ -6,6 +6,7 @@ import { novoUid } from '../regras.js';
 import { horaAgora } from '../nucleo/utilidades.js';
 import { esc, M } from './estado.js';
 import { baseDoNome, fora } from './entradas.js';
+import { xpDaSessao } from './encontros.js';
 
 const juntar = (nomes) => new Intl.ListFormat('pt-BR').format(nomes);
 const nomePublico = (x) => baseDoNome(x.apelido || x.nome);
@@ -63,13 +64,20 @@ export const textoDaRolagem = ({ nome, titulo, natural, total }) => `${nome || '
 
 export const fatoNovo = (tipo, texto, xp = 0) => ({ uid: novoUid(), tipo, hora: horaAgora(), texto, xp });
 
-const xpDeCadaUm = (d) => Math.floor(d.fatos.reduce((t, f) => t + f.xp, 0) / Math.max(1, M.camp.pjs.length));
+const porPersonagem = (xp) => Math.floor(xp / Math.max(1, M.camp.pjs.length));
+function xpPlanejado(uid) {
+  const x = M.camp.sessoes.find((s) => s.uid === uid);
+  return x ? porPersonagem(xpDaSessao(x)) : 0;
+}
+const xpDeCadaUm = (d) => porPersonagem(d.fatos.reduce((t, f) => t + f.xp, 0));
 /** Muda os fatos do registro e, na campanha por XP, refaz a soma de cada um se ninguém a trocou à mão. */
 export function mudarFatos(d, fatos) {
   const antes = xpDeCadaUm(d);
   d.fatos = fatos;
   const agora = xpDeCadaUm(d);
-  if (M.camp.progressao === 'xp' && agora !== antes && d.xp.trim() === (antes ? String(antes) : '')) d.xp = agora ? String(agora) : '';
+  // O XP que veio de "Sessão jogada" é só o planejado: o dos combates de verdade toma o lugar dele.
+  const planejado = !antes && d.sessao && d.xp.trim() === String(xpPlanejado(d.sessao));
+  if (M.camp.progressao === 'xp' && agora !== antes && (planejado || d.xp.trim() === (antes ? String(antes) : ''))) d.xp = agora ? String(agora) : '';
 }
 
 const TIPOS = [['combate', 'Combates', 'combate', 'combates'], ['rolagem', 'Rolagens marcantes', 'rolagem', 'rolagens']];

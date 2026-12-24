@@ -52,6 +52,9 @@ export function lerResumo(texto) {
   };
 }
 
+/** Na Forma Selvagem quem se defende é a fera: é a CA dela que o mestre usa para julgar os ataques. */
+export const resumoEmJogo = (r) => (r.forma ? { ...r, ca: String(r.forma.ca) } : r);
+
 const vidaPublica = (r, modo) => ({
   estado: r.morto ? 'caido' : estadoDe(r.pv, r.pvMax),
   ...(modo === 'exato' ? { pv: r.pv, max: r.pvMax, temp: r.temp } : {}),
