@@ -2727,5 +2727,18 @@
 "Fixar": "Pin",
 "✓ Fixado": "✓ Pinned",
 "O que você fixar aparece no alto da Mesa.": "Whatever you pin shows at the top of the Table.",
-"Habilidades": "Abilities"
+"Habilidades": "Abilities",
+"Mesa: a tela Jogar (tudo para usar na sessão), o diário, os itens e a sessão ao vivo.": "Table: the Play screen (everything you use in a session), journal, items and live session.",
+"Jogar": "Play",
+"Partes da Mesa": "Table sections",
+"Mochila": "Backpack",
+"Habilidades de turno": "Turn abilities",
+"Usar": "Use",
+"1 unidade": "1 unit",
+"# unidades": "# units",
+"1 unidade · cura #d#+#": "1 unit · heals #d#+#",
+"# unidades · cura #d#+#": "# units · heals #d#+#",
+"Ver ou pesquisar": "View or search",
+"Pesquisar no Google ↗": "Search on Google ↗",
+"Sem descrição na ficha. Pesquise ou escreva uma em Editar detalhes.": "No description on the sheet. Search, or write one in Edit details."
 }

@@ -96,7 +96,7 @@ const SECOES_PT = [
   ['descanso', 'Descansos', `
     <p><b>Descanso curto</b> (1 hora): você pode gastar <b>dados de vida</b> para recuperar PV. Para cada dado, role-o e some sua CON. Algumas habilidades voltam aqui, como a magia de pacto do bruxo e o ki do monge.</p>
     <p><b>Descanso longo</b> (8 horas, uma vez por dia): recupera todos os PV, todos os espaços de magia e metade dos dados de vida.</p>
-    <p class="dica">Use os botões de descanso em Aventura → Mesa: o app faz as contas.</p>`],
+    <p class="dica">Use os botões de descanso em Mesa → Jogar: o app faz as contas.</p>`],
 
   ['magia', 'Magias', `
     <ul>
@@ -114,7 +114,7 @@ const SECOES_PT = [
     <ul>
       <li><b>Inspiração</b>: o Mestre dá quando você interpreta bem. Gaste para ter vantagem numa rolagem.</li>
       <li><b>Percepção passiva</b> = 10 + Percepção. É o que você nota sem procurar.</li>
-      <li><b>Condições</b> (caído, envenenado, amedrontado...) mudam o que você pode fazer. Marque-as em Aventura → Mesa para ver o efeito.</li>
+      <li><b>Condições</b> (caído, envenenado, amedrontado...) mudam o que você pode fazer. Marque-as em Mesa → Jogar para ver o efeito.</li>
       <li><b>Cobertura</b>: meia cobertura dá +2 na CA, três quartos dá +5 e cobertura total impede o ataque.</li>
       <li><b>Subir de nível</b>: o Mestre avisa quando, seja por XP ou por marco da história. Use o botão "Subir de nível" na aba Ficha.</li>
     </ul>`],
@@ -139,7 +139,7 @@ const SECOES_PT = [
       <li>Diga <b>o que</b> quer fazer, não qual perícia quer usar. O Mestre escolhe o teste.</li>
       <li>Pense no turno enquanto os outros jogam: assim o combate flui.</li>
       <li>Na dúvida sobre uma regra, pergunte ao Mestre. A palavra final é dele.</li>
-      <li>Durante o jogo, deixe aberta a <b>Mesa</b> (em Aventura → Mesa): ela tem PV, CA, ataques, espaços e magias numa tela só e mostra o combate da sessão ao vivo.</li>
+      <li>Durante o jogo, deixe aberta a <b>Mesa</b> (Mesa → Jogar): ela tem PV, CA, ataques, espaços e magias numa tela só e mostra o combate da sessão ao vivo.</li>
       <li>No celular, <b>deslize o dedo</b> de lado para trocar de aba. <b>Segure um ataque</b> para rolar com vantagem ou desvantagem.</li>
     </ul>`],
 ];

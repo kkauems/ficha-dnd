@@ -25,7 +25,7 @@ function convite(mesa) {
         <summary>Convidar jogadores</summary>
         ${vale ? `
         <p class="mv-codigo" aria-label="Código ${[...mesa.codigo].join(' ')}">${esc(mesa.codigo)}</p>
-        <p class="dica">Eles digitam em Aventura, depois Sessão. O código vale até ${new Date(mesa.vence).toLocaleString('pt-BR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}; o link não vence.</p>`
+        <p class="dica">Eles digitam em Mesa, depois Sessão. O código vale até ${new Date(mesa.vence).toLocaleString('pt-BR', { weekday: 'long', hour: '2-digit', minute: '2-digit' })}; o link não vence.</p>`
         : '<p class="dica">O código de 4 letras venceu. O link do convite continua valendo.</p>'}
         <div class="botoes">
           ${vale ? '' : '<button type="button" class="botao" data-m="convite-codigo">Novo código</button>'}
