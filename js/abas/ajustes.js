@@ -3,6 +3,7 @@ import { ficha, salvar, desenhar } from '../nucleo/estado.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
+import { htmlEscolhaDados } from '../dados-rolagem/estilo.js';
 import { textoUltimoBackup } from '../personagens/backup.js';
 import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
@@ -36,6 +37,7 @@ function cartaoAparencia(dono = 'ficha') {
         </label>
       </div>
       <p class="dica abaixo">Dados</p>
+      ${htmlEscolhaDados()}
       <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
@@ -141,6 +143,13 @@ function mudarCor(dono, cor) {
 }
 registrar('tema-cor', (alvo) => mudarCor(alvo.dataset.dono, alvo.dataset.cor));
 
+const mudarDados = (mudanca) => {
+  salvarPrefDados({ ...prefDados(), ...mudanca });
+  desenhar();
+};
+registrar('dado-cor', (alvo) => mudarDados({ cor: alvo.dataset.cor }));
+registrar('dado-estilo', (alvo) => mudarDados({ estilo: alvo.dataset.estilo }));
+
 registrar('instalar', async (alvo) => {
   if (!eventoInstalar) return;
   eventoInstalar.prompt();
@@ -166,4 +175,5 @@ document.addEventListener('change', (ev) => {
     const livro = LIVROS[Number(id.slice(6))];
     if (livro) ligarLivro(livro.fonte, ev.target.checked);
   } else if (id === 'tema-cor-livre') mudarCor(ev.target.dataset.dono, ev.target.value);
+  else if (id === 'dado-cor-livre') mudarDados({ cor: ev.target.value });
 });

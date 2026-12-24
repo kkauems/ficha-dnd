@@ -33,17 +33,41 @@
 .rl-total b.dado-anim {
   position: relative; display: grid; place-items: center;
   width: 96px; height: 96px; font-size: var(--t-numero-g);
-  color: var(--sobre-destaque);
 }
-.rl-total b.dado-anim::before {
+/* Cor e estilo escolhidos (js/dados-rolagem/estilo.js); a amostra é a dos Ajustes. */
+:is(.rl-total b.dado-anim, .dado-amostra) {
+  --dc: var(--dado-cor, var(--destaque));
+  color: var(--dado-texto, var(--sobre-destaque));
+}
+:is(.rl-total b.dado-anim, .dado-amostra)::before {
   content: ""; position: absolute; inset: 0; z-index: 0;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--destaque), white 25%), color-mix(in srgb, var(--destaque), black 30%));
+  background: var(--dado-fundo, linear-gradient(145deg, color-mix(in srgb, var(--dc), white 25%), color-mix(in srgb, var(--dc), black 30%)));
 }
-.rl-total b.dado-anim.d20::before { clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
-.rl-total b.dado-anim.dano::before { border-radius: var(--r-folha); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18); }
+[data-dado="liso"] { --dado-fundo: var(--dc); }
+[data-dado="metal"] {
+  --dado-fundo: linear-gradient(115deg, color-mix(in srgb, var(--dc), black 35%) 0%, var(--dc) 25%, color-mix(in srgb, var(--dc), white 55%) 40%,
+    var(--dc) 55%, color-mix(in srgb, var(--dc), black 40%) 75%, color-mix(in srgb, var(--dc), white 20%) 100%);
+}
+[data-dado="marmore"] {
+  --dado-fundo: radial-gradient(ellipse 70% 22% at 25% 28%, color-mix(in srgb, var(--dc), white 45%), transparent 70%),
+    radial-gradient(ellipse 25% 60% at 80% 65%, color-mix(in srgb, var(--dc), black 40%), transparent 72%),
+    radial-gradient(ellipse 80% 18% at 55% 82%, color-mix(in srgb, var(--dc), white 30%), transparent 70%), var(--dc);
+}
+[data-dado="gema"] {
+  --dado-fundo: conic-gradient(from 30deg, color-mix(in srgb, var(--dc), white 35%) 0 60deg, var(--dc) 0 120deg,
+    color-mix(in srgb, var(--dc), black 35%) 0 180deg, color-mix(in srgb, var(--dc), black 15%) 0 240deg,
+    color-mix(in srgb, var(--dc), white 10%) 0 300deg, color-mix(in srgb, var(--dc), white 55%) 0);
+}
+:is(.rl-total b.dado-anim, .dado-amostra).d20::before { clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); }
+:is(.rl-total b.dado-anim, .dado-amostra).dano::before { border-radius: var(--r-folha); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.18); }
+.dado-escolha { display: flex; justify-content: center; gap: var(--e-4); margin-bottom: var(--e-3); }
+.dado-amostra { position: relative; display: grid; place-items: center; width: 64px; height: 64px; font-size: var(--t-numero-m); font-weight: 700; }
+.dado-amostra span { position: relative; z-index: 1; }
+/* Halo na cor do dado: o número continua legível sobre veios e facetas. */
+[data-dado] > span { text-shadow: 0 0 4px var(--dado-cor, var(--destaque)), 0 0 8px var(--dado-cor, var(--destaque)); }
 .rl-total b.dado-anim span { position: relative; z-index: 1; font-variant-numeric: lining-nums tabular-nums; }
 .rl-total b.dado-anim.pequeno { width: 68px; height: 68px; font-size: var(--t-numero-m); }
-.rl-total b.dado-anim.nat20 { color: var(--sobre-destaque); text-shadow: none; }
+.rl-total b.dado-anim.nat20 { color: var(--dado-texto, var(--sobre-destaque)); text-shadow: none; }
 .rl-total b.dado-anim.nat1::before { background: linear-gradient(145deg, var(--perigo), color-mix(in srgb, var(--perigo), black 30%)); }
 .rl-total b.dado-anim.nat1 { color: #fff; }
 .rl-resultado.rolando .dado-anim { animation: girar-dado 0.65s cubic-bezier(.3, .7, .4, 1); }
