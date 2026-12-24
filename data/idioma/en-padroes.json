@@ -469,5 +469,9 @@
 ["Transformado em (.+)", "Transformed into $1"],
 ["(.+) já está no máximo", "$1 is already at maximum"],
 ["(.+) age depois de (.+)", "$1 acts after $2"],
-["(.+) age no começo da ordem", "$1 acts at the top of the order"]
+["(.+) age no começo da ordem", "$1 acts at the top of the order"],
+["Fixar (.+)", "Pin $1"],
+["Desafixar (.+)", "Unpin $1"],
+["Usar um: (.+)", "Use one: $1"],
+["Ganhar um: (.+)", "Gain one: $1"]
 ]

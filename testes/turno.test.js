@@ -4,7 +4,7 @@ import './apoio/dom-minimo.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const { andado, metrosDe, movimento } = await import('../js/sessao/turno.js');
+const { alcance, andado, metrosDe, movimento } = await import('../js/sessao/turno.js');
 const { lerAcao } = await import('../js/sessao/acoes.js');
 
 const mapa = { col: 10, lin: 5, nevoa: null, pecas: { eu: [1, 1, 1], gob: [4, 1, 1] } };
@@ -40,4 +40,17 @@ test('mesa cheia: ação já resolvida não sai da memória do mestre', async ()
   for (let n = 0; n < LIMITE_ACOES * 2; n++) lista = juntarAcao(lista, { conta: 'a', id: `novo${n}` });
   assert.equal(lista.filter((x) => x.conta === 'a').length, LIMITE_ACOES * 2);
   assert.equal(lista.filter((x) => x.conta === 'b').length, LIMITE_ACOES);
+});
+
+test('alcance: só casas livres, fora da névoa e dentro do movimento', () => {
+  const mapa = { col: 8, lin: 5, nevoa: null, pecas: { eu: [1, 1, 1], outro: [2, 1, 1] } };
+  const tem = (casas, x, y) => casas.some(([a, b]) => a === x && b === y);
+  const casas = alcance(mapa, 'eu', 3);
+  assert.ok(tem(casas, 3, 3));
+  assert.ok(!tem(casas, 4, 1), 'longe demais');
+  assert.ok(!tem(casas, 2, 1), 'ocupada');
+  assert.ok(!tem(casas, 1, 1), 'a própria casa');
+  mapa.nevoa = [...'1'.repeat(40)].map((c, i) => (i % 8 >= 3 ? '0' : c)).join('');
+  assert.ok(!tem(alcance(mapa, 'eu', 3), 3, 3), 'névoa');
+  assert.deepEqual(alcance(mapa, 'eu', 0), []);
 });

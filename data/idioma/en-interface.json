@@ -1,4 +1,16 @@
 {
+  "Cor dos dados": "Dice color",
+  "Estilo dos dados": "Dice style",
+  "Igual ao destaque": "Same as accent",
+  "Escolher outra cor para os dados": "Choose another dice color",
+  "Marfim": "Ivory",
+  "Ônix": "Onyx",
+  "Quartzo rosa": "Rose quartz",
+  "Clássico": "Classic",
+  "Liso": "Smooth",
+  "Metal": "Metal",
+  "Mármore": "Marble",
+  "Gema": "Gem",
 "Não consegui abrir o app. Confira a internet e tente de novo.": "The app could not open. Check your connection and try again.",
 "O arquivo está corrompido ou não é uma ficha.": "The file is damaged or is not a sheet.",
 "Exaustão 6. Se foi engano, diminua a exaustão.": "Exhaustion 6. If that was a mistake, lower the exhaustion.",
@@ -42,7 +54,7 @@
 "Avisar de novo": "Notify again",
 "Esperando o mestre passar a vez.": "Waiting for the GM to pass the turn.",
 "Para andar, toque em “Mover” no mapa.": "To walk, tap “Move” on the map.",
-"Toque na casa de destino.": "Tap the destination square.",
+"Toque numa casa destacada.": "Tap a highlighted square.",
 "Avisei o mestre que você terminou": "I told the GM you are done",
 "Sua peça não está no mapa.": "Your token is not on the map.",
 "Não dá para atravessar o que está na névoa.": "You cannot cross the fog.",
@@ -2706,5 +2718,11 @@
 "Enviando…": "Sending…",
 "Enviado": "Sent",
 "O mestre leu": "The GM read it",
-"O mestre leu o seu recado": "The GM read your note"
+"O mestre leu o seu recado": "The GM read your note",
+"Favoritos": "Favorites",
+"Fixar favoritos aqui": "Pin favorites here",
+"Fixar": "Pin",
+"✓ Fixado": "✓ Pinned",
+"O que você fixar aparece no alto da Mesa.": "Whatever you pin shows at the top of the Table.",
+"Habilidades": "Abilities"
 }
