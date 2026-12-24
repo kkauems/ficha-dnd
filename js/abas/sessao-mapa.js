@@ -7,7 +7,7 @@ import { lerPersonagem } from '../armazenamento.js';
 import { S } from '../sessao/jogador.js';
 import { MAPA, aoMudarMapa } from '../sessao/mapa-jogador.js';
 import { toast } from '../interface.js';
-import { movimento } from '../sessao/turno.js';
+import { movimento, alcance } from '../sessao/turno.js';
 import { meu, minhaAgora, movimentoDoTurno, mover, estadoDoMovimento, comPendente } from '../sessao/turno-jogador.js';
 
 const ZOOM_MAX = 5;
@@ -20,8 +20,10 @@ function quadro() {
   const foto = lerPersonagem(S.dados.ficha)?.historia?.foto || '';
   const espera = Boolean(estadoDoMovimento()?.casa);
   const eu = (x) => ({ ...x, nome: `${x.nome} (você${espera ? ', esperando o mestre' : ''})`, pendente: espera });
-  return htmlMapa(comPendente(mapa), quem.map((x) => (minha(x) ? eu(x) : x)), {
-    leitura: true, url: MAPA.url, zoom: est.zoom, vez: S.mesa?.emCombate ? S.mesa.vez : '', foto: (x) => (minha(x) ? foto : ''),
+  const visto = comPendente(mapa);
+  const casas = est.movendo && podeMover() ? alcance(visto, meu().id, movimentoDoTurno().resta) : [];
+  return htmlMapa(visto, quem.map((x) => (minha(x) ? eu(x) : x)), {
+    leitura: true, alcance: casas, url: MAPA.url, zoom: est.zoom, vez: S.mesa?.emCombate ? S.mesa.vez : '', foto: (x) => (minha(x) ? foto : ''),
   });
 }
 
@@ -32,7 +34,7 @@ export function cartaoMapaSessao() {
     <section class="cartao larga sv-mapa ${est.nomes ? 'com-nomes' : ''} ${est.movendo && podeMover() ? 'movendo' : ''}">
       <h2>Mapa <small>cada quadrado vale 1,5 m</small></h2>
       ${quadro()}
-      ${est.movendo && podeMover() ? '<p class="dica">Toque na casa de destino.</p>' : ''}
+      ${est.movendo && podeMover() ? '<p class="dica">Toque numa casa destacada.</p>' : ''}
       ${avisoDoMovimento()}
       <div class="sv-mapa-barra">
         ${podeMover() ? `<button type="button" class="botao pequeno ${est.movendo ? 'destaque' : ''}" data-acao="sessao-mapa-mover" aria-pressed="${est.movendo}">Mover</button>` : ''}
