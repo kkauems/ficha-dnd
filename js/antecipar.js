@@ -5,9 +5,9 @@
 if (!navigator.serviceWorker?.controller) {
   const MODULOS = [
     'app', 'idioma/iniciar', 'idioma/preferencia', 'regras', 'dados/carregar', 'dados/subclasses', 'guia',
-    'icones', 'guia-regras', 'efeitos', 'interface', 'ui/anunciar', 'mestre', 'mestre/combate', 'nucleo/sinais',
-    'nucleo/utilidades', 'mestre/estado', 'mestre/dados', 'mapa/regras', 'mapa/desenhos', 'mapa/rascunho',
-    'mestre/cenas-regras', 'sessao/mapa', 'proprio/formato', 'proprio/acervo', 'mestre/usos',
+    'icones', 'guia-regras', 'efeitos', 'interface', 'ui/anunciar', 'mestre', 'mestre/combate', 'nucleo/cor',
+    'nucleo/sinais', 'nucleo/utilidades', 'mestre/estado', 'mestre/dados', 'mapa/regras', 'mapa/desenhos',
+    'mapa/rascunho', 'mestre/cenas-regras', 'sessao/mapa', 'proprio/formato', 'proprio/acervo', 'mestre/usos',
     'mestre/editar-combatente', 'proprio/catalogo', 'dados/equipamento', 'dados/opcoes', 'dados/xp-nd',
     'nucleo/catalogo', 'nucleo/fontes', 'proprio/editor', 'nucleo/estado', 'armazenamento', 'nucleo/forma',
     'proprio/usados', 'nucleo/ids', 'nucleo/favoritos', 'nucleo/acoes', 'nucleo/campos', 'proprio/formularios',

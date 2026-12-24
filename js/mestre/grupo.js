@@ -1,6 +1,7 @@
 // Grupo do modo mestre: cartões dos personagens com o que o mestre consulta na mesa.
 
 import { toast, confirmar } from '../interface.js';
+import { pontoCor } from '../nucleo/cor.js';
 import { $, esc, M, pjPorUid, acao, editor, desenhos } from './estado.js';
 import { pjNovo, salvarCamp, mudou } from './dados.js';
 import { abrirFolha, fecharFolha } from './folha.js';
@@ -19,7 +20,7 @@ function abaGrupo() {
       <h2>Grupo ${pjs.length ? `<small>${pjs.length}</small>` : ''}</h2>
       ${pjs.length ? `<div class="m-tabela-rolar"><table class="m-tabela">
         <thead><tr><th>Personagem</th><th>CA</th><th>Perc.</th><th>Intu.</th><th>Inv.</th><th>CD</th></tr></thead>
-        <tbody>${pjs.map((p) => `<tr><td><button type="button" class="link m-ver-pj" data-m="ver-pj" data-uid="${p.uid}">${esc(p.nome || 'Sem nome')}</button>${p.jogador ? `<small>${esc(p.jogador)}</small>` : ''}</td><td>${esc(p.ca) || '–'}</td><td>${esc(p.perc) || '–'}</td><td>${esc(p.intu) || '–'}</td><td>${esc(p.inv) || '–'}</td><td>${esc(p.cd) || '–'}</td></tr>`).join('')}</tbody>
+        <tbody>${pjs.map((p) => `<tr><td><button type="button" class="link m-ver-pj" data-m="ver-pj" data-uid="${p.uid}">${pontoCor(p.cor)}${esc(p.nome || 'Sem nome')}</button>${p.jogador ? `<small>${esc(p.jogador)}</small>` : ''}</td><td>${esc(p.ca) || '–'}</td><td>${esc(p.perc) || '–'}</td><td>${esc(p.intu) || '–'}</td><td>${esc(p.inv) || '–'}</td><td>${esc(p.cd) || '–'}</td></tr>`).join('')}</tbody>
       </table></div>`
         : '<p class="dica">Cadastre cada personagem com o que você costuma consultar na mesa. Leva menos de um minuto e só muda quando alguém sobe de nível.</p>'}
       <div class="botoes">
@@ -32,7 +33,7 @@ function abaGrupo() {
     ${pjs.map((p) => `
     <section class="cartao m-pj m-reg" id="pj-${p.uid}">
       <details data-chave="pj:${p.uid}" ${M.abertas.has(p.uid) ? 'open' : ''}>
-      <summary><b class="h2-titulo">${esc(p.nome || 'Sem nome')}</b><small>${[p.classe && esc(p.classe), p.jogador && esc(p.jogador)].filter(Boolean).join(' · ')}</small></summary>
+      <summary><b class="h2-titulo">${pontoCor(p.cor)}${esc(p.nome || 'Sem nome')}</b><small>${[p.classe && esc(p.classe), p.jogador && esc(p.jogador)].filter(Boolean).join(' · ')}</small></summary>
       <div class="grade-2">
         <label class="campo"><span>Personagem</span><input data-m-pj="${p.uid}" data-k="nome" value="${esc(p.nome)}" autocomplete="off"></label>
         <label class="campo"><span>Jogador</span><input data-m-pj="${p.uid}" data-k="jogador" value="${esc(p.jogador)}" autocomplete="off"></label>

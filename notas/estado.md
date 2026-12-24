@@ -308,6 +308,9 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 - Ficaram só na ficha: exportar ficha, compartilhar, imprimir, links importantes e o endereço da descrição das magias (guardados no personagem).
 - Cor e estilo dos dados (24/12/2026): escolha por aparelho em Ajustes › Aparência, na ficha e no mestre (`js/dados-rolagem/estilo.js`); vale para o dado animado da rolagem. A animação não mudou.
 
+## Cor de destaque por ficha (24/12/2026)
+- Cada ficha tem a sua cor (Ajustes › Aparência) e o modo mestre a dele; a do personagem aparece para o mestre, no mapa e na sessão ao vivo (js/nucleo/cor.js, testes/cor.test.js).
+- Não testado: sessão ao vivo com emulador. Regras do Firestore sem mudança.
 ## Revisão do modo mestre e da sessão ao vivo (24/12/2026)
 - Corrigido: CA da fera para quem está na Forma Selvagem (`resumoEmJogo` em js/sessao/publico.js); iniciativa pedida pela sessão passa por `definirIniciativa`; "Começar combate" não dá a vez a caído; XP planejado cede ao XP dos combates.
 - Conferido no Chromium, sem nuvem: desenhos no mapa do jogador e druida transformado na mesa do mestre. Falta um teste com dois aparelhos reais.

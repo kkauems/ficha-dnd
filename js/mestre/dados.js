@@ -1,5 +1,6 @@
 // Campanhas no aparelho: chaves do localStorage, formato (normalizar), salvar, ler e criar.
 
+import { lerCor } from '../nucleo/cor.js';
 import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { M, novoId } from './estado.js';
@@ -30,7 +31,7 @@ export const indice = () => (Array.isArray(lerJSON(CH_INDICE)) ? lerJSON(CH_INDI
 
 export const TIPOS_MUNDO = [['npc', 'NPC', 'NPCs'], ['lugar', 'Lugar', 'Lugares'], ['faccao', 'Facção', 'Facções'], ['missao', 'Missão', 'Missões'], ['gancho', 'Gancho', 'Ganchos']];
 export const pjNovo = (x = {}) => ({
-  uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', foto: '', ...x,
+  uid: novoUid(), nome: '', jogador: '', classe: '', ca: '', pvMax: '', perc: '', intu: '', inv: '', cd: '', notas: '', atualizado: '', foto: '', cor: '', ...x,
 });
 
 /** O mapa da mesa lembra de que cena veio. */
@@ -77,7 +78,7 @@ export function normalizarCamp(c) {
     proprio: normalizarLista(c.proprio), // monstros próprios que a campanha usa (vão junto no backup)
     pjs: lista(c.pjs).map(({ usos, stat, ...p }) => {
       const pj = pjNovo(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, txt(v)])));
-      return { ...pj, foto: fotoSegura(pj.foto), stat: normalizarConteudo(stat), ...(usos ? { usos: normalizarUsos(usos) } : {}) };
+      return { ...pj, cor: lerCor(pj.cor), foto: fotoSegura(pj.foto), stat: normalizarConteudo(stat), ...(usos ? { usos: normalizarUsos(usos) } : {}) };
     }),
     combate: {
       rodada: Math.max(1, Number(cb.rodada) || 1),
