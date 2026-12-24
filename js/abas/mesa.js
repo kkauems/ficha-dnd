@@ -89,9 +89,9 @@ export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } =
     </section>`;
 }
 
-/** Espaços de magia e de pacto. */
-export function mesaEspacos() {
-  const linhasEspacos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0)
+/** Uma linha de bolinhas por nível, com o pacto no fim. */
+export function linhasEspacos() {
+  const linhas = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0)
     .map(({ total, i }) => {
       const usados = Math.min(ficha.magia.espacos[i].usados, total);
       return `<li><span class="nivel">${i + 1}º</span><span class="pips">${pipsEspacos(total, usados, 'espaco', `data-nivel="${i}"`, `Espaço de ${i + 1}º nível`)}</span><span class="restam">${total - usados}</span></li>`;
@@ -99,14 +99,21 @@ export function mesaEspacos() {
   const pacto = calc.pacto();
   if (pacto.total > 0) {
     const usados = Math.min(ficha.magia.pactoUsados, pacto.total);
-    linhasEspacos.push(`<li><span class="nivel">P${pacto.circulo || ''}</span><span class="pips">${pipsEspacos(pacto.total, usados, 'pacto', '', 'Espaço de pacto')}</span><span class="restam">${pacto.total - usados}</span></li>`);
+    linhas.push(`<li><span class="nivel">P${pacto.circulo || ''}</span><span class="pips">${pipsEspacos(pacto.total, usados, 'pacto', '', 'Espaço de pacto')}</span><span class="restam">${pacto.total - usados}</span></li>`);
   }
+  return linhas;
+}
+
+/** Espaços de magia e de pacto. */
+export function mesaEspacos() {
+  const linhas = linhasEspacos();
+  const pacto = calc.pacto();
   const extras = ficha.magia.extras.reduce((n, x) => n + (x || 0), 0);
   const recuperar = [
     ficha.magia.espacos.some((e) => e.usados > 0) ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : '',
     pacto.total > 0 && ficha.magia.pactoUsados > 0 ? '<button class="link" data-acao="recuperar-pacto">Recuperar pacto</button>' : '',
   ].join(' ');
-  return linhasEspacos.length ? `<section class="cartao" data-lado><h2>Espaços de magia ${extras ? `<small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''} ${recuperar}</h2><ul class="lista-espacos">${linhasEspacos.join('')}</ul></section>` : '';
+  return linhas.length ? `<section class="cartao" data-lado><h2>Espaços de magia ${extras ? `<small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''} ${recuperar}</h2><ul class="lista-espacos">${linhas.join('')}</ul></section>` : '';
 }
 
 /** Recursos de classe e raça e usos das características. */

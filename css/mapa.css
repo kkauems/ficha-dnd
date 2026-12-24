@@ -107,8 +107,8 @@ button.mapa-peca { cursor: grab; }
   .mapa-grupo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .mapa-fim { margin-left: auto; }
   .mapa-fim .link { margin-left: var(--e-2); }
-  .mapa-barra [aria-pressed="true"], .mapa-lados [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
-  .mapa-barra [data-m="area-alternar"][aria-pressed="true"] { border-color: var(--perigo); box-shadow: 0 0 0 1px var(--perigo); color: var(--perigo); }
+  .mapa-barra [aria-pressed="true"], .mapa-lados [aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
+  .mapa-barra [data-m="area-alternar"][aria-pressed="true"] { border-color: var(--perigo); color: var(--perigo); }
   .mapa-quadro[data-modo="mover"] { cursor: default; }
   .mapa-quadro[data-modo="medir"], .mapa-quadro[data-modo="revelar"], .mapa-quadro[data-modo="cobrir"], .mapa-quadro[data-modo="circulo"], .mapa-quadro[data-modo="desenhar"] { cursor: crosshair; touch-action: none; }
   .mapa-quadro[data-modo="borracha"] { cursor: pointer; touch-action: none; }
@@ -116,7 +116,7 @@ button.mapa-peca { cursor: grab; }
   .mapa-quadro[data-modo="borracha"] .mapa-desenho path.alvo { pointer-events: stroke; }
   .mapa-quadro[data-modo="desenhar"] .mapa-peca, .mapa-quadro[data-modo="borracha"] .mapa-peca { pointer-events: none; }
   .mapa-cor { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--borda); background: var(--cor); cursor: pointer; }
-  .mapa-cor[aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 2px var(--fundo) inset; }
+  .mapa-cor[aria-pressed="true"] { border-color: var(--destaque); box-shadow: 0 0 0 2px var(--fundo) inset; }
   .mapa-quadro[data-modo="medir"] .mapa-peca, .mapa-quadro[data-modo="revelar"] .mapa-peca, .mapa-quadro[data-modo="cobrir"] .mapa-peca { pointer-events: none; }
   .mapa-bandeja { --c: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .mapa-bandeja .mapa-peca { position: relative; left: auto; top: auto; --l: 1; }
@@ -138,5 +138,5 @@ body.janela-jogadores { display: flex; flex-direction: column; gap: var(--e-2); 
 .janela-quadro .leitura .mapa-quadro { --c: min(100cqw / var(--col), 100cqh / var(--lin)); }
 .janela-vazia { margin: auto; color: var(--texto); font-size: var(--t-corpo); }
 .janela-barra { display: flex; justify-content: flex-end; gap: var(--e-2); }
-.janela-barra [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+.janela-barra [aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
 :fullscreen .janela-barra { display: none; }

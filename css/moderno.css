@@ -1,7 +1,7 @@
 /* =====================================================================
    Camada de toque moderno (documentada no design system).
    Chaves que deslizam, nomes que se editam no lugar, bloco de atributo como o da ficha
-   de papel, indicador no menu, atalhos da Mesa e respostas curtas ao toque.
+   de papel, atalhos da Mesa e respostas curtas ao toque.
    ===================================================================== */
 
 /* Marcar e desmarcar é uma chave que desliza. */
@@ -47,10 +47,6 @@
   position: static; transform: none; width: 60px; border-radius: var(--r-pilula); background: var(--cartao-2);
 }
 .atributo .campo { width: 60px; }
-
-/* Menu de baixo: uma pílula marca onde a pessoa está. */
-.abas .aba svg { padding: 3px 14px; width: 52px; height: 30px; border-radius: var(--r-pilula); transition: background-color 0.25s var(--curva); }
-.abas .aba[aria-current="page"] svg { background: color-mix(in srgb, var(--destaque) 18%, transparent); }
 
 /* Atalhos no alto da Mesa: leva direto à parte. */
 .mesa-atalhos {
@@ -113,3 +109,7 @@ details[open]::details-content { block-size: auto; }
 
 /* Nome que abre a descrição: texto, com área de toque. */
 .nome-ver { background: none; border: 0; padding: 0; min-height: 32px; text-align: left; color: var(--texto); font: inherit; cursor: pointer; text-decoration: underline dotted var(--suave); text-underline-offset: 4px; }
+
+/* Vida dentro do cartão de defesa; no computador ela já está na coluna de estado. */
+.pv-config { margin-bottom: var(--e-3); }
+@media (min-width: 1024px) { .pv-config { display: none; } }

@@ -10,6 +10,7 @@ Atualizado em 24/12/2026.
 
 ## Reforma de uso e visual (24/12/2026)
 - Menu: Mesa primeiro (sub-abas Jogar, Diário, Itens, Sessão). Mesa com atalhos, testes e perícias, habilidades de turno, mochila (usar poção) e companheiros (js/abas/mesa-mais.js). Descrição e busca de itens e ataques (js/abas/descricao-item.js). Visual em css/moderno.css e js/ui/gestos.js (puxar janela, barra de PV).
+- Ajustes pedidos depois do teste: selecionado só pela cor, PV no cartão "Vida, defesa e movimento", espaços em bolinhas na aba Magias, menu do mestre não é mais refeito a cada mudança (piscava).
 - Outras tarefas em andamento: favoritos, descanso do grupo, recado secreto, cor por ficha, dados personalizados, gestos de aba e vantagem.
 
 ## Gestos (24/12/2026)

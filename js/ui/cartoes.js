@@ -33,7 +33,7 @@ function marcarCartoes(painel) {
 // Cartões que não tinham título, na ordem em que apareciam: a ordem salva antes continua valendo.
 const SEM_TITULO_ANTES = {
   ficha: ['Identidade'], pericias: ['Percepção e proficiência', 'Outras proficiências e idiomas'],
-  historia: ['Foto', 'Aliados e tesouros'], combate: ['CA, iniciativa e deslocamento'],
+  historia: ['Foto', 'Aliados e tesouros'], combate: ['Vida, defesa e movimento'],
   mesa: ['Pontos de vida', 'Números da mesa', 'Descanso'], diario: ['Anotações gerais'],
 };
 
