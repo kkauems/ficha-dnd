@@ -40,13 +40,7 @@
 /* Atributo como na ficha de papel: o modificador grande e o valor numa cápsula que fica na borda de baixo. */
 .atributos { row-gap: 26px; margin-bottom: 14px; }
 .atributo { position: relative; padding-bottom: 24px; border-radius: var(--r-xl) var(--r-xl) var(--r-folha) var(--r-folha); }
-.atributo input.valor, .atributo .campo {
-  position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%);
-}
-.atributo .campo input.valor, .atributo input.valor {
-  position: static; transform: none; width: 60px; border-radius: var(--r-pilula); background: var(--cartao-2);
-}
-.atributo .campo { width: 60px; }
+.atributo > input { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); width: 60px; min-height: 36px; border-radius: var(--r-pilula); background: var(--cartao-2); }
 
 /* Atalhos no alto da Mesa: leva direto à parte. */
 .mesa-atalhos {
