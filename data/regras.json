@@ -32,6 +32,9 @@
 {"id":"meio-orc","nome":"Meio-Orc","desloc":"9 m","bonus":{"for":2,"con":1},"idiomas":"Comum, Orc","tracos":["Visão no Escuro (18 m)","Ameaçador (proficiência em Intimidação)","Resistência Implacável","Ataques Selvagens"]},
 {"id":"tiefling","nome":"Tiefling","desloc":"9 m","bonus":{"int":1,"car":2},"idiomas":"Comum, Infernal","tracos":["Visão no Escuro (18 m)","Resistência Infernal (fogo)","Legado Infernal"]},
 {"id":"linhagem-personalizada","nome":"Linhagem Personalizada","fonte":"Caldeirão de Tasha","desloc":"9 m","bonus":{},"escolha":1,"valorEscolha":2,"idiomas":"Comum e mais um","tracos":["Tamanho (Pequeno ou Médio)","Talento (um talento à escolha)","Traço Variável (visão no escuro 18 m ou uma perícia)"]}
+,{"id":"dhampir","nome":"Dhampir","desloc":"10,5 m","tracos":["Tamanho (Pequeno ou Médio)","Visão no Escuro (18 m)","Escalada Aracnídea","Mordida Vampírica","Sem Respirar","Legado Ancestral"],"fonte":"Guia de Van Richten","livre":true,"bonus":{},"escolha":2,"idiomas":"Comum e mais um"}
+,{"id":"sangue-de-bruxa","nome":"Sangue de Bruxa","desloc":"9 m","tracos":["Tipo Feérico","Tamanho (Pequeno ou Médio)","Visão no Escuro (18 m)","Lembrança Sinistra","Magia de Bruxa: Disfarçar-se","Magia de Bruxa: Bruxaria","Legado Ancestral"],"fonte":"Guia de Van Richten","livre":true,"bonus":{},"escolha":2,"idiomas":"Comum e mais um"}
+,{"id":"renascido","nome":"Renascido","desloc":"9 m","tracos":["Tamanho (Pequeno ou Médio)","Natureza Imortal","Conhecimento de uma Vida Passada","Legado Ancestral"],"fonte":"Guia de Van Richten","livre":true,"bonus":{},"escolha":2,"idiomas":"Comum e mais um"}
 ],
 "espacos":[
 [],

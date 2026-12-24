@@ -28,6 +28,7 @@ export function extrasDaRolagem(r) {
 
 /** Vantagem que algum efeito dá nesta rolagem. */
 export function vantagemPorEfeito(r) {
+  if (r.tipo === 'morte' && ficha.racaId === 'renascido') return { texto: 'Natureza Imortal: vantagem.' };
   for (const ef of efeitosDe(r.compUid)) {
     const v = catEfeito(ef)?.vant;
     if (!v) continue;

@@ -9,9 +9,9 @@ import { PERSONALIDADE, sugestoesDoAntecedente, sortearSugestao, usarSugestao } 
 
 const guia = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/guia-criacao.json', import.meta.url), 'utf8'));
 
-test('os 13 antecedentes têm 8 traços e 6 ideais, vínculos e defeitos', () => {
-  assert.equal(PERSONALIDADE.length, 13);
-  for (const a of guia.filter((d) => d.tipo === 'antecedente' && !d.fonte)) assert.ok(sugestoesDoAntecedente(a.nome), a.nome);
+test('os 15 antecedentes têm 8 traços e 6 ideais, vínculos e defeitos', () => {
+  assert.equal(PERSONALIDADE.length, 15);
+  for (const a of guia.filter((d) => d.tipo === 'antecedente' && (!d.fonte || d.fonte === 'Guia de Van Richten'))) assert.ok(sugestoesDoAntecedente(a.nome), a.nome);
   for (const p of PERSONALIDADE) {
     assert.equal(p.tracos.length, 8, p.antecedente);
     for (const t of ['ideais', 'vinculos', 'defeitos']) assert.equal(p[t].length, 6, `${p.antecedente} ${t}`);

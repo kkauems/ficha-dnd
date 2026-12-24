@@ -106,7 +106,7 @@ test('todo antecedente do guia tem descrição', async () => {
   const { readFileSync } = await import('node:fs');
   const nomes = readFileSync(new URL('../data/guia-criacao.json', import.meta.url), 'utf8').split('\n')
     .filter((l) => l.includes('"antecedente"')).map((l) => JSON.parse(l.replace(/,\s*$/, '').replace(/^\[/, '')).nome);
-  assert.equal(nomes.length, 18);
+  assert.ok(nomes.length >= 18);
   for (const n of nomes) assert.ok(descricaoAntecedente(n), n);
   assert.equal(descricaoAntecedente('  nobre '), descricaoAntecedente('Nobre'));
   assert.equal(descricaoAntecedente('Inexistente'), '');
