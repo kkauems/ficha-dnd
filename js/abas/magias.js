@@ -1,5 +1,5 @@
-// Aba Magias: ajuste dos espaços, filtro por etiqueta e um cartão de magias por classe (escolher e preparar).
-// Gastar espaços, conjurar e a Fonte de Magia ficam na Mesa.
+// Aba Magias: espaços em bolinhas e ajuste, filtro por etiqueta e um cartão de magias por classe (escolher e preparar).
+// Conjurar e a Fonte de Magia ficam na Mesa.
 import { ATRIBUTOS } from '../regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
@@ -11,22 +11,21 @@ import { campo, marcador } from '../nucleo/campos.js';
 import { filtroEtiqueta, limparFiltroEtiqueta, chipEtiqueta, cartaoEtiquetas } from '../magias/etiquetas.js';
 import { CLASSES_SEM_PREPARO, cartaoMagias } from '../magias/lista.js';
 import { incluirMagia, magiasSempreFaltando } from '../magias/seletor.js';
+import { linhasEspacos } from './mesa.js';
 
 export function abaMagias() {
   const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
-  const ativos = Array.from({ length: 9 }, (_, i) => ({ total: calc.espaco(i), i })).filter((e) => e.total > 0);
-  const pacto = calc.pacto();
 
   const manual = ficha.magia.espacos.map((_, i) =>
     campo(`magia.espacos.${i}.total`, { rotulo: `${i + 1}º`, tipo: 'number', min: 0, max: 9, modo: 'numeric', rerender: true })).join('');
 
   const temCompartilhados = conjuradoras.some((c) => c.conj !== 'pacto') || !ficha.magia.espacosAuto;
-  const resumoEspacos = ativos.map(({ total, i }) => `${i + 1}º: <b>${total}</b>`).join(' · ');
-  const cartaoEspacos = temCompartilhados ? `
+  const linhas = linhasEspacos();
+  const cartaoEspacos = temCompartilhados || linhas.length ? `
     <section class="cartao">
       <h2>Espaços de magia</h2>
       ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador <b data-calc="nivelConjurador"></b>${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
-      <p>${resumoEspacos || 'Nenhum espaço de magia neste nível.'}</p>
+      ${linhas.length ? `<ul class="lista-espacos">${linhas.join('')}</ul>` : '<p>Nenhum espaço de magia neste nível.</p>'}
       <details data-chave="espacos">
         <summary>Ajustar espaços</summary>
         ${marcador('magia.espacosAuto', 'Calcular automaticamente pelas classes')}

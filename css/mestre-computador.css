@@ -153,7 +153,7 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .mm .m-ataques { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; line-height: 1.35; }
   .mm-irmaos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--e-3); }
   .mm-irmaos button { min-width: 40px; min-height: 36px; padding: 0 8px; border: 1px solid var(--borda); border-radius: var(--r-s); background: var(--cartao-2); color: var(--texto); font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums; cursor: pointer; }
-  .mm-irmaos button[aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
+  .mm-irmaos button[aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
   .mm-irmaos .fora { opacity: .45; text-decoration: line-through; }
 }
 

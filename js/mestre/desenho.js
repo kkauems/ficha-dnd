@@ -106,7 +106,10 @@ export function render(main) {
   const nav = $('.abas');
   if (!M.navOriginal) M.navOriginal = nav.innerHTML;
   const grupo = grupoDe(M.aba);
-  nav.innerHTML = M.larga ? MENU_LARGO.map((a) => botaoAba('aba', a, M.aba)).join('') : ABAS.map((a) => botaoAba('grupo-m', a, grupo)).join('');
+  // Só troca o menu quando muda: botão refeito repete a animação do ícone, que parecia piscar a cada mudança no mapa.
+  const menu = document.createElement('template');
+  menu.innerHTML = M.larga ? MENU_LARGO.map((a) => botaoAba('aba', a, M.aba)).join('') : ABAS.map((a) => botaoAba('grupo-m', a, grupo)).join('');
+  if (nav.innerHTML !== menu.innerHTML) nav.innerHTML = menu.innerHTML;
   $('#topo-nome').textContent = M.camp.nome;
   $('#topo-sub').textContent = `Modo mestre · ${M.camp.pjs.length} personage${M.camp.pjs.length === 1 ? 'm' : 'ns'}`;
   $('#topo-foto').hidden = true;

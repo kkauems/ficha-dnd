@@ -69,17 +69,13 @@ export function abaCombate() {
       <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Ataque personalizado</button>
     </section>
 
-    <section class="cartao pv" data-lado>
-      <h2>Pontos de vida</h2>
-      <div class="grade-3">
+    <section class="cartao">
+      <h2>Vida, defesa e movimento</h2>
+      <div class="grade-3 pv-config">
         ${campo('pv.atual', { rotulo: 'Atual', tipo: 'number', rerender: true })}
         ${campo('pv.max', { rotulo: 'Máximo', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
         ${campo('pv.temp', { rotulo: 'Temporário', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
       </div>
-    </section>
-
-    <section class="cartao">
-      <h2>CA, iniciativa e deslocamento</h2>
       <div class="grade-3 estatisticas">
         <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
         <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa</small></div>
