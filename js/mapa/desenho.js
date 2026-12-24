@@ -30,7 +30,7 @@ export function htmlPeca(x, p, { leitura = false, vez = '', sel = '', marcados =
 /**
  * O mapa inteiro. combatentes: [{uid, tipo: 'pj'|'mon', nome, pv?, pvMax?, oculto?}].
  * Opções: leitura (tela do jogador: sem botões, sem PV, névoa opaca), url (imagem de fundo), foto(x) → data URL,
- * vez e sel (uids), marcados (Set do dano em área), modo e zoom (mestre).
+ * vez e sel (uids), alcance (casas [x, y] em destaque: até onde o jogador pode andar), marcados (Set do dano em área), modo e zoom (mestre).
  */
 export function htmlMapa(mapa, combatentes, op = {}) {
   const { leitura = false, url = '', zoom = 1, modo = 'mover' } = op;
@@ -44,6 +44,7 @@ export function htmlMapa(mapa, combatentes, op = {}) {
         <div class="mapa-grade"></div>
         ${mapa.desenhos?.length ? `<svg class="mapa-desenhos" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true">${mapa.desenhos.map(htmlDesenho).join('')}</svg>` : ''}
         ${nevoa ? `<svg class="mapa-nevoa" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true"><path d="${nevoa}"/></svg>` : ''}
+        ${op.alcance?.length ? `<svg class="mapa-alcance" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true">${op.alcance.map(([x, y]) => `<rect x="${x + 0.06}" y="${y + 0.06}" width=".88" height=".88" rx=".12"/>`).join('')}</svg>` : ''}
         ${naOrdem.map((x) => htmlPeca(x, mapa.pecas[x.uid], { ...op, mapa })).join('')}
         ${leitura ? '' : `<svg class="mapa-tracos" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true"></svg><output class="mapa-medida" hidden></output>`}
       </div>
