@@ -59,7 +59,7 @@ test('números salvos como texto voltam a ser números', () => {
 
 test('raça pelo nome antigo', () => {
   assert.equal(normalizar({ raca: 'Anão da Colina' }).racaId, 'anao-colina');
-  assert.equal(normalizar({ raca: 'Kobold' }).racaId, 'outra');
+  assert.equal(normalizar({ raca: 'Ciclope' }).racaId, 'outra');
 });
 
 test('texto livre de características vira item da lista', () => {

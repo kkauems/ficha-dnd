@@ -87,7 +87,7 @@ export const AUTO = {
     return get('mod', p.atr) + (ficha.pericias[id] ? ficha.pericias[id] * get('prof') : meiaProficiencia());
   },
   passiva: () => 10 + get('pericia', 'percepcao') + (temTalento('phb-observador') ? 5 : 0),
-  iniciativa: () => get('mod', 'des') + (Number(ficha.iniciativaBonus) || 0) + meiaProficiencia() + (temTalento('phb-alerta') ? 5 : 0),
+  iniciativa: () => get('mod', 'des') + (Number(ficha.iniciativaBonus) || 0) + meiaProficiencia() + (temTalento('phb-alerta') ? 5 : 0) + (ficha.racaId === 'mpm-harengon' ? get('prof') : 0),
   acerto(uid) {
     const a = ataquePorUid(uid);
     if (!a) return 0;

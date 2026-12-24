@@ -40,12 +40,14 @@ const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
 
 const classesLista = () => filtrarFontes(CLASSES).filter((c) => c.id !== 'outra');
 const racasLista = () => filtrarFontes(RACAS).filter((r) => r.id !== 'outra');
-const valorExtra = (r) => r?.valorEscolha || 1; // bônus à escolha: +1, ou +2 na Linhagem Personalizada
+// Bônus à escolha: +1, ou +2 na Linhagem Personalizada. Nas raças `livre`, o 1º é +2 e o 2º +1, ou +1 em três.
+const valorExtra = (r, k = 0) => (r?.livre ? (!g.tres && k === 0 ? 2 : 1) : r?.valorEscolha || 1);
+const quantos = (r) => (r?.livre ? (g.tres ? 3 : 2) : r?.escolha || 0);
 
 function bonusRaca() {
   const r = racaPorId(g.racaId);
   const b = { ...(r?.bonus || {}) };
-  for (const a of g.extras) b[a] = (b[a] || 0) + valorExtra(r);
+  g.extras.forEach((a, k) => { b[a] = (b[a] || 0) + valorExtra(r, k); });
   return b;
 }
 const valorBase = (a) => (Number(g.atr[a]) || 10) + (bonusRaca()[a] || 0);
@@ -95,7 +97,7 @@ function pvInicial() {
 }
 
 function podeAvancar() {
-  if (g.passo === 'raca') return !!g.racaId && g.extras.length === (racaPorId(g.racaId)?.escolha || 0);
+  if (g.passo === 'raca') return !!g.racaId && g.extras.length === quantos(racaPorId(g.racaId));
   if (g.passo === 'classe') return !!g.classe;
   if (g.passo === 'atributos') return Object.values(g.atr).every((v) => v !== '');
   if (g.passo === 'pericias') return g.pericias.length === (dadosClasse()?.qtd || 0);
@@ -109,10 +111,13 @@ function htmlPasso() {
   }
   if (g.passo === 'raca') {
     const r = racaPorId(g.racaId);
-    const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} ${r.escolha > 1 ? 'atributos' : 'atributo'} para +${valorExtra(r)}:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
+    const pede = !r?.escolha ? '' : r.livre
+      ? `<div class="tags" role="group" aria-label="Como dividir o bônus"><button type="button" class="tag todas" data-acao="gc-modo" data-tres="" aria-pressed="${!g.tres}">+2 e +1</button><button type="button" class="tag todas" data-acao="gc-modo" data-tres="1" aria-pressed="${!!g.tres}">+1 em três</button></div><p class="dica">${g.tres ? 'Escolha três atributos.' : 'Toque primeiro no atributo do +2, depois no do +1.'}</p>`
+      : `<p class="dica">Escolha ${r.escolha} ${r.escolha > 1 ? 'atributos' : 'atributo'} para +${valorExtra(r)}:</p>`;
+    const extra = r?.escolha ? `${pede}<div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
     return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}${x.proprio ? ` ${seloProprio('Própria')}` : ''}</button>`).join('')}</div>
       <button type="button" class="link" data-acao="proprio-criar" data-cat="raca">Criar raça própria</button>
-      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? `${Object.keys(r.bonus).length ? ' e ' : ''}+${valorExtra(r)} em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
+      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.livre ? '+2 e +1, ou +1 em três, à escolha' : r.escolha ? `${Object.keys(r.bonus).length ? ' e ' : ''}+${valorExtra(r)} em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
   }
   if (g.passo === 'classe') {
     const c = classePorId(g.classe);
@@ -167,7 +172,7 @@ function htmlPasso() {
 /** O que falta para o botão Avançar liberar, em linguagem de gente. */
 function faltaTexto() {
   if (podeAvancar()) return '';
-  if (g.passo === 'raca') return g.racaId ? `Escolha mais ${(racaPorId(g.racaId)?.escolha || 0) - g.extras.length} atributo(s) para o bônus.` : 'Escolha uma raça para continuar.';
+  if (g.passo === 'raca') return g.racaId ? `Escolha mais ${quantos(racaPorId(g.racaId)) - g.extras.length} atributo(s) para o bônus.` : 'Escolha uma raça para continuar.';
   if (g.passo === 'classe') return 'Escolha uma classe para continuar.';
   if (g.passo === 'atributos') return `Faltam ${Object.values(g.atr).filter((v) => v === '').length} atributo(s) sem valor.`;
   return `Escolha mais ${(dadosClasse()?.qtd || 0) - g.pericias.length} perícia(s).`;
@@ -279,9 +284,10 @@ registrar('gc-proximo', () => {
 });
 quandoFecharProprio(() => { if (g && $('#guia-criacao')?.open && g.passo === 'raca') desenharGuia(); }); // raça criada pelo botão do passo
 registrar('gc-raca', (alvo) => { g.racaId = alvo.dataset.id; g.extras = []; desenharGuia(); });
+registrar('gc-modo', (alvo) => { g.tres = Boolean(alvo.dataset.tres); g.extras = []; desenharGuia(); });
 registrar('gc-extra', (alvo) => {
   const id = alvo.dataset.id;
-  const max = racaPorId(g.racaId)?.escolha || 0;
+  const max = quantos(racaPorId(g.racaId));
   if (g.extras.includes(id)) g.extras = g.extras.filter((x) => x !== id);
   else if (g.extras.length < max) g.extras.push(id);
   desenharGuia();

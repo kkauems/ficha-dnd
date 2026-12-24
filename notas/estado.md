@@ -325,3 +325,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Espaçamento e botões flutuantes (24/12/2026)
 - Regra "nada encosta" (design system) aplicada no fim de css/moderno.css.
 - Botão "mais" removido: no celular, nota e busca ficam empilhadas sobre o dado.
+
+## Guia de Volo e Monstros do Multiverso (24/12/2026)
+- Etapa V1 (raças): 15 do Volo (ids `volo-`) e 33 do Multiverso (ids `mpm-`) em data/racas-livros.json, somadas a RACAS. Raça com `livre: true`: +2/+1 ou +1 em três (js/nucleo/origem.js `parcelasNaFicha`, `trocarModoLivre`; o modo vem do tamanho de `racaBonusEm.em`). `substitui: [ids]` esconde a versão antiga enquanto o livro da nova está ligado (`filtrarFontes`). Traços e usos em data/habilidades.json (nome com "(Volo)" ou "(Multiverso)" quando a regra muda). Harengon soma a proficiência na iniciativa. Armas naturais, CA natural e magias de raça são só texto. Teste: testes/racas-multiverso.test.js.
+- Conferir com o livro (raças): nomes em português; Orc do Volo (usado sem a penalidade de INT, com Ameaçador, como na errata); Kobold do Volo sem a penalidade de FOR; Genasi do Multiverso (não foi possível conferir em fonte); idiomas das raças do Volo.
