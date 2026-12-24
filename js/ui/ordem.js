@@ -4,7 +4,7 @@
 export const GRUPOS = {
   personagem: [['ficha', 'Ficha'], ['pericias', 'Perícias'], ['caracteristicas', 'Características'], ['historia', 'História']],
   acoes: [['combate', 'Combate'], ['magias', 'Magias'], ['companheiros', 'Companheiros']],
-  aventura: [['mesa', 'Mesa'], ['diario', 'Diário'], ['itens', 'Itens'], ['sessao', 'Sessão']],
+  aventura: [['mesa', 'Jogar'], ['diario', 'Diário'], ['itens', 'Itens'], ['sessao', 'Sessão']],
   mais: [['ajustes', 'Ajustes e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 };
 // Ordem escolhida pela pessoa. Vale para o aparelho todo.

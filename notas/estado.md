@@ -2,6 +2,10 @@
 
 Atualizado em 24/12/2026.
 
+## Reforma de uso e visual (24/12/2026)
+- Menu: Mesa primeiro (sub-abas Jogar, Diário, Itens, Sessão). Mesa com atalhos, testes e perícias, habilidades de turno, mochila (usar poção) e companheiros (js/abas/mesa-mais.js). Descrição e busca de itens e ataques (js/abas/descricao-item.js). Visual em css/moderno.css e js/ui/gestos.js (puxar janela, barra de PV).
+- Outras tarefas em andamento: favoritos, descanso do grupo, recado secreto, cor por ficha, dados personalizados, gestos de aba e vantagem.
+
 ## Forma Selvagem (24/12/2026)
 - Druida 2+ transforma em besta do SRD ou própria (Mesa e Combate), com limites do LdJ 2014 (ND, voo, natação; Círculo da Lua e elementais). Dano e cura vão para a fera e o excesso passa ao druida; o mestre vê a transformação na sessão ao vivo. Teste: testes/forma.test.js.
 - Não feito: os testes e resistências da própria ficha não trocam sozinhos pelos valores da fera (usar os do cartão); aparições no PDF.

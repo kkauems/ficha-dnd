@@ -1,0 +1,115 @@
+/* =====================================================================
+   Camada de toque moderno (documentada no design system).
+   Chaves que deslizam, nomes que se editam no lugar, bloco de atributo como o da ficha
+   de papel, indicador no menu, atalhos da Mesa e respostas curtas ao toque.
+   ===================================================================== */
+
+/* Marcar e desmarcar é uma chave que desliza. */
+.marcador input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  position: relative; width: 44px; height: 26px; margin: 0; flex: none;
+  border-radius: var(--r-pilula); border: 1px solid var(--borda); background: var(--fundo); cursor: pointer;
+  transition: background-color 0.2s var(--curva), border-color 0.2s var(--curva);
+}
+.marcador input[type="checkbox"]::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--suave); transition: transform 0.2s var(--curva), background-color 0.2s var(--curva);
+}
+.marcador input[type="checkbox"]:checked { background: var(--destaque); border-color: var(--destaque); }
+.marcador input[type="checkbox"]:checked::before { transform: translateX(18px); background: var(--sobre-destaque); }
+
+/* Resistências: a mesma bolinha das perícias, no lugar da caixa cinza do navegador. */
+.linha-prof input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; margin: 0 2px; border-radius: 50%; cursor: pointer;
+  border: 2px solid var(--suave); background: transparent;
+  transition: background-color 0.15s var(--curva), border-color 0.15s var(--curva), box-shadow 0.15s var(--curva);
+}
+.linha-prof input[type="checkbox"]:checked { border-color: var(--destaque); background: var(--destaque); box-shadow: inset 0 0 0 3px var(--cartao); }
+.linha-prof:has(input:checked) .nome { font-weight: 700; }
+
+/* Nome dentro de uma lista parece texto; a moldura aparece ao tocar. */
+:is(.ataque-topo, .magia-topo) > input:not([type="checkbox"]), .item > .campo.largo input {
+  border-color: transparent; background: transparent; padding-left: 4px; padding-right: 4px;
+  font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; text-overflow: ellipsis;
+}
+:is(.ataque-topo, .magia-topo) > input:hover, .item > .campo.largo input:hover { border-color: var(--borda); }
+:is(.ataque-topo, .magia-topo) > input:focus, .item > .campo.largo input:focus { background: var(--fundo); }
+.item { grid-template-columns: minmax(0, 1fr) 46px 54px 44px; }
+
+/* Atributo como na ficha de papel: o modificador grande e o valor numa cápsula que fica na borda de baixo. */
+.atributos { row-gap: 26px; margin-bottom: 14px; }
+.atributo { position: relative; padding-bottom: 24px; border-radius: var(--r-xl) var(--r-xl) var(--r-folha) var(--r-folha); }
+.atributo input.valor, .atributo .campo {
+  position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%);
+}
+.atributo .campo input.valor, .atributo input.valor {
+  position: static; transform: none; width: 60px; border-radius: var(--r-pilula); background: var(--cartao-2);
+}
+.atributo .campo { width: 60px; }
+
+/* Menu de baixo: uma pílula marca onde a pessoa está. */
+.abas .aba svg { padding: 3px 14px; width: 52px; height: 30px; border-radius: var(--r-pilula); transition: background-color 0.25s var(--curva); }
+.abas .aba[aria-current="page"] svg { background: color-mix(in srgb, var(--destaque) 18%, transparent); }
+
+/* Atalhos no alto da Mesa: leva direto à parte. */
+.mesa-atalhos {
+  position: sticky; top: calc(var(--topo-h, 64px) + 64px); z-index: 4;
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  margin: -8px -12px 0; padding: 6px 12px; background: var(--fundo);
+}
+.mesa-atalhos::-webkit-scrollbar { display: none; }
+.mesa-atalhos button {
+  flex: 1 0 auto; min-height: 44px; padding: 0 14px; border-radius: var(--r-pilula);
+  border: 1px solid var(--borda); background: var(--cartao); color: var(--texto);
+  font-weight: 700; font-size: var(--t-corpo-p); cursor: pointer;
+}
+
+/* Testes na Mesa: atributo, resistência e as perícias, um toque rola. */
+.mt-atributos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mt-atributo { display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); overflow: hidden; }
+.mt-atributo button, .mt-pericia { background: none; border: 0; color: var(--texto); cursor: pointer; font: inherit; }
+.mt-atributo button { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 44px; }
+.mt-atributo button + button { border-top: 1px solid var(--borda); }
+.mt-atributo small { color: var(--suave); font-size: var(--t-legenda); }
+.mt-atributo b, .mt-pericia b { font-family: var(--fonte-livro); font-size: var(--t-sub); font-variant-numeric: lining-nums tabular-nums; }
+.mt-atributo .prof small { color: var(--destaque); font-weight: 700; }
+.mt-pericias { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 12px; margin-top: 8px; }
+.mt-pericia { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 44px; padding: 0 2px; text-align: left; border-bottom: 1px solid var(--borda); }
+.mt-pericia.prof span { font-weight: 700; }
+.mt-pericia.prof span::before { content: "● "; color: var(--destaque); font-size: var(--t-micro); }
+.mt-pericia.esp span::before { content: "◆ "; }
+
+/* Habilidades, mochila e companheiros na Mesa: uma linha cada, com o botão à direita. */
+.mesa-linhas > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.mesa-linhas > li + li { border-top: 1px solid var(--borda); }
+.mesa-linhas .ml-texto { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; }
+.mesa-linhas .ml-texto small { color: var(--suave); font-size: var(--t-apoio); }
+.mesa-linhas .botao { min-height: 44px; padding: 6px 12px; }
+
+/* Grade de números da Mesa: a última linha preenche a largura. */
+.mesa-nums { display: flex; flex-wrap: wrap; }
+.mesa-nums > .mesa-num { flex: 1 1 30%; min-width: 88px; }
+
+/* CA base e CA com efeito lado a lado, sem empilhar. */
+.estat small .ef-mod { font-family: var(--fonte-livro); font-size: var(--t-sub); color: var(--destaque); }
+
+/* Respostas ao toque e movimento curto. */
+.botao, .mesa-num, .mt-atributo button, .mt-pericia, .mesa-atalhos button { transition: transform 0.12s var(--curva), background-color 0.15s ease, border-color 0.15s ease; }
+button.mesa-num:active, .mt-atributo button:active, .mt-pericia:active, .mesa-atalhos button:active { transform: scale(0.95); }
+.mesa-barra span { transition: width 0.6s var(--curva), background-color 0.3s ease; }
+details::details-content { block-size: 0; overflow: clip; transition: block-size 0.25s var(--curva), content-visibility 0.25s allow-discrete; }
+details[open]::details-content { block-size: auto; }
+:root { interpolate-size: allow-keywords; }
+
+/* Alça das janelas de baixo: dá para puxar para fechar. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  dialog.folha::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 8px; border-radius: var(--r-pilula); background: var(--borda); }
+}
+
+@media (min-width: 1024px) {
+  .mesa-atalhos, .so-mesa-celular { display: none; }
+}
+
+/* Nome que abre a descrição: texto, com área de toque. */
+.nome-ver { background: none; border: 0; padding: 0; min-height: 32px; text-align: left; color: var(--texto); font: inherit; cursor: pointer; text-decoration: underline dotted var(--suave); text-underline-offset: 4px; }
