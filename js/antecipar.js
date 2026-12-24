@@ -44,12 +44,12 @@ if (!navigator.serviceWorker?.controller) {
     'nucleo/nivel-regras', 'personagens/subir-nivel-passos', 'personagens/guia-criacao',
     'personagens/guia-extras', 'personagens/lista', 'personagens/backup-tudo', 'personagens/link',
     'personagens/link-nuvem', 'sessao/jogador', 'nuvem/salas', 'sessao/mapa-jogador', 'sessao/rolagens-jogador',
-    'sessao/pedidos-jogador', 'sessao/acoes-jogador', 'sessao/do-mestre', 'sessao/aviso-turno',
-    'sessao/campanhas', 'ui/tela', 'abas/historia', 'abas/origens', 'abas/personalidade', 'nucleo/personalidade',
-    'abas/mesa-sessao', 'abas/sessao-mapa', 'sessao/turno-jogador', 'abas/sessao-pedidos', 'abas/sessao-atacar',
-    'abas/sessao-pistas', 'abas/sessao-turno', 'abas/sessao-opcoes', 'sessao/opcoes-turno', 'abas/sessao-magia',
-    'magias/cura', 'abas/sessao-campanhas', 'abas/itens', 'abas/sessao', 'ui/topo', 'ui/computador', 'ui/lateral',
-    'abas/lados', 'ui/colunas', 'ui/navegacao', 'ui/editor-valor', 'ui/edicao',
+    'sessao/pedidos-jogador', 'sessao/acoes-jogador', 'combate/descanso-volta', 'sessao/do-mestre',
+    'sessao/aviso-turno', 'sessao/campanhas', 'ui/tela', 'abas/historia', 'abas/origens', 'abas/personalidade',
+    'nucleo/personalidade', 'abas/mesa-sessao', 'abas/sessao-mapa', 'sessao/turno-jogador', 'abas/sessao-pedidos',
+    'abas/sessao-atacar', 'abas/sessao-pistas', 'abas/sessao-turno', 'abas/sessao-opcoes', 'sessao/opcoes-turno',
+    'abas/sessao-magia', 'magias/cura', 'abas/sessao-campanhas', 'abas/itens', 'abas/sessao', 'ui/topo',
+    'ui/computador', 'ui/lateral', 'abas/lados', 'ui/colunas', 'ui/navegacao', 'ui/editor-valor', 'ui/edicao',
   ]; // fim de MODULOS
   const DADOS = [
     'regras', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades',

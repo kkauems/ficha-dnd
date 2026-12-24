@@ -14,6 +14,7 @@ import { avancarTempo } from './efeitos-ativos.js';
 const tamanhoDado = (dv) => Number(String(dv).replace(/\D/g, '')) || 8;
 let gastoDescanso = {}; // dados de vida marcados para gastar no descanso curto (por classe)
 let rolagensDescanso = {}; // o que cada dado gasto tirou, por classe
+let pedido = null; // descanso pedido pelo mestre: { feito(antes, texto, copia) }
 
 function desenharDescanso() {
   const con = get('mod', 'con');
@@ -50,7 +51,9 @@ function atualizarCuraDescanso() {
   $('#dc-pv').value = total || '';
 }
 
-function abrirDescansoCurto() {
+/** `doMestre`: chamado ao concluir um descanso curto que o mestre pediu. */
+export function abrirDescansoCurto(doMestre = null) {
+  pedido = doMestre;
   gastoDescanso = {};
   rolagensDescanso = {};
   $('#dc-pv').value = '';
@@ -89,7 +92,9 @@ export function concluirDescansoCurto() {
   if (fimEfeitos.length) partes.push(fimEfeitos.join(' '));
   if (pv.atual > antes) partes.push(`+${pv.atual - antes} PV`);
   if (dados) partes.push(`${dados} dado${dados > 1 ? 's' : ''} de vida gasto${dados > 1 ? 's' : ''}`);
-  toastDescanso(partes.join(' · '), copia);
+  if (pedido) pedido.feito(partes.join(' · '), copia, Math.max(0, pv.atual - antes));
+  else toastDescanso(partes.join(' · '), copia);
+  pedido = null;
 }
 
 async function descansoLongo() {
@@ -106,6 +111,20 @@ async function descansoLongo() {
   });
   if (!ok) return;
   const copia = structuredClone(ficha);
+  const texto = aplicarDescansoLongo();
+  salvarAgora(ficha);
+  desenhar();
+  toastDescanso(texto, copia);
+}
+
+/** Por que o personagem não pode fazer um descanso longo agora; '' se pode. */
+export function semDescansoLongo() {
+  if (estadoVida() === 'morto') return 'O personagem está morto: descanso não traz de volta.';
+  return (Number(ficha.pv.atual) || 0) <= 0 ? 'Sem PV não há descanso longo: o livro exige ao menos 1 PV no início.' : '';
+}
+
+/** Muda a ficha como um descanso longo e devolve a frase do que aconteceu. Quem chama salva e desenha. */
+export function aplicarDescansoLongo() {
   const fimEfeitos = avancarTempo(4800);
   const pvAntes = ficha.pv.atual;
   if (ficha.exaustao > 0) ficha.exaustao -= 1; // antes dos PV: o máximo depende dela
@@ -130,9 +149,7 @@ async function descansoLongo() {
     recuperar -= volta;
     dados += volta;
   }
-  salvarAgora(ficha);
-  desenhar();
-  toastDescanso(`Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}${fimEfeitos.length ? ` · ${fimEfeitos.length} efeito${fimEfeitos.length > 1 ? 's' : ''} terminou${fimEfeitos.length > 1 ? 'ram' : ''}` : ''}`, copia);
+  return `Descanso longo feito${dados ? ` · ${dados} dado${dados > 1 ? 's' : ''} de vida de volta` : ''}${fimEfeitos.length ? ` · ${fimEfeitos.length} efeito${fimEfeitos.length > 1 ? 's' : ''} terminou${fimEfeitos.length > 1 ? 'ram' : ''}` : ''}`;
 }
 
 // ---------- ações ----------

@@ -1,5 +1,5 @@
 // O que o mestre manda a um jogador na sessão ao vivo: teste, dano, cura, PV temporários, condição, entrega e o
-// desfazer. Só contas, sem rede nem tela. O teste o jogador rola; o resto entra direto na ficha (do-mestre.js).
+// desfazer. Também o descanso. Só contas, sem rede nem tela. O teste o jogador rola; o resto entra direto na ficha (do-mestre.js).
 import { ATRIBUTOS, CONDICOES, PERICIAS } from '../regras.js';
 import { lerResultados } from './acoes.js';
 import { fraseDaEntrega, lerEntrega, lerPistas } from './entregas.js';
@@ -21,12 +21,16 @@ export function nomeDoTeste(q) {
   return tipo === 'resist' ? `Resistência de ${atributo}` : tipo === 'atributo' ? `Teste de ${atributo}` : '';
 }
 
+/** O que espera a pessoa fazer algo: rolar um teste ou gastar dados de vida no descanso curto. */
+export const esperaPessoa = (p) => p.tipo === 'teste' || (p.tipo === 'desc' && !p.longo);
+
 /** O pedido em uma frase: "Percepção", "28 de dano (fogo)", "8 de cura". */
 export function fraseDoPedido(p) {
   if (p.tipo === 'teste') return `${nomeDoTeste(p.q)}${p.alvoNome ? ` em ${p.alvoNome}` : ''}`;
   if (p.tipo === 'item') return fraseDaEntrega(p);
   if (p.tipo === 'cond') return `${p.on ? '' : 'sem '}${nome(CONDICOES, p.cond)}`;
   if (p.tipo === 'desfaz') return 'desfazer';
+  if (p.tipo === 'desc') return p.longo ? 'Descanso longo' : 'Descanso curto';
   if (p.tipo === 'dano') return `${p.qtd} de dano${p.dt ? ` (${p.dt})` : ''}`;
   return p.tipo === 'cura' ? `${p.qtd} de cura` : `${p.qtd} PV temporários`;
 }
@@ -47,6 +51,7 @@ export function lerPedido(p) {
   }
   if (p.tipo === 'cond') return nome(CONDICOES, p.cond) ? { ...base, cond: String(p.cond), on: Boolean(p.on) } : null;
   if (p.tipo === 'desfaz') return p.ref ? { ...base, ref: txt(p.ref, 40) } : null;
+  if (p.tipo === 'desc') return { ...base, longo: Boolean(p.longo) };
   if (p.tipo === 'item') { const e = lerEntrega(p); return e && { ...base, ...e }; }
   const qtd = Math.floor(Number(p.qtd));
   if (!['dano', 'cura', 'temp'].includes(p.tipo) || !(qtd >= 1 && qtd <= 9999)) return null;
@@ -67,7 +72,11 @@ export function lerPedidos(texto) {
 /** Como o mestre lê a resposta. passou: true, false ou null (sem CD, ou não é teste). resp: { f, v, n, k } ou undefined. */
 export function resultadoDoPedido({ tipo, cd, resp }) {
   if (!resp) return { texto: 'esperando', valor: '', passou: null };
-  if (resp.f === 'nao') return { texto: { teste: 'não rolou', item: 'não pegou' }[tipo] || 'não aplicou', valor: '', passou: null };
+  if (resp.f === 'nao') {
+    const texto = tipo === 'desc' && resp.v === 'desfeito' ? 'desfez o descanso' : { teste: 'não rolou', item: 'não pegou', desc: 'não descansou' }[tipo] || 'não aplicou';
+    return { texto, valor: '', passou: null };
+  }
+  if (tipo === 'desc') return { texto: 'descansou', valor: Number(resp.v) > 0 ? `+${resp.v} PV` : '', passou: null };
   if (tipo === 'item') return { texto: 'pegou', valor: '', passou: null };
   if (tipo === 'cond') return { texto: 'entrou na ficha', valor: '', passou: null };
   if (tipo !== 'teste') return { texto: tipo === 'dano' ? 'levou' : 'recebeu', valor: resp.v, passou: null };

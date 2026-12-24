@@ -105,3 +105,29 @@ test('o que o mestre faz entra direto na ficha, uma vez só, e dá para desfazer
   entrarNaFicha(lerPedido({ id: 'i1x', tipo: 'desfaz', ref: 'i1' }));
   assert.ok(!ficha.inventario.some((x) => x.nome === 'Corda'));
 });
+
+test('descanso pedido pelo mestre: o longo entra direto e desfazer volta só o que ele mudou', async () => {
+  const E = await import('../js/nucleo/estado.js');
+  const { fichaNova } = await import('../js/regras.js');
+  const { entrarNaFicha } = await import('../js/sessao/do-mestre.js');
+  const { esperaPessoa } = await import('../js/sessao/pedidos.js');
+  const longo = lerPedido({ id: 'l1', tipo: 'desc', longo: 1 });
+  assert.deepEqual(longo, { id: 'l1', tipo: 'desc', em: 0, longo: true });
+  assert.deepEqual([longo, { ...longo, longo: false }].map(fraseDoPedido), ['Descanso longo', 'Descanso curto']);
+  assert.deepEqual([longo, { ...longo, longo: false }].map(esperaPessoa), [false, true]);
+  E.definirFicha(fichaNova());
+  const ficha = E.ficha;
+  Object.assign(ficha.pv, { max: 20, atual: 5, temp: 4 });
+  ficha.exaustao = 2;
+  ficha.magia.espacos[0].usados = 2;
+  ficha.recursos = [{ uid: 'r1', nome: 'Fúria', usados: 1, max: 2, recarga: 'longo' }];
+  assert.equal(entrarNaFicha(longo).f, 'sim');
+  assert.deepEqual([ficha.pv.atual, ficha.pv.temp, ficha.exaustao, ficha.magia.espacos[0].usados, ficha.recursos[0].usados], [20, 0, 1, 0, 0]);
+  ficha.magia.espacos[0].usados = 1; // gasto depois do descanso: fica
+  entrarNaFicha(lerPedido({ id: 'l1x', tipo: 'desfaz', ref: 'l1' }));
+  assert.deepEqual([ficha.pv.atual, ficha.pv.temp, ficha.exaustao, ficha.magia.espacos[0].usados, ficha.recursos[0].usados], [5, 4, 2, 1, 1]);
+  ficha.pv.atual = 0;
+  assert.equal(entrarNaFicha(lerPedido({ id: 'l2', tipo: 'desc', longo: true })).f, 'nao');
+  assert.equal(resultadoDoPedido({ tipo: 'desc', resp: { f: 'sim', v: '7' } }).valor, '+7 PV');
+  assert.equal(resultadoDoPedido({ tipo: 'desc', resp: { f: 'nao', v: 'desfeito' } }).texto, 'desfez o descanso');
+});

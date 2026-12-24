@@ -1,10 +1,12 @@
 // O que o mestre faz entra direto na ficha do jogador: dano, cura, PV temporários, condição, entrega e o
-// desfazer. Cada um fica anotado em `ficha.doMestre`, junto da própria ficha: o mesmo pedido nunca entra
+// desfazer. Também o descanso que ele pede. Cada um fica anotado em `ficha.doMestre`, junto da própria ficha: o mesmo pedido nunca entra
 // duas vezes, nem depois de sair da sessão e voltar, e o mestre pode desfazer.
 import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { mudarPV, ajustarQueda, pvMaxEfetivo } from '../combate/vida.js';
+import { aplicarDescansoLongo, semDescansoLongo } from '../combate/descansos.js';
+import { foto, mudancas, voltar } from '../combate/descanso-volta.js';
 import { receberEntrega } from './entregas.js';
 import { fraseDoPedido } from './pedidos.js';
 
@@ -32,6 +34,7 @@ function desfazer(ref) {
   if (!r) return { id: ref, desfeito: true, frase: '' };
   if (r.desfeito) return null;
   if (r.tipo === 'cond') { if (r.mudou) mudarCondicao(r.cond, !r.on); }
+  else if (r.tipo === 'desc') voltar(ficha, r.volta);
   else if (r.tipo === 'item') {
     for (const [m, v] of Object.entries(r.moedas || {})) ficha.moedas[m] = Math.max(0, num(ficha.moedas[m]) - v);
     ficha.inventario = ficha.inventario.filter((x) => !r.itens.includes(x.uid));
@@ -50,7 +53,22 @@ function desfazer(ref) {
   return r;
 }
 
-/** Aplica um pedido que não é teste. Devolve o que responder ao mestre: { f: 'sim' | 'nao', v }. */
+/** Anota o descanso que o mestre pediu, já feito: `antes` é a foto() tirada antes dele. */
+export function anotarDescanso(p, antes, v = '') {
+  anotar({ id: p.id, tipo: 'desc', frase: fraseDoPedido(p), em: Date.now(), v, volta: mudancas(ficha, antes) });
+}
+
+/** O jogador desfaz o próprio descanso pedido pelo mestre; o pedido não volta a entrar. */
+export function desfazerDescanso(id) {
+  const r = registros().find((x) => x.id === id);
+  if (!r || r.desfeito) return false;
+  voltar(ficha, r.volta);
+  r.desfeito = true;
+  anotar(r);
+  return true;
+}
+
+/** Aplica um pedido que não espera a pessoa. Devolve o que responder ao mestre: { f: 'sim' | 'nao', v }. */
 export function entrarNaFicha(p) {
   if (jaEntrou(p.id)) return { f: 'sim', v: registros().find((r) => r.id === p.id).v || '' };
   if (p.tipo === 'desfaz') {
@@ -65,6 +83,17 @@ export function entrarNaFicha(p) {
     anotar({ ...base, cond: p.cond, on: p.on, mudou });
     const nome = CONDICOES.find((c) => c.id === p.cond)?.nome || p.cond;
     toast(p.on ? `O mestre pôs: ${nome}` : `O mestre tirou: ${nome}`, 'aviso', { duracao: 6000, essencial: true });
+    return { f: 'sim', v: '' };
+  }
+  if (p.tipo === 'desc') { // só o longo chega aqui: o curto a pessoa faz
+    const motivo = semDescansoLongo();
+    if (motivo) {
+      toast(motivo, 'aviso', { duracao: 6000, essencial: true });
+      return { f: 'nao', v: '' };
+    }
+    const antes = foto(ficha);
+    aplicarDescansoLongo();
+    anotarDescanso(p, antes);
     return { f: 'sim', v: '' };
   }
   if (p.tipo === 'item') {
