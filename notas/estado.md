@@ -5,6 +5,9 @@ Atualizado em 24/12/2026.
 ## Revisão de lógica do jogador (24/12/2026)
 - Corrigidos: duplicar personagem; foto apagada e cópias repetidas na sincronização; backup de tudo com conteúdo excluído; texto `~1` no link; regras da Forma Selvagem (CA, deslocamento, FOR/DES/CON, desmaiar, desfazer do mestre); cura ao vivo sem modificador; teste contra a morte com exaustão e Bênção; bônus de uma vez; Auxílio em dobro; CON por talento; troca de raça e de primeira classe; dado do monge; crítico do Campeão; espaços no multiclasse; Armadura Arcana com escudo.
 - Falta (baixa prioridade): Afinidade Elemental soma em cada raio do Raio Ardente; PDF do app não leva companheiros nem a forma; PV temporários de Agathys continuam após o efeito; nível total pode passar de 20; na sessão ao vivo os ataques da fera não têm botão "Alvo".
+## Descanso do grupo (24/12/2026)
+- Sessão ao vivo: "Descanso" em Pedidos e rolagens pede descanso curto ou longo. O longo entra direto na ficha (js/sessao/do-mestre.js); no curto o jogador escolhe os dados de vida. Desfazer (mestre ou jogador) volta só o que o descanso mudou (js/combate/descanso-volta.js). Aparelho com versão antiga ignora o pedido; o firestore.rules não mudou.
+
 ## Reforma de uso e visual (24/12/2026)
 - Menu: Mesa primeiro (sub-abas Jogar, Diário, Itens, Sessão). Mesa com atalhos, testes e perícias, habilidades de turno, mochila (usar poção) e companheiros (js/abas/mesa-mais.js). Descrição e busca de itens e ataques (js/abas/descricao-item.js). Visual em css/moderno.css e js/ui/gestos.js (puxar janela, barra de PV).
 - Outras tarefas em andamento: favoritos, descanso do grupo, recado secreto, cor por ficha, dados personalizados, gestos de aba e vantagem.

@@ -8,8 +8,8 @@ import { registrar } from '../nucleo/acoes.js';
 import { get } from '../nucleo/calculos.js';
 import { esc } from '../nucleo/utilidades.js';
 import { S } from '../sessao/jogador.js';
-import { detalheDoPedido, fraseDoPedido } from '../sessao/pedidos.js';
-import { pendentes, rolarPedido } from '../sessao/pedidos-jogador.js';
+import { detalheDoPedido, esperaPessoa, fraseDoPedido } from '../sessao/pedidos.js';
+import { descansarPedido, pendentes, rolarPedido } from '../sessao/pedidos-jogador.js';
 import { registros } from '../sessao/do-mestre.js';
 import { atacarPorPedido } from './sessao-atacar.js';
 
@@ -21,6 +21,7 @@ function bonus(q) {
 }
 
 function botoes(p, primeiro) {
+  if (p.tipo === 'desc') return `<button type="button" class="botao ${primeiro ? 'destaque' : ''}" data-acao="pedido-descansar" data-id="${esc(p.id)}">Descansar</button>`;
   if (p.q === 'acerto' || p.q === 'dano') return `<button type="button" class="botao ${primeiro ? 'destaque' : ''}" data-acao="pedido-atacar" data-id="${esc(p.id)}">${ic('dado')} Escolher ataque</button>`;
   return `<button type="button" class="botao ${primeiro ? 'destaque' : ''}" data-acao="pedido-rolar" data-id="${esc(p.id)}">${ic('dado')} Rolar ${bonus(p.q)}</button>`;
 }
@@ -35,7 +36,7 @@ function cartaoFeito() {
   return `
     <section class="cartao">
       <h2>Do mestre</h2>
-      <ul class="sv-acoes">${lista.map((r) => `<li><span>${r.tipo === 'item' ? 'Entregou' : r.tipo === 'cond' ? 'Condição' : 'Na ficha'}</span><b>${esc(r.frase)}</b></li>`).join('')}</ul>
+      <ul class="sv-acoes">${lista.map((r) => `<li><span>${r.tipo === 'item' ? 'Entregou' : r.tipo === 'cond' ? 'Condição' : r.tipo === 'desc' ? 'Descansou' : 'Na ficha'}</span><b>${esc(r.frase)}</b></li>`).join('')}</ul>
     </section>`;
 }
 
@@ -48,10 +49,11 @@ export function cartaoPedidos() {
       <h2>${tituloDosPedidos(lista)} ${lista.length > 1 ? `<small>${lista.length}</small>` : ''}</h2>
       <ul>${lista.map((p, i) => `
         <li><p><b>${esc(fraseDoPedido(p))}</b>${detalheDoPedido(p) ? ` <small>${esc(detalheDoPedido(p))}</small>` : ''}</p>
-          ${outra || p.tipo !== 'teste' ? '' : `<div class="botoes">${botoes(p, i === 0)}</div>`}</li>`).join('')}</ul>
+          ${outra || !esperaPessoa(p) ? '' : `<div class="botoes">${botoes(p, i === 0)}</div>`}</li>`).join('')}</ul>
       ${outra ? `<p class="dica">Abra a ficha de ${esc(lerPersonagem(S.dados.ficha)?.nome || 'quem está na sessão')} para receber.</p>` : ''}
     </section>${cartaoFeito()}`;
 }
 
+registrar('pedido-descansar', (alvo) => descansarPedido(alvo.dataset.id));
 registrar('pedido-rolar', (alvo) => rolarPedido(alvo.dataset.id));
 registrar('pedido-atacar', (alvo) => atacarPorPedido(pendentes().find((p) => p.id === alvo.dataset.id)));

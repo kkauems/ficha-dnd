@@ -1,11 +1,15 @@
-// O que o mestre manda, no aparelho do jogador: o teste espera ser rolado; dano, cura, condição e entrega entram
+// O que o mestre manda, no aparelho do jogador: o teste espera ser rolado e o descanso curto, ser feito; dano, cura, condição e entrega entram
 // direto na ficha e a resposta vai sozinha. Também as cartas e pistas que ele mostrou. As telas ficam em js/abas/sessao-pedidos.js e sessao-pistas.js.
 import { ficha, quandoTrocarFicha } from '../nucleo/estado.js';
 import { rolarTeste } from '../dados-rolagem/rolagem.js';
 import { receberResultados } from './acoes-jogador.js';
-import { entrarNaFicha } from './do-mestre.js';
+import { toast } from '../interface.js';
+import { abrirDescansoCurto } from '../combate/descansos.js';
+import { foto } from '../combate/descanso-volta.js';
+import { estadoVida } from '../combate/vida.js';
+import { anotarDescanso, desfazerDescanso, entrarNaFicha } from './do-mestre.js';
 import { lerImagem } from './mapa.js';
-import { lerPedidos } from './pedidos.js';
+import { esperaPessoa, lerPedidos } from './pedidos.js';
 import { receberLidos, esquecerRecados } from './recados-jogador.js';
 import { minhas } from './rolagens-jogador.js';
 
@@ -66,13 +70,48 @@ export function responderTeste(id, valor, natural = 0) {
   ouvinte([], [], []);
 }
 
-/** Tudo o que não é teste entra na ficha da sessão assim que ela está aberta. Devolve quantos entraram. */
+const avisarDescanso = (texto, id) => toast(texto, 'sucesso', {
+  duracao: 8000,
+  acao: {
+    texto: 'Desfazer',
+    aoClicar: () => {
+      if (!desfazerDescanso(id)) return;
+      minhas.responder(id, 'nao', { v: 'desfeito' });
+      toast('Descanso desfeito', 'info');
+      ouvinte([], [], []);
+    },
+  },
+});
+
+/** Abre a janela do descanso curto que o mestre pediu; a resposta sai quando a pessoa conclui. */
+export function descansarPedido(id) {
+  const p = achar(id);
+  if (!p || p.tipo !== 'desc' || ficha.id !== daSessao()) return;
+  if (estadoVida() === 'morto') {
+    toast('O personagem está morto: descanso não traz de volta.', 'erro', { duracao: 6000 });
+    minhas.responder(id, 'nao');
+    ouvinte([], [], []);
+    return;
+  }
+  const antes = foto(ficha);
+  abrirDescansoCurto({
+    feito(texto, copia, pv) {
+      anotarDescanso(p, antes, String(pv));
+      minhas.responder(id, 'sim', { v: pv });
+      avisarDescanso(texto, id);
+      ouvinte([], [], []);
+    },
+  });
+}
+
+/** Tudo o que não espera a pessoa entra na ficha da sessão assim que ela está aberta. Devolve quantos entraram. */
 export function aplicarDoMestre() {
   if (ficha.id !== daSessao()) return 0;
-  const lista = pendentes().filter((p) => p.tipo !== 'teste');
+  const lista = pendentes().filter((p) => !esperaPessoa(p));
   for (const p of lista) {
     const { f, v } = entrarNaFicha(p);
     minhas.responder(p.id, f, { v });
+    if (p.tipo === 'desc' && f === 'sim') avisarDescanso(`O mestre pediu: descanso longo feito`, p.id);
   }
   return lista.length;
 }
