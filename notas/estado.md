@@ -334,6 +334,7 @@ Regra do texto: só nomes, níveis, números e mecânica em palavras próprias. 
 Etapas: R1 livro ligável, Colégio dos Espíritos e O Morto-Vivo; R2 linhagens e antecedentes; R3 Presentes Sombrios; R4 monstros; R5 tabelas do mestre.
 - R1 (feita): testes/richten-subclasses.test.js. A tabela de contos está resumida no resumo de "Contos do Além".
 - R2 (feita): linhagens Dhampir, Sangue de Bruxa e Renascido (`livre: true` em data/regras.json, como as raças do Volo), Mordida Vampírica nos ataques prontos, vantagem do Renascido contra a morte, antecedentes Investigador e Atormentado. Os traços e ideais dos dois antecedentes são ideias do app. Teste: testes/richten-linhagens.test.js.
+- R3 (feita): oito Presentes Sombrios no grupo `presentes-sombrios` (`geral`) de data/opcoes.json, em cartão próprio na aba Características, com usos. Teste: testes/richten-presentes.test.js.
 
 Conferir com o livro (Van Richten): tradução oficial dos nomes; se o Renascido tem visão no escuro (ficou sem); idiomas do Atormentado (ficou 1); equipamento dos dois antecedentes.
 

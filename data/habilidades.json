@@ -811,5 +811,11 @@
 "Controlar Ar e Água (Multiverso)":["A", "l", "Névoa Obscurecente; nível 3 Lufada de Vento e nível 5 Andar na Água, uma vez cada (ou com espaço).", "1"],
 "Emissário do Mar (Multiverso)":["P", "", "Comunica ideias simples a feras, elementais e monstruosidades com natação."],
 "Resiliência a Veneno":["P", "", "Vantagem para evitar ou encerrar envenenado e resistência a veneno."],
-"Magia Serpentina":["A", "l", "Rajada de Veneno; Amizade Animal à vontade (só cobras); nível 3 Sugestão uma vez (ou com espaço).", "1"]
+"Magia Serpentina":["A", "l", "Rajada de Veneno; Amizade Animal à vontade (só cobras); nível 3 Sugestão uma vez (ou com espaço).", "1"],
+"Sombra Viva":["E", "l", "Estende o alcance corpo a corpo em 3 m.", "prof"],
+"Andarilho das Brumas":["B", "l", "Passo Nebuloso sem gastar espaço.", "1"],
+"Segunda Pele":["A", "l", "Alterar-se sem gastar espaço.", "1"],
+"Ser Simbiótico":["E", "l", "Somar um Dado de Vida a uma resistência que falhou.", "1"],
+"Sussurros Reunidos":["R", "l", "Somar a proficiência à CA.", "1"],
+"Observadores":["A", "l", "Olhos emprestados por 1 h.", "1"]
 }
