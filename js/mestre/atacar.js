@@ -31,7 +31,7 @@ export function htmlAtacar(x) {
   if (!acoes.length || !alvosDe(x, M.camp.combate.lista).length) return '';
   return `
     <h3 class="pers-secao">Atacar</h3>
-    <div class="m-atacar">${acoes.map((a, i) => `<button type="button" class="botao pequeno" data-m="atacar-abrir" data-uid="${x.uid}" data-i="${i}"><b>${esc(a.n)}</b> <small>${esc(resumo(a))}</small></button>`).join('')}</div>`;
+    <div class="m-atacar">${acoes.map((a, i) => `<button type="button" class="botao pequeno" data-m="atacar-abrir" data-uid="${x.uid}" data-i="${i}"${a.acerto != null ? ' data-acerto' : ''}><b>${esc(a.n)}</b> <small>${esc(resumo(a))}</small></button>`).join('')}</div>`;
 }
 
 let atual = null; // { uid, a (a ação), alvos: Set, natural }
@@ -84,7 +84,12 @@ acao('atacar-alvo', (alvo, uid) => {
 
 acao('atacar-rolar', (alvo) => {
   if (alvo.dataset.v === 'ma-acerto') {
-    const d = rolarExpressao('1d20').total;
+    const um = () => rolarExpressao('1d20').total;
+    const { vantagem } = alvo.dataset; // posta por quem segurou o botão (js/ui/gestos-abas.js)
+    delete alvo.dataset.vantagem;
+    const dados = vantagem ? [um(), um()] : [um()];
+    const d = vantagem === 'des' ? Math.min(...dados) : Math.max(...dados);
+    if (vantagem) toast(`${vantagem === 'van' ? 'Vantagem' : 'Desvantagem'}: ${dados.join(' e ')}`, 'sucesso');
     atual.natural = d === 20 || d === 1 ? d : 0;
     $('#ma-acerto').value = d + atual.a.acerto;
     refazerJuizo();

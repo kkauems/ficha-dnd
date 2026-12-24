@@ -137,5 +137,6 @@ export const SECOES = [
       <li>Think about your turn while others play: combat flows better.</li>
       <li>Unsure about a rule? Ask the DM. They have the final word.</li>
       <li>During the game, keep the <b>Table</b> open (Adventure → Table): it has HP, AC, attacks, slots and spells on one screen, and shows combat in a live session.</li>
+      <li>On a phone, <b>swipe</b> sideways to change tabs. <b>Hold an attack</b> to roll with advantage or disadvantage.</li>
     </ul>`],
 ];
