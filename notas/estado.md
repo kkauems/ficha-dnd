@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## Descanso do grupo (24/12/2026)
+- Sessão ao vivo: "Descanso" em Pedidos e rolagens pede descanso curto ou longo. O longo entra direto na ficha (js/sessao/do-mestre.js); no curto o jogador escolhe os dados de vida. Desfazer (mestre ou jogador) volta só o que o descanso mudou (js/combate/descanso-volta.js). Aparelho com versão antiga ignora o pedido; o firestore.rules não mudou.
+
 ## Favoritos na Mesa (24/12/2026)
 - Cartão no alto da Mesa com o que a pessoa fixar (`ficha.favoritos`, chaves "tipo:id"; js/nucleo/favoritos.js e js/abas/mesa-favoritos.js). Teste: testes/favoritos.test.js.
 
