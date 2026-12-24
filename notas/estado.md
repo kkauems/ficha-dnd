@@ -1,6 +1,10 @@
 # Estado do projeto
 
-Atualizado em 23/12/2026.
+Atualizado em 24/12/2026.
+
+## Forma Selvagem (24/12/2026)
+- Druida 2+ transforma em besta do SRD ou própria (Mesa e Combate), com limites do LdJ 2014 (ND, voo, natação; Círculo da Lua e elementais). Dano e cura vão para a fera e o excesso passa ao druida; o mestre vê a transformação na sessão ao vivo. Teste: testes/forma.test.js.
+- Não feito: os testes e resistências da própria ficha não trocam sozinhos pelos valores da fera (usar os do cartão); aparições no PDF.
 
 ## Auditoria de 23/12/2026 (PR 127)
 - Lista de 51 falhas e melhorias (documento "Falhas e melhorias da Ficha D&D"; relatórios em /mnt/project-files/ficha-dnd/auditoria/). Corrigidas no PR 127, menos o item 44 (carregar o modo mestre só quando usado: refatoração grande, fica para depois) e o tamanho do código de sala do item 42.

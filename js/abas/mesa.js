@@ -15,6 +15,7 @@ import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos } from '../com
 import { controleRecurso, ehUsoDeCaracteristica, cartaoFonteMagia } from '../combate/recursos.js';
 import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
+import { cartaoForma } from '../combate/forma-selvagem.js';
 
 export function mesaPV(ajuste = '') {
   const pv = ficha.pv;
@@ -154,6 +155,7 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
     ${topo}
     ${secaoMorte()}
     ${avisoCaido()}
+    ${cartaoForma()}
     ${mesaPV('<button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>')}
 
     ${mesaNumeros({ comEstado: false })}

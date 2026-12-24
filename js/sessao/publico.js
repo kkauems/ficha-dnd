@@ -37,7 +37,8 @@ export function resumoDoJogador(ficha, base) {
   return {
     ...base,
     pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), cond: conds(ficha.condicoes),
-    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao), morto: ficha.morte?.falhas >= 3 || ficha.exaustao >= 6,
+    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao),
+    ...(ficha.forma ? { forma: { nome: txt(ficha.forma.nome), pv: num(ficha.forma.pv), max: num(ficha.forma.pvMax), ca: num(ficha.forma.ca) } } : {}), morto: ficha.morte?.falhas >= 3 || ficha.exaustao >= 6,
   };
 }
 /** Lê um resumo recebido. Vem do aparelho de outra pessoa: nada entra sem conferir. */
@@ -47,6 +48,7 @@ export function lerResumo(texto) {
     nome: txt(r.nome), classe: txt(r.classe, 120), ca: txt(r.ca, 6), pvMax: num(r.pvMax), perc: txt(r.perc, 6), intu: txt(r.intu, 6),
     inv: txt(r.inv, 6), cd: txt(r.cd, 20), pv: num(r.pv), temp: num(r.temp), cond: conds(r.cond), conc: txt(r.conc),
     exaustao: Math.min(6, num(r.exaustao)), morto: Boolean(r.morto),
+    ...(r.forma && typeof r.forma === 'object' ? { forma: { nome: txt(r.forma.nome), pv: num(r.forma.pv), max: num(r.forma.max), ca: num(r.forma.ca) } } : {}),
   };
 }
 

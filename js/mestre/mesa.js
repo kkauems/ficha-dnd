@@ -1,6 +1,7 @@
 // Mesa do mestre no computador: ordem de iniciativa, grade de cartões (personagens e inimigos), sessão,
 // notas e a ficha de quem está na vez, tudo à vista. No celular, a aba Combate continua como em combate.js.
 
+import { textoForma } from './cartao-sessao.js';
 import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
@@ -81,6 +82,7 @@ function cartaoCombatente(x, vez, sel) {
       ${(x.tipo === 'mon' || vivo) && pvMax ? `<span class="mm-vida ${nivelPv({ pv, pvMax })}"><span class="so-leitor">PV </span><b>${pv}</b>/${pvMax}</span><span class="mm-barra ${nivelPv({ pv, pvMax })}"><i style="width:${Math.max(0, Math.min(100, Math.round((pv / pvMax) * 100)))}%"></i></span>${sinalPV(pv, pvMax)}` : ''}
       ${linha ? `<span class="mm-sub">${linha}</span>` : ''}
       ${x.aliado ? '<span class="mm-sub">Aliado</span>' : ''}
+      ${vivo?.forma ? `<span class="mm-sub">${textoForma(vivo.forma)}</span>` : ''}
       ${x.oculto ? '<span class="mm-sub">Escondido</span>' : ''}
       ${conds.length ? `<span class="mm-conds">${conds.map((c) => `<span>${c}</span>`).join('')}</span>` : ''}
     </button>`;
