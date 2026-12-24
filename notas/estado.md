@@ -5,6 +5,10 @@ Atualizado em 24/12/2026.
 ## Descanso do grupo (24/12/2026)
 - Sessão ao vivo: "Descanso" em Pedidos e rolagens pede descanso curto ou longo. O longo entra direto na ficha (js/sessao/do-mestre.js); no curto o jogador escolhe os dados de vida. Desfazer (mestre ou jogador) volta só o que o descanso mudou (js/combate/descanso-volta.js). Aparelho com versão antiga ignora o pedido; o firestore.rules não mudou.
 
+## Reforma de uso e visual (24/12/2026)
+- Menu: Mesa primeiro (sub-abas Jogar, Diário, Itens, Sessão). Mesa com atalhos, testes e perícias, habilidades de turno, mochila (usar poção) e companheiros (js/abas/mesa-mais.js). Descrição e busca de itens e ataques (js/abas/descricao-item.js). Visual em css/moderno.css e js/ui/gestos.js (puxar janela, barra de PV).
+- Outras tarefas em andamento: favoritos, descanso do grupo, recado secreto, cor por ficha, dados personalizados, gestos de aba e vantagem.
+
 ## Gestos (24/12/2026)
 - Deslizar de lado passa pelas sub-abas (e de um grupo para o outro), na ficha e no mestre. Segurar um ataque (ou botão direito) escolhe vantagem ou desvantagem. js/ui/gestos-abas.js; contas em gestos-abas-contas.js. O que rola ou arrasta de lado entra em `SEM_DESLIZE`.
 

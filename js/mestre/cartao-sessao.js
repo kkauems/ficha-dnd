@@ -86,7 +86,7 @@ export function cartaoAoVivo() {
           <button type="button" class="botao" data-m="vivo-copiar">Copiar link</button>
           ${navigator.share ? '<button type="button" class="botao" data-m="vivo-enviar">Enviar…</button>' : ''}
         </div>
-        ${lista.length ? `<ul class="mv-lista">${lista.map(participante).join('')}</ul>` : '<p class="dica">Ninguém entrou ainda. No app deles: Aventura, depois Sessão.</p>'}
+        ${lista.length ? `<ul class="mv-lista">${lista.map(participante).join('')}</ul>` : '<p class="dica">Ninguém entrou ainda. No app deles: Mesa, depois Sessão.</p>'}
         <label class="marcador"><input type="checkbox" data-m-vivo="entrada" ${s.entrada ? 'checked' : ''}><span>Aceitar novos jogadores</span></label>
         <div class="grade-2 m-espaco">
           <label class="campo"><span>PV do grupo, para os jogadores</span><select data-m-vivo="grupo">

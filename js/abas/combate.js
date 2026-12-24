@@ -59,6 +59,16 @@ export function abaCombate() {
     </li>`).join('');
 
   return `
+    <section class="cartao">
+      <h2>Ataques</h2>
+      ${ordenavel('ataques', `<ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>`)}
+      <div class="botoes">
+        <button class="botao destaque" data-acao="escolher-arma">Arma da lista</button>
+        <button class="botao" data-acao="escolher-ataque-magia">Magia ou sopro</button>
+      </div>
+      <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Ataque personalizado</button>
+    </section>
+
     <section class="cartao pv" data-lado>
       <h2>Pontos de vida</h2>
       <div class="grade-3">
@@ -102,17 +112,7 @@ export function abaCombate() {
     </section>
 
     ${cartaoForma()}
-    ${cartaoRecursos()}
-
-    <section class="cartao">
-      <h2>Ataques</h2>
-      ${ordenavel('ataques', `<ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>`)}
-      <div class="botoes">
-        <button class="botao destaque" data-acao="escolher-arma">Arma da lista</button>
-        <button class="botao destaque" data-acao="escolher-ataque-magia">Magia ou sopro</button>
-      </div>
-      <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Ataque personalizado</button>
-    </section>`;
+    ${cartaoRecursos()}`;
 }
 
 function itensNoAtaque(a) {
