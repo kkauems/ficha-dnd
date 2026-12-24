@@ -4,6 +4,7 @@
 import { carregarDados } from './dados/carregar.js';
 
 const T = await carregarDados('regras');
+const T_LIVROS = await carregarDados('racas-livros');
 
 export const ATRIBUTOS = [
   { id: 'for', sigla: 'FOR', nome: 'Força' },
@@ -249,7 +250,7 @@ export function fichaNova() {
 // ---------- dados do SRD 5.1: raças e classes ----------
 
 /** Raças do SRD 5.1. bonus: aumentos de atributo; escolha: quantos +1 livres. */
-export const RACAS = T.racas;
+export const RACAS = [...T.racas, ...T_LIVROS.racas];
 
 export const racaPorId = (id) => RACAS.find((r) => r.id === id);
 

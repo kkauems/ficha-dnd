@@ -12,78 +12,78 @@
 ,{"id":"cota-talas","nome":"Cota de talas","en":"Splint","cat":"armadura","tipo":"pesada","ca":17,"dex":"nenhum","for":15,"furt":true,"preco":"200 po","peso":30,"fonte":"Livro do Jogador"}
 ,{"id":"armadura-placas","nome":"Armadura de placas","en":"Plate","cat":"armadura","tipo":"pesada","ca":18,"dex":"nenhum","for":15,"furt":true,"preco":"1.500 po","peso":32.5,"fonte":"Livro do Jogador"}
 ,{"id":"escudo","nome":"Escudo","en":"Shield","cat":"armadura","tipo":"escudo","ca":2,"dex":"bonus","for":0,"furt":false,"preco":"10 po","peso":3,"fonte":"Livro do Jogador"}
-,{"id":"acido","nome":"Ácido (frasco)","en":"Acid","cat":"aventura","preco":"25 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"agua-benta","nome":"Água benta (frasco)","en":"Holy Water","cat":"aventura","preco":"25 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"aljava","nome":"Aljava","en":"Quiver","cat":"aventura","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"antitoxina","nome":"Antitoxina (frasco)","en":"Antitoxin","cat":"aventura","preco":"50 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"arpeu","nome":"Arpéu","en":"Grappling Hook","cat":"aventura","preco":"2 po","peso":2,"fonte":"Livro do Jogador"}
-,{"id":"barraca","nome":"Barraca (duas pessoas)","en":"Tent","cat":"aventura","preco":"2 po","peso":10,"fonte":"Livro do Jogador"}
-,{"id":"cadeado","nome":"Cadeado","en":"Lock","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"algemas","nome":"Algemas","en":"Manacles","cat":"aventura","preco":"2 po","peso":3,"fonte":"Livro do Jogador"}
-,{"id":"corda-canhamo","nome":"Corda de cânhamo (15 m)","en":"Hempen Rope","cat":"aventura","preco":"1 po","peso":5,"fonte":"Livro do Jogador"}
-,{"id":"corda-seda","nome":"Corda de seda (15 m)","en":"Silk Rope","cat":"aventura","preco":"10 po","peso":2.5,"fonte":"Livro do Jogador"}
-,{"id":"cobertor","nome":"Cobertor","en":"Blanket","cat":"aventura","preco":"5 pp","peso":1.5,"fonte":"Livro do Jogador"}
-,{"id":"corrente","nome":"Corrente (3 m)","en":"Chain","cat":"aventura","preco":"5 po","peso":5,"fonte":"Livro do Jogador"}
-,{"id":"escada","nome":"Escada (3 m)","en":"Ladder","cat":"aventura","preco":"1 pp","peso":12.5,"fonte":"Livro do Jogador"}
-,{"id":"espelho","nome":"Espelho de aço","en":"Mirror","cat":"aventura","preco":"5 po","peso":0.25,"fonte":"Livro do Jogador"}
-,{"id":"estojo-virotes","nome":"Estojo de virotes","en":"Crossbow Bolt Case","cat":"aventura","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"estojo-mapas","nome":"Estojo de mapas ou pergaminhos","en":"Map or Scroll Case","cat":"aventura","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"fosforos","nome":"Fósforos","en":"Tinderbox","cat":"aventura","preco":"5 pp","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"foco-cristal","nome":"Foco arcano: cristal","en":"Crystal","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"foco-orbe","nome":"Foco arcano: orbe","en":"Orb","cat":"aventura","preco":"20 po","peso":1.5,"fonte":"Livro do Jogador"}
-,{"id":"foco-bastao","nome":"Foco arcano: bastão","en":"Rod","cat":"aventura","preco":"10 po","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"foco-cajado","nome":"Foco arcano: cajado","en":"Staff","cat":"aventura","preco":"5 po","peso":2,"fonte":"Livro do Jogador"}
-,{"id":"foco-varinha","nome":"Foco arcano: varinha","en":"Wand","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"ramo-visco","nome":"Foco druídico: ramo de visco","en":"Sprig of Mistletoe","cat":"aventura","preco":"1 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"totem","nome":"Foco druídico: totem","en":"Totem","cat":"aventura","preco":"1 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"cajado-druida","nome":"Foco druídico: cajado de madeira","en":"Wooden Staff","cat":"aventura","preco":"5 po","peso":2,"fonte":"Livro do Jogador"}
-,{"id":"varinha-teixo","nome":"Foco druídico: varinha de teixo","en":"Yew Wand","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"amuleto","nome":"Símbolo sagrado: amuleto","en":"Amulet","cat":"aventura","preco":"5 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"emblema","nome":"Símbolo sagrado: emblema","en":"Emblem","cat":"aventura","preco":"5 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"relicario","nome":"Símbolo sagrado: relicário","en":"Reliquary","cat":"aventura","preco":"5 po","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"frasco","nome":"Frasco ou jarra","en":"Flask","cat":"aventura","preco":"2 pc","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"giz","nome":"Giz (1 pedaço)","en":"Chalk","cat":"aventura","preco":"1 pc","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"racao","nome":"Ração (1 dia)","en":"Rations","cat":"aventura","preco":"5 pp","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"saco-dormir","nome":"Saco de dormir","en":"Bedroll","cat":"aventura","preco":"1 po","peso":3.5,"fonte":"Livro do Jogador"}
-,{"id":"mochila","nome":"Mochila","en":"Backpack","cat":"aventura","preco":"2 po","peso":2.5,"fonte":"Livro do Jogador"}
-,{"id":"lanterna-coberta","nome":"Lanterna coberta","en":"Hooded Lantern","cat":"aventura","preco":"5 po","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"lanterna-fechada","nome":"Lanterna de foco","en":"Bullseye Lantern","cat":"aventura","preco":"10 po","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"lamparina","nome":"Lamparina","en":"Lamp","cat":"aventura","preco":"5 pp","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"oleo","nome":"Óleo (frasco)","en":"Oil","cat":"aventura","preco":"1 pp","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"tocha","nome":"Tocha","en":"Torch","cat":"aventura","preco":"1 pc","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"pe-cabra","nome":"Pé de cabra","en":"Crowbar","cat":"aventura","preco":"2 po","peso":2.5,"fonte":"Livro do Jogador"}
-,{"id":"martelo","nome":"Martelo","en":"Hammer","cat":"aventura","preco":"1 po","peso":1.5,"fonte":"Livro do Jogador"}
-,{"id":"marreta","nome":"Marreta","en":"Sledgehammer","cat":"aventura","preco":"2 po","peso":5,"fonte":"Livro do Jogador"}
-,{"id":"piton","nome":"Pitão","en":"Piton","cat":"aventura","preco":"5 pc","peso":0.125,"fonte":"Livro do Jogador"}
-,{"id":"pa","nome":"Pá","en":"Shovel","cat":"aventura","preco":"2 po","peso":2.5,"fonte":"Livro do Jogador"}
-,{"id":"picareta","nome":"Picareta de minerador","en":"Miner's Pick","cat":"aventura","preco":"2 po","peso":5,"fonte":"Livro do Jogador"}
-,{"id":"kit-curandeiro","nome":"Kit de curandeiro","en":"Healer's Kit","cat":"aventura","preco":"5 po","peso":1.5,"fonte":"Livro do Jogador"}
-,{"id":"livro-magias","nome":"Livro de magias","en":"Spellbook","cat":"aventura","preco":"50 po","peso":1.5,"fonte":"Livro do Jogador"}
-,{"id":"vela","nome":"Vela","en":"Candle","cat":"aventura","preco":"1 pc","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"bolsa-componentes","nome":"Bolsa de componentes","en":"Component Pouch","cat":"aventura","preco":"25 po","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"balde","nome":"Balde","en":"Bucket","cat":"aventura","preco":"5 pc","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"barril","nome":"Barril","en":"Barrel","cat":"aventura","preco":"2 po","peso":35,"fonte":"Livro do Jogador"}
-,{"id":"cesta","nome":"Cesta","en":"Basket","cat":"aventura","preco":"4 pp","peso":1,"fonte":"Livro do Jogador"}
-,{"id":"bolsa","nome":"Bolsa","en":"Pouch","cat":"aventura","preco":"5 pp","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"lupa","nome":"Lupa","en":"Magnifying Glass","cat":"aventura","preco":"100 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"luneta","nome":"Luneta","en":"Spyglass","cat":"aventura","preco":"1.000 po","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"pergaminho","nome":"Pergaminho (folha)","en":"Parchment","cat":"aventura","preco":"1 pp","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"papel","nome":"Papel (folha)","en":"Paper","cat":"aventura","preco":"2 pp","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"tinta","nome":"Tinta (frasco de 30 g)","en":"Ink","cat":"aventura","preco":"10 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"pena","nome":"Pena para escrever","en":"Ink Pen","cat":"aventura","preco":"2 pc","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"sino","nome":"Sino","en":"Bell","cat":"aventura","preco":"1 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"apito","nome":"Apito de sinalização","en":"Whistle","cat":"aventura","preco":"5 pc","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"sabao","nome":"Sabão","en":"Soap","cat":"aventura","preco":"2 pc","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"perfume","nome":"Perfume (frasco)","en":"Perfume","cat":"aventura","preco":"5 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"cantil","nome":"Cantil","en":"Waterskin","cat":"aventura","preco":"2 pp","peso":2.5,"fonte":"Livro do Jogador"}
-,{"id":"kit-refeicao","nome":"Kit de refeição","en":"Mess Kit","cat":"aventura","preco":"2 pp","peso":0.5,"fonte":"Livro do Jogador"}
-,{"id":"roupas-comuns","nome":"Roupas comuns","en":"Common Clothes","cat":"aventura","preco":"5 pp","peso":1.5,"fonte":"Livro do Jogador"}
-,{"id":"roupas-finas","nome":"Roupas finas","en":"Fine Clothes","cat":"aventura","preco":"15 po","peso":3,"fonte":"Livro do Jogador"}
-,{"id":"roupas-viajante","nome":"Roupas de viajante","en":"Traveler's Clothes","cat":"aventura","preco":"2 po","peso":2,"fonte":"Livro do Jogador"}
-,{"id":"fantasia","nome":"Fantasia","en":"Costume","cat":"aventura","preco":"5 po","peso":2,"fonte":"Livro do Jogador"}
-,{"id":"veneno-basico","nome":"Veneno básico (frasco)","en":"Basic Poison","cat":"aventura","preco":"100 po","peso":0,"fonte":"Livro do Jogador"}
-,{"id":"armadilha-caca","nome":"Armadilha de caça","en":"Hunting Trap","cat":"aventura","preco":"5 po","peso":12.5,"fonte":"Livro do Jogador"}
-,{"id":"rede","nome":"Rede","en":"Net","cat":"aventura","preco":"1 po","peso":1.5,"fonte":"Livro do Jogador"}
+,{"id":"acido","nome":"Ácido (frasco)","en":"Acid","cat":"aventura","preco":"25 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Ação para arremessar (6 m): acerto causa 2d6 de ácido."}
+,{"id":"agua-benta","nome":"Água benta (frasco)","en":"Holy Water","cat":"aventura","preco":"25 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Ação para arremessar (6 m): 2d6 radiante em corruptores e mortos-vivos."}
+,{"id":"aljava","nome":"Aljava","en":"Quiver","cat":"aventura","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Leva até 20 flechas."}
+,{"id":"antitoxina","nome":"Antitoxina (frasco)","en":"Antitoxin","cat":"aventura","preco":"50 po","peso":0,"fonte":"Livro do Jogador","resumo":"Vantagem em testes contra veneno por 1 hora."}
+,{"id":"arpeu","nome":"Arpéu","en":"Grappling Hook","cat":"aventura","preco":"2 po","peso":2,"fonte":"Livro do Jogador","resumo":"Gancho para prender a corda e escalar."}
+,{"id":"barraca","nome":"Barraca (duas pessoas)","en":"Tent","cat":"aventura","preco":"2 po","peso":10,"fonte":"Livro do Jogador","resumo":"Abrigo portátil para duas pessoas."}
+,{"id":"cadeado","nome":"Cadeado","en":"Lock","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Vem com chave; abrir sem ela pede CD 15 com ferramentas de ladrão."}
+,{"id":"algemas","nome":"Algemas","en":"Manacles","cat":"aventura","preco":"2 po","peso":3,"fonte":"Livro do Jogador","resumo":"Prendem criatura Pequena ou Média; escapar CD 20, arrombar CD 15."}
+,{"id":"corda-canhamo","nome":"Corda de cânhamo (15 m)","en":"Hempen Rope","cat":"aventura","preco":"1 po","peso":5,"fonte":"Livro do Jogador","resumo":"2 PV; arrebentar pede For CD 17."}
+,{"id":"corda-seda","nome":"Corda de seda (15 m)","en":"Silk Rope","cat":"aventura","preco":"10 po","peso":2.5,"fonte":"Livro do Jogador","resumo":"Mais leve que a de cânhamo; 2 PV, For CD 17 para arrebentar."}
+,{"id":"cobertor","nome":"Cobertor","en":"Blanket","cat":"aventura","preco":"5 pp","peso":1.5,"fonte":"Livro do Jogador","resumo":"Mantém aquecido no frio."}
+,{"id":"corrente","nome":"Corrente (3 m)","en":"Chain","cat":"aventura","preco":"5 po","peso":5,"fonte":"Livro do Jogador","resumo":"10 PV; arrebentar pede For CD 20."}
+,{"id":"escada","nome":"Escada (3 m)","en":"Ladder","cat":"aventura","preco":"1 pp","peso":12.5,"fonte":"Livro do Jogador","resumo":"Escada simples de madeira."}
+,{"id":"espelho","nome":"Espelho de aço","en":"Mirror","cat":"aventura","preco":"5 po","peso":0.25,"fonte":"Livro do Jogador","resumo":"Útil para olhar esquinas ou refletir luz."}
+,{"id":"estojo-virotes","nome":"Estojo de virotes","en":"Crossbow Bolt Case","cat":"aventura","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Leva até 20 virotes."}
+,{"id":"estojo-mapas","nome":"Estojo de mapas ou pergaminhos","en":"Map or Scroll Case","cat":"aventura","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Guarda até dez folhas de papel ou cinco de pergaminho."}
+,{"id":"fosforos","nome":"Fósforos","en":"Tinderbox","cat":"aventura","preco":"5 pp","peso":0.5,"fonte":"Livro do Jogador","resumo":"Caixa de pavios para acender fogo como ação."}
+,{"id":"foco-cristal","nome":"Foco arcano: cristal","en":"Crystal","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (feiticeiro, bruxo ou mago)."}
+,{"id":"foco-orbe","nome":"Foco arcano: orbe","en":"Orb","cat":"aventura","preco":"20 po","peso":1.5,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (feiticeiro, bruxo ou mago)."}
+,{"id":"foco-bastao","nome":"Foco arcano: bastão","en":"Rod","cat":"aventura","preco":"10 po","peso":1,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (feiticeiro, bruxo ou mago)."}
+,{"id":"foco-cajado","nome":"Foco arcano: cajado","en":"Staff","cat":"aventura","preco":"5 po","peso":2,"fonte":"Livro do Jogador","resumo":"Foco para conjurar; também serve como bordão."}
+,{"id":"foco-varinha","nome":"Foco arcano: varinha","en":"Wand","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (feiticeiro, bruxo ou mago)."}
+,{"id":"ramo-visco","nome":"Foco druídico: ramo de visco","en":"Sprig of Mistletoe","cat":"aventura","preco":"1 po","peso":0,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (druida)."}
+,{"id":"totem","nome":"Foco druídico: totem","en":"Totem","cat":"aventura","preco":"1 po","peso":0,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (druida)."}
+,{"id":"cajado-druida","nome":"Foco druídico: cajado de madeira","en":"Wooden Staff","cat":"aventura","preco":"5 po","peso":2,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (druida); também serve como bordão."}
+,{"id":"varinha-teixo","nome":"Foco druídico: varinha de teixo","en":"Yew Wand","cat":"aventura","preco":"10 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (druida)."}
+,{"id":"amuleto","nome":"Símbolo sagrado: amuleto","en":"Amulet","cat":"aventura","preco":"5 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (clérigo ou paladino)."}
+,{"id":"emblema","nome":"Símbolo sagrado: emblema","en":"Emblem","cat":"aventura","preco":"5 po","peso":0,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (clérigo ou paladino), preso ao escudo ou à roupa."}
+,{"id":"relicario","nome":"Símbolo sagrado: relicário","en":"Reliquary","cat":"aventura","preco":"5 po","peso":1,"fonte":"Livro do Jogador","resumo":"Foco para conjurar (clérigo ou paladino)."}
+,{"id":"frasco","nome":"Frasco ou jarra","en":"Flask","cat":"aventura","preco":"2 pc","peso":0.5,"fonte":"Livro do Jogador","resumo":"Recipiente para cerca de 4 L (jarra) ou 0,5 L (frasco)."}
+,{"id":"giz","nome":"Giz (1 pedaço)","en":"Chalk","cat":"aventura","preco":"1 pc","peso":0,"fonte":"Livro do Jogador","resumo":"Para marcar caminhos."}
+,{"id":"racao","nome":"Ração (1 dia)","en":"Rations","cat":"aventura","preco":"5 pp","peso":1,"fonte":"Livro do Jogador","resumo":"Comida seca para um dia."}
+,{"id":"saco-dormir","nome":"Saco de dormir","en":"Bedroll","cat":"aventura","preco":"1 po","peso":3.5,"fonte":"Livro do Jogador","resumo":"Para dormir com conforto em viagem."}
+,{"id":"mochila","nome":"Mochila","en":"Backpack","cat":"aventura","preco":"2 po","peso":2.5,"fonte":"Livro do Jogador","resumo":"Leva cerca de 15 kg."}
+,{"id":"lanterna-coberta","nome":"Lanterna coberta","en":"Hooded Lantern","cat":"aventura","preco":"5 po","peso":1,"fonte":"Livro do Jogador","resumo":"Luz plena 9 m e penumbra mais 9 m; pode reduzir para penumbra de 1,5 m."}
+,{"id":"lanterna-fechada","nome":"Lanterna de foco","en":"Bullseye Lantern","cat":"aventura","preco":"10 po","peso":1,"fonte":"Livro do Jogador","resumo":"Cone de 18 m de luz plena e mais 18 m de penumbra."}
+,{"id":"lamparina","nome":"Lamparina","en":"Lamp","cat":"aventura","preco":"5 pp","peso":0.5,"fonte":"Livro do Jogador","resumo":"Luz plena 4,5 m e penumbra mais 9 m."}
+,{"id":"oleo","nome":"Óleo (frasco)","en":"Oil","cat":"aventura","preco":"1 pp","peso":0.5,"fonte":"Livro do Jogador","resumo":"Combustível de lamparina; arremessado, faz o alvo sofrer 5 de fogo extra se pegar fogo."}
+,{"id":"tocha","nome":"Tocha","en":"Torch","cat":"aventura","preco":"1 pc","peso":0.5,"fonte":"Livro do Jogador","resumo":"Luz plena 6 m e penumbra mais 6 m por 1 hora."}
+,{"id":"pe-cabra","nome":"Pé de cabra","en":"Crowbar","cat":"aventura","preco":"2 po","peso":2.5,"fonte":"Livro do Jogador","resumo":"Vantagem em testes de For onde a alavanca ajuda."}
+,{"id":"martelo","nome":"Martelo","en":"Hammer","cat":"aventura","preco":"1 po","peso":1.5,"fonte":"Livro do Jogador","resumo":"Ferramenta de uso geral."}
+,{"id":"marreta","nome":"Marreta","en":"Sledgehammer","cat":"aventura","preco":"2 po","peso":5,"fonte":"Livro do Jogador","resumo":"Martelo pesado para quebrar coisas."}
+,{"id":"piton","nome":"Pitão","en":"Piton","cat":"aventura","preco":"5 pc","peso":0.125,"fonte":"Livro do Jogador","resumo":"Prego de ferro para prender cordas na rocha."}
+,{"id":"pa","nome":"Pá","en":"Shovel","cat":"aventura","preco":"2 po","peso":2.5,"fonte":"Livro do Jogador","resumo":"Para cavar."}
+,{"id":"picareta","nome":"Picareta de minerador","en":"Miner's Pick","cat":"aventura","preco":"2 po","peso":5,"fonte":"Livro do Jogador","resumo":"Para quebrar pedra."}
+,{"id":"kit-curandeiro","nome":"Kit de curandeiro","en":"Healer's Kit","cat":"aventura","preco":"5 po","peso":1.5,"fonte":"Livro do Jogador","resumo":"10 usos: estabiliza uma criatura a 0 PV sem teste."}
+,{"id":"livro-magias","nome":"Livro de magias","en":"Spellbook","cat":"aventura","preco":"50 po","peso":1.5,"fonte":"Livro do Jogador","resumo":"Grimório do mago, com 100 páginas."}
+,{"id":"vela","nome":"Vela","en":"Candle","cat":"aventura","preco":"1 pc","peso":0,"fonte":"Livro do Jogador","resumo":"Luz plena 1,5 m e penumbra mais 1,5 m por 1 hora."}
+,{"id":"bolsa-componentes","nome":"Bolsa de componentes","en":"Component Pouch","cat":"aventura","preco":"25 po","peso":1,"fonte":"Livro do Jogador","resumo":"Substitui componentes materiais sem custo."}
+,{"id":"balde","nome":"Balde","en":"Bucket","cat":"aventura","preco":"5 pc","peso":1,"fonte":"Livro do Jogador","resumo":"Balde simples."}
+,{"id":"barril","nome":"Barril","en":"Barrel","cat":"aventura","preco":"2 po","peso":35,"fonte":"Livro do Jogador","resumo":"Guarda cerca de 150 L."}
+,{"id":"cesta","nome":"Cesta","en":"Basket","cat":"aventura","preco":"4 pp","peso":1,"fonte":"Livro do Jogador","resumo":"Cesta de vime."}
+,{"id":"bolsa","nome":"Bolsa","en":"Pouch","cat":"aventura","preco":"5 pp","peso":0.5,"fonte":"Livro do Jogador","resumo":"Leva moedas e pequenos itens."}
+,{"id":"lupa","nome":"Lupa","en":"Magnifying Glass","cat":"aventura","preco":"100 po","peso":0,"fonte":"Livro do Jogador","resumo":"Acende fogo com sol; vantagem para avaliar objetos pequenos ou detalhados."}
+,{"id":"luneta","nome":"Luneta","en":"Spyglass","cat":"aventura","preco":"1.000 po","peso":0.5,"fonte":"Livro do Jogador","resumo":"Amplia o que você vê ao dobro."}
+,{"id":"pergaminho","nome":"Pergaminho (folha)","en":"Parchment","cat":"aventura","preco":"1 pp","peso":0,"fonte":"Livro do Jogador","resumo":"Folha para escrever."}
+,{"id":"papel","nome":"Papel (folha)","en":"Paper","cat":"aventura","preco":"2 pp","peso":0,"fonte":"Livro do Jogador","resumo":"Folha para escrever."}
+,{"id":"tinta","nome":"Tinta (frasco de 30 g)","en":"Ink","cat":"aventura","preco":"10 po","peso":0,"fonte":"Livro do Jogador","resumo":"Tinta preta para escrever."}
+,{"id":"pena","nome":"Pena para escrever","en":"Ink Pen","cat":"aventura","preco":"2 pc","peso":0,"fonte":"Livro do Jogador","resumo":"Pena de escrita."}
+,{"id":"sino","nome":"Sino","en":"Bell","cat":"aventura","preco":"1 po","peso":0,"fonte":"Livro do Jogador","resumo":"Faz barulho como alarme."}
+,{"id":"apito","nome":"Apito de sinalização","en":"Whistle","cat":"aventura","preco":"5 pc","peso":0,"fonte":"Livro do Jogador","resumo":"Sinais sonoros à distância."}
+,{"id":"sabao","nome":"Sabão","en":"Soap","cat":"aventura","preco":"2 pc","peso":0,"fonte":"Livro do Jogador","resumo":"Para limpeza."}
+,{"id":"perfume","nome":"Perfume (frasco)","en":"Perfume","cat":"aventura","preco":"5 po","peso":0,"fonte":"Livro do Jogador","resumo":"Frasco de perfume."}
+,{"id":"cantil","nome":"Cantil","en":"Waterskin","cat":"aventura","preco":"2 pp","peso":2.5,"fonte":"Livro do Jogador","resumo":"Cerca de 2 L de água."}
+,{"id":"kit-refeicao","nome":"Kit de refeição","en":"Mess Kit","cat":"aventura","preco":"2 pp","peso":0.5,"fonte":"Livro do Jogador","resumo":"Tigela, copo e talheres de acampamento."}
+,{"id":"roupas-comuns","nome":"Roupas comuns","en":"Common Clothes","cat":"aventura","preco":"5 pp","peso":1.5,"fonte":"Livro do Jogador","resumo":"Roupas do dia a dia."}
+,{"id":"roupas-finas","nome":"Roupas finas","en":"Fine Clothes","cat":"aventura","preco":"15 po","peso":3,"fonte":"Livro do Jogador","resumo":"Para eventos e nobreza."}
+,{"id":"roupas-viajante","nome":"Roupas de viajante","en":"Traveler's Clothes","cat":"aventura","preco":"2 po","peso":2,"fonte":"Livro do Jogador","resumo":"Botas, capa e roupas resistentes."}
+,{"id":"fantasia","nome":"Fantasia","en":"Costume","cat":"aventura","preco":"5 po","peso":2,"fonte":"Livro do Jogador","resumo":"Disfarce ou apresentação."}
+,{"id":"veneno-basico","nome":"Veneno básico (frasco)","en":"Basic Poison","cat":"aventura","preco":"100 po","peso":0,"fonte":"Livro do Jogador","resumo":"Cobre arma ou até três munições: teste de Con CD 10 ou 1d4 de veneno."}
+,{"id":"armadilha-caca","nome":"Armadilha de caça","en":"Hunting Trap","cat":"aventura","preco":"5 po","peso":12.5,"fonte":"Livro do Jogador","resumo":"Armada no chão: Des CD 13 ou 1d4 perfurante e fica preso (For CD 13 para soltar)."}
+,{"id":"rede","nome":"Rede","en":"Net","cat":"aventura","preco":"1 po","peso":1.5,"fonte":"Livro do Jogador","resumo":"Arremessada: prende criatura Grande ou menor (For CD 10 ou 5 de dano cortante libertam)."}
 ,{"id":"flechas","nome":"Flechas (20)","en":"Arrows","cat":"municao","preco":"1 po","peso":0.5,"fonte":"Livro do Jogador"}
 ,{"id":"virotes","nome":"Virotes (20)","en":"Crossbow Bolts","cat":"municao","preco":"1 po","peso":0.75,"fonte":"Livro do Jogador"}
 ,{"id":"balas-funda","nome":"Balas de funda (20)","en":"Sling Bullets","cat":"municao","preco":"4 pc","peso":0.75,"fonte":"Livro do Jogador"}

@@ -141,7 +141,7 @@ test('tabelas de data/regras.json chegam inteiras', () => {
   assert.deepEqual(RESISTENCIAS_CLASSE.mago, ['int', 'sab']);
   assert.equal(RESISTENCIAS_CLASSE.outra, undefined);
   assert.equal(Object.keys(RESISTENCIAS_CLASSE).length, 13);
-  assert.equal(RACAS.length, 16);
+  assert.equal(RACAS.filter((r) => !['Guia de Volo', 'Monstros do Multiverso'].includes(r.fonte)).length, 16);
   assert.deepEqual(RACAS.find((r) => r.id === 'meio-elfo').bonus, { car: 2 });
   assert.equal(CONDICOES.length, 14);
   assert.equal(EXAUSTAO.length, 7);

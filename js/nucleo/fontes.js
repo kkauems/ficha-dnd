@@ -4,6 +4,7 @@
 const CHAVE = 'ficha-dnd:fontes';
 export const XANATHAR = 'Guia de Xanathar', TASHA = 'Caldeirão de Tasha', RICHTEN = 'Guia de Van Richten';
 export const ASTRAL = 'Guia do Aventureiro Astral';
+export const VOLO = 'Guia de Volo', MULTIVERSO = 'Monstros do Multiverso';
 
 /** Livros que dá para desligar nos Ajustes: `fonte` é o valor do campo "fonte" nos dados. */
 export const LIVROS = [
@@ -11,6 +12,8 @@ export const LIVROS = [
   { fonte: TASHA, nome: 'Caldeirão de Tasha para Tudo' },
   { fonte: RICHTEN, nome: 'Guia de Van Richten para Ravenloft' },
   { fonte: ASTRAL, nome: 'Guia do Aventureiro Astral (Spelljammer)' },
+  { fonte: VOLO, nome: 'Guia de Volo para Monstros' },
+  { fonte: MULTIVERSO, nome: 'Mordenkainen: Monstros do Multiverso' },
 ];
 
 function desligados() {
@@ -32,5 +35,12 @@ export function ligarLivro(fonte, ligado) {
   try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch { /* sem espaço: segue como estava */ }
 }
 
-/** Tira da lista os itens de livros desligados, mas mantém os ids em `manter` (o que a ficha já usa). */
-export const filtrarFontes = (lista, manter = []) => lista.filter((x) => livroLigado(x.fonte) || manter.includes(x.id));
+/**
+ * Tira da lista os itens de livros desligados, mas mantém os ids em `manter` (o que a ficha já usa).
+ * Um item com `substitui` (ids) é a versão revista de outros: enquanto o livro dele está ligado,
+ * os antigos somem da lista.
+ */
+export function filtrarFontes(lista, manter = []) {
+  const trocados = new Set(lista.filter((x) => x.substitui && livroLigado(x.fonte)).flatMap((x) => x.substitui));
+  return lista.filter((x) => manter.includes(x.id) || (livroLigado(x.fonte) && !trocados.has(x.id)));
+}

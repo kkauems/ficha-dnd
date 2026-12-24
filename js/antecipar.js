@@ -55,9 +55,9 @@ if (!navigator.serviceWorker?.controller) {
     'ui/editor-valor', 'ui/edicao', 'ui/gestos', 'ui/gestos-abas',
   ]; // fim de MODULOS
   const DADOS = [
-    'regras', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades',
-    'magias-xge', 'magias-tce', 'criaturas-tce', 'magias-aag', 'subclasses', 'regras-resumo', 'equipamento',
-    'opcoes', 'listas-tasha', 'talentos', 'ajudantes', 'mestre-tasha', 'mestre-aag', 'armadilhas',
+    'regras', 'racas-livros', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas',
+    'habilidades', 'magias-xge', 'magias-tce', 'criaturas-tce', 'magias-aag', 'subclasses', 'regras-resumo',
+    'equipamento', 'opcoes', 'listas-tasha', 'talentos', 'ajudantes', 'mestre-tasha', 'mestre-aag', 'armadilhas',
     'encontros-aleatorios', 'itens-comuns', 'itens-tasha', 'itens-aag', 'descricoes-regras', 'ferramentas',
     'origens', 'tempo-livre', 'subir-nivel', 'personalidade',
   ]; // fim de DADOS

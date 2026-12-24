@@ -6,8 +6,12 @@
 /** Parcela de escolha que já tinha sido somada à mão antes de o app guardar a escolha. */
 const JA_SOMADA = '-';
 
-/** Bônus da raça, do maior para o menor: [{ valor, padrao }]; `padrao` vazio é à escolha do jogador. */
-export function parcelasDaRaca(r) {
+/**
+ * Bônus da raça, do maior para o menor: [{ valor, padrao }]; `padrao` vazio é à escolha do jogador.
+ * Raça `livre` (livros novos): +2 e +1, ou +1 em três, conforme `tres`.
+ */
+export function parcelasDaRaca(r, tres = false) {
+  if (r.livre) return (tres ? [1, 1, 1] : [2, 1]).map((valor) => ({ valor, padrao: '' }));
   const fixas = Object.entries(r.bonus).map(([atr, valor]) => ({ valor, padrao: atr })).sort((a, b) => b.valor - a.valor);
   return [...fixas, ...Array.from({ length: r.escolha || 0 }, () => ({ valor: r.valorEscolha || 1, padrao: '' }))];
 }
@@ -15,9 +19,23 @@ export function parcelasDaRaca(r) {
 /** Dá para mudar os bônus de lugar? No Humano, cada atributo já recebe o seu. */
 export const podeMoverBonus = (r) => Object.keys(r.bonus).length > 0 && Object.keys(r.bonus).length < 6;
 
+/** A ficha usa +1 em três atributos (raça `livre`)? */
+export const usaTres = (f, r) => Boolean(r.livre) && f.racaBonusEm?.raca === r.id && f.racaBonusEm.em.length === 3;
+
+/** As parcelas desta raça nesta ficha. */
+export const parcelasNaFicha = (f, r) => parcelasDaRaca(r, usaTres(f, r));
+
+/** Troca entre +2/+1 e +1/+1/+1; se os bônus já estavam somados, desfaz a soma para escolher de novo. */
+export function trocarModoLivre(f, r, tres) {
+  if (!r.livre || usaTres(f, r) === tres) return false;
+  tirarBonusDaRaca(f, r);
+  f.racaBonusEm = { raca: r.id, em: parcelasDaRaca(r, tres).map(() => '') };
+  return true;
+}
+
 /** Em que atributo cada parcela entra nesta ficha. */
 export function ondeEntram(f, r) {
-  const parcelas = parcelasDaRaca(r);
+  const parcelas = parcelasNaFicha(f, r);
   const guardado = f.racaBonusEm;
   if (guardado?.raca === r.id && guardado.em.length === parcelas.length) return guardado.em;
   const jaSomado = f.racaBonusAplicado === r.id;
@@ -38,7 +56,7 @@ function somar(f, parcelas, em, sinal) {
  * Se os bônus já estavam somados, corrige os atributos na hora.
  */
 export function moverBonus(f, r, k, atr) {
-  const parcelas = parcelasDaRaca(r);
+  const parcelas = parcelasNaFicha(f, r);
   const antes = ondeEntram(f, r);
   if (!parcelas[k] || antes[k] === atr) return false;
   const em = [...antes];
@@ -56,7 +74,7 @@ export function moverBonus(f, r, k, atr) {
 /** Desfaz a soma dos bônus da raça (ao trocar de raça). Devolve false se não estavam somados. */
 export function tirarBonusDaRaca(f, r) {
   if (f.racaBonusAplicado !== r.id) return false;
-  somar(f, parcelasDaRaca(r), ondeEntram(f, r), -1);
+  somar(f, parcelasNaFicha(f, r), ondeEntram(f, r), -1);
   f.racaBonusAplicado = '';
   delete f.racaBonusEm;
   return true;
@@ -66,7 +84,7 @@ export function tirarBonusDaRaca(f, r) {
 export function aplicarBonusDaRaca(f, r) {
   if (f.racaBonusAplicado === r.id || faltaEscolher(f, r)) return false;
   const em = ondeEntram(f, r);
-  somar(f, parcelasDaRaca(r), em, 1);
+  somar(f, parcelasNaFicha(f, r), em, 1);
   f.racaBonusEm = { raca: r.id, em };
   f.racaBonusAplicado = r.id;
   return true;
@@ -94,5 +112,5 @@ export function trocarBonusDaRaca(f, de, para) {
 /** Personagem do guia de criação: os bônus já entraram nos atributos; `extras` são os escolhidos pelo jogador. */
 export function guardarBonusDoGuia(f, r, extras) {
   f.racaBonusAplicado = r?.id || '';
-  if (r) f.racaBonusEm = { raca: r.id, em: [...parcelasDaRaca(r).map((p) => p.padrao).filter(Boolean), ...extras] };
+  if (r) f.racaBonusEm = { raca: r.id, em: [...parcelasDaRaca(r, extras.length === 3).map((p) => p.padrao).filter(Boolean), ...extras] };
 }
