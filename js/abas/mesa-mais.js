@@ -14,11 +14,11 @@ import { mudarPV } from '../combate/vida.js';
 import { listaCaracteristicas, chaveCarac } from './caracteristicas.js';
 import { botaoLivro } from './habilidades-usos.js';
 
-const PARTES = [['ataques', 'Ataques'], ['magias', 'Magias'], ['testes', 'Testes'], ['mochila', 'Mochila'], ['descanso', 'Descanso']];
+const PARTES = [['favoritos', 'Favoritos'], ['ataques', 'Ataques'], ['magias', 'Magias'], ['testes', 'Testes'], ['mochila', 'Mochila'], ['descanso', 'Descanso']];
 
 /** Barra de atalhos: só as partes que esta ficha tem. */
 export function atalhosMesa(temMagia) {
-  const partes = PARTES.filter(([id]) => (id !== 'magias' || temMagia) && (id !== 'mochila' || ficha.inventario.length));
+  const partes = PARTES.filter(([id]) => (id !== 'favoritos' || ficha.favoritos.length) && (id !== 'magias' || temMagia) && (id !== 'mochila' || ficha.inventario.length));
   return `<nav class="mesa-atalhos" aria-label="Partes da Mesa">${partes.map(([id, nome]) => `<button type="button" data-acao="ir-mesa" data-parte="${id}">${nome}</button>`).join('')}</nav>`;
 }
 

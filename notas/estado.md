@@ -6,6 +6,9 @@ Atualizado em 24/12/2026.
 - Menu: Mesa primeiro (sub-abas Jogar, Diário, Itens, Sessão). Mesa com atalhos, testes e perícias, habilidades de turno, mochila (usar poção) e companheiros (js/abas/mesa-mais.js). Descrição e busca de itens e ataques (js/abas/descricao-item.js). Visual em css/moderno.css e js/ui/gestos.js (puxar janela, barra de PV).
 - Outras tarefas em andamento: favoritos, descanso do grupo, recado secreto, cor por ficha, dados personalizados, gestos de aba e vantagem.
 
+## Favoritos na Mesa (24/12/2026)
+- Cartão no alto da Mesa com o que a pessoa fixar (`ficha.favoritos`, chaves "tipo:id"; js/nucleo/favoritos.js e js/abas/mesa-favoritos.js). Teste: testes/favoritos.test.js.
+
 ## Alcance do movimento no mapa (24/12/2026)
 - Sessão ao vivo: com "Mover" ligado, o jogador vê destacadas as casas aonde dá para ir (`alcance()` em js/sessao/turno.js; fora névoa e casas ocupadas).
 
