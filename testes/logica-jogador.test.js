@@ -87,3 +87,20 @@ test('trocar de raça tira os bônus somados da anterior', () => {
   tirarBonusDaRaca(f, anao);
   assert.equal(f.atr.con, 10);
 });
+
+test('feiticeiro dracônico: o CAR do Raio Ardente entra num raio só', async () => {
+  const { textoDano, expressaoDano } = await import('../js/nucleo/calculos.js');
+  const { extrasDaRolagem, rolarExtras } = await import('../js/combate/efeitos-rolagem.js');
+  const f = druida();
+  const c = novaClasse('feiticeiro'); c.nivel = 6; c.subclasse = 'draconica';
+  c.escolhas = { 'ancestral-feiticeiro': ['vermelho'] };
+  f.classes = [c];
+  f.atr.car = 18;
+  const a = { uid: 'r', origem: 'magia:scorching-ray', classeUid: c.uid, dano: '2d6', vezes: 3, tipoDano: 'fogo' };
+  f.ataques = [a];
+  assert.equal(textoDano(expressaoDano(a)), '3× 2d6 fogo · +4 em um raio');
+  const r = { tipo: 'dano', uid: 'r' };
+  r.extras = extrasDaRolagem(r);
+  assert.deepEqual([0, 1, 2].map((k) => rolarExtras(r, false, null, k).total), [4, 0, 0]);
+  assert.equal(textoDano(expressaoDano({ ...a, vezes: 1 })), '2d6+4 fogo');
+});
