@@ -19,6 +19,7 @@ import { diasDesdeBackup } from './backup.js';
 import { abrirGuiaCriacao } from './guia-criacao.js';
 import { importarSePacote } from '../proprio/trocas.js';
 import { importarSeTudo } from './backup-tudo.js';
+import { lerCor } from '../nucleo/cor.js';
 
 /** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
 export function resumoParaMestre(f) {
@@ -33,6 +34,7 @@ export function resumoParaMestre(f) {
       ca: txt(caEfetiva()), pvMax: txt(f.pv.max),
       perc: txt(10 + get('pericia', 'percepcao')), intu: txt(10 + get('pericia', 'intuicao')), inv: txt(10 + get('pericia', 'investigacao')),
       cd: cds.join(' / '),
+      cor: lerCor(f.cor),
     };
   } finally {
     definirFicha(antes);

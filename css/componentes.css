@@ -202,3 +202,6 @@ details summary::marker { color: var(--destaque); }
 
 /* Botão que é um rótulo de arquivo: o foco do campo escondido aparece nele. */
 label.botao:focus-within { outline: 3px solid var(--destaque); outline-offset: 3px; }
+
+/* Cor de destaque de um personagem ao lado do nome (mestre e sessão ao vivo). */
+.ponto-cor { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--cor-pj); vertical-align: 0.05em; }

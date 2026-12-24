@@ -25,6 +25,7 @@ function conteudo() {
   return dados && { ...dados, origem: structuredClone(mapa), vez: emCombate ? combate.vez : '' };
 }
 const foto = (x) => { const c = combPorUid(x.uid); return (c?.tipo === 'pj' && pjPorUid(c.ref)?.foto) || ''; };
+const cor = (x) => { const c = combPorUid(x.uid); return (c?.tipo === 'pj' && pjPorUid(c.ref)?.cor) || ''; };
 
 async function atualizar() {
   if (!janelaAberta()) return parar();
@@ -35,13 +36,13 @@ async function atualizar() {
     imagem = { chave, base: c?.origem.fundo || '', url: imagem.base === c?.origem.fundo ? imagem.url : '' };
     if (chave) imagemPublica(c.origem, { lado: 2000, limite: 2_000_000 }).then((url) => { if (imagem.chave === chave) { imagem.url = url; atualizar(); } });
   }
-  const marca = JSON.stringify(c && [c.mapa, c.quem, c.vez, c.quem.map(foto).map((f) => f.length)]) + imagem.url.length + chave;
+  const marca = JSON.stringify(c && [c.mapa, c.quem, c.vez, c.quem.map(foto).map((f) => f.length), c.quem.map(cor)]) + imagem.url.length + chave;
   if (marca === desenhado) return;
   desenhado = marca;
   const alvo = janela.document.getElementById('quadro');
   if (!alvo) return;
   if (!c) { alvo.innerHTML = '<p class="janela-vazia">O mestre ainda não mostrou o mapa.</p>'; return; }
-  const html = htmlMapa(c.mapa, c.quem, { leitura: true, url: imagem.url, vez: c.vez, foto });
+  const html = htmlMapa(c.mapa, c.quem, { leitura: true, url: imagem.url, vez: c.vez, foto, cor });
   const novo = janela.document.createRange().createContextualFragment(html).firstElementChild;
   const [velha, nova] = [alvo.querySelector('.mapa-fundo'), novo.querySelector('.mapa-fundo')];
   if (velha && nova && velha.getAttribute('src') === nova.getAttribute('src')) nova.replaceWith(velha); // não pisca

@@ -178,6 +178,7 @@ export function fichaNova() {
   return {
     versao: 8,
     id: '',
+    cor: '', // cor de destaque desta ficha; '' = a padrão do app
     nome: '',
     classes: [novaClasse()],
     racaId: '',

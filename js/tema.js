@@ -2,6 +2,8 @@
 // para a página já abrir com as cores certas, sem piscar.
 (function () {
   const CHAVE = 'ficha-dnd:tema';
+  // A cor da tela em uso (da ficha aberta ou do modo mestre), para a página já abrir nela.
+  const CHAVE_ATUAL = 'ficha-dnd:cor-atual';
   // Cada cor tem um tom para o fundo escuro e outro, mais forte, para o fundo claro.
   const PALETA = [
     { id: 'ouro', nome: 'Ouro', escuro: '#e3b54a', claro: '#9a6d0b' },
@@ -18,14 +20,15 @@
       const t = JSON.parse(localStorage.getItem(CHAVE) || '{}');
       return {
         modo: ['auto', 'escuro', 'claro'].includes(t.modo) ? t.modo : 'escuro',
-        cor: t.cor || 'ouro',
+        cor: t.cor || 'ouro', // padrão das fichas que não escolheram a sua
+        corMestre: t.corMestre || t.cor || 'ouro',
         letra: ['grande', 'maior'].includes(t.letra) ? t.letra : 'normal',
         sinais: t.sinais === true, // cores para daltônicos e estados com palavra ou forma
         avisos: t.avisos === true, // avisos esperam a pessoa fechar
         semConfirmacoes: t.semConfirmacoes === true, // some com os avisos de "feito"
       };
     } catch {
-      return { modo: 'escuro', cor: 'ouro', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false };
+      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false };
     }
   }
 
@@ -57,12 +60,30 @@
     return cor;
   }
 
+  const temaClaro = (t) => t.modo === 'claro' || (t.modo === 'auto' && sistemaClaro());
+
+  /** O tom de uma cor (id da paleta ou #rrggbb) no tema claro ou escuro; '' se não é cor. */
+  function resolver(cor, claro) {
+    const p = PALETA.find((x) => x.id === cor);
+    if (p) return claro ? p.claro : p.escuro;
+    return /^#[0-9a-f]{6}$/i.test(cor) ? cor : '';
+  }
+
+  let atual = localStorage.getItem(CHAVE_ATUAL) || '';
+
+  /** Troca a cor de destaque da tela: a da ficha aberta ou a do mestre. '' volta ao padrão. */
+  function usar(cor) {
+    if ((cor || '') === atual) return;
+    atual = cor || '';
+    localStorage.setItem(CHAVE_ATUAL, atual);
+    aplicar();
+  }
+
   function aplicar(t = ler()) {
-    const claro = t.modo === 'claro' || (t.modo === 'auto' && sistemaClaro());
+    const claro = temaClaro(t);
     const raiz = document.documentElement;
     raiz.dataset.tema = claro ? 'claro' : 'escuro';
-    const p = PALETA.find((x) => x.id === t.cor);
-    const escolhida = p ? (claro ? p.claro : p.escuro) : (/^#[0-9a-f]{6}$/i.test(t.cor) ? t.cor : PALETA[0].escuro);
+    const escolhida = resolver(atual, claro) || resolver(t.cor, claro) || PALETA[0].escuro;
     const cor = t.sinais ? reforcar(escolhida, claro) : escolhida;
     raiz.toggleAttribute('data-sinais', Boolean(t.sinais));
     if (t.letra === 'grande' || t.letra === 'maior') raiz.dataset.letra = t.letra; else raiz.removeAttribute('data-letra');
@@ -78,6 +99,6 @@
   }
 
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => aplicar());
-  window.FichaTema = { PALETA, ler, salvar, aplicar };
+  window.FichaTema = { PALETA, ler, salvar, aplicar, usar, corDe: (cor) => resolver(cor, temaClaro(ler())) };
   aplicar();
 })();

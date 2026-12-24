@@ -290,3 +290,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## “Mais” nos dois modos (24/12/2026)
 - A aba Campanha do mestre virou o grupo Mais: Campanha, Ajustes (`abaAjustesMestre`) e Guia rápido com os créditos. Acessibilidade saiu da Campanha e foi para Ajustes.
 - Ficaram só na ficha: exportar ficha, compartilhar, imprimir, links importantes e o endereço da descrição das magias (guardados no personagem).
+
+## Cor de destaque por ficha (24/12/2026)
+- Cada ficha tem a sua cor (Ajustes › Aparência) e o modo mestre a dele; a do personagem aparece para o mestre, no mapa e na sessão ao vivo (js/nucleo/cor.js, testes/cor.test.js).
+- Não testado: sessão ao vivo com emulador. Regras do Firestore sem mudança.

@@ -1,5 +1,5 @@
 // Aba Ajustes: backup, compartilhar, PDF, aparência (tema, cor, dados) e instalar o app.
-import { desenhar } from '../nucleo/estado.js';
+import { ficha, salvar, desenhar } from '../nucleo/estado.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
@@ -13,10 +13,12 @@ import { cartaoIdioma } from '../idioma/cartao.js';
 // Pedido de instalação guardado pelo navegador (Android/Chrome) até a pessoa tocar em "Instalar app".
 let eventoInstalar = null;
 
-function cartaoAparencia() {
+// `dono`: de quem é a cor de destaque escolhida aqui ('ficha' ou 'mestre').
+function cartaoAparencia(dono = 'ficha') {
   const t = window.FichaTema.ler();
   const p = window.FichaTema.PALETA;
-  const livre = !p.some((x) => x.id === t.cor);
+  const cor = dono === 'mestre' ? t.corMestre : ficha.cor || t.cor;
+  const livre = !p.some((x) => x.id === cor);
   const claro = document.documentElement.dataset.tema === 'claro';
   return `
     <section class="cartao">
@@ -25,11 +27,11 @@ function cartaoAparencia() {
         ${[['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) =>
           `<button class="tag todas" data-acao="tema-modo" data-modo="${id}" aria-pressed="${t.modo === id}">${nome}</button>`).join('')}
       </div>
-      <p class="dica abaixo">Cor de destaque</p>
+      <p class="dica abaixo">${dono === 'mestre' ? 'Cor de destaque do modo mestre' : 'Cor de destaque desta ficha'}</p>
       <div class="cores">
-        ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-cor="${x.id}" aria-pressed="${t.cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
-        <label class="cor cor-livre ${livre ? 'escolhida' : ''}" title="Outra cor" style="--c:${livre ? esc(t.cor) : 'transparent'}">
-          <input type="color" id="tema-cor-livre" value="${livre ? esc(t.cor) : '#e0b84f'}" aria-label="Escolher outra cor">
+        ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-dono="${dono}" data-cor="${x.id}" aria-pressed="${cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
+        <label class="cor cor-livre ${livre ? 'escolhida' : ''}" title="Outra cor" style="--c:${livre ? esc(cor) : 'transparent'}">
+          <input type="color" id="tema-cor-livre" data-dono="${dono}" value="${livre ? esc(cor) : '#e0b84f'}" aria-label="Escolher outra cor">
           <span aria-hidden="true">+</span>
         </label>
       </div>
@@ -107,7 +109,7 @@ export function abaAjustesMestre() {
         <button class="botao" data-acao="importar">Importar backup ou ficha</button>
       </div>
     </section>
-    ${cartaoAparencia()}
+    ${cartaoAparencia('mestre')}
     ${cartaoAcessibilidade()}
     ${cartaoLivros()}
     ${cartaoInstalar()}`;
@@ -130,7 +132,14 @@ const mudarTema = (mudanca) => {
   desenhar();
 };
 registrar('tema-modo', (alvo) => mudarTema({ modo: alvo.dataset.modo }));
-registrar('tema-cor', (alvo) => mudarTema({ cor: alvo.dataset.cor }));
+/** A cor é de cada ficha (vai junto com ela) e o mestre tem a dele. */
+function mudarCor(dono, cor) {
+  if (dono === 'mestre') return mudarTema({ corMestre: cor });
+  ficha.cor = cor;
+  salvar();
+  desenhar();
+}
+registrar('tema-cor', (alvo) => mudarCor(alvo.dataset.dono, alvo.dataset.cor));
 
 registrar('instalar', async (alvo) => {
   if (!eventoInstalar) return;
@@ -156,5 +165,5 @@ document.addEventListener('change', (ev) => {
   } else if (id.startsWith('livro-')) {
     const livro = LIVROS[Number(id.slice(6))];
     if (livro) ligarLivro(livro.fonte, ev.target.checked);
-  } else if (id === 'tema-cor-livre') mudarTema({ cor: ev.target.value });
+  } else if (id === 'tema-cor-livre') mudarCor(ev.target.dataset.dono, ev.target.value);
 });
