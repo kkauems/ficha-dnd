@@ -1,10 +1,12 @@
-// O mouse (ou o dedo) no mapa: arrastar peças com a distância, medir, revelar ou cobrir a névoa, marcar o círculo do
+// O mouse (ou o dedo) no mapa: arrastar peças com a distância, medir, desenhar, revelar ou cobrir a névoa, marcar o círculo do
 // dano em área e arrastar o fundo quando o mapa está aproximado. Só no computador (js/mestre/mapa.js).
 
 import { colocar, distancia, metros, noCirculo, pintarNevoa } from '../mapa/regras.js';
 import { $, M, combPorUid } from './estado.js';
 import { mudou } from './dados.js';
 import { marcarSo } from './area.js';
+import { formaDoArraste, novoTraco, seguirTraco, htmlDesenho, medida } from '../mapa/desenhos.js';
+import { lapis, porDesenho, apagarDesenhos } from './mapa-desenho.js';
 import { mapaAtual, ferramenta, ladoDe, darZoom, zoomAtual, entrarNoMapa } from './mapa.js';
 
 const FOLGA = 4; // px antes de um clique virar arraste
@@ -43,7 +45,9 @@ document.addEventListener('pointerdown', (ev) => {
     const lado = ladoDe(combPorUid(uid));
     g = { ...base, tipo: 'peca', el: peca, uid, lado, p, desvio: p ? [base.de[0] - p[0], base.de[1] - p[1]] : [lado / 2, lado / 2] };
   } else if (quadro) {
-    g = { ...base, tipo: M.area ? 'circulo' : { mover: 'fundo', medir: 'medir' }[ferramenta()] || 'nevoa', el: quadro };
+    const desenhando = lapis.forma === 'borracha' ? 'borracha' : 'desenho';
+    g = { ...base, tipo: M.area ? 'circulo' : { mover: 'fundo', medir: 'medir', desenhar: desenhando }[ferramenta()] || 'nevoa', el: quadro };
+    if (g.tipo === 'borracha') { g.apagar = new Set(); marcarApagado(ev); }
     if (g.tipo !== 'fundo' && !peca) ev.preventDefault(); // não seleciona texto nem arrasta a imagem
   }
 });
@@ -96,6 +100,17 @@ const mover = {
     g.raio = Math.max(1, Math.round(Math.hypot(p[0] - g.centro[0], p[1] - g.centro[1])));
     tracar(`<circle cx="${g.centro[0]}" cy="${g.centro[1]}" r="${g.raio}"/>`, `Raio de ${metros(g.raio)}`, [g.centro[0], Math.max(0, g.centro[1] - g.raio)]);
   },
+  desenho(ev, p) {
+    if (lapis.forma === 'livre') {
+      g.forma ||= novoTraco(lapis.cor, g.de);
+      seguirTraco(g.forma, p);
+      return tracar(htmlDesenho(g.forma), '', p);
+    }
+    g.forma = formaDoArraste(lapis.forma, lapis.cor, g.de, p);
+    const nome = { circulo: 'Raio de', quadrado: 'Lado de', cone: 'Cone de', linha: 'Linha de' }[lapis.forma];
+    tracar(htmlDesenho(g.forma), `${nome} ${metros(medida(g.forma))}`, p);
+  },
+  borracha: (ev) => marcarApagado(ev),
   fundo(ev) {
     const area = $('.mapa-area');
     area.scrollLeft -= ev.clientX - (g.ux ?? g.x);
@@ -104,6 +119,14 @@ const mover = {
   },
 };
 
+/** O desenho debaixo do ponteiro some na hora; sai de verdade ao soltar. */
+function marcarApagado(ev) {
+  const d = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('.mapa-desenhos [data-desenho]');
+  if (!d) return;
+  g.apagar.add(d.dataset.desenho);
+  d.style.display = 'none';
+}
+
 function soltar(cancelar) {
   const f = g;
   g = null;
@@ -111,6 +134,12 @@ function soltar(cancelar) {
   M.arraste = false;
   f.fantasma?.remove();
   f.el.classList.remove('arrastando');
+  if (f.tipo === 'borracha') {
+    if (cancelar) return M.ctx.render();
+    apagarDesenhos(f.apagar);
+    if (M.renderPendente) M.ctx.render();
+    return;
+  }
   if (!f.moveu) {
     // Clique simples: revela ou cobre um quadrado; peça da bandeja entra no mapa.
     if (cancelar) return;
@@ -130,6 +159,7 @@ function soltar(cancelar) {
       return mudou();
     }
     if (f.tipo === 'nevoa' && f.para) { pintarNevoa(m, casa(f.de), f.para, ferramenta() === 'revelar'); return mudou(); }
+    if (f.tipo === 'desenho' && f.forma) return porDesenho(f.forma);
     if (f.tipo === 'circulo') { marcarSo(noCirculo(m, f.centro, f.raio)); return M.ctx.render(); }
   }
   if (M.renderPendente) M.ctx.render();

@@ -2,6 +2,7 @@
 // Estilos em css/mapa.css. A medida do quadrado (--c) sai do espaço disponível e do zoom, só com CSS.
 
 import { caminhoNevoa, coberto } from './regras.js';
+import { htmlDesenho } from './desenhos.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -41,6 +42,7 @@ export function htmlMapa(mapa, combatentes, op = {}) {
       <div class="mapa-quadro" data-modo="${modo}" role="group" aria-label="Mapa de ${mapa.col} por ${mapa.lin} quadrados">
         ${url ? `<img class="mapa-fundo" src="${esc(url)}" alt="" draggable="false">` : ''}
         <div class="mapa-grade"></div>
+        ${mapa.desenhos?.length ? `<svg class="mapa-desenhos" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true">${mapa.desenhos.map(htmlDesenho).join('')}</svg>` : ''}
         ${nevoa ? `<svg class="mapa-nevoa" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true"><path d="${nevoa}"/></svg>` : ''}
         ${naOrdem.map((x) => htmlPeca(x, mapa.pecas[x.uid], { ...op, mapa })).join('')}
         ${leitura ? '' : `<svg class="mapa-tracos" viewBox="0 0 ${mapa.col} ${mapa.lin}" preserveAspectRatio="none" aria-hidden="true"></svg><output class="mapa-medida" hidden></output>`}
