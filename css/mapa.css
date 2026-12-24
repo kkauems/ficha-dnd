@@ -40,8 +40,6 @@
 .mapa-desenhos { filter: drop-shadow(0 0 1px rgba(15, 21, 30, .9)); }
 .mapa-quadro .mapa-desenho path { vector-effect: non-scaling-stroke; fill: color-mix(in srgb, var(--cor) 28%, transparent); stroke: var(--cor); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
 .mapa-quadro .mapa-desenho[data-forma="livre"] path { fill: none; stroke-width: 4px; }
-.mapa-quadro .mapa-desenho[data-forma="livre"][data-l="2"] path:not(.alvo) { stroke-width: 8px; }
-.mapa-quadro .mapa-desenho[data-forma="livre"][data-l="3"] path:not(.alvo) { stroke-width: 14px; }
 .mapa-quadro .mapa-desenho[data-forma] path.alvo { fill: none; stroke: transparent; stroke-width: 18px; }
 
 /* ---------- peças ---------- */

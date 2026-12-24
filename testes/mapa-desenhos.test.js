@@ -15,8 +15,8 @@ test('o arraste vira uma área com tamanho em quadrados inteiros', () => {
   assert.deepEqual(formaDoArraste('quadrado', 'azul', [5, 5], [2.2, 6]).p, [[5, 5], [2, 8]]);
   const cone = formaDoArraste('cone', 'verde', [0, 0], [4, 0]);
   assert.equal(caminho(cone), 'M0 0L4 2L4 -2z'); // largura na ponta = comprimento
-  assert.deepEqual(caixa(formaDoArraste('linha', 'roxo', [1, 1], [7, 1])), [1, 0.5, 7, 1.5]);
-  assert.equal(medida(formaDoArraste('linha', 'roxo', [1, 1], [1, 1])), 1); // nunca vazio
+  assert.deepEqual(caixa({ t: 'linha', p: [[1, 1], [7, 1]] }), [1, 0.5, 7, 1.5]);
+  assert.equal(medida(formaDoArraste('cone', 'roxo', [1, 1], [1, 1])), 1); // nunca vazio
 });
 
 test('o traço livre ignora tremida e tem limite de pontos', () => {
@@ -47,13 +47,11 @@ test('desenho vai aos jogadores depois de confirmado; todo na névoa, não sai',
   assert.deepEqual(normalizarMapa({ col: 10, lin: 10 }).desenhos, []); // mapa salvo antes
 });
 
-test('retângulo tem lados independentes; linha e traço guardam a largura escolhida', () => {
+test('retângulo tem lados independentes; a linha reta antiga continua aparecendo', () => {
   const r = formaDoArraste('retangulo', 'azul', [2, 2], [8.2, 0.9]);
   assert.deepEqual(r.p, [[2, 2], [8, 1]]);
   assert.equal(caminho(r), 'M2 2H8V1H2z');
-  const l = formaDoArraste('linha', 'roxo', [1, 3], [7, 3], 2);
-  assert.deepEqual(caixa(l), [1, 2, 7, 4]);
-  assert.equal(normalizarDesenhos([l])[0].l, 2);
-  assert.equal(novoTraco('branco', [1, 1], 3).l, 3);
-  assert.equal(normalizarDesenhos([{ ...l, l: 99 }])[0].l, undefined);
+  const [antiga] = normalizarDesenhos([{ id: 'a', t: 'linha', c: 'roxo', p: [[1, 3], [7, 3]], l: 2 }]);
+  assert.deepEqual(caixa(antiga), [1, 2, 7, 4]);
+  assert.equal(normalizarDesenhos([{ ...antiga, t: 'livre' }])[0].l, undefined);
 });
