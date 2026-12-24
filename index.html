@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="css/mapa.css">
   <link rel="stylesheet" href="css/criatura.css">
   <link rel="stylesheet" href="css/sessao.css">
+  <link rel="stylesheet" href="css/moderno.css">
   <link rel="stylesheet" href="css/acessibilidade.css">
   <script src="js/tema.js"></script>
   <script src="js/falha-abertura.js"></script>
@@ -83,9 +84,9 @@
   <button class="fab-dados" id="chip-dados" aria-label="Rolar dados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 22V12"/><path d="m21 7-9 5-9-5"/></svg></button>
 
   <nav class="abas" aria-label="Seções da ficha">
+    <button class="aba" data-grupo="aventura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg><span>Mesa</span></button>
     <button class="aba" data-grupo="personagem"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.7-4.4 3.6-6.8 7.5-6.8s6.8 2.4 7.5 6.8"/></svg><span>Personagem</span></button>
     <button class="aba" data-grupo="acoes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/></svg><span>Ações</span></button>
-    <button class="aba" data-grupo="aventura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg><span>Aventura</span></button>
     <button class="aba" data-grupo="mais"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Mais</span></button>
   </nav>
 
@@ -137,6 +138,18 @@
       </div>
       <div class="pista-rolagem"><p id="pista-texto" class="pista-texto"></p><div id="pista-imagem" class="pista-imagem"></div></div>
       <div class="botoes"><button type="button" class="botao" data-acao="pista-ampliar">Ampliar</button><button type="button" class="botao" data-acao="pista-guardar">Guardar no Diário</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="recado" class="folha alta" aria-labelledby="recado-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="recado-titulo">Recado secreto ao mestre</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <label class="campo"><span>Só o mestre lê. Os outros jogadores não veem.</span><textarea id="recado-texto" maxlength="400" rows="3" placeholder="Quero roubar a bolsa dele sem ninguém ver"></textarea></label>
+      <div class="botoes"><button type="button" class="botao destaque" data-acao="recado-mandar">Mandar recado</button></div>
+      <div class="pista-rolagem"><ul id="recado-lista" class="sv-recados"></ul></div>
     </form>
   </dialog>
 

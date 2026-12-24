@@ -10,6 +10,7 @@ import { toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { XANATHAR, TASHA, livroLigado } from '../nucleo/fontes.js';
 import { seloProprio } from '../proprio/marcas.js';
+import './descricao-item.js';
 
 export function abaItens() {
   const moedas = MOEDAS.map((m) =>
@@ -37,6 +38,7 @@ export function abaItens() {
           ${bon.length ? `<small class="${ativo ? '' : 'inativo'}">${esc(bon.join(' · '))}${ativo ? '' : ' (sem efeito até sintonizar)'}</small>` : ''}
         </div>` : ''}
         ${it.descricao?.trim() ? `<p class="desc-ataque">${esc(it.descricao.trim())}</p>` : ''}
+        <button type="button" class="link" data-acao="info-item" data-i="${i}">Ver ou pesquisar</button>
         <details data-chave="item-${i}">
           <summary>${it.descricao?.trim() || it.magico ? 'Editar detalhes' : 'Descrição e bônus mágicos'}</summary>
           ${texto(`inventario.${i}.descricao`, 'Descrição (propriedades, efeitos, cargas, valor)', 3)}
@@ -62,16 +64,16 @@ export function abaItens() {
 
   return `
     <section class="cartao">
-      <h2>Moedas</h2>
-      <div class="moedas">${moedas}</div>
-    </section>
-    <section class="cartao">
       <h2>Inventário <small><span data-calc="peso"></span> de <span data-calc="carga"></span></small></h2>
       ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de ${limiteSintonia()}</b></p>` : ''}
       ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
       ${livroLigado(XANATHAR) || livroLigado(TASHA) ? '<button class="botao largo" data-acao="abrir-item-magico">+ Item mágico da lista</button>' : ''}
       <button class="botao largo" data-acao="abrir-equipamento">+ Equipamento da lista</button>
+    </section>
+    <section class="cartao">
+      <h2>Moedas</h2>
+      <div class="moedas">${moedas}</div>
     </section>`;
 }
 

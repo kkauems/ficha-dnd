@@ -19,6 +19,7 @@ import { htmlPainel, htmlPainelDoGrupo } from './painel.js';
 import { cartaoAoVivo } from './cartao-sessao.js';
 import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
+import { cartaoRecados } from './ao-vivo-recados.js';
 import { cartaoFeito } from './feito.js';
 import { marcaDeTroca, linkVoltarOrdem } from './ordem.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
@@ -166,7 +167,7 @@ function mesa() {
   const temOrdem = M.camp.combate.lista.length > 0;
   const temFicha = Boolean(doGrupo || x);
   const mapa = mapaAtual(); // com mapa, ele vem antes dos cartões; sem, o convite para criar vem depois
-  const fixo = `${cartaoAcoes()}${htmlArea()}`.trim(); // fica à vista enquanto a coluna rola
+  const fixo = `${cartaoRecados()}${cartaoAcoes()}${htmlArea()}`.trim(); // fica à vista enquanto a coluna rola
   const parte = parteDaMesa();
   const bloco = (id, html) => `<div class="mm-parte ${id}" id="mm-${id}" role="tabpanel" ${parte === id ? '' : 'hidden'}>${html}</div>`;
   // Coluna sem nada para mostrar não ocupa lugar.

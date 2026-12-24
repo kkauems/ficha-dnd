@@ -529,7 +529,7 @@
 "Nevasca (perigo)": "Blizzard (hazard)",
 "Nevoeiro": "Fog",
 "Ninguém ainda": "No one yet",
-"Ninguém entrou ainda. No app deles: Aventura, depois Sessão.": "No one has joined yet. In their app: Adventure, then Session.",
+"Ninguém entrou ainda. No app deles: Mesa, depois Sessão.": "No one has joined yet. In their app: Adventure, then Session.",
 "Ninguém entrou na sessão ainda.": "No one has joined the session yet.",
 "Ninguém mandou a ficha ainda. Quando chegar, aparece aqui sozinha.": "No one has sent a sheet yet. When one arrives, it shows up here by itself.",
 "No Grupo, é": "In the Party, this is",
@@ -1104,5 +1104,8 @@
 "Ordem trocada": "Order changed",
 "Ordem trocada nesta rodada": "Order changed this round",
 "Ordem da iniciativa de volta": "Initiative order restored",
-"De volta ao lugar da iniciativa": "Back to their initiative spot"
+"De volta ao lugar da iniciativa": "Back to their initiative spot",
+"Recados secretos": "Secret notes",
+"Marcar como lido": "Mark as read",
+"Já lidos (#)": "Already read (#)"
 }

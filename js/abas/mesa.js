@@ -1,4 +1,4 @@
-// Aba Mesa (em Aventura): tudo o que está acontecendo agora e o que dá para fazer com o personagem.
+// Aba Mesa (menu Mesa, sub-aba Jogar): tudo o que está acontecendo agora e o que dá para fazer com o personagem.
 // PV, números, espaços e recursos também formam a coluna de estado do computador (js/abas/lados.js);
 // lá, os cartões com data-lado saem desta aba para não aparecerem duas vezes.
 import { CONDICOES } from '../regras.js';
@@ -17,6 +17,8 @@ import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
 import { cartaoForma } from '../combate/forma-selvagem.js';
 import { mesaFavoritos } from './mesa-favoritos.js';
+import { atalhosMesa, cartaoTestes, cartaoHabilidades, cartaoMochila, cartaoCompanheirosMesa } from './mesa-mais.js';
+import './descricao-item.js';
 
 export function mesaPV(ajuste = '') {
   const pv = ficha.pv;
@@ -128,7 +130,7 @@ function conjurarDoAtaque(a) {
 export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
   const ataques = ficha.ataques.map((a) => `
     <li class="mesa-ataque">
-      <div class="mesa-ataque-nome"><b>${esc(a.nome || 'Ataque')}</b>
+      <div class="mesa-ataque-nome"><button type="button" class="nome-ver" data-acao="info-ataque" data-uid="${a.uid}"><b>${esc(a.nome || 'Ataque')}</b></button>
         <small>${a.modo === 'resist' ? `CD <span data-calc="cdAtaque:${a.uid}"></span> ${esc(nomeAtr(a.resistAtr))}` : a.modo === 'auto' ? 'Acerta sempre' : `<span data-calc="acerto:${a.uid}"></span>`} · <span data-calc="dano:${a.uid}"></span></small></div>
       <div class="mesa-ataque-botoes">
         ${doAtaque(a)}
@@ -152,32 +154,37 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
     return `${cab}<li class="mesa-magia-item"><button class="mesa-magia" data-acao="info-magia" data-i="${i}">${esc(m.nome || 'Magia')}${s?.conc ? ' <small>C</small>' : ''}</button>${podeConjurar(m) ? `<button class="mesa-conjurar" data-acao="conjurar" data-i="${i}" aria-label="Conjurar ${esc(m.nome || 'magia')}">${ic('brilho')}</button>` : ''}</li>`;
   }).join('');
 
+  const temMagia = Boolean(listaMagias || ocultasProntas);
   return `
     ${topo}
+    ${atalhosMesa(temMagia)}
     ${secaoMorte()}
     ${avisoCaido()}
     ${cartaoForma()}
     ${mesaPV('<button class="botao fantasma largo botao-temp" data-acao="temp">+ PV temporários</button>')}
 
-    ${mesaNumeros({ comEstado: false })}
-
-    ${cartaoEstado()}
-    ${cartaoEfeitos()}
+    ${mesaNumeros()}
 
     ${mesaFavoritos({ doAtaque, conjurarDoAtaque })}
 
-    <section class="cartao"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
+    <section class="cartao" data-secao="ataques"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
       : '<p class="dica">Nenhum ataque ainda.</p><button type="button" class="botao largo" data-acao="escolher-arma">Arma da lista</button>'}</section>
+
+    ${temMagia ? `<section class="cartao" data-secao="magias"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 
     ${mesaEspacos()}
     ${cartaoFonteMagia()}
     ${mesaRecursos()}
-
-    ${listaMagias || ocultasProntas ? `<section class="cartao"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
+    ${cartaoTestes()}
+    ${cartaoHabilidades()}
+    ${cartaoMochila()}
+    ${cartaoCompanheirosMesa()}
+    ${cartaoEstado()}
+    ${cartaoEfeitos()}
 
     ${fim}
 
-    <section class="cartao">
+    <section class="cartao" data-secao="descanso">
       <h2>Descanso</h2>
       <div class="botoes">
         <button class="botao" data-acao="descanso-curto">Descanso curto</button>

@@ -52,7 +52,7 @@ const APP = [
     computador() ? 'O menu à esquerda tem quatro áreas:' : 'Os botões de baixo têm quatro áreas:') + `<ul>
       <li>Personagem: atributos, perícias, características e história.</li>
       <li>Ações: ataques, magias e companheiros para configurar.</li>
-      <li>Aventura: a Mesa (tudo para jogar), o diário, os itens e a sessão ao vivo.</li>
+      <li>Mesa: a tela Jogar (tudo para usar na sessão), o diário, os itens e a sessão ao vivo.</li>
       <li>Mais: ajustes e backup, Guia rápido e Ajuda.</li>
     </ul>` },
   { titulo: 'Rolar e encontrar', html: () => `<ul class="tr-icones">
