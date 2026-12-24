@@ -1,5 +1,6 @@
 // Transforma os dados lidos de um PDF (ver extrair-texto.js e extrair-campos.js) numa ficha do app.
 // Entra sempre como personagem novo (id novo). `avisos` conta o que foi aproximado ou ficou de fora.
+import { corDeNova } from '../nucleo/cor.js';
 import { fichaNova, novaClasse, novoUid, bonusVazio, CLASSES, PERICIAS, ATRIBUTOS, modificador, bonusProficiencia } from '../regras.js';
 import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
 import { novoId, normalizar } from '../armazenamento.js';
@@ -80,6 +81,7 @@ function atacar(linha, ficha) {
 export function montarFicha(d) {
   const avisos = [];
   const f = fichaNova();
+  f.cor = corDeNova();
   f.nome = (d.nome || '').trim();
   f.antecedente = (d.antecedente || '').trim();
   f.alinhamento = (d.alinhamento || '').trim();

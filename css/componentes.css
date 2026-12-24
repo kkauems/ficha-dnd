@@ -203,6 +203,9 @@ details summary::marker { color: var(--destaque); }
 /* Botão que é um rótulo de arquivo: o foco do campo escondido aparece nele. */
 label.botao:focus-within { outline: 3px solid var(--destaque); outline-offset: 3px; }
 
+/* Cor de destaque de um personagem ao lado do nome (mestre e sessão ao vivo). */
+.ponto-cor { display: inline-block; width: 0.6em; height: 0.6em; border-radius: 50%; background: var(--cor-pj); vertical-align: 0.05em; }
+
 /* Segurar um ataque (js/ui/gestos-abas.js): o toque longo não seleciona texto nem abre o menu do aparelho. */
 [data-acao="rolar-ataque"], [data-acao="at-rolar"], [data-acao="comp-acerto"], [data-acao="forma-acerto"],
 [data-m="atacar-abrir"], [data-m="atacar-rolar"], .mesa-ataque-nome { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

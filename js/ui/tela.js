@@ -134,6 +134,7 @@ function nomearPagina(grupo) {
 
 export function render() {
   atualizarFaixa();
+  window.FichaTema?.usar(Mestre.ativo() ? window.FichaTema.ler().corMestre : ficha.cor);
   if (Mestre.ativo()) return Mestre.render($('#conteudo'));
   const devolverFoco = lembrarFoco();
   atualizarNomesMagias();

@@ -3,6 +3,7 @@
 // escondida, PV e CA dos inimigos, iniciativas e notas nunca entram no que é publicado.
 import { lerFeito } from './feito.js';
 import { CONDICOES } from '../regras.js';
+import { lerCor } from '../nucleo/cor.js';
 
 /** Só consoantes: não forma palavra sem querer e não confunde O com 0 nem I com 1. */
 const LETRAS = 'BCDFGHJKLMNPQRSTVWXYZ';
@@ -46,7 +47,7 @@ export function lerResumo(texto) {
   const r = lerJSON(texto);
   return {
     nome: txt(r.nome), classe: txt(r.classe, 120), ca: txt(r.ca, 6), pvMax: num(r.pvMax), perc: txt(r.perc, 6), intu: txt(r.intu, 6),
-    inv: txt(r.inv, 6), cd: txt(r.cd, 20), pv: num(r.pv), temp: num(r.temp), cond: conds(r.cond), conc: txt(r.conc),
+    inv: txt(r.inv, 6), cd: txt(r.cd, 20), cor: lerCor(r.cor), pv: num(r.pv), temp: num(r.temp), cond: conds(r.cond), conc: txt(r.conc),
     exaustao: Math.min(6, num(r.exaustao)), morto: Boolean(r.morto),
     ...(r.forma && typeof r.forma === 'object' ? { forma: { nome: txt(r.forma.nome), pv: num(r.forma.pv), max: num(r.forma.max), ca: num(r.forma.ca) } } : {}),
   };
@@ -92,7 +93,7 @@ export function montarPublico({ nome, combate, ordem, seguinte, participantes, c
       const r = conta && porConta.get(conta);
       return {
         id: x.uid, tipo: 'pj', nome: x.nome, cond: conds([...x.cond, ...(r?.cond || [])]),
-        ...(r ? { conta, ...vidaPublica(r, opcoes.grupo) } : {}),
+        ...(r ? { conta, ...(r.cor ? { cor: r.cor } : {}), ...vidaPublica(r, opcoes.grupo) } : {}),
       };
     }
     const estado = estadoDe(x.pv, x.pvMax);
@@ -104,7 +105,7 @@ export function montarPublico({ nome, combate, ordem, seguinte, participantes, c
   return {
     ...(primeiro ? { primeiro: primeiro.uid } : {}),
     v: 1, nome: txt(nome), emCombate, feito: lerFeito(feito.filter((x) => x.p)), ...(emCombate ? vezPublica(ordem, combate.vez, combate.rodada) : { vez: null, rodada: 1 }), lista,
-    grupo: participantes.map(({ conta, resumo: r }) => ({ conta, nome: r.nome || 'Sem nome', classe: r.classe, cond: r.cond, exaustao: r.exaustao, ...vidaPublica(r, opcoes.grupo) }))
+    grupo: participantes.map(({ conta, resumo: r }) => ({ conta, nome: r.nome || 'Sem nome', classe: r.classe, cond: r.cond, exaustao: r.exaustao, ...(r.cor ? { cor: r.cor } : {}), ...vidaPublica(r, opcoes.grupo) }))
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
   };
 }
@@ -113,7 +114,7 @@ export function montarPublico({ nome, combate, ordem, seguinte, participantes, c
 export function lerPublico(texto) {
   const p = lerJSON(texto);
   const pessoa = (x) => ({
-    id: txt(x.id, 40), conta: txt(x.conta, 128), tipo: x.tipo === 'mon' ? 'mon' : 'pj', aliado: x.aliado === true, nome: txt(x.nome) || 'Sem nome', classe: txt(x.classe, 120),
+    id: txt(x.id, 40), conta: txt(x.conta, 128), tipo: x.tipo === 'mon' ? 'mon' : 'pj', aliado: x.aliado === true, nome: txt(x.nome) || 'Sem nome', classe: txt(x.classe, 120), cor: lerCor(x.cor),
     cond: conds(x.cond), exaustao: Math.min(6, num(x.exaustao)), estado: Object.hasOwn(ESTADOS, x.estado) ? x.estado : '',
     pv: Number.isFinite(x.pv) ? num(x.pv) : null, max: num(x.max), temp: num(x.temp),
   });

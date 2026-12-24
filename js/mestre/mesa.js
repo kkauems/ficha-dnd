@@ -2,6 +2,7 @@
 // notas e a ficha de quem está na vez, tudo à vista. No celular, a aba Combate continua como em combate.js.
 
 import { textoForma } from './cartao-sessao.js';
+import { corHex } from '../nucleo/cor.js';
 import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
@@ -38,7 +39,7 @@ function linhaOrdem(e, vez) {
   const ativa = vez && uids.includes(vez.uid);
   const marca = M.area && x.tipo === 'mon';
   return `
-    <li class="mm-linha ${x.tipo} ${ativa ? 'vez' : ''} ${dePe ? '' : 'fora'}" ${ativa ? 'aria-current="true"' : ''}>
+    <li ${corCartao(x.tipo === 'pj' ? pjPorUid(x.ref) : null)} class="mm-linha ${x.tipo} ${ativa ? 'vez' : ''} ${dePe ? '' : 'fora'}" ${ativa ? 'aria-current="true"' : ''}>
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" ${grupo ? `data-uids="${uids.join(' ')}"` : ''} value="${e.ini}" placeholder="–" aria-label="Iniciativa de ${esc(e.nome)}">
       <button type="button" data-m="${marca ? 'area-grupo' : 'painel'}" data-uid="${x.uid}" ${marca ? `data-uids="${uids.join(' ')}" aria-pressed="${uids.some((u) => M.area.has(u))}"` : ''}>
         <b>${esc(e.nome)}${grupo ? ` <small>×${e.membros.length}</small>` : ''}</b>${ativa ? sinal('Na vez', 'sinal-vez') : ''}${sub ? `<small>${esc(sub)}</small>` : ''}${marcaDeTroca(x.uid) ? `<small>${marcaDeTroca(x.uid)}</small>` : ''}
@@ -75,7 +76,7 @@ function cartaoCombatente(x, vez, sel) {
   const ca = vivo?.ca || (p ? p.ca : x.ca);
   const linha = p ? [!vivo && p.pvMax && `PV máx. ${esc(p.pvMax)}`, p.perc && `Perc. ${esc(p.perc)}`].filter(Boolean).join(' · ') : '';
   return `
-    <button type="button" class="mm-card ${x.aliado ? 'aliado' : x.tipo} ${vez?.uid === x.uid ? 'vez' : ''} ${!M.area && sel?.uid === x.uid ? 'sel' : ''} ${fora(x) ? 'fora' : ''} ${marcado ? 'marcado' : ''}"
+    <button type="button" ${corCartao(p)} class="mm-card ${x.aliado ? 'aliado' : x.tipo} ${vez?.uid === x.uid ? 'vez' : ''} ${!M.area && sel?.uid === x.uid ? 'sel' : ''} ${fora(x) ? 'fora' : ''} ${marcado ? 'marcado' : ''}"
       data-m="${marca ? 'area-marcar' : 'painel'}" data-uid="${x.uid}" ${M.area ? (marca ? `aria-pressed="${marcado}"` : 'disabled') : ''}>
       ${x.ini !== '' ? `<span class="mm-ini" title="Iniciativa">${x.ini}</span>` : ''}
       ${ca ? `<span class="mm-ca" title="Classe de armadura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg><span class="so-leitor">CA </span>${esc(ca)}</span>` : ''}
@@ -91,9 +92,12 @@ function cartaoCombatente(x, vez, sel) {
     </button>`;
 }
 
+/** A cor do personagem pinta o cartão e o retrato dele. */
+const corCartao = (p) => { const hex = corHex(p?.cor); return hex ? `style="--cor-pj:${hex}"` : ''; };
+
 /** Fora do combate, o grupo continua à vista: os cartões do Grupo, que levam ao cadastro. */
 const cartaoDoGrupo = (p) => `
-  <button type="button" class="mm-card pj ${M.sel === `pj:${p.uid}` ? 'sel' : ''}" data-m="ficha-pj" data-uid="${p.uid}">
+  <button type="button" ${corCartao(p)} class="mm-card pj ${M.sel === `pj:${p.uid}` ? 'sel' : ''}" data-m="ficha-pj" data-uid="${p.uid}">
     ${p.ca ? `<span class="mm-ca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/></svg><span class="so-leitor">CA </span>${esc(p.ca)}</span>` : ''}
     ${retrato(p)}
     <b class="mm-nome">${esc(p.nome || 'Sem nome')}</b>

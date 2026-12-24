@@ -1,5 +1,6 @@
 // O que acontece ao vivo na sessão do mestre, mostrado na Mesa: pedidos, vez, iniciativa, mapa,
 // pistas, rolagens e quem está jogando. Entrar e sair fica na aba Sessão (js/abas/sessao.js).
+import { pontoCor } from '../nucleo/cor.js';
 import { CONDICOES } from '../regras.js';
 import { desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -40,7 +41,7 @@ function linha(x, { vez = false } = {}) {
   const eu = x.conta && x.conta === S.conta;
   return `
     <li class="sv-linha ${vez ? 'vez' : ''} ${x.estado === 'caido' ? 'fora' : ''} ${x.aliado ? 'aliado' : x.tipo}" ${vez ? 'aria-current="true"' : ''}>
-      <span class="sv-nome"><b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ` <small>${x.aliado ? 'aliado' : 'inimigo'}</small>` : ''}${vez ? ` ${sinal('Na vez', 'sinal-vez')}` : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
+      <span class="sv-nome">${pontoCor(x.cor)}<b>${esc(x.nome)}</b>${eu ? ' <small>você</small>' : x.tipo === 'mon' ? ` <small>${x.aliado ? 'aliado' : 'inimigo'}</small>` : ''}${vez ? ` ${sinal('Na vez', 'sinal-vez')}` : ''}${x.classe ? `<small class="sv-classe">${esc(x.classe)}</small>` : ''}</span>
       ${vida(x)}${etiquetas(x)}
     </li>`;
 }
