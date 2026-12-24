@@ -29,6 +29,7 @@ export function ladoDe(x) {
   return p ? p[2] : ladoDoTamanho(x.ed?.tamanho || (x.srd && M.monstros?.find((m) => m.id === x.srd)?.tam));
 }
 const foto = (x) => (x.tipo === 'pj' && pjPorUid(x.ref)?.foto) || '';
+const cor = (x) => (x.tipo === 'pj' && pjPorUid(x.ref)?.cor) || '';
 
 function vazio() {
   return `
@@ -89,7 +90,7 @@ export function cartaoMapa(vez, sel) {
   tirarSemDono(mapa, lista);
   if (!M.monstros && lista.some((x) => x.srd)) carregarMonstros(); // o tamanho das peças vem de lá
   const op = {
-    url: imagemAberta(mapa.fundo, redesenhar)?.url || '', foto, zoom: est.zoom, vez: vez?.uid || '', sel: M.area || sel?.uid === vez?.uid ? '' : sel?.uid || '', marcados: M.area,
+    url: imagemAberta(mapa.fundo, redesenhar)?.url || '', foto, cor, zoom: est.zoom, vez: vez?.uid || '', sel: M.area || sel?.uid === vez?.uid ? '' : sel?.uid || '', marcados: M.area,
     modo: M.area ? 'circulo' : est.ferramenta === 'desenhar' && lapis.forma === 'borracha' ? 'borracha' : est.ferramenta,
   };
   const foraDoMapa = lista.filter((x) => !mapa.pecas[x.uid]);

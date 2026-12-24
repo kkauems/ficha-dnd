@@ -1,5 +1,6 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
 import { normalizarForma } from './nucleo/forma.js';
+import { lerCor } from './nucleo/cor.js';
 import { fichaNova, novaClasse, novoUid, CLASSES, RACAS, ATRIBUTOS } from './regras.js';
 import { ehProprio, normalizarLista } from './proprio/formato.js';
 import { conteudoDaFicha } from './proprio/usados.js';
@@ -79,6 +80,7 @@ export function normalizar(dadosBrutos) {
   const dados = migrarV1(limparIds(dadosBrutos));
   const ficha = mesclar(fichaNova(), dados);
   ficha.versao = fichaNova().versao;
+  ficha.cor = lerCor(ficha.cor);
   if (!ficha.id || typeof ficha.id !== 'string') ficha.id = novoId();
   ficha.classes = (ficha.classes.length ? ficha.classes : [novaClasse()])
     .map((c) => mesclar(novaClasse(c.classe), c));

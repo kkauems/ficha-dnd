@@ -3,7 +3,7 @@
 import { M, esc } from './estado.js';
 import { pjNovo } from './dados.js';
 
-const DO_CARTAO = ['classe', 'ca', 'perc', 'intu', 'inv', 'cd'];
+const DO_CARTAO = ['classe', 'ca', 'perc', 'intu', 'inv', 'cd', 'cor'];
 const mesmo = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const cartaoDe = (ligacoes, conta) => M.camp.pjs.find((x) => x.uid === ligacoes[conta]);
 

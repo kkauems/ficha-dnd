@@ -3,11 +3,12 @@
 
 import { caminhoNevoa, coberto } from './regras.js';
 import { htmlDesenho } from './desenhos.js';
+import { corHex } from '../nucleo/cor.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Peça de um combatente; `p` = [x, y, lado], ou null para a bandeja de quem está fora do mapa. */
-export function htmlPeca(x, p, { leitura = false, vez = '', sel = '', marcados = null, foto = () => '', mapa = null } = {}) {
+export function htmlPeca(x, p, { leitura = false, vez = '', sel = '', marcados = null, foto = () => '', cor = (c) => c.cor, mapa = null } = {}) {
   const nome = (x.nome || '?').trim();
   const numero = x.tipo === 'mon' ? nome.match(/ (\d+)$/)?.[1] : '';
   const src = foto(x);
@@ -22,14 +23,16 @@ export function htmlPeca(x, p, { leitura = false, vez = '', sel = '', marcados =
     <span class="mapa-rosto">${src ? `<img src="${esc(src)}" alt="" draggable="false">` : `${esc([...nome][0]?.toUpperCase())}${numero ? `<small>${numero}</small>` : ''}`}</span>
     ${!leitura && x.tipo === 'mon' && x.pvMax && !caido ? `<i class="mapa-pv ${x.pv <= x.pvMax / 2 ? 'meio' : ''}"><b style="width:${Math.round((x.pv / x.pvMax) * 100)}%"></b></i>` : ''}
     <em>${esc(nome)}</em>`;
-  const lugar = p ? `style="--x:${p[0]};--y:${p[1]};--l:${p[2]}"` : '';
+  const aro = x.tipo === 'pj' ? corHex(cor(x)) : '';
+  const estilo = [p && `--x:${p[0]};--y:${p[1]};--l:${p[2]}`, aro && `--cor-pj:${aro}`].filter(Boolean).join(';');
+  const lugar = estilo ? `style="${estilo}"` : '';
   if (leitura) return `<span class="${classes}" ${lugar} role="img" aria-label="${esc(detalhe)}">${dentro}</span>`;
   return `<button type="button" class="${classes}" data-m="${marcados && x.tipo === 'mon' ? 'area-marcar' : 'painel'}" data-uid="${esc(x.uid)}" ${lugar} aria-label="${esc(detalhe)}">${dentro}</button>`;
 }
 
 /**
  * O mapa inteiro. combatentes: [{uid, tipo: 'pj'|'mon', nome, pv?, pvMax?, oculto?}].
- * Opções: leitura (tela do jogador: sem botões, sem PV, névoa opaca), url (imagem de fundo), foto(x) → data URL,
+ * Opções: leitura (tela do jogador: sem botões, sem PV, névoa opaca), url (imagem de fundo), foto(x) → data URL, cor(x) → cor do personagem,
  * vez e sel (uids), alcance (casas [x, y] em destaque: até onde o jogador pode andar), marcados (Set do dano em área), modo e zoom (mestre).
  */
 export function htmlMapa(mapa, combatentes, op = {}) {
