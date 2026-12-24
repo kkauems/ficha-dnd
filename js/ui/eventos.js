@@ -61,14 +61,6 @@ medirTopo();
 // Os botões flutuantes saem do caminho: somem ao rolar para baixo e no fim da página,
 // e voltam assim que a pessoa rola para cima.
 let rolagemAnterior = window.scrollY;
-// No celular, busca e nota ficam atrás do botão "mais", para tapar menos a tela.
-const abrirMais = (sim) => {
-  document.body.classList.toggle('fabs-abertos', sim);
-  $('#chip-mais')?.setAttribute('aria-expanded', String(sim));
-};
-document.addEventListener('click', (ev) => {
-  abrirMais(Boolean(ev.target.closest?.('#chip-mais')) && !document.body.classList.contains('fabs-abertos'));
-});
 let fabsEscondidos = false;
 const fabNoFim = () => {
   const y = window.scrollY;
@@ -79,8 +71,6 @@ const fabNoFim = () => {
   if (Math.abs(y - rolagemAnterior) > 6) rolagemAnterior = y;
   const esconder = (fim && rola) || fabsEscondidos;
   $('#chip-dados')?.classList.toggle('no-fim', esconder);
-  $('#chip-mais')?.classList.toggle('no-fim', esconder);
-  if (esconder) abrirMais(false);
   $('#chip-busca')?.classList.toggle('no-fim', esconder);
   $('#chip-nota')?.classList.toggle('no-fim', esconder);
 };

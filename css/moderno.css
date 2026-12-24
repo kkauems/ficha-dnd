@@ -107,3 +107,22 @@ details[open]::details-content { block-size: auto; }
 /* Vida dentro do cartão de defesa; no computador ela já está na coluna de estado. */
 .pv-config { margin-bottom: var(--e-3); }
 @media (min-width: 1024px) { .pv-config { display: none; } }
+
+/* Nada encosta (design system): 8 px entre controles e textos, 12 px entre blocos do cartão. */
+.forma-selvagem.ativa > :not(h2) + * { margin-top: var(--e-3); margin-bottom: 0; }
+:is(input, select, textarea, .campo, .botao, .botoes, .tags, .classe-topo, label.mini) + .dica,
+.dica + .comp-atrs, .tags + .botao, .tags + .lista-magias, .tags + .campo { margin-top: var(--e-2); }
+.tags + .botao.pequeno, .campo + .botao, .marcador + .botao, .campo + .marcador, .botoes + .dica { margin-top: var(--e-2); }
+.mesa-inspiracao { margin-top: var(--e-3); }
+.atributo { gap: var(--e-1); }
+.atributos { margin-bottom: 26px; }
+li > .botao + .botao { margin-left: var(--e-1); }
+
+.grade-2 + .dica, .grade-3 + .dica, .campo + .dica { margin-top: var(--e-2); }
+.li > .botao + .botao, li > .botao + .botao { margin-block: var(--e-1); }
+/* Botão de largura total depois de campo, marcador ou lista, e texto depois de lista. */
+:is(textarea, input, select, .campo, .marcador, label) + .botao.largo { margin-top: var(--e-2); }
+.lista-magias + .dica { margin-top: var(--e-2); }
+li.sel-item .botao + .botao, .opcoes-origem .botao + .botao { margin-top: var(--e-1); }
+.lista-simples li > .botao:only-child { margin-block: var(--e-1); }
+.cartao > :not(h2) + .dica { margin-top: var(--e-2); }
