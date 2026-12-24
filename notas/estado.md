@@ -335,3 +335,10 @@ Conferir com o livro (Van Richten): tradução oficial dos nomes.
 
 ## Link de leitura automático (24/12/2026)
 - O link se atualiza sozinho cerca de 1 minuto depois da última mudança (no máximo 5 min de edição contínua) e ao ir para o fundo; o que ficar sem enviar sai na próxima abertura (js/personagens/link-auto.js). São 2 gravações por envio, só se o que vai no link mudou. O firestore.rules não mudou. Teste: testes/link-auto.test.js; falta conferir no Firebase de verdade.
+
+## Guia do Aventureiro Astral (pedido em 24/12/2026)
+Só o Astral Adventurer's Guide da caixa Spelljammer. `"fonte":"Guia do Aventureiro Astral"` (nome em português do app, não oficial). Regra do texto igual à do Tasha.
+- Etapa A1 (24/12/2026): livro ligável; magias Bolha de Ar e Criar Timão de Spelljamming (data/magias-aag.json); Timão de Spelljamming e Planetário do Espaço Selvagem (data/itens-aag.json); antecedentes Errante Astral e Nascido no Espaço Selvagem no guia de criação (campo `talento`, que entra sozinho). Teste: testes/astral.test.js.
+- Faltam: A2 mestre (naves e viagem); A3 as 6 raças, com a regra +2/+1 ou +1+1+1 (`livre`) da tarefa do Monsters of the Multiverse.
+
+Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com).

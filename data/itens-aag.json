@@ -1,0 +1,4 @@
+[
+{"id":"aag-timao-spelljamming","nome":"Timão de Spelljamming","en":"Spelljamming Helm","fonte":"Guia do Aventureiro Astral","tipo":"Item maravilhoso","sintonia":true,"quem":"conjurador","resumo":"Cadeira que move uma nave de 1 tonelada ou mais. Longe de qualquer coisa desse porte (1,5 km), no espaço, percorre 160 milhões de km em 24 h; perto, anda no deslocamento da nave.","raridade":"Raro","bonus":{}},
+{"id":"aag-planetario-selvagem","nome":"Planetário do Espaço Selvagem","en":"Wildspace Orrery","fonte":"Guia do Aventureiro Astral","tipo":"Item maravilhoso","sintonia":false,"resumo":"Dentro de um sistema do Espaço Selvagem, projeta no ar os sóis, planetas, luas e cometas dele e marca onde o próprio planetário está.","raridade":"Incomum","bonus":{}}
+]
