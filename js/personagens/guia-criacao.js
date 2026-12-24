@@ -8,6 +8,7 @@ import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '.
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
+import { adicionarTalento } from '../nucleo/talentos.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, listaDeMagias, conjuracaoDe, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
 import { toast, confirmar } from '../interface.js';
@@ -27,7 +28,7 @@ let dados = []; // data/guia-criacao.json: classes (perícias, equipamento) e an
 let g = null; // { passo, nome, racaId, classe, atr: {id: valor|''}, extras: [ids] }
 
 const dadosClasse = () => dados.find((d) => d.tipo === 'classe' && d.id === g.classe);
-const antecedentes = () => dados.filter((d) => d.tipo === 'antecedente');
+const antecedentes = () => filtrarFontes(dados.filter((d) => d.tipo === 'antecedente'));
 const dadosAnt = () => antecedentes().find((a) => a.nome === g.antecedente);
 const infoAnt = () => { const a = dadosAnt(); return a ? `${a.ferramentas ? ` <b>Ferramentas:</b> ${esc(a.ferramentas)}.` : ''}${a.idiomas ? ` <b>Idiomas:</b> ${a.idiomas} à escolha.` : ''}` : ''; };
 const caracAnt = () => { const c = dadosAnt()?.caracteristica; return c ? `<p class="dica"><b>${esc(c[0])}:</b> ${esc(c[1])}</p>` : ''; };
@@ -241,6 +242,7 @@ function terminar() {
   ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])), g.subclasse);
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
+  if (ant?.talento) adicionarTalento(ficha, ant.talento); // depois dos PV: o Vigoroso soma em cima deles
   salvarAgora(ficha);
   desenhar();
   irPara('ficha');

@@ -25,7 +25,7 @@ beforeEach(() => {
 test('os 47 itens do livro, com dados completos', () => {
   assert.equal(new Set(TCE.map((i) => i.en)).size, 47);
   assert.equal(new Set(ITENS_MAGICOS.map((i) => i.id)).size, ITENS_MAGICOS.length);
-  assert.equal(ITENS_MAGICOS.length, ITENS_COMUNS.length + TCE.length);
+  assert.equal(ITENS_MAGICOS.length, ITENS_COMUNS.length + TCE.length + ITENS_MAGICOS.filter((i) => i.fonte === 'Guia do Aventureiro Astral').length);
   for (const i of TCE) {
     assert.ok(i.nome && i.tipo && i.resumo && RARIDADES.includes(i.raridade), i.id);
     assert.ok(!/[{}]|\+N/.test(i.resumo + i.nome), i.id);
