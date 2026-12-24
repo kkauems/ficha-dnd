@@ -1,4 +1,4 @@
-// Janelas do mestre para pedir um teste e para mandar dano, cura ou PV temporários a quem está na
+// Janelas do mestre para pedir um teste ou um descanso e para mandar dano, cura ou PV temporários a quem está na
 // sessão ao vivo. O envio e o campo rápido na ficha do personagem ficam em ao-vivo-pedidos.js.
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { toast } from '../interface.js';
@@ -35,6 +35,19 @@ function abrirTeste() {
   });
 }
 
+const quemVai = () => `<div class="tags" role="group" aria-label="Quem descansa">${pessoas().map((p) => `<button type="button" class="tag todas" data-m="vivo-quem" data-conta="${esc(p.conta)}" aria-pressed="true">${esc(p.nome)}</button>`).join('')}</div>`;
+function abrirDescanso() {
+  const chip = (v, nome) => `<button type="button" class="tag todas" data-m="vivo-quanto" data-v="${v}" aria-pressed="${v === 'curto'}">${nome}</button>`;
+  abrirFolha({
+    tipo: 'texto', titulo: 'Pedir um descanso', curta: true,
+    html: `
+      ${quemVai()}
+      <div class="tags m-espaco" role="group" aria-label="Qual descanso" id="vp-desc">${chip('curto', 'Descanso curto')}${chip('longo', 'Descanso longo')}</div>
+      <button type="button" class="botao largo destaque m-espaco" data-m="vivo-mandar-descanso">Pedir</button>
+      <p class="dica abaixo">O longo entra direto na ficha; no curto, cada um escolhe os dados de vida. Dá para desfazer na lista.</p>`,
+  });
+}
+
 /** quanto: Map conta → 'tudo' | 'metade' de quem já vem marcado. */
 function abrirPv(quanto = new Map(), qtd = '') {
   const chip = (conta, v, nome) => `<button type="button" class="tag todas" data-m="vivo-quanto" data-v="${v}" aria-pressed="${(quanto.get(conta) || '') === v}">${nome}</button>`;
@@ -57,6 +70,16 @@ const marcar = (alvo) => $$('.tag', alvo.parentElement).forEach((b) => b.setAttr
 const alguem = () => { if (pessoas().length) return true; toast('Ninguém entrou na sessão ainda.', 'aviso'); return false; };
 
 acao('vivo-pedir', () => { if (alguem()) abrirTeste(); });
+acao('vivo-descanso', () => { if (alguem()) abrirDescanso(); });
+acao('vivo-mandar-descanso', () => {
+  const contas = new Set($$('[data-m="vivo-quem"][aria-pressed="true"]').map((b) => b.dataset.conta));
+  const para = pessoas().filter((p) => contas.has(p.conta));
+  if (!para.length) return toast('Escolha quem descansa.', 'aviso');
+  const base = { tipo: 'desc', longo: $('#vp-desc [aria-pressed="true"]')?.dataset.v === 'longo' };
+  fecharFolha();
+  pedir(para, base);
+  return toast(`Mandado a ${listar(para.map((p) => p.nome))}: ${fraseDoPedido(base)}`, 'sucesso');
+});
 acao('vivo-quem', (alvo) => alvo.setAttribute('aria-pressed', String(alvo.getAttribute('aria-pressed') !== 'true')));
 acao('vivo-quanto', marcar);
 acao('vivo-pv', (alvo) => {

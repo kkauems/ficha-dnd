@@ -92,6 +92,7 @@ export function cartaoRolagens() {
       <div class="botoes">
         <button type="button" class="botao" data-m="vivo-pedir">Pedir teste</button>
         <button type="button" class="botao" data-m="vivo-pv">Dano ou cura</button>
+        <button type="button" class="botao" data-m="vivo-descanso">Descanso</button>
         <button type="button" class="botao" data-m="vivo-entregar">Entregar</button>
         <button type="button" class="botao" data-m="vivo-pista">Mostrar pista</button>
       </div>

@@ -1,4 +1,4 @@
-// Pedidos aos jogadores na sessão ao vivo (teste, dano, cura, PV temporários, entregas) e as cartas e pistas
+// Pedidos aos jogadores na sessão ao vivo (teste, dano, cura, PV temporários, entregas, descanso) e as cartas e pistas
 // mostradas. Guarda o que foi mandado, manda a cada um só o dele e anota as respostas. A CD fica aqui: quem compara é
 // o aparelho do mestre. As janelas ficam em pedidos-folha.js e entregas-folha.js; a lista, em ao-vivo-rolagens.js.
 import { CONDICOES } from '../regras.js';
@@ -49,6 +49,8 @@ function anotarPedido(para, base) {
   if (base.tipo === 'cond') {
     const nome = CONDICOES.find((c) => c.id === base.cond)?.nome || base.cond;
     anotar({ a: para.map((x) => x.nome).join(', '), r: `${base.on ? 'Condição' : 'Saiu a condição'}: ${nome}` });
+  } else if (base.tipo === 'desc') {
+    anotar({ a: para.map((x) => x.nome).join(', '), r: fraseDoPedido(base) });
   } else if (base.tipo === 'dano' || base.tipo === 'cura') {
     for (const x of para) anotar({ a: x.nome, r: `${base.tipo === 'cura' ? 'Curou' : 'Dano'}: ${x.qtd ?? base.qtd}` });
   }
