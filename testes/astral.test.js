@@ -9,6 +9,9 @@ import { readFileSync } from 'node:fs';
 const { LIVROS, ASTRAL, ligarLivro, filtrarFontes } = await import('../js/nucleo/fontes.js');
 const { MAGIAS, naLista } = await import('../js/nucleo/catalogo.js');
 const { ITENS_MAGICOS } = await import('../js/dados/referencia-mestre.js');
+const { RACAS } = await import('../js/regras.js');
+const { HABILIDADES } = await import('../js/dados/carregar.js');
+const { calcularCA } = await import('../js/personagens/guia-extras.js');
 const { talentoPorId } = await import('../js/nucleo/talentos.js');
 const ants = JSON.parse(readFileSync(new URL('../data/guia-criacao.json', import.meta.url), 'utf8'))
   .filter((d) => d.fonte === ASTRAL);
@@ -36,4 +39,15 @@ test('16 naves com os números completos e as regras de viagem', () => {
   for (const n of naves) for (const k of ['nome', 'ca', 'pv', 'limiar', 'voo', 'tripulacao', 'carga', 'tamanho', 'custo', 'armas']) assert.ok(n[k], `${n.id} ${k}`);
   assert.equal(naves.find((n) => n.id === 'libelula').voo, '21 m (12,8 km/h)');
   assert.equal(tudo.filter((x) => x.grupo === 'viagem').length, 5);
+});
+
+test('6 raças com bônus livre e traços registrados; Autognomo e Thri-kreen têm CA 13 sem armadura', () => {
+  const racas = RACAS.filter((r) => r.fonte === ASTRAL);
+  assert.equal(racas.length, 6);
+  for (const r of racas) {
+    assert.ok(r.livre && r.escolha === 2, r.id);
+    for (const t of r.tracos) assert.ok(HABILIDADES[t], `${r.id}: ${t}`);
+  }
+  assert.equal(calcularCA('mago', [], { des: 2 }, '', 13), 15);
+  assert.equal(calcularCA('mago', [], { des: 2 }), 12);
 });

@@ -345,11 +345,11 @@ Conferir com o livro (Van Richten): tradução oficial dos nomes; se o Renascido
 Só o Astral Adventurer's Guide da caixa Spelljammer. `"fonte":"Guia do Aventureiro Astral"` (nome em português do app, não oficial). Regra do texto igual à do Tasha.
 - Etapa A1 (24/12/2026): livro ligável; magias Bolha de Ar e Criar Timão de Spelljamming (data/magias-aag.json); Timão de Spelljamming e Planetário do Espaço Selvagem (data/itens-aag.json); antecedentes Errante Astral e Nascido no Espaço Selvagem no guia de criação (campo `talento`, que entra sozinho). Teste: testes/astral.test.js.
 - A2 (24/12/2026): cartões Naves (16) e Viagem no espaço nas Tabelas do mestre (data/mestre-aag.json, js/mestre/referencia-astral.js), também na busca.
-- Falta: A3 as 6 raças, com a regra +2/+1 ou +1+1+1 (`livre`) da tarefa do Monsters of the Multiverse.
+- A3 (24/12/2026): Elfo Astral, Autognomo, Giff, Hadozee, Plasmoide e Thri-kreen em data/racas-livros.json (`livre`; `caBase` 13 entra na CA do guia de criação). Na ficha já pronta a CA não muda sozinha.
 
 Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com).
 ## Guia de Volo e Monstros do Multiverso (24/12/2026)
 - Etapa V1 (raças): 15 do Volo (ids `volo-`) e 33 do Multiverso (ids `mpm-`) em data/racas-livros.json, somadas a RACAS. Raça com `livre: true`: +2/+1 ou +1 em três (js/nucleo/origem.js `parcelasNaFicha`, `trocarModoLivre`; o modo vem do tamanho de `racaBonusEm.em`). `substitui: [ids]` esconde a versão antiga enquanto o livro da nova está ligado (`filtrarFontes`). Traços e usos em data/habilidades.json (nome com "(Volo)" ou "(Multiverso)" quando a regra muda). Harengon soma a proficiência na iniciativa. Armas naturais, CA natural e magias de raça são só texto. Teste: testes/racas-multiverso.test.js.
 - Conferir com o livro (raças): nomes em português; Orc do Volo (usado sem a penalidade de INT, com Ameaçador, como na errata); Kobold do Volo sem a penalidade de FOR; Genasi do Multiverso (não foi possível conferir em fonte); idiomas das raças do Volo.
 
-Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com); números das naves (uma fonte para 13 das 16); dano e tripulação das armas de nave.
+Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com); números das naves (uma fonte para 13 das 16); dano e tripulação das armas de nave; traços das 6 raças (Elfo Astral conferido em outra fonte que não o wikidot).
