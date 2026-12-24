@@ -244,7 +244,7 @@ function terminar() {
     const nomes = new Set([...(dadosClasse()?.equip || []), ...(dadosAnt()?.equip || [])].map(([n]) => n.toLowerCase()));
     for (const w of ARMAS.filter((a) => nomes.has(a.nome.toLowerCase()))) ficha.ataques.push({ uid: novoUid(), ...ataqueDaArma(w) });
   }
-  ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])), g.subclasse);
+  ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])), g.subclasse, racaPorId(g.racaId)?.caBase);
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
   if (ant?.talento) adicionarTalento(ficha, ant.talento); // depois dos PV: o Vigoroso soma em cima deles
