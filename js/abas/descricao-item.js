@@ -2,6 +2,7 @@
 import { ficha } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { EQUIPAMENTO } from '../dados/equipamento.js';
 
 const busca = (nome) => `https://www.google.com/search?q=${encodeURIComponent(`${nome} D&D 5e`)}`;
 
@@ -15,9 +16,16 @@ function abrir(nome, texto, meta) {
   $('#info-magia').showModal();
 }
 
+/** A descrição da ficha; item posto antes de o catálogo ter resumo ganha o resumo junto. */
+export function descricaoItem(it) {
+  const resumo = EQUIPAMENTO.find((e) => e.nome === it.nome)?.resumo;
+  const sua = it.descricao || '';
+  return resumo && !sua.includes(resumo) ? [resumo, sua].filter(Boolean).join('\n') : sua;
+}
+
 registrar('info-item', (alvo) => {
   const it = ficha.inventario[Number(alvo.dataset.i)];
-  if (it) abrir(it.nome || 'Item', it.descricao, [`Quantidade ${it.qtd || 0}`, Number(it.peso) ? `${it.peso} kg` : ''].filter(Boolean).join(' · '));
+  if (it) abrir(it.nome || 'Item', descricaoItem(it), [`Quantidade ${it.qtd || 0}`, Number(it.peso) ? `${it.peso} kg` : ''].filter(Boolean).join(' · '));
 });
 registrar('info-ataque', (alvo) => {
   const a = ficha.ataques.find((x) => x.uid === alvo.dataset.uid);

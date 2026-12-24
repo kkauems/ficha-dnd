@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## Descrições do Livro do Jogador (24/12/2026)
+- Resumo próprio (PT e EN) nas 42 magias fora do SRD (data/livro.json, com componentes), nas características de classe e subclasse que faltavam (data/habilidades.json) e no equipamento de aventura (data/equipamento.json). Teste: testes/descricoes-livro.test.js.
+
 ## Revisão de lógica do jogador (24/12/2026)
 - Corrigidos: duplicar personagem; foto apagada e cópias repetidas na sincronização; backup de tudo com conteúdo excluído; texto `~1` no link; regras da Forma Selvagem (CA, deslocamento, FOR/DES/CON, desmaiar, desfazer do mestre); cura ao vivo sem modificador; teste contra a morte com exaustão e Bênção; bônus de uma vez; Auxílio em dobro; CON por talento; troca de raça e de primeira classe; dado do monge; crítico do Campeão; espaços no multiclasse; Armadura Arcana com escudo.
 - Falta (baixa prioridade): PDF do app não leva companheiros nem a forma; PV temporários de Agathys continuam após o efeito; nível total pode passar de 20; na sessão ao vivo os ataques da fera não têm botão "Alvo".
