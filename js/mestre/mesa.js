@@ -149,6 +149,12 @@ function cartaoNotas() {
     </section>`;
 }
 
+// O centro da Mesa em partes, para o mapa ficar à vista sem rolar. Sem escolha, o mapa quando há um.
+const PARTES = [['mapa', 'Mapa'], ['combatentes', 'Combatentes'], ['sessao', 'Sessão e notas']];
+const CH_PARTE = 'ficha-dnd:mesaParte';
+
+const parteDaMesa = () => sessionStorage.getItem(CH_PARTE) || (mapaAtual() ? 'mapa' : 'combatentes');
+
 function mesa() {
   const vez = daVez();
   const x = escolhido();
@@ -157,18 +163,20 @@ function mesa() {
   const temFicha = Boolean(doGrupo || x);
   const mapa = mapaAtual(); // com mapa, ele vem antes dos cartões; sem, o convite para criar vem depois
   const fixo = `${cartaoAcoes()}${htmlArea()}`.trim(); // fica à vista enquanto a coluna rola
+  const parte = parteDaMesa();
+  const bloco = (id, html) => `<div class="mm-parte ${id}" id="mm-${id}" role="tabpanel" ${parte === id ? '' : 'hidden'}>${html}</div>`;
   // Coluna sem nada para mostrar não ocupa lugar.
   return `
-    <div class="mm ${mapaAmplo() ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'}">
+    <div class="mm ${mapaAmplo() ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'} ${parte === 'mapa' ? 'no-mapa' : ''}">
       ${temOrdem ? colunaOrdem(vez) : ''}
       <div class="mm-centro" data-rola="centro">
         ${cartaoAgora()}
         ${fixo ? `<div class="mm-fixo">${fixo}</div>` : ''}
-        ${cartaoFeito()}
-        ${mapa ? cartaoMapa(vez, x) : ''}
-        ${cartaoGrade(vez, x)}
-        ${mapa ? '' : cartaoMapa(vez, x)}
-        <div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>
+        ${cartaoFeito().trim() ? `<div class="m-feito">${cartaoFeito()}</div>` : ""}
+        <div class="mm-partes" role="tablist" aria-label="Partes da mesa">${PARTES.map(([id, nome]) => `<button type="button" role="tab" data-m="mesa-parte" data-id="${id}" aria-selected="${parte === id}" aria-controls="mm-${id}">${nome}</button>`).join('')}</div>
+        ${bloco('mapa', cartaoMapa(vez, x))}
+        ${bloco('combatentes', cartaoGrade(vez, x))}
+        ${bloco('sessao', `<div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>`)}
       </div>
       ${temFicha ? `<section class="cartao mm-ficha" data-rola="ficha" aria-label="Ficha do combatente">
         <div class="mm-ficha-corpo">${doGrupo ? htmlPainelDoGrupo(doGrupo) : `${htmlPainel(x)}${htmlNoMapa(x)}`}</div>
@@ -181,8 +189,8 @@ function topo() {
   const cb = M.camp.combate;
   if (!cb.lista.length) return '';
   const vez = daVez();
-  // Na Mesa, o cartão do alto já tem o botão de começar; nas outras abas ele fica aqui.
-  if (!vez) return M.aba === 'combate' ? '' : '<button type="button" class="botao destaque" data-m="comecar">Começar combate <kbd>N</kbd></button>';
+  // Na Mesa, o cartão do alto já tem o botão de começar; nas outras abas, e na parte Mapa, ele fica aqui.
+  if (!vez) return M.aba === 'combate' && parteDaMesa() !== 'mapa' ? '' : '<button type="button" class="botao destaque" data-m="comecar">Começar combate <kbd>N</kbd></button>';
   return `
     <button type="button" class="mm-turno" data-m="ir-combate"><small>Rodada ${cb.rodada}, vez de</small><b>${esc(entradaDe(vez.uid).nome)}</b></button>
     <button type="button" class="botao" data-m="voltar-turno" aria-label="Voltar um turno">Voltar</button>
@@ -193,6 +201,7 @@ const noCelular = desenhos.combate;
 desenhos.combate = () => (M.larga ? mesa() : noCelular());
 desenhos.topo = topo;
 
+acao('mesa-parte', (alvo) => { sessionStorage.setItem(CH_PARTE, alvo.dataset.id); M.ctx.render(); });
 acao('ficha-pj', (alvo, uid) => { M.sel = `pj:${uid}`; M.ctx.render(); });
 acao('abrir-pj', (alvo, uid) => abrirRegistro('grupo', 'pj', uid));
 acao('abrir-sessao', (alvo, uid) => abrirRegistro('preparo', 'ses', uid));
