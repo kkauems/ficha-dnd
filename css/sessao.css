@@ -148,7 +148,7 @@ p.m-info { display: block; }
 /* ---------- ataque com alvo ---------- */
 .at-numero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--e-2); }
 .at-numero .campo { margin: 0; }
-.mv-acoes { border-color: var(--destaque); }
+.cartao.mv-acoes { display: block; border-color: var(--destaque); }
 .mv-acoes ul { list-style: none; margin: 0; padding: 0; }
 .mv-acao + .mv-acao { margin-top: var(--e-3); padding-top: var(--e-3); border-top: 1px solid var(--borda); }
 .mv-acao p { margin: 0; overflow-wrap: anywhere; }

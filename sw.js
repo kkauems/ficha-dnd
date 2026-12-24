@@ -23,7 +23,7 @@ const ARQUIVOS = {
   './css/proprio.css': 'dbaff568ca',
   './css/recursos.css': 'fe62fd9549',
   './css/rolagem-mesa.css': '51a42f5d0d',
-  './css/sessao.css': 'e9505f5059',
+  './css/sessao.css': '60f496076d',
   './css/topo-janelas.css': '74af73ef2d',
   './data/ajudantes.json': '0e91a20d13',
   './data/armadilhas.json': '8b99665c83',
