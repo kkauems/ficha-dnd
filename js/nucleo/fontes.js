@@ -35,6 +35,9 @@ export function ligarLivro(fonte, ligado) {
   try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch { /* sem espaço: segue como estava */ }
 }
 
+/** O item aparece? Vale se o livro dele (`fonte`) ou o outro em que também saiu (`tambem`) está ligado. */
+export const itemLigado = (x) => livroLigado(x.fonte) || Boolean(x.tambem && livroLigado(x.tambem));
+
 /**
  * Tira da lista os itens de livros desligados, mas mantém os ids em `manter` (o que a ficha já usa).
  * Um item com `substitui` (ids) é a versão revista de outros: enquanto o livro dele está ligado,

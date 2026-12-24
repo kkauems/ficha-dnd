@@ -745,7 +745,7 @@
 "Cascos (1d6)":["P", "", "Ataque desarmado com os cascos: 1d6 + FOR concussão."],
 "Constituição Equina":["P", "", "Conta como um tamanho maior para carregar; escalar custa 1,2 m por 30 cm."],
 "Afinidade Natural (1 perícia)":["M", "", "Proficiência em uma entre Adestrar Animais, Medicina, Natureza e Sobrevivência."],
-"Metamorfo":["A", "", "Muda aparência e voz (Médio ou Pequeno), sem mudar as estatísticas."],
+"Metamorfo (Changeling)":["A", "", "Muda aparência e voz (Médio ou Pequeno), sem mudar as estatísticas."],
 "Instintos Changeling (2 perícias)":["M", "", "Proficiência em duas entre Enganação, Intuição, Intimidação, Atuação e Persuasão."],
 "Dádiva dos Svirfneblin":["A", "l", "Nível 3 Disfarçar-se, nível 5 Não Detecção, uma vez cada (ou com espaço).", "1"],
 "Resistência Gnômica à Magia":["P", "", "Vantagem em resistências de INT, SAB e CAR contra magias."],

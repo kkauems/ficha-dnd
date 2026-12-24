@@ -5,7 +5,7 @@ import { CONDICOES, EXAUSTAO } from '../regras.js';
 import { SECOES } from '../guia.js';
 import { REGRAS_RESUMO, corpoRegra } from '../guia-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
-import { filtrarFontes, livroLigado, TASHA, ASTRAL, RICHTEN } from '../nucleo/fontes.js';
+import { filtrarFontes, itemLigado, livroLigado, TASHA, ASTRAL, RICHTEN } from '../nucleo/fontes.js';
 import { ARMADILHAS, ITENS_MAGICOS } from '../dados/referencia-mestre.js';
 import { CONVERSAS, PATRONOS, PERIGOS, REGIOES } from '../dados/mestre-tasha.js';
 import { M } from './estado.js';
@@ -36,7 +36,7 @@ export function indiceBusca() {
   }
   for (const d of c.diario) add('Diário', d.titulo || 'Sessão', [d.resumo, ...d.fatos.map((f) => f.texto), d.tesouros], () => abrirRegistro('diario', 'dia', d.uid));
 
-  for (const m of M.monstros || []) add('Criaturas', m.nome, [`${m.proprio ? 'Próprio, ' : ''}CA ${m.ca}, PV ${m.pv}, ND ${fracao(m.nd)}, ${m.tipo}`], () => abrirFolha({ tipo: 'criatura', id: m.id, qtd: 1 }), m.en);
+  for (const m of (M.monstros || []).filter(itemLigado)) add('Criaturas', m.nome, [`${m.proprio ? 'Próprio, ' : ''}CA ${m.ca}, PV ${m.pv}, ND ${fracao(m.nd)}, ${m.tipo}`], () => abrirFolha({ tipo: 'criatura', id: m.id, qtd: 1 }), m.en);
   for (const x of CONDICOES) add('Condições', x.nome, [textoPuro(x.regra.join(' '))], () => M.ctx.abrirRegraCondicao(x.id));
   add('Condições', 'Exaustão', [EXAUSTAO.slice(1).join(' ')], () => M.ctx.abrirRegraCondicao());
   for (const r of REGRAS_RESUMO) add('Regras', r.titulo, [textoPuro(corpoRegra(r))], () => abrirFolha({ tipo: 'texto', titulo: r.titulo, html: corpoRegra(r) }));

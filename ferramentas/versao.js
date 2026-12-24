@@ -17,7 +17,7 @@ const SOB_DEMANDA = [
   'js/vendor/firebase-vivo.js', 'js/vendor/html2canvas.min.js', 'js/vendor/jspdf.umd.min.js',
   'js/vendor/pdf.min.js', 'js/vendor/pdf.worker.min.js', 'icons/icon-maskable-512.png',
   'data/idioma/en-conteudo.json', 'data/idioma/en-magias-srd.json',
-  'data/monstros-fichas-en.json', 'data/idioma/en-monstros.json', 'data/idioma/en-mestre.json', 'js/guia-en.js',
+  'data/monstros-fichas-en.json', 'data/monstros-fichas-livros-en.json', 'data/idioma/en-monstros.json', 'data/idioma/en-mestre.json', 'js/guia-en.js',
 ];
 
 function arquivosDoApp() {
