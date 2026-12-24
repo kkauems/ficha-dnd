@@ -5,7 +5,7 @@ import { colocar, distancia, metros, noCirculo, pintarNevoa } from '../mapa/regr
 import { $, M, combPorUid } from './estado.js';
 import { mudou } from './dados.js';
 import { marcarSo } from './area.js';
-import { formaDoArraste, novoTraco, seguirTraco, htmlDesenho, medida } from '../mapa/desenhos.js';
+import { formaDoArraste, novoTraco, seguirTraco, htmlDesenho, medida, lados } from '../mapa/desenhos.js';
 import { lapis, porDesenho, apagarDesenhos } from './mapa-desenho.js';
 import { mapaAtual, ferramenta, ladoDe, darZoom, zoomAtual, entrarNoMapa } from './mapa.js';
 
@@ -102,13 +102,13 @@ const mover = {
   },
   desenho(ev, p) {
     if (lapis.forma === 'livre') {
-      g.forma ||= novoTraco(lapis.cor, g.de);
+      g.forma ||= novoTraco(lapis.cor, g.de, lapis.largura.livre);
       seguirTraco(g.forma, p);
       return tracar(htmlDesenho(g.forma), '', p);
     }
-    g.forma = formaDoArraste(lapis.forma, lapis.cor, g.de, p);
-    const nome = { circulo: 'Raio de', quadrado: 'Lado de', cone: 'Cone de', linha: 'Linha de' }[lapis.forma];
-    tracar(htmlDesenho(g.forma), `${nome} ${metros(medida(g.forma))}`, p);
+    g.forma = formaDoArraste(lapis.forma, lapis.cor, g.de, p, lapis.largura[lapis.forma]);
+    const nome = { circulo: 'Raio de', quadrado: 'Lado de', retangulo: 'Retângulo de', cone: 'Cone de', linha: 'Linha de' }[lapis.forma];
+    tracar(htmlDesenho(g.forma), `${nome} ${lapis.forma === 'retangulo' ? lados(g.forma).map(metros).join(' × ') : metros(medida(g.forma))}`, p);
   },
   borracha: (ev) => marcarApagado(ev),
   fundo(ev) {

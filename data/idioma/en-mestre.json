@@ -1,4 +1,10 @@
 {
+"Retângulo": "Rectangle",
+"Largura": "Width",
+"Espessura": "Thickness",
+"Fina": "Thin",
+"Grossa": "Thick",
+"Retângulo de # m × # m": "# × # m rectangle",
 "Vantagem: # e #": "Advantage: # and #",
 "Desvantagem: # e #": "Disadvantage: # and #",
 "Combatentes": "Combatants",
