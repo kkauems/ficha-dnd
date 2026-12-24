@@ -88,6 +88,7 @@ export function normalizarCamp(c) {
       publicado: mapaDaMesa(cb.publicado === undefined ? cb.mapa : cb.publicado),
       quedas: (Array.isArray(cb.quedas) ? cb.quedas : []).map(txt), // personagens que caíram nesta luta
       derrotados: lista(cb.derrotados).map((x) => ({ nome: txt(x.nome), xp: Number(x.xp) || 0 })), // caídos já tirados da lista
+      movidos: lista(cb.movidos).map((m) => ({ uids: (Array.isArray(m.uids) ? m.uids : []).map(txt), depois: txt(m.depois), rodada: Math.max(0, Number(m.rodada) || 0) })).filter((m) => m.uids.length),
       lista: lista(cb.lista).map((x) => ({
         uid: txt(x.uid) || novoUid(), tipo: x.tipo === 'pj' ? 'pj' : 'mon', ref: txt(x.ref), srd: txt(x.srd), nome: txt(x.nome),
         ini: x.ini === '' || x.ini == null || !Number.isFinite(Number(x.ini)) ? '' : Number(x.ini),

@@ -2,6 +2,9 @@
 
 Atualizado em 23/12/2026.
 
+## Vez e ordem dos turnos (24/12/2026)
+- Na ficha do combatente (mestre): "Dar a vez agora" e "Agir depois de…", só nesta rodada ou em todas. A iniciativa não muda; as trocas ficam em `combate.movidos` (js/mestre/movimentos.js), aplicadas por `ordenados()`; tela e ações em js/mestre/ordem.js. Digitar iniciativa nova ou apagar as iniciativas desfaz as trocas. O que os jogadores recebem já vem na ordem trocada.
+
 ## Auditoria de 23/12/2026 (PR 127)
 - Lista de 51 falhas e melhorias (documento "Falhas e melhorias da Ficha D&D"; relatórios em /mnt/project-files/ficha-dnd/auditoria/). Corrigidas no PR 127, menos o item 44 (carregar o modo mestre só quando usado: refatoração grande, fica para depois) e o tamanho do código de sala do item 42.
 - As mudanças em firestore.rules (criar link de leitura e gravar na conta só com Google) só valem depois que o Kauê publicar as regras à mão.
