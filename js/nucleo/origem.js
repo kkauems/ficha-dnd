@@ -7,9 +7,22 @@
 const JA_SOMADA = '-';
 
 /** Bônus da raça, do maior para o menor: [{ valor, padrao }]; `padrao` vazio é à escolha do jogador. */
-export function parcelasDaRaca(r) {
+export function parcelasDaRaca(r, f) {
   const fixas = Object.entries(r.bonus).map(([atr, valor]) => ({ valor, padrao: atr })).sort((a, b) => b.valor - a.valor);
-  return [...fixas, ...Array.from({ length: r.escolha || 0 }, () => ({ valor: r.valorEscolha || 1, padrao: '' }))];
+  // Linhagens do Van Richten: +2 e +1 (`valores`), ou +1 em três atributos (`tres` na ficha).
+  const valores = r.valores && emTres(f, r) ? [1, 1, 1] : r.valores;
+  const livres = valores || Array.from({ length: r.escolha || 0 }, () => r.valorEscolha || 1);
+  return [...fixas, ...livres.map((valor) => ({ valor, padrao: '' }))];
+}
+
+export const emTres = (f, r) => Boolean(f?.racaBonusEm?.raca === r.id && f.racaBonusEm.tres);
+
+/** Troca entre "+2 e +1" e "+1 em três"; os atributos já somados voltam ao que eram. */
+export function dividirBonus(f, r, tres) {
+  if (!r.valores || emTres(f, r) === tres) return false;
+  tirarBonusDaRaca(f, r);
+  f.racaBonusEm = { raca: r.id, em: parcelasDaRaca(r, { racaBonusEm: { raca: r.id, tres } }).map(() => ''), ...(tres ? { tres } : {}) };
+  return true;
 }
 
 /** Dá para mudar os bônus de lugar? No Humano, cada atributo já recebe o seu. */
@@ -17,7 +30,7 @@ export const podeMoverBonus = (r) => Object.keys(r.bonus).length > 0 && Object.k
 
 /** Em que atributo cada parcela entra nesta ficha. */
 export function ondeEntram(f, r) {
-  const parcelas = parcelasDaRaca(r);
+  const parcelas = parcelasDaRaca(r, f);
   const guardado = f.racaBonusEm;
   if (guardado?.raca === r.id && guardado.em.length === parcelas.length) return guardado.em;
   const jaSomado = f.racaBonusAplicado === r.id;
@@ -38,7 +51,7 @@ function somar(f, parcelas, em, sinal) {
  * Se os bônus já estavam somados, corrige os atributos na hora.
  */
 export function moverBonus(f, r, k, atr) {
-  const parcelas = parcelasDaRaca(r);
+  const parcelas = parcelasDaRaca(r, f);
   const antes = ondeEntram(f, r);
   if (!parcelas[k] || antes[k] === atr) return false;
   const em = [...antes];
@@ -49,14 +62,14 @@ export function moverBonus(f, r, k, atr) {
     somar(f, parcelas, antes, -1);
     somar(f, parcelas, em, 1);
   }
-  f.racaBonusEm = { raca: r.id, em };
+  f.racaBonusEm = { raca: r.id, em, ...(emTres(f, r) ? { tres: true } : {}) };
   return true;
 }
 
 /** Desfaz a soma dos bônus da raça (ao trocar de raça). Devolve false se não estavam somados. */
 export function tirarBonusDaRaca(f, r) {
   if (f.racaBonusAplicado !== r.id) return false;
-  somar(f, parcelasDaRaca(r), ondeEntram(f, r), -1);
+  somar(f, parcelasDaRaca(r, f), ondeEntram(f, r), -1);
   f.racaBonusAplicado = '';
   delete f.racaBonusEm;
   return true;
@@ -66,8 +79,8 @@ export function tirarBonusDaRaca(f, r) {
 export function aplicarBonusDaRaca(f, r) {
   if (f.racaBonusAplicado === r.id || faltaEscolher(f, r)) return false;
   const em = ondeEntram(f, r);
-  somar(f, parcelasDaRaca(r), em, 1);
-  f.racaBonusEm = { raca: r.id, em };
+  somar(f, parcelasDaRaca(r, f), em, 1);
+  f.racaBonusEm = { raca: r.id, em, ...(emTres(f, r) ? { tres: true } : {}) };
   f.racaBonusAplicado = r.id;
   return true;
 }

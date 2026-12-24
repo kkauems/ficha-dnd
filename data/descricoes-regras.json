@@ -43,5 +43,10 @@
 "antecedente:Soldado":"Serviu num exército, milícia ou guarda e conhece a disciplina e a hierarquia militar. Reconhece patentes e costuma ser bem recebido por outros soldados. Bom para guerreiros e paladinos.",
 "antecedente:Espião":"Variante do Criminoso: viveu de reunir informações e segredos, para si ou para alguém. Mesmas perícias e contatos de um criminoso, com ar mais discreto.",
 "antecedente:Cavaleiro":"Variante do Nobre: pertence a uma ordem de cavalaria ou a uma família com tradição de armas, e tem servidores leais. Mesmas perícias do nobre.",
-"antecedente:Pirata":"Variante do Marinheiro: passou anos no mar vivendo de saque e contrabando, e deixou fama por onde passou. Mesmas perícias do marinheiro."
+"antecedente:Pirata":"Variante do Marinheiro: passou anos no mar vivendo de saque e contrabando, e deixou fama por onde passou. Mesmas perícias do marinheiro.",
+"raca:dhampir":"Meio vivo, meio vampiro, movido por uma fome estranha. Rápido, escala paredes e morde. Bom para corpo a corpo.",
+"raca:sangue-de-bruxa":"Marcado pela magia de uma bruxa feérica, com uma coroa viva e olhos incomuns. Tem magias próprias e um amuleto para se comunicar à distância.",
+"raca:renascido":"Alguém que voltou da morte, ou nunca esteve bem vivo, com lembranças quebradas. Muito difícil de derrubar.",
+"antecedente:Investigador":"Vive de desvendar mistérios e crimes, como detetive, curioso profissional ou caçador de explicações. Sabe onde procurar e a quem perguntar.",
+"antecedente:Atormentado":"Sobreviveu a algo horrível que ainda o persegue. O povo simples percebe isso e costuma ajudar. Bom para histórias de horror."
 }

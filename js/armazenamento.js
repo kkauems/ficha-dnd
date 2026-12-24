@@ -133,7 +133,7 @@ export function normalizar(dadosBrutos) {
       recarga: ['auto', 'curto', 'longo', 'nenhum'].includes(r.recarga) ? r.recarga : 'longo',
       descricao: String(r.descricao || ''), hab: String(r.hab || ''), ...(r.usos ? { usos: String(r.usos) } : {}),
     }));
-  ficha.racaBonusEm = { raca: String(ficha.racaBonusEm?.raca || ''), em: (Array.isArray(ficha.racaBonusEm?.em) ? ficha.racaBonusEm.em : []).map((x) => (x === '-' || ATRIBUTOS.some((a) => a.id === x) ? x : '')) };
+  ficha.racaBonusEm = { raca: String(ficha.racaBonusEm?.raca || ''), em: (Array.isArray(ficha.racaBonusEm?.em) ? ficha.racaBonusEm.em : []).map((x) => (x === '-' || ATRIBUTOS.some((a) => a.id === x) ? x : '')), ...(ficha.racaBonusEm?.tres ? { tres: true } : {}) };
   ficha.talentos = ficha.talentos
     .filter((x) => x && typeof x === 'object' && x.id)
     .map((x) => ({ uid: x.uid || novoUid(), id: String(x.id), atr: String(x.atr || ''), pericia: String(x.pericia || ''), nota: String(x.nota || ''), ...(Number(x.pv) ? { pv: Number(x.pv) } : {}), ...(x.ganhou === 0 ? { ganhou: 0 } : {}) }));

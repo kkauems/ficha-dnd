@@ -27,7 +27,7 @@ let dados = []; // data/guia-criacao.json: classes (perícias, equipamento) e an
 let g = null; // { passo, nome, racaId, classe, atr: {id: valor|''}, extras: [ids] }
 
 const dadosClasse = () => dados.find((d) => d.tipo === 'classe' && d.id === g.classe);
-const antecedentes = () => dados.filter((d) => d.tipo === 'antecedente');
+const antecedentes = () => filtrarFontes(dados.filter((d) => d.tipo === 'antecedente'), [g?.antecedente]);
 const dadosAnt = () => antecedentes().find((a) => a.nome === g.antecedente);
 const infoAnt = () => { const a = dadosAnt(); return a ? `${a.ferramentas ? ` <b>Ferramentas:</b> ${esc(a.ferramentas)}.` : ''}${a.idiomas ? ` <b>Idiomas:</b> ${a.idiomas} à escolha.` : ''}` : ''; };
 const caracAnt = () => { const c = dadosAnt()?.caracteristica; return c ? `<p class="dica"><b>${esc(c[0])}:</b> ${esc(c[1])}</p>` : ''; };
@@ -40,12 +40,14 @@ const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
 
 const classesLista = () => filtrarFontes(CLASSES).filter((c) => c.id !== 'outra');
 const racasLista = () => filtrarFontes(RACAS).filter((r) => r.id !== 'outra');
-const valorExtra = (r) => r?.valorEscolha || 1; // bônus à escolha: +1, ou +2 na Linhagem Personalizada
+// Bônus à escolha: +1, ou +2 na Linhagem Personalizada; nas linhagens do Van Richten, +2 no primeiro e +1 no segundo.
+const valorExtra = (r, i = 0) => r?.valores?.[i] || r?.valorEscolha || 1;
+const textoValores = (r) => (r.valores ? r.valores.map(comSinal).join(' e ') : `+${valorExtra(r)}`);
 
 function bonusRaca() {
   const r = racaPorId(g.racaId);
   const b = { ...(r?.bonus || {}) };
-  for (const a of g.extras) b[a] = (b[a] || 0) + valorExtra(r);
+  g.extras.forEach((a, i) => { b[a] = (b[a] || 0) + valorExtra(r, i); });
   return b;
 }
 const valorBase = (a) => (Number(g.atr[a]) || 10) + (bonusRaca()[a] || 0);
@@ -109,10 +111,10 @@ function htmlPasso() {
   }
   if (g.passo === 'raca') {
     const r = racaPorId(g.racaId);
-    const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} ${r.escolha > 1 ? 'atributos' : 'atributo'} para +${valorExtra(r)}:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
+    const extra = r?.escolha ? `<p class="dica">Escolha ${r.escolha} ${r.escolha > 1 ? 'atributos' : 'atributo'} para ${textoValores(r)}${r.valores ? ', nesta ordem' : ''}:</p><div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
     return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}${x.proprio ? ` ${seloProprio('Própria')}` : ''}</button>`).join('')}</div>
       <button type="button" class="link" data-acao="proprio-criar" data-cat="raca">Criar raça própria</button>
-      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? `${Object.keys(r.bonus).length ? ' e ' : ''}+${valorExtra(r)} em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
+      ${r ? `<div class="gc-info"><p>${esc(descricaoRegra('raca', r.id))}</p><p class="dica"><b>Atributos:</b> ${Object.entries(r.bonus).map(([a, v]) => `${comSinal(v)} ${a.toUpperCase()}`).join(', ')}${r.escolha ? `${Object.keys(r.bonus).length ? ' e ' : ''}${textoValores(r)} em ${r.escolha} à escolha` : ''}. <b>Deslocamento:</b> ${esc(r.desloc)}.</p><ul class="lista-simples">${r.tracos.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${extra}</div>` : ''}`;
   }
   if (g.passo === 'classe') {
     const c = classePorId(g.classe);
