@@ -6,13 +6,11 @@ Atualizado em 24/12/2026.
 - Druida 2+ transforma em besta do SRD ou própria (Mesa e Combate), com limites do LdJ 2014 (ND, voo, natação; Círculo da Lua e elementais). Dano e cura vão para a fera e o excesso passa ao druida; o mestre vê a transformação na sessão ao vivo. Teste: testes/forma.test.js.
 - Não feito: os testes e resistências da própria ficha não trocam sozinhos pelos valores da fera (usar os do cartão); aparições no PDF.
 
-<<<<<<< HEAD
 ## Vez e ordem dos turnos (24/12/2026)
 - Na ficha do combatente (mestre): "Dar a vez agora" e "Agir depois de…", só nesta rodada ou em todas. A iniciativa não muda; as trocas ficam em `combate.movidos` (js/mestre/movimentos.js), aplicadas por `ordenados()`; tela e ações em js/mestre/ordem.js. Digitar iniciativa nova ou apagar as iniciativas desfaz as trocas. O que os jogadores recebem já vem na ordem trocada.
 =======
 ## Desenhos no mapa (24/12/2026)
 Modo mestre (computador): Mapa › Desenhar (círculo, quadrado, cone, linha, livre, borracha; 6 cores). Ficam em `mapa.desenhos`, seguem o rascunho ("Mostrar aos jogadores") e aparecem na sessão ao vivo e na janela dos jogadores. Desenho todo na névoa não é enviado. Testes em testes/mapa-desenhos.test.js.
->>>>>>> origin/main
 
 ## Auditoria de 23/12/2026 (PR 127)
 - Lista de 51 falhas e melhorias (documento "Falhas e melhorias da Ficha D&D"; relatórios em /mnt/project-files/ficha-dnd/auditoria/). Corrigidas no PR 127, menos o item 44 (carregar o modo mestre só quando usado: refatoração grande, fica para depois) e o tamanho do código de sala do item 42.
@@ -284,6 +282,10 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Cartões do mestre no computador (23/12/2026)
 - Abas do mestre fora a Mesa usam as mesmas colunas da ficha (js/mestre/colunas-mestre.js): cartão fechado não deixa vão, e o primeiro cartão ocupa a largura toda.
 - No computador, o que se abre num cartão (ficha e mestre) vai para um painel lateral (js/ui/lateral.js), um por vez.
+
+## Layout do mestre no computador (24/12/2026)
+- Menu: Mesa, Grupo, Mundo, Preparar, Tabelas, Diário, Campanha.
+- Fora a Mesa: pilha à esquerda e o escolhido à direita (js/mestre/dividido.js). Mesa: partes Mapa, Combatentes, Sessão e notas. Fichas em gaveta à direita.
 
 ## “Mais” nos dois modos (24/12/2026)
 - A aba Campanha do mestre virou o grupo Mais: Campanha, Ajustes (`abaAjustesMestre`) e Guia rápido com os créditos. Acessibilidade saiu da Campanha e foi para Ajustes.

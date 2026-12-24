@@ -141,6 +141,9 @@ export const zoomAtual = () => est.zoom;
 
 /** Abre o cartão do mapa, se estiver recolhido, e leva a coluna do centro até ele. */
 export function mostrarMapa() {
+  // Na Mesa do computador o mapa é uma das partes do centro.
+  sessionStorage.setItem('ficha-dnd:mesaParte', 'mapa');
+  if (M.larga) M.ctx.render();
   const cartao = $('.mapa-cartao');
   if (!cartao) return;
   abrirCartaoDe(cartao.querySelector('h2'));
