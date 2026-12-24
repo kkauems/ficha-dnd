@@ -2697,5 +2697,11 @@
 "Bestas de ND até #, ou um elemental (gasta # usos). Dura até # h.": "Beasts up to CR #, or an elemental (costs # uses). Lasts up to # h.",
 "Bestas de ND até #/#, sem voo nem natação. Dura até # h.": "Beasts up to CR #/#, no flying or swimming speed. Lasts up to # h.",
 "Bestas de ND até #/#, sem voo. Dura até # h.": "Beasts up to CR #/#, no flying speed. Lasts up to # h.",
-"Forma Selvagem": "Wild Shape"
+"Forma Selvagem": "Wild Shape",
+"Favoritos": "Favorites",
+"Fixar favoritos aqui": "Pin favorites here",
+"Fixar": "Pin",
+"✓ Fixado": "✓ Pinned",
+"O que você fixar aparece no alto da Mesa.": "Whatever you pin shows at the top of the Table.",
+"Habilidades": "Abilities"
 }
