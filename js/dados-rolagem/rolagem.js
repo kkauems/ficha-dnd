@@ -48,13 +48,20 @@ function desvantagemPadrao(r) {
   return '';
 }
 
+let escolhido = ''; // vantagem ou desvantagem pedida ao segurar o botão do ataque
+/** Faz o que `fn` faz (tocar num botão de ataque) com a rolagem em vantagem ('van') ou desvantagem ('des'). */
+export function comModo(modo, fn) {
+  escolhido = modo;
+  try { fn(); } finally { escolhido = ''; }
+}
+
 export function abrirRolagem(r) {
   rolagem = { modo: 'normal', vezes: 1, ...r };
   if (rolagem.tipo === 'morte' && ficha.exaustao >= 3) Object.assign(rolagem, { modo: 'des', motivo: `Exaustão ${ficha.exaustao}: desvantagem em resistências.` });
   if (rolagem.tipo === 'd20' && !r.modo) {
-    const contra = [r.compUid ? '' : desvantagemPadrao(rolagem), r.doMestre === 'des' ? 'O mestre pediu com desvantagem.' : ''].filter(Boolean).join(' ');
+    const contra = [r.compUid ? '' : desvantagemPadrao(rolagem), r.doMestre === 'des' ? 'O mestre pediu com desvantagem.' : '', escolhido === 'des' ? 'Você escolheu desvantagem.' : ''].filter(Boolean).join(' ');
     const van = vantagemPorEfeito(rolagem);
-    const aFavor = [van?.texto, r.doMestre === 'van' ? 'O mestre pediu com vantagem.' : ''].filter(Boolean).join(' ');
+    const aFavor = [van?.texto, r.doMestre === 'van' ? 'O mestre pediu com vantagem.' : '', escolhido === 'van' ? 'Você escolheu vantagem.' : ''].filter(Boolean).join(' ');
     if (contra && aFavor) rolagem.motivo = `${contra} ${aFavor} Vantagem e desvantagem se anulam.`;
     else if (contra) { rolagem.modo = 'des'; rolagem.motivo = contra; }
     else if (aFavor) { rolagem.modo = 'van'; rolagem.motivo = aFavor; rolagem.vantEf = van?.uid; }

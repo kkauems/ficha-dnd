@@ -5,6 +5,8 @@ Atualizado em 24/12/2026.
 ## Revisão de lógica do jogador (24/12/2026)
 - Corrigidos: duplicar personagem; foto apagada e cópias repetidas na sincronização; backup de tudo com conteúdo excluído; texto `~1` no link; regras da Forma Selvagem (CA, deslocamento, FOR/DES/CON, desmaiar, desfazer do mestre); cura ao vivo sem modificador; teste contra a morte com exaustão e Bênção; bônus de uma vez; Auxílio em dobro; CON por talento; troca de raça e de primeira classe; dado do monge; crítico do Campeão; espaços no multiclasse; Armadura Arcana com escudo.
 - Falta (baixa prioridade): Afinidade Elemental soma em cada raio do Raio Ardente; PDF do app não leva companheiros nem a forma; PV temporários de Agathys continuam após o efeito; nível total pode passar de 20; na sessão ao vivo os ataques da fera não têm botão "Alvo".
+## Gestos (24/12/2026)
+- Deslizar de lado passa pelas sub-abas (e de um grupo para o outro), na ficha e no mestre. Segurar um ataque (ou botão direito) escolhe vantagem ou desvantagem. js/ui/gestos-abas.js; contas em gestos-abas-contas.js. O que rola ou arrasta de lado entra em `SEM_DESLIZE`.
 
 ## Favoritos na Mesa (24/12/2026)
 - Cartão no alto da Mesa com o que a pessoa fixar (`ficha.favoritos`, chaves "tipo:id"; js/nucleo/favoritos.js e js/abas/mesa-favoritos.js). Teste: testes/favoritos.test.js.
