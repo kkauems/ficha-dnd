@@ -48,7 +48,7 @@ function cartaoLivros() {
   return `
     <section class="cartao">
       <h2>Livros</h2>
-      <p class="dica">O Livro do Jogador está sempre ligado. Desligue um livro que a sua mesa não usa para tirar as subclasses, magias e opções dele das listas. O que a ficha já tem continua nela.</p>
+      <p class="dica">O Livro do Jogador está sempre ligado. Desligue um livro que a sua mesa não usa para tirar as subclasses, magias e opções dele das listas. O que a ficha já tem continua nela. Com Monstros do Multiverso ligado, a versão dele das raças entra no lugar da do Guia de Volo.</p>
       ${LIVROS.map((l, i) => `<label class="marcador"><input type="checkbox" id="livro-${i}" ${livroLigado(l.fonte) ? 'checked' : ''}><span>${esc(l.nome)}</span></label>`).join('')}
     </section>`;
 }
