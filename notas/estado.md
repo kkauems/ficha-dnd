@@ -284,3 +284,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Cartões do mestre no computador (23/12/2026)
 - Abas do mestre fora a Mesa usam as mesmas colunas da ficha (js/mestre/colunas-mestre.js): cartão fechado não deixa vão, e o primeiro cartão ocupa a largura toda.
 - No computador, o que se abre num cartão (ficha e mestre) vai para um painel lateral (js/ui/lateral.js), um por vez.
+
+## “Mais” nos dois modos (24/12/2026)
+- A aba Campanha do mestre virou o grupo Mais: Campanha, Ajustes (`abaAjustesMestre`) e Guia rápido com os créditos. Acessibilidade saiu da Campanha e foi para Ajustes.
+- Ficaram só na ficha: exportar ficha, compartilhar, imprimir, links importantes e o endereço da descrição das magias (guardados no personagem).

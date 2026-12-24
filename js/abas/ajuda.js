@@ -6,6 +6,17 @@ import { LINK_MAGIA_PADRAO, linkMagia } from '../magias/seletor.js';
 
 const urlSegura = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
 
+export function cartaoCreditos() {
+  return `
+    <section class="cartao">
+      <h2>Créditos</h2>
+      <p class="dica">Esta ficha usa material do System Reference Document 5.1 (“SRD 5.1”) da Wizards of the Coast LLC, disponível em
+        <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a>,
+        sob a licença <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC-BY-4.0</a>.
+        Dados obtidos via 5e-bits/5e-database. Nomes traduzidos para o português por esta ficha; podem diferir da tradução oficial.</p>
+    </section>`;
+}
+
 export function abaAjuda() {
   const links = ficha.ajuda.links.map((l, i) => {
     const url = urlSegura(l.url);
@@ -42,11 +53,5 @@ export function abaAjuda() {
       <p class="dica abaixo">Teste: <a href="${esc(linkMagia('Bola de Fogo', 'Fireball'))}" target="_blank" rel="noopener">Bola de Fogo ↗</a></p>
     </section>
 
-    <section class="cartao">
-      <h2>Créditos</h2>
-      <p class="dica">Esta ficha usa material do System Reference Document 5.1 (“SRD 5.1”) da Wizards of the Coast LLC, disponível em
-        <a href="https://dnd.wizards.com/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a>,
-        sob a licença <a href="https://creativecommons.org/licenses/by/4.0/legalcode" target="_blank" rel="noopener">CC-BY-4.0</a>.
-        Dados obtidos via 5e-bits/5e-database. Nomes traduzidos para o português por esta ficha; podem diferir da tradução oficial.</p>
-    </section>`;
+    ${cartaoCreditos()}`;
 }
