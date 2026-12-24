@@ -7,7 +7,9 @@ import { $, esc, novoId, M, acao, editor, desenhos } from './estado.js';
 import { CH_ATUAL, CH_MODO, normalizarCamp, gravarCamp, apagarCamp, salvarCamp, lerCamp, listarCampanhas, criarCampanha } from './dados.js';
 import { nivelMedio } from './encontros.js';
 import { emprestar } from '../proprio/catalogo.js';
-import { cartaoAcessibilidade } from '../abas/acessibilidade.js';
+import { abaAjustesMestre } from '../abas/ajustes.js';
+import { cartaoCreditos } from '../abas/ajuda.js';
+import { guiaHTML } from '../guia.js';
 import { guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 import { soltarImagem, textoDaConta } from './conta.js';
 import { cenasDe, imagensDe } from './cenas-regras.js';
@@ -72,7 +74,6 @@ function abaCampanha() {
         <button type="button" class="botao" data-m="importar">Importar</button>
       </div>
     </section>
-    ${cartaoAcessibilidade()}
     <section class="cartao">
       <h2>Sair do modo mestre</h2>
       <button type="button" class="botao largo destaque" data-m="sair">Voltar para as fichas</button>
@@ -96,6 +97,9 @@ export function htmlCampanhas() {
 }
 
 desenhos.campanha = abaCampanha;
+// O “Mais” é o mesmo da ficha, sem o que é de um personagem.
+desenhos.ajustes = abaAjustesMestre;
+desenhos.guia = () => guiaHTML() + cartaoCreditos();
 
 acao('nova-campanha', () => {
   const c = criarCampanha(`Campanha ${listarCampanhas().length + 1}`);

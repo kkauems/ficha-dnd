@@ -124,8 +124,10 @@ async function publicar() {
   if (!s || AV.fase !== 'aberta') return;
   const { nome, combate, feito } = M.camp;
   const visto = mapaVisto(combate);
-  const ordem = mapaAparece({ ...combate, mapa: visto }, s.opcoes.mapa) ? comNevoa(visto, ordenados(), combate.mapa) : ordenados();
-  const dados = JSON.stringify(montarPublico({ nome, combate, feito, ordem, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
+  const escondidos = (o) => (mapaAparece({ ...combate, mapa: visto }, s.opcoes.mapa) ? comNevoa(visto, o, combate.mapa) : o);
+  const ordem = escondidos(ordenados());
+  const seguinte = escondidos(ordenados(combate.rodada + 1));
+  const dados = JSON.stringify(montarPublico({ nome, combate, feito, ordem, seguinte, participantes: AV.participantes, contaDoCartao, opcoes: s.opcoes }));
   const mudou = dados !== ultimo;
   ultimo = dados;
   avisarCampanha(s);

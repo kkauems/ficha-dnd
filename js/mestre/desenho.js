@@ -11,7 +11,7 @@ import { atualizar as lerFichas } from './convite.js';
 import { dividirMestre } from './dividido.js';
 
 // Abas de baixo e as sub-abas de cada uma.
-const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], campanha: [['campanha', 'Campanha']] };
+const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], mais: [['campanha', 'Campanha'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido']] };
 // Ordem escolhida pela pessoa: cartões de cada aba e sub-abas de cada grupo (no aparelho todo).
 const CH_ORDEM = 'ficha-dnd:ordem-mestre';
 const ordem = (() => { try { const o = JSON.parse(localStorage.getItem(CH_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();
@@ -40,7 +40,7 @@ const ABAS = [
   ['sessao', 'Sessão', '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="M14.5 6.5 18 3h3v3l-3.5 3.5"/><path d="m5 14 4 4"/><path d="m7 17-3 3"/><path d="m3 19 2 2"/>'],
   ['grupo', 'Grupo', '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.1 4.5 1.8 5 4.9"/>'],
   ['mundo', 'Mundo', '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/>'],
-  ['campanha', 'Campanha', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'],
+  ['mais', 'Mais', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'],
 ];
 
 // No computador cabe tudo no menu, sem sub-abas.
@@ -52,7 +52,9 @@ const MENU_LARGO = [
   ['preparo', 'Preparar', '<path d="M8 6h12M8 12h12M8 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>'],
   ['referencia', 'Tabelas', '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'],
   ['diario', 'Diário', '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/>'],
-  ['campanha', 'Campanha', ICONE.campanha],
+  ['campanha', 'Campanha', '<path d="M5 21V4"/><path d="M5 4h13l-3 4 3 4H5"/>'],
+  ['ajustes', 'Ajustes', '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'],
+  ['guia', 'Guia', '<path d="M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.500c-3-.5-6 0-8 1.500z"/><path d="M12 6v14.500"/>'],
 ];
 globalThis.matchMedia?.(LARGA)?.addEventListener?.('change', () => { if (M.camp) M.ctx.render(); });
 const botaoAba = (acaoM, [id, nome, svg], atual) => `<button class="aba" data-m="${acaoM}" data-id="${id}" aria-current="${id === atual ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`;

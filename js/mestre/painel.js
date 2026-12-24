@@ -1,5 +1,6 @@
 // Ficha do combatente na mesa do computador: PV, ataques, condições e, nos personagens, o que o mestre consulta.
 
+import { textoForma } from './cartao-sessao.js';
 import { CONDICOES } from '../regras.js';
 import { esc, M, pjPorUid } from './estado.js';
 import { fracao, htmlFicha, carregarMonstros, botoesNatural } from './folha.js';
@@ -15,6 +16,7 @@ import { htmlAtacar } from './atacar.js';
 import { criaturaDe } from './editar-combatente.js';
 import { botaoVerFicha } from './cartao-convite.js';
 import { htmlFichaJogador } from './ficha-jogador.js';
+import { htmlOrdem } from './ordem.js';
 
 const numero = (valor, rotulo) => `<div class="mm-num"><b>${valor}</b><small>${rotulo}</small></div>`;
 
@@ -53,6 +55,7 @@ function painelInimigo(x) {
     </div>` : ''}
     ${htmlAtacar(x).replace('class="pers-secao"', '')}
     ${htmlUsos(x).replace('class="pers-secao"', '')}
+    ${htmlOrdem(x)}
     ${completa ? condicoes(x) + fichaHtml : fichaHtml + condicoes(x)}
     ${htmlLado(x).replace('class="pers-secao"', '')}
     ${htmlParaJogadores(x).replace('class="pers-secao"', '')}
@@ -71,10 +74,12 @@ function painelPersonagem(x, p = pjPorUid(x.ref)) {
     <header class="mm-ficha-topo">${retrato(x || p)}<div><h2>${esc(x?.nome || p?.nome || 'Sem nome')}</h2><p class="dica">${esc([p?.classe, p?.jogador].filter(Boolean).join(' · ')) || 'Personagem'}</p></div></header>
     ${p ? `
     <div class="mm-nums">${pv}${numero(esc(vivo?.ca || p.ca) || '–', 'CA')}${numero(esc(p.cd) || '–', 'CD de magia')}</div>
+    ${vivo?.forma ? `<p class="dica">${textoForma(vivo.forma)}</p>` : ''}
     ${htmlPvDoJogador(p.uid, 'mm-pv')}
     <h3>Passivas</h3>
     <div class="mm-nums">${numero(esc(p.perc) || '–', 'Percepção')}${numero(esc(p.intu) || '–', 'Intuição')}${numero(esc(p.inv) || '–', 'Investigação')}</div>` : ''}
     ${x ? htmlUsos(x).replace('class="pers-secao"', '') : ''}
+    ${x ? htmlOrdem(x) : ''}
     ${x ? condicoes(x) : ''}
     ${p ? htmlFichaJogador(p) : ''}
     ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}

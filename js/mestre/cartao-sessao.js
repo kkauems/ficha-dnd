@@ -19,8 +19,12 @@ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 /** PV, condições e concentração de quem está na sessão, em uma linha. */
 export function linhaAoVivo(r) {
   const nivel = r.pv <= 0 ? 'zero' : r.pv <= r.pvMax / 2 ? 'meio' : '';
-  return `PV <b class="${nivel}">${r.pv}</b>/${r.pvMax}${r.temp ? ` +${r.temp} temp.` : ''}`;
+  const forma = r.forma ? ` · ${textoForma(r.forma)}` : '';
+  return `PV <b class="${nivel}">${r.pv}</b>/${r.pvMax}${r.temp ? ` +${r.temp} temp.` : ''}${forma}`;
 }
+
+/** Druida na Forma Selvagem: em quem virou, com os PV e a CA da fera. */
+export const textoForma = (f) => `<b class="sinal-forma">Transformado em ${esc(f.nome)}</b> (PV ${f.pv}/${f.max}, CA ${f.ca})`;
 
 function participante(p) {
   const { resumo: r, conta } = p;

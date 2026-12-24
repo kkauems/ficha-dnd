@@ -13,7 +13,9 @@ const { M, acoes, editores, desenhos } = await import('../js/mestre/estado.js');
 await import('../js/mestre.js');
 const { normalizarCamp } = await import('../js/mestre/dados.js');
 const { dificuldade, niveisDoGrupo, xpDaSessao } = await import('../js/mestre/encontros.js');
-const { ordenados, proximoTurno } = await import('../js/mestre/combate.js');
+const { ordenados, proximoTurno, tirarDoCombate } = await import('../js/mestre/combate.js');
+const { definirIniciativa } = await import('../js/mestre/entradas.js');
+const { moverNaOrdem } = await import('../js/mestre/ordem.js');
 
 test('normalizarCamp completa o que falta e descarta o que não serve', () => {
   const c = normalizarCamp({ nome: '', progressao: 'outra', mundo: [{ tipo: 'dragao', nome: 'X' }, null], combate: { rodada: 0, lista: [{ tipo: 'mon', ini: 'abc', cond: ['caido', 'inventada'] }] } });
@@ -59,10 +61,45 @@ test('ordem de iniciativa e turnos pulam quem caiu', () => {
   assert.equal(M.camp.combate.vez, 'd');
 });
 
+// O aviso de "Rodada 2" desenha na tela, e aqui não há tela: com as confirmações desligadas ele só é anunciado.
+const semAviso = (fn) => { const antes = globalThis.FichaTema; globalThis.FichaTema = { ler: () => ({ semConfirmacoes: true }) }; try { return fn(); } finally { globalThis.FichaTema = antes; } };
+
+test('troca de ordem: só nesta rodada volta ao normal na seguinte, e a vez passa a quem ficou na frente', () => {
+  const quem = (uid, ini) => ({ uid, tipo: 'mon', nome: uid.toUpperCase(), ini, pv: 5, pvMax: 5 });
+  M.camp = normalizarCamp({ combate: { vez: 'a', lista: [quem('a', 20), quem('b', 15), quem('c', 10), quem('d', 5)] } });
+  const ids = () => ordenados().map((x) => x.uid).join('');
+  moverNaOrdem(['a'], 'c', true); // A prepara a ação e age depois de C
+  assert.equal(ids(), 'bcad');
+  assert.equal(M.camp.combate.vez, 'b');
+  for (const esperado of 'cad') { proximoTurno(1); assert.equal(M.camp.combate.vez, esperado); }
+  semAviso(() => proximoTurno(1));
+  assert.equal(M.camp.combate.rodada, 2);
+  assert.equal(M.camp.combate.vez, 'a');
+  assert.equal(ids(), 'abcd');
+  proximoTurno(-1); // voltando, a rodada anterior continua trocada
+  assert.deepEqual([M.camp.combate.rodada, M.camp.combate.vez, ids()], [1, 'd', 'bcad']);
+});
+
+test('troca de ordem permanente segue nas outras rodadas; iniciativa nova e saída do combate a desfazem', () => {
+  const quem = (uid, ini) => ({ uid, tipo: 'mon', nome: uid.toUpperCase(), ini, pv: 5, pvMax: 5 });
+  M.camp = normalizarCamp({ combate: { lista: [quem('a', 20), quem('b', 15), quem('c', 10)] } });
+  const ids = () => ordenados().map((x) => x.uid).join('');
+  moverNaOrdem(['c'], '', false);
+  moverNaOrdem(['a'], 'b', false);
+  M.camp.combate.rodada = 3;
+  assert.equal(ids(), 'cba');
+  M.camp = normalizarCamp(structuredClone(M.camp)); // sobrevive a salvar e carregar
+  assert.equal(ids(), 'cba');
+  tirarDoCombate('b'); // A continua no lugar, atrás de quem vinha antes de B
+  assert.equal(ids(), 'ca');
+  definirIniciativa(['c'], '1');
+  assert.equal(ids(), 'ac');
+});
+
 test('todo botão do modo mestre tem ação registrada e toda sub-aba tem desenho', () => {
-  const nomes = 'aba abrir-campanha abrir-pj abrir-sessao add-grupo add-monstro area-alternar area-aplicar area-grupo area-marcar atacar-abrir atacar-alvo atacar-rolar atacar-aplicar comecar cena-abrir-reg cena-encontro cena-feita cena-mapa-abrir cena-mapa-branco cena-mapa-imagem cena-mapa-mesa cena-mapa-tirar cena-mover cena-npc cena-tirar-reg cond cond-alternar convite-atualizar convite-codigo convite-copiar convite-criar convite-desligar convite-enviar convite-esquecer convite-tirar editar-comb editar-criatura encerrar encerrar-anotando encerrar-sem-anotar encontro-combate enviar-diario etiqueta excluir-campanha excluir-diario excluir-fato excluir-mundo excluir-pj excluir-sessao exportar feito-todas ficha-pj ficha-ver filtro-mundo grupo-m importar inimigo-encontro ir-combate limpar-busca lado lado-novo limpar-ini mapa-ajustes mapa-amplo mapa-apagar mapa-cor mapa-desenho-limpar mapa-desenho-ultimo mapa-forma mapa-ferramenta mapa-imagem mapa-lado mapa-nevoa mapa-novo mapa-por-todos mapa-sem-imagem mapa-tirar mapa-zoom mapa-ver mesa-parte monstro-mao natural nova-campanha nova-cena nova-sessao nova-sessao-mesa novo-diario novo-encontro novo-mundo novo-pj or-mover or-padrao organizar painel pdf-monstro pegar-ficha pegar-monstro pj-local proximo pv pv-aplicar pv-cheio qtd ref-anotar-armadilha ref-anotar-encontro ref-guardar-armadilha ref-guardar-encontro ref-so ref-sortear ref-sortear-item regra regras retrato-escolher retrato-tirar rolar-ini sair saque-planejado sessao-jogada tce-anotar-conversa tce-anotar-regiao tce-guardar-ajudante tce-guardar-conversa tce-guardar-patrono tce-guardar-regiao tce-sessao-zero tce-sortear-regiao tirar tirar-cena tirar-encontro tirar-inimigo ver-criatura ver-ficha ver-magia ver-pj uso uso-todos uso-novo uso-tirar vivo-abrir vivo-antes vivo-copiar vivo-encerrar vivo-entregar vivo-enviar vivo-mapa vivo-mostrar vivo-remover vivo-revelar vivo-imagem vivo-mandar-entrega vivo-mandar-pista vivo-mandar-pv vivo-mandar-teste vivo-desfazer vivo-pedir vivo-pista vivo-pv vivo-pv-ja vivo-quanto vivo-quem vivo-sem-imagem vivo-rolagens vivo-tirar-pista vivo-tirar-pedido vivo-acao vivo-fim voltar-lista voltar-turno mapa-a-vista mapa-descartar mapa-janela mapa-publicar'.split(' ');
+  const nomes = 'aba abrir-campanha abrir-pj abrir-sessao add-grupo add-monstro area-alternar area-aplicar area-grupo area-marcar atacar-abrir atacar-alvo atacar-rolar atacar-aplicar comecar cena-abrir-reg cena-encontro cena-feita cena-mapa-abrir cena-mapa-branco cena-mapa-imagem cena-mapa-mesa cena-mapa-tirar cena-mover cena-npc cena-tirar-reg cond cond-alternar dar-vez ordem-mover ordem-voltar convite-atualizar convite-codigo convite-copiar convite-criar convite-desligar convite-enviar convite-esquecer convite-tirar editar-comb editar-criatura encerrar encerrar-anotando encerrar-sem-anotar encontro-combate enviar-diario etiqueta excluir-campanha excluir-diario excluir-fato excluir-mundo excluir-pj excluir-sessao exportar feito-todas ficha-pj ficha-ver filtro-mundo grupo-m importar inimigo-encontro ir-combate limpar-busca lado lado-novo limpar-ini mapa-ajustes mapa-amplo mapa-apagar mapa-ferramenta mapa-imagem mapa-lado mapa-nevoa mapa-novo mapa-por-todos mapa-sem-imagem mapa-tirar mapa-zoom mapa-ver monstro-mao natural nova-campanha nova-cena nova-sessao nova-sessao-mesa novo-diario novo-encontro novo-mundo novo-pj or-mover or-padrao organizar painel pdf-monstro pegar-ficha pegar-monstro pj-local proximo pv pv-aplicar pv-cheio qtd ref-anotar-armadilha ref-anotar-encontro ref-guardar-armadilha ref-guardar-encontro ref-so ref-sortear ref-sortear-item regra regras retrato-escolher retrato-tirar rolar-ini sair saque-planejado sessao-jogada tce-anotar-conversa tce-anotar-regiao tce-guardar-ajudante tce-guardar-conversa tce-guardar-patrono tce-guardar-regiao tce-sessao-zero tce-sortear-regiao tirar tirar-cena tirar-encontro tirar-inimigo ver-criatura ver-ficha ver-magia ver-pj uso uso-todos uso-novo uso-tirar vivo-abrir vivo-antes vivo-copiar vivo-encerrar vivo-entregar vivo-enviar vivo-mapa vivo-mostrar vivo-remover vivo-revelar vivo-imagem vivo-mandar-entrega vivo-mandar-pista vivo-mandar-pv vivo-mandar-teste vivo-desfazer vivo-pedir vivo-pista vivo-pv vivo-pv-ja vivo-quanto vivo-quem vivo-sem-imagem vivo-rolagens vivo-tirar-pista vivo-tirar-pedido vivo-acao vivo-fim voltar-lista voltar-turno mapa-a-vista mapa-descartar mapa-janela mapa-publicar mapa-cor mapa-desenho-limpar mapa-desenho-ultimo mapa-forma mesa-parte'.split(' ');
   assert.deepEqual(Object.keys(acoes).sort(), nomes.sort());
-  assert.deepEqual(Object.keys(desenhos).sort(), ['campanha', 'combate', 'diario', 'grupo', 'mundo', 'preparo', 'referencia', 'topo']);
+  assert.deepEqual(Object.keys(desenhos).sort(), ['ajustes', 'campanha', 'combate', 'diario', 'grupo', 'guia', 'mundo', 'preparo', 'referencia', 'topo']);
   assert.equal(editores.length, 21);
 });
 

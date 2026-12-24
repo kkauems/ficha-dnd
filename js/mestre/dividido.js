@@ -4,7 +4,8 @@ import { $, $$, M } from './estado.js';
 
 const escolhidos = {}; // aba -> chave do que está aberto à direita
 
-const registro = (sec) => $(':scope > details[data-chave]', sec);
+// Só personagem, anotação e sessão são registros: outros "details" dentro de um cartão abrem como sempre.
+const registro = (sec) => (sec.matches('.m-reg, .m-sessao') ? $(':scope > details[data-chave]', sec) : null);
 const chaveDe = (sec) => registro(sec)?.dataset.chave || sec.dataset.cartao;
 const uidDe = (d) => d.dataset.chave.split(':')[1];
 
@@ -29,7 +30,7 @@ function marcador(sec) {
   const m = document.createElement('div');
   m.className = 'cartao m-marcador';
   m.setAttribute('aria-current', 'true');
-  const titulo = $(':scope > details > summary, :scope > h2', sec);
+  const titulo = registro(sec) ? $(':scope > summary', registro(sec)) : $(':scope > h2', sec);
   m.innerHTML = `<div class="m-marcador-titulo">${titulo.innerHTML}</div>`;
   for (const el of $$('[role], [tabindex], [id]', m)) for (const a of ['role', 'tabindex', 'id', 'aria-expanded']) el.removeAttribute(a);
   for (const el of $$('button, a', m)) el.remove();
@@ -70,7 +71,7 @@ function escolher(sec) {
 /** Toque no título: na pilha escolhe o cartão; no que está ao lado não recolhe. */
 function aoTocarTitulo(ev) {
   if (ev.type === 'keydown' && ev.key !== 'Enter' && ev.key !== ' ') return;
-  const cab = ev.target.closest?.('#painel.dividido section.cartao > h2, #painel.dividido section.cartao > details > summary');
+  const cab = ev.target.closest?.('#painel.dividido section.cartao > h2, #painel.dividido section.cartao:is(.m-reg, .m-sessao) > details[data-chave] > summary');
   if (!cab || ev.target.closest('button, a, input, select, label')) return;
   const sec = cab.closest('section.cartao');
   if (!itens(sec.closest('#painel')).includes(sec)) return;

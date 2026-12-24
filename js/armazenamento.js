@@ -1,4 +1,5 @@
 // Salva a ficha no próprio aparelho (localStorage) e faz backup em JSON.
+import { normalizarForma } from './nucleo/forma.js';
 import { fichaNova, novaClasse, novoUid, CLASSES, RACAS, ATRIBUTOS } from './regras.js';
 import { ehProprio, normalizarLista } from './proprio/formato.js';
 import { conteudoDaFicha } from './proprio/usados.js';
@@ -189,6 +190,7 @@ export function normalizar(dadosBrutos) {
     aplicado: { pvMax: num(e.aplicado?.pvMax), comp: { ...(e.aplicado?.comp || {}) }, cond: txt(e.aplicado?.cond), temp: num(e.aplicado?.temp) },
   }));
   ficha.proprio = normalizarLista(ficha.proprio);
+  ficha.forma = normalizarForma(ficha.forma);
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));

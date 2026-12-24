@@ -37,7 +37,8 @@ export function resumoDoJogador(ficha, base) {
   return {
     ...base,
     pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), cond: conds(ficha.condicoes),
-    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao), morto: ficha.morte?.falhas >= 3 || ficha.exaustao >= 6,
+    conc: txt(ficha.concentracao), exaustao: num(ficha.exaustao),
+    ...(ficha.forma ? { forma: { nome: txt(ficha.forma.nome), pv: num(ficha.forma.pv), max: num(ficha.forma.pvMax), ca: num(ficha.forma.ca) } } : {}), morto: ficha.morte?.falhas >= 3 || ficha.exaustao >= 6,
   };
 }
 /** Lê um resumo recebido. Vem do aparelho de outra pessoa: nada entra sem conferir. */
@@ -47,6 +48,7 @@ export function lerResumo(texto) {
     nome: txt(r.nome), classe: txt(r.classe, 120), ca: txt(r.ca, 6), pvMax: num(r.pvMax), perc: txt(r.perc, 6), intu: txt(r.intu, 6),
     inv: txt(r.inv, 6), cd: txt(r.cd, 20), pv: num(r.pv), temp: num(r.temp), cond: conds(r.cond), conc: txt(r.conc),
     exaustao: Math.min(6, num(r.exaustao)), morto: Boolean(r.morto),
+    ...(r.forma && typeof r.forma === 'object' ? { forma: { nome: txt(r.forma.nome), pv: num(r.forma.pv), max: num(r.forma.max), ca: num(r.forma.ca) } } : {}),
   };
 }
 
@@ -76,7 +78,7 @@ export function vezPublica(ordem, vez, rodada) {
  * ordem: combatentes na ordem de iniciativa; participantes: [{ conta, resumo }];
  * contaDoCartao(uid do cartão) → conta de quem joga com ele; opcoes: { grupo: 'exato' | 'aprox', inimigos: 'aprox' | 'nada' }
  */
-export function montarPublico({ nome, combate, ordem, participantes, contaDoCartao, opcoes, feito = [] }) {
+export function montarPublico({ nome, combate, ordem, seguinte, participantes, contaDoCartao, opcoes, feito = [] }) {
   const porConta = new Map(participantes.map((p) => [p.conta, p.resumo]));
   const emCombate = Boolean(combate.vez); // antes de "Começar combate" o mestre ainda está preparando
   // Antes do combate vão só o grupo e os aliados; os inimigos, só se o mestre mandar mostrar já.
@@ -94,7 +96,10 @@ export function montarPublico({ nome, combate, ordem, participantes, contaDoCart
     // Aliado mostra sempre o estado em palavras, nunca os números.
     return { id: x.uid, tipo: 'mon', ...(x.aliado ? { aliado: true } : {}), nome: x.apelido || x.nome, cond: conds(x.cond), estado: x.aliado || opcoes.inimigos === 'aprox' || estado === 'caido' ? estado : '' };
   });
+  // Com troca de ordem só nesta rodada, a próxima começa com outra pessoa: o aviso de "próximo" precisa saber.
+  const primeiro = emCombate && seguinte?.find((x) => aVista(x) && !(x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0));
   return {
+    ...(primeiro ? { primeiro: primeiro.uid } : {}),
     v: 1, nome: txt(nome), emCombate, feito: lerFeito(feito.filter((x) => x.p)), ...(emCombate ? vezPublica(ordem, combate.vez, combate.rodada) : { vez: null, rodada: 1 }), lista,
     grupo: participantes.map(({ conta, resumo: r }) => ({ conta, nome: r.nome || 'Sem nome', classe: r.classe, cond: r.cond, exaustao: r.exaustao, ...vidaPublica(r, opcoes.grupo) }))
       .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')),
@@ -110,7 +115,7 @@ export function lerPublico(texto) {
     pv: Number.isFinite(x.pv) ? num(x.pv) : null, max: num(x.max), temp: num(x.temp),
   });
   const lista = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').map(pessoa) : []);
-  return { feito: lerFeito(p.feito), nome: txt(p.nome), emCombate: Boolean(p.emCombate), rodada: Math.max(1, num(p.rodada)), vez: p.vez ? txt(p.vez, 40) : null, lista: lista(p.lista), grupo: lista(p.grupo) };
+  return { feito: lerFeito(p.feito), nome: txt(p.nome), emCombate: Boolean(p.emCombate), rodada: Math.max(1, num(p.rodada)), vez: p.vez ? txt(p.vez, 40) : null, primeiro: p.primeiro ? txt(p.primeiro, 40) : null, lista: lista(p.lista), grupo: lista(p.grupo) };
 }
 
 /** 'agora' se é a vez desta conta, 'proximo' se é a seguinte, '' se não. */
@@ -120,5 +125,6 @@ export function minhaVez(mesa, conta) {
   const i = ativos.findIndex((x) => x.id === mesa.vez);
   if (i < 0) return '';
   if (ativos[i].conta === conta) return 'agora';
-  return ativos[(i + 1) % ativos.length].conta === conta ? 'proximo' : '';
+  const depois = ativos[i + 1] || ativos.find((x) => x.id === mesa.primeiro) || ativos[0];
+  return depois.conta === conta ? 'proximo' : '';
 }

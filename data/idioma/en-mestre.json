@@ -1089,5 +1089,18 @@
 "Aplicar dano": "Apply damage",
 "Errou": "Missed",
 "Não está na sessão: o jogador anota o dano.": "Not in the session: the player writes the damage down.",
-"Role ou digite o dano.": "Roll or type the damage."
+"Role ou digite o dano.": "Roll or type the damage.",
+"Vez e ordem": "Turn and order",
+"Dar a vez agora": "Give them the turn now",
+"A ordem segue a partir de quem recebe a vez.": "The order continues from whoever gets the turn.",
+"Agir depois de": "Act after",
+"No começo da ordem": "At the top of the order",
+"Só nesta rodada": "This round only",
+"Em todas as rodadas": "Every round",
+"Voltar ao lugar da iniciativa": "Back to their initiative spot",
+"Voltar à ordem da iniciativa": "Back to initiative order",
+"Ordem trocada": "Order changed",
+"Ordem trocada nesta rodada": "Order changed this round",
+"Ordem da iniciativa de volta": "Initiative order restored",
+"De volta ao lugar da iniciativa": "Back to their initiative spot"
 }
