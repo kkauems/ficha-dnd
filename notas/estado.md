@@ -339,6 +339,7 @@ Conferir com o livro (Van Richten): tradução oficial dos nomes.
 ## Guia do Aventureiro Astral (pedido em 24/12/2026)
 Só o Astral Adventurer's Guide da caixa Spelljammer. `"fonte":"Guia do Aventureiro Astral"` (nome em português do app, não oficial). Regra do texto igual à do Tasha.
 - Etapa A1 (24/12/2026): livro ligável; magias Bolha de Ar e Criar Timão de Spelljamming (data/magias-aag.json); Timão de Spelljamming e Planetário do Espaço Selvagem (data/itens-aag.json); antecedentes Errante Astral e Nascido no Espaço Selvagem no guia de criação (campo `talento`, que entra sozinho). Teste: testes/astral.test.js.
-- Faltam: A2 mestre (naves e viagem); A3 as 6 raças, com a regra +2/+1 ou +1+1+1 (`livre`) da tarefa do Monsters of the Multiverse.
+- A2 (24/12/2026): cartões Naves (16) e Viagem no espaço nas Tabelas do mestre (data/mestre-aag.json, js/mestre/referencia-astral.js), também na busca.
+- Falta: A3 as 6 raças, com a regra +2/+1 ou +1+1+1 (`livre`) da tarefa do Monsters of the Multiverse.
 
-Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com).
+Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com); números das naves (uma fonte para 13 das 16); dano e tripulação das armas de nave.

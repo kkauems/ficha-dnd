@@ -11,6 +11,7 @@ import { irPara } from './desenho.js';
 import { anotar } from './diario.js';
 import { guardarNoMundo } from './mundo.js';
 import { CARTOES_TASHA, escolherTasha } from './referencia-tasha.js';
+import { CARTOES_ASTRAL, escolherNave } from './referencia-astral.js';
 import {
   ARMADILHAS, AMBIENTES, ITENS_MAGICOS, RARIDADES, detalheItem, armadilhaPorId, ambientePorId, danoArmadilha, sortearEncontro,
   GRAVIDADES, CD_ARMADILHA, ATAQUE_ARMADILHA, FAIXAS_NIVEL, faixaDoNivel,
@@ -90,7 +91,7 @@ function cartaoItens() {
     </section>`;
 }
 
-const CARTOES = [['armadilhas', 'Armadilhas', cartaoArmadilhas], ['encontros', 'Encontros', cartaoEncontros], ['itens', 'Itens mágicos', cartaoItens], ...CARTOES_TASHA];
+const CARTOES = [['armadilhas', 'Armadilhas', cartaoArmadilhas], ['encontros', 'Encontros', cartaoEncontros], ['itens', 'Itens mágicos', cartaoItens], ...CARTOES_TASHA, ...CARTOES_ASTRAL];
 desenhos.referencia = () => {
   const cartoes = CARTOES.filter(([, , , fonte]) => livroLigado(fonte));
   if (!cartoes.some(([id]) => id === est.so)) est.so = '';
@@ -107,6 +108,7 @@ acao('ref-so', (alvo) => { est.so = est.so === alvo.dataset.id ? '' : alvo.datas
 export function abrirArmadilha(id) { est.armadilha = id; mostrarTabelas('armadilhas'); }
 export function abrirItemMagico(nome) { est.buscaItem = nome; est.raridade = ''; mostrarTabelas('itens'); }
 export function abrirTasha(cartao, campo, id) { escolherTasha(campo, id); mostrarTabelas(cartao); }
+export function abrirNave(id) { escolherNave(id); mostrarTabelas('naves'); }
 function mostrarTabelas(cartao) {
   est.so = cartao;
   if (M.aba === 'referencia') M.ctx.render(); else irPara('referencia');
