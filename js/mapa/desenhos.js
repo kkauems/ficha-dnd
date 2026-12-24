@@ -1,15 +1,13 @@
-// Desenhos por cima do mapa: áreas de magia (círculo, quadrado, retângulo, cone, linha) e traço livre.
+// Desenhos por cima do mapa: áreas de magia (quadrado, retângulo, círculo, cone) e o traço livre.
 // Só contas e texto SVG, em quadrados. Sem DOM e sem o estado do mestre: a tela do jogador usa o mesmo.
 //
-// desenho = { id, t: forma, c: cor, p: [[x, y], …], l? }
-//   l: largura da linha em quadrados, ou espessura do traço livre; sem ele, 1
-//   circulo: [centro, ponto da borda] · quadrado e retangulo: [canto, canto oposto] · cone e linha: [origem, fim] · livre: o traço
+// desenho = { id, t: forma, c: cor, p: [[x, y], …] }
+//   circulo: [centro, ponto da borda] · quadrado e retangulo: [canto, canto oposto] · cone: [origem, fim] · livre: o traço (a "Linha" da barra)
+//   linha: área reta [origem, fim] com l quadrados de largura; não se desenha mais, mas os salvos continuam aparecendo
 
-export const FORMAS = { circulo: 'Círculo', quadrado: 'Quadrado', retangulo: 'Retângulo', cone: 'Cone', linha: 'Linha', livre: 'Livre' };
+export const FORMAS = { quadrado: 'Quadrado', retangulo: 'Retângulo', circulo: 'Círculo', cone: 'Cone', livre: 'Linha' };
 export const CORES = { vermelho: 'Vermelho', azul: 'Azul', verde: 'Verde', roxo: 'Roxo', amarelo: 'Amarelo', branco: 'Branco' };
-/** Opções de largura por forma: a da linha é a área da magia (1 quadrado = 1,5 m); a do traço é só o desenho. */
-export const LARGURAS = { linha: [1, 2, 3, 4], livre: [1, 2, 3] };
-const largura = (t, l) => (l > 1 && LARGURAS[t]?.includes(l) ? { l } : {});
+const largura = (t, l) => (t === 'linha' && [2, 3, 4].includes(l) ? { l } : {}); // só a linha reta antiga
 export const MAX_DESENHOS = 60; // cabe com folga no que a sessão ao vivo manda
 const MAX_PONTOS = 150;
 const PASSO = 0.15; // distância mínima entre pontos do traço livre
@@ -19,7 +17,7 @@ const meio = (v) => Math.round(v * 2) / 2; // começa num cruzamento, no meio de
 const tamanho = ([a, b], [c, d]) => Math.hypot(c - a, d - b);
 
 /** O desenho que sai de um arraste de `de` até `para`, com o tamanho em quadrados inteiros. */
-export function formaDoArraste(t, c, de, para, l = 1) {
+export function formaDoArraste(t, c, de, para) {
   const a = de.map(meio);
   const [dx, dy] = [para[0] - a[0], para[1] - a[1]];
   let b;
@@ -35,7 +33,7 @@ export function formaDoArraste(t, c, de, para, l = 1) {
     const l = Math.max(1, Math.round(d));
     b = d ? [a[0] + (dx / d) * l, a[1] + (dy / d) * l] : [a[0] + l, a[1]];
   }
-  return { t, c, p: [a, b.map(num)], ...largura(t, l) };
+  return { t, c, p: [a, b.map(num)] };
 }
 
 /** Junta um ponto ao traço livre, se andou o bastante e ainda cabe. */
@@ -43,9 +41,9 @@ export function seguirTraco(desenho, ponto) {
   const ultimo = desenho.p.at(-1);
   if (desenho.p.length < MAX_PONTOS && tamanho(ultimo, ponto) >= PASSO) desenho.p.push(ponto.map(num));
 }
-export const novoTraco = (c, de, l = 1) => ({ t: 'livre', c, p: [de.map(num)], ...largura('livre', l) });
+export const novoTraco = (c, de) => ({ t: 'livre', c, p: [de.map(num)] });
 
-/** Quanto mede a área, em quadrados: raio do círculo, lado do quadrado, comprimento do cone e da linha. */
+/** Quanto mede a área, em quadrados: raio do círculo, lado do quadrado, comprimento do cone. */
 export function medida({ t, p: [a, b] }) {
   return Math.round(t === 'quadrado' ? Math.abs(b[0] - a[0]) : tamanho(a, b));
 }
@@ -53,7 +51,7 @@ export function medida({ t, p: [a, b] }) {
 /** Os dois lados do retângulo ou quadrado, em quadrados. */
 export const lados = ({ p: [a, b] }) => [Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])].map(Math.round);
 
-/** Cantos do cone e da linha. Cone de 5e: a largura na ponta é igual ao comprimento. A linha tem `l` quadrados de largura. */
+/** Cantos do cone e da linha. Cone de 5e: a largura na ponta é igual ao comprimento. A linha antiga tem `l` quadrados de largura. */
 function cantos({ t, p: [a, b], l = 1 }) {
   const d = tamanho(a, b) || 1;
   const [nx, ny] = [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
@@ -90,14 +88,14 @@ export function caixa(desenho) {
 /** O `alvo` é um traço largo e invisível, para a borracha acertar linhas finas. Só valores conferidos entram no texto. */
 export const htmlDesenho = (x) => {
   const d = caminho(x);
-  return `<g class="mapa-desenho" data-desenho="${x.id || ''}" data-cor="${x.c}" data-forma="${x.t}" data-l="${x.l || 1}"><path d="${d}"/><path class="alvo" d="${d}"/></g>`;
+  return `<g class="mapa-desenho" data-desenho="${x.id || ''}" data-cor="${x.c}" data-forma="${x.t}"><path d="${d}"/><path class="alvo" d="${d}"/></g>`;
 };
 
 /** O que vem do aparelho ou da rede: só formas e cores conhecidas, números e ids simples. */
 export function normalizarDesenhos(lista) {
   if (!Array.isArray(lista)) return [];
   return lista.slice(-MAX_DESENHOS).flatMap((x) => {
-    if (!x || !Object.hasOwn(FORMAS, x.t) || !Object.hasOwn(CORES, x.c) || !Array.isArray(x.p)) return [];
+    if (!x || (!Object.hasOwn(FORMAS, x.t) && x.t !== 'linha') || !Object.hasOwn(CORES, x.c) || !Array.isArray(x.p)) return [];
     const p = x.p.slice(0, MAX_PONTOS).filter((q) => Array.isArray(q) && Number.isFinite(q[0]) && Number.isFinite(q[1])).map((q) => [num(q[0]), num(q[1])]);
     if (p.length < (x.t === 'livre' ? 1 : 2)) return [];
     return [{ id: String(x.id ?? '').replace(/[^a-z0-9]/gi, '').slice(0, 20), t: x.t, c: x.c, p, ...largura(x.t, x.l) }];
