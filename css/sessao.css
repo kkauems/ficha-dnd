@@ -183,3 +183,14 @@ p.m-info { display: block; }
 .m-atacar { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .sv-opcoes ul { list-style: none; margin: 0; padding: 0; }
 .sv-opcoes li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); padding: var(--e-1) 0; }
+
+/* ---------- recado secreto ---------- */
+.sv-placar [data-acao="recado-abrir"] { margin-top: var(--e-3); }
+.sv-recados { list-style: none; margin: var(--e-3) 0 0; padding: 0; }
+.sv-recados li { padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
+.sv-recados p, .mv-recado { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sv-recados small { color: var(--suave); font-size: var(--t-apoio); }
+.mv-recados { border-color: var(--destaque); }
+.mv-recados ul { list-style: none; margin: 0; padding: 0; }
+.mv-recados summary { min-height: 48px; display: flex; align-items: center; color: var(--link); cursor: pointer; }
+.mv-recados .botoes { margin-top: var(--e-2); }
