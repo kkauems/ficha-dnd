@@ -275,3 +275,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Cartões do mestre no computador (23/12/2026)
 - Abas do mestre fora a Mesa usam as mesmas colunas da ficha (js/mestre/colunas-mestre.js): cartão fechado não deixa vão, e o primeiro cartão ocupa a largura toda.
 - No computador, o que se abre num cartão (ficha e mestre) vai para um painel lateral (js/ui/lateral.js), um por vez.
+
+## Layout do mestre no computador (24/12/2026)
+- Menu: Mesa, Grupo, Mundo, Preparar, Tabelas, Diário, Campanha.
+- Fora a Mesa: pilha à esquerda e o escolhido à direita (js/mestre/dividido.js). Mesa: partes Mapa, Combatentes, Sessão e notas. Fichas em gaveta à direita.
