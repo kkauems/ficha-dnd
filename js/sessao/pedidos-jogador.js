@@ -10,6 +10,7 @@ import { estadoVida } from '../combate/vida.js';
 import { anotarDescanso, desfazerDescanso, entrarNaFicha } from './do-mestre.js';
 import { lerImagem } from './mapa.js';
 import { esperaPessoa, lerPedidos } from './pedidos.js';
+import { receberLidos, esquecerRecados } from './recados-jogador.js';
 import { minhas } from './rolagens-jogador.js';
 
 let recebidos = [];
@@ -34,8 +35,10 @@ export function abrirPedidos(imagemDaPista, fichaDaSessao) {
 }
 export function receberPedidos(texto) {
   let resultados;
-  ({ pedidos: recebidos, pistas, resultados } = lerPedidos(texto));
+  let lidos;
+  ({ pedidos: recebidos, pistas, resultados, lidos } = lerPedidos(texto));
   const respondidas = receberResultados(resultados);
+  if (receberLidos(lidos) && conhecidos) respondidas.push('O mestre leu o seu recado');
   const nova = (p) => !conhecidos?.has(p.id);
   const novos = [pendentes().filter(nova), pistasRecebidas().filter((p) => p.nova && nova(p))];
   conhecidos = new Set([...(conhecidos || []), ...recebidos.map((p) => p.id), ...pistas.map((p) => p.id)]);
@@ -46,6 +49,7 @@ export function esquecerPedidos() {
   recebidos = [];
   pistas = [];
   imagens.clear();
+  esquecerRecados();
   conhecidos = null;
 }
 

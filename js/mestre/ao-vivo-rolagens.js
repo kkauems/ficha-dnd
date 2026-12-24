@@ -8,6 +8,8 @@ import { fraseDa, juntarRolagens, lerRespostas, lerRolagens, linhaDaRolagem } fr
 import { M, acao, redesenhar } from './estado.js';
 import { anotarRolagem } from './anotar-rolagem.js';
 import { lerAcoes } from '../sessao/acoes.js';
+import { lerRecados } from '../sessao/recados.js';
+import { abrirRecados, esquecerRecados, receberRecados } from './ao-vivo-recados.js';
 import { abrirAcoes, esquecerAcoes, receberAcoes } from './ao-vivo-acoes.js';
 import { gruposDePedidos, htmlGrupo, htmlPista, pedidoDaqui, pistasMostradas, receberRespostas } from './ao-vivo-pedidos.js';
 
@@ -43,6 +45,7 @@ export function abrirRolagens(nova) {
   sessao = nova;
   porTipo = {};
   abrirAcoes(nova);
+  abrirRecados(nova);
   minhas.abrir({ sala: nova.sess.sala, enviar: ({ mesa }) => (mesa === undefined ? null : nova.enviar({ mesa })) });
 }
 /** docs: [{ conta, nome, dados }]; secretas: vieram dos documentos que só o mestre lê. */
@@ -54,6 +57,7 @@ export function receberRolagens(docs, secretas) {
   juntar(primeira);
   const respostas = secretas ? docs.flatMap((d) => receberRespostas(d.conta, lerRespostas(d.dados))) : [];
   const agiram = secretas ? docs.filter((d) => d.conta !== sessao.conta).flatMap((d) => receberAcoes(d.conta, d.nome || 'Sem nome', lerAcoes(d.dados), primeira)) : [];
+  if (secretas) docs.filter((d) => d.conta !== sessao.conta).forEach((d) => receberRecados(d.conta, d.nome || 'Sem nome', lerRecados(d.dados)));
   const soltas = notarNovas().filter((r) => !pedidoDaqui(r.p)); // a que responde a um pedido é avisada pela resposta
   const frases = [...agiram, ...respostas, ...(primeira ? [] : soltas.map((r) => `${fraseDa(r)}${r.secreta ? ' (secreta)' : ''}`))];
   if (frases.length && M.camp?.id === sessao.sess.camp) {
@@ -66,6 +70,7 @@ export function receberRolagens(docs, secretas) {
 export function esquecerRolagens() {
   minhas.fechar();
   esquecerAcoes();
+  esquecerRecados();
   sessao = null;
   porTipo = {};
   vistas = new Map();

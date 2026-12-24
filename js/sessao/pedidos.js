@@ -1,5 +1,6 @@
 // O que o mestre manda a um jogador na sessão ao vivo: teste, dano, cura, PV temporários, condição, entrega e o
 // desfazer. Também o descanso. Só contas, sem rede nem tela. O teste o jogador rola; o resto entra direto na ficha (do-mestre.js).
+import { LIMITE_RECADOS } from './recados.js';
 import { ATRIBUTOS, CONDICOES, PERICIAS } from '../regras.js';
 import { lerResultados } from './acoes.js';
 import { fraseDaEntrega, lerEntrega, lerPistas } from './entregas.js';
@@ -59,14 +60,16 @@ export function lerPedido(p) {
 }
 
 /** O texto do documento do jogador: só o que lerPedido() conhece. A CD e o nome de quem mais recebeu ficam de fora. */
-export const textoDosPedidos = (lista, pistas = [], resultados = []) => JSON.stringify({
-  v: 1, l: lista.map(lerPedido).filter(Boolean).slice(-LIMITE), p: lerPistas(pistas), ...(resultados.length ? { a: lerResultados(resultados) } : {}),
+export const textoDosPedidos = (lista, pistas = [], resultados = [], lidos = []) => JSON.stringify({
+  v: 1, l: lista.map(lerPedido).filter(Boolean).slice(-LIMITE), p: lerPistas(pistas), ...(resultados.length ? { a: lerResultados(resultados) } : {}), ...(lidos.length ? { m: lerLidos(lidos) } : {}),
 });
-/** O documento que chegou: { pedidos, pistas, resultados (das ações com alvo) }. */
+/** Os recados secretos que o mestre já leu. */
+const lerLidos = (l) => (Array.isArray(l) ? l.filter((id) => typeof id === 'string').slice(-LIMITE_RECADOS).map((id) => id.slice(0, 40)) : []);
+/** O documento que chegou: { pedidos, pistas, resultados (das ações com alvo), lidos (recados), se houver }. */
 export function lerPedidos(texto) {
   let o;
   try { o = JSON.parse(texto); } catch { /* vazio ou torto */ }
-  return { pedidos: Array.isArray(o?.l) ? o.l.map(lerPedido).filter(Boolean).slice(-LIMITE) : [], pistas: lerPistas(o?.p), resultados: lerResultados(o?.a) };
+  return { pedidos: Array.isArray(o?.l) ? o.l.map(lerPedido).filter(Boolean).slice(-LIMITE) : [], pistas: lerPistas(o?.p), resultados: lerResultados(o?.a), ...(o?.m ? { lidos: lerLidos(o.m) } : {}) };
 }
 
 /** Como o mestre lê a resposta. passou: true, false ou null (sem CD, ou não é teste). resp: { f, v, n, k } ou undefined. */
