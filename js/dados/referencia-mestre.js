@@ -16,8 +16,8 @@ function porGrau(def) {
     bonus: Object.fromEntries(Object.entries(def.bonus).map(([k, v]) => [k, v === 'N' ? String(n) : v])),
   }));
 }
-/** Itens mágicos do Guia de Xanathar (comuns) e do Caldeirão de Tasha (de comuns a artefatos), por raridade e nome. */
-export const ITENS_MAGICOS = [...ITENS_COMUNS, ...(await carregarDados('itens-tasha')).flatMap(porGrau)]
+/** Itens mágicos do Guia de Xanathar (comuns) do Caldeirão de Tasha (de comuns a artefatos) e do Guia do Aventureiro Astral, por raridade e nome. */
+export const ITENS_MAGICOS = [...ITENS_COMUNS, ...(await carregarDados('itens-tasha')).flatMap(porGrau), ...(await carregarDados('itens-aag'))]
   .sort((a, b) => RARIDADES.indexOf(a.raridade) - RARIDADES.indexOf(b.raridade) || a.nome.localeCompare(b.nome, 'pt-BR'));
 /** "Arma (foice) · raro · sintonização (druida ou patrulheiro)". */
 export const detalheItem = (i) => [i.tipo, i.raridade.toLowerCase(), i.sintonia && `sintonização${i.quem ? ` (${i.quem})` : ''}`].filter(Boolean).join(' · ');

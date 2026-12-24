@@ -56,9 +56,10 @@ if (!navigator.serviceWorker?.controller) {
   ]; // fim de MODULOS
   const DADOS = [
     'regras', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades',
-    'magias-xge', 'magias-tce', 'criaturas-tce', 'subclasses', 'regras-resumo', 'equipamento', 'opcoes',
-    'listas-tasha', 'talentos', 'ajudantes', 'mestre-tasha', 'armadilhas', 'encontros-aleatorios', 'itens-comuns',
-    'itens-tasha', 'descricoes-regras', 'ferramentas', 'origens', 'tempo-livre', 'subir-nivel', 'personalidade',
+    'magias-xge', 'magias-tce', 'criaturas-tce', 'magias-aag', 'subclasses', 'regras-resumo', 'equipamento',
+    'opcoes', 'listas-tasha', 'talentos', 'ajudantes', 'mestre-tasha', 'armadilhas', 'encontros-aleatorios',
+    'itens-comuns', 'itens-tasha', 'itens-aag', 'descricoes-regras', 'ferramentas', 'origens', 'tempo-livre',
+    'subir-nivel', 'personalidade',
   ]; // fim de DADOS
   const links = document.createDocumentFragment();
   const antecipar = (href, extra) => links.append(Object.assign(document.createElement('link'), { href, ...extra }));

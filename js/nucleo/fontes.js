@@ -3,11 +3,13 @@
 
 const CHAVE = 'ficha-dnd:fontes';
 export const XANATHAR = 'Guia de Xanathar', TASHA = 'Caldeirão de Tasha';
+export const ASTRAL = 'Guia do Aventureiro Astral';
 
 /** Livros que dá para desligar nos Ajustes: `fonte` é o valor do campo "fonte" nos dados. */
 export const LIVROS = [
   { fonte: XANATHAR, nome: 'Guia de Xanathar para Tudo' },
   { fonte: TASHA, nome: 'Caldeirão de Tasha para Tudo' },
+  { fonte: ASTRAL, nome: 'Guia do Aventureiro Astral (Spelljammer)' },
 ];
 
 function desligados() {
