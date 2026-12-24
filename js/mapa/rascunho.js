@@ -12,7 +12,7 @@ export const mesmoTerreno = (a, b) => Boolean(a && b) && a.fundo === b.fundo && 
 function visao(mapa, lista) {
   const p = mapaPublico(mapa, lista);
   if (!p) return '';
-  return JSON.stringify([mapa.fundo, p.col, p.lin, p.nevoa, Object.keys(p.pecas).sort().map((uid) => [uid, ...p.pecas[uid]])]);
+  return JSON.stringify([mapa.fundo, p.col, p.lin, p.nevoa, p.desenhos, Object.keys(p.pecas).sort().map((uid) => [uid, ...p.pecas[uid]])]);
 }
 export const temPendencia = (combate) => visao(combate.mapa, combate.lista) !== visao(mapaVisto(combate), combate.lista);
 

@@ -2,6 +2,9 @@
 
 Atualizado em 23/12/2026.
 
+## Desenhos no mapa (24/12/2026)
+Modo mestre (computador): Mapa › Desenhar (círculo, quadrado, cone, linha, livre, borracha; 6 cores). Ficam em `mapa.desenhos`, seguem o rascunho ("Mostrar aos jogadores") e aparecem na sessão ao vivo e na janela dos jogadores. Desenho todo na névoa não é enviado. Testes em testes/mapa-desenhos.test.js.
+
 ## Auditoria de 23/12/2026 (PR 127)
 - Lista de 51 falhas e melhorias (documento "Falhas e melhorias da Ficha D&D"; relatórios em /mnt/project-files/ficha-dnd/auditoria/). Corrigidas no PR 127, menos o item 44 (carregar o modo mestre só quando usado: refatoração grande, fica para depois) e o tamanho do código de sala do item 42.
 - As mudanças em firestore.rules (criar link de leitura e gravar na conta só com Google) só valem depois que o Kauê publicar as regras à mão.

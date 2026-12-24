@@ -23,7 +23,7 @@ export const comNevoa = (mapa, ordem, mesa = null) => ordem.map((x) => {
  */
 export function montarMapa({ mapa, ordem, emCombate, aVista = false, contaDoCartao, img }) {
   const lista = emCombate || aVista ? ordem : ordem.filter((x) => x.tipo === 'pj' || x.aliado);
-  const { col, lin, nevoa, pecas } = mapaPublico(mapa, lista);
+  const { col, lin, nevoa, pecas, desenhos } = mapaPublico(mapa, lista);
   const quem = lista.filter((x) => pecas[x.uid]).map((x) => {
     const conta = x.tipo === 'pj' ? contaDoCartao(x.ref) : '';
     return {
@@ -31,7 +31,7 @@ export function montarMapa({ mapa, ordem, emCombate, aVista = false, contaDoCart
       ...(x.tipo === 'mon' && x.pvMax > 0 && x.pv <= 0 ? { caido: true } : {}),
     };
   });
-  return { v: 1, col, lin, nevoa, pecas, quem, base: mapa.fundo, img };
+  return { v: 1, col, lin, nevoa, pecas, desenhos, quem, base: mapa.fundo, img };
 }
 
 const txt = (v, n) => String(v ?? '').slice(0, n);
