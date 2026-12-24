@@ -14,7 +14,7 @@ if (!navigator.serviceWorker?.controller) {
     'nucleo/habilidades', 'proprio/campos', 'proprio/janela', 'nucleo/janela-escolha', 'magias/seletor',
     'nucleo/calculos', 'nucleo/usos', 'nucleo/opcionais', 'magias/etiquetas', 'proprio/marcas', 'ui/foco',
     'proprio/detalhes', 'mestre/ficha-criatura', 'proprio/uso', 'nucleo/origem', 'abas/caracteristicas',
-    'abas/escolhas', 'abas/habilidades-lista', 'magias/lista', 'abas/habilidades-usos', 'combate/recursos',
+    'abas/escolhas', 'abas/habilidades-usos', 'combate/recursos', 'abas/habilidades-lista', 'magias/lista',
     'abas/talentos', 'nucleo/talentos', 'abas/companheiros', 'nucleo/criaturas', 'combate/efeitos-ativos',
     'dados-rolagem/manual', 'dados-rolagem/preferencias', 'dados-rolagem/sorteio', 'combate/vida',
     'dados-rolagem/rolagem', 'combate/efeitos-rolagem', 'dados-rolagem/animacao', 'dados-rolagem/estilo',

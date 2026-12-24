@@ -9,7 +9,7 @@ import {
   nomeClasse, maxRecurso, recursoIlimitado, recargaDe, get, formatar, calc, catDoItem, efeitosItens, temEstilo,
 } from '../nucleo/calculos.js';
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
-import { gruposDaClasse, gruposDaRaca, textoEscolhas } from '../abas/escolhas.js';
+import { gruposDaClasse, gruposDaRaca, gruposGerais, textoEscolhas } from '../abas/escolhas.js';
 import { TEXTO_RECARGA } from '../combate/recursos.js';
 import { infoHabilidade, TIPOS_HAB, RECARGAS_HAB } from '../nucleo/habilidades.js';
 const TIPOS_CARAC_PDF = { A: 'ação', B: 'ação bônus', R: 'reação', E: 'ativa', M: 'escolha' }; // passiva fica sem rótulo
@@ -97,7 +97,7 @@ export function htmlImpressao() {
     }
     return `<li>${nivel !== null ? `<small>${nivel}</small> ` : ''}<b>${esc(nome)}</b>${como ? ` <small>(${como.split(', ').map((x) => `<span>${esc(x)}</span>`).join(', ')})</small>` : ''}${texto}</li>`;
   };
-  let carac = '';
+  let carac = textoEscolhas(gruposGerais(), null) ? `<ul class="pd-carac">${textoEscolhas(gruposGerais(), null)}</ul>` : '';
   if (r) carac += `<h5>${esc(r.nome)}</h5><ul class="pd-carac">${textoEscolhas(gruposDaRaca(), null)}${r.tracos.map((t) => itemCarac(chaveCarac('raca', r.id, t), t, null, r.nome)).join('')}</ul>`;
   for (const c of f.classes) {
     const sub = subclasseDe(c);
