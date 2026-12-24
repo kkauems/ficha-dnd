@@ -102,12 +102,12 @@ const mover = {
   },
   desenho(ev, p) {
     if (lapis.forma === 'livre') {
-      g.forma ||= novoTraco(lapis.cor, g.de, lapis.largura.livre);
+      g.forma ||= novoTraco(lapis.cor, g.de);
       seguirTraco(g.forma, p);
       return tracar(htmlDesenho(g.forma), '', p);
     }
-    g.forma = formaDoArraste(lapis.forma, lapis.cor, g.de, p, lapis.largura[lapis.forma]);
-    const nome = { circulo: 'Raio de', quadrado: 'Lado de', retangulo: 'Retângulo de', cone: 'Cone de', linha: 'Linha de' }[lapis.forma];
+    g.forma = formaDoArraste(lapis.forma, lapis.cor, g.de, p);
+    const nome = { circulo: 'Raio de', quadrado: 'Lado de', retangulo: 'Retângulo de', cone: 'Cone de' }[lapis.forma];
     tracar(htmlDesenho(g.forma), `${nome} ${lapis.forma === 'retangulo' ? lados(g.forma).map(metros).join(' × ') : metros(medida(g.forma))}`, p);
   },
   borracha: (ev) => marcarApagado(ev),
