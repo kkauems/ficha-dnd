@@ -96,6 +96,37 @@ test('troca de ordem permanente segue nas outras rodadas; iniciativa nova e saí
   assert.equal(ids(), 'ac');
 });
 
+test('começar o combate não dá a vez a quem já está caído', () => {
+  M.camp = normalizarCamp({ combate: { rodada: 3, movidos: [{ uids: ['c'], depois: '', rodada: 3 }], lista: [
+    { uid: 'a', tipo: 'mon', nome: 'A', ini: 20, pv: 0, pvMax: 5, ordem: 1 },
+    { uid: 'b', tipo: 'pj', nome: 'B', ini: 15, ordem: 2 },
+    { uid: 'c', tipo: 'pj', nome: 'C', ini: 5, ordem: 3 },
+  ] } });
+  M.ctx = { render() {} };
+  acoes.comecar();
+  assert.equal(M.camp.combate.rodada, 1);
+  assert.equal(M.camp.combate.vez, 'b', 'a troca era só da rodada 3 e A está caído');
+});
+
+test('na sessão: druida transformado usa a CA da fera, e iniciativa pedida desfaz a troca de ordem', async () => {
+  const { AV, aoVivo } = await import('../js/mestre/ao-vivo.js');
+  const { abrirPedidos, esquecerPedidos, receberRespostas } = await import('../js/mestre/ao-vivo-pedidos.js');
+  M.camp = normalizarCamp({ id: 'camp1', pjs: [{ uid: 'p1', nome: 'Lia' }], combate: { movidos: [{ uids: ['x'], depois: 'y', rodada: 0 }], lista: [
+    { uid: 'x', tipo: 'pj', ref: 'p1', nome: 'Lia', ini: 3, ordem: 1 },
+    { uid: 'y', tipo: 'mon', nome: 'Goblin', ini: 12, pv: 5, pvMax: 5, ordem: 2 },
+  ] } });
+  const sess = { camp: M.camp.id, ligacoes: { c1: 'p1' }, pedidos: [{ id: 'i1', conta: 'c1', nome: 'Lia', tipo: 'teste', q: 'iniciativa', resp: null }] };
+  AV.sess = sess;
+  AV.participantes = [{ conta: 'c1', resumo: { nome: 'Lia', ca: '16', forma: { nome: 'Urso', pv: 10, max: 19, ca: 11 } } }];
+  assert.equal(aoVivo('p1').ca, '11');
+  abrirPedidos({ sess, guardar() {}, enviar: async () => {} });
+  receberRespostas('c1', [{ id: 'i1', f: 'sim', v: '18' }]);
+  assert.equal(M.camp.combate.lista[0].ini, 18);
+  assert.deepEqual(M.camp.combate.movidos, [], 'número novo vale mais que a troca');
+  esquecerPedidos();
+  Object.assign(AV, { sess: null, participantes: [] });
+});
+
 test('todo botão do modo mestre tem ação registrada e toda sub-aba tem desenho', () => {
   const nomes = 'aba abrir-campanha abrir-pj abrir-sessao add-grupo add-monstro area-alternar area-aplicar area-grupo area-marcar atacar-abrir atacar-alvo atacar-rolar atacar-aplicar comecar cena-abrir-reg cena-encontro cena-feita cena-mapa-abrir cena-mapa-branco cena-mapa-imagem cena-mapa-mesa cena-mapa-tirar cena-mover cena-npc cena-tirar-reg cond cond-alternar dar-vez ordem-mover ordem-voltar convite-atualizar convite-codigo convite-copiar convite-criar convite-desligar convite-enviar convite-esquecer convite-tirar editar-comb editar-criatura encerrar encerrar-anotando encerrar-sem-anotar encontro-combate enviar-diario etiqueta excluir-campanha excluir-diario excluir-fato excluir-mundo excluir-pj excluir-sessao exportar feito-todas ficha-pj ficha-ver filtro-mundo grupo-m importar inimigo-encontro ir-combate limpar-busca lado lado-novo limpar-ini mapa-ajustes mapa-amplo mapa-apagar mapa-ferramenta mapa-imagem mapa-lado mapa-nevoa mapa-novo mapa-por-todos mapa-sem-imagem mapa-tirar mapa-zoom mapa-ver monstro-mao natural nova-campanha nova-cena nova-sessao nova-sessao-mesa novo-diario novo-encontro novo-mundo novo-pj or-mover or-padrao organizar painel pdf-monstro pegar-ficha pegar-monstro pj-local proximo pv pv-aplicar pv-cheio qtd ref-anotar-armadilha ref-anotar-encontro ref-guardar-armadilha ref-guardar-encontro ref-so ref-sortear ref-sortear-item regra regras retrato-escolher retrato-tirar rolar-ini sair saque-planejado sessao-jogada tce-anotar-conversa tce-anotar-regiao tce-guardar-ajudante tce-guardar-conversa tce-guardar-patrono tce-guardar-regiao tce-sessao-zero tce-sortear-regiao tirar tirar-cena tirar-encontro tirar-inimigo ver-criatura ver-ficha ver-magia ver-pj uso uso-todos uso-novo uso-tirar vivo-abrir vivo-antes vivo-copiar vivo-encerrar vivo-entregar vivo-enviar vivo-mapa vivo-mostrar vivo-remover vivo-revelar vivo-imagem vivo-mandar-entrega vivo-mandar-pista vivo-mandar-pv vivo-mandar-teste vivo-desfazer vivo-pedir vivo-pista vivo-pv vivo-pv-ja vivo-quanto vivo-quem vivo-sem-imagem vivo-rolagens vivo-tirar-pista vivo-tirar-pedido vivo-acao vivo-fim voltar-lista voltar-turno mapa-a-vista mapa-descartar mapa-janela mapa-publicar mapa-cor mapa-desenho-limpar mapa-desenho-ultimo mapa-forma'.split(' ');
   assert.deepEqual(Object.keys(acoes).sort(), nomes.sort());
