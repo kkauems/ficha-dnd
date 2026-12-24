@@ -28,3 +28,12 @@ test('o livro aparece em Ajustes e desliga magias e itens', () => {
 test('os dois antecedentes dão um talento que existe', () => {
   assert.deepEqual(ants.map((a) => talentoPorId(a.talento)?.en), ['Magic Initiate', 'Tough']);
 });
+
+test('16 naves com os números completos e as regras de viagem', () => {
+  const tudo = JSON.parse(readFileSync(new URL('../data/mestre-aag.json', import.meta.url), 'utf8'));
+  const naves = tudo.filter((x) => x.grupo === 'nave');
+  assert.equal(naves.length, 16);
+  for (const n of naves) for (const k of ['nome', 'ca', 'pv', 'limiar', 'voo', 'tripulacao', 'carga', 'tamanho', 'custo', 'armas']) assert.ok(n[k], `${n.id} ${k}`);
+  assert.equal(naves.find((n) => n.id === 'libelula').voo, '21 m (12,8 km/h)');
+  assert.equal(tudo.filter((x) => x.grupo === 'viagem').length, 5);
+});

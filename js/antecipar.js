@@ -31,8 +31,8 @@ if (!navigator.serviceWorker?.controller) {
     'mestre/ficha-enviada', 'proprio/trocas', 'proprio/pacote', 'mestre/monstro-enviado', 'mestre/ordem',
     'mestre/atacar', 'mestre/roteiro', 'mestre/cenas', 'mestre/mapa', 'mestre/mapa-desenho', 'mestre/agora',
     'mestre/preparo', 'mestre/mundo', 'mestre/referencia', 'mestre/referencia-tasha', 'dados/mestre-tasha',
-    'dados/referencia-mestre', 'mestre/mesa', 'mestre/retrato', 'recorte', 'mestre/painel',
-    'mestre/cartao-convite', 'mestre/mapa-gestos', 'mestre/registro', 'mestre/pedidos-folha',
+    'mestre/referencia-astral', 'dados/referencia-mestre', 'mestre/mesa', 'mestre/retrato', 'recorte',
+    'mestre/painel', 'mestre/cartao-convite', 'mestre/mapa-gestos', 'mestre/registro', 'mestre/pedidos-folha',
     'mestre/entregas-folha', 'mestre/atalhos', 'mestre/conta', 'mestre/eventos', 'mestre/campanha',
     'abas/ajustes', 'personagens/backup', 'nuvem/ui', 'abas/acessibilidade', 'idioma/cartao', 'abas/ajuda',
     'mestre/grupo', 'mestre/busca', 'abas/ficha', 'dados/descricoes-regras', 'abas/raca', 'ui/tour',
@@ -57,7 +57,7 @@ if (!navigator.serviceWorker?.controller) {
   const DADOS = [
     'regras', 'racas-livros', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas',
     'habilidades', 'magias-xge', 'magias-tce', 'criaturas-tce', 'magias-aag', 'subclasses', 'regras-resumo',
-    'equipamento', 'opcoes', 'listas-tasha', 'talentos', 'ajudantes', 'mestre-tasha', 'armadilhas',
+    'equipamento', 'opcoes', 'listas-tasha', 'talentos', 'ajudantes', 'mestre-tasha', 'mestre-aag', 'armadilhas',
     'encontros-aleatorios', 'itens-comuns', 'itens-tasha', 'itens-aag', 'descricoes-regras', 'ferramentas',
     'origens', 'tempo-livre', 'subir-nivel', 'personalidade',
   ]; // fim de DADOS

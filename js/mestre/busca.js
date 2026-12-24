@@ -5,7 +5,7 @@ import { CONDICOES, EXAUSTAO } from '../regras.js';
 import { SECOES } from '../guia.js';
 import { REGRAS_RESUMO, corpoRegra } from '../guia-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
-import { filtrarFontes, livroLigado, TASHA } from '../nucleo/fontes.js';
+import { filtrarFontes, livroLigado, TASHA, ASTRAL } from '../nucleo/fontes.js';
 import { ARMADILHAS, ITENS_MAGICOS } from '../dados/referencia-mestre.js';
 import { CONVERSAS, PATRONOS, PERIGOS, REGIOES } from '../dados/mestre-tasha.js';
 import { M } from './estado.js';
@@ -13,7 +13,8 @@ import { TIPOS_MUNDO } from './dados.js';
 import { ordenados } from './entradas.js';
 import { abrirFolha, carregarMonstros, fracao } from './folha.js';
 import { irPara, abrirRegistro } from './desenho.js';
-import { abrirArmadilha, abrirItemMagico, abrirTasha } from './referencia.js';
+import { abrirArmadilha, abrirItemMagico, abrirTasha, abrirNave } from './referencia.js';
+import { NAVES } from './referencia-astral.js';
 import { limparFiltroMundo } from './mundo.js';
 
 export const GRUPOS_BUSCA = ['Combate', 'Grupo', 'Mundo', 'Sessões', 'Diário', 'Criaturas', 'Condições', 'Regras', 'Magias', 'Armadilhas', 'Itens mágicos', 'Tabelas'];
@@ -47,6 +48,7 @@ export function indiceBusca() {
       for (const x of lista) add('Tabelas', `${titulo}${titulo ? x.nome.toLowerCase() : x.nome}`, [x.resumo || (x.quer || x.regra).join(' ')], () => abrirTasha(cartao, campo, x.id), x.en);
     }
   }
+  if (livroLigado(ASTRAL)) for (const n of NAVES) add('Tabelas', n.nome, [`CA ${n.ca}, PV ${n.pv}, ${n.armas}`], () => abrirNave(n.id), n.en);
   return L;
 }
 
