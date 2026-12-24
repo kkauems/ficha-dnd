@@ -85,6 +85,34 @@ function cartoesBackup() {
     </section>`;
 }
 
+function cartaoInstalar() {
+  return `
+    <section class="cartao">
+      <h2>Instalar no celular</h2>
+      <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
+      <button class="botao largo" data-acao="instalar" id="botao-instalar" ${eventoInstalar ? '' : 'hidden'}>Instalar app</button>
+    </section>`;
+}
+
+/** Ajustes do modo mestre: os mesmos da ficha, sem o que é de um personagem (exportar ficha, compartilhar, imprimir). */
+export function abaAjustesMestre() {
+  return `
+    ${cartaoIdioma()}
+    ${cartaoConta()}
+    <section class="cartao">
+      <h2>Backup de tudo</h2>
+      <p class="dica">“Exportar tudo” leva num arquivo só as fichas, as campanhas (sem as imagens dos mapas) e o conteúdo próprio.</p>
+      <div class="botoes">
+        <button class="botao" data-acao="exportar-tudo">Exportar tudo</button>
+        <button class="botao" data-acao="importar">Importar backup ou ficha</button>
+      </div>
+    </section>
+    ${cartaoAparencia()}
+    ${cartaoAcessibilidade()}
+    ${cartaoLivros()}
+    ${cartaoInstalar()}`;
+}
+
 export function abaAjustes() {
   return `
     ${cartaoIdioma()}
@@ -94,11 +122,7 @@ export function abaAjustes() {
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
     ${cartaoLivros()}
-    <section class="cartao">
-      <h2>Instalar no celular</h2>
-      <p class="dica" id="dica-instalar">No Android (Chrome), use o menu ⋮ e “Instalar app”. No iPhone (Safari), toque em Compartilhar e “Adicionar à Tela de Início”.</p>
-      <button class="botao largo" data-acao="instalar" id="botao-instalar" ${eventoInstalar ? '' : 'hidden'}>Instalar app</button>
-    </section>`;
+    ${cartaoInstalar()}`;
 }
 
 const mudarTema = (mudanca) => {
@@ -116,7 +140,7 @@ registrar('instalar', async (alvo) => {
   alvo.hidden = true;
 });
 
-window.addEventListener('beforeinstallprompt', (e) => {
+globalThis.window?.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   eventoInstalar = e;
   const botao = $('#botao-instalar');

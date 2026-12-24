@@ -91,7 +91,7 @@ globalThis.window?.addEventListener('storage', (ev) => { if (M.camp && ev.key ==
 registrarPasta({ tipo: 'campanhas', local, remoto: (fb) => fb.campanhas, espera: 15000, depois });
 globalThis.window?.addEventListener('campanha-gravada', (ev) => { if (!recebendo) agendar('campanhas', ev.detail); });
 globalThis.window?.addEventListener('conta-apagada', () => localStorage.removeItem(CH_IMAGENS));
-aoMudarConta(() => { if (M.aba === 'campanha') redesenhar(); });
+aoMudarConta(() => { if (M.aba === 'campanha' || M.aba === 'ajustes') redesenhar(); });
 
 /** Na aba Campanha: onde ela está guardada. */
 export function textoDaConta() {
