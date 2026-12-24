@@ -85,6 +85,14 @@ test('combate vai para o Diário de hoje com o saque e soma o XP de cada um', ()
   assert.equal(contarFatos(normalizarCamp(M.camp).diario[0]), '2 combates');
 });
 
+test('XP planejado em "Sessão jogada" dá lugar ao XP dos combates', () => {
+  abrir({}, { progressao: 'xp', pjs: [{}, {}], sessoes: [{ uid: 's1', titulo: 'Mina', encontros: [{ uid: 'e1', nome: 'E', inimigos: [{ uid: 'i1', nome: 'Orc', qtd: 4, xp: 100 }] }] }] });
+  const d = registrarSessao(M.camp.sessoes[0]);
+  assert.equal(d.xp, '200', 'sem combate anotado, vale o planejado');
+  registrarCombate({ texto: 'Lobo', xp: '100' });
+  assert.equal(d.xp, '50');
+});
+
 test('na campanha por marcos o XP não aparece no registro', () => {
   abrir({}, { pjs: [{}] });
   assert.equal(registrarCombate({ texto: 'Lobo', xp: 50 }).xp, '');

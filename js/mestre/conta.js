@@ -90,7 +90,8 @@ globalThis.window?.addEventListener('storage', (ev) => { if (M.camp && ev.key ==
 
 registrarPasta({ tipo: 'campanhas', local, remoto: (fb) => fb.campanhas, espera: 15000, depois });
 globalThis.window?.addEventListener('campanha-gravada', (ev) => { if (!recebendo) agendar('campanhas', ev.detail); });
-globalThis.window?.addEventListener('conta-apagada', () => localStorage.removeItem(CH_IMAGENS));
+// A lista vale para uma conta só: noutra, ou depois de apagada, as imagens precisam subir de novo.
+for (const ev of ['conta-apagada', 'conta-trocada']) globalThis.window?.addEventListener(ev, () => localStorage.removeItem(CH_IMAGENS));
 aoMudarConta(() => { if (M.aba === 'campanha' || M.aba === 'ajustes') redesenhar(); });
 
 /** Na aba Campanha: onde ela está guardada. */

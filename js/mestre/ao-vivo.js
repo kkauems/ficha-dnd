@@ -5,7 +5,7 @@ import { toast } from '../interface.js';
 import { anunciar } from '../ui/anunciar.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva } from '../nuvem/conta.js';
-import { lerResumo, montarPublico } from '../sessao/publico.js';
+import { resumoEmJogo, lerResumo, montarPublico } from '../sessao/publico.js';
 import { comNevoa, mapaAparece } from '../sessao/mapa.js';
 import { mapaVisto } from '../mapa/rascunho.js';
 import { M, redesenhar } from './estado.js';
@@ -45,7 +45,7 @@ export function aoVivo(ref) {
   if (!sessaoDaqui() || !ref) return null;
   const conta = contaDoCartao(ref);
   const p = conta && AV.participantes.find((x) => x.conta === conta);
-  return p ? { ...p.resumo, em: p.em } : null;
+  return p ? { ...resumoEmJogo(p.resumo), em: p.em } : null;
 }
 
 M.aoVivo = aoVivo; // os cartões da mesa do computador leem daqui

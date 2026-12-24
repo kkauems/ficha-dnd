@@ -16,6 +16,7 @@ import { controleRecurso, ehUsoDeCaracteristica, cartaoFonteMagia } from '../com
 import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
 import { cartaoForma } from '../combate/forma-selvagem.js';
+import { mesaFavoritos } from './mesa-favoritos.js';
 
 export function mesaPV(ajuste = '') {
   const pv = ficha.pv;
@@ -162,6 +163,8 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
 
     ${cartaoEstado()}
     ${cartaoEfeitos()}
+
+    ${mesaFavoritos({ doAtaque, conjurarDoAtaque })}
 
     <section class="cartao"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
       : '<p class="dica">Nenhum ataque ainda.</p><button type="button" class="botao largo" data-acao="escolher-arma">Arma da lista</button>'}</section>
