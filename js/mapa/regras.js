@@ -1,10 +1,13 @@
 // Mapa quadriculado: tamanho, peças, distância, névoa e a versão que os jogadores podem receber.
 // Só regras, sem DOM e sem o estado do mestre: a tela do jogador usa as mesmas.
 //
-// mapa = { col, lin, fundo, nevoa, pecas }
+// mapa = { col, lin, fundo, nevoa, pecas, desenhos }
 //   fundo: id da imagem guardada no aparelho (js/mapa/imagem.js), ou vazio
 //   nevoa: null (desligada) ou um texto de col × lin caracteres, linha a linha; "1" é quadrado revelado
 //   pecas: { [uid do combatente]: [x, y, lado] }, em quadrados, a partir do canto de cima
+//   desenhos: áreas de magia e traços por cima do mapa (desenhos.js)
+
+import { caixa, normalizarDesenhos } from './desenhos.js';
 
 export const MIN = 5;
 export const MAX = 60;
@@ -13,7 +16,7 @@ const METROS = 1.5; // cada quadrado
 const entre = (v, a, b) => Math.min(b, Math.max(a, v));
 const inteiro = (v, padrao) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Math.round(Number(v)) : padrao);
 
-export const novoMapa = (col = 24, lin = 16) => ({ col, lin, fundo: '', nevoa: null, pecas: {} });
+export const novoMapa = (col = 24, lin = 16) => ({ col, lin, fundo: '', nevoa: null, pecas: {}, desenhos: [] });
 
 export function normalizarMapa(m) {
   if (!m || typeof m !== 'object') return null;
@@ -21,6 +24,7 @@ export function normalizarMapa(m) {
   const lin = entre(inteiro(m.lin, 16), MIN, MAX);
   const mapa = { ...novoMapa(col, lin), fundo: String(m.fundo ?? '') };
   if (typeof m.nevoa === 'string' && m.nevoa.length === col * lin && /^[01]*$/.test(m.nevoa)) mapa.nevoa = m.nevoa;
+  mapa.desenhos = normalizarDesenhos(m.desenhos);
   for (const [uid, p] of Object.entries(m.pecas || {})) {
     if (Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))) colocar(mapa, uid, Number(p[0]), Number(p[1]), entre(inteiro(p[2], 1), 1, 4));
   }
@@ -124,8 +128,17 @@ export function redimensionar(mapa, col, lin) {
   }
 }
 
+/** Há quadrado revelado dentro do retângulo [x0, y0, x1, y1]? */
+function algoAVista(mapa, [x0, y0, x1, y1]) {
+  if (mapa.nevoa === null) return true;
+  for (let y = Math.max(0, Math.floor(y0)); y < Math.min(mapa.lin, Math.ceil(y1)); y++) {
+    for (let x = Math.max(0, Math.floor(x0)); x < Math.min(mapa.col, Math.ceil(x1)); x++) if (!coberto(mapa, x, y)) return true;
+  }
+  return false;
+}
+
 /**
- * O que pode sair do aparelho do mestre: sem peças ocultas, sem inimigo que está inteiro na névoa e sem quem já
+ * O que pode sair do aparelho do mestre: sem peças ocultas, sem desenho todo na névoa, sem inimigo que está inteiro na névoa e sem quem já
  * saiu do combate. Personagem e aliado aparecem mesmo na névoa. `fundo` diz só se há imagem: ela vai já pintada (imagemPublica).
  */
 export function mapaPublico(mapa, lista) {
@@ -139,5 +152,6 @@ export function mapaPublico(mapa, lista) {
     for (let i = 0; i < l && !visivel; i++) for (let j = 0; j < l && !visivel; j++) visivel = !coberto(mapa, a + i, b + j);
     if (visivel) pecas[x.uid] = [...p];
   }
-  return { col: mapa.col, lin: mapa.lin, fundo: Boolean(mapa.fundo), nevoa: mapa.nevoa, pecas };
+  const desenhos = (mapa.desenhos || []).filter((d) => algoAVista(mapa, caixa(d)));
+  return { col: mapa.col, lin: mapa.lin, fundo: Boolean(mapa.fundo), nevoa: mapa.nevoa, pecas, desenhos };
 }
