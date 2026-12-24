@@ -139,7 +139,7 @@ function mudarCor(dono, cor) {
   if (dono === 'mestre') return mudarTema({ corMestre: cor });
   ficha.cor = cor;
   salvar();
-  desenhar();
+  mudarTema({ ultima: cor }); // redesenha
 }
 registrar('tema-cor', (alvo) => mudarCor(alvo.dataset.dono, alvo.dataset.cor));
 

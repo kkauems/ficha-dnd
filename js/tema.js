@@ -22,13 +22,14 @@
         modo: ['auto', 'escuro', 'claro'].includes(t.modo) ? t.modo : 'escuro',
         cor: t.cor || 'ouro', // padrão das fichas que não escolheram a sua
         corMestre: t.corMestre || t.cor || 'ouro',
+        ultima: t.ultima || '', // última cor escolhida numa ficha: as fichas novas nascem com ela
         letra: ['grande', 'maior'].includes(t.letra) ? t.letra : 'normal',
         sinais: t.sinais === true, // cores para daltônicos e estados com palavra ou forma
         avisos: t.avisos === true, // avisos esperam a pessoa fechar
         semConfirmacoes: t.semConfirmacoes === true, // some com os avisos de "feito"
       };
     } catch {
-      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false };
+      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false };
     }
   }
 

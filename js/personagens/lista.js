@@ -19,7 +19,7 @@ import { diasDesdeBackup } from './backup.js';
 import { abrirGuiaCriacao } from './guia-criacao.js';
 import { importarSePacote } from '../proprio/trocas.js';
 import { importarSeTudo } from './backup-tudo.js';
-import { lerCor } from '../nucleo/cor.js';
+import { lerCor, corDeNova } from '../nucleo/cor.js';
 
 /** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
 export function resumoParaMestre(f) {
@@ -117,7 +117,7 @@ async function excluirDaLista(id) {
     const outro = listarPersonagens()[0];
     if (outro) definirFicha(outro);
     else {
-      definirFicha(adicionarPersonagem(fichaNova()));
+      definirFicha(adicionarPersonagem({ ...fichaNova(), cor: corDeNova() }));
       criada = ficha.id;
     }
     definirAtual(ficha.id);
@@ -189,7 +189,8 @@ registrar('novo-personagem', () => {
   if (Mestre.ativo()) Mestre.sair();
   salvarAgora(ficha);
   $('#personagens').close();
-  if (!emBranco(ficha)) trocarPara(adicionarPersonagem(fichaNova())); // a que está vazia serve
+  if (!emBranco(ficha)) trocarPara(adicionarPersonagem({ ...fichaNova(), cor: corDeNova() })); // a que está vazia serve
+  else if (corDeNova()) { ficha.cor = corDeNova(); salvarAgora(ficha); }
   irPara('ficha');
   abrirGuiaCriacao();
 });
