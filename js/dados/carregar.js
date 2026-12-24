@@ -22,12 +22,12 @@ export function carregarDados(nome) {
   return cache[nome];
 }
 
-const [magiasSrd, caracteristicas, livro, armas, ataquesMagia, criaturas, habilidades, magiasXge, magiasTce, criaturasTce] = await Promise.all(
+const [magiasSrd, caracteristicas, livro, armas, ataquesMagia, criaturas, habilidades, magiasXge, magiasTce, criaturasTce, magiasAag] = await Promise.all(
   ['magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas', 'habilidades', 'magias-xge',
-    'magias-tce', 'criaturas-tce'].map(carregarDados),
+    'magias-tce', 'criaturas-tce', 'magias-aag'].map(carregarDados),
 );
-// Magias do Livro do Jogador (fora do SRD), do Guia de Xanathar e do Caldeirão de Tasha (campo `fonte`, resumo próprio).
+// Magias do Livro do Jogador (fora do SRD), do Guia de Xanathar, do Caldeirão de Tasha e do Guia do Aventureiro Astral (campo `fonte`, resumo próprio).
 export const MAGIAS_SRD = magiasSrd, CARACTERISTICAS_SRD = caracteristicas, ARMAS = armas, ATAQUES_MAGIA_SRD = ataquesMagia;
-export const CRIATURAS = criaturas, HABILIDADES = habilidades, MAGIAS_LIVRO = [...livro, ...magiasXge, ...magiasTce];
+export const CRIATURAS = criaturas, HABILIDADES = habilidades, MAGIAS_LIVRO = [...livro, ...magiasXge, ...magiasTce, ...magiasAag];
 /** Criaturas do Caldeirão de Tasha, com fórmulas no lugar dos números (ver js/nucleo/criaturas.js). */
 export const CRIATURAS_FORMULA = criaturasTce;

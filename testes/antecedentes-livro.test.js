@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const dados = JSON.parse(readFileSync(new URL('../data/guia-criacao.json', import.meta.url), 'utf8'));
-const ants = dados.filter((d) => d.tipo === 'antecedente');
+const ants = dados.filter((d) => d.tipo === 'antecedente' && !d.fonte); // os de outros livros têm teste próprio
 
 test('antecedentes do livro, cada um com característica, equipamento e ouro', () => {
   assert.ok(ants.length >= 13);
