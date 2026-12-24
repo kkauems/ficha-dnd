@@ -69,6 +69,7 @@ import { irPara } from './ui/navegacao.js'; // troca de aba e cliques
 import './ui/edicao.js'; // campos da ficha
 import './ui/editor-valor.js'; // números calculados personalizados
 import './ui/gestos.js'; // puxar janelas para fechar, barra de PV
+import './ui/gestos-abas.js'; // deslizar troca de aba, segurar ataque
 
 definirFicha(carregar());
 {
