@@ -18,7 +18,7 @@ const ARQUIVOS = {
   './css/mapa.css': 'bfc4eea2f3',
   './css/mestre-computador.css': 'd6c2807497',
   './css/mestre.css': 'b91c465f81',
-  './css/moderno.css': '654f16fd59',
+  './css/moderno.css': '93380ed7b9',
   './css/pdf.css': '318d43a4e1',
   './css/proprio.css': 'dbaff568ca',
   './css/recursos.css': 'fe62fd9549',
