@@ -15,7 +15,7 @@
   background: var(--cartao-2); user-select: none; -webkit-user-select: none;
 }
 .leitura .mapa-quadro { --c: calc(100cqw / var(--col) * var(--zoom, 1)); }
-.mapa-fundo, .mapa-grade, .mapa-nevoa, .mapa-tracos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mapa-fundo, .mapa-grade, .mapa-desenhos, .mapa-nevoa, .mapa-tracos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mapa-grade {
   --traco: color-mix(in srgb, var(--texto) 16%, transparent);
   background:
@@ -26,6 +26,19 @@
 .mapa-fundo + .mapa-grade { --traco: rgba(15, 21, 30, 0.38); }
 .mapa-nevoa { fill: #0f151e; opacity: .62; }
 .leitura .mapa-nevoa { opacity: 1; }
+
+/* ---------- desenhos do mestre: áreas de magia e traço livre ---------- */
+/* Cores fixas, como a névoa: ficam por cima da imagem, que não muda com o tema. */
+[data-cor="vermelho"] { --cor: #e5484d; }
+[data-cor="azul"] { --cor: #3b9eff; }
+[data-cor="verde"] { --cor: #46b866; }
+[data-cor="roxo"] { --cor: #a970ff; }
+[data-cor="amarelo"] { --cor: #f5c518; }
+[data-cor="branco"] { --cor: #f4f6fa; }
+.mapa-desenhos { filter: drop-shadow(0 0 1px rgba(15, 21, 30, .9)); }
+.mapa-quadro .mapa-desenho path { vector-effect: non-scaling-stroke; fill: color-mix(in srgb, var(--cor) 28%, transparent); stroke: var(--cor); stroke-width: 2.5px; stroke-linejoin: round; stroke-linecap: round; }
+.mapa-quadro .mapa-desenho[data-forma="livre"] path { fill: none; stroke-width: 4px; }
+.mapa-quadro .mapa-desenho path.alvo { fill: none; stroke: transparent; stroke-width: 18px; }
 
 /* ---------- peças ---------- */
 .mapa-peca {
@@ -93,7 +106,13 @@ button.mapa-peca { cursor: grab; }
   .mapa-barra [aria-pressed="true"], .mapa-lados [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
   .mapa-barra [data-m="area-alternar"][aria-pressed="true"] { border-color: var(--perigo); box-shadow: 0 0 0 1px var(--perigo); color: var(--perigo); }
   .mapa-quadro[data-modo="mover"] { cursor: default; }
-  .mapa-quadro[data-modo="medir"], .mapa-quadro[data-modo="revelar"], .mapa-quadro[data-modo="cobrir"], .mapa-quadro[data-modo="circulo"] { cursor: crosshair; touch-action: none; }
+  .mapa-quadro[data-modo="medir"], .mapa-quadro[data-modo="revelar"], .mapa-quadro[data-modo="cobrir"], .mapa-quadro[data-modo="circulo"], .mapa-quadro[data-modo="desenhar"] { cursor: crosshair; touch-action: none; }
+  .mapa-quadro[data-modo="borracha"] { cursor: pointer; touch-action: none; }
+  .mapa-quadro[data-modo="borracha"] .mapa-desenho path { pointer-events: visiblePainted; }
+  .mapa-quadro[data-modo="borracha"] .mapa-desenho path.alvo { pointer-events: stroke; }
+  .mapa-quadro[data-modo="desenhar"] .mapa-peca, .mapa-quadro[data-modo="borracha"] .mapa-peca { pointer-events: none; }
+  .mapa-cor { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--borda); background: var(--cor); cursor: pointer; }
+  .mapa-cor[aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 2px var(--fundo) inset; }
   .mapa-quadro[data-modo="medir"] .mapa-peca, .mapa-quadro[data-modo="revelar"] .mapa-peca, .mapa-quadro[data-modo="cobrir"] .mapa-peca { pointer-events: none; }
   .mapa-bandeja { --c: 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .mapa-bandeja .mapa-peca { position: relative; left: auto; top: auto; --l: 1; }

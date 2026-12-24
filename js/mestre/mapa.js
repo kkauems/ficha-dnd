@@ -14,6 +14,7 @@ import { carregarMonstros } from './folha.js';
 import { botaoArea } from './area.js';
 import { abrirCartaoDe } from '../ui/cartoes.js';
 import { linhaMapaAoVivo } from './cartao-sessao.js';
+import { lapis, barraDesenho } from './mapa-desenho.js';
 import { linhaEnvio, linhaAntesDoCombate, marcadorNaHora } from './mapa-envio.js';
 
 const est = { ferramenta: 'mover', zoom: 1, ajustes: false, amplo: false, ocupado: false };
@@ -41,7 +42,7 @@ function vazio() {
     </section>`;
 }
 
-const FERRAMENTAS = [['mover', 'Mover'], ['medir', 'Medir'], ['nevoa', 'Névoa']];
+const FERRAMENTAS = [['mover', 'Mover'], ['medir', 'Medir'], ['desenhar', 'Desenhar'], ['nevoa', 'Névoa']];
 const naNevoa = () => est.ferramenta === 'revelar' || est.ferramenta === 'cobrir';
 const botaoFer = (id, nome, ativo) => `<button type="button" class="botao pequeno" data-m="mapa-ferramenta" data-v="${id}" aria-pressed="${ativo}">${nome}</button>`;
 
@@ -60,6 +61,7 @@ function barra(mapa) {
         <button type="button" class="botao pequeno" data-m="mapa-ajustes" aria-expanded="${est.ajustes}">Ajustes</button>
       </div>
     </div>
+    ${est.ferramenta === 'desenhar' && !M.area ? barraDesenho() : ''}
     ${naNevoa() && !M.area ? `
     <div class="mapa-barra">
       ${mapa.nevoa === null
@@ -88,7 +90,7 @@ export function cartaoMapa(vez, sel) {
   if (!M.monstros && lista.some((x) => x.srd)) carregarMonstros(); // o tamanho das peças vem de lá
   const op = {
     url: imagemAberta(mapa.fundo, redesenhar)?.url || '', foto, zoom: est.zoom, vez: vez?.uid || '', sel: M.area || sel?.uid === vez?.uid ? '' : sel?.uid || '', marcados: M.area,
-    modo: M.area ? 'circulo' : est.ferramenta,
+    modo: M.area ? 'circulo' : est.ferramenta === 'desenhar' && lapis.forma === 'borracha' ? 'borracha' : est.ferramenta,
   };
   const foraDoMapa = lista.filter((x) => !mapa.pecas[x.uid]);
   return `
@@ -219,7 +221,7 @@ acao('mapa-sem-imagem', () => {
   soltarImagens([antigo]);
 });
 acao('mapa-apagar', async () => {
-  const ok = await confirmar({ titulo: 'Apagar o mapa?', texto: 'A imagem, a névoa e a posição das peças saem da mesa. O combate continua, e o mapa preparado numa cena segue guardado nela.', botao: 'Apagar' });
+  const ok = await confirmar({ titulo: 'Apagar o mapa?', texto: 'A imagem, a névoa, os desenhos e a posição das peças saem da mesa. O combate continua, e o mapa preparado numa cena segue guardado nela.', botao: 'Apagar' });
   if (!ok) return;
   const antigo = mapaAtual()?.fundo;
   M.camp.combate.mapa = null;
