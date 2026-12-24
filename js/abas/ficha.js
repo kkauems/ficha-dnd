@@ -34,9 +34,7 @@ export function abaFicha() {
       <button class="dado" data-acao="rolar" data-tipo="resist" data-arg="${a.id}" aria-label="Rolar resistência de ${a.nome}">${ic('dado')}</button>
     </li>`).join('');
 
-  return `
-    ${conviteTour()}
-
+  const identidade = `
     <section class="cartao">
       <h2>Identidade</h2>
       <div class="grade-2">
@@ -51,15 +49,15 @@ export function abaFicha() {
       ${descricaoAntecedente(ficha.antecedente) ? `<p class="dica">${esc(descricaoAntecedente(ficha.antecedente))}</p>` : ''}
     </section>
 
-    ${cartaoRaca()}
-
+    ${cartaoRaca()}`;
+  const classes = `
     <section class="cartao">
       <h2>Classes <small>Nível total <b data-calc="nivelTotal"></b></small></h2>
       <ul class="lista-classes">${ficha.classes.map(cartaoClasse).join('')}</ul>
       <button class="botao destaque largo" data-acao="subir-nivel">${ic('subir')} Subir de nível</button>
       <button class="botao largo" data-acao="adicionar" data-lista="classes">+ Adicionar classe (multiclasse)</button>
-    </section>
-
+    </section>`;
+  const testes = `
     <section class="cartao">
       <h2>Atributos <small>Proficiência <b data-calc="prof"></b></small></h2>
       <div class="atributos">${atributos}</div>
@@ -70,6 +68,12 @@ export function abaFicha() {
       <h2>Testes de resistência</h2>
       <ul class="lista-prof">${resist}</ul>
     </section>`;
+  // Ficha em branco começa pelo nome; depois de escolhida a classe, pelo que se consulta na mesa.
+  const nova = !ficha.classes[0]?.classe;
+
+  return `
+    ${conviteTour()}
+    ${nova ? identidade + classes + testes : testes + classes + identidade}`;
 }
 
 const opcoesClasse = (atual) => [['', 'Escolha a classe'], ...filtrarFontes(CLASSES, [atual]).map((c) => [c.id, c.nome])];

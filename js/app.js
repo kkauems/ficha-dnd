@@ -10,7 +10,7 @@ import './icones.js';
 import * as Mestre from './mestre.js';
 import './recorte.js';
 import { carregar, pedirArmazenamentoPersistente, listarPersonagens } from './armazenamento.js';
-import { definirFicha, abaAtual, definirAba, definirDesenho, definirNavegacao } from './nucleo/estado.js';
+import { ficha, definirFicha, abaAtual, definirAba, definirDesenho, definirNavegacao } from './nucleo/estado.js';
 import { baixarArquivo } from './nucleo/utilidades.js';
 import './nucleo/catalogo.js';
 import './nucleo/calculos.js';
@@ -68,11 +68,12 @@ import { ABAS, render } from './ui/tela.js'; // desenho da tela e abas Itens, Hi
 import { irPara } from './ui/navegacao.js'; // troca de aba e cliques
 import './ui/edicao.js'; // campos da ficha
 import './ui/editor-valor.js'; // números calculados personalizados
+import './ui/gestos.js'; // puxar janelas para fechar, barra de PV
 import './ui/gestos-abas.js'; // deslizar troca de aba, segurar ataque
 
 definirFicha(carregar());
 {
-  const aba = sessionStorage.getItem('ficha-dnd:aba') || 'ficha';
+  const aba = sessionStorage.getItem('ficha-dnd:aba') || (ficha.classes[0]?.classe ? 'mesa' : 'ficha');
   definirAba(aba === 'notas' ? 'ajustes' : aba); // Backup virou parte de Ajustes
 }
 definirDesenho(render);

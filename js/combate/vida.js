@@ -113,13 +113,14 @@ function aplicarPV(tipo) {
 }
 
 /** Aplica dano, cura ou PV temporários (tipo: 'dano' | 'cura' | 'temp') e avisa o que mudou. Devolve false se não aplicou. */
-export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
+export function mudarPV(tipo, qtd, { semDesfazer = false, aoDesfazer = null } = {}) {
   const pv = ficha.pv;
   const dono = ficha.id;
   const copia = structuredClone({ pv: ficha.pv, morte: ficha.morte, condicoes: ficha.condicoes, concentracao: ficha.concentracao, efeitos: ficha.efeitos, forma: ficha.forma || null });
   const desfazer = semDesfazer ? [] : [{ texto: 'Desfazer', aoClicar: () => {
     if (ficha.id !== dono) return;
     Object.assign(ficha, structuredClone(copia));
+    aoDesfazer?.();
     salvarAgora(ficha);
     desenhar();
     toast('Desfeito', 'info');

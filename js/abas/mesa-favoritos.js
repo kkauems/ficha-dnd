@@ -95,7 +95,8 @@ const DESENHOS = {
         <button class="icone" data-acao="fav-qtd" data-uid="${it.uid}" data-delta="-1" ${qtd ? '' : 'disabled'} aria-label="Usar um: ${esc(it.nome)}">−</button>
         <b>${qtd}</b>
         <button class="icone" data-acao="fav-qtd" data-uid="${it.uid}" data-delta="1" aria-label="Ganhar um: ${esc(it.nome)}">+</button>
-      </div>`, it.descricao || '');
+      </div>
+      <button type="button" class="icone" data-acao="info-item" data-i="${ficha.inventario.indexOf(it)}" aria-label="Ver ${esc(it.nome || 'item')}">${ic('livro')}</button>`, it.descricao || '');
   },
 };
 
