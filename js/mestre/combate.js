@@ -160,10 +160,10 @@ desenhos.combate = abaCombate;
 acao('add-grupo', () => { adicionarGrupo(); mudou(); });
 acao('rolar-ini', () => { rolarIniciativas(M.larga); mudou(); });
 acao('comecar', () => {
-  const lista = ordenados();
   M.sel = null;
-  M.camp.combate.vez = lista[0]?.uid || null;
-  M.camp.combate.rodada = 1;
+  M.camp.combate.rodada = 1; // antes de ordenar: há trocas de ordem que valem só numa rodada
+  const lista = ordenados();
+  M.camp.combate.vez = (lista.find((x) => !fora(x)) || lista[0])?.uid || null;
   delete M.camp.combate.aVista; // começado o combate, todos aparecem de qualquer forma
   mudou();
 });
