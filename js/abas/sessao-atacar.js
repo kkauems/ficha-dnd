@@ -5,7 +5,7 @@ import * as Mestre from '../mestre.js';
 import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, $$, esc, nomeAtr } from '../nucleo/utilidades.js';
-import { get, ataquePorUid } from '../nucleo/calculos.js';
+import { get, ataquePorUid, ehDeMagia } from '../nucleo/calculos.js';
 import { abrirRolagem, limiteCritico } from '../dados-rolagem/rolagem.js';
 import { aoRolar } from '../dados-rolagem/mesa.js';
 import { toast } from '../interface.js';
@@ -84,7 +84,7 @@ aoRolar((r, totais) => {
   if (r.categoria !== 'ataque' || !$('#at-acerto')) return;
   $('#at-acerto').value = totais[0];
   const n = r.naturais[0];
-  marcarNatural(n === 20 || n >= limiteCritico() ? 20 : n === 1 ? 1 : 0);
+  marcarNatural(n === 20 || n >= (ehDeMagia(atual.uid) ? 20 : limiteCritico()) ? 20 : n === 1 ? 1 : 0);
 });
 
 registrar('atacar', (alvo) => abrir(alvo.dataset.uid));

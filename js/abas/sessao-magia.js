@@ -48,8 +48,10 @@ aoConjurar(({ nome, srd, circulo, ataque, expr }) => {
   if (!jogando()) return;
   if (ataque) return abrirAtaque(ataque.uid, null, { expr });
   if (srd && /pessoal/i.test(srd.alcance || '')) return;
-  const conj = ficha.classes.find((c) => c.conj !== 'nenhuma');
-  const cura = srd ? curaNoCirculo(srd.id, Number(srd.nivel), circulo, Number(get('mod', conj?.conj)) || 0) : '';
+  // A classe da magia na lista manda; sem ela, a primeira que conjura.
+  const daMagia = ficha.magia.lista.find((m) => m.srd === srd?.id)?.classeUid;
+  const conj = ficha.classes.find((c) => c.uid === daMagia && c.conj !== 'nenhuma') || ficha.classes.find((c) => c.conj !== 'nenhuma');
+  const cura = srd ? curaNoCirculo(srd.id, Number(srd.nivel), circulo, Number(get('mod', conj?.atrConj)) || 0) : '';
   abrirUso({ nome, expr: cura, efeito: cura ? 'cura' : 'aviso' });
 });
 

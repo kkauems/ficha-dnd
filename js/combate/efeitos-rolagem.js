@@ -9,14 +9,16 @@ export const sinalExpr = (e) => (String(e).trim().startsWith('-') ? `−${String
 
 /** Dados e bônus que os efeitos somam nesta rolagem. */
 export function extrasDaRolagem(r) {
-  if (r.tipo === 'livre' || r.tipo === 'morte') return [];
+  if (r.tipo === 'livre') return [];
   if (r.tipo === 'dano' && !r.uid && !r.expr) return [];
-  const campo = r.tipo === 'dano' ? 'dano' : r.categoria;
+  const campo = r.tipo === 'dano' ? 'dano' : r.tipo === 'morte' ? 'resist' : r.categoria; // teste contra a morte é resistência
   if (!campo) return [];
   return efeitosDe(r.compUid).flatMap((ef) => {
     const cat = catEfeito(ef);
     if ((campo === 'ataque' || campo === 'dano') && !valeNoAtaque(ef, r.uid)) return [];
-    if (ef.item && ehNumero(cat?.[campo]) && (campo === 'resist' || r.uid)) return []; // já está no número
+    if (ef.item && ehNumero(cat?.[campo]) && r.tipo !== 'morte' && (campo === 'resist' || r.uid)) return []; // já está no número
+    if (r.daForma && ef.item && (campo === 'ataque' || campo === 'dano')) return []; // a fera não usa a arma do druida
+    if (r.tipo === 'morte' && cat?.umaVez) return []; // o resultado já foi marcado: não daria para ligar depois
     if (campo === 'dano' && cat?.soArma && ehDeMagia(r.uid)) return []; // Marca do Caçador, Favor Divino
     return cat?.[campo] ? [{ uid: ef.uid, nome: ef.nome, expr: cat[campo], umaVez: Boolean(cat.umaVez) }] : [];
   });
@@ -51,12 +53,13 @@ export function rolarExtras(r, critico, digitados = null, vez = 0) {
 
 /** Orientação, Resistência e Ataque Certeiro valem uma vez: acabam depois da rolagem. */
 export function consumirUmaVez(r) {
-  if (r.consumido) return;
+  r.consumidos ||= new Set();
   const usados = (r.extras || []).filter((x) => x.umaVez && !r.extrasOff.has(x.uid)).map((x) => x.uid);
   if (r.vantEf && r.modo === 'van' && catEfeito(ficha.efeitos.find((e) => e.uid === r.vantEf))?.umaVez) usados.push(r.vantEf);
-  if (!usados.length) return;
-  r.consumido = true;
-  const fim = [...new Set(usados)].map((u) => ficha.efeitos.find((e) => e.uid === u)).filter(Boolean).map((ef) => encerrarEfeito(ef));
+  const novos = [...new Set(usados)].filter((u) => !r.consumidos.has(u));
+  if (!novos.length) return;
+  novos.forEach((u) => r.consumidos.add(u));
+  const fim = novos.map((u) => ficha.efeitos.find((e) => e.uid === u)).filter(Boolean).map((ef) => encerrarEfeito(ef));
   salvarAgora(ficha);
   desenhar();
   if (fim.length) toast(fim.join(' '), 'info', { essencial: true });

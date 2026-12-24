@@ -69,9 +69,11 @@ async function uma(id, { local, remoto, somente, r }) {
       return 'baixada';
     }
     // Os dois lados mudaram: a nuvem vira cópia, este aparelho continua com o original.
-    const copia = local.copiar(doc.dados);
+    // Se o envio falhar, a marca `copiou` evita outra cópia da mesma versão na próxima tentativa.
+    const copia = m?.copiou === doc.rev ? null : local.copiar(doc.dados);
+    if (copia) local.definirMeta(id, { r: m?.r ?? -1, h: m?.h ?? '', copiou: doc.rev });
     local.definirMeta(id, { r: await remoto.enviar(id, l, doc.rev), h: lh });
-    return { conflito: copia };
+    return copia ? { conflito: copia } : 'enviada';
   }
 
   if (!doc || doc.excluido) { if (m) local.definirMeta(id, null); return; }

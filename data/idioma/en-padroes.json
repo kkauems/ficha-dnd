@@ -468,5 +468,7 @@
 ["Transformado em (.+)", "Transformed into $1"],
 ["(.+) já está no máximo", "$1 is already at maximum"],
 ["(.+) age depois de (.+)", "$1 acts after $2"],
-["(.+) age no começo da ordem", "$1 acts at the top of the order"]
+["(.+) age no começo da ordem", "$1 acts at the top of the order"],
+["Inconsciente: a forma de (.+) acabou\\.", "Unconscious: the $1 form ended."],
+["Bônus de atributo de (.+) retirados", "$1 ability bonuses removed"]
 ]

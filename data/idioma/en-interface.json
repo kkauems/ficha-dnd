@@ -2697,5 +2697,10 @@
 "Bestas de ND até #, ou um elemental (gasta # usos). Dura até # h.": "Beasts up to CR #, or an elemental (costs # uses). Lasts up to # h.",
 "Bestas de ND até #/#, sem voo nem natação. Dura até # h.": "Beasts up to CR #/#, no flying or swimming speed. Lasts up to # h.",
 "Bestas de ND até #/#, sem voo. Dura até # h.": "Beasts up to CR #/#, no flying speed. Lasts up to # h.",
-"Forma Selvagem": "Wild Shape"
+"Forma Selvagem": "Wild Shape",
+"Caído ou incapacitado, não dá para se transformar.": "You can't transform while down or incapacitated.",
+"Você está em outra forma": "You are in another form",
+"Na Forma Selvagem não se conjura magias. Conjurar mesmo assim?": "You can't cast spells in Wild Shape. Cast anyway?",
+"PV máximo +# pela Constituição": "Max HP +# from Constitution",
+"PV máximo −# pela Constituição": "Max HP −# from Constitution"
 }

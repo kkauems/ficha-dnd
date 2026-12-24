@@ -11,6 +11,7 @@ import { get, maxRecurso, presetDe, recursoIlimitado } from '../nucleo/calculos.
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { limitesForma, motivoForma, criarForma, ehElemental } from '../nucleo/forma.js';
 import { abrirRolagem } from '../dados-rolagem/rolagem.js';
+import { estadoVida, INCAPACITAM } from './vida.js';
 import { M } from '../mestre/estado.js';
 import { carregarFichas, fichaDe, htmlCriatura } from '../mestre/ficha-criatura.js';
 
@@ -120,6 +121,7 @@ registrar('es-forma', async (alvo) => {
   const cr = candidatas().find((c) => c.id === alvo.dataset.id);
   if (!lim || !cr || motivoForma(cr, lim)) return;
   $('#escolha').close();
+  if (estadoVida() !== 'ok' || ficha.condicoes.some((c) => INCAPACITAM.includes(c))) return toast('Caído ou incapacitado, não dá para se transformar.', 'aviso');
   if (!(await gastarUsos(lim, ehElemental(cr.id) ? 2 : 1))) return;
   ficha.forma = criarForma(cr);
   salvarAgora(ficha);
@@ -146,7 +148,7 @@ registrar('forma-pv', (alvo) => {
 registrar('forma-teste', (alvo) => {
   const a = ATRIBUTOS.find((x) => x.id === alvo.dataset.arg);
   if (!ficha.forma || !a) return;
-  abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${ficha.forma.nome}: teste de ${a.nome}`, bonus: modificador(atrDaForma(ficha.forma, a.id)) });
+  abrirRolagem({ tipo: 'd20', categoria: 'teste', daForma: true, titulo: `${ficha.forma.nome}: teste de ${a.nome}`, bonus: modificador(atrDaForma(ficha.forma, a.id)) });
 });
 
 function atacar(alvo, dano) {
@@ -154,8 +156,8 @@ function atacar(alvo, dano) {
   if (!a) return;
   const nome = ficha.forma.nome;
   const expr = `${a.dano} ${a.tipo}`.trim();
-  if (dano) return abrirRolagem({ tipo: 'dano', titulo: `Dano: ${a.n} (${nome})`, expr, modo: 'normal' });
-  abrirRolagem({ tipo: 'd20', categoria: 'ataque', titulo: `${nome}: ${a.n}`, bonus: a.acerto, danoExpr: a.dano ? expr : '', danoTitulo: `Dano: ${a.n} (${nome})` });
+  if (dano) return abrirRolagem({ tipo: 'dano', daForma: true, titulo: `Dano: ${a.n} (${nome})`, expr, modo: 'normal' });
+  abrirRolagem({ tipo: 'd20', categoria: 'ataque', daForma: true, titulo: `${nome}: ${a.n}`, bonus: a.acerto, danoExpr: a.dano ? expr : '', danoTitulo: `Dano: ${a.n} (${nome})` });
 }
 registrar('forma-acerto', (alvo) => atacar(alvo, false));
 registrar('forma-dano', (alvo) => atacar(alvo, true));

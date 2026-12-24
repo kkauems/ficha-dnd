@@ -8,7 +8,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { get } from '../nucleo/calculos.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 import { deslocEfetivo } from './efeitos-ativos.js';
-import { danoNaForma } from '../nucleo/forma.js';
+import { danoNaForma, ajusteForma } from '../nucleo/forma.js';
 
 function pipsMorte(tipo, marcados) {
   return Array.from({ length: 3 }, (_, k) => `
@@ -26,6 +26,9 @@ export function estadoVida() {
 
 /** PV máximo que vale agora: a exaustão 4 ou maior corta pela metade. */
 export const pvMaxEfetivo = () => (ficha.exaustao >= 4 ? Math.floor(ficha.pv.max / 2) : ficha.pv.max);
+
+/** Condições que incapacitam: encerram a concentração. */
+export const INCAPACITAM = ['atordoado', 'inconsciente', 'incapacitado', 'paralisado', 'petrificado'];
 
 export const tirarCondicao = (id) => { ficha.condicoes = ficha.condicoes.filter((c) => c !== id); };
 const porCondicao = (id) => { if (!ficha.condicoes.includes(id)) ficha.condicoes = [...ficha.condicoes, id]; };
@@ -167,7 +170,7 @@ export function mudarPV(tipo, qtd, { semDesfazer = false } = {}) {
         ficha.concentracao = '';
       } else {
         const cd = Math.max(10, Math.floor(qtd / 2));
-        avisos.push(`Teste de CON para manter ${ficha.concentracao}: CD ${cd} (${comSinal(get('resist', 'con'))}).`);
+        avisos.push(`Teste de CON para manter ${ficha.concentracao}: CD ${cd} (${comSinal(get('resist', 'con') + ajusteForma(ficha, 'con'))}).`);
         if (tipoToast === 'info') tipoToast = 'aviso';
         acao = {
           texto: 'Perdi',

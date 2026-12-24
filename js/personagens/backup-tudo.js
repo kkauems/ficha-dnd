@@ -5,7 +5,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { desenhar } from '../nucleo/estado.js';
 import { baixarArquivo } from '../nucleo/utilidades.js';
 import { listarPersonagens, adicionarPersonagem, importarJSON, marcarBackup } from '../armazenamento.js';
-import { textoAcervo, mesclarAcervo } from '../proprio/acervo.js';
+import { textoAcervo, restaurarAcervo } from '../proprio/acervo.js';
 import { indice, chCamp, gravarCamp, normalizarCamp } from '../mestre/dados.js';
 import { novoId } from '../mestre/estado.js';
 
@@ -22,7 +22,7 @@ export async function importarSeTudo(arquivo) {
   let dados;
   try { dados = JSON.parse(await arquivo.text()); } catch { return false; }
   if (dados?.tipo !== TIPO) return false;
-  if (dados.proprio) mesclarAcervo(dados.proprio);
+  if (dados.proprio) restaurarAcervo(dados.proprio);
   let fichas = 0;
   for (const f of Array.isArray(dados.fichas) ? dados.fichas : []) {
     adicionarPersonagem(await importarJSON(new Blob([JSON.stringify(f)])));

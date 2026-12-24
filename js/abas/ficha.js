@@ -1,4 +1,6 @@
 // Aba Ficha: dados básicos, raça, classes (multiclasse e subclasse), atributos e testes de resistência.
+import { toast } from '../interface.js';
+import { tirarBonusDaRaca } from '../nucleo/origem.js';
 import {
   ATRIBUTOS, CLASSES, DADOS_VIDA, TIPOS_CONJURACAO, RACAS, RESISTENCIAS_CLASSE, racaPorId, classePorId,
 } from '../regras.js';
@@ -114,6 +116,8 @@ function campoSubclasse(c, i) {
 export function aplicarRaca(idAnterior) {
   const r = racaPorId(ficha.racaId);
   const antes = racaPorId(idAnterior);
+  // Trocar de raça tira os bônus de atributo da anterior: os da nova entram pelo botão do cartão.
+  if (antes && idAnterior !== ficha.racaId && tirarBonusDaRaca(ficha, antes)) toast(`Bônus de atributo de ${antes.nome} retirados`, 'info');
   ficha.raca = r ? r.nome : (ficha.racaId === 'outra' && antes ? '' : ficha.raca);
   const deslocPadrao = !ficha.deslocamento || ficha.deslocamento === '9 m' || ficha.deslocamento === antes?.desloc;
   if (r && deslocPadrao) ficha.deslocamento = r.desloc;
@@ -129,6 +133,11 @@ export function aplicarPresetClasse(c, idAnterior) {
   c.conj = preset.conj;
   c.atrConj = preset.atrConj;
   // A primeira classe dá proficiência em dois testes de resistência (se nenhum foi marcado ainda).
+  // Trocou a primeira classe sem mexer nas resistências dela: saem as antigas.
+  const velhas = RESISTENCIAS_CLASSE[idAnterior];
+  if (c === ficha.classes[0] && velhas && c.classe !== idAnterior && Object.entries(ficha.resist).every(([a, v]) => Boolean(v) === velhas.includes(a))) {
+    for (const a of velhas) ficha.resist[a] = false;
+  }
   const nenhumMarcado = Object.values(ficha.resist).every((v) => !v);
   if (c === ficha.classes[0] && nenhumMarcado && RESISTENCIAS_CLASSE[c.classe]) {
     for (const a of RESISTENCIAS_CLASSE[c.classe]) ficha.resist[a] = true;

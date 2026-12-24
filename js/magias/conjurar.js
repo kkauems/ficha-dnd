@@ -1,7 +1,7 @@
 // Conjurar magias: escolha do espaço e do alvo, gasto do espaço, concentração, efeito ativo
 // e o aviso com o botão de rolar o ataque ou o dano (com o dano no círculo usado).
 import { EFEITOS_MAGIA, ehInstantanea, resumoEfeito } from '../efeitos.js';
-import { toast } from '../interface.js';
+import { toast, confirmar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { srdDaMagia } from '../nucleo/catalogo.js';
@@ -117,9 +117,12 @@ export function danoNoCirculo(at, s, circulo) {
   return texto;
 }
 
-export function conjurar(i, fonte) {
+export async function conjurar(i, fonte) {
   const m = ficha.magia.lista[i];
   if (!m) return;
+  // Na Forma Selvagem o druida só conjura a partir do nível 18 (Conjuração Bestial).
+  if (ficha.forma && !ficha.classes.some((c) => c.classe === 'druida' && Number(c.nivel) >= 18)
+    && !(await confirmar({ titulo: 'Você está em outra forma', texto: 'Na Forma Selvagem não se conjura magias. Conjurar mesmo assim?', botao: 'Conjurar', perigo: false }))) return;
   const s = srdDaMagia(m);
   const nome = m.nome.trim();
   let espaco = '';

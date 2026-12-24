@@ -1,11 +1,12 @@
 // Janela de rolagem: testes, ataques, dano, teste contra a morte e rolagem livre,
 // com vantagem/desvantagem automática, extras dos efeitos ativos e o histórico da sessão.
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
+import { ajusteForma } from '../nucleo/forma.js';
 import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
-import { get, ataquePorUid, expressaoDano, usaArmasGrandes } from '../nucleo/calculos.js';
+import { get, ataquePorUid, expressaoDano, usaArmasGrandes, ehDeMagia } from '../nucleo/calculos.js';
 import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from '../combate/efeitos-rolagem.js';
 import { ajustarQueda } from '../combate/vida.js';
 import { dado, rolarExpressao } from './sorteio.js';
@@ -22,7 +23,11 @@ export function limiteCritico() {
   const n = Number(campeao?.nivel) || 0;
   return n >= 15 ? 18 : n >= 3 ? 19 : 20;
 }
-const foiCritico = (r) => (r.naturais || []).some((v) => v === 20 || (r.categoria === 'ataque' && v >= limiteCritico()));
+// O Crítico Aprimorado é só de arma do próprio personagem: não vale para magia, companheiro nem fera.
+const foiCritico = (r) => {
+  const limite = r.categoria === 'ataque' && !r.compUid && !r.daForma && !(r.uid && ehDeMagia(r.uid)) ? limiteCritico() : 20;
+  return (r.naturais || []).some((v) => v === 20 || (r.categoria === 'ataque' && v >= limite));
+};
 
 let rolagem = null; // { tipo: 'd20' | 'dano' | 'livre' | 'morte' | 'pedir', titulo, bonus, uid, vezes, modo, nota }
 let campos = []; // o que falta digitar, quando a pessoa usa os próprios dados
@@ -45,6 +50,7 @@ function desvantagemPadrao(r) {
 
 export function abrirRolagem(r) {
   rolagem = { modo: 'normal', vezes: 1, ...r };
+  if (rolagem.tipo === 'morte' && ficha.exaustao >= 3) Object.assign(rolagem, { modo: 'des', motivo: `Exaustão ${ficha.exaustao}: desvantagem em resistências.` });
   if (rolagem.tipo === 'd20' && !r.modo) {
     const contra = [r.compUid ? '' : desvantagemPadrao(rolagem), r.doMestre === 'des' ? 'O mestre pediu com desvantagem.' : ''].filter(Boolean).join(' ');
     const van = vantagemPorEfeito(rolagem);
@@ -57,7 +63,7 @@ export function abrirRolagem(r) {
   // Bônus de uma vez (Inspiração, Orientação) começam desligados: a pessoa decide depois de ver o dado.
   rolagem.extrasOff = new Set(rolagem.extras.filter((x) => x.umaVez).map((x) => x.uid));
   rolagem.guardados = {};
-  rolagem.consumido = false;
+  rolagem.consumidos = new Set();
   $('#rl-titulo').textContent = rolagem.titulo;
   rolarAgora();
   const dlg = $('#rolagem');
@@ -105,12 +111,18 @@ function rolarAgora() {
     else if (tipo) nota = `Dano ${tipo}${r.modo === 'critico' ? ', crítico (dados dobrados)' : ''}.`;
     else if (r.modo === 'critico') nota = 'Crítico: dados dobrados.';
   } else if (r.tipo === 'morte') {
-    const n = r.resultado ?? d20('O que saiu no d20');
+    const des = r.modo === 'des';
+    const a = r.resultado ?? d20(des ? 'Primeiro d20' : 'O que saiu no d20');
+    const b = r.resultado ?? (des ? d20('Segundo d20') : a);
+    const ex = r.feito ? r.ex : rolarExtras(r, false, meus);
     if (meus && !r.valores) return pedirDados(r, meus.campos);
-    if (!r.feito) Object.assign(r, { resultado: n, texto: marcarMorte(n), feito: true });
-    totais.push(r.resultado);
-    linhas.push(`d20 [${r.resultado}]`);
-    nota = r.texto;
+    if (!r.feito) {
+      const n = Math.min(a, b);
+      Object.assign(r, { resultado: n, ex, linha: `${des ? `2d20 [${a}, ${b}] → ${n}` : `d20 [${n}]`}${ex.texto}`, texto: marcarMorte(n, n + ex.total), feito: true });
+    }
+    totais.push(r.resultado + r.ex.total);
+    linhas.push(r.linha);
+    nota = [r.motivo, r.texto].filter(Boolean).join(' ');
   } else {
     for (let k = 0; k < r.vezes; k++) {
       const raio = r.vezes > 1 ? ` (raio ${k + 1})` : '';
@@ -207,7 +219,7 @@ function refazer() {
 }
 
 /** Teste contra a morte: marca o resultado na ficha e devolve o texto. */
-function marcarMorte(n) {
+function marcarMorte(n, total = n) {
   const m = ficha.morte;
   let texto;
   if (n === 20) {
@@ -218,7 +230,7 @@ function marcarMorte(n) {
   } else if (n === 1) {
     m.falhas = Math.min(3, m.falhas + 2);
     texto = '1 natural: contam duas falhas.';
-  } else if (n >= 10) {
+  } else if (total >= 10) {
     m.sucessos = Math.min(3, m.sucessos + 1);
     if (m.sucessos >= 3) m.falhas = 0;
     texto = m.sucessos >= 3 ? 'Sucesso. Três sucessos: você está estável.' : `Sucesso (${m.sucessos} de 3).`;
@@ -233,16 +245,18 @@ function marcarMorte(n) {
   return texto;
 }
 
+const daFera = (atr) => (ficha.forma && ['for', 'des', 'con'].includes(atr) ? ` (${ficha.forma.nome})` : '');
+
 /** `doPedido`: { pedido: id, doMestre: 'van' | 'des' | '', segredo } quando o mestre pediu o teste na sessão ao vivo. */
 export function rolarTeste(tipo, arg, doPedido = {}) {
   const atr = ATRIBUTOS.find((a) => a.id === arg);
   if (tipo === 'pericia') {
     const p = PERICIAS.find((x) => x.id === arg);
-    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${p?.nome || 'Perícia'} (${nomeAtr(p?.atr)})`, bonus: get('pericia', arg), ...doPedido });
+    return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `${p?.nome || 'Perícia'} (${nomeAtr(p?.atr)})${daFera(p?.atr)}`, bonus: get('pericia', arg) + ajusteForma(ficha, p?.atr), ...doPedido });
   }
-  if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}`, bonus: get('resist', arg), ...doPedido });
-  if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: 'Iniciativa', bonus: get('iniciativa'), ...doPedido });
-  return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}`, bonus: get('mod', arg), ...doPedido });
+  if (tipo === 'resist') return abrirRolagem({ tipo: 'd20', categoria: 'resist', atr: arg, titulo: `Resistência de ${atr?.nome || ''}${daFera(arg)}`, bonus: get('resist', arg) + ajusteForma(ficha, arg), ...doPedido });
+  if (tipo === 'iniciativa') return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Iniciativa${daFera('des')}`, bonus: get('iniciativa') + ajusteForma(ficha, 'des'), ...doPedido });
+  return abrirRolagem({ tipo: 'd20', categoria: 'teste', titulo: `Teste de ${atr?.nome || ''}${daFera(arg)}`, bonus: get('mod', arg) + ajusteForma(ficha, arg), ...doPedido });
 }
 
 registrar('rolar', (alvo) => rolarTeste(alvo.dataset.tipo, alvo.dataset.arg));

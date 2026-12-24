@@ -9,7 +9,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
 import { avancarTempo } from './efeitos-ativos.js';
-import { pvMaxEfetivo } from './vida.js';
+import { pvMaxEfetivo, INCAPACITAM } from './vida.js';
 
 /** Magia em concentração: a da lista da ficha com esse nome, se houver. */
 function magiaConcentrada() {
@@ -121,7 +121,6 @@ export function cartaoEstado() {
     </section>`;
 }
 
-const INCAPACITAM = ['atordoado', 'inconsciente', 'incapacitado', 'paralisado', 'petrificado'];
 
 // ---------- ações ----------
 
@@ -140,6 +139,11 @@ registrar('condicao', (alvo) => {
     const perdida = ficha.concentracao;
     ficha.concentracao = '';
     toast(`Concentração em ${perdida} perdida.`, 'aviso', { essencial: true, duracao: 7000, acao: { texto: 'Desfazer', aoClicar: () => { ficha.concentracao = perdida; salvarAgora(ficha); desenhar(); } } });
+  }
+  if (!tinha && id === 'inconsciente' && ficha.forma) {
+    const forma = ficha.forma;
+    ficha.forma = null;
+    toast(`Inconsciente: a forma de ${forma.nome} acabou.`, 'aviso', { essencial: true, duracao: 7000, acao: { texto: 'Desfazer', aoClicar: () => { ficha.forma = forma; salvarAgora(ficha); desenhar(); } } });
   }
   if ($('#regra').open) desenharRegra();
   salvarAgora(ficha);

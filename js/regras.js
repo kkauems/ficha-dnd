@@ -76,15 +76,21 @@ const nivelValido = (n) => Math.min(20, Math.max(0, Math.floor(Number(n) || 0)))
  * Nível de conjurador para os espaços compartilhados.
  * Uma única classe conjuradora usa a própria tabela; várias usam a regra de multiclasse.
  */
+function nivelConjurador1({ conj, nivel }) {
+  const n = nivelValido(nivel);
+  if (conj === 'completa') return n;
+  if (conj === 'meia') return n >= 2 ? Math.ceil(n / 2) : 0;
+  if (conj === 'meia-cima') return Math.ceil(n / 2);
+  return n >= 3 ? Math.ceil(n / 3) : 0;
+}
+
 export function nivelConjurador(classes) {
   const conj = classes.filter((c) => ['completa', 'meia', 'meia-cima', 'terco'].includes(c.conj));
+  // Paladino 1 ou Cavaleiro Arcano 2 ainda não conjuram: não mudam a conta de quem já conjura.
+  const conjuram = conj.filter((c) => nivelValido(c.nivel) >= ({ meia: 2, terco: 3 }[c.conj] || 1));
+  if (conjuram.length === 1) return nivelConjurador1(conjuram[0]);
   if (conj.length === 1) {
-    const { conj: tipo } = conj[0];
-    const n = nivelValido(conj[0].nivel);
-    if (tipo === 'completa') return n;
-    if (tipo === 'meia') return n >= 2 ? Math.ceil(n / 2) : 0;
-    if (tipo === 'meia-cima') return Math.ceil(n / 2);
-    if (tipo === 'terco') return n >= 3 ? Math.ceil(n / 3) : 0;
+    return nivelConjurador1(conj[0]);
   }
   let total = 0;
   for (const c of conj) {

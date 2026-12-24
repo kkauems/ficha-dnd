@@ -52,12 +52,16 @@ function catsEstado() {
 
 export function caEfetiva(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
-  return caComEfeitos(cp ? cp.ca : caBase() + (defesaAtiva() ? 1 : 0), catsCorpo(compUid), cp ? modificador(Number(cp.atr.des) || 10) : get('mod', 'des'));
+  const fera = !cp && ficha.forma; // na Forma Selvagem valem a CA e o deslocamento da fera
+  if (cp || fera) return caComEfeitos((cp || fera).ca, catsCorpo(compUid), modificador(Number((cp || fera).atr.des) || 10));
+  return caComEfeitos(caBase() + (defesaAtiva() ? 1 : 0), catsCorpo(compUid), get('mod', 'des'));
 }
 export function deslocEfetivo(compUid) {
   const cp = compUid && companheiroPorUid(compUid);
-  return deslocComEfeitos(cp ? cp.desloc : ficha.deslocamento, [...catsCorpo(compUid), ...(cp ? [] : catsEstado())]);
+  return deslocComEfeitos(cp ? cp.desloc : ficha.forma?.desloc || ficha.deslocamento, [...catsCorpo(compUid), ...(cp ? [] : catsEstado())]);
 }
+
+const mesmaMagia = (ef) => (ficha.efeitos || []).filter((e) => e !== ef && (e.srd || e.nome.toLowerCase()) === (ef.srd || ef.nome.toLowerCase()));
 
 /** Cria o efeito e aplica o que muda a ficha na hora (PV máximo, PV temporários, condição). */
 export function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, proprio = true, duracao = '', rodadas = null, custom = null }) {
@@ -71,11 +75,13 @@ export function criarEfeito({ nome, srd = '', alvos, nivel = 0, conc = false, pr
   if (cat?.pvMax) {
     const n = cat.pvMax(nivel);
     if (euAlvo) {
+      const ja = mesmaMagia(ef).reduce((t, e) => t + (e.aplicado?.pvMax || 0), 0);
+      const soma = Math.max(0, n - ja);
       const antes = Number(ficha.pv.atual) || 0;
       const morto = estadoVida() === 'morto';
-      ficha.pv.max += n;
-      if (!morto) { ficha.pv.atual += n; ajustarQueda(antes); } // a 0 PV, o bônus acorda
-      ef.aplicado.pvMax = n;
+      ficha.pv.max += soma;
+      if (!morto && soma) { ficha.pv.atual += soma; ajustarQueda(antes); } // a 0 PV, o bônus acorda
+      ef.aplicado.pvMax = soma;
     }
     for (const a of alvos) {
       const cp = a.tipo === 'comp' && companheiroPorUid(a.uid);
@@ -106,8 +112,13 @@ export function encerrarEfeito(ef, { manterConc = false } = {}) {
   if (i < 0) return '';
   ficha.efeitos.splice(i, 1);
   const ap = ef.aplicado || {};
-  if (ap.pvMax) {
-    ficha.pv.max = Math.max(1, ficha.pv.max - ap.pvMax);
+  const outras = mesmaMagia(ef).filter((e) => e.alvos.some((a) => a.tipo === 'eu'));
+  const total = (ap.pvMax || 0) + outras.reduce((t, e) => t + (e.aplicado?.pvMax || 0), 0);
+  if (total) {
+    // Se a mesma magia continua em outro efeito, o maior dos que sobram segue valendo.
+    const fica = Math.min(total, Math.max(0, ...outras.map((e) => catEfeito(e)?.pvMax?.(e.nivel) || 0)));
+    outras.forEach((e, k) => { e.aplicado = { ...e.aplicado, pvMax: k ? 0 : fica }; });
+    ficha.pv.max = Math.max(1, ficha.pv.max - (total - fica));
     ficha.pv.atual = Math.min(ficha.pv.atual, ficha.pv.max);
   }
   for (const [uid, n] of Object.entries(ap.comp || {})) {
