@@ -1,13 +1,27 @@
 // Desenhar no mapa, lado do mestre: a barra (forma, cor, borracha) e as mudanças. O arraste fica em mapa-gestos.js.
-import { FORMAS, CORES, MAX_DESENHOS } from '../mapa/desenhos.js';
+import { FORMAS, CORES, LARGURAS, MAX_DESENHOS } from '../mapa/desenhos.js';
+import { metros } from '../mapa/regras.js';
 import { toast } from '../interface.js';
 import { M, acao } from './estado.js';
 import { mudou } from './dados.js';
 import { desfazivel } from './desfazer.js';
 
-export const lapis = { forma: 'circulo', cor: 'vermelho' };
+export const lapis = { forma: 'circulo', cor: 'vermelho', largura: { linha: 1, livre: 1 } };
+const ESPESSURAS = ['Fina', 'Média', 'Grossa'];
 const mapa = () => M.camp.combate.mapa;
 const botao = (id, nome) => `<button type="button" class="botao pequeno" data-m="mapa-forma" data-v="${id}" aria-pressed="${lapis.forma === id}">${nome}</button>`;
+
+/** Largura da linha (em metros) ou espessura do traço livre; as outras formas não têm. */
+function larguras() {
+  const t = lapis.forma;
+  if (!LARGURAS[t]) return '';
+  const nome = t === 'linha' ? 'Largura' : 'Espessura';
+  return `
+      <div class="mapa-grupo" role="group" aria-label="${nome}">
+        <span class="dica">${nome}</span>
+        ${LARGURAS[t].map((l) => `<button type="button" class="botao pequeno" data-m="mapa-largura" data-v="${l}" aria-pressed="${lapis.largura[t] === l}">${t === 'linha' ? metros(l) : ESPESSURAS[l - 1]}</button>`).join('')}
+      </div>`;
+}
 
 export function barraDesenho() {
   const n = mapa().desenhos.length;
@@ -17,6 +31,7 @@ export function barraDesenho() {
         ${Object.entries(FORMAS).map(([id, nome]) => botao(id, nome)).join('')}
         ${botao('borracha', 'Borracha')}
       </div>
+      ${larguras()}
       <div class="mapa-grupo mapa-cores" role="group" aria-label="Cor">
         ${Object.entries(CORES).map(([id, nome]) => `<button type="button" class="mapa-cor" data-m="mapa-cor" data-v="${id}" data-cor="${id}" aria-pressed="${lapis.cor === id}" aria-label="${nome}" title="${nome}"></button>`).join('')}
       </div>
@@ -37,6 +52,7 @@ export function apagarDesenhos(ids) {
 }
 
 acao('mapa-forma', (alvo) => { lapis.forma = alvo.dataset.v; M.ctx.render(); });
+acao('mapa-largura', (alvo) => { lapis.largura[lapis.forma] = Number(alvo.dataset.v); M.ctx.render(); });
 acao('mapa-cor', (alvo) => {
   lapis.cor = alvo.dataset.v;
   if (lapis.forma === 'borracha') lapis.forma = 'circulo';
