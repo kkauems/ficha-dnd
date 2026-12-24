@@ -96,11 +96,12 @@ test('dados do mestre: tudo completo, CD da pesquisa e magias que existem', () =
 
 test('Tabelas: as pílulas mostram um cartão só e o livro desligado tira os do Tasha', () => {
   const titulos = () => [...desenhos.referencia().matchAll(/<h2>([^<]+?) ?</g)].map((m) => m[1]);
-  assert.equal(titulos().length, 11); // os 9 de antes e os 2 do Aventureiro Astral
+  assert.equal(titulos().length, 13); // os 9 de antes, 2 do Aventureiro Astral e 2 do Van Richten
   acoes['ref-so']({ dataset: { id: 'regioes' } });
   assert.deepEqual(titulos(), ['Regiões sobrenaturais']);
   ligarLivro(TASHA, false);
   ligarLivro('Guia do Aventureiro Astral', false);
+  ligarLivro('Guia de Van Richten', false);
   assert.deepEqual(titulos(), ['Armadilhas', 'Encontros aleatórios', 'Itens mágicos']);
   assert.ok(!Mestre.indiceBusca().some((e) => e.grupo === 'Tabelas'));
 });
