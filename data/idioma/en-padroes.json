@@ -1,4 +1,5 @@
 [
+["Resumo próprio \\((.+)\\); o texto completo está no livro\\. Use o botão de busca para ler a descrição\\.", "Short summary ($1); the full text is in the book. Use the search button to read the description."],
 ["Recado secreto de (.+)", "Secret note from $1"],
 ["(.+) saiu do combate", "$1 left the combat"],
 ["Concentração em (.+) perdida\\.", "Concentration on $1 lost."],
