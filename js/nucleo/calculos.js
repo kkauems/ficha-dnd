@@ -148,16 +148,20 @@ export function expressaoDano(a) {
     mod += get('mod', classePorUid(a.classeUid)?.atrConj || 'int');
   }
   if (a.origem === 'magia:eldritch-blast' && !a.somarMod && temEscolha('invocacoes', 'agonizante')) mod += get('mod', 'car');
-  mod += bonusDanoCaracteristicas(a);
-  mod += bonusFixoItens('dano', a.uid);
-  return { vezes, dados, mod, tipo: a.tipoDano || '' };
+  // Afinidade Elemental, Alma Radiante e Evocação somam numa só rolagem de dano, não em cada raio.
+  const carac = bonusDanoCaracteristicas(a);
+  const umRaio = vezes > 1 && a.origem?.startsWith('magia:') ? carac : 0;
+  mod += carac - umRaio + bonusFixoItens('dano', a.uid);
+  return { vezes, dados, mod, tipo: a.tipoDano || '', ...(umRaio > 0 ? { umRaio } : {}) };
 }
 
-export function textoDano({ vezes, dados, mod, tipo }) {
+export function textoDano({ vezes, dados, mod, tipo, umRaio }) {
   const parte = mod === 0 ? '' : mod > 0 ? `+${mod}` : `−${Math.abs(mod)}`;
   const base = dados ? `${dados}${parte}` : (mod ? String(mod) : '—');
-  return `${vezes > 1 ? `${vezes}× ` : ''}${base}${tipo ? ` ${tipo}` : ''}`;
+  return `${vezes > 1 ? `${vezes}× ` : ''}${base}${tipo ? ` ${tipo}` : ''}${umRaio > 0 ? ` · +${umRaio} em um raio` : ''}`;
 }
+/** O pedaço do texto do dano que vale num raio só (ver textoDano). */
+export const UM_RAIO = / · \+(\d+) em um raio/;
 export const COM_SINAL = new Set(['prof', 'mod', 'resist', 'pericia', 'iniciativa', 'acerto', 'ataqueMagia']);
 export const KG = new Set(['peso', 'carga']);
 

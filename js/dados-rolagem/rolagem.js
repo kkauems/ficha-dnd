@@ -6,7 +6,7 @@ import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
-import { get, ataquePorUid, expressaoDano, usaArmasGrandes, ehDeMagia } from '../nucleo/calculos.js';
+import { get, ataquePorUid, expressaoDano, usaArmasGrandes, ehDeMagia, UM_RAIO } from '../nucleo/calculos.js';
 import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from '../combate/efeitos-rolagem.js';
 import { ajustarQueda } from '../combate/vida.js';
 import { dado, rolarExpressao } from './sorteio.js';
@@ -97,7 +97,7 @@ function rolarAgora() {
   }
   if (r.tipo === 'dano' || r.tipo === 'livre') {
     // Usa o texto do dano (já com a escala e o valor que a pessoa digitou por cima, se houver).
-    let texto = r.expr != null ? String(r.expr) : String(get('dano', r.uid));
+    let texto = (r.expr != null ? String(r.expr) : String(get('dano', r.uid))).replace(UM_RAIO, ''); // entra pelos extras
     let vezes = 1;
     const mv = texto.match(/^(\d+)×\s*/);
     if (mv) { vezes = Number(mv[1]); texto = texto.slice(mv[0].length); }
