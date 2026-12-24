@@ -14,9 +14,9 @@ export const novaRolagem = (r, em = Date.now()) => ({
   t: txt(r.titulo, 100), v: txt(r.valor, 60), d: txt(r.detalhe, 300), m: modo(r.modo), n: natural(r.natural), em, ...(r.pedido ? { p: txt(r.pedido, 40) } : {}),
 });
 
-/** O texto do documento: só as secretas (com as respostas aos pedidos do mestre e as ações com alvo) ou só as da mesa. `s` marca a secreta e nunca viaja. */
-export const textoDas = (lista, secretas, respostas = [], acoes = []) => JSON.stringify({
-  v: 1, r: lista.filter((r) => Boolean(r.s) === secretas).slice(0, LIMITE).map(({ s, ...r }) => r), ...(secretas && respostas.length ? { p: respostas } : {}), ...(secretas && acoes.length ? { a: acoes } : {}),
+/** O texto do documento: só as secretas (com as respostas aos pedidos do mestre, as ações com alvo e os recados) ou só as da mesa. `s` marca a secreta e nunca viaja. */
+export const textoDas = (lista, secretas, respostas = [], acoes = [], recados = []) => JSON.stringify({
+  v: 1, r: lista.filter((r) => Boolean(r.s) === secretas).slice(0, LIMITE).map(({ s, ...r }) => r), ...(secretas && respostas.length ? { p: respostas } : {}), ...(secretas && acoes.length ? { a: acoes } : {}), ...(secretas && recados.length ? { m: recados } : {}),
 });
 
 function linhasDe(texto, campo) {

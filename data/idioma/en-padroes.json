@@ -1,4 +1,5 @@
 [
+["Recado secreto de (.+)", "Secret note from $1"],
 ["(.+) saiu do combate", "$1 left the combat"],
 ["Concentração em (.+) perdida\\.", "Concentration on $1 lost."],
 ["Importadas (\\d+) fichas e (\\d+) campanhas", "Imported $1 sheets and $2 campaigns"],
