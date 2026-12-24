@@ -1,9 +1,10 @@
 // Link de leitura: o dono (com login Google) publica a ficha e recebe um link; quem abre vê a ficha
-// só para leitura, sem conta, e pode salvar uma cópia. O dono atualiza ou desliga o link quando quiser.
+// só para leitura, sem conta, e pode salvar uma cópia. O link se atualiza sozinho (link-auto.js); o dono desliga quando quiser.
 // Dados em compartilhadas/{token} (js/nuvem/firebase.js `links`; regras em firestore.rules).
 import { toast, confirmar } from '../interface.js';
 import * as Mestre from '../mestre.js';
-import { normalizar, importarJSON, exportarJSON } from '../armazenamento.js';
+import { normalizar, importarJSON, exportarJSON, lerPersonagem } from '../armazenamento.js';
+import { criarLinkAuto } from './link-auto.js';
 import { ficha, definirFicha, salvarAgora, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
@@ -22,6 +23,19 @@ let erro = '';
 
 const urlDe = (token) => `${location.origin}${location.pathname}${PREFIXO}${token}`;
 const FB = () => import('../nuvem/firebase.js');
+let sdk = null; // o módulo do Firebase já carregado
+const carregarFB = async () => { sdk = await FB(); await sdk.iniciar(); return sdk; };
+
+const auto = criarLinkAuto({
+  texto: (id) => { const f = id === ficha.id ? ficha : lerPersonagem(id); return f ? fichaPublica(f) : null; },
+  usuario: () => sdk?.usuarioAtual()?.uid || '',
+  links: { atualizar: async (token, dados) => (await carregarFB()).links.atualizar(token, dados) },
+  publicado(id, em) {
+    if (id !== ficha.id || !meu) return;
+    meu.em = em;
+    if ($('#compartilhar')?.open) desenharLinkNuvem();
+  },
+});
 const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const motivo = (e) => (e.code === 'permission-denied' ? 'as regras novas do Firestore ainda não foram publicadas no Firebase'
   : e.code === 'unavailable' || !navigator.onLine ? 'sem internet' : e.message);
@@ -29,9 +43,9 @@ const motivo = (e) => (e.code === 'permission-denied' ? 'as regras novas do Fire
 async function carregarMeu() {
   carregando = true; erro = '';
   try {
-    const fb = await FB();
-    await fb.iniciar();
+    const fb = await carregarFB();
     const todos = await fb.links.listar();
+    auto.conferir(todos);
     meu = todos.find((l) => l.ficha === ficha.id) || null;
     outros = todos.filter((l) => l !== meu);
     consultou = true;
@@ -55,11 +69,11 @@ export function desenharLinkNuvem(recarregar = false) {
   const corpo = !consultou || (carregando && !meu)
     ? (carregando ? '<p class="dica">Aguarde…</p>' : '')
     : meu
-      ? `<p class="dica">Ficha publicada em ${quando(meu.em)}. Quem tiver o link vê a ficha como estava nesse momento, sem poder editar. Se mudar a ficha, use “Atualizar”.</p>
+      ? `<p class="dica">Ficha publicada em ${quando(meu.em)}. O link se atualiza sozinho cerca de um minuto depois de cada mudança, com internet. Quem já estiver com ele aberto precisa abrir de novo.</p>
          <input class="campo" id="cp-link-nuvem" readonly value="${esc(urlDe(meu.token))}" aria-label="Link de leitura">
          <div class="botoes">
            <button type="button" class="botao" data-acao="ln-copiar">Copiar link</button>
-           <button type="button" class="botao" data-acao="ln-atualizar">Atualizar</button>
+           ${auto.pendente(ficha.id) ? '<button type="button" class="botao" data-acao="ln-atualizar">Atualizar agora</button>' : ''}
          </div>
          <button type="button" class="link perigo-texto cp-desligar" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar link</button>`
       : `<p class="dica">Cria um link para ver esta ficha só para leitura, sem conta. Sem foto nem diário. Quem tiver o link consegue ver a ficha: mande só a quem você confia. Você pode desligar quando quiser.</p>
@@ -73,12 +87,15 @@ async function gravar(token) {
   carregando = true; erro = '';
   desenharLinkNuvem();
   try {
-    const fb = await FB();
-    meu = await fb.links.gravar(ficha.id, fichaPublica(ficha), token);
+    const fb = await carregarFB();
+    const id = ficha.id;
+    const dados = fichaPublica(ficha);
+    meu = await fb.links.gravar(id, dados, token);
+    auto.ligado(id, meu.token, dados);
     toast(token ? 'Link atualizado' : 'Link criado', 'sucesso');
   } catch (e) {
     erro = `Não consegui publicar: ${motivo(e)}.`;
-    if (e.desligado) meu = null;
+    if (e.desligado) { meu = null; auto.desligado(token); }
   }
   carregando = false;
   desenharLinkNuvem();
@@ -95,6 +112,7 @@ registrar('ln-desligar', async (el) => {
   if (!ok) return;
   try {
     await (await FB()).links.desligar(token);
+    auto.desligado(token);
     if (meu?.token === token) meu = null;
     outros = outros.filter((l) => l.token !== token);
     erro = '';
@@ -103,6 +121,26 @@ registrar('ln-desligar', async (el) => {
   desenharLinkNuvem();
 });
 aoMudarConta(() => { if ($('#compartilhar')?.open) desenharLinkNuvem(true); });
+
+// Uma consulta por abertura do app, para conhecer os links já ligados; depois, só o que mudar é enviado.
+let conferiu = false;
+async function acompanhar() {
+  if (conta.estado !== 'ok') return;
+  auto.retomar();
+  if (conferiu) return;
+  conferiu = true;
+  try {
+    const fb = await carregarFB();
+    auto.conferir(await fb.links.listar());
+    auto.retomar();
+  } catch { conferiu = false; }
+}
+aoMudarConta(acompanhar);
+window.addEventListener('ficha-gravada', (ev) => auto.mudou(ev.detail));
+window.addEventListener('online', () => auto.retomar());
+window.addEventListener('conta-trocada', () => { auto.esquecer(); conferiu = false; });
+window.addEventListener('conta-apagada', () => { auto.esquecer(); conferiu = false; });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') auto.adiantar(); });
 
 // ---------------- quem abre o link ----------------
 

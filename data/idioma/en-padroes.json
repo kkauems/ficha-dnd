@@ -14,7 +14,7 @@
 ["Gastar um uso de (.*?)", "Spend one use of $1"],
 ["Devolver um uso de (.*?)", "Give back one use of $1"],
 [", sem a foto e o diário, e recebe as mudanças quando você salvar\\. Fora da sessão ao vivo ele não muda nada nela, e você pode sair quando quiser\\.(.*?)", ", without photo and journal, and gets the changes when you save. Outside a live session they can't change anything in it, and you can leave whenever you like.$1"],
-["Ficha publicada em (.*?)\\. Quem tiver o link vê a ficha como estava nesse momento, sem poder editar\\. Se mudar a ficha, use “Atualizar”\\.", "Sheet published on $1. Anyone with the link sees it as it was then, without editing. If you change the sheet, use “Update”."],
+["Ficha publicada em (.*?)\\. O link se atualiza sozinho cerca de um minuto depois de cada mudança, com internet\\. Quem já estiver com ele aberto precisa abrir de novo\\.", "Sheet published on $1. The link updates by itself about a minute after each change, when online. Anyone who already has it open needs to open it again."],
 ["Bônus que somam sozinhos enquanto o item (.*?)\\. Ataque, dano e resistências aceitam número ou dado \\(1, 2, 1d4\\)\\.", "Bonuses that add themselves while the item $1. Attack, damage and saves accept a number or die (1, 2, 1d4)."],
 ["Levantar gasta metade do seu deslocamento \\((.*?)\\)\\. Até lá, ataques corpo a corpo contra você têm vantagem\\.", "Standing up costs half your speed ($1). Until then, melee attacks against you have advantage."],
 ["O grupo e o combate desta campanha serão apagados deste aparelho\\. Exporte antes se quiser guardar\\.(.*?)", "This campaign's party and combat will be erased from this device. Export first if you want to keep them.$1"],
