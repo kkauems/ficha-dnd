@@ -96,6 +96,11 @@ registrarLista('magia', (confere, busca) => {
       anc ? anc.efeito : 'Escolha sua ancestralidade dracônica na aba Características.',
       { feito: ficha.ataques.some((a) => a.origem === 'sopro') });
   }
+  if (ficha.racaId === 'dhampir' && confere('Mordida Vampírica', 'mordida')) {
+    html += '<li class="subtitulo"><span>Raça</span></li>';
+    html += itemEscolha('es-magia', 'mordida', 'Mordida Vampírica', '1d4 perfurante, com Constituição.',
+      { feito: ficha.ataques.some((a) => a.origem === 'mordida') });
+  }
   const jaTem = new Set(ficha.ataques.map((a) => a.origem));
   const minhas = ficha.magia.lista.filter((m) => m.srd && ataqueDeMagia(m.srd));
   const idsMinhas = new Set(minhas.map((m) => m.srd));
@@ -164,6 +169,12 @@ function adicionarAtaqueMagia(id) {
       modo: 'resist', resistAtr: anc?.resist || 'des', escala: 'sopro', dano: '2d6', tipoDano: anc?.dano || '',
       somarMod: false, bonusDano: 0,
       descricao: `${anc ? (anc.forma === 'linha' ? 'Linha de 1,5 × 9 m' : 'Cone de 4,5 m') : 'Escolha a ancestralidade na aba Características'}. Metade do dano se passar na resistência. Uma vez por descanso curto ou longo.`,
+    });
+  } else if (id === 'mordida') {
+    ficha.ataques.push({
+      uid: novoUid(), nome: 'Mordida Vampírica', origem: 'mordida', atr: 'con', prof: true, bonus: 0,
+      dano: '1d4', tipoDano: 'perfurante', somarMod: true, bonusDano: 0,
+      descricao: 'Vantagem com metade dos PV ou menos.',
     });
   } else {
     const novo = ataqueDaMagia(MAGIAS.find((m) => m.id === id));
