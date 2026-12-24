@@ -15,7 +15,7 @@ import { dariaAumento, novasMagias, aplicarAumento, magiasDisponiveis } from '..
 import { adicionarTalento, definirAtrTalento, definirPericiaTalento, talentoPorId } from '../nucleo/talentos.js';
 import { listaCaracteristicas } from '../abas/caracteristicas.js';
 import { gruposDaClasse, grupoPorId } from '../abas/escolhas.js';
-import { ajustarQueda } from '../combate/vida.js';
+import { ajustarQueda, pvMaxEfetivo } from '../combate/vida.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { CLASSES_SEM_PREPARO } from '../magias/lista.js';
 import { passoClasse, passoPV, passoSubclasse, passoAumento, passoMagias, passoResumo } from './subir-nivel-passos.js';
@@ -239,7 +239,7 @@ function confirmarSubida() {
   const total = ganho + pvDaConMaior(conAntes, get('mod', 'con'), get('nivelTotal'));
   ficha.pv.max = (Number(ficha.pv.max) || 0) + total;
   const pvAntesNivel = Number(ficha.pv.atual) || 0;
-  ficha.pv.atual = pvAntesNivel + total;
+  ficha.pv.atual = Math.min(pvAntesNivel + total, Math.max(pvAntesNivel, pvMaxEfetivo()));
   ajustarQueda(pvAntesNivel);
   salvarAgora(ficha);
   desenhar();

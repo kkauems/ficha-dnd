@@ -53,6 +53,15 @@ export function moverBonus(f, r, k, atr) {
   return true;
 }
 
+/** Desfaz a soma dos bônus da raça (ao trocar de raça). Devolve false se não estavam somados. */
+export function tirarBonusDaRaca(f, r) {
+  if (f.racaBonusAplicado !== r.id) return false;
+  somar(f, parcelasDaRaca(r), ondeEntram(f, r), -1);
+  f.racaBonusAplicado = '';
+  delete f.racaBonusEm;
+  return true;
+}
+
 /** Soma os bônus aos atributos, uma vez só. */
 export function aplicarBonusDaRaca(f, r) {
   if (f.racaBonusAplicado === r.id || faltaEscolher(f, r)) return false;

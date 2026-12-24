@@ -473,5 +473,7 @@
 ["Fixar (.+)", "Pin $1"],
 ["Desafixar (.+)", "Unpin $1"],
 ["Usar um: (.+)", "Use one: $1"],
-["Ganhar um: (.+)", "Gain one: $1"]
+["Ganhar um: (.+)", "Gain one: $1"],
+["Inconsciente: a forma de (.+) acabou\\.", "Unconscious: the $1 form ended."],
+["Bônus de atributo de (.+) retirados", "$1 ability bonuses removed"]
 ]

@@ -124,6 +124,16 @@ export const temEscolha = (grupo, item) => ficha.classes.some((c) => (c.escolhas
   || (ficha.escolhasRaca?.[grupo] || []).includes(item);
 
 /** Dados de dano de um ataque, já com a escala por nível: { vezes, dados, mod, tipo }. */
+/** Artes Marciais: nas armas de monge o dado cresce com o nível, mesmo num ataque criado antes. */
+function dadoDeMonge(a, dados) {
+  const w = armaDoAtaque(a);
+  const de = /^1d(\d+)$/.exec(dados);
+  if (!w || !de || !(w.id === 'espada-curta' || (w.simples && !w.distancia && !(w.props || []).includes('2')))) return dados;
+  const n = Number(ficha.classes.find((c) => c.classe === 'monge')?.nivel) || 0;
+  const marcial = !n ? 0 : n >= 17 ? 10 : n >= 11 ? 8 : n >= 5 ? 6 : 4;
+  return marcial > Number(de[1]) ? `1d${marcial}` : dados;
+}
+
 export function expressaoDano(a) {
   let dados = String(a.dano || '').trim();
   let vezes = Math.max(1, Number(a.vezes) || 1);
@@ -131,6 +141,7 @@ export function expressaoDano(a) {
   if (a.escala === 'truque') dados = dados.replace(/^(\d*)d(\d+)/, (_, q, f) => `${(Number(q) || 1) * degrauTruque()}d${f}`);
   if (a.escala === 'raios') vezes = degrauTruque();
   if (a.escala === 'sopro') dados = `${2 + (n >= 6) + (n >= 11) + (n >= 16)}d6`;
+  dados = dadoDeMonge(a, dados);
   let mod = (a.somarMod ? modAtaque(a) : 0) + (Number(a.bonusDano) || 0);
   if (/\bMOD\b/.test(dados)) {
     dados = dados.replace(/\s*\+\s*MOD\b/, '').trim();

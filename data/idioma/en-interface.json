@@ -2744,5 +2744,10 @@
 "# unidades · cura #d#+#": "# units · heals #d#+#",
 "Ver ou pesquisar": "View or search",
 "Pesquisar no Google ↗": "Search on Google ↗",
-"Sem descrição na ficha. Pesquise ou escreva uma em Editar detalhes.": "No description on the sheet. Search, or write one in Edit details."
+"Sem descrição na ficha. Pesquise ou escreva uma em Editar detalhes.": "No description on the sheet. Search, or write one in Edit details.",
+"Caído ou incapacitado, não dá para se transformar.": "You can't transform while down or incapacitated.",
+"Você está em outra forma": "You are in another form",
+"Na Forma Selvagem não se conjura magias. Conjurar mesmo assim?": "You can't cast spells in Wild Shape. Cast anyway?",
+"PV máximo +# pela Constituição": "Max HP +# from Constitution",
+"PV máximo −# pela Constituição": "Max HP −# from Constitution"
 }

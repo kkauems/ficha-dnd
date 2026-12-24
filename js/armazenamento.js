@@ -350,6 +350,14 @@ export function gravarTextoPersonagem(id, texto) {
   let dados = null;
   try { dados = JSON.parse(texto); } catch { /* texto de fora: grava como está */ }
   if (dados) exigirVersao(dados);
+  // A nuvem cortou a foto para caber: a deste aparelho continua.
+  if (dados?.historia?.fotoOmitida) {
+    delete dados.historia.fotoOmitida;
+    let aqui = '';
+    try { aqui = JSON.parse(lerTextoPersonagem(id))?.historia?.foto || ''; } catch { /* não há ficha aqui */ }
+    dados.historia.foto = dados.historia.foto || aqui;
+    texto = JSON.stringify(dados);
+  }
   if (!gravar(chavePersonagem(id), texto)) throw new Error('Sem espaço neste aparelho para guardar a ficha da nuvem.');
   entrarNaLista(id);
   avisarTrocaPorFora(id);
@@ -370,6 +378,7 @@ export function apagarPersonagemLocal(id) {
 /** Guarda um personagem novo (com id novo) no fim da lista. */
 export function adicionarPersonagem(ficha) {
   ficha.id = novoId();
+  conhecida.delete(ficha); // ficha já lida (duplicar): com id novo, não é uma excluída em outro lugar
   if (!salvarAgora(ficha)) throw new Error('Sem espaço neste aparelho.');
   return ficha;
 }

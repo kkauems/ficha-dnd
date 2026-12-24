@@ -89,7 +89,7 @@ export function caber(texto) {
   if (new TextEncoder().encode(texto).length < LIMITE_BYTES) return texto;
   try {
     const f = JSON.parse(texto);
-    if (f.historia) f.historia.foto = '';
+    if (f.historia?.foto) Object.assign(f.historia, { foto: '', fotoOmitida: true });
     const menor = JSON.stringify(f);
     if (new TextEncoder().encode(menor).length < LIMITE_BYTES) return menor;
   } catch { /* cai no erro abaixo */ }

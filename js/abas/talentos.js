@@ -10,6 +10,7 @@ import { usosHab } from './habilidades-usos.js';
 import {
   TALENTOS, talentoPorId, bloqueioTalento, adicionarTalento, definirAtrTalento, definirPericiaTalento, removerTalento,
 } from '../nucleo/talentos.js';
+import { get } from '../nucleo/calculos.js';
 
 const nomeAtr = (id) => (ATRIBUTOS.find((a) => a.id === id)?.sigla || id).toUpperCase();
 const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
@@ -59,6 +60,19 @@ registrarLista('talento', (confere) => {
     'es-talento', t.id, t.nome, `${t.req}. ${t.resumo}`, { feito: meus.includes(t.id), bloqueio: bloqueioTalento(t, ficha) })).join('');
 });
 
+/** CON que muda pelo talento muda os PV de todos os níveis. */
+function comPVDaCon(mudar) {
+  const antes = get('mod', 'con');
+  mudar();
+  const dif = (get('mod', 'con') - antes) * get('nivelTotal');
+  if (!dif) return;
+  ficha.pv.max = Math.max(1, (Number(ficha.pv.max) || 0) + dif);
+  ficha.pv.atual = Math.max(0, Math.min(ficha.pv.max, (Number(ficha.pv.atual) || 0) + Math.max(0, dif)));
+  salvarAgora(ficha);
+  desenhar();
+  toast(`PV máximo ${dif > 0 ? '+' : '−'}${Math.abs(dif)} pela Constituição`, 'info');
+}
+
 registrar('abrir-talentos', () => abrirEscolha('talento', {
   titulo: 'Talento', sub: `${livrosDosTalentos()}. Pré-requisito de raça bloqueia; os outros pré-requisitos ficam por sua conta.`,
 }));
@@ -72,7 +86,7 @@ registrar('es-talento', (alvo) => {
 });
 registrar('talento-atr', (alvo) => {
   const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
-  if (definirAtrTalento(ficha, alvo.dataset.uid, x?.atr === alvo.dataset.id ? '' : alvo.dataset.id)) { salvarAgora(ficha); desenhar(); }
+  comPVDaCon(() => { if (definirAtrTalento(ficha, alvo.dataset.uid, x?.atr === alvo.dataset.id ? '' : alvo.dataset.id)) { salvarAgora(ficha); desenhar(); } });
 });
 registrar('talento-pericia', (alvo) => {
   const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
@@ -80,7 +94,7 @@ registrar('talento-pericia', (alvo) => {
 });
 registrar('talento-remover', (alvo) => {
   const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
-  removerTalento(ficha, alvo.dataset.uid);
+  comPVDaCon(() => removerTalento(ficha, alvo.dataset.uid));
   if (x) ficha.recursos = ficha.recursos.filter((r) => r.hab !== chaveDoTalento(x.id)); // os usos saem junto
   salvarAgora(ficha);
   desenhar();

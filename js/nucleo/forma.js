@@ -26,6 +26,13 @@ export function motivoForma(cr, lim) {
 
 export const ehElemental = (id) => ELEMENTAIS.includes(id);
 
+/** Na forma, FOR, DES e CON são da fera: quanto o bônus de uma rolagem desse atributo muda. */
+export function ajusteForma(ficha, atr) {
+  if (!ficha.forma || !['for', 'des', 'con'].includes(atr)) return 0;
+  const mod = (v) => Math.floor((num(v) - 10) / 2);
+  return mod(ficha.forma.atr[atr]) - mod(ficha.atr[atr] || 10);
+}
+
 /** Foto da criatura guardada na ficha: a tela se desenha sem esperar os dados dos monstros. */
 export function criarForma(cr) {
   const acoes = [...(cr.acoes || [])].filter((a) => (a.acerto ?? null) !== null || a.dano)

@@ -93,8 +93,16 @@ export function textoAcervo() {
 /** Troca o acervo pelo que veio da nuvem (este aparelho não tinha mudança para enviar). */
 export const receberAcervo = (texto) => gravar(deTexto(texto), { nuvem: false });
 
+/** Restaurar um backup: o que foi excluído depois dele volta, e a junção sobe para a conta. */
+export function restaurarAcervo(texto) {
+  const { fora } = ler();
+  const b = deTexto(texto);
+  const agora = Date.now();
+  return mesclarAcervo(paraTexto({ itens: b.itens.map((x) => (fora[x.id] ? { ...x, em: agora } : x)), fora: b.fora }), { nuvem: true });
+}
+
 /** Os dois lados mudaram: junta tudo, vale a versão mais nova de cada conteúdo. Devolve o texto final. */
-export function mesclarAcervo(texto) {
+export function mesclarAcervo(texto, { nuvem = false } = {}) {
   const a = ler();
   const b = deTexto(texto);
   const fora = limparFora(Object.fromEntries([...Object.entries(a.fora), ...Object.entries(b.fora)]
@@ -103,7 +111,7 @@ export function mesclarAcervo(texto) {
   for (const x of b.itens) if (!juntos.has(x.id) || x.em > juntos.get(x.id).em) juntos.set(x.id, x);
   const itens = [...juntos.values()].filter((x) => !(fora[x.id] >= x.em)).slice(0, MAX_LISTA);
   for (const x of itens) Reflect.deleteProperty(fora, x.id);
-  const erro = gravar({ itens, fora }, { nuvem: false });
+  const erro = gravar({ itens, fora }, { nuvem });
   if (erro) throw new Error(erro);
   return textoAcervo();
 }

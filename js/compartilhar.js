@@ -125,6 +125,7 @@ function enxugarListas(f) {
 
 // Os uids são letras sorteadas: a compressão não consegue encolher. No link viram ~0, ~1, ~2…
 const TOKEN = /^(.*:)?~([0-9a-z]+)$/;
+const LITERAL = '\u001f';
 function trocarTextos(valor, trocar) {
   if (typeof valor === 'string') return trocar(valor);
   if (Array.isArray(valor)) return valor.map((v) => trocarTextos(v, trocar));
@@ -146,7 +147,8 @@ function encurtarUids(f) {
   const trocar = (t) => {
     if (uids.has(t)) return uids.get(t);
     const i = t.lastIndexOf(':');
-    return i >= 0 && uids.has(t.slice(i + 1)) ? t.slice(0, i + 1) + uids.get(t.slice(i + 1)) : t;
+    if (i >= 0 && uids.has(t.slice(i + 1))) return t.slice(0, i + 1) + uids.get(t.slice(i + 1));
+    return TOKEN.test(t) || t.startsWith(LITERAL) ? LITERAL + t : t; // texto digitado que parece um código
   };
   return { ...trocarTextos(f, trocar), _u: uids.size };
 }
@@ -155,6 +157,7 @@ function voltarUids(f) {
   if (!n) return f;
   const novos = new Map();
   const trocar = (t) => {
+    if (t.startsWith(LITERAL)) return t.slice(1);
     const m = t.match(TOKEN);
     if (!m || parseInt(m[2], 36) >= n) return t;
     if (!novos.has(m[2])) novos.set(m[2], novoUid());

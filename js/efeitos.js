@@ -150,7 +150,9 @@ export function resumoEfeito(cat, pvMaxAplicado = 0) {
 /** CA com os efeitos. dex = modificador de Destreza de quem recebe. */
 export function caComEfeitos(base, cats, dex) {
   let ca = Number(base) || 0;
-  for (const c of cats) if (c.caMago) ca = Math.max(ca, 13 + dex);
+  // Armadura Arcana troca o 10 da CA sem armadura por 13; o escudo (CA 12 + DES) continua somando.
+  const comEscudo = ca === 12 + dex;
+  for (const c of cats) if (c.caMago) ca = Math.max(ca, (comEscudo ? 15 : 13) + dex);
   for (const c of cats) if (c.caMin) ca = Math.max(ca, c.caMin);
   for (const c of cats) if (c.ca) ca += c.ca;
   return ca;

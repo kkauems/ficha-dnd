@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## Revisão de lógica do jogador (24/12/2026)
+- Corrigidos: duplicar personagem; foto apagada e cópias repetidas na sincronização; backup de tudo com conteúdo excluído; texto `~1` no link; regras da Forma Selvagem (CA, deslocamento, FOR/DES/CON, desmaiar, desfazer do mestre); cura ao vivo sem modificador; teste contra a morte com exaustão e Bênção; bônus de uma vez; Auxílio em dobro; CON por talento; troca de raça e de primeira classe; dado do monge; crítico do Campeão; espaços no multiclasse; Armadura Arcana com escudo.
+- Falta (baixa prioridade): Afinidade Elemental soma em cada raio do Raio Ardente; PDF do app não leva companheiros nem a forma; PV temporários de Agathys continuam após o efeito; nível total pode passar de 20; na sessão ao vivo os ataques da fera não têm botão "Alvo".
 ## Descanso do grupo (24/12/2026)
 - Sessão ao vivo: "Descanso" em Pedidos e rolagens pede descanso curto ou longo. O longo entra direto na ficha (js/sessao/do-mestre.js); no curto o jogador escolhe os dados de vida. Desfazer (mestre ou jogador) volta só o que o descanso mudou (js/combate/descanso-volta.js). Aparelho com versão antiga ignora o pedido; o firestore.rules não mudou.
 
@@ -20,7 +23,7 @@ Atualizado em 24/12/2026.
 
 ## Forma Selvagem (24/12/2026)
 - Druida 2+ transforma em besta do SRD ou própria (Mesa e Combate), com limites do LdJ 2014 (ND, voo, natação; Círculo da Lua e elementais). Dano e cura vão para a fera e o excesso passa ao druida; o mestre vê a transformação na sessão ao vivo. Teste: testes/forma.test.js.
-- Não feito: os testes e resistências da própria ficha não trocam sozinhos pelos valores da fera (usar os do cartão); aparições no PDF.
+- Testes, resistências e iniciativa da ficha usam FOR, DES e CON da fera (`ajusteForma`). Não feito: aparições no PDF.
 
 ## Vez e ordem dos turnos (24/12/2026)
 - Na ficha do combatente (mestre): "Dar a vez agora" e "Agir depois de…", só nesta rodada ou em todas. A iniciativa não muda; as trocas ficam em `combate.movidos` (js/mestre/movimentos.js), aplicadas por `ordenados()`; tela e ações em js/mestre/ordem.js. Digitar iniciativa nova ou apagar as iniciativas desfaz as trocas. O que os jogadores recebem já vem na ordem trocada.
