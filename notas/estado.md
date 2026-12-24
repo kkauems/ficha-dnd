@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## Gestos (24/12/2026)
+- Deslizar de lado passa pelas sub-abas (e de um grupo para o outro), na ficha e no mestre. Segurar um ataque (ou botão direito) escolhe vantagem ou desvantagem. js/ui/gestos-abas.js; contas em gestos-abas-contas.js. O que rola ou arrasta de lado entra em `SEM_DESLIZE`.
+
 ## Favoritos na Mesa (24/12/2026)
 - Cartão no alto da Mesa com o que a pessoa fixar (`ficha.favoritos`, chaves "tipo:id"; js/nucleo/favoritos.js e js/abas/mesa-favoritos.js). Teste: testes/favoritos.test.js.
 
