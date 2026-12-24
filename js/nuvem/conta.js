@@ -155,6 +155,7 @@ async function aceitarUsuario(u, confirmarTroca) {
   if (dono && dono !== u.uid) {
     if (!(await confirmarTroca())) { await FB.sair(); return false; }
     limparMeta(); // fichas deste aparelho passam a valer para a conta nova
+    window.dispatchEvent(new CustomEvent('conta-trocada'));
   }
   localStorage.setItem(K_UID, u.uid);
   localStorage.setItem(K_ATIVA, '1');

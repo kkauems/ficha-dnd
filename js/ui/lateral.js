@@ -1,9 +1,9 @@
-// Painel lateral do computador, na ficha e no modo mestre: o que se abre num cartão aparece ao lado,
+// Painel lateral da ficha no computador: o que se abre num cartão aparece ao lado,
 // um por vez, e o cartão fica como estava, marcado. No celular abre no próprio lugar.
 import { $, $$, esc } from '../nucleo/utilidades.js';
 
 let atual = null; // data-chave do que está no painel
-let tela = null; // a configuração de quem desenhou por último (ficha ou mestre)
+let tela = null; // a configuração de quem desenhou
 let removendo = null; // quantos havia na lista quando se tocou em "Remover"
 
 const prefixo = (chave) => chave.split('-')[0];
@@ -27,21 +27,9 @@ function esvaziar(lado) {
 
 function descartar(d) {
   d.open = false;
-  tela.aoFechar?.(d.dataset.chave);
 }
 
-/** Mestre: o cartão inteiro vai para o painel, e um igual, só com o título, fica no lugar. */
-function levarCartao(lado, d) {
-  const sec = d.closest('section');
-  const cartao = document.createElement('section');
-  cartao.className = 'cartao m-reg lateral-aqui';
-  cartao.dataset.cartao = atual;
-  cartao.innerHTML = `<button type="button" data-lateral="fechar" aria-expanded="true">${$(':scope > summary', d).innerHTML}</button>`;
-  sec.before(cartao);
-  lado.append(sec);
-}
-
-/** Ficha: só o que estava recolhido vai para o painel; no lugar fica um botão. */
+/** Só o que estava recolhido vai para o painel; no lugar fica um botão. */
 function levarDetalhe(lado, d) {
   const resumo = $(':scope > summary', d);
   const botao = document.createElement('button');
@@ -60,11 +48,8 @@ function levarDetalhe(lado, d) {
   lado.append(caixa);
 }
 
-/**
- * Leva o que está aberto em `escopo` para o painel. `redesenho`: a página inteira foi refeita
- * (numa lista filtrada, o que sumiu dela continua no painel).
- */
-export function aplicarLateral(main, escopo, config, redesenho = true) {
+/** Leva o que está aberto em `escopo` para o painel. */
+export function aplicarLateral(main, escopo, config) {
   tela = config;
   const lado = painelLateral(main);
   const rolagem = lado.scrollTop;
@@ -76,14 +61,14 @@ export function aplicarLateral(main, escopo, config, redesenho = true) {
   if (d && removendo && d.dataset.chave === atual && contar(escopo, atual) < removendo) { descartar(d); d = null; }
   removendo = null;
   if (!d) {
-    if (redesenho) { atual = null; esvaziar(lado); }
-    return;
+    atual = null;
+    return esvaziar(lado);
   }
   for (const outro of abertos) if (outro !== d && outro.open) descartar(outro);
   const mesmo = atual === d.dataset.chave;
   atual = d.dataset.chave;
   lado.innerHTML = '<button type="button" class="icone lateral-x" data-lateral="fechar" aria-label="Fechar">✕</button>';
-  if (tela.cartaoInteiro) levarCartao(lado, d); else levarDetalhe(lado, d);
+  levarDetalhe(lado, d);
   lado.hidden = false;
   document.body.classList.add('com-lateral');
   lado.scrollTop = mesmo ? rolagem : 0;
