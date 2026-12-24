@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## Favoritos na Mesa (24/12/2026)
+- Cartão no alto da Mesa com o que a pessoa fixar (`ficha.favoritos`, chaves "tipo:id"; js/nucleo/favoritos.js e js/abas/mesa-favoritos.js). Teste: testes/favoritos.test.js.
+
 ## Alcance do movimento no mapa (24/12/2026)
 - Sessão ao vivo: com "Mover" ligado, o jogador vê destacadas as casas aonde dá para ir (`alcance()` em js/sessao/turno.js; fora névoa e casas ocupadas).
 
