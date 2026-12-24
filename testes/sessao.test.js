@@ -92,3 +92,9 @@ test('minha vez: agora, próximo (pulando quem caiu) ou não', () => {
   assert.equal(minhaVez(mesa, 'outra'), '');
   assert.equal(minhaVez({ ...mesa, emCombate: false }, 'c1'), '');
 });
+
+test('no fim da rodada, o "próximo" é quem abre a seguinte', () => {
+  const mesa = { emCombate: true, vez: 'b', primeiro: 'b', lista: [{ id: 'a', tipo: 'pj', conta: 'c1' }, { id: 'b', tipo: 'pj', conta: 'c2' }] };
+  assert.equal(minhaVez(mesa, 'c1'), '');
+  assert.equal(minhaVez({ ...mesa, primeiro: null }, 'c1'), 'proximo');
+});

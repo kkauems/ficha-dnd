@@ -19,6 +19,7 @@ import { cartaoAoVivo } from './cartao-sessao.js';
 import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
 import { cartaoFeito } from './feito.js';
+import { marcaDeTroca, linkVoltarOrdem } from './ordem.js';
 import { cartaoRolagens } from './ao-vivo-rolagens.js';
 import { botaoArea, htmlArea } from './area.js';
 import { cartaoMapa, htmlNoMapa, mapaAmplo, mapaAtual } from './mapa.js';
@@ -39,7 +40,7 @@ function linhaOrdem(e, vez) {
     <li class="mm-linha ${x.tipo} ${ativa ? 'vez' : ''} ${dePe ? '' : 'fora'}" ${ativa ? 'aria-current="true"' : ''}>
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" ${grupo ? `data-uids="${uids.join(' ')}"` : ''} value="${e.ini}" placeholder="–" aria-label="Iniciativa de ${esc(e.nome)}">
       <button type="button" data-m="${marca ? 'area-grupo' : 'painel'}" data-uid="${x.uid}" ${marca ? `data-uids="${uids.join(' ')}" aria-pressed="${uids.some((u) => M.area.has(u))}"` : ''}>
-        <b>${esc(e.nome)}${grupo ? ` <small>×${e.membros.length}</small>` : ''}</b>${ativa ? sinal('Na vez', 'sinal-vez') : ''}${sub ? `<small>${esc(sub)}</small>` : ''}
+        <b>${esc(e.nome)}${grupo ? ` <small>×${e.membros.length}</small>` : ''}</b>${ativa ? sinal('Na vez', 'sinal-vez') : ''}${sub ? `<small>${esc(sub)}</small>` : ''}${marcaDeTroca(x.uid) ? `<small>${marcaDeTroca(x.uid)}</small>` : ''}
       </button>
     </li>`;
 }
@@ -55,6 +56,7 @@ function colunaOrdem(vez) {
         <button type="button" class="botao" data-m="add-monstro">+ Criatura</button>
       </div>
       <div class="mm-links">
+        ${linkVoltarOrdem()}
         <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
         <button type="button" class="link perigo" data-m="encerrar">Encerrar combate</button>
       </div>

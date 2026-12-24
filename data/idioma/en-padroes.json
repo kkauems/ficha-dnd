@@ -466,5 +466,7 @@
 ["Ficha completa de (.+)", "Full stat block: $1"],
 ["A forma de (.+) caiu: você voltou ao normal\\.", "The $1 form dropped: you are back to normal."],
 ["Transformado em (.+)", "Transformed into $1"],
-["(.+) já está no máximo", "$1 is already at maximum"]
+["(.+) já está no máximo", "$1 is already at maximum"],
+["(.+) age depois de (.+)", "$1 acts after $2"],
+["(.+) age no começo da ordem", "$1 acts at the top of the order"]
 ]
