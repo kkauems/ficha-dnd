@@ -335,8 +335,9 @@ Etapas: R1 livro ligável, Colégio dos Espíritos e O Morto-Vivo; R2 linhagens 
 - R1 (feita): testes/richten-subclasses.test.js. A tabela de contos está resumida no resumo de "Contos do Além".
 - R2 (feita): linhagens Dhampir, Sangue de Bruxa e Renascido (`livre: true` em data/regras.json, como as raças do Volo), Mordida Vampírica nos ataques prontos, vantagem do Renascido contra a morte, antecedentes Investigador e Atormentado. Os traços e ideais dos dois antecedentes são ideias do app. Teste: testes/richten-linhagens.test.js.
 - R3 (feita): oito Presentes Sombrios no grupo `presentes-sombrios` (`geral`) de data/opcoes.json, em cartão próprio na aba Características, com usos. Teste: testes/richten-presentes.test.js.
+- R5 (feita antes da R4): cartões "Domínios" (17 domínios, data/mestre-richten.json) e "Terror" (estresse, medo, maldições, combinado) nas Tabelas do mestre, e domínios na busca. Ganchos são ideias do app. Teste: testes/richten-mestre.test.js.
 
-Conferir com o livro (Van Richten): tradução oficial dos nomes; se o Renascido tem visão no escuro (ficou sem); idiomas do Atormentado (ficou 1); equipamento dos dois antecedentes.
+Conferir com o livro (Van Richten): tradução oficial dos nomes; se o Renascido tem visão no escuro (ficou sem); idiomas do Atormentado (ficou 1); equipamento dos dois antecedentes. Penalidade, recuperação e tetos do estresse; Lordes dos domínios; "Sobreviventes" ficou de fora (não achei os números).
 
 ## Link de leitura automático (24/12/2026)
 - O link se atualiza sozinho cerca de 1 minuto depois da última mudança (no máximo 5 min de edição contínua) e ao ir para o fundo; o que ficar sem enviar sai na próxima abertura (js/personagens/link-auto.js). São 2 gravações por envio, só se o que vai no link mudou. O firestore.rules não mudou. Teste: testes/link-auto.test.js; falta conferir no Firebase de verdade.
