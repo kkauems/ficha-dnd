@@ -475,5 +475,6 @@
 ["Usar um: (.+)", "Use one: $1"],
 ["Ganhar um: (.+)", "Gain one: $1"],
 ["Inconsciente: a forma de (.+) acabou\\.", "Unconscious: the $1 form ended."],
-["Bônus de atributo de (.+) retirados", "$1 ability bonuses removed"]
+["Bônus de atributo de (.+) retirados", "$1 ability bonuses removed"],
+["(.+) · \\+(\\d+) em um raio", "$1 · +$2 on one ray"]
 ]
