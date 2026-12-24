@@ -46,3 +46,14 @@ test('desenho vai aos jogadores depois de confirmado; todo na névoa, não sai',
   assert.deepEqual(chegou.mapa.desenhos.map((d) => d.id), ['a']);
   assert.deepEqual(normalizarMapa({ col: 10, lin: 10 }).desenhos, []); // mapa salvo antes
 });
+
+test('retângulo tem lados independentes; linha e traço guardam a largura escolhida', () => {
+  const r = formaDoArraste('retangulo', 'azul', [2, 2], [8.2, 0.9]);
+  assert.deepEqual(r.p, [[2, 2], [8, 1]]);
+  assert.equal(caminho(r), 'M2 2H8V1H2z');
+  const l = formaDoArraste('linha', 'roxo', [1, 3], [7, 3], 2);
+  assert.deepEqual(caixa(l), [1, 2, 7, 4]);
+  assert.equal(normalizarDesenhos([l])[0].l, 2);
+  assert.equal(novoTraco('branco', [1, 1], 3).l, 3);
+  assert.equal(normalizarDesenhos([{ ...l, l: 99 }])[0].l, undefined);
+});
