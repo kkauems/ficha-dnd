@@ -161,6 +161,7 @@ body.modo-mestre .topo-abrir { display: none; }
 .m-pv-linha { display: grid; grid-template-columns: 72px 1fr 1fr; gap: 8px; }
 .m-pv-linha input { text-align: center; font-size: var(--t-sub); font-weight: 600; }
 #mestre-folha .pers-secao { margin-top: 16px; }
+#mestre-folha .m-troca .botoes, .mm-ficha .m-troca .botoes { margin-top: var(--e-2); }
 #mestre-folha .pers-secao small { text-transform: none; letter-spacing: 0; }
 .m-ataques { margin: 0; padding-left: 18px; line-height: 1.5; font-size: var(--t-corpo); }
 @media (max-width: 374px) {

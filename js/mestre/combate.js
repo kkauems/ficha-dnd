@@ -14,6 +14,8 @@ import { cartaoRoteiro } from './roteiro.js';
 import { cartaoAgora } from './agora.js';
 import { cartaoAcoes } from './ao-vivo-acoes.js';
 import { cartaoFeito } from './feito.js';
+import { marcaDeTroca, linkVoltarOrdem } from './ordem.js';
+import { esquecer } from './movimentos.js';
 
 export { ordenados, fora };
 
@@ -31,7 +33,7 @@ function linhaComb(x, vez) {
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" value="${x.ini}" placeholder="–" aria-label="Iniciativa de ${esc(x.nome)}">
       <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}">
         <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${esc(x.nome)}</b>${vez ? sinal('Na vez', 'sinal-vez') : ''}
-        <small>${info}${fora(x) ? ' · fora de combate' : ''}${x.oculto ? ' · escondido' : ''}</small>${x.tipo === 'mon' && !fora(x) ? sinalPV(x.pv, x.pvMax) : ''}
+        <small>${info}${fora(x) ? ' · fora de combate' : ''}${x.oculto ? ' · escondido' : ''}</small>${marcaDeTroca(x.uid) ? `<small>${marcaDeTroca(x.uid)}</small>` : ''}${x.tipo === 'mon' && !fora(x) ? sinalPV(x.pv, x.pvMax) : ''}
       </button>
       <span class="m-abrir" aria-hidden="true">›</span>
       ${conds ? `<div class="m-conds">${conds}</div>` : ''}
@@ -57,6 +59,7 @@ function abaCombate() {
         <button type="button" class="botao" data-m="add-monstro">+ Criatura</button>
       </div>
       <div class="m-links">
+        ${linkVoltarOrdem()}
         <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
         <button type="button" class="link perigo" data-m="encerrar">Encerrar combate</button>
       </div>
@@ -96,20 +99,23 @@ export function adicionarMonstros({ nome, ca, pv, des = 0, srd = '', xp = 0 }, q
 export function proximoTurno(passo, emGrupo = false) {
   const cb = M.camp.combate;
   const daVez = (x) => x.uid === cb.vez;
-  const vezes = (emGrupo ? entradas().map((e) => e.membros) : ordenados().map((x) => [x]))
+  // Cada rodada tem a sua ordem, por causa das trocas que valem só numa.
+  const vezesDe = (rodada) => (emGrupo ? entradas(rodada).map((e) => e.membros) : ordenados(rodada).map((x) => [x]))
     .filter((m) => m.some((x) => !fora(x) || daVez(x)));
+  let vezes = vezesDe(cb.rodada);
   if (!vezes.length) return;
   let i = vezes.findIndex((m) => m.some(daVez));
   if (i < 0) i = passo > 0 ? -1 : 0;
   let j = i + passo;
-  if (j >= vezes.length) { j = 0; cb.rodada += 1; toast(`Rodada ${cb.rodada}`, 'info'); }
+  if (j >= vezes.length) { j = 0; cb.rodada += 1; vezes = vezesDe(cb.rodada); toast(`Rodada ${cb.rodada}`, 'info'); }
   if (j < 0) {
     if (cb.rodada <= 1) return;
-    j = vezes.length - 1;
     cb.rodada -= 1;
+    vezes = vezesDe(cb.rodada);
+    j = vezes.length - 1;
   }
   // Quem caiu no turno anterior não ganha a vez.
-  const alvo = vezes[j].find((x) => !fora(x));
+  const alvo = vezes[j]?.find((x) => !fora(x));
   if (alvo) cb.vez = alvo.uid;
 }
 
@@ -120,6 +126,10 @@ export function tirarDoCombate(uid, emGrupo = false) {
   const irmao = emGrupo && cb.vez === uid && entradaDe(uid).membros.find((x) => x.uid !== uid && !fora(x));
   if (irmao) cb.vez = irmao.uid;
   else if (cb.vez === uid) proximoTurno(1, emGrupo);
+  if (cb.movidos?.length) {
+    const ordem = ordenados();
+    cb.movidos = esquecer(cb.movidos, uid, ordem[ordem.findIndex((x) => x.uid === uid) - 1]?.uid || '');
+  }
   cb.lista = cb.lista.filter((x) => x.uid !== uid);
   if (cb.vez === uid) cb.vez = null;
 }
@@ -162,6 +172,7 @@ acao('voltar-turno', () => { M.sel = null; proximoTurno(-1, M.larga); mudou(); }
 acao('limpar-ini', () => {
   desfazivel('Iniciativas apagadas', () => M.camp, 'combate', () => {
     for (const x of M.camp.combate.lista) x.ini = '';
+    M.camp.combate.movidos = [];
     M.camp.combate.vez = null;
   });
 });
