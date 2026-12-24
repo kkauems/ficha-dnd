@@ -8,7 +8,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { resumoEfeito } from '../efeitos.js';
 import { toast } from '../interface.js';
 import { ic } from '../icones.js';
-import { XANATHAR, TASHA, livroLigado } from '../nucleo/fontes.js';
+import { XANATHAR, TASHA, ASTRAL, livroLigado } from '../nucleo/fontes.js';
 import { seloProprio } from '../proprio/marcas.js';
 import './descricao-item.js';
 
@@ -68,7 +68,7 @@ export function abaItens() {
       ${ficha.inventario.some((x) => x.magico && x.sintonia) ? `<p class="dica sintonia-conta">Sintonizados: <b>${sintonizados} de ${limiteSintonia()}</b></p>` : ''}
       ${ordenavel('inventario', `<ul class="lista-itens">${itens || '<li class="vazio">Mochila vazia.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="inventario">+ Adicionar item</button>
-      ${livroLigado(XANATHAR) || livroLigado(TASHA) ? '<button class="botao largo" data-acao="abrir-item-magico">+ Item mágico da lista</button>' : ''}
+      ${[XANATHAR, TASHA, ASTRAL].some(livroLigado) ? '<button class="botao largo" data-acao="abrir-item-magico">+ Item mágico da lista</button>' : ''}
       <button class="botao largo" data-acao="abrir-equipamento">+ Equipamento da lista</button>
     </section>
     <section class="cartao">

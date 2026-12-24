@@ -8,6 +8,7 @@ import { aplicarRaca, aplicarPresetClasse, aplicarSubclasseConjuradora } from '.
 import { descricaoRegra, descricaoAntecedente } from '../dados/descricoes-regras.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
+import { adicionarTalento } from '../nucleo/talentos.js';
 import { incluirMagia } from '../magias/seletor.js';
 import { nivelSubclasse, subclassesDe, pontosAumento, limitesMagia, calcularCA, magiasDisponiveis, listaDeMagias, conjuracaoDe, cabeMagia, htmlSubclasse, htmlAumentos, htmlMagias } from './guia-extras.js';
 import { toast, confirmar } from '../interface.js';
@@ -243,6 +244,7 @@ function terminar() {
   ficha.ca = calcularCA(g.classe, g.equip ? dadosClasse()?.equip : [], Object.fromEntries(ATRIBUTOS.map((x) => [x.id, modificador(valorFinal(x.id))])), g.subclasse);
   ficha.pv.max = pvInicial();
   ficha.pv.atual = ficha.pv.max;
+  if (ant?.talento) adicionarTalento(ficha, ant.talento); // depois dos PV: o Vigoroso soma em cima deles
   salvarAgora(ficha);
   desenhar();
   irPara('ficha');

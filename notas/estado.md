@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## Descrições do Livro do Jogador (24/12/2026)
+- Resumo próprio (PT e EN) nas 42 magias fora do SRD (data/livro.json, com componentes), nas características de classe e subclasse que faltavam (data/habilidades.json) e no equipamento de aventura (data/equipamento.json). Teste: testes/descricoes-livro.test.js.
+
 ## Revisão de lógica do jogador (24/12/2026)
 - Corrigidos: duplicar personagem; foto apagada e cópias repetidas na sincronização; backup de tudo com conteúdo excluído; texto `~1` no link; regras da Forma Selvagem (CA, deslocamento, FOR/DES/CON, desmaiar, desfazer do mestre); cura ao vivo sem modificador; teste contra a morte com exaustão e Bênção; bônus de uma vez; Auxílio em dobro; CON por talento; troca de raça e de primeira classe; dado do monge; crítico do Campeão; espaços no multiclasse; Armadura Arcana com escudo.
 - Falta (baixa prioridade): PDF do app não leva companheiros nem a forma; PV temporários de Agathys continuam após o efeito; nível total pode passar de 20; na sessão ao vivo os ataques da fera não têm botão "Alvo".
@@ -336,3 +339,10 @@ Conferir com o livro (Van Richten): tradução oficial dos nomes; se o Renascido
 
 ## Link de leitura automático (24/12/2026)
 - O link se atualiza sozinho cerca de 1 minuto depois da última mudança (no máximo 5 min de edição contínua) e ao ir para o fundo; o que ficar sem enviar sai na próxima abertura (js/personagens/link-auto.js). São 2 gravações por envio, só se o que vai no link mudou. O firestore.rules não mudou. Teste: testes/link-auto.test.js; falta conferir no Firebase de verdade.
+
+## Guia do Aventureiro Astral (pedido em 24/12/2026)
+Só o Astral Adventurer's Guide da caixa Spelljammer. `"fonte":"Guia do Aventureiro Astral"` (nome em português do app, não oficial). Regra do texto igual à do Tasha.
+- Etapa A1 (24/12/2026): livro ligável; magias Bolha de Ar e Criar Timão de Spelljamming (data/magias-aag.json); Timão de Spelljamming e Planetário do Espaço Selvagem (data/itens-aag.json); antecedentes Errante Astral e Nascido no Espaço Selvagem no guia de criação (campo `talento`, que entra sozinho). Teste: testes/astral.test.js.
+- Faltam: A2 mestre (naves e viagem); A3 as 6 raças, com a regra +2/+1 ou +1+1+1 (`livre`) da tarefa do Monsters of the Multiverse.
+
+Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com).

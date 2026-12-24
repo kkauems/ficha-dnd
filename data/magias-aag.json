@@ -1,0 +1,4 @@
+[
+{"id":"aag-air-bubble","nome":"Bolha de Ar","en":"Air Bubble","nivel":2,"escola":"Conjuração","classes":["artifice","druida","patrulheiro","feiticeiro","mago"],"tempo":"1 ação","alcance":"18 m","comp":"S","duracao":"24 horas","fonte":"Guia do Aventureiro Astral","livro":true,"resumo":"Cria um globo de ar respirável em volta da cabeça de uma criatura que aceite. Em círculo superior, mais 2 globos por círculo acima do 2º."},
+{"id":"aag-create-spelljamming-helm","nome":"Criar Timão de Spelljamming","en":"Create Spelljamming Helm","nivel":5,"escola":"Transmutação","classes":["artifice","mago"],"tempo":"1 ação","alcance":"Toque","comp":"V, S, M (bastão de cristal de 5.000 po, consumido)","duracao":"Instantânea","fonte":"Guia do Aventureiro Astral","livro":true,"resumo":"Transforma uma cadeira desocupada, Grande ou menor, num Timão de Spelljamming."}
+]

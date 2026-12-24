@@ -18,8 +18,8 @@ export async function carregarDescricoes() {
   return descricoesSRD;
 }
 
-/** Texto da magia: { d: linhas, h: em níveis superiores, m: material }. As próprias trazem o texto; o SRD, só depois de carregado. */
-export const textoDaMagia = (s) => s?.texto || (s && !s.livro ? descricoesSRD?.[s.id] : null) || null;
+/** Texto da magia: { d: linhas, h: em níveis superiores, m: material }. As próprias trazem o texto; as dos livros, o resumo; o SRD, só depois de carregado. */
+export const textoDaMagia = (s) => s?.texto || (s?.resumo ? { d: [s.resumo] } : null) || (s && !s.livro ? descricoesSRD?.[s.id] : null) || null;
 
 // Formatação simples das descrições: **negrito**, listas (- ), tabelas (| a | b |) e títulos (#####).
 function realcar(t) {
@@ -73,7 +73,7 @@ export async function abrirInfoMagia(s, minha) {
     ${s?.proprio ? '' : `<a class="botao" href="${esc(linkMagia(nome, s?.en || minha?.nomeEn || ''))}" target="_blank" rel="noopener">Buscar em português ↗</a>`}`;
   const texto = $('#im-texto');
   if (s?.resumo) {
-    texto.innerHTML = `<p>${esc(s.resumo)}</p><p class="dica im-fonte">Resumo próprio (${esc(s.fonte || 'livro')}); o texto completo está no livro. Use o botão de busca para ler a descrição.</p>`;
+    texto.innerHTML = `<p>${esc(s.resumo)}</p><p class="dica im-fonte">Resumo próprio (${esc(s.fonte || 'Livro do Jogador')}); o texto completo está no livro. Use o botão de busca para ler a descrição.</p>`;
   } else if (!s || s.livro) {
     texto.innerHTML = `<p class="dica">${s?.livro ? 'Esta magia é do Livro do Jogador e não está no SRD gratuito, então o texto não vem no app.' : 'Magia digitada por você.'} Use o botão de busca para ler a descrição.</p>`;
   } else {

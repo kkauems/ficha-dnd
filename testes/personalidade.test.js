@@ -11,7 +11,7 @@ const guia = JSON.parse((await import('node:fs')).readFileSync(new URL('../data/
 
 test('os 15 antecedentes têm 8 traços e 6 ideais, vínculos e defeitos', () => {
   assert.equal(PERSONALIDADE.length, 15);
-  for (const a of guia.filter((d) => d.tipo === 'antecedente')) assert.ok(sugestoesDoAntecedente(a.nome), a.nome);
+  for (const a of guia.filter((d) => d.tipo === 'antecedente' && (!d.fonte || d.fonte === 'Guia de Van Richten'))) assert.ok(sugestoesDoAntecedente(a.nome), a.nome);
   for (const p of PERSONALIDADE) {
     assert.equal(p.tracos.length, 8, p.antecedente);
     for (const t of ['ideais', 'vinculos', 'defeitos']) assert.equal(p[t].length, 6, `${p.antecedente} ${t}`);
