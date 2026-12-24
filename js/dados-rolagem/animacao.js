@@ -1,6 +1,7 @@
 // Dados animados na janela de rolagem: números trocando, pouso e vibração curta.
 import { $, $$ } from '../nucleo/utilidades.js';
 import { prefDados, vibrar } from './preferencias.js';
+import { atributosDado } from './estilo.js';
 
 let animacaoDados = 0;
 
@@ -10,7 +11,8 @@ export function animarDados(totais, classes, r) {
   const resultado = caixa.closest('.rl-resultado');
   const forma = r.tipo === 'dano' ? 'dano' : 'd20';
   const pequeno = totais.length > 2 ? ' pequeno' : '';
-  caixa.innerHTML = totais.map((t, k) => `<b class="dado-anim ${forma}${pequeno} ${classes[k]}"><span>${t}</span></b>`).join('');
+  const aparencia = atributosDado();
+  caixa.innerHTML = totais.map((t, k) => `<b class="dado-anim ${forma}${pequeno} ${classes[k]}" ${aparencia}><span>${t}</span></b>`).join('');
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nat20 = classes.includes('nat20');
   const nat1 = classes.includes('nat1');
