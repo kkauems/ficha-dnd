@@ -325,3 +325,10 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 ## Espaçamento e botões flutuantes (24/12/2026)
 - Regra "nada encosta" (design system) aplicada no fim de css/moderno.css.
 - Botão "mais" removido: no celular, nota e busca ficam empilhadas sobre o dado.
+
+## Guia de Van Richten para Ravenloft (pedido em 24/12/2026; mesmo padrão do Tasha)
+Regra do texto: só nomes, níveis, números e mecânica em palavras próprias. Tudo com `"fonte":"Guia de Van Richten"` (`RICHTEN` em js/nucleo/fontes.js).
+Etapas: R1 livro ligável, Colégio dos Espíritos e O Morto-Vivo; R2 linhagens e antecedentes; R3 Presentes Sombrios; R4 monstros; R5 tabelas do mestre.
+- R1 (feita): testes/richten-subclasses.test.js. A tabela de contos está resumida no resumo de "Contos do Além".
+
+Conferir com o livro (Van Richten): tradução oficial dos nomes.
