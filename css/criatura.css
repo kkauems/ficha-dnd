@@ -14,3 +14,7 @@
 .cr-magia { display: inline; min-height: 0; padding: 0; margin: 0; font: inherit; text-align: left; }
 .mm [data-m="ver-ficha"] { margin-top: var(--e-2); }
 .mm-ficha-corpo > .cr-ficha { break-inside: auto; }
+
+/* Forma Selvagem: o cartão da fera se destaca enquanto o druida está transformado */
+.forma-selvagem.ativa { border-color: var(--destaque); }
+.sinal-forma { color: var(--destaque); }

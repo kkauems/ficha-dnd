@@ -39,6 +39,7 @@ function desfazer(ref) {
     const antes = num(ficha.pv.atual);
     ficha.pv.atual = Math.max(0, Math.min(Math.max(pvMaxEfetivo(), antes), antes - r.pv));
     ficha.pv.temp = Math.max(0, num(ficha.pv.temp) - r.temp);
+    if (r.forma) ficha.forma = { ...r.forma };
     ajustarQueda(antes);
     if (num(ficha.pv.atual) <= 0 && r.morte) ficha.morte = { ...r.morte };
     if (r.pv < 0) for (const c of r.postas) mudarCondicao(c, false);
@@ -73,12 +74,13 @@ export function entrarNaFicha(p) {
     toast(`O mestre entregou: ${base.frase}`, 'sucesso', { duracao: 6000, essencial: true });
     return { f: 'sim', v: '' };
   }
-  const antes = { pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), conc: ficha.concentracao, morte: { ...ficha.morte }, cond: [...ficha.condicoes] };
+  const antes = { pv: num(ficha.pv.atual), temp: num(ficha.pv.temp), conc: ficha.concentracao, morte: { ...ficha.morte }, cond: [...ficha.condicoes], forma: ficha.forma ? { ...ficha.forma } : null };
   if (!mudarPV(p.tipo, p.qtd, { semDesfazer: true })) return { f: 'nao', v: '' }; // morto não recebe cura
   const pv = num(ficha.pv.atual) - antes.pv;
-  const v = String(p.tipo === 'cura' ? pv : p.qtd);
+  const naForma = antes.forma ? (ficha.forma?.pv || 0) - antes.forma.pv : 0;
+  const v = String(p.tipo === 'cura' ? pv + naForma : p.qtd);
   anotar({
-    ...base, v, pv, temp: num(ficha.pv.temp) - antes.temp, conc: antes.conc, morte: antes.morte,
+    ...base, v, pv, temp: num(ficha.pv.temp) - antes.temp, conc: antes.conc, morte: antes.morte, forma: antes.forma,
     postas: ficha.condicoes.filter((c) => !antes.cond.includes(c)),
   });
   return { f: 'sim', v };
