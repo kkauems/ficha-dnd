@@ -9,6 +9,7 @@ import { esc, nomeAtr } from '../nucleo/utilidades.js';
 import { nomeClasse, get } from '../nucleo/calculos.js';
 import { listaCaracteristicas, chaveCarac } from '../abas/caracteristicas.js';
 import { dataCurta } from '../abas/diario.js';
+import { infoHabilidade } from '../nucleo/habilidades.js';
 import { catEfeito } from '../combate/efeitos-ativos.js';
 import { textoDaMagia, textoRico, abrirInfoMagia } from '../magias/descricao.js';
 import { livroLigado } from '../nucleo/fontes.js';
@@ -44,22 +45,22 @@ export function indiceBusca() {
   add('Ficha', 'Outras proficiências e idiomas', 'ficha', [[c('proficiencias'), ficha.proficiencias]]);
 
   const r = racaPorId(ficha.racaId);
-  if (r) for (const t of r.tracos) { const k = chaveCarac('raca', r.id, t); add('Características', t, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || r.nome]]); }
+  if (r) for (const t of r.tracos) { const k = chaveCarac('raca', r.id, t); add('Características', t, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || r.nome]], { hab: infoHabilidade(t).tipo }); }
   for (const cl of ficha.classes) {
     const sub = subclasseDe(cl);
     for (const [, nome, ehSub] of listaCaracteristicas(cl)) {
       const k = chaveCarac(ehSub ? 'sub' : 'classe', cl.classe, ehSub ? sub.id : '', nome);
-      add('Características', nome, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || nomeClasse(cl)]]);
+      add('Características', nome, 'caracteristicas', [[`details[data-chave="${CSS.escape(`carac-${k}`)}"]`, ficha.notasCarac[k] || nomeClasse(cl)]], { hab: infoHabilidade(nome).tipo });
     }
   }
-  ficha.caracteristicas.forEach((x, i) => add('Características', x.nome || 'Característica', 'caracteristicas', [[c(`caracteristicas.${i}.nome`), x.nome], [c(`caracteristicas.${i}.descricao`), x.descricao]]));
+  ficha.caracteristicas.forEach((x, i) => add('Características', x.nome || 'Característica', 'caracteristicas', [[c(`caracteristicas.${i}.nome`), x.nome], [c(`caracteristicas.${i}.descricao`), x.descricao]], { hab: x.tipo || 'P' }));
 
   ficha.magia.lista.forEach((m, i) => {
     if (!(m.nome || '').trim()) return;
     const sv = srdDaMagia(m);
     const desc = textoDaMagia(sv);
     add('Magias', m.nome, 'magias', [[c(`magia.lista.${i}.nome`), m.nome], [c(`magia.lista.${i}.notas`), m.notas], [c(`magia.lista.${i}.nome`), desc ? textoPuro(textoRico([...desc.d, ...(desc.h || [])])) : '']],
-      { depois: () => abrirInfoMagia(sv, m) });
+      { magia: m.uid, depois: () => abrirInfoMagia(sv, m) });
   });
 
   ficha.ataques.forEach((a, i) => add('Combate', a.nome || 'Ataque', 'combate', [[c(`ataques.${i}.nome`), `${a.nome} ${get('dano', a.uid)}`], [c(`ataques.${i}.descricao`), a.descricao]]));

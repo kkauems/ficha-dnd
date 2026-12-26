@@ -27,9 +27,10 @@
         sinais: t.sinais === true, // cores para daltônicos e estados com palavra ou forma
         avisos: t.avisos === true, // avisos esperam a pessoa fechar
         semConfirmacoes: t.semConfirmacoes === true, // some com os avisos de "feito"
+        detalhes: t.detalhes === 'embaixo' ? 'embaixo' : 'lado', // no computador, onde os detalhes abrem
       };
     } catch {
-      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false };
+      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false, detalhes: 'lado' };
     }
   }
 

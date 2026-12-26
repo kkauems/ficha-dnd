@@ -50,7 +50,7 @@ export function tirarRepetidos(painel) {
 const NO_PAINEL = ['magia', 'item', 'ataque', 'sua', 'carac', 'recurso', 'sessao', 'missao', 'npc', 'comp-texto', 'comp-editar'];
 const lateral = {
   seletor: NO_PAINEL.map((p) => `details[data-chave^="${p}-"]`).join(', '),
-  ativo: () => TELA.matches && !Mestre.ativo(),
+  ativo: () => TELA.matches && !Mestre.ativo() && window.FichaTema?.ler().detalhes !== 'embaixo',
   redesenhar: () => desenhar(),
 };
 export const lateralFicha = (main, painel) => aplicarLateral(main, painel, lateral);

@@ -6,7 +6,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { classePorUid, nomeClasse } from '../nucleo/calculos.js';
 import { campo, texto, selecao, organizando } from '../nucleo/campos.js';
-import { filtroEtiqueta, etiquetaPorId, chipEtiqueta } from './etiquetas.js';
+import { filtroEtiqueta, limparFiltroEtiqueta, etiquetaPorId, chipEtiqueta } from './etiquetas.js';
 import { linkMagia } from './seletor.js';
 
 const NIVEIS_MAGIA = [['0', 'Truque'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1}º nível`])];
@@ -120,6 +120,18 @@ export function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, 
 /** A magia nova (em branco) precisa aparecer: abre o nível dela se estiver recolhido. */
 export function mostrarNivel(nivel) {
   for (const k of [...recolhidos]) if (k.startsWith(`${ficha.id}:`) && k.endsWith(`:${nivel}`)) alternarRecolhido(k);
+}
+
+/** A busca vai até a magia: se ela não aparece na lista, passa a aparecer. */
+export function revelarMagia(uid) {
+  const m = ficha.magia.lista.find((x) => x.uid === uid);
+  if (!m) return;
+  if (filtroEtiqueta && !(m.tags || []).includes(filtroEtiqueta)) limparFiltroEtiqueta();
+  mostrarNivel(Number(m.nivel));
+  if (!m.oculta) return;
+  m.oculta = false;
+  salvarAgora(ficha);
+  toast('Magia oculta voltou a aparecer', 'sucesso');
 }
 
 /** Troca a magia de lugar com a vizinha da mesma classe e do mesmo nível. */
