@@ -10,7 +10,7 @@ const ARQUIVOS = {
   './css/acrescimos.css': '282c9724bc',
   './css/base.css': '7345a5d3a9',
   './css/componentes.css': 'b12d9bdae3',
-  './css/computador.css': '2ef5da793c',
+  './css/computador.css': 'ec4bb4f299',
   './css/criatura.css': '67c0dca9da',
   './css/ficha-computador.css': 'efac127c45',
   './css/ficha.css': '7a5451acbf',
