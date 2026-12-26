@@ -2,13 +2,18 @@
 import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
-import { estaRecolhido, chaveDeRecolher } from '../magias/lista.js';
+import { estaRecolhido, chaveDeRecolher, mostrarNivel } from '../magias/lista.js';
 import { botaoLivro, usosHab, ajusteUsosHab } from './habilidades-usos.js';
 import { TIPOS_HAB, RECARGAS_HAB, FILTROS_HAB, infoHabilidade, passaFiltroHab } from '../nucleo/habilidades.js';
 
 // Filtro ligado na aba (só da tela).
 export let filtroHab = '';
 registrar('filtrar-hab', (alvo) => { filtroHab = alvo.dataset.filtro; desenhar(); });
+/** A busca vai até a habilidade: tira o filtro que a esconde e abre o grupo do tipo dela. */
+export function revelarHab(tipo) {
+  if (!passaFiltroHab(tipo, filtroHab)) filtroHab = '';
+  mostrarNivel(tipo);
+}
 
 const linkCaracteristica = (nome, contexto) =>
   `https://www.google.com/search?q=${encodeURIComponent(`${nome.replace(/\s*\(.*\)$/, '')} ${contexto} D&D 5e`)}`;

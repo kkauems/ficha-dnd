@@ -36,6 +36,13 @@ function cartaoAparencia(dono = 'ficha') {
           <span aria-hidden="true">+</span>
         </label>
       </div>
+      ${dono === 'ficha' ? `<div class="so-computador">
+        <p class="dica abaixo" id="ap-detalhes">Detalhes abrem</p>
+        <div class="tags" role="group" aria-labelledby="ap-detalhes">
+          ${[['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) =>
+            `<button type="button" class="tag todas" data-acao="detalhes-onde" data-onde="${id}" aria-pressed="${t.detalhes === id}">${nome}</button>`).join('')}
+        </div>
+      </div>` : ''}
       <p class="dica abaixo">Dados</p>
       ${htmlEscolhaDados()}
       <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
@@ -134,6 +141,7 @@ const mudarTema = (mudanca) => {
   desenhar();
 };
 registrar('tema-modo', (alvo) => mudarTema({ modo: alvo.dataset.modo }));
+registrar('detalhes-onde', (alvo) => mudarTema({ detalhes: alvo.dataset.onde }));
 /** A cor é de cada ficha (vai junto com ela) e o mestre tem a dele. */
 function mudarCor(dono, cor) {
   if (dono === 'mestre') return mudarTema({ corMestre: cor });

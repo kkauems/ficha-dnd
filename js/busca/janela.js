@@ -6,6 +6,8 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { ajustarAltura } from '../nucleo/campos.js';
 import { descricoesSRD, carregarDescricoes } from '../magias/descricao.js';
 import { alternarCartao } from '../ui/cartoes.js';
+import { revelarMagia } from '../magias/lista.js';
+import { revelarHab } from '../abas/habilidades-lista.js';
 import * as Mestre from '../mestre.js';
 import { anunciarContagem } from '../ui/anunciar.js';
 import { semAcento, procurar, indiceBusca, trechoBusca, GRUPOS_BUSCA } from './indice.js';
@@ -122,6 +124,8 @@ function irParaResultado(r) {
 function irParaResultado2(r) {
   const { e } = r;
   if (!e.aba) return e.depois?.();
+  if (e.magia) revelarMagia(e.magia); // oculta, recolhida ou fora do filtro: aparece antes de ir
+  if (e.hab) revelarHab(e.hab);
   irPara(e.aba);
   const sel = e.campos[r.campo]?.[0] || e.campos[0]?.[0];
   const el = sel && $(sel, $('#conteudo'));
