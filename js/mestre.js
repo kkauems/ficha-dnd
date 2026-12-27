@@ -18,7 +18,7 @@ import './mestre/conta.js';
 export { retomar as retomarSessao } from './mestre/ao-vivo.js';
 export { iniciar } from './mestre/eventos.js';
 export { listarCampanhas } from './mestre/dados.js';
-export { render } from './mestre/desenho.js';
+export { render, irPara as irParaPagina, abaAberta } from './mestre/desenho.js';
 export { ativo, nomeCampanha, entrar, sair, htmlCampanhas } from './mestre/campanha.js';
 export { adicionarFicha } from './mestre/grupo.js';
 export { adicionarMonstros } from './mestre/combate.js';

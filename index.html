@@ -71,6 +71,7 @@
         <small id="topo-rodada">Rodada 1</small><b id="topo-vez"></b>
       </button>
     </div>
+    <button type="button" class="topo-ajuda" data-acao="ajuda-pagina" aria-label="Ajuda desta página" title="Ajuda desta página"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.3a2.9 2.9 0 0 1 5.6.9c0 2-2.8 2.400-2.800 4.100"/><path d="M12 17.500h.01"/></svg></button>
   </header>
 
   <main id="conteudo"></main>
@@ -389,6 +390,20 @@
       <div class="botoes">
         <button type="button" class="botao" id="gc-voltar" data-acao="gc-voltar">Voltar</button>
         <button type="button" class="botao destaque" id="gc-proximo" data-acao="gc-proximo">Avançar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ajuda-pagina" class="folha alta" aria-labelledby="aj-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <h2 id="aj-titulo">Ajuda</h2>
+        <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div id="aj-corpo" class="aj-corpo"></div>
+      <div class="botoes">
+        <button type="button" class="botao" data-acao="ajuda-tour" id="aj-tour">Fazer o tour</button>
+        <button type="button" class="botao" data-acao="ajuda-guia">Guia rápido</button>
       </div>
     </form>
   </dialog>

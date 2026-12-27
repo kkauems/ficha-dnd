@@ -26,6 +26,7 @@
   }
   .topo-nome { flex: 0 1 auto; }
   .topo-status { margin-left: var(--e-2); }
+  .topo-ajuda { margin-left: auto; width: 44px; }
 
   /* Dados, nota e busca saem do canto de baixo e entram no topo. */
   .fab-dados, .fab-busca, .fab-nota, body.modo-mestre .fab-nota {
