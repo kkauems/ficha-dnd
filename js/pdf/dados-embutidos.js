@@ -4,7 +4,7 @@
 export const MARCA = 'ficha-dnd:';
 
 const CAMPOS = [
-  'versao', 'nome', 'classes', 'racaId', 'raca', 'racaBonusAplicado', 'racaBonusEm', 'antecedente', 'alinhamento', 'xp',
+  'versao', 'nome', 'cor', 'classes', 'racaId', 'raca', 'racaBonusAplicado', 'racaBonusEm', 'antecedente', 'alinhamento', 'xp',
   'atr', 'resist', 'pericias', 'inspiracao', 'pv', 'morte', 'condicoes', 'exaustao', 'escolhasRaca', 'concentracao', 'concRodada',
   'recursos', 'ca', 'caAlt', 'caAtiva', 'iniciativaBonus', 'deslocamento', 'ataques', 'magia', 'inventario', 'proprio', 'moedas',
   'etiquetas', 'sobrescritas', 'proficiencias', 'caracteristicas', 'talentos', 'ferramentas', 'notasCarac', 'notas', 'efeitos',

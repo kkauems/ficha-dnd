@@ -1,6 +1,7 @@
 // Monta as páginas da ficha numa área (a do PDF ou a do visor de ficha compartilhada): HTML, caber
 // no A4, continuação, descrição das magias e rodapé. Usa a ficha aberta (`ficha` de nucleo/estado.js).
 import { ficha } from '../nucleo/estado.js';
+import { corPapel } from '../nucleo/cor.js';
 import { $, $$, esc } from '../nucleo/utilidades.js';
 import { carregarDescricoes } from '../magias/descricao.js';
 import { htmlImpressao } from './html.js';
@@ -27,5 +28,8 @@ export async function prepararPaginas(area, { descricoes = true } = {}) {
     paginar(area, 'Descrição das magias', itensDescricaoMagias());
   }
   const todas = $$('.im-pagina', area);
+  // Em cada página, e não na área: o visor leva só as páginas.
+  const cor = corPapel(ficha.cor);
+  if (cor) for (const pg of todas) pg.style.setProperty('--pd-cor', cor);
   for (const [k, pg] of todas.entries()) pg.insertAdjacentHTML('beforeend', `<footer class="pd-rodape">${esc(ficha.nome || '')} · pág. ${k + 1} de ${todas.length}</footer>`);
 }
