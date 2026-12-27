@@ -23,6 +23,7 @@ function preencher(lado, html) {
   lado.hidden = !html;
   for (const d of $$('details[data-chave]', lado)) if (abertos.has(d.dataset.chave)) d.open = true;
   lado.scrollTop = rolagem;
+  lado.dataset.rolagem = rolagem; // o painel de detalhe entra depois e devolve a rolagem
 }
 
 /** Desenha as colunas fixas. Vem antes dos cálculos, para os números delas entrarem junto. */

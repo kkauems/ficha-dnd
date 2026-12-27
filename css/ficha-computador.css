@@ -94,7 +94,13 @@
   .lt-atributo button:hover { background: color-mix(in srgb, var(--destaque) 12%, transparent); }
 }
 
-/* Na ficha larga o painel entra no lugar da coluna de estado, sem mexer nos cartões. */
+/* Detalhe aberto. Na tela larga ele ocupa a coluna de estado, com os PV à vista; abaixo de 1280 px
+   toma o lugar da coluna de testes. Em nenhum dos dois cobre o meio. */
 @media (min-width: 1280px) {
-  body.com-estado:not(.modo-mestre) #lateral { width: calc(var(--lado-dir) + var(--e-4) * 2); box-shadow: none; }
+  body.com-lateral:not(.modo-mestre) #lado-estado > :not(.morte, .aviso-caido, .mesa-pv, #lateral) { display: none; }
+  body.com-estado:not(.modo-mestre) #lado-estado > #lateral:not([hidden]) { position: static; width: auto; flex: none; padding: 0; overflow: visible; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.com-lateral:not(.modo-mestre) #lado-testes { display: none; }
+  body.com-lateral:not(.modo-mestre) main { margin-left: var(--trilho); margin-right: calc(var(--e-4) + var(--lado-dir)); }
 }
