@@ -16,8 +16,8 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   /* ---------- turno no topo ---------- */
   .topo-mestre { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: var(--e-2); }
   .topo-mestre .botao { white-space: nowrap; width: auto; }
-  .topo-mestre kbd, .mm kbd { margin-left: 6px; border-color: color-mix(in srgb, currentColor 40%, transparent); color: inherit; opacity: .8; }
-  .mm-turno { all: unset; box-sizing: border-box; min-width: 0; flex: 0 1 auto; display: flex; flex-direction: column; padding: 2px var(--e-3); cursor: pointer; border-radius: var(--r-m); }
+  .topo-mestre kbd, .mm kbd { margin-left: var(--e-2); border-color: color-mix(in srgb, currentColor 40%, transparent); color: inherit; opacity: .8; }
+  .mm-turno { all: unset; box-sizing: border-box; min-width: 0; flex: 0 1 auto; display: flex; flex-direction: column; padding: var(--e-0) var(--e-3); cursor: pointer; border-radius: var(--r-m); }
   .mm-turno:focus-visible { outline: 2px solid var(--destaque); outline-offset: 1px; }
   .mm-turno small { color: var(--suave); font-size: var(--t-legenda); line-height: 1.2; white-space: nowrap; }
   .mm-turno b { font-family: var(--fonte-livro); font-size: var(--t-titulo); line-height: 1.15; color: var(--destaque); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -47,20 +47,20 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   .m-agora .botoes .botao { width: auto; min-width: 180px; }
   .mm-ordem, .mm-centro, .mm-ficha { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; min-height: 0; }
   .mm > .cartao.recolhido { align-self: start; }
-  .mm-links .link { min-height: 36px; }
+  .mm-links .link { min-height: var(--h-mini); }
 
   .mm-ficha { grid-column: 1 / -1; }
 
   /* ordem de iniciativa */
-  .mm-ordem ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .mm-ordem ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
   .mm-ordem .botoes { margin-top: var(--e-3); }
-  .mm-linha { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--e-2); padding: 4px; border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--cartao-2); }
+  .mm-linha { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: var(--e-2); padding: var(--e-1); border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--cartao-2); }
   .mm-linha.vez { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 12%, var(--cartao-2)); }
   .mm-linha.fora { opacity: .5; }
-  .mm-linha .m-ini { width: 48px; height: 40px; min-height: 0; padding: 0; text-align: center; font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; appearance: textfield; border-color: color-mix(in srgb, var(--mm-inimigo) 65%, var(--borda)); }
+  .mm-linha .m-ini { width: 48px; height: var(--h-toque); min-height: 0; padding: 0; text-align: center; font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; appearance: textfield; border-color: color-mix(in srgb, var(--mm-inimigo) 65%, var(--borda)); }
   .mm-linha.pj .m-ini { border-color: color-mix(in srgb, var(--cor-pj, var(--mm-pj)) 65%, var(--borda)); }
   .mm-linha .m-ini::-webkit-inner-spin-button { display: none; }
-  .mm-linha button { all: unset; box-sizing: border-box; min-width: 0; min-height: 40px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; border-radius: var(--r-s); padding: 0 4px; }
+  .mm-linha button { all: unset; box-sizing: border-box; min-width: 0; min-height: var(--h-toque); display: flex; flex-direction: column; justify-content: center; cursor: pointer; border-radius: var(--r-s); padding: 0 var(--e-1); }
   .mm-linha button:focus-visible { outline: 2px solid var(--destaque); }
   .mm-linha button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--perigo); }
   .mm-linha b { line-height: 1.2; overflow-wrap: anywhere; }
@@ -105,7 +105,7 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
 }
 /* Toque (iPad deitado): os alvos menores crescem. */
 @media (min-width: 1024px) and (pointer: coarse) {
-  .mm-links .link, .mm-irmaos button { min-height: 44px; }
+  .mm-links .link, .mm-irmaos button { min-height: var(--h-toque); }
 }
 
 /* ---------- Mesa: o centro em partes, o mapa com a altura que sobrar ---------- */

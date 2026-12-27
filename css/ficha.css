@@ -1,48 +1,48 @@
 /* ---------- combate ---------- */
 
-.pv-placar { display: flex; align-items: baseline; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+.pv-placar { display: flex; align-items: baseline; justify-content: center; gap: var(--e-2); margin: var(--e-1) 0 var(--e-3); }
 .pv-atual { font-size: var(--t-placar); font-weight: 800; font-variant-numeric: lining-nums tabular-nums; line-height: 1; }
 .pv-max { font-size: var(--t-numero-p); color: var(--suave); }
-.pv-temp { font-size: var(--t-corpo); color: var(--info); margin-left: 6px; }
-.pv-acoes { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 8px; margin-bottom: 12px; }
+.pv-temp { font-size: var(--t-corpo); color: var(--info); margin-left: var(--e-2); }
+.pv-acoes { display: grid; grid-template-columns: 1fr 90px 1fr; gap: var(--e-2); margin-bottom: var(--e-3); }
 .pv-acoes input { text-align: center; font-size: var(--t-titulo); font-weight: 700; }
 
-.estatisticas { margin-bottom: 12px; }
+.estatisticas { margin-bottom: var(--e-3); }
 .estat {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 8px 4px; border-radius: var(--r-l); background: var(--cartao-2); min-height: 82px;
+  padding: var(--e-2) var(--e-1); border-radius: var(--r-l); background: var(--cartao-2); min-height: 82px;
 }
-.estat input { text-align: center; font-size: var(--t-numero-p); font-weight: 700; border: 0; background: transparent; padding: 2px; min-height: 40px; }
-.estat b { font-size: var(--t-numero-m); font-variant-numeric: lining-nums tabular-nums; min-height: 40px; display: flex; align-items: center; }
+.estat input { text-align: center; font-size: var(--t-numero-p); font-weight: 700; border: 0; background: transparent; padding: var(--e-0); min-height: var(--h-toque); }
+.estat b { font-size: var(--t-numero-m); font-variant-numeric: lining-nums tabular-nums; min-height: var(--h-toque); display: flex; align-items: center; }
 .estat small { font-size: var(--t-legenda); color: var(--suave); }
 
-.lista-magias { display: flex; flex-direction: column; gap: 10px; }
-.resumo-ataque { display: flex; gap: 16px; padding: 8px 2px 0; color: var(--suave); font-size: var(--t-corpo-p); flex-wrap: wrap; }
+.lista-magias { display: flex; flex-direction: column; gap: var(--e-2); }
+.resumo-ataque { display: flex; gap: var(--e-4); padding: var(--e-2) var(--e-0) 0; color: var(--suave); font-size: var(--t-corpo-p); flex-wrap: wrap; }
 .resumo-ataque b { color: var(--texto); font-size: var(--t-sub); }
 
 /* ---------- magias ---------- */
 
-.lista-espacos li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.lista-espacos li { display: flex; align-items: center; gap: var(--e-2); min-height: var(--h-toque); }
 .lista-espacos .nivel { width: 28px; font-weight: 700; color: var(--suave); }
 .lista-espacos .restam { margin-left: auto; font-size: var(--t-apoio); color: var(--suave); white-space: nowrap; }
-.pips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pips { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .pip {
   width: 30px; height: 30px; border-radius: 50%;
   border: 2px solid var(--destaque); background: var(--destaque);
   cursor: pointer; padding: 0;
 }
 .pip.usado { background: transparent; border-color: var(--borda); }
-.grade-espacos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-.grade-espacos input { text-align: center; padding: 6px; }
-.subtitulo { color: var(--suave); font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+.grade-espacos { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); }
+.grade-espacos input { text-align: center; padding: var(--e-2); }
+.subtitulo { color: var(--suave); font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: 0.06em; margin-top: var(--e-1); }
 .preparada-vazio { width: 22px; flex: none; }
 
 /* ---------- itens ---------- */
 
-.moedas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.moeda { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.moedas { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); }
+.moeda { display: flex; flex-direction: column; align-items: center; gap: var(--e-1); }
 .moeda small { font-size: var(--t-legenda); font-weight: 700; color: var(--suave); }
-.moeda input { text-align: center; padding: 6px 2px; }
+.moeda input { text-align: center; padding: var(--e-2) var(--e-0); }
 .alerta { color: var(--perigo); font-weight: 700; }
 
 /* ---------- navegação inferior ---------- */
@@ -55,7 +55,7 @@
   border-top: 1px solid var(--borda);
 }
 .aba {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-0);
   height: var(--nav);
   background: none; border: 0; cursor: pointer;
   font-size: var(--t-micro); color: var(--suave);
@@ -71,42 +71,42 @@
 
 /* ---------- classes ---------- */
 
-.lista-classes { display: flex; flex-direction: column; gap: 10px; }
-.classe { background: var(--cartao-2); border-radius: var(--r-l); padding: 10px; }
-.classe-topo { display: grid; grid-template-columns: 1fr 72px auto; gap: 8px; align-items: end; }
-.classe-topo .mini, .lista-dv .mini { display: flex; flex-direction: column; gap: 2px; }
+.lista-classes { display: flex; flex-direction: column; gap: var(--e-2); }
+.classe { background: var(--cartao-2); border-radius: var(--r-l); padding: var(--e-3); }
+.classe-topo { display: grid; grid-template-columns: 1fr 72px auto; gap: var(--e-2); align-items: end; }
+.classe-topo .mini, .lista-dv .mini { display: flex; flex-direction: column; gap: var(--e-0); }
 .classe-topo .mini small { font-size: var(--t-micro); color: var(--suave); text-align: center; }
 .classe-topo .mini input { text-align: center; }
 .classe .grade-2 .largo { grid-column: 1 / -1; }
-.classe .marcador { min-height: 36px; }
+.classe .marcador { min-height: var(--h-mini); }
 
-h3 { margin: 14px 0 6px; font-size: var(--t-apoio); color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
-.lista-dv li { display: grid; grid-template-columns: 1fr 72px 52px; gap: 8px; align-items: center; min-height: 48px; padding: 8px 0; }
+h3 { margin: var(--e-3) 0 var(--e-2); font-size: var(--t-apoio); color: var(--suave); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.lista-dv li { display: grid; grid-template-columns: 1fr 72px 52px; gap: var(--e-2); align-items: center; min-height: var(--h-botao); padding: var(--e-2) 0; }
 .lista-dv li + li { border-top: 1px solid var(--borda); }
 .lista-dv input { text-align: center; }
 .lista-dv small { color: var(--suave); }
-.dica.fora { margin: 0 4px; }
+.dica.fora { margin: 0 var(--e-1); }
 
 /* ---------- números personalizáveis ---------- */
 
-[data-calc] { cursor: pointer; border-radius: 6px; }
+[data-calc] { cursor: pointer; border-radius: var(--r-s); }
 [data-calc]:active { background: color-mix(in srgb, var(--destaque) 15%, transparent); }
 .personalizado { color: var(--destaque) !important; text-decoration: underline dotted; text-underline-offset: 4px; }
-.dica.abaixo { margin: 10px 0 0; }
+.dica.abaixo { margin: var(--e-3) 0 0; }
 
 dialog.folha {
   width: min(100%, 520px);
   max-width: 100%;
   margin: auto auto 0;
-  padding: 18px 16px calc(var(--e-5) + env(safe-area-inset-bottom));
+  padding: var(--e-4) var(--e-4) calc(var(--e-5) + env(safe-area-inset-bottom));
   border: 1px solid var(--borda);
-  border-radius: 18px 18px 0 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
   background: var(--cartao);
   color: var(--texto);
 }
 dialog.folha::backdrop { background: rgba(0, 0, 0, 0.55); }
 dialog.folha h2 { text-transform: none; letter-spacing: 0; font-size: var(--t-sub); }
-dialog.folha .campo { margin-bottom: 12px; }
+dialog.folha .campo { margin-bottom: var(--e-3); }
 dialog.folha input { font-size: var(--t-titulo); text-align: center; }
 .botao.destaque { background: var(--destaque); color: var(--sobre-destaque); border-color: var(--destaque); }
 .botao.fantasma { background: transparent; border-color: transparent; color: var(--suave); }
@@ -119,32 +119,32 @@ dialog.folha .botoes > * { flex: 1; }
 
 .lista-magias .subtitulo {
   display: flex; align-items: center; justify-content: space-between;
-  margin-top: 8px; padding: 6px 10px;
+  margin-top: var(--e-2); padding: var(--e-2) var(--e-3);
   border-radius: var(--r-s);
   background: color-mix(in srgb, var(--destaque) 12%, transparent);
   color: var(--destaque); font-weight: 700;
 }
 .lista-magias .subtitulo:first-child { margin-top: 0; }
 .lista-magias .subtitulo small {
-  min-width: 24px; padding: 1px 8px; border-radius: var(--r-pilula);
+  min-width: 24px; padding: 1px var(--e-2); border-radius: var(--r-pilula);
   background: var(--fundo); color: var(--suave); text-align: center; font-weight: 600;
 }
-.barra-lista { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: 6px; }
+.barra-lista { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: var(--e-2); }
 .barra-lista .dica { margin: 0; }
-.controles-ordem { display: flex; gap: 4px; }
+.controles-ordem { display: flex; gap: var(--e-1); }
 
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.tags.filtro { margin: 0 2px; }
-.tags.seletor { margin-top: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
+.tags.filtro { margin: 0 var(--e-0); }
+.tags.seletor { margin-top: var(--e-0); }
 
 
 .desc-ataque {
-  margin: 8px 2px 0; padding-left: 10px;
+  margin: var(--e-2) var(--e-0) 0; padding-left: var(--e-3);
   border-left: 3px solid var(--destaque);
   color: var(--texto); font-size: var(--t-corpo-p);
   white-space: pre-line;
 }
 
 /* nome da magia alinhado à esquerda; "Prep." e controles à direita */
-.lista-magias .subtitulo { gap: 8px; }
+.lista-magias .subtitulo { gap: var(--e-2); }
 .lista-magias .subtitulo span { flex: 1; }
