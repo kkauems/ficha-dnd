@@ -1,6 +1,7 @@
 // Aba Mesa (menu Mesa, sub-aba Jogar): tudo o que está acontecendo agora e o que dá para fazer com o personagem.
 // PV, números, espaços e recursos também formam a coluna de estado do computador (js/abas/lados.js);
 // lá, os cartões com data-lado saem desta aba para não aparecerem duas vezes.
+import { termo } from '../nucleo/termo.js';
 import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
@@ -55,8 +56,8 @@ export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } =
     const c = classes[0];
     const nomes = gruposConj.length > 1 ? ` ${esc(classes.map(nomeClasse).join(' e '))}` : ' de magia';
     return `
-    <div class="mesa-num"><b data-calc="cdMagia:${c.uid}"></b><small>CD${nomes}</small></div>
-    <div class="mesa-num"><b data-calc="ataqueMagia:${c.uid}"></b><small>Ataque mágico${gruposConj.length > 1 ? nomes : ''}</small></div>`;
+    <div class="mesa-num"><b data-calc="cdMagia:${c.uid}"></b><small>${termo('cdMagia', `CD${nomes}`)}</small></div>
+    <div class="mesa-num"><b data-calc="ataqueMagia:${c.uid}"></b><small>${termo('ataqueMagia', `Ataque mágico${gruposConj.length > 1 ? nomes : ''}`)}</small></div>`;
   }).join('');
 
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
@@ -70,14 +71,14 @@ export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } =
     <section class="cartao" data-lado>
       <h2>Números da mesa</h2>
       <div class="mesa-nums">
-        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>CA</small>${caEfetiva() !== caBase() ? sinal('com efeito') : ''}</div>
+        <div class="mesa-num ${caEfetiva() !== caBase() ? 'com-efeito' : ''}"><b>${caEfetiva()}</b><small>${termo('ca', 'CA')}</small>${caEfetiva() !== caBase() ? sinal('com efeito') : ''}</div>
         <button class="mesa-num" data-acao="rolar" data-tipo="iniciativa"><b>${esc(formatar('iniciativa', get('iniciativa')))}</b><small>Iniciativa ${ic('dado')}</small></button>
-        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>Deslocamento</small>${deslocEfetivo() !== ficha.deslocamento ? sinal('com efeito') : ''}</div>
-        ${comTestes ? `<div class="mesa-num"><b data-calc="prof"></b><small>Proficiência</small></div>
-        <div class="mesa-num"><b data-calc="passiva"></b><small>Percepção passiva</small></div>` : ''}
+        <div class="mesa-num ${deslocEfetivo() !== ficha.deslocamento ? 'com-efeito' : ''}"><b>${esc(deslocEfetivo())}</b><small>${termo('deslocamento', 'Deslocamento')}</small>${deslocEfetivo() !== ficha.deslocamento ? sinal('com efeito') : ''}</div>
+        ${comTestes ? `<div class="mesa-num"><b data-calc="prof"></b><small>${termo('prof', 'Proficiência')}</small></div>
+        <div class="mesa-num"><b data-calc="passiva"></b><small>${termo('passiva', 'Percepção passiva')}</small></div>` : ''}
         ${cds}
       </div>
-      <div class="campo mesa-inspiracao"><span>Pontos de inspiração</span>
+      <div class="campo mesa-inspiracao"><span>${termo('inspiracao', 'Pontos de inspiração')}</span>
         <div class="contador">
           <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
           ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric', aria: 'Pontos de inspiração' })}

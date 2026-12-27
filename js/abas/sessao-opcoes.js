@@ -44,3 +44,13 @@ export function htmlOpcoes(quais = ['acao', 'bonus', 'reacao']) {
     <details class="sv-comuns sv-opcoes" data-chave="turno-${id}"><summary>${titulo} <small>${opcoes[id].length}</small></summary>
       <ul>${opcoes[id].map(item).join('')}</ul></details>`).join('');
 }
+
+/** Cartão "No seu turno" do Guia rápido: as mesmas opções, fora da sessão. Vazio se não há nenhuma. */
+export function cartaoNoSeuTurno() {
+  const opcoes = htmlOpcoes();
+  return opcoes && `
+    <section class="cartao guia-turno">
+      <h2>No seu turno</h2>
+      <p class="dica">O que o seu personagem pode fazer, além de se mover e das ações que todos têm.</p>${opcoes}
+    </section>`;
+}

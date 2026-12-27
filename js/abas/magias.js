@@ -1,5 +1,6 @@
 // Aba Magias: espaços em bolinhas e ajuste, filtro por etiqueta e um cartão de magias por classe (escolher e preparar).
 // Conjurar e a Fonte de Magia ficam na Mesa.
+import { termo } from '../nucleo/termo.js';
 import { ATRIBUTOS } from '../regras.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
@@ -50,8 +51,8 @@ export function abaMagias() {
       subtitulo: esc(atr?.nome || ''),
       topo: `
         <div class="destaque-linha">
-          <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>CD de resistência</small></div>
-          <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>Ataque mágico</small></div>
+          <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>${termo('cdMagia', 'CD de resistência')}</small></div>
+          <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>${termo('ataqueMagia', 'Ataque mágico')}</small></div>
         </div>`,
       itens: todas.filter(({ m }) => m.classeUid === c.uid),
       botaoAdicionar: `
