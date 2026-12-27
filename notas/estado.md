@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## O que mudou na versão (27/12/2026)
+- Janela mostrada uma vez depois de atualizar, a partir de data/novidades.json (js/ui/novidades.js); para rever, Mais › Ajuda. Teste: testes/novidades.test.js.
+
 ## Guia rápido (27/12/2026)
 - Cartões "Aprender" e "Consultar" com busca própria (js/guia-busca.js); cada assunto num lugar só. Condições e exaustão vêm de data/regras.json.
 - Falta: "No seu turno" com as opções do personagem (ataques, ações bônus e reações), como entrega separada.
@@ -386,3 +389,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
 - "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
 - Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado. Falta da etapa 2: contador, segmentado e botões como peças únicas.
+
+## Página Ajuda reorganizada (27/12/2026)
+- Mais → Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas (os textos do "?", por `js/ajuda/secoes.js`) e créditos.
+- "Links importantes" foi para o Diário (`js/abas/diario-links.js`) e "Descrição das magias" para Ajustes. Os dados seguem em `ficha.ajuda` (`links` e `linkMagia`), sem mudança no formato.

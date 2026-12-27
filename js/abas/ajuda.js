@@ -1,10 +1,8 @@
-// Aba Ajuda: links importantes, endereço da descrição das magias e créditos do SRD.
-import { ficha } from '../nucleo/estado.js';
-import { esc } from '../nucleo/utilidades.js';
-import { campo, ordenavel } from '../nucleo/campos.js';
-import { LINK_MAGIA_PADRAO, linkMagia } from '../magias/seletor.js';
-
-const urlSegura = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
+// Aba Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas e créditos do SRD.
+import { blocosPaginas, bloco, itens } from '../ajuda/secoes.js';
+import * as fichaPt from '../ajuda/ficha-pt.js';
+import * as fichaEn from '../ajuda/ficha-en.js';
+import { idiomaAtual } from '../idioma/preferencia.js';
 
 export function cartaoCreditos() {
   return `
@@ -18,39 +16,27 @@ export function cartaoCreditos() {
 }
 
 export function abaAjuda() {
-  const links = ficha.ajuda.links.map((l, i) => {
-    const url = urlSegura(l.url);
-    return `
-      <li class="link-ajuda">
-        <div class="link-campos">
-          ${campo(`ajuda.links.${i}.titulo`, { placeholder: 'Nome do link', rerender: true })}
-          ${campo(`ajuda.links.${i}.url`, { tipo: 'url', placeholder: 'https://...', rerender: true })}
-        </div>
-        <div class="link-acoes">
-          ${url ? `<a class="botao" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Abrir">↗</a>` : ''}
-          <button class="icone perigo" data-acao="remover" data-lista="ajuda.links" data-i="${i}" aria-label="Remover link">✕</button>
-        </div>
-      </li>`;
-  }).join('');
-
+  const en = idiomaAtual() === 'en';
+  const textos = en ? fichaEn : fichaPt;
   return `
     <section class="cartao">
       <h2>Primeiros passos</h2>
       <p class="dica">Um tour curto pelo app, para quem está chegando.</p>
       <button type="button" class="botao largo" data-acao="tour">Fazer o tour</button>
+      <button type="button" class="botao largo" data-acao="novidades">Ver o que mudou</button>
     </section>
 
     <section class="cartao">
-      <h2>Links importantes</h2>
-      ${ordenavel('ajuda.links', `<ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda. Adicione regras, mapas, grupos da mesa…</li>'}</ul>`)}
-      <button class="botao largo" data-acao="adicionar" data-lista="ajuda.links">+ Adicionar link</button>
+      <h2>Regras do jogo</h2>
+      <p class="dica">O Guia rápido explica como jogar D&amp;D e traz as regras para consultar na mesa.</p>
+      <button type="button" class="botao largo" data-acao="ajuda-guia">Abrir o Guia rápido</button>
     </section>
 
     <section class="cartao">
-      <h2>Descrição das magias</h2>
-      <p class="dica">Endereço aberto em “Ver descrição”. Use {nome} para o nome em português e {en} para o nome em inglês. Deixe vazio para usar uma busca no Google.</p>
-      ${campo('ajuda.linkMagia', { tipo: 'url', placeholder: LINK_MAGIA_PADRAO })}
-      <p class="dica abaixo">Teste: <a href="${esc(linkMagia('Bola de Fogo', 'Fireball'))}" target="_blank" rel="noopener">Bola de Fogo ↗</a></p>
+      <h2>Como usar cada página</h2>
+      <p class="dica">O botão “?” mostra a explicação da página em que você está. Aqui estão todas.</p>
+      ${bloco(en ? 'On every page' : 'Em todas as páginas', itens(textos.GERAL), 'ajuda-geral')}
+      ${blocosPaginas(textos, 'ajuda', en)}
     </section>
 
     ${cartaoCreditos()}`;

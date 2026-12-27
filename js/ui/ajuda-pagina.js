@@ -9,16 +9,13 @@ import { idiomaAtual } from '../idioma/preferencia.js';
 import { registrar, executar } from '../nucleo/acoes.js';
 import { abaAtual } from '../nucleo/estado.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { blocosPaginas, bloco, itens } from '../ajuda/secoes.js';
 import { irPara } from './navegacao.js';
-
-const itens = (lista) => `<dl class="ajuda-itens">${lista.map(([nome, texto]) => `<dt>${esc(nome)}</dt><dd>${esc(texto)}</dd>`).join('')}</dl>`;
 
 /** O conteúdo da janela para a página aberta. Exportado para os testes. */
 export function htmlAjuda(textos, id, en) {
   const [nome, resumo, partes] = textos.PAGINAS[id] || Object.values(textos.PAGINAS)[0];
-  const bloco = (titulo, corpo) => `<details class="guia-secao"><summary>${esc(titulo)}</summary><div class="guia-corpo">${corpo}</div></details>`;
-  const outras = Object.entries(textos.PAGINAS).filter(([k]) => k !== id).map(([k, [n, r, p]]) => bloco(n,
-    `<p class="dica">${esc(r)}</p>${itens(p)}<button type="button" class="botao largo" data-acao="ajuda-ir" data-pagina="${k}">${en ? 'Go to this page' : 'Ir para esta página'}</button>`)).join('');
+  const outras = blocosPaginas(textos, id, en);
   return {
     titulo: `${en ? 'Help' : 'Ajuda'}: ${nome}`,
     corpo: `<p class="dica">${esc(resumo)}</p>${itens(partes)}
