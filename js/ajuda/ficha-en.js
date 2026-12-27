@@ -79,7 +79,7 @@ export const PAGINAS = {
   ]],
   ajuda: ['Help', 'How to use the app.', [
     ['Tour', 'A short walk through the app.'],
-    ['What’s new', 'What came in the latest updates and where it is.'],
+    ['Version history', 'At the bottom of the page: what changed in the app since the start.'],
     ['Quick guide and pages', 'Open the game rules or read how to use each page.'],
   ]],
 };

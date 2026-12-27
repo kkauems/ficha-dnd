@@ -1,7 +1,8 @@
-// Aba Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas e créditos do SRD.
+// Aba Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas, créditos do SRD e histórico de versões.
 import { blocosPaginas, bloco, itens } from '../ajuda/secoes.js';
 import * as fichaPt from '../ajuda/ficha-pt.js';
 import * as fichaEn from '../ajuda/ficha-en.js';
+import { cartaoVersoes } from '../ajuda/versoes.js';
 import { idiomaAtual } from '../idioma/preferencia.js';
 
 export function cartaoCreditos() {
@@ -23,7 +24,6 @@ export function abaAjuda() {
       <h2>Primeiros passos</h2>
       <p class="dica">Um tour curto pelo app, para quem está chegando.</p>
       <button type="button" class="botao largo" data-acao="tour">Fazer o tour</button>
-      <button type="button" class="botao largo" data-acao="novidades">Ver o que mudou</button>
     </section>
 
     <section class="cartao">
@@ -39,5 +39,7 @@ export function abaAjuda() {
       ${blocosPaginas(textos, 'ajuda', en)}
     </section>
 
-    ${cartaoCreditos()}`;
+    ${cartaoCreditos()}
+
+    ${cartaoVersoes(en)}`;
 }
