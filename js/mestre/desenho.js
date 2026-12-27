@@ -7,6 +7,7 @@ import { ic } from '../icones.js';
 import { lembrarFoco, prepararAbas } from '../ui/foco.js';
 import { anunciar } from '../ui/anunciar.js';
 import { prepararCartoes } from '../ui/cartoes.js';
+import { organizacao, salvar } from '../ui/organizacao.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
 import { atualizar as lerFichas } from './convite.js';
 import { dividirMestre } from './dividido.js';
@@ -14,9 +15,8 @@ import { dividirMestre } from './dividido.js';
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], mais: [['campanha', 'Campanha'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido']] };
 // Ordem escolhida pela pessoa: cartões de cada aba e sub-abas de cada grupo (no aparelho todo).
-const CH_ORDEM = 'ficha-dnd:ordem-mestre';
-const ordem = (() => { try { const o = JSON.parse(localStorage.getItem(CH_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();
-const salvarOrdem = () => { try { localStorage.setItem(CH_ORDEM, JSON.stringify(ordem)); } catch { /* sem espaço */ } };
+const ordem = organizacao.mestre;
+const salvarOrdem = () => salvar('mestre');
 function ordenarPor(itens, chave, salva) {
   if (!salva?.length) return itens;
   let ultimo = -1;

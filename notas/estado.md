@@ -367,12 +367,12 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Ajustes na conta e livros desligados (27/12/2026)
 - Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
 - Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
-- Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+- Falta testar com duas contas/aparelhos de verdade. Fica só no aparelho: "mandar o mapa na hora" (mestre).
 
-## Ajustes na conta e livros desligados (27/12/2026)
-- Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
-- Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
-- Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+## Organização das páginas na conta (27/12/2026)
+- Ordem dos cartões e das sub-abas (ficha e mestre) e cartões recolhidos vão para `users/{uid}/conteudo/organizacao` (js/nuvem/organizacao.js; contas em organizacao-regras.js, testadas em testes/organizacao.test.js). O que está no aparelho fica em js/ui/organizacao.js, que avisa com `organizacao-mudou`. Vale a escolha mais nova de cada página ou cartão. Sem mudança nas regras do Firestore.
+- Para poupar gravações, espera 30 s sem mexer (no máximo 1 min, ou ao sair do app) e manda tudo numa gravação só.
+- Conferido em dois navegadores com a nuvem simulada; falta em dois aparelhos com conta de verdade. Níveis de magia recolhidos continuam só no aparelho.
 
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
