@@ -17,7 +17,7 @@ import { motivo } from '../nucleo/erros.js';
 const ID = 'preferencias';
 const CHAVE = 'ficha-dnd:prefs'; // o que já foi escolhido neste aparelho, com a data de cada escolha
 
-const TEMA = { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false, detalhes: 'lado' };
+const TEMA = { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false, detalhes: 'lado', cartoes: 'lugar', cartoesMestre: 'lado' };
 const DADOS = { manual: false, anim: true, vibrar: true, estilo: '', cor: '' };
 const PADRAO = {
   ...Object.fromEntries(Object.entries(TEMA).map(([k, v]) => [`tema.${k}`, v])),

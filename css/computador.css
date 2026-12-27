@@ -64,6 +64,29 @@
   #painel { column-gap: var(--e-4); } /* 12 px entre cartões, 16 px entre colunas */
   .sub-abas-fixas { margin: calc(var(--e-4) * -1) 0 0; padding: var(--e-4) 0 var(--e-2); }
 
+  /* ---------- cartões ao lado (js/ui/ao-lado.js), na ficha e no modo mestre ---------- */
+  /* À esquerda só os títulos; à direita o cartão escolhido, preso enquanto a lista rola. */
+  body #conteudo #painel.dividido { --alto-lado: calc(var(--topo-h, 70px) + var(--e-4)); display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); grid-auto-rows: max-content; align-items: start; gap: var(--e-3) var(--e-4); width: 100%; max-width: 1280px; margin-inline: auto; }
+  body:not(.modo-mestre) #conteudo #painel.dividido { --alto-lado: calc(var(--topo-h, 70px) + 76px); } /* abaixo das sub-abas */
+  body #conteudo #painel.dividido > *, body #conteudo #painel.dividido > .m-lista > * { grid-column: 1; margin: 0; min-width: 0; max-width: none; }
+  body #conteudo #painel.dividido > .largura-toda { grid-column: 1 / -1; }
+  body #conteudo #painel.dividido > .m-lista { display: contents; }
+  body #conteudo #painel.dividido .ao-lado { grid-column: 2; grid-row: var(--linha, 1) / span var(--linhas, 99); position: sticky; top: var(--alto-lado); max-height: calc(100dvh - var(--alto-lado) - var(--e-4)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
+  .ao-lado > h2, .ao-lado > details[data-chave] > summary { cursor: default; }
+  section.recolhivel.ao-lado > h2 { padding-right: 0; }
+  section.recolhivel.ao-lado > h2::after { display: none; }
+  /* Títulos: o escolhido tem o mesmo contorno da linha de lista aberta. */
+  .dividido .cartao.no-lado { border-color: var(--texto); }
+  .no-lado > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
+  .no-lado > div > .h2-titulo { flex: 1 1 130px; }
+  .no-lado small, #painel.dividido :is(.m-reg, .m-sessao) > details > summary small { color: var(--suave); font: 400 var(--t-apoio)/1.35 var(--fonte-ui); }
+  .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > :not(details), .dividido .ao-lado > .m-resumo, .dividido .recolhido > h2 > .link { display: none; }
+  .dividido :is(.m-reg, .m-sessao) > details > summary { position: relative; font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
+  .dividido :is(.m-reg, .m-sessao) > details::details-content { transition: none; } /* trocar não encolhe o de antes */
+  :is(.no-lado, .dividido summary) b { font-weight: inherit; }
+  .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > details > summary { padding-right: 26px; }
+  .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > details > summary::after { content: ""; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--suave); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+
   /* ---------- painel lateral (js/ui/lateral.js): o que se abre num cartão ---------- */
   /* Uma coluna como as outras: mesma largura, mesmo recuo de 16 px, só o cartão aparece. */
   #lateral:not([hidden]) { display: block; position: fixed; top: var(--topo-h); right: var(--e-4); bottom: 0; z-index: 4; width: var(--lado-dir); overflow-y: auto; overscroll-behavior: contain; padding: var(--e-4) 0; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
