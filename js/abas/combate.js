@@ -93,7 +93,7 @@ export function abaCombate() {
             <button class="icone perigo" data-acao="remover" data-lista="caAlt" data-i="${i}" aria-label="Remover CA alternativa">✕</button>
           </li>`).join('')}</ul>`)}
         <button class="botao largo" data-acao="adicionar" data-lista="caAlt">+ Adicionar CA alternativa</button>
-        <p class="dica abaixo">Toque numa CA para usá-la. Efeitos de magias e itens somam por cima da que estiver escolhida.</p>
+        <p class="dica abaixo">Efeitos de magias e itens somam por cima da CA escolhida.</p>
       </details>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}

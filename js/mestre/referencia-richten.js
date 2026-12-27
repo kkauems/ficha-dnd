@@ -30,7 +30,7 @@ function cartaoDominios() {
         <p>${esc(d.resumo)}</p>
         <p><b>Ganchos</b></p>${lista(d.ganchos)}
         <div class="botoes"><button type="button" class="botao" data-m="vrg-guardar">Guardar no Mundo</button><button type="button" class="botao" data-m="vrg-anotar">Anotar na sessão</button></div>
-      </div>` : '<p class="dica">Os domínios detalhados no livro, cada um com seu Lorde Sombrio. Os ganchos são ideias do app.</p>'}
+      </div>` : '<p class="dica">Os ganchos são ideias do app.</p>'}
     </section>`;
 }
 

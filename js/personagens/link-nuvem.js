@@ -81,7 +81,7 @@ export function desenharLinkNuvem(recarregar = false) {
   const corpo = !consultou || (carregando && !meu)
     ? (carregando ? '<p class="dica">Aguarde…</p>' : '')
     : meu
-      ? `<p class="dica">Quem abrir vê a ficha sempre atualizada, sem editar. Publicada em ${quando(meu.em)}; cada mudança chega cerca de um minuto depois, com internet.</p>
+      ? `<p class="dica">Publicada em ${quando(meu.em)}. As mudanças chegam cerca de um minuto depois.</p>
          <div id="cp-qr-ver" class="cp-qr"></div>
          <input class="campo" id="cp-link-nuvem" readonly value="${esc(urlDe(meu.token))}" aria-label="Link da ficha">
          <div class="botoes">
@@ -91,7 +91,7 @@ export function desenharLinkNuvem(recarregar = false) {
          ${campoCopia()}
          ${auto.pendente(ficha.id) ? '<button type="button" class="botao largo" data-acao="ln-atualizar">Atualizar agora</button>' : ''}
          <button type="button" class="link perigo-texto cp-desligar" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar link</button>`
-      : `<p class="dica">Cria um link para ver esta ficha sempre atualizada, sem conta e sem editar. Sem foto nem diário. Quem tiver o link consegue ver a ficha: mande só a quem você confia. Você pode desligar quando quiser.</p>
+      : `<p class="dica">Qualquer pessoa com o link vê a ficha sempre atualizada, sem a foto e o diário, e não pode editar. Dá para desligar quando quiser.</p>
          ${campoCopia()}
          <button type="button" class="botao largo destaque" data-acao="ln-criar">Criar link</button>`;
   el.innerHTML = `${erro ? `<p class="dica erro" role="alert">${esc(erro)}</p>` : ''}${corpo}${outros.length ? `<h3>Outros links ligados</h3>${outros.map((l) => `

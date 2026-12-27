@@ -21,13 +21,13 @@ function fora(chamando) {
   return `
     <section class="cartao">
       <h2>Entrar com um código</h2>
-      <p class="dica">Peça ao mestre o código de 4 letras. O da sessão vale para hoje: você acompanha a rodada, a vez e as condições de todos. O mestre vê os PV, a CA e as condições de <strong>${esc(ficha.nome || 'seu personagem')}</strong>, e o que ele manda na sessão, como dano, cura e itens, entra direto na ficha. O da campanha deixa o mestre com a sua ficha sempre em dia.</p>
+      <p class="dica">Peça ao mestre o código de 4 letras. Na sessão, ele vê os PV, a CA e as condições de <strong>${esc(ficha.nome || 'seu personagem')}</strong>, e o dano, a cura e os itens que mandar entram direto na ficha.</p>
       <div class="sv-entrar">
         <input id="sv-codigo" class="sv-codigo" value="${esc(S.codigo)}" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da sessão" ${entrando ? 'disabled' : ''}>
         <button type="button" class="botao ${chamando ? '' : 'destaque'}" data-acao="sessao-entrar" ${entrando ? 'disabled' : ''}>${entrando ? 'Entrando…' : 'Entrar'}</button>
       </div>
       ${S.msg ? `<p class="dica erro" role="alert">${esc(S.msg)}</p>` : ''}
-      <p class="dica abaixo">É o mestre? Toque no nome no alto da tela, abra a campanha e use “Abrir sessão” no Combate.</p>
+      <p class="dica abaixo">É o mestre? Toque no nome no alto da tela e abra a sua campanha.</p>
     </section>`;
 }
 
@@ -39,7 +39,7 @@ function aviso() {
       ${p.ligado ? `
       <label class="marcador"><input type="checkbox" id="sv-aviso-som" ${p.som ? 'checked' : ''}><span>Tocar um som</span></label>${seguraTela() ? `
       <label class="marcador"><input type="checkbox" id="sv-aviso-tela" ${p.tela ? 'checked' : ''}><span>Manter a tela ligada no combate</span></label>` : ''}
-      <p class="dica">Aparece uma faixa na tela${vibra() ? ' e o celular vibra' : '. O iPhone não deixa sites vibrarem, e o som não sai no modo silencioso'}. Só funciona com o app aberto e a tela ligada. <button type="button" class="link" data-acao="aviso-testar">Testar</button></p>` : ''}`;
+      <p class="dica">Só funciona com o app aberto e a tela ligada${vibra() ? '' : ', e o som não sai no modo silencioso'}. <button type="button" class="link" data-acao="aviso-testar">Testar</button></p>` : ''}`;
 }
 
 export function abaSessao() {
@@ -66,8 +66,7 @@ function sessao(chamando) {
   return `
     <section class="cartao">
       <h2>${esc(S.mesa?.nome || S.dados.nome || 'Sessão')} <small>${esc(S.dados.codigo)}</small></h2>
-      <p class="dica">Você está com <strong>${esc(minha?.nome || 'Sem nome')}</strong>. Mudanças de PV, CA e condições na ficha chegam ao mestre sozinhas.${S.em ? ` Mesa atualizada às ${new Date(S.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p>
-      <p class="dica">A vez, o mapa, as rolagens e os pedidos do mestre aparecem na Mesa.</p>
+      <p class="dica">Você está com <strong>${esc(minha?.nome || 'Sem nome')}</strong>. ${S.em ? ` Mesa atualizada às ${new Date(S.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.` : ''}</p>
       <button type="button" class="botao largo destaque" data-acao="sessao-abrir-aba">Ir para a Mesa</button>
       ${aviso()}
       ${outra ? `<button type="button" class="botao largo" data-acao="sessao-trocar">Usar ${esc(ficha.nome || 'a ficha aberta')} na sessão</button>` : ''}

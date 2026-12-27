@@ -26,7 +26,6 @@ export function cartaoOrigens() {
   return `
     <section class="cartao">
       <h2>Origem do personagem <small>Guia de Xanathar</small></h2>
-      <p class="dica">Sorteie ou escolha pontos da vida do seu personagem antes da aventura. Edite as anotações como quiser.</p>
       ${modoManual() ? '' : `<div class="tags">
         <button class="botao destaque" data-acao="origem-sortear-tudo">🎲 Sortear o que falta</button>
         <button class="botao" data-acao="origem-refazer-tudo">Refazer tudo</button>

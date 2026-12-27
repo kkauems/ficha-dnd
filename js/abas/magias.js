@@ -10,7 +10,7 @@ import { esc } from '../nucleo/utilidades.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
 import { campo, marcador } from '../nucleo/campos.js';
 import { filtroEtiqueta, limparFiltroEtiqueta, chipEtiqueta, cartaoEtiquetas } from '../magias/etiquetas.js';
-import { CLASSES_SEM_PREPARO, cartaoMagias } from '../magias/lista.js';
+import { cartaoMagias } from '../magias/lista.js';
 import { incluirMagia, magiasSempreFaltando } from '../magias/seletor.js';
 import { linhasEspacos } from './mesa.js';
 
@@ -80,7 +80,6 @@ export function abaMagias() {
   }) : '';
 
   return `
-    ${conjuradoras.some((c) => !CLASSES_SEM_PREPARO.has(c.classe)) ? `<p class="dica fora">Marque “Prep.” nas magias preparadas.${conjuradoras.some((c) => CLASSES_SEM_PREPARO.has(c.classe)) ? ' Magias de feiticeiro, bruxo, bardo e patrulheiro estão sempre prontas.' : ''}</p>` : ''}
     ${cartaoEspacos}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
 }
 

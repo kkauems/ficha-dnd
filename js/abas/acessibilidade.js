@@ -14,11 +14,10 @@ export function cartaoAcessibilidade() {
       <p class="dica">Tamanho da letra</p>
       ${segmentado('Tamanho da letra', LETRAS.map(([id, nome]) => [`data-acao="letra" data-letra-id="${id}"`, nome, t.letra === id]))}
       <label class="marcador espaco"><input type="checkbox" id="ac-sinais" ${t.sinais ? 'checked' : ''}><span>Cores e sinais para daltônicos</span></label>
-      <p class="dica">Dano, cura, condições e a vez ganham palavra ou forma, e as cores mudam para tons fáceis de separar.</p>
+      <p class="dica">Dano, cura, condições e a vez ganham palavra ou forma, além da cor.</p>
       <label class="marcador"><input type="checkbox" id="ac-avisos" ${t.avisos ? 'checked' : ''}><span>Avisos esperam eu fechar</span></label>
-      <p class="dica">Dá tempo de ler e de usar o botão Desfazer com calma, inclusive com leitor de tela.</p>
       <label class="marcador"><input type="checkbox" id="ac-confirmacoes" ${t.semConfirmacoes ? '' : 'checked'}><span>Mostrar avisos de confirmação</span></label>
-      <p class="dica">Desligado, somem os avisos de “feito”. Continuam os erros, os alertas, os que têm botão, como Desfazer, e os que trazem uma informação que não está em outro lugar.</p>
+      <p class="dica">Mesmo desligado, continuam os erros, os alertas e os avisos com botão, como Desfazer.</p>
       <p class="dica so-computador">No teclado: Tab anda, Enter abre, as setas trocam de sub-aba, Esc fecha a janela.</p>
     </section>`;
 }

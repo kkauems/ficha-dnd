@@ -177,7 +177,7 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
     <section class="cartao" data-secao="ataques"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
       : '<p class="dica">Nenhum ataque ainda.</p><button type="button" class="botao largo" data-acao="escolher-arma">Arma da lista</button>'}</section>
 
-    ${temMagia ? `<section class="cartao" data-secao="magias"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
+    ${temMagia ? `<section class="cartao" data-secao="magias"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 
     ${mesaEspacos()}
     ${cartaoFonteMagia()}

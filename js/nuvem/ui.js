@@ -26,7 +26,7 @@ export function cartaoConta() {
     return `
     <section class="cartao">
       <h2>Conta Google <small>opcional</small></h2>
-      <p class="dica">Entre para guardar suas fichas, suas campanhas, seu conteúdo próprio, seus Ajustes e a organização das páginas na sua conta Google e abrir tudo em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
+      <p class="dica">Guarda fichas, campanhas e ajustes na sua conta, para abrir em outro aparelho. Só você vê.</p>
       ${msg ? `<p class="dica erro" role="alert">${esc(msg)}</p>` : ''}
       <button class="botao largo" data-acao="nuvem-entrar" ${estado === 'entrando' ? 'disabled' : ''}>${estado === 'entrando' ? 'Entrando…' : 'Entrar com Google'}</button>
     </section>`;
@@ -41,7 +41,7 @@ export function cartaoConta() {
         <button class="botao" data-acao="nuvem-sincronizar" ${estado === 'sincronizando' ? 'disabled' : ''}>Sincronizar agora</button>
         <button class="botao" data-acao="nuvem-sair">Sair</button>
       </div>
-      <p class="dica abaixo">Ao sair, fichas e campanhas continuam neste aparelho. Se dois aparelhos mudarem a mesma ficha, a versão deste aparelho fica e a outra vira uma ficha “cópia da nuvem”: nada se perde.</p>
+      <p class="dica abaixo">Ao sair, fichas e campanhas continuam neste aparelho.</p>
       <button class="botao largo perigo" data-acao="nuvem-apagar">Apagar minha conta e os dados da nuvem</button>
     </section>`;
 }

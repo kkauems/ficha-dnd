@@ -49,7 +49,7 @@ export function cartaoTalentos() {
   return `
     <section class="cartao">
       <h2>Talentos <small>${esc(livrosDosTalentos())}</small></h2>
-      <ul class="lista-magias">${itens || '<li class="vazio">Nenhum talento. O bônus de atributo é somado ao escolher o atributo.</li>'}</ul>
+      <ul class="lista-magias">${itens || '<li class="vazio">Nenhum talento ainda.</li>'}</ul>
       <button class="botao largo" data-acao="abrir-talentos">+ Escolher talento</button>
     </section>`;
 }

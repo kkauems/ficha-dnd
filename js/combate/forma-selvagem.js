@@ -54,7 +54,7 @@ function cartaoNaForma(f) {
     <section class="cartao forma-selvagem ativa">
       <h2>Na forma de ${esc(f.nome)} <small>Forma Selvagem</small></h2>
       <div class="comp-topo">
-        <p class="dica">Sua ficha continua igual. Dano e cura vão para a fera; a 0 PV você volta ao normal e o excesso passa para você.</p>
+        <p class="dica">Dano e cura vão para a fera; a 0 PV você volta ao normal e o excesso passa para você.</p>
         <div class="comp-ca"><small>CA</small><b>${f.ca}</b></div>
       </div>
       <div class="comp-pv">

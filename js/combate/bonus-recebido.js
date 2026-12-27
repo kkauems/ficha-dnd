@@ -23,7 +23,7 @@ function abrirBonus() {
   const opcoes = [...Object.keys(BONUS_COMUNS), ...nomesMagias.sort((a, b) => a.localeCompare(b))];
   const chip = (acao, id, rot, on = false) => `<button type="button" class="tag todas" data-acao="${acao}" data-id="${esc(id)}" aria-pressed="${on}">${esc(rot)}</button>`;
   $('#bn-corpo').innerHTML = `
-    <p class="dica">De uma magia, traço de raça, característica de classe ou item de outro jogador. Os números entram na sua ficha e nas rolagens enquanto o bônus durar.</p>
+    <p class="dica">Entra na sua ficha e nas rolagens enquanto durar.</p>
     <label class="campo"><span>Nome do bônus</span><input id="bn-nome" list="bn-lista" placeholder="Ex.: Bênção, Inspiração de Bardo" autocomplete="off"></label>
     <datalist id="bn-lista">${opcoes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
     <p class="dica bn-auto" id="bn-auto" hidden></p>

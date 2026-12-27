@@ -24,7 +24,7 @@ export function cartaoLinks() {
   return `
     <section class="cartao">
       <h2>Links importantes</h2>
-      ${ordenavel('ajuda.links', `<ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda. Adicione regras, mapas, grupos da mesa…</li>'}</ul>`)}
+      ${ordenavel('ajuda.links', `<ul class="lista-links">${links || '<li class="vazio">Nenhum link ainda.</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="ajuda.links">+ Adicionar link</button>
     </section>`;
 }

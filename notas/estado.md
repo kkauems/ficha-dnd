@@ -411,3 +411,8 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 
 ## Explicar termos ao toque (27/12/2026)
 - Tocar no nome (CA, proficiência, CD de magia...) ou no "i" do cartão abre a regra curta com atalho para o tópico do Guia rápido (js/ui/termos.js, js/nucleo/termo.js). Só na ficha; o modo mestre não marca termos. Na Mesa, "Iniciativa" continua sendo o botão de rolar.
+
+## Textos dos cartões enxugados (27/12/2026)
+- Regra nova no design system (Textos de apoio): só fica no cartão o que evita erro ou perda, ou o que não dá para entender pela tela. Como usar vai em `js/ajuda/`; lista vazia diz só "Nenhum … ainda.".
+- O texto do Backup muda conforme a conta: com a sincronização em dia, diz que as fichas também estão na nuvem.
+- Ficaram para as frentes que estão refazendo as telas: grupo.js, cartao-convite.js, folha.js, mesa.js, mapa.js e cenas.js.
