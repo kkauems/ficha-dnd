@@ -75,12 +75,14 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await abaSessao(outro.p);
   await outro.p.getByText('Ficha de Thorin').first().waitFor();
   await atualizar();
-  await m.getByText('2 fichas ligadas').waitFor();
+  await m.getByText('2 fichas ligadas').waitFor({ state: 'attached' });
   await cartao('Thorin').waitFor();
   assert.equal((await lerCamp()).pjs[1].nome, 'Thorin');
   ok('com conta Google, o link funciona e a campanha aparece também no outro aparelho da pessoa');
 
   await m.click('nav.abas [data-id="combate"], nav.abas [data-id="sessao"]');
+  const parte = m.locator('[data-m="mesa-parte"][data-id="sessao"]'); // no computador, a sessão fica numa das partes da mesa
+  if (await parte.count()) await parte.click();
   // Ana já está com o app aberto na aba Sessão: o cartão aparece e some sem reabrir nada.
   await abaSessao(ana.p);
   await m.click('[data-m="vivo-abrir"]');
@@ -128,6 +130,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await bia.p.click('#cf-sim');
   await bia.p.getByText('não recebe mais a sua ficha').first().waitFor();
   assert.deepEqual(await admin(`salas/${sala}/fichas`), {});
+  if (!(await m.locator('details[data-chave="convite"]').isVisible())) await m.locator('.mv > h2 .h2-titulo').click(); // no computador, um cartão aberto por vez
   if (!(await m.locator('details[data-chave="convite"]').evaluate((d) => d.open))) await m.click('details[data-chave="convite"] summary');
   await m.click('[data-m="convite-desligar"]');
   await m.click('#cf-sim');

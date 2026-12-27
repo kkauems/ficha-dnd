@@ -14,7 +14,7 @@ dialog.folha#visor.no-app { height: 96dvh; max-height: 96dvh; }
 }
 
 /* ---------- o app dentro do quadro ---------- */
-[data-leitura] :is(.fab-dados, .aba[data-grupo="mais"], .organizar-pagina) { display: none; }
+[data-leitura] :is(.aba[data-grupo="mais"], .organizar-pagina) { display: none; }
 [data-leitura] [hidden] { display: none !important; }
 [data-leitura] :is(#topo-retrato, #topo-trocar) { pointer-events: none; }
 [data-leitura] :is(.topo-abrir, .topo-nome .seta) { display: none; }

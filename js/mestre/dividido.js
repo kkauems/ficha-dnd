@@ -85,6 +85,6 @@ document.addEventListener('keydown', aoTocarTitulo, true);
 // Abertos por código, sem redesenhar.
 document.addEventListener('toggle', (ev) => {
   const sec = ev.target.parentElement;
-  if (!ev.target.open || !ev.target.isConnected || !sec?.matches?.('#painel.dividido section.cartao:not(.m-aberto)')) return;
+  if (!ev.target.open || !ev.target.isConnected || !sec?.matches?.('#painel.dividido section.cartao:not(.m-aberto)') || registro(sec) !== ev.target) return;
   escolher(sec);
 }, true);

@@ -1,9 +1,10 @@
 // Grupo do mestre: a ficha do jogador e o cartão dele num lugar só, e a ficha aberta só para ler.
 import './apoio/fetch-local.js';
 import './apoio/dom-minimo.js';
+import './apoio/armazenamento-falso.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 
 class Memoria { // como o do navegador: as chaves guardadas são propriedades do objeto
@@ -11,7 +12,6 @@ class Memoria { // como o do navegador: as chaves guardadas são propriedades do
   setItem(k, v) { this[k] = String(v); }
   removeItem(k) { delete this[k]; }
 }
-globalThis.HTMLDialogElement ??= class { showModal() {} close() {} };
 globalThis.localStorage = new Memoria();
 globalThis.sessionStorage = new Memoria();
 
@@ -22,12 +22,10 @@ const { cartaoPersonagem, juntar } = await import('../js/mestre/cartao-personage
 const { adicionarFicha } = await import('../js/mestre/grupo.js');
 const { guardarCopia, lerCopia, segueFicha, temFicha } = await import('../js/mestre/fichas-grupo.js');
 const { fichaNova } = await import('../js/regras.js');
-const { resumoParaMestre } = await import('../js/personagens/lista.js');
 const { LIVRES } = await import('../js/leitura/so-leitura.js');
-const { temAcao } = await import('../js/nucleo/acoes.js');
 
 const TOKEN = 'abcdefghijklmnopqrstuvwx';
-M.ctx = { render() {}, resumirFicha: resumoParaMestre };
+M.ctx = { render() {}, resumirFicha: (f) => ({ nome: f.nome, classe: 'Guerreiro 1', ca: '10', pvMax: '12', perc: '10', intu: '10', inv: '10', cd: '', cor: '' }) };
 const fichaDe = (nome) => Object.assign(fichaNova(), { nome });
 const mesa = (ligacoes) => ({ sala: 'campanha-x', codigo: 'ABCD', ligacoes });
 
@@ -82,7 +80,9 @@ test('números só se editam no cartão que não segue uma ficha', () => {
 });
 
 test('toda ação livre na leitura existe', () => {
-  assert.deepEqual(LIVRES.filter((a) => !temAcao(a)), []);
+  const pasta = new URL('../js/', import.meta.url);
+  const codigo = readdirSync(pasta, { recursive: true }).filter((f) => /^(abas|combate|magias|ui)[\\/].*\.js$/.test(f)).map((f) => readFileSync(new URL(f, pasta), 'utf8')).join('');
+  assert.deepEqual(LIVRES.filter((a) => !codigo.includes(`registrar('${a}'`)), []);
 });
 
 test('a ficha só para ler não enxerga nem grava no armazenamento do aparelho', () => {

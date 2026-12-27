@@ -55,7 +55,7 @@ export function cartaoPersonagem(p) {
     <section class="cartao m-pj m-reg" id="pj-${p.uid}">
       <details data-chave="pj:${p.uid}" ${M.abertas.has(p.uid) ? 'open' : ''}>
       <summary><b class="h2-titulo">${pontoCor(p.cor)}${esc(p.nome || 'Sem nome')}</b><small>${[esc(p.classe), esc(p.jogador), pvDe(p)].filter(Boolean).join(' · ')}</small></summary>
-      ${botaoAbrirFicha(p, 'botao largo destaque')}
+      ${botaoAbrirFicha(p, 'botao largo')}
       ${de ? `<p class="dica">${de}</p>` : ''}
       ${segueFicha(p) ? numeros(p) : ''}
       <div class="grade-2">${campo(p, 'nome', 'Personagem')}${campo(p, 'jogador', 'Jogador')}</div>
