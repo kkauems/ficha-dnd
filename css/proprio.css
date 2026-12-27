@@ -44,3 +44,10 @@ dialog.folha .pp-atributos input { padding: var(--e-2) var(--e-0); text-align: c
   .pp-atributos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .pp-previa summary b { color: var(--texto); }
+
+/* Conferência da ficha lida de um PDF (js/importar/conferir.js): os mesmos grupos e campos do formulário. */
+.cf-item { display: flex; flex-direction: column; gap: var(--e-0); min-width: 0; overflow-wrap: anywhere; }
+.cf-item small { font-size: var(--t-apoio); color: var(--suave); font-weight: 400; }
+#cf-prof, #cf-faltas { display: flex; flex-direction: column; gap: var(--e-3); }
+#cf-prof .dica, #cf-faltas .dica { margin: 0; }
+#cf-faltas:empty { display: none; }

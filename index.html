@@ -495,6 +495,23 @@
     </form>
   </dialog>
 
+  <dialog id="conferir-ficha" class="folha alta" aria-labelledby="cf-ficha-titulo">
+    <form method="dialog">
+      <div class="sel-cabecalho">
+        <div>
+          <h2 id="cf-ficha-titulo">Confira a ficha</h2>
+          <p class="dica">Nada é salvo até você confirmar.</p>
+        </div>
+        <button type="button" class="fechar-x" data-fechar aria-label="Cancelar e fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="corre pp-corpo" id="cf-corpo"></div>
+      <div class="botoes">
+        <button type="button" class="botao" data-fechar>Cancelar</button>
+        <button type="button" class="botao destaque" data-acao="cf-criar">Salvar ficha</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog id="compartilhar" class="folha alta" aria-labelledby="cp-titulo">
     <form method="dialog">
       <div class="sel-cabecalho">

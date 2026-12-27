@@ -95,7 +95,7 @@
 ["Os jogadores estão vendo este mapa(.*?)\\. (.*?)", "Players are seeing this map$1. $2"],
 ["(.*?) magia(.*?) de (.*?) adicionada(.*?), já preparadas", "$1 spell$2 from $3 added$4, already prepared"],
 ["(.*?) (.*?) Vantagem e desvantagem se anulam\\.", "$1 $2 Advantage and disadvantage cancel out."],
-["Atributo (.*?) não encontrado: ficou 10\\.", "Ability $1 not found: set to 10."],
+["Magias fora da lista do app, que entram só com o nome: (.+)\\.", "Spells not in the app's list, added by name only: $1."],
 ["Não consegui usar essa imagem: (.*?)\\.", "Couldn't use this image: $1."],
 ["(\\d+|[+−-]\\d+|) traço(\\d+|[+−-]\\d+|)", "$1 trait$2"],
 ["Rodada (.*?), vez de (.*?)\\. Ir para o combate", "Round $1, $2's turn. Go to combat"],

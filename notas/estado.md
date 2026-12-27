@@ -1,6 +1,6 @@
 # Estado do projeto
 
-Atualizado em 24/12/2026.
+Atualizado em 27/12/2026.
 
 ## Mesa do mestre no celular (27/12/2026)
 - O celular tem as partes da Mesa do computador em sub-abas: Iniciativa, Mapa, Combatentes e Sessão (sessão ao vivo, rolagens, plano e notas). Mapa pelo toque, com dois dedos para aproximar e "Ampliar" na tela toda; dano em área; a janela do combatente usa a mesma ficha do computador (painel.js).
@@ -426,3 +426,10 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - "Abrir ficha" mostra o app inteiro do jogador num iframe só para ler. Quem abre um link fora do modo mestre continua vendo as páginas do PDF. Sem mudança no firestore.rules.
 - Cartão que veio por link relê a ficha a cada 5 min com a aba Grupo aberta (`pj.link`). A cópia para ler sem internet fica só no aparelho.
 - Testes: testes/grupo-fichas.test.js e testes/firestore/campanha-navegador.js. Falta conferir com conta de verdade.
+
+## Importar fichas de outros PDFs (27/12/2026)
+- "Importar ficha" lê modelos diferentes do oficial: cada dado é achado pelo nome (português ou inglês), com o valor na mesma linha, embaixo, em cima ou ao lado; o lado é decidido por votação. Formulário com nomes de campo sem sentido usa a posição dos campos. O PDF do D&D Beyond é lido pelos nomes de campo.
+- Toda ficha lida de PDF passa pela janela "Confira a ficha" antes de ser salva, também no "Enviar ficha" do mestre. PDF gerado pelo app continua entrando direto.
+- Título que o app não conhece vira uma característica com aquele nome, para nada se perder.
+- Fora: PDF escaneado ou foto. O D&D Beyond foi testado só com os nomes de campo, sem um PDF exportado de verdade.
+- Testes: testes/importar-modelos.test.js e testes/importar-conferencia.test.js.
