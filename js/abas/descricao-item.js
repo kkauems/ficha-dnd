@@ -11,7 +11,7 @@ function abrir(nome, texto, meta) {
   $('#im-meta').innerHTML = meta ? `<p class="dica">${esc(meta)}</p>` : '';
   $('#im-texto').innerHTML = texto?.trim()
     ? texto.trim().split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join('')
-    : '<p class="dica">Sem descrição na ficha. Pesquise ou escreva uma em Editar detalhes.</p>';
+    : '<p class="dica">Sem descrição na ficha. Pesquise ou escreva uma nos campos de editar.</p>';
   $('#im-acoes').innerHTML = `<a class="botao" href="${esc(busca(nome))}" target="_blank" rel="noopener">Pesquisar no Google ↗</a>`;
   $('#info-magia').showModal();
 }

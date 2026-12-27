@@ -8,6 +8,8 @@ import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { infoHabilidade, TIPOS_HAB } from '../nucleo/habilidades.js';
 import { abrirCartaoDe } from '../ui/cartoes.js';
+import { vazio } from '../nucleo/linha.js';
+import { vazioDe } from '../nucleo/adicionar.js';
 import { toast } from '../interface.js';
 import { comDado } from '../dados-rolagem/manual.js';
 import { mudarPV } from '../combate/vida.js';
@@ -63,6 +65,9 @@ export function cartaoHabilidades() {
 }
 
 const GASTA = /po[çc][ãa]o|potion|pergaminho|scroll|ant[íi]doto|[áa]gua benta|fogo alqu[íi]mico|frasco de [óo]leo|[áa]cido|ra[çc][ãa]o|tocha|flecha|virote/i;
+/** Item que gasta ao usar (poção, pergaminho, flecha...) e que ainda tem. */
+export const usavel = (it) => GASTA.test(it.nome || '') && Number(it.qtd) > 0;
+export const botaoUsar = (it) => (usavel(it) ? `<button type="button" class="botao pequeno" data-acao="usar-item" data-uid="${esc(it.uid)}" aria-label="Usar ${esc(it.nome)}">Usar</button>` : '');
 /** Dados da poção de cura pelo nome (LdJ / Guia do Mestre); vazio para o resto. */
 export function curaDaPocao(nome = '') {
   if (!/po[çc][ãa]o de cura|potion of healing|healing potion/i.test(nome)) return '';
@@ -73,13 +78,12 @@ export function curaDaPocao(nome = '') {
 }
 
 export function cartaoMochila() {
-  if (!ficha.inventario.length) return '';
+  if (!ficha.inventario.length) return `<section class="cartao" data-secao="mochila"><h2>Mochila</h2>${vazio('Mochila vazia.', vazioDe('inventario', 'Adicionar item'))}</section>`;
   const linhas = ficha.inventario.map((it, i) => {
     const nome = it.nome || 'Item';
-    const usavel = GASTA.test(nome) && Number(it.qtd) > 0;
     const cura = curaDaPocao(nome);
     return `<li><span class="ml-texto"><b>${esc(nome)}</b><small>${Number(it.qtd) === 1 ? '1 unidade' : `${esc(it.qtd || 0)} unidades`}${cura ? ` · cura ${cura}` : ''}</small></span>
-      ${usavel ? `<button type="button" class="botao pequeno" data-acao="usar-item" data-uid="${esc(it.uid)}" aria-label="Usar ${esc(nome)}">Usar</button>` : ''}
+      ${botaoUsar(it)}
       <button type="button" class="icone" data-acao="info-item" data-i="${i}" aria-label="Ver ${esc(nome)}">${ic('livro')}</button></li>`;
   }).join('');
   return `<section class="cartao" data-secao="mochila"><h2>Mochila</h2><ul class="mesa-linhas">${linhas}</ul></section>`;

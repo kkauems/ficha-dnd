@@ -2,6 +2,11 @@
 
 Atualizado em 24/12/2026.
 
+## Mesa do mestre no celular (27/12/2026)
+- O celular tem as partes da Mesa do computador em sub-abas: Iniciativa, Mapa, Combatentes e Sessão (sessão ao vivo, rolagens, plano e notas). Mapa pelo toque, com dois dedos para aproximar e "Ampliar" na tela toda; dano em área; a janela do combatente usa a mesma ficha do computador (painel.js).
+- Diferença que ficou: no celular cada inimigo tem a própria vez; no computador os iguais jogam juntos. "Janela dos jogadores" e as teclas são só do computador.
+- testes/firestore/mapa-navegador.js voltou a rodar inteiro, com o mestre no computador e com LARGURA=390. Os outros roteiros ainda precisam de `parteDaMesa()` (apoio-navegador.js).
+
 ## Mensagens de erro (27/12/2026)
 - Todo erro conhecido (sem internet, sem espaço, login, nuvem, link cortado, arquivo ou PDF errado) diz o que houve e o que fazer, em português e inglês: js/nucleo/erros.js e js/ui/erros.js. Erro que ninguém tratou também vira aviso. Teste: testes/erros.test.js.
 - Corrigidos: "Exportar tudo" não baixava nada; PDF não gerava na segunda tentativa depois de uma queda; toque no menu antes de abrir (dava erro em inglês); ficha danificada impedia o app de abrir; conta não voltava sem recarregar quando o app abria sem internet; sessão do jogador parada sem aviso quando a nuvem recusava.
@@ -389,6 +394,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
 - Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).
+- Etapa 3: listas da ficha saem de `js/nucleo/linha.js` (linha, detalhe, "+ Adicionar", vazio); origens de item novo em `js/nucleo/adicionar.js` e janela `#adicionar`; excluir sem pergunta com Desfazer em `js/ui/desfazer.js`. Ajustes: "Rolagem de dados" separado de "Aparência".
 - Etapa 2, controles: `js/nucleo/botoes.js` escreve contador, segmentado, sub-abas e setas de ordem; `js/ui/segmentado.js` desliza a escolhida; estilos em css/pecas.css (com etiqueta, selo, chave e botão pequeno). Fica para as etapas 3 a 5: `.botao` e `.icone` ainda em layout.css, lixeira no lugar do ✕ de apagar, dado desenhado no lugar do 🎲, rótulos e listas em linha.
 
 ## Compartilhar num link só (27/12/2026)
@@ -406,6 +412,11 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 
 ## Explicar termos ao toque (27/12/2026)
 - Tocar no nome (CA, proficiência, CD de magia...) ou no "i" do cartão abre a regra curta com atalho para o tópico do Guia rápido (js/ui/termos.js, js/nucleo/termo.js). Só na ficha; o modo mestre não marca termos. Na Mesa, "Iniciativa" continua sendo o botão de rolar.
+
+## Textos dos cartões enxugados (27/12/2026)
+- Regra nova no design system (Textos de apoio): só fica no cartão o que evita erro ou perda, ou o que não dá para entender pela tela. Como usar vai em `js/ajuda/`; lista vazia diz só "Nenhum … ainda.".
+- O texto do Backup muda conforme a conta: com a sincronização em dia, diz que as fichas também estão na nuvem.
+- Ficaram para as frentes que estão refazendo as telas: grupo.js, cartao-convite.js, folha.js, mesa.js, mapa.js e cenas.js.
 
 ## Fichas e personagens do Grupo num cartão só (27/12/2026)
 - O cartão do Grupo junta a ficha (campanha, link `#ver=` ou cópia) e as notas do mestre; ficha que chega sem cartão de mesmo nome cria um, e "Juntar com" une ao que já existia. O cartão "Convite dos jogadores" ficou só com o convite.

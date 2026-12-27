@@ -10,7 +10,7 @@ import { subAbas, setasDeOrdem } from '../nucleo/botoes.js';
 import { anunciar } from '../ui/anunciar.js';
 import { prepararCartoes } from '../ui/cartoes.js';
 import { organizacao, salvar } from '../ui/organizacao.js';
-import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, acao } from './estado.js';
+import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, quadros, acao } from './estado.js';
 import { atualizar as lerFichas } from './convite.js';
 import { dividirMestre } from './dividido.js';
 
@@ -62,10 +62,9 @@ const MENU_LARGO = [
 globalThis.matchMedia?.(LARGA)?.addEventListener?.('change', () => { if (M.camp) M.ctx.render(); });
 const botaoAba = (acaoM, [id, nome, svg], atual) => `<button class="aba" data-m="${acaoM}" data-id="${id}" aria-current="${id === atual ? 'page' : 'false'}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${nome}</span></button>`;
 
-// Na mesa do computador há campos sempre abertos (dano, nota) e colunas com rolagem própria:
+// Na Mesa há campos sempre abertos (dano, nota) e partes com rolagem própria (colunas, mapa):
 // guarda o que foi digitado e a rolagem antes de redesenhar, e devolve depois (o foco: js/ui/foco.js).
 function guardarTela(main) {
-  if (!M.larga) return () => {};
   const campos = $$('input[id]', main).map((el) => [el.id, el.value, el.dataset.de]);
   const rolagens = $$('[data-rola]', main).map((el) => [el.dataset.rola, el.scrollTop, el.scrollLeft]);
   return () => {
@@ -202,6 +201,7 @@ export function irPara(nova) {
 
 /** Deslizar o dedo: a aba ao lado, na ordem do menu e das sub-abas. */
 export function passarAba(dir) {
+  if (quadros.passarParte?.(dir)) return;
   const abas = Object.keys(GRUPOS_MESTRE).flatMap((g) => subsDe(g).map(([id]) => id));
   const nova = vizinha(abas, M.aba, dir);
   if (!nova) return;

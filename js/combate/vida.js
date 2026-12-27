@@ -81,7 +81,7 @@ export function secaoMorte() {
           <button class="botao" data-acao="morte-dano" data-n="2">Crítico (+2)</button>
         </div>
         <button class="botao fantasma largo" data-acao="estabilizar">Fui estabilizado</button>
-        <p class="dica">Alguém passou em Medicina CD 10 ou usou Poupar os Moribundos? Toque em “Fui estabilizado”.</p>` : ''}
+        <p class="dica">Vale quando alguém passa em Medicina CD 10 ou usa Poupar os Moribundos.</p>` : ''}
       ${estado === 'morto' || estado === 'estavel' || estado === 'ok' ? '<button class="botao fantasma largo" data-acao="morte-limpar">Limpar marcas</button>' : ''}
     </section>`;
 }

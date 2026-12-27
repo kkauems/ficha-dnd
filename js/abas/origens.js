@@ -4,6 +4,10 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { ORIGENS, tabelaPorId, sortearOrigem, sortearTodas, removerOrigem } from '../nucleo/origens.js';
+import { ic } from '../icones.js';
+import { texto } from '../nucleo/campos.js';
+import { linha, leitura, fimDetalhe, linkExcluir } from '../nucleo/linha.js';
+import { excluirComDesfazer } from '../ui/desfazer.js';
 import { comDado, modoManual } from '../dados-rolagem/manual.js';
 
 export function cartaoOrigens() {
@@ -12,26 +16,23 @@ export function cartaoOrigens() {
   const linhas = tabelas.map((t) => {
     const i = ficha.historia.origem.findIndex((x) => x.tabela === t.id);
     const x = ficha.historia.origem[i];
-    return `
-      <li class="magia hab origem-linha">
-        <div class="magia-topo">
-          <b>${esc(t.nome)}</b>
-          <button class="botao" data-acao="origem-sortear" data-id="${t.id}" aria-label="${x ? 'Sortear de novo' : 'Sortear'}: ${esc(t.nome)}">🎲 ${x ? 'Refazer' : 'Sortear'}</button>
-          ${x ? `<button class="icone perigo" data-acao="origem-remover" data-uid="${x.uid}" aria-label="Limpar ${esc(t.nome)}">✕</button>` : ''}
-        </div>
-        ${x ? `<p class="hab-resumo">${esc(x.texto)}</p>
-        <textarea data-campo="historia.origem.${i}.nota" rows="2" placeholder="Detalhes que você inventou a partir disso...">${esc(x.nota)}</textarea>` : '<p class="nota">Sem resultado ainda.</p>'}
-      </li>`;
+    return linha({
+      chave: `origem-${t.id}`, nome: esc(t.nome), apoio: x ? esc(x.texto) : 'Sem resultado ainda',
+      acoes: `<button type="button" class="botao pequeno" data-acao="origem-sortear" data-id="${t.id}" aria-label="${x ? 'Sortear de novo' : 'Sortear'}: ${esc(t.nome)}">${x ? 'Refazer' : 'Sortear'}</button>`,
+      corpo: x ? `
+        ${leitura(x.texto)}
+        ${texto(`historia.origem.${i}.nota`, 'Detalhes que você inventou a partir disso', 2)}
+        ${fimDetalhe('', linkExcluir(`data-acao="origem-remover" data-uid="${x.uid}"`, 'Excluir resultado'))}` : '<p class="dica">Sorteie para ter um ponto de partida e anote aqui os detalhes.</p>',
+    });
   }).join('');
   return `
     <section class="cartao">
       <h2>Origem do personagem <small>Guia de Xanathar</small></h2>
-      <p class="dica">Sorteie ou escolha pontos da vida do seu personagem antes da aventura. Edite as anotações como quiser.</p>
-      ${modoManual() ? '' : `<div class="tags">
-        <button class="botao destaque" data-acao="origem-sortear-tudo">🎲 Sortear o que falta</button>
-        <button class="botao" data-acao="origem-refazer-tudo">Refazer tudo</button>
+      ${modoManual() ? '' : `<div class="botoes">
+        <button type="button" class="botao" data-acao="origem-sortear-tudo">${ic('dado')} Sortear o que falta</button>
+        <button type="button" class="botao" data-acao="origem-refazer-tudo">Refazer tudo</button>
       </div>`}
-      <ul class="lista-magias">${linhas}</ul>
+      <ul class="lista">${linhas}</ul>
     </section>`;
 }
 
@@ -42,4 +43,7 @@ registrar('origem-sortear', (alvo) => {
 });
 registrar('origem-sortear-tudo', () => { sortearTodas(ficha); gravar(); });
 registrar('origem-refazer-tudo', () => { sortearTodas(ficha, true); gravar(); });
-registrar('origem-remover', (alvo) => { if (removerOrigem(ficha, alvo.dataset.uid)) gravar(); });
+registrar('origem-remover', (alvo) => {
+  const { uid } = alvo.dataset;
+  excluirComDesfazer(alvo, 'Resultado excluído', () => removerOrigem(ficha, uid));
+});

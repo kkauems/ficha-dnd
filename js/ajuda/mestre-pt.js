@@ -10,10 +10,11 @@ export const GERAL = [
 export const PAGINAS = {
   combate: ['Combate', 'A mesa do jogo: quem está em cena e de quem é a vez.', [
     ['Primeiro cartão', 'Diz o momento e traz a próxima ação: montar, começar o combate ou passar o turno.'],
+    ['Partes da mesa', 'Iniciativa, Mapa, Combatentes e Sessão ficam em abas logo abaixo; no celular dá para deslizar de uma para a outra. Sessão junta a sessão ao vivo, as rolagens, o plano e as notas de hoje.'],
     ['Adicionar', 'Ponha o grupo e as criaturas (da lista, suas ou lidas de um PDF), como inimigos ou aliados.'],
     ['Combatente', 'Toque nele para ver a ficha: dano, cura, condições, ataques, usos e ordem da vez.'],
     ['Sessão ao vivo', 'Abra com a conta Google e passe o código de 4 letras aos jogadores.'],
-    ['Mapa', 'Imagem com grade, peças, névoa e desenhos. Os jogadores só veem depois de “Mostrar aos jogadores”.'],
+    ['Mapa', 'Imagem com grade, peças, névoa e desenhos. Os jogadores só veem depois de “Mostrar aos jogadores”. No celular, use dois dedos para aproximar e “Ampliar” para a tela toda.'],
     ['Encerrar', 'No fim, anote o que aconteceu, o saque e o XP no Diário.'],
   ]],
   preparo: ['Preparação', 'Planejar a próxima sessão.', [

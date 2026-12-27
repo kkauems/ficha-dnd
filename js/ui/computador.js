@@ -40,7 +40,7 @@ export function desenharLados(grupo) {
 /** Tira do meio o que já está na coluna de estado e, no Combate, põe os ataques em primeiro. */
 export function tirarRepetidos(painel) {
   if (!TELA_LARGA.matches) return;
-  for (const sec of $$(':scope > .morte, :scope > .aviso-caido, :scope > [data-lado]', painel)) sec.remove();
+  for (const sec of $$(':scope > .morte, :scope > .aviso-caido, :scope > [data-lado], :scope > .cartao > [data-lado]', painel)) sec.remove();
   if (abaAtual === 'combate' && !ordemSalva.cartoes.combate?.length) {
     const ataques = $(':scope > [data-ordem="Ataques"]', painel);
     if (ataques) painel.prepend(ataques);
@@ -48,7 +48,7 @@ export function tirarRepetidos(painel) {
 }
 
 // Itens de lista que abrem no painel lateral, pelo começo do data-chave.
-const NO_PAINEL = ['magia', 'item', 'ataque', 'sua', 'carac', 'recurso', 'sessao', 'missao', 'npc', 'comp-texto', 'comp-editar'];
+const NO_PAINEL = ['magia', 'etiqueta', 'item', 'ataque', 'caalt', 'recurso', 'sua', 'carac', 'talento', 'opcao', 'ferramenta', 'sessao', 'missao', 'npc', 'link', 'tempo', 'treino', 'comp', 'origem'];
 const lateral = {
   seletor: NO_PAINEL.map((p) => `details[data-chave^="${p}-"]`).join(', '),
   ativo: () => TELA.matches && !Mestre.ativo() && window.FichaTema?.ler().detalhes !== 'embaixo',

@@ -2,6 +2,7 @@
 
 import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
+import { horaAgora } from '../nucleo/utilidades.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { irPara } from './desenho.js';
@@ -23,7 +24,7 @@ function abaDiario() {
   return `
     <section class="cartao">
       <h2>Diário <small>${M.camp.diario.length}</small></h2>
-      <p class="dica">O que aconteceu em cada sessão. O combate encerrado e os 20 e 1 naturais que você anotar entram sozinhos no registro do dia. O botão Enviar monta um resumo pronto para o grupo do WhatsApp.</p>
+      <p class="dica">Combates encerrados e, na sessão ao vivo, os 20 e 1 naturais entram sozinhos no registro do dia.</p>
       <button type="button" class="botao largo destaque" data-m="novo-diario">+ Registrar sessão</button>
     </section>
     ${M.camp.diario.map((d) => `
@@ -98,6 +99,13 @@ export function anotar(linha) {
   salvarCamp();
   M.ctx.render();
   return d.titulo || 'Sessão de hoje';
+}
+/** O campo "Notas de hoje" da Mesa: guarda com o horário e esvazia. */
+export function anotarDaMesa(campo) {
+  const texto = campo.value.trim();
+  if (!texto) return campo.focus();
+  campo.value = '';
+  anotar(`[${horaAgora()}] ${texto}`);
 }
 
 desenhos.diario = abaDiario;

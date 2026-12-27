@@ -65,10 +65,6 @@
   /* ---------- cartões do meio ---------- */
   #painel > section.cartao { width: 100%; max-width: 960px; }
   /* Num cartão largo, os números do ataque e os botões de rolar cabem na mesma linha. */
-  #painel > .cartao .ataque { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--e-3); }
-  #painel > .cartao .ataque > :not(.resumo-ataque, .botoes-rolar) { grid-column: 1 / -1; }
-  #painel > .cartao .ataque > .botoes-rolar { display: flex; margin-top: var(--e-2); }
-  #painel > .cartao .ataque > .botoes-rolar .botao { min-width: 112px; }
   .colunas { display: flex; align-items: flex-start; gap: var(--e-4); }
   .coluna { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--e-3); }
   .coluna .atributos { grid-template-columns: repeat(3, 1fr); }

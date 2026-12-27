@@ -26,7 +26,7 @@ const nivelAjudante = () => est.nivel || nivelMedio() || 1;
 const cartaoAjudantes = () => `
     <section class="cartao">
       <h2>Ajudantes <small>Caldeirão de Tasha</small></h2>
-      <p class="dica">Uma criatura de ND 1/2 ou menos que anda com o grupo e ganha níveis. O nível dela acompanha a média do grupo.</p>
+      <p class="dica">Criatura de ND 1/2 ou menos. O nível acompanha a média do grupo.</p>
       <div class="grade-2">${escolha('Classe', 'ajudante', AJUDANTES, '')}${numero('Nível', 'nivel', 1, 20, nivelMedio() || 1)}</div>
       <div class="m-reg im-texto m-espaco">
         <p>${esc(por(AJUDANTES, est.ajudante).resumo)}</p>
@@ -49,7 +49,7 @@ function cartaoConversa() {
         ${lista(c.quer)}
         <p class="dica">Os desejos são ideias do app. Oferecer o certo pode melhorar a atitude dela ou dar vantagem no teste de Carisma.</p>
         ${botoes(['tce-guardar-conversa', 'Guardar no Mundo'], ['tce-anotar-conversa', 'Anotar na sessão'])}
-      </div>` : '<p class="dica">Escolha o tipo da criatura para ver a perícia, a CD e o que ela costuma querer. Fração de ND conta como 0.</p>'}
+      </div>` : '<p class="dica">Fração de ND conta como 0.</p>'}
     </section>`;
 }
 
@@ -65,7 +65,7 @@ function cartaoPatronos() {
         <p><b>O que oferece</b></p>${lista(p.vantagens)}
         <p><b>Missões para começar</b></p>${lista(p.missoes)}
         ${botoes(['tce-guardar-patrono', 'Guardar no Mundo'])}
-      </div>` : '<p class="dica">Uma organização ou alguém poderoso que dá trabalho, apoio e um motivo para o grupo andar junto. Os valores ficam com você.</p>'}
+      </div>` : ''}
     </section>`;
 }
 
@@ -77,7 +77,7 @@ function cartaoPerigos() {
       ${escolha('Perigo', 'perigo', PERIGOS)}
       ${p ? `<div class="m-reg m-espaco">${lista(p.regra)}</div>` : ''}
       <details class="m-espaco" data-chave="tce-equivalentes"><summary>Usar uma magia como perigo</summary>
-        <p class="dica">Resolva o perigo com as regras da magia, sem conjurador. Escolha a CD pelo nível do grupo (a tabela de armadilhas serve). Toque para ler a magia.</p>
+        <p class="dica">Resolva com as regras da magia, sem conjurador. A CD segue o nível do grupo (a tabela de armadilhas serve).</p>
         <ul class="lista-simples">${EQUIVALENTES.map((e) => [e, magiaPorId.get(e.magia)]).filter(([, m]) => m).map(([e, m]) => `<li>${esc(e.nome)}: <button type="button" class="link" data-m="ver-magia" data-id="${esc(m.id)}">${esc(m.nome)}</button></li>`).join('')}</ul>
       </details>
     </section>`;
@@ -107,7 +107,6 @@ const sessaoZero = () => M.camp.diario.find((d) => d.titulo.trim().toLowerCase()
 const cartaoSessaoZero = () => `
     <section class="cartao">
       <h2>Sessão zero <small>Caldeirão de Tasha</small></h2>
-      <p class="dica">O que combinar com o grupo antes de começar. O botão cria o roteiro no Diário para você preencher durante a conversa.</p>
       ${SESSAO_ZERO.map((s) => `<details data-chave="tce-zero-${s.id}"><summary>${esc(s.nome)}</summary>${lista(s.itens)}</details>`).join('')}
       <button type="button" class="botao largo destaque m-espaco" data-m="tce-sessao-zero">${sessaoZero() ? 'Abrir a sessão zero no Diário' : 'Criar roteiro no Diário'}</button>
     </section>`;

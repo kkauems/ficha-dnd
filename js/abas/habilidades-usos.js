@@ -7,7 +7,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { get, classePorUid, presetDe, presetAtivo, maxRecurso, maximoAutomatico, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { campo, selecao } from '../nucleo/campos.js';
-import { controleRecurso, TEXTO_RECARGA } from '../combate/recursos.js';
+import { controleRecurso, apoioRecurso, botaoGastar, TEXTO_RECARGA } from '../combate/recursos.js';
 import { RECURSOS_RACA } from '../dados/opcoes.js';
 import { TIPOS_HAB, RECARGAS_HAB, infoHabilidade } from '../nucleo/habilidades.js';
 
@@ -55,17 +55,22 @@ export function usosHab(chave, nome, nivel, contexto, classeUid, sempre = false)
   }
   const r = ficha.recursos[i];
   if (sempre && nome.trim() && r.nome !== nome) r.nome = nome; // o recurso acompanha o nome da característica
-  const max = maxRecurso(r);
-  if (!max && !recursoIlimitado(r)) return ''; // sem usos: não mostra nada (o máximo se ajusta em Detalhes)
-  const livres = max - Math.min(Math.max(0, r.usados), max);
+  if (!maxRecurso(r) && !recursoIlimitado(r)) return ''; // sem usos: não mostra nada (o máximo se ajusta no detalhe)
   return `
     <div class="recurso-uso">
       ${controleRecurso(r, i)}
-      <small class="restam">${recursoIlimitado(r) ? 'Usos ilimitados' : `${livres} de ${max} · ${TEXTO_RECARGA[recargaDe(r)]}`}</small>
+      <small class="restam">${apoioRecurso(r)}</small>
     </div>`;
 }
 
-/** Campos de máximo e recarga do recurso ligado (dentro de Detalhes). */
+/** Na linha: quantos usos restam e o botão que gasta um. */
+export function usoNaLinha(chave, nome, classeUid) {
+  const i = recursoDaHab(chave, nome, classeUid);
+  const r = ficha.recursos[i];
+  return r && (maxRecurso(r) || recursoIlimitado(r)) ? { apoio: apoioRecurso(r), acao: botaoGastar(r, i) } : { apoio: '', acao: '' };
+}
+
+/** Campos de máximo e recarga do recurso ligado (no detalhe da linha). */
 export function ajusteUsosHab(chave, nome, classeUid) {
   const i = recursoDaHab(chave, nome, classeUid);
   if (i < 0) return '';
@@ -78,7 +83,7 @@ export function ajusteUsosHab(chave, nome, classeUid) {
       ${auto ? '' : campo(`recursos.${i}.max`, { rotulo: 'Usos máximos', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
       ${selecao(`recursos.${i}.recarga`, opcoes, { rotulo: 'Recupera no', rerender: true })}
     </div>
-    ${auto ? '<p class="dica">O máximo segue o nível. Para outro valor, toque no número na aba Combate.</p>' : ''}`;
+    ${auto ? '<p class="dica">O máximo segue o nível. Para outro valor, toque no máximo do recurso, na aba Combate.</p>' : ''}`;
 }
 
 registrar('hab-usos', (alvo) => {
@@ -115,7 +120,7 @@ registrar('info-hab', (alvo) => {
   if (info.proprio) $('#im-texto').innerHTML = info.resumo ? `<p class="texto-livre">${esc(info.resumo)}</p>` : '<p class="dica">Sem descrição.</p>';
   else $('#im-texto').innerHTML = info.resumo
     ? `<p>${esc(info.resumo)}</p><p class="dica im-fonte">Resumo curto escrito para o app; confira o texto completo no livro.</p>`
-    : '<p class="dica">Sem resumo no app. Use o botão de busca ou escreva sua anotação em Detalhes.</p>';
+    : '<p class="dica">Sem resumo no app. Use o botão de busca ou escreva sua anotação na aba Características.</p>';
   if (!dlg.open) dlg.showModal();
 });
 
@@ -133,6 +138,6 @@ registrar('info-carac', (alvo) => {
     ? `<a class="botao" href="https://www.google.com/search?q=${encodeURIComponent(`${x.nome} D&D 5e`)}" target="_blank" rel="noopener">Buscar descrição ↗</a>` : '';
   $('#im-texto').innerHTML = x.descricao?.trim()
     ? `<p style="white-space:pre-line">${esc(x.descricao.trim())}</p>`
-    : '<p class="dica">Sem descrição. Escreva o que ela faz em Detalhes.</p>';
+    : '<p class="dica">Sem descrição. Escreva o que ela faz na aba Características.</p>';
   if (!dlg.open) dlg.showModal();
 });

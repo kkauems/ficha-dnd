@@ -4,7 +4,10 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { get } from '../nucleo/calculos.js';
 import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
-import { selecao } from '../nucleo/campos.js';
+import { selecao, texto } from '../nucleo/campos.js';
+import { segmentado } from '../nucleo/botoes.js';
+import { linha, juntar, leitura, fimDetalhe, linkExcluir, adicionar, vazio, botaoVazio } from '../nucleo/linha.js';
+import { excluirComDesfazer } from '../ui/desfazer.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { ATRIBUTOS } from '../regras.js';
 import { toast } from '../interface.js';
@@ -22,27 +25,23 @@ export function cartaoFerramentas() {
     const t = ferramentaPorId(x.id);
     if (!t) return '';
     const bonus = bonusFerramenta(ficha, x, get('nivelTotal'));
-    return `
-      <li class="magia hab">
-        <div class="magia-topo">
-          <b>${esc(t.nome)}</b>
-          <button class="botao" data-acao="ferramenta-rolar" data-uid="${x.uid}" aria-label="Rolar ${esc(t.nome)}">${sinal(bonus)}</button>
-          <button class="icone perigo" data-acao="ferramenta-remover" data-uid="${x.uid}" aria-label="Remover ${esc(t.nome)}">✕</button>
-        </div>
-        <p class="hab-resumo nota">${esc(t.resumo)}</p>
+    return linha({
+      chave: `ferramenta-${x.uid}`, nome: esc(t.nome),
+      apoio: juntar(x.nivel === 2 ? 'especialista' : 'proficiente', atrDaFerramenta(x).toUpperCase(), esc(t.resumo)),
+      acoes: `<button type="button" class="botao pequeno" data-acao="ferramenta-rolar" data-uid="${x.uid}" aria-label="Rolar ${esc(t.nome)}">${sinal(bonus)}</button>`,
+      corpo: `
+        ${leitura(t.resumo)}
         <ul class="nota">${t.atividades.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
-        <div class="tags">
-          <button class="botao ${x.nivel === 2 ? 'destaque' : ''}" data-acao="ferramenta-especialista" data-uid="${x.uid}" aria-pressed="${x.nivel === 2}">${x.nivel === 2 ? '◆ Especialista' : '● Proficiente'}</button>
-          ${selecao(`ferramentas.${i}.atr`, [['', `Atributo sugerido (${atrDaFerramenta({ id: x.id, atr: '' }).toUpperCase()})`], ...OPCOES_ATR], { rerender: true })}
-        </div>
-        <textarea data-campo="ferramentas.${i}.nota" rows="2" placeholder="Anotações (usos combinados com o mestre...)">${esc(x.nota)}</textarea>
-      </li>`;
+        <div class="campo"><span>Proficiência</span>${segmentado('Proficiência', [1, 2].map((n) => [`data-acao="ferramenta-especialista" data-uid="${x.uid}" data-nivel="${n}"`, n === 2 ? '◆ Especialista' : '● Proficiente', (x.nivel === 2) === (n === 2)]))}</div>
+        ${selecao(`ferramentas.${i}.atr`, [['', `Atributo sugerido (${atrDaFerramenta({ id: x.id, atr: '' }).toUpperCase()})`], ...OPCOES_ATR], { rotulo: 'Atributo', rerender: true })}
+        ${texto(`ferramentas.${i}.nota`, 'Anotações (usos combinados com o mestre...)', 2)}
+        ${fimDetalhe('', linkExcluir(`data-acao="ferramenta-remover" data-uid="${x.uid}"`, 'Excluir ferramenta'))}`,
+    });
   }).join('');
   return `
     <section class="cartao">
-      <h2>Ferramentas <small>Guia de Xanathar</small></h2>
-      <ul class="lista-magias">${itens || '<li class="vazio">Nenhuma ferramenta. Adicione as proficiências do seu personagem.</li>'}</ul>
-      <button class="botao largo" data-acao="abrir-ferramentas">+ Adicionar ferramenta</button>
+      <h2>Ferramentas <small>${ficha.ferramentas.length || ''}</small>${adicionar('data-acao="abrir-ferramentas"', 'ferramenta')}</h2>
+      ${itens ? `<ul class="lista">${itens}</ul>` : vazio('Nenhuma ferramenta. Adicione as proficiências do seu personagem.', botaoVazio('data-acao="abrir-ferramentas"', 'Adicionar ferramenta'))}
     </section>`;
 }
 
@@ -64,12 +63,13 @@ registrar('es-ferramenta', (alvo) => {
   toast(`${ferramentaPorId(x.id).nome} adicionada`, 'sucesso');
 });
 registrar('ferramenta-especialista', (alvo) => {
+  const x = ficha.ferramentas.find((y) => y.uid === alvo.dataset.uid);
+  if (!x || (x.nivel === 2) === (alvo.dataset.nivel === '2')) return;
   if (alternarEspecialista(ficha, alvo.dataset.uid)) { salvarAgora(ficha); desenhar(); }
 });
 registrar('ferramenta-remover', (alvo) => {
-  removerFerramenta(ficha, alvo.dataset.uid);
-  salvarAgora(ficha);
-  desenhar();
+  const x = ficha.ferramentas.find((y) => y.uid === alvo.dataset.uid);
+  if (x) excluirComDesfazer(alvo, `${ferramentaPorId(x.id)?.nome || 'Ferramenta'} excluída`, () => removerFerramenta(ficha, x.uid));
 });
 registrar('ferramenta-rolar', (alvo) => {
   const x = ficha.ferramentas.find((y) => y.uid === alvo.dataset.uid);

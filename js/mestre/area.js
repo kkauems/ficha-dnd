@@ -1,5 +1,4 @@
-// PV dos inimigos na mesa do computador: dano, metade e cura em um ou em vários de uma vez (dano em área),
-// com desfazer. No celular, o PV continua um a um pela janela do combatente (folha.js).
+// PV dos inimigos na Mesa: dano, metade e cura em um ou em vários de uma vez (dano em área), com desfazer.
 
 import { anotar, nomeNaMesa } from './feito.js';
 import { abrirCartaoDe } from '../ui/cartoes.js';
@@ -62,7 +61,7 @@ export function htmlArea() {
   const naSessao = noCirculo.filter((x) => M.aoVivo?.(x.ref));
   const dica = n || noCirculo.length
     ? `${n} marcado${n === 1 ? '' : 's'}. ${noCirculo.length ? `Também no círculo: ${noCirculo.map((x) => esc(x.nome)).join(', ')}. ` : ''}Metade é para quem passou no teste.`
-    : M.camp.combate.mapa ? 'Arraste no mapa a partir do centro da área, ou clique nas peças e nos cartões.' : 'Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.';
+    : M.camp.combate.mapa ? 'Arraste no mapa a partir do centro da área, ou clique nas peças e nos cartões.' : M.larga ? 'Marque os inimigos nos cartões ou o grupo inteiro na iniciativa.' : 'Marque os inimigos nos cartões ou na iniciativa.';
   return `
     <div class="mm-area">
       <input id="m-area-qtd" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Valor do dano">
@@ -79,7 +78,7 @@ acao('area-alternar', () => {
   noCirculo = [];
   M.ctx.render();
   abrirCartaoDe($('#m-area-qtd'));
-  if (M.area) $('#m-area-qtd')?.focus({ preventScroll: true });
+  if (M.area && M.larga) $('#m-area-qtd')?.focus({ preventScroll: true }); // no celular o teclado cobriria quem falta marcar
 });
 acao('area-marcar', (alvo, uid) => {
   if (!M.area) return;

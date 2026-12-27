@@ -10,10 +10,11 @@ export const GERAL = [
 export const PAGINAS = {
   combate: ['Combat', 'The game table: who is in the scene and whose turn it is.', [
     ['First card', 'Tells the moment and offers the next action: set up, start combat or pass the turn.'],
+    ['Table sections', 'Initiative, Map, Combatants and Session are tabs just below; on the phone you can swipe between them. Session holds the live session, the rolls, the plan and today’s notes.'],
     ['Adding', 'Add the party and creatures (from the list, your own or read from a PDF), as enemies or allies.'],
     ['Combatant', 'Tap one to see its sheet: damage, healing, conditions, attacks, uses and turn order.'],
     ['Live session', 'Open it with your Google account and give players the 4-letter code.'],
-    ['Map', 'Image with grid, tokens, fog and drawings. Players only see changes after “Show to players”.'],
+    ['Map', 'Image with grid, tokens, fog and drawings. Players only see changes after “Show to players”. On the phone, use two fingers to zoom and “Enlarge” for the whole screen.'],
     ['Ending', 'At the end, record what happened, the loot and XP in the Diary.'],
   ]],
   preparo: ['Prep', 'Plan the next session.', [

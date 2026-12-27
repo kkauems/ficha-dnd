@@ -41,7 +41,7 @@ export function abrirConjurar(i) {
         ${chipAlvo('outro', 'Outra criatura', conjAlvo.outro)}
       </div>
       <input id="cj-outro" placeholder="Quem? (opcional)" autocomplete="off" ${conjAlvo.outro ? '' : 'hidden'}>
-      <p class="dica">${cat?.paraConjurador ? 'O dano extra entra nos seus ataques; marque em quem você lançou.' : cat ? 'Os bônus entram na sua ficha e na dos companheiros marcados. Em outra criatura, o app só conta a duração.' : 'O app conta a duração para você acompanhar.'}</p>
+      ${cat ? `<p class="dica">${cat.paraConjurador ? 'O dano extra entra nos seus ataques; marque em quem você lançou.' : 'Em outra criatura, o app só conta a duração.'}</p>` : ''}
     </div>`;
   const opcoes = [];
   for (let n = nivel - 1; nivel > 0 && n < 9; n++) {

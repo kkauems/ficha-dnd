@@ -6,8 +6,7 @@ import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva, aoMudarConta } from '../nuvem/conta.js';
 import { QUANDO_MAPA, mapaAparece, naNevoa } from '../sessao/mapa.js';
 import { pintarNevoa } from '../mapa/regras.js';
-import { mapaVisto, temPendencia } from '../mapa/rascunho.js';
-import { linhaEnvio } from './mapa-envio.js';
+import { mapaVisto } from '../mapa/rascunho.js';
 import { esc, M, combPorUid, acao, editor, redesenhar } from './estado.js';
 import { mudou, salvarCamp } from './dados.js';
 import { AV, sessaoDaqui, abrir, encerrar, mudarEntrada, remover, mudarOpcao, ligar, linkDaSessao, conferir } from './ao-vivo.js';
@@ -65,7 +64,7 @@ export function cartaoAoVivo() {
     return `
     <section class="cartao mv">
       <h2>Sessão ao vivo</h2>
-      <p class="dica">Os jogadores entram com um código de 4 letras e acompanham o combate no celular. Você vê PV, CA e condições deles. Quem joga no papel continua igual.</p>
+      <p class="dica">Os jogadores acompanham o combate no celular, e você vê os PV, a CA e as condições deles.</p>
       ${outra}${msg}
       ${contaAtiva()
         ? '<button type="button" class="botao largo" data-m="vivo-abrir">Abrir sessão</button>'
@@ -78,7 +77,6 @@ export function cartaoAoVivo() {
     <section class="cartao mv">
       <h2>Sessão ao vivo <small>${s.codigo} · ${plural(lista.length, 'jogador', 'jogadores')}</small></h2>
       ${AV.semRede ? '<p class="dica erro">Sem internet. Os jogadores veem o que mudar quando a conexão voltar.</p>' : msg}
-      ${M.larga || !M.camp.combate.mapa || !temPendencia(M.camp.combate) ? '' : linhaEnvio() /* no celular não há cartão do mapa */}
       <details data-chave="vivo" ${AV.aberto ? 'open' : ''}>
         <summary>Código, jogadores e opções</summary>
         <p class="mv-codigo" aria-label="Código ${[...s.codigo].join(' ')}">${s.codigo}</p>
@@ -104,8 +102,7 @@ export function cartaoAoVivo() {
             <option value="livre" ${s.opcoes.movimento !== 'travado' ? 'selected' : ''}>Na vez, sem perguntar</option>
             <option value="travado" ${s.opcoes.movimento === 'travado' ? 'selected' : ''}>Travado</option></select></label>
         </div>
-        <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles aparecem para os jogadores com “Começar combate” ou “Mostrar já”.</p>
-        <p class="dica">Aliados aparecem desde já, mesmo na névoa, com o estado (ferido, caído) e sem os números.</p>
+        <p class="dica abaixo">Os inimigos aparecem para os jogadores com “Começar combate” ou “Mostrar já”, sempre sem PV e CA. Os aliados aparecem desde já, mesmo na névoa.</p>
         <button type="button" class="botao largo perigo" data-m="vivo-encerrar">Encerrar sessão</button>
       </details>
     </section>`;

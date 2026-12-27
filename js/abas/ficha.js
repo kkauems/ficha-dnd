@@ -11,6 +11,7 @@ import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
 import { esc } from '../nucleo/utilidades.js';
 import { campo, selecao } from '../nucleo/campos.js';
+import { fimDetalhe, excluirDaLista } from '../nucleo/linha.js';
 import { caracteristicasClasse } from './caracteristicas.js';
 import { cartaoRaca } from './raca.js';
 import { filtrarFontes } from '../nucleo/fontes.js';
@@ -62,7 +63,7 @@ export function abaFicha() {
     <section class="cartao">
       <h2>Atributos <small>${termo('prof', 'Proficiência')} <b data-calc="prof"></b></small></h2>
       <div class="atributos">${atributos}</div>
-      <p class="dica abaixo">Toque em qualquer número calculado para colocar um valor seu. Números em dourado estão personalizados.</p>
+      <p class="dica abaixo">Toque num número calculado para colocar um valor seu. Os que você mudou ficam coloridos e sublinhados.</p>
     </section>
 
     <section class="cartao">
@@ -87,7 +88,6 @@ function cartaoClasse(c, i) {
       <div class="classe-topo">
         ${selecao(`classes.${i}.classe`, opcoesClasse(c.classe), { aria: 'Classe', rerender: true })}
         <label class="mini"><small>Nível</small>${campo(`classes.${i}.nivel`, { tipo: 'number', min: 1, max: 20, modo: 'numeric', rerender: true })}</label>
-        ${podeRemover ? `<button class="icone perigo" data-acao="remover" data-lista="classes" data-i="${i}" aria-label="Remover classe">✕</button>` : ''}
       </div>
       ${descricaoRegra('classe', c.classe) ? `<p class="dica">${esc(descricaoRegra('classe', c.classe))}</p>` : ''}
       ${campoSubclasse(c, i)}
@@ -100,6 +100,7 @@ function cartaoClasse(c, i) {
           <div class="largo">${selecao(`classes.${i}.conj`, TIPOS_CONJURACAO, { rotulo: 'Conjuração', rerender: true })}</div>
         </div>
         ${caracteristicasClasse(c)}
+        ${podeRemover ? fimDetalhe('', excluirDaLista('classes', i, 'Excluir classe')) : ''}
       </details>
     </li>`;
 }

@@ -5,6 +5,7 @@ export const GERAL = [
   ['Top bar', 'The portrait or name switches and creates characters. The heart goes to hit points; the shield, to armor class.'],
   ['Floating buttons', 'The “?” explains the page, the die rolls any combination, the magnifier searches the sheet and the rules, and the pencil saves a note in the Diary. They hide when you scroll down and return when you scroll up.'],
   ['Cards', 'Tap a title to collapse or open it. At the bottom of the page, “Organize this page” changes the order.'],
+  ['Lists', 'Tap a row to read and edit it; on a computer the details open beside it. “+ Add”, in the card title, adds a new entry.'],
   ['Numbers', 'Tap a calculated number to set your own value; “Use automatic” undoes it. Everything saves by itself.'],
 ];
 
@@ -13,6 +14,7 @@ export const PAGINAS = {
     ['Shortcuts at the top', 'Attacks, Checks and Rest jump to their card.'],
     ['Hit points', 'Type a number and tap Damage, Heal or Temporary HP.'],
     ['Favorites and Attacks', 'Tap the die to roll; hold an attack to roll with advantage or disadvantage. Pin what you use often to Favorites.'],
+    ['Prepared spells', 'Tap the name to read it and the sparkle to cast.'],
     ['Checks and skills', 'Tap any of them to roll with the right bonus.'],
     ['Concentration, conditions and effects', 'Mark what affects you; the math adjusts.'],
     ['Rest', 'Short rest (spends hit dice) or long rest (restores HP, slots and uses).'],
@@ -20,7 +22,7 @@ export const PAGINAS = {
   diario: ['Diary', 'The campaign notebook.', [
     ['Campaign and notes', 'Campaign name and loose notes.'],
     ['Important links', 'Keep your table’s links: rules, maps, group chat.'],
-    ['Quests, sessions and NPCs', 'Use the “+ New …” buttons to record, and tap an entry to open it.'],
+    ['Quests, sessions and NPCs', 'Use “+ Add” to record, and tap a row to open it.'],
     ['Quick note', 'The pencil writes into today’s session without leaving your page.'],
     ['Downtime and training', 'Shown with the optional books: mark the days spent.'],
   ]],
@@ -55,7 +57,7 @@ export const PAGINAS = {
     ['Resources', 'Class and race uses, such as rage and ki. You can create your own.'],
   ]],
   magias: ['Spells', 'The character’s spells.', [
-    ['Adding', '“Choose from list” filters by class and level; you can also type a spell by hand.'],
+    ['Adding', '“+ Add” opens the list, with class and level filters, or a blank spell.'],
     ['Preparing and casting', 'Mark the prepared ones and cast by spending slots, shown as dots. The description button opens the text.'],
     ['Tags', 'Create tags to group and filter.'],
   ]],
@@ -69,7 +71,7 @@ export const PAGINAS = {
     ['Homebrew content', 'Create your table’s races, spells, items and monsters.'],
     ['Appearance and accessibility', 'Theme, color, language, text size and dice.'],
     ['Books', 'Turn on only the books your table uses.'],
-    ['Spell descriptions', 'Pick the site opened by “View description”.'],
+    ['Spell descriptions', 'Pick the site opened by “Search in Portuguese”.'],
     ['Install', 'Put the app on your home screen to open it offline.'],
   ]],
   guia: ['Quick guide', 'The basic D&D rules, for reference.', [

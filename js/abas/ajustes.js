@@ -10,6 +10,7 @@ import { htmlEscolhaDados } from '../dados-rolagem/estilo.js';
 import { pdfComDescricoes, guardarPdfComDescricoes } from '../pdf/preferencia.js';
 import { textoUltimoBackup } from '../personagens/backup.js';
 import { cartaoConta } from '../nuvem/ui.js';
+import { conta, contaDisponivel } from '../nuvem/conta.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
 import { listarProprios } from '../proprio/acervo.js';
 import { cartaoAcessibilidade } from './acessibilidade.js';
@@ -37,8 +38,16 @@ function cartaoAparencia(dono = 'ficha') {
           <span aria-hidden="true">+</span>
         </label>
       </div>
-      <p class="dica abaixo">Dados</p>
+      <p class="dica abaixo">Cor e estilo dos dados</p>
       ${htmlEscolhaDados()}
+    </section>`;
+}
+
+/** Como a rolagem funciona; a cor e o estilo dos dados são aparência e ficam lá. */
+function cartaoRolagem() {
+  return `
+    <section class="cartao">
+      <h2>Rolagem de dados</h2>
       <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
@@ -60,7 +69,7 @@ function cartaoLivros() {
   return `
     <section class="cartao">
       <h2>Livros</h2>
-      <p class="dica">O Livro do Jogador está sempre ligado. Os outros vêm desligados: ligue os que a sua mesa usa para pôr as subclasses, magias e opções deles nas listas. O que a ficha já tem continua nela. Com Monstros do Multiverso ligado, a versão dele das raças entra no lugar da do Guia de Volo.</p>
+      <p class="dica">Ligue os que a sua mesa usa. O Livro do Jogador está sempre ligado, e desligar um livro não tira nada da ficha. Com Monstros do Multiverso, as raças dele entram no lugar das do Guia de Volo.</p>
       ${LIVROS.map((l, i) => `<label class="marcador"><input type="checkbox" id="livro-${i}" ${livroLigado(l.fonte) ? 'checked' : ''}><span>${esc(l.nome)}</span></label>`).join('')}
     </section>`;
 }
@@ -69,7 +78,7 @@ function cartaoDescricaoMagias() {
   return `
     <section class="cartao">
       <h2>Descrição das magias</h2>
-      <p class="dica">Endereço aberto em “Ver descrição”. Use {nome} para o nome em português e {en} para o nome em inglês. Deixe vazio para usar uma busca no Google.</p>
+      <p class="dica">Site aberto pelos botões de buscar uma magia. {nome} vira o nome em português e {en}, em inglês. Vazio, abre uma busca no Google.</p>
       ${campo('ajuda.linkMagia', { tipo: 'url', placeholder: LINK_MAGIA_PADRAO })}
       <p class="dica abaixo">Teste: <a href="${esc(linkMagia('Bola de Fogo', 'Fireball'))}" target="_blank" rel="noopener">Bola de Fogo ↗</a></p>
     </section>`;
@@ -80,32 +89,33 @@ function cartaoProprio() {
   return `
     <section class="cartao">
       <h2>Conteúdo próprio${n ? ` <small>${n}</small>` : ''}</h2>
-      <p class="dica">Crie raças, magias, itens e monstros da sua mesa. Eles aparecem nas mesmas listas do que vem dos livros, com a marca “Próprio”. Por aqui você também exporta um pacote, para guardar ou mandar para o grupo, e importa o de outra pessoa.</p>
+      <p class="dica">Raças, magias, itens e monstros da sua mesa, para usar nas mesmas listas dos livros e trocar com o grupo.</p>
       <button class="botao largo" data-acao="proprio-abrir">Abrir conteúdo próprio</button>
     </section>`;
 }
+
+/** A conta está ligada e a última sincronização deu certo: as fichas estão mesmo na nuvem. */
+const naConta = () => contaDisponivel() && ['ok', 'sincronizando'].includes(conta.estado) && Boolean(conta.ultima);
 
 function cartoesBackup() {
   return `
     <section class="cartao">
       <h2>Backup <small>${textoUltimoBackup()}</small></h2>
-      <p class="dica">A ficha fica salva só neste app, neste aparelho. Apagar o app da tela inicial ou limpar os dados do navegador apaga a ficha. Exporte um arquivo de vez em quando e antes de reinstalar o app. A ficha leva junto o conteúdo próprio que ela usa; o resto do seu conteúdo se exporta no cartão abaixo.</p>
+      <p class="dica">${naConta() ? 'As fichas também estão na sua conta Google. O arquivo é uma cópia a mais.' : 'As fichas ficam só neste aparelho: apagar o app ou limpar os dados do navegador apaga tudo. Exporte de vez em quando.'}</p>
       <div class="botoes">
         <button class="botao" data-acao="exportar">Exportar ficha</button>
         <button class="botao" data-acao="importar">Importar ficha (JSON ou PDF)</button>
       </div>
       <button class="botao largo" data-acao="exportar-tudo">Exportar tudo</button>
-      <p class="dica abaixo">“Exportar tudo” leva num arquivo só as fichas, as campanhas (sem as imagens dos mapas) e o conteúdo próprio. Importe pelo mesmo botão “Importar ficha”.</p>
-      <p class="dica abaixo">A ficha importada entra como um personagem novo, sem apagar nenhum.</p>
+      <p class="dica abaixo">“Exportar tudo” junta fichas, campanhas (sem as imagens dos mapas) e conteúdo próprio. Importar não apaga nada: cada ficha entra como um personagem novo.</p>
     </section>
     <section class="cartao">
       <h2>Compartilhar</h2>
-      <p class="dica">Mande a ficha por link, QR code ou arquivo, ou convide alguém para o app.</p>
       <button class="botao largo" data-acao="compartilhar">Compartilhar ficha</button>
     </section>
     <section class="cartao">
       <h2>Imprimir</h2>
-      <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém. Texto que não couber numa caixa continua numa página no fim.</p>
+      <p class="dica">Em folha A4. O texto que não couber numa caixa continua numa página no fim.</p>
       <label class="marcador"><input type="checkbox" id="pdf-descricoes" ${pdfComDescricoes() ? 'checked' : ''}><span>Incluir páginas com a descrição das magias</span></label>
       <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
     </section>`;
@@ -127,7 +137,7 @@ export function abaAjustesMestre() {
     ${cartaoConta()}
     <section class="cartao">
       <h2>Backup de tudo</h2>
-      <p class="dica">“Exportar tudo” leva num arquivo só as fichas, as campanhas (sem as imagens dos mapas) e o conteúdo próprio.</p>
+      <p class="dica">Junta fichas, campanhas (sem as imagens dos mapas) e conteúdo próprio. Importar não apaga nada.</p>
       <div class="botoes">
         <button class="botao" data-acao="exportar-tudo">Exportar tudo</button>
         <button class="botao" data-acao="importar">Importar backup ou ficha</button>
@@ -135,6 +145,7 @@ export function abaAjustesMestre() {
     </section>
     ${cartaoAparencia('mestre')}
     ${cartaoAcessibilidade()}
+    ${cartaoRolagem()}
     ${cartaoLivros()}
     ${cartaoInstalar()}`;
 }
@@ -147,6 +158,7 @@ export function abaAjustes() {
     ${cartaoProprio()}
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
+    ${cartaoRolagem()}
     ${cartaoDetalhes()}
     ${cartaoLivros()}
     ${cartaoDescricaoMagias()}

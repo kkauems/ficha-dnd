@@ -46,6 +46,7 @@ import { grupoDaAba } from './ui/ordem.js';
 import './ui/cartoes.js';
 import './ui/organizar.js';
 import './ui/listas.js';
+import './ui/adicionar.js'; // janela do "+ Adicionar"
 import { iniciarAtualizacao } from './ui/atualizacao.js';
 import { mostrarNovidades } from './ui/novidades.js';
 import './abas/diario.js';

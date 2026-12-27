@@ -51,6 +51,6 @@ export function cartaoNoSeuTurno() {
   return opcoes && `
     <section class="cartao guia-turno">
       <h2>No seu turno</h2>
-      <p class="dica">O que o seu personagem pode fazer, além de se mover e das ações que todos têm.</p>${opcoes}
+      ${opcoes}
     </section>`;
 }

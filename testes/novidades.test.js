@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 // carregar.js busca os dados com fetch: nos testes, do disco.
 globalThis.fetch = async (url) => ({ ok: true, json: async () => JSON.parse(readFileSync(url, 'utf8')) });
-const { novidadesNaoVistas, htmlNovidades } = await import('../js/ui/novidades.js');
+const { novidadesNaoVistas, htmlNovidades, compararVersoes } = await import('../js/ui/novidades.js');
 const { htmlVersoes } = await import('../js/ajuda/versoes.js');
 const versoes = JSON.parse(readFileSync(new URL('../data/versoes.json', import.meta.url), 'utf8'));
 const lista = JSON.parse(readFileSync(new URL('../data/novidades.json', import.meta.url), 'utf8'));
@@ -17,10 +17,13 @@ test('quem chega agora não vê; quem já usava vê o último dia; depois, o que
   assert.deepEqual(novidadesNaoVistas(v.slice(1), null, true), v.slice(1));
   assert.deepEqual(novidadesNaoVistas(v, '2026-12-27', true), [v[0], v[1]]);
   assert.deepEqual(novidadesNaoVistas(v, '2027-01-02', true), []);
+  const dez = [{ id: '2026-12-27.10' }, { id: '2026-12-27.9' }];
+  assert.deepEqual(novidadesNaoVistas(dez, '2026-12-27.9', true), [dez[0]]);
+  assert.deepEqual(novidadesNaoVistas(dez, '2026-12-27.10', true), []);
 });
 
 test('data/novidades.json: da mais nova para a mais antiga, em português e inglês', () => {
-  assert.deepEqual(lista.map((v) => v.id), lista.map((v) => v.id).sort().reverse());
+  assert.deepEqual(lista.map((v) => v.id), lista.map((v) => v.id).sort(compararVersoes).reverse());
   for (const i of lista.flatMap((v) => v.itens)) {
     assert.equal(i.pt.length, 2);
     assert.equal(i.en.length, 2);

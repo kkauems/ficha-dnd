@@ -1,8 +1,10 @@
 // Cartões "Tempo livre" e "Treinamento" da aba Diário (Guia de Xanathar): atividades entre aventuras e progresso de treino.
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
-import { esc } from '../nucleo/utilidades.js';
+import { $, esc } from '../nucleo/utilidades.js';
 import { campo, texto } from '../nucleo/campos.js';
+import { linha, juntar, leitura, fimDetalhe, linkExcluir, adicionar, vazio, botaoVazio } from '../nucleo/linha.js';
+import { excluirComDesfazer } from '../ui/desfazer.js';
 import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { toast } from '../interface.js';
@@ -18,63 +20,49 @@ export function cartaoTempoLivre() {
   const itens = ficha.diario.tempoLivre.map((x, i) => {
     const a = atividadePorId(x.atividade);
     if (!a) return '';
-    return `
-      <li class="diario-item">
-       <div class="diario-corpo">
-        <div class="magia-topo">
-          <b>${esc(a.nome)}</b>
-          <span class="nota">${esc(String(x.dias))} d · ${esc(String(custoAtividade(x)))} po</span>
-          <button class="icone perigo" data-acao="tl-remover" data-i="${i}" aria-label="Remover ${esc(a.nome)}">✕</button>
-        </div>
-        <p class="nota">${esc(a.resumo)}</p>
+    return linha({
+      chave: `tempo-${x.uid}`, nome: esc(a.nome), apoio: juntar(`${esc(String(x.dias))} d`, `${esc(String(custoAtividade(x)))} po`, x.complicacao ? 'com complicação' : ''),
+      corpo: `
+        ${leitura(a.resumo)}
+        ${x.complicacao ? `<p><b>Complicação:</b> ${esc(x.complicacao)}</p>` : ''}
         <div class="grade-2">
           ${campo(`diario.tempoLivre.${i}.dias`, { rotulo: 'Dias', tipo: 'number', rerender: true })}
           ${campo(`diario.tempoLivre.${i}.custo`, { rotulo: 'Custo/dia (po)', tipo: 'number', rerender: true })}
           ${campo(`diario.tempoLivre.${i}.data`, { rotulo: 'Data', tipo: 'date', classe: 'largo' })}
         </div>
-        <div class="tags"><button class="botao" data-acao="tl-complicacao" data-i="${i}">🎲 Complicação</button></div>
-        ${x.complicacao ? `<p class="hab-resumo">⚠ ${esc(x.complicacao)}</p>` : ''}
         ${texto(`diario.tempoLivre.${i}.resultado`, 'Resultado e anotações', 2)}
-       </div>
-      </li>`;
+        ${fimDetalhe(`<button type="button" class="link" data-acao="tl-complicacao" data-i="${i}">Sortear complicação</button>`, linkExcluir(`data-acao="tl-remover" data-i="${i}"`, 'Excluir atividade'))}`,
+    });
   }).join('');
   return `
     <section class="cartao">
-      <h2>Tempo livre <small>Guia de Xanathar</small></h2>
-      <ul class="diario-lista">${itens || '<li class="vazio">Nenhuma atividade entre aventuras.</li>'}</ul>
-      <button class="botao largo" data-acao="abrir-tempo-livre">+ Atividade</button>
+      <h2>Tempo livre <small>${ficha.diario.tempoLivre.length || ''}</small>${adicionar('data-acao="abrir-tempo-livre"', 'atividade')}</h2>
+      ${itens ? `<ul class="lista">${itens}</ul>` : vazio('Nenhuma atividade entre aventuras.', botaoVazio('data-acao="abrir-tempo-livre"', 'Adicionar atividade'))}
     </section>`;
 }
 
 export function cartaoTreinamento() {
   if (!mostrarCartao('Guia de Xanathar', ficha.diario.treinos.length)) return '';
-  const itens = ficha.diario.treinos.map((x, i) => `
-    <li class="diario-item${x.feito ? ' feita' : ''}">
-     <div class="diario-corpo">
-      <div class="magia-topo">
-        <b>${esc(x.alvo.trim() || 'Treinamento')}</b>
-        <span class="nota">${x.dias}/${x.meta} d${x.feito ? ' ✓' : ''} · ${custoTreino(x)} po</span>
-        <button class="icone perigo" data-acao="treino-remover" data-i="${i}" aria-label="Remover treinamento">✕</button>
-      </div>
+  const passo = (i, dias, nome) => `<button type="button" class="botao" data-acao="treino-avancar" data-i="${i}" data-dias="${dias}">${nome}</button>`;
+  const itens = ficha.diario.treinos.map((x, i) => linha({
+    chave: `treino-${x.uid}`, classe: x.feito ? 'feita' : '', nome: esc(x.alvo.trim() || 'Treinamento sem nome'), digitado: Boolean(x.alvo.trim()),
+    apoio: juntar(`${x.dias}/${x.meta} d${x.feito ? ' ✓' : ''}`, `${custoTreino(x)} po`),
+    acoes: `<button type="button" class="botao pequeno" data-acao="treino-avancar" data-i="${i}" data-dias="1" aria-label="Mais um dia: ${esc(x.alvo.trim() || 'treinamento')}">+1 dia</button>`,
+    corpo: `
       <progress max="${x.meta}" value="${x.dias}"></progress>
+      <div class="botoes">${passo(i, -1, '−1 dia')}${passo(i, 1, '+1 dia')}${passo(i, 7, '+1 semana')}</div>
       <div class="grade-2">
         ${campo(`diario.treinos.${i}.alvo`, { rotulo: 'Idioma ou ferramenta', classe: 'largo', rerender: true })}
         ${campo(`diario.treinos.${i}.meta`, { rotulo: 'Dias necessários', tipo: 'number', rerender: true })}
         ${campo(`diario.treinos.${i}.custoDia`, { rotulo: 'Custo/dia (po)', tipo: 'number', rerender: true })}
       </div>
-      <div class="tags">
-        <button class="botao" data-acao="treino-avancar" data-i="${i}" data-dias="1">+1 dia</button>
-        <button class="botao" data-acao="treino-avancar" data-i="${i}" data-dias="7">+1 semana</button>
-        <button class="botao" data-acao="treino-avancar" data-i="${i}" data-dias="-1">−1 dia</button>
-      </div>
-     </div>
-    </li>`).join('');
+      ${fimDetalhe('', linkExcluir(`data-acao="treino-remover" data-i="${i}"`, 'Excluir treinamento'))}`,
+  })).join('');
   return `
     <section class="cartao">
-      <h2>Treinamento <small>Guia de Xanathar</small></h2>
-      <p class="dica">Aprender um idioma ou ferramenta com um instrutor: marque os dias dedicados. Prazo e custo são editáveis. Padrão: 250 dias a 1 po por dia (Livro do Jogador). Pelo Guia de Xanathar: 10 semanas de trabalho menos o mod. de Int (só se positivo), a 25 po por semana.</p>
-      <ul class="diario-lista">${itens || '<li class="vazio">Nenhum treinamento em andamento.</li>'}</ul>
-      <button class="botao largo" data-acao="treino-novo">+ Novo treinamento</button>
+      <h2>Treinamento <small>${ficha.diario.treinos.length || ''}</small>${adicionar('data-acao="treino-novo"', 'treinamento')}</h2>
+      <p class="dica">Padrão: 250 dias a 1 po por dia (Livro do Jogador). Pelo Guia de Xanathar: 10 semanas de trabalho menos o mod. de Int (só se positivo), a 25 po por semana.</p>
+      ${itens ? `<ul class="lista">${itens}</ul>` : vazio('Nenhum treinamento em andamento.', botaoVazio('data-acao="treino-novo"', 'Adicionar treinamento'))}
     </section>`;
 }
 
@@ -89,14 +77,27 @@ registrar('es-tempo-livre', (alvo) => {
   document.querySelector('#escolha')?.close();
   toast(`Atividade registrada: ${atividadePorId(x.atividade).nome}`, 'sucesso');
 });
-registrar('tl-remover', (alvo) => { ficha.diario.tempoLivre.splice(Number(alvo.dataset.i), 1); gravar(); });
+registrar('tl-remover', (alvo) => {
+  const i = Number(alvo.dataset.i);
+  excluirComDesfazer(alvo, 'Atividade excluída', () => ficha.diario.tempoLivre.splice(i, 1));
+});
 registrar('tl-complicacao', (alvo) => {
   const x = ficha.diario.tempoLivre[Number(alvo.dataset.i)];
   const a = x && atividadePorId(x.atividade);
   if (a) comDado('Complicação', `1d${a.complicacoes.length}`, (v) => { sortearComplicacao(x, () => v); gravar(); });
 });
-registrar('treino-novo', () => { novoTreino(ficha); gravar(); });
-registrar('treino-remover', (alvo) => { ficha.diario.treinos.splice(Number(alvo.dataset.i), 1); gravar(); });
+registrar('treino-novo', () => {
+  novoTreino(ficha);
+  gravar();
+  const campoNovo = $(`[data-campo="diario.treinos.${ficha.diario.treinos.length - 1}.alvo"]`);
+  const linhaNova = campoNovo?.closest('details');
+  if (linhaNova) linhaNova.open = true;
+  campoNovo?.focus();
+});
+registrar('treino-remover', (alvo) => {
+  const i = Number(alvo.dataset.i);
+  excluirComDesfazer(alvo, 'Treinamento excluído', () => ficha.diario.treinos.splice(i, 1));
+});
 registrar('treino-avancar', (alvo) => {
   const x = ficha.diario.treinos[Number(alvo.dataset.i)];
   if (!x) return;

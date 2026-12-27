@@ -83,7 +83,7 @@ function corpoLista() {
       <ul class="lista-magias">${daFicha.map((x) => linha(x, `<button type="button" class="botao pequeno" data-acao="pp-guardar" data-id="${x.id}">Guardar</button>`)).join('')}</ul>` : ''}`;
 }
 const htmlLinhas = (lista, total) => lista.map((x) => linha(x, `<button type="button" class="botao pequeno" data-acao="proprio-editar" data-id="${x.id}" aria-label="Editar ${esc(nomeConteudo(x))}">Editar</button>`)).join('')
-  || `<li class="vazio">${total ? 'Nada encontrado.' : 'Nada criado ainda. Escolha acima o que criar, ou importe um pacote que alguém mandou.'}</li>`;
+  || `<li class="vazio">${total ? 'Nada encontrado.' : 'Nada criado ainda.'}</li>`;
 
 registrarTela('lista', {
   titulo: () => 'Conteúdo próprio',

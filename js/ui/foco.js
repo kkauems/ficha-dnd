@@ -4,7 +4,7 @@ import { $, $$ } from '../nucleo/utilidades.js';
 
 // Mudam a cada desenho e não identificam o elemento.
 const VOLATEIS = new Set(['data-ordem', 'data-pos', 'data-nome-ordem', 'data-de']);
-const REGIOES = ['#painel', '#barra-sub', '#lado-testes', '#lado-estado', '#topo-mestre', '.abas'];
+const REGIOES = ['#lateral', '#painel', '#barra-sub', '#lado-testes', '#lado-estado', '#topo-mestre', '.abas'];
 
 const comAtributos = (el, nomes) => el.tagName.toLowerCase() + nomes.map((n) => `[${n}="${CSS.escape(el.getAttribute(n))}"]`).join('');
 

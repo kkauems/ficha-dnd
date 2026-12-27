@@ -88,8 +88,6 @@ button.topo-nome {
 .linha-exaustao .dica { margin: 0; }
 .icone:disabled, .botao:disabled { opacity: 0.4; cursor: default; }
 
-.lista-recursos { display: flex; flex-direction: column; gap: 12px; }
-.recurso + .recurso { border-top: 1px solid var(--borda); padding-top: 12px; }
 .recurso-uso { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
 .recurso-uso .contador { width: 170px; }
 .recurso-uso .restam { margin-left: auto; color: var(--suave); font-size: var(--t-apoio); }
@@ -132,12 +130,4 @@ button.topo-nome {
 /* ---------- habilidades no cartão das magias (aba Características) ---------- */
 /* Sistema de design: nome em lista = serifa 19 px; ouro só no que se toca ou está ativo (por isso os selos de tipo são neutros);
    as cores de estado (aviso, sucesso, info) ficam para PV, condições e cura; espaço em múltiplos de 4. */
-.hab-nome { flex: 1; min-width: 0; font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; color: var(--texto); }
-.hab-nivel { font-family: var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; font-size: var(--t-apoio); font-weight: 700; color: var(--suave); white-space: nowrap; }
-.hab .tags { margin-top: var(--e-2); }
-.hab-resumo { margin: var(--e-2) 0 0; color: var(--suave); font-size: var(--t-apoio); line-height: 1.4; }
-.hab-resumo.nota { white-space: pre-line; }
-.hab details { margin-top: var(--e-2); }
-.hab .recurso-uso { margin-top: var(--e-2); gap: var(--e-3); }
-.hab .recurso-uso .restam { margin-left: 0; }
 

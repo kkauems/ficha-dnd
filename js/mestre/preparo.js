@@ -39,7 +39,7 @@ function abaPreparo() {
   return `
     <section class="cartao">
       <h2>Preparação</h2>
-      <p class="dica">Planeje a próxima sessão: o objetivo, as cenas, os encontros e os tesouros. ${niveis.length ? `A dificuldade é calculada para ${niveis.length} personage${niveis.length === 1 ? 'm' : 'ns'} de nível ${nivelMedio()}.` : 'Para calcular a dificuldade, escreva o nível nos cartões do Grupo ou na aba Campanha.'}</p>
+      <p class="dica">${niveis.length ? `A dificuldade é calculada para ${niveis.length} personage${niveis.length === 1 ? 'm' : 'ns'} de nível ${nivelMedio()}.` : 'Para calcular a dificuldade, escreva o nível nos cartões do Grupo ou na aba Campanha.'}</p>
       <button type="button" class="botao largo destaque" data-m="nova-sessao">+ Planejar sessão</button>
     </section>
     ${M.camp.sessoes.map((x) => `

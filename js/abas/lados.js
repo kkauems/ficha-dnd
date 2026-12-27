@@ -7,6 +7,7 @@ import { ficha } from '../nucleo/estado.js';
 import { nomeAtr } from '../nucleo/utilidades.js';
 import { campo } from '../nucleo/campos.js';
 import { secaoMorte, avisoCaido } from '../combate/vida.js';
+import { cartaoEspacos } from './magias.js';
 import { mesaPV, mesaNumeros, mesaEspacos, mesaRecursos } from './mesa.js';
 
 const PROF = [['', ''], ['●', ', proficiente'], ['◆', ', especialista']];
@@ -60,12 +61,12 @@ export function ladoEstado(aba) {
           ${campo('pv.temp', { rotulo: 'Temporário', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
         </div>
       </details>`;
-  // Espaços e recursos somem daqui na aba que já os mostra no meio, com mais detalhes.
+  // Recursos somem daqui na aba que já os mostra no meio; os espaços da aba Magias são só estes, com o ajuste.
   return `
     ${secaoMorte()}
     ${avisoCaido()}
     ${mesaPV(ajustePV)}
     ${mesaNumeros({ comTestes: false, extra: aba === 'mesa' ? '' : condicoes() })}
-    ${mesaEspacos()}
+    ${aba === 'magias' ? cartaoEspacos() : mesaEspacos()}
     ${aba === 'combate' ? '' : mesaRecursos()}`;
 }

@@ -3,6 +3,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { campo } from '../nucleo/campos.js';
+import { linha, fimDetalhe, excluirDaLista, adicionar, vazio, botaoVazio } from '../nucleo/linha.js';
 
 // Filtro ligado na aba Magias (só da tela). Quem importa lê; muda só por aqui.
 export let filtroEtiqueta = '';
@@ -22,19 +23,24 @@ export function limparFiltroEtiqueta(soSeSumiu = false) {
 }
 
 export function cartaoEtiquetas() {
-  const linhas = ficha.etiquetas.map((e, i) => `
-    <li class="linha-etiqueta">
-      <input type="color" data-campo="etiquetas.${i}.cor" value="${corValida(e.cor)}" data-rerender aria-label="Cor">
-      ${campo(`etiquetas.${i}.nome`, { placeholder: 'Nome da etiqueta', rerender: true })}
-      <button class="icone perigo" data-acao="remover" data-lista="etiquetas" data-i="${i}" aria-label="Remover etiqueta">✕</button>
-    </li>`).join('');
+  const linhas = ficha.etiquetas.map((e, i) => {
+    const n = ficha.magia.lista.filter((m) => m.tags?.includes(e.id)).length;
+    return linha({
+      chave: `etiqueta-${e.id}`, digitado: Boolean(e.nome), nome: `<i class="cor-etiqueta" style="--cor:${corValida(e.cor)}"></i>${esc(e.nome || 'Etiqueta sem nome')}`,
+      apoio: n === 1 ? '1 magia' : `${n} magias`,
+      corpo: `
+        <div class="nome-e-cor">
+          ${campo(`etiquetas.${i}.nome`, { rotulo: 'Nome', rerender: true })}
+          <label class="campo"><span>Cor</span><input type="color" data-campo="etiquetas.${i}.cor" value="${corValida(e.cor)}" data-rerender></label>
+        </div>
+        ${fimDetalhe('', excluirDaLista('etiquetas', i, 'Excluir etiqueta'))}`,
+    });
+  }).join('');
+  const novo = 'data-acao="adicionar" data-lista="etiquetas"';
   return `
     <section class="cartao">
-      <details data-chave="etiquetas">
-        <summary>Editar etiquetas</summary>
-        <ul class="lista-etiquetas">${linhas}</ul>
-        <button class="botao largo" data-acao="adicionar" data-lista="etiquetas">+ Nova etiqueta</button>
-      </details>
+      <h2>Etiquetas <small>${ficha.etiquetas.length || ''}</small>${adicionar(novo, 'etiqueta')}</h2>
+      ${linhas ? `<ul class="lista">${linhas}</ul>` : vazio('Etiquetas separam as magias por tema e filtram a lista.', botaoVazio(novo, 'Adicionar etiqueta'))}
     </section>`;
 }
 

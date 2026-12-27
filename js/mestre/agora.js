@@ -15,7 +15,6 @@ const cartao = (titulo, corpo, lado = '') => `
 function montar() {
   const temGrupo = M.camp.pjs.length > 0;
   return cartao('Monte o combate', `
-    <p class="dica">${temGrupo ? 'Ponha o grupo e os inimigos em cena.' : 'Cadastre os personagens do grupo ou já ponha as criaturas em cena.'}</p>
     <div class="botoes">
       ${temGrupo ? '<button type="button" class="botao destaque" data-m="add-grupo">+ Grupo</button>'
         : '<button type="button" class="botao destaque" data-m="aba" data-id="grupo">Cadastrar grupo</button>'}

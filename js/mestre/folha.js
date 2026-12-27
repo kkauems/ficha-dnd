@@ -5,11 +5,10 @@ import { toast } from '../interface.js';
 import { carregarDados } from '../dados/carregar.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
 import { contador } from '../nucleo/botoes.js';
-import { $, esc, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
+import { $, esc, M, combPorUid, acao, editor, quadros } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
-import { htmlParaJogadores, linhaAoVivo } from './cartao-sessao.js';
-import { condicaoAoVivo, htmlPvDoJogador } from './ao-vivo-pedidos.js';
+import { condicaoAoVivo } from './ao-vivo-pedidos.js';
 import { adicionarMonstros, tirarDoCombate } from './combate.js';
 import { desfazivel } from './desfazer.js';
 import { escolhido, fora } from './entradas.js';
@@ -18,13 +17,9 @@ import { anotar, nomeNaMesa } from './feito.js';
 import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 import { listaMonstros } from './lista-monstros.js';
-import { htmlFichaJogador, quandoChegarFicha } from './ficha-jogador.js';
-import { botaoAbrirFicha } from './fichas-grupo.js';
-import { htmlEnvio, htmlLado } from './ficha-enviada.js';
-import { htmlUsos } from './usos.js';
-import { htmlOrdem } from './ordem.js';
-import { htmlAtacar } from './atacar.js';
-import { criaturaDe, botaoEditarDaLista } from './editar-combatente.js';
+import { quandoChegarFicha } from './ficha-jogador.js';
+import { htmlEnvio } from './ficha-enviada.js';
+import { botaoEditarDaLista } from './editar-combatente.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
 import { avisarErro } from '../ui/erros.js';
 
@@ -117,37 +112,8 @@ export function desenharFolha() {
   } else if (f.tipo === 'comb') {
     const x = combPorUid(f.uid);
     if (!x) return fecharFolha();
-    const pj = x.tipo === 'pj' ? pjPorUid(x.ref) : null;
-    const vivo = pj && M.aoVivo?.(x.ref);
-    const m = criaturaDe(x);
-    if (x.srd && !M.monstros) carregarMonstros();
     titulo.textContent = x.nome;
-    const dados = pj
-      ? [pj.ca && `CA ${esc(pj.ca)}`, pj.pvMax && `PV máximo ${esc(pj.pvMax)}`, pj.perc && `Percepção ${esc(pj.perc)}`, pj.intu && `Intuição ${esc(pj.intu)}`, pj.inv && `Investigação ${esc(pj.inv)}`, pj.cd && `CD ${esc(pj.cd)}`].filter(Boolean).join(' · ')
-      : [x.ca && `CA ${esc(x.ca)}`, m && !m.ficha && `ND ${fracao(m.nd)}`, m && esc(m.tipo)].filter(Boolean).join(' · ');
-    corpo.innerHTML = `
-      ${dados ? `<p class="dica m-dados">${dados}</p>` : ''}
-      ${pj ? '' : `<button type="button" class="botao largo" data-m="editar-comb" data-uid="${x.uid}">Editar ficha</button>`}
-      ${x.tipo === 'mon' && x.pvMax ? `
-        <h3 class="pers-secao">Pontos de vida</h3>
-        <p class="m-pv-grande"><b>${x.pv}</b> / ${x.pvMax}</p>
-        <div class="m-pv-linha">
-          <input id="mf-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quanto (vazio vale 1)">
-          <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">− Dano</button>
-          <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">+ Cura</button>
-        </div>
-        ${x.pv < x.pvMax ? '<button type="button" class="link m-espaco" data-m="pv-cheio">Voltar ao PV cheio</button>' : ''}` : ''}
-      ${pj ? `<p class="dica m-info">${vivo ? `${linhaAoVivo(vivo)}, da ficha do jogador, ao vivo.` : 'Os PV do personagem ficam com o jogador, na ficha dele.'}</p>${htmlPvDoJogador(x.ref, 'm-pv-linha')}` : ''}
-      ${htmlAtacar(x)}
-      ${htmlUsos(x)}
-      ${htmlOrdem(x)}
-      <h3 class="pers-secao">Condições</h3>
-      <div class="tags condicoes">${CONDICOES.map((c) => `<button type="button" class="tag cond" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</button>`).join('')}</div>
-      ${pj ? '' : htmlLado(x)}
-      ${m ? htmlFicha(m) : ''}
-      ${pj ? botaoAbrirFicha(pj, 'botao largo') + htmlFichaJogador(pj) : ''}
-      ${htmlParaJogadores(x)}
-      <div class="m-links">${botoesNatural(x)}<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button></div>`;
+    corpo.innerHTML = quadros.combatente(x); // a mesma ficha da coluna do computador (painel.js)
   } else if (f.tipo === 'criatura') {
     const m = M.monstros?.find((mm) => mm.id === f.id);
     if (!m) return fecharFolha();

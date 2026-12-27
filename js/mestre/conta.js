@@ -97,13 +97,13 @@ aoMudarConta(() => { if (M.aba === 'campanha' || M.aba === 'ajustes') redesenhar
 
 /** Na aba Campanha: onde ela está guardada. */
 export function textoDaConta() {
-  if (!nuvemConfigurada()) return '<p class="dica">A campanha fica salva só neste aparelho, separada das fichas. Guarde uma cópia de vez em quando.</p>';
+  if (!nuvemConfigurada()) return '<p class="dica">Só neste aparelho. Exporte uma cópia de vez em quando.</p>';
   if (!contaAtiva()) {
-    return `<p class="dica">Só neste aparelho, separada das fichas. Com a sua conta Google, ela abre também no outro aparelho em que você mestra.</p>
+    return `<p class="dica">Só neste aparelho. Com a conta Google, ela abre também nos outros.</p>
       <button type="button" class="botao largo" data-acao="nuvem-entrar">Entrar com Google</button>`;
   }
   const e = conta.erros.campanhas;
   if (e) return `<p class="dica erro" role="alert">A campanha não está indo para a sua conta: ${esc(motivo(e))}. Por enquanto, ela fica só neste aparelho.</p>`;
-  return `<p class="dica">Neste aparelho e na sua conta Google${conta.ultima ? `. Última sincronização: ${haQuanto(conta.ultima)}` : ''}. Para abrir em outro aparelho, entre lá com a mesma conta.</p>
+  return `<p class="dica">Neste aparelho e na sua conta Google${conta.ultima ? `. Última sincronização: ${haQuanto(conta.ultima)}` : ''}.</p>
       <button type="button" class="botao largo" data-acao="nuvem-sincronizar">Sincronizar agora</button>`;
 }

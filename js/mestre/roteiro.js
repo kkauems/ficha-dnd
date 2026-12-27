@@ -1,5 +1,5 @@
 // Roteiro da sessão em jogo: as cenas em ordem, cada uma com o que abrir na hora.
-// No computador fica no cartão da sessão da Mesa; no celular, no alto do Combate.
+// Fica no cartão da sessão, na parte Sessão da Mesa.
 
 import { sinal } from '../nucleo/sinais.js';
 import { esc, M, acao } from './estado.js';
@@ -43,17 +43,6 @@ export function htmlRoteiro(x) {
         ${htmlCorpo(x, c)}
       </details>
     </li>`).join('')}</ol>`;
-}
-
-/** Celular: o roteiro no alto da aba Combate. */
-export function cartaoRoteiro() {
-  const x = sessaoDaMesa();
-  if (M.larga || !x?.cenas.length) return '';
-  return `
-    <section class="cartao">
-      <h2>Roteiro <small>${x.cenas.filter((c) => c.feita).length}/${x.cenas.length}</small></h2>
-      ${htmlRoteiro(x)}
-    </section>`;
 }
 
 acao('cena-feita', (alvo, uid) => {

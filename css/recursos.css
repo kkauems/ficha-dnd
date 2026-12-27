@@ -80,17 +80,6 @@
 
 /* ---------- diário de campanha ---------- */
 input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--fundo); }
-.diario-lista { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.diario-item { display: flex; align-items: flex-start; gap: 10px; background: var(--cartao-2); border-radius: var(--r-l); padding: 4px 12px; }
-.diario-item > details { flex: 1; min-width: 0; }
-.diario-item summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 44px; cursor: pointer; padding: 6px 0; }
-.diario-item summary small { color: var(--suave); font-size: var(--t-legenda); }
-.diario-resumo { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.diario-corpo { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 10px; }
-.diario-corpo .link.perigo { align-self: flex-start; color: var(--perigo); }
-.diario-check { padding-top: 11px; }
-.diario-item.feita .diario-resumo { text-decoration: line-through; color: var(--suave); }
-.diario-feitas > summary { color: var(--suave); cursor: pointer; padding: 8px 0; }
 .selo.atitude.aliado { --cor: var(--sucesso); }
 .selo.atitude.neutro { --cor: var(--suave); }
 .selo.atitude.hostil { --cor: var(--perigo); }
@@ -101,13 +90,7 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .cp-qr svg { width: 100%; max-width: 300px; height: auto; background: #fff; border-radius: var(--r-l); }
 
 /* ---------- familiares e companheiros ---------- */
-.lista-comp { list-style: none; margin: 10px 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.comp { background: var(--cartao-2); border-radius: var(--r-l); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.comp.caido { outline: 1px solid var(--perigo); }
 .comp-topo { display: flex; gap: 10px; align-items: flex-start; }
-.comp-nome { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.comp-nome input { font-weight: 700; }
-.comp-nome small { color: var(--suave); font-size: var(--t-legenda); }
 .comp-ca { display: grid; place-items: center; min-width: 56px; height: 56px; border: 2px solid var(--destaque); border-radius: 12px 12px 22px 22px; }
 .comp-ca small { font-size: calc(10px * var(--letra)); color: var(--suave); line-height: 1; }
 .comp-ca b { font-size: var(--t-titulo); line-height: 1; }
@@ -117,7 +100,6 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-pv-num span { color: var(--suave); white-space: nowrap; }
 .comp-barra { margin-top: var(--e-2); height: 6px; border-radius: 3px; background: var(--borda); overflow: hidden; }
 .comp-barra i { display: block; height: 100%; background: var(--sucesso); }
-.comp.caido .comp-barra i { background: var(--perigo); }
 .comp-linha { margin: 0; }
 .comp-atrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .comp-atr { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; background: var(--cartao); border: 1px solid var(--borda); border-radius: var(--r-m); cursor: pointer; }
@@ -128,21 +110,11 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-ataque { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .comp-ataque-nome { flex: 1 1 100px; font-weight: 600; }
 .comp-ataque .botao small { color: var(--suave); font-size: var(--t-micro); }
-.comp details summary { cursor: pointer; color: var(--destaque); font-size: var(--t-corpo-p); padding: 6px 0; }
-.comp-editar { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
 .comp-ed-atrs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .comp-ed-atrs input { text-align: center; padding-left: 2px; padding-right: 2px; }
 .comp-ed-ataque { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; padding: 8px; border: 1px dashed var(--borda); border-radius: var(--r-m); }
 .comp-ed-ataque .largo { grid-column: 1 / -1; }
 .comp-ed-ataque .link { grid-column: 1 / -1; justify-self: start; color: var(--perigo); }
-.comp-editar > .link.perigo { align-self: flex-start; color: var(--perigo); }
-.diario-item > .diario-corpo { flex: 1; min-width: 0; }
-.diario-corpo .magia-topo { flex-wrap: wrap; min-height: 44px; }
-.diario-corpo .magia-topo > b { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
-.diario-corpo .magia-topo > .nota { white-space: nowrap; }
-.diario-corpo .tags .botao { flex: 1 1 auto; }
-.diario-corpo progress { width: 100%; }
-.origem-linha .magia-topo > b { flex: 1; min-width: 0; }
 .tabela-ref { display: block; overflow-x: auto; }
 
 /* ---------- guia de subir de nível (passos) ---------- */
