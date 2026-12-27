@@ -23,6 +23,16 @@ function painelLateral(main) {
   return lado;
 }
 
+// Voltar do aparelho: com o detalhe ao lado aberto, fecha o detalhe em vez de sair do app.
+const noHistorico = () => Boolean(globalThis.history?.state?.detalhe);
+let saindo = false; // o voltar é assíncrono: pedir duas vezes sairia do app
+
+function sairDoHistorico() {
+  if (saindo || !noHistorico()) return;
+  saindo = true;
+  history.back();
+}
+
 function esvaziar(lado) {
   lado.innerHTML = '';
   lado.hidden = true;
@@ -78,6 +88,7 @@ export function aplicarLateral(main, escopo, config) {
   removendo = null;
   if (!d) {
     atual = null;
+    sairDoHistorico();
     return esvaziar(lado);
   }
   for (const outro of abertos) if (outro !== d && outro.open) descartar(outro);
@@ -86,6 +97,7 @@ export function aplicarLateral(main, escopo, config) {
   lado.innerHTML = '';
   levarDetalhe(lado, d);
   lado.hidden = false;
+  if (!noHistorico()) history.pushState({ detalhe: true }, '');
   document.body.classList.add('com-lateral');
   rolador.scrollTop = mesmo ? rolagem : 0;
 }
@@ -96,6 +108,7 @@ function fechar() {
   const d = $(`#lateral details[data-chave="${chave}"]`);
   if (d) descartar(d);
   atual = null;
+  sairDoHistorico();
   tela.redesenhar();
   $(`#painel details[data-chave="${chave}"] > summary`)?.focus({ preventScroll: true });
 }
@@ -117,6 +130,16 @@ document.addEventListener('toggle', (ev) => {
     $('#lateral .fechar-x')?.focus({ preventScroll: true });
   } else if (!d.open && d.dataset.chave === atual && d.closest('#lateral')) fechar();
 }, true);
+
+globalThis.addEventListener?.('popstate', () => {
+  // Voltou de uma janela aberta por cima: a entrada do detalhe continua ali.
+  if (saindo) {
+    saindo = false;
+    if (aberto() && !noHistorico()) history.pushState({ detalhe: true }, ''); // abriu outro nesse meio-tempo
+    return;
+  }
+  if (!noHistorico() && aberto() && !$('dialog[open]')) fechar();
+});
 
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape' || ev.defaultPrevented || !aberto() || $('dialog[open]')) return;

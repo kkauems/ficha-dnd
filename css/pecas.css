@@ -1,0 +1,30 @@
+/* =====================================================================
+   Peças comuns: o mesmo alto e o mesmo X em toda janela e em todo detalhe.
+   Peça repetida no app mora aqui, e as telas só a posicionam.
+   ===================================================================== */
+
+/* Fechar: só um X, redondo. */
+.fechar-x {
+  flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid var(--borda); background: var(--cartao-2); color: var(--texto); cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.fechar-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.fechar-x:active { transform: scale(0.9); }
+
+/* Alto de janela e de detalhe: nome à esquerda, X à direita. */
+.sel-cabecalho, .detalhe-alto { display: flex; justify-content: space-between; align-items: center; gap: var(--e-3); }
+.detalhe-alto { margin-bottom: var(--e-3); }
+.detalhe-alto h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+/* O alto fica preso enquanto a janela rola. Na janela alta quem rola é o formulário;
+   na baixa, a própria janela, e o alto cobre o recuo de cima. */
+dialog.folha.alta form { overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 0; margin: -4px -4px 0; }
+dialog.folha .sel-cabecalho { position: sticky; top: 0; z-index: 3; background: var(--cartao); padding-bottom: var(--e-1); }
+dialog.folha:not(.alta) .sel-cabecalho { top: -16px; margin-top: -16px; padding-top: 16px; }
+@media (min-width: 1024px) {
+  dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--e-5) * -1); margin-top: calc(var(--e-5) * -1); padding-top: var(--e-5); }
+}
+
+/* Na lista de escolher, o botão diz uma palavra: no tamanho de botão pequeno. */
+.sel-item .botao.pequeno { font-size: var(--t-corpo-p); }
