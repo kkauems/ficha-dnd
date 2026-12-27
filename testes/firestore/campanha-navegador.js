@@ -28,23 +28,32 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   ok('sem conta, a jogadora digita o código, vê o que o mestre vai receber e só então manda a ficha');
 
   // Sem reabrir nem tocar em nada: a tela do mestre lê sozinha.
-  await m.locator('.mv-pessoa', { hasText: 'PV 20/20' }).waitFor({ timeout: 45000 });
+  await m.locator('.m-pj', { hasText: 'PV 20/20' }).waitFor({ timeout: 45000 });
   await m.getByText('Chegou a ficha de Lia').first().waitFor();
   ok('a ficha chega ao mestre sem reabrir o app, com aviso');
 
+  const cartao = (nome) => m.locator('.m-pj', { hasText: nome });
+  const abrirCartao = async (nome) => { if (!(await cartao(nome).locator('details').first().evaluate((d) => d.open))) await cartao(nome).locator('summary').first().click(); };
   const atualizar = async () => { await m.evaluate(async () => { await (await import('./js/mestre/convite.js')).atualizar(true); }); };
   await atualizar();
-  await m.locator('.mv-pessoa', { hasText: 'PV 20/20' }).waitFor();
   const pj = (await lerCamp()).pjs[0];
   assert.equal(pj.pvMax, '20'); assert.equal(pj.ca, '10'); assert.equal(pj.jogador, 'Ana'); assert.equal(pj.notas, 'segredo do mestre');
   await foto(m, 'fichas-mestre');
-  await m.locator('.mv-pessoa [data-m="ficha-ver"]').click();
-  await m.locator('#visor[open]').waitFor();
+  await abrirCartao('Lia');
+  await foto(m, 'cartao-ligado');
+  await cartao('Lia').locator('[data-m="ficha-abrir"]').click();
+  await m.locator('#visor-app.pronto').waitFor();
+  const dentro = m.frameLocator('#visor-app iframe');
   assert.equal(await m.innerText('#visor-titulo'), 'Ficha de Lia');
-  assert.ok(await m.locator('#visor-paginas > *').count());
+  assert.equal(await dentro.locator('#topo-nome').innerText(), 'Lia');
+  assert.equal(await dentro.locator('#topo-pv').innerText(), '20/20');
+  assert.equal(await dentro.locator('[data-acao="dano"]').isVisible(), false);
+  await dentro.locator('nav.abas [data-grupo="personagem"]').click();
+  assert.ok(await dentro.locator('[data-campo="nome"]').first().evaluate((el) => el.readOnly));
+  await foto(m, 'ficha-no-app');
   assert.equal(await m.locator('[data-acao="visor-copia"]').isVisible(), false);
   await m.locator('#visor .fechar-x').click();
-  ok('o mestre vê a ficha inteira, e o cartão do Grupo pega os números sem perder jogador e notas');
+  ok('o mestre vê a ficha inteira, e o cartão do Grupo pega os números sem perder jogador e notas; aberta, ela só se lê');
 
   await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '7'); await ana.p.click('[data-acao="dano"]');
@@ -52,7 +61,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await irParaOFundo(ana.p);
   await m.waitForTimeout(500);
   await atualizar();
-  await m.locator('.mv-pessoa', { hasText: 'PV 13/20' }).waitFor();
+  await cartao('PV 13/20').waitFor();
   ok('a ficha muda e a versão nova chega ao mestre');
 
   // Bia entra com a conta Google e usa o link.
@@ -66,8 +75,8 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await abaSessao(outro.p);
   await outro.p.getByText('Ficha de Thorin').first().waitFor();
   await atualizar();
-  await m.locator('.mv h2 small', { hasText: '2' }).waitFor();
-  await m.selectOption('.mv-pessoa:has-text("Thorin") select', 'novo');
+  await m.getByText('2 fichas ligadas').waitFor();
+  await cartao('Thorin').waitFor();
   assert.equal((await lerCamp()).pjs[1].nome, 'Thorin');
   ok('com conta Google, o link funciona e a campanha aparece também no outro aparelho da pessoa');
 
@@ -97,9 +106,10 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await ana.p.locator('#sv-codigo').waitFor();
 
   await grupo(m);
-  await m.locator('.mv-pessoa', { hasText: 'Lia' }).locator('[data-m="convite-tirar"]').click();
+  await abrirCartao('Lia');
+  await cartao('Lia').locator('[data-m="ficha-soltar"]').click();
   await m.click('#cf-sim');
-  await m.locator('.mv-pessoa', { hasText: 'Lia' }).waitFor({ state: 'detached' });
+  await cartao('Lia').locator('[data-m="ficha-abrir"]').waitFor({ state: 'detached' });
   await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '1'); await ana.p.click('[data-acao="cura"]');
   await ana.p.waitForTimeout(700);

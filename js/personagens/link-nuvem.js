@@ -13,6 +13,7 @@ import { conta, aoMudarConta } from '../nuvem/conta.js';
 import { fichaPublica } from '../nuvem/sincronia.js';
 import { trocarPara } from './lista.js';
 import { imprimirOutra } from '../pdf/gerar.js';
+import { abrirFichaNoApp } from './visor-app.js';
 import { falha } from '../nucleo/erros.js';
 import { avisarErro } from '../ui/erros.js';
 
@@ -200,6 +201,7 @@ function ajustarZoom() {
 }
 
 let dadosVisor = null;
+let linkVisor = {}; // {link, em} da ficha do visor, para o grupo do mestre poder segui-la
 
 /** A ficha do visor completada, sem a foto, pronta para o PDF ou para o arquivo. */
 function fichaDoVisor() {
@@ -208,15 +210,30 @@ function fichaDoVisor() {
   return f;
 }
 
-/** Mostra uma ficha recebida no visor, só para leitura. `copia`: oferece guardar uma cópia; `baixar`: PDF e arquivo. */
-export async function abrirVisor(dados, { titulo, em, copia = true, baixar = false }) {
+/**
+ * Mostra uma ficha recebida no visor, só para leitura: no modo mestre, nas telas do app; fora dele, nas páginas do PDF.
+ * `copia`: oferece guardar uma cópia; `baixar`: PDF e arquivo; `link`: o código, se ela veio de um link.
+ */
+export async function abrirVisor(dados, { titulo, em, copia = true, baixar = false, link = '' }) {
   dadosVisor = dados;
+  linkVisor = { link, em };
+  const noApp = Mestre.ativo();
   $('#visor-titulo').textContent = titulo;
   $('#visor-info').textContent = `Só leitura, como estava em ${quando(em)}.`;
   $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
   $('[data-acao="visor-copia"]').hidden = !copia;
   if (!copia && dados.semCopia) $('#visor-info').textContent += ' O dono não liberou cópias.';
   $('#visor-baixar').hidden = !baixar;
+  $('[data-acao="visor-zoom"]').hidden = noApp;
+  $('#visor-topo').hidden = noApp && !copia;
+  $('#visor').classList.toggle('no-app', noApp);
+  $('#visor-app').hidden = !noApp;
+  $('.visor-rolagem').hidden = noApp;
+  if (noApp) {
+    if (!$('#visor').open) $('#visor').showModal();
+    abrirFichaNoApp(fichaDoVisor());
+    return;
+  }
   await desenharPaginas(dadosVisor);
   ampliado = false;
   if (!$('#visor').open) $('#visor').showModal();
@@ -235,7 +252,7 @@ export async function receberVisao() {
     if (!r) { toast('Este link foi desligado ou não existe. Peça outro a quem mandou.', 'erro'); return true; }
     const dados = JSON.parse(r.dados);
     // No modo mestre o botão só põe os números no grupo, não faz cópia da ficha.
-    await abrirVisor(dados, { titulo: r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada', em: r.em, copia: !dados.semCopia || Mestre.ativo() });
+    await abrirVisor(dados, { titulo: r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada', em: r.em, copia: !dados.semCopia || Mestre.ativo(), link: token });
   } catch (e) {
     avisarErro('abrir a ficha do link', e, { tentar: () => { location.hash = `${PREFIXO}${token}`; } });
   }
@@ -256,7 +273,7 @@ registrar('visor-copia', async () => {
   const blob = new Blob([JSON.stringify(dadosVisor)]);
   $('#visor').close();
   if (Mestre.ativo()) {
-    Mestre.adicionarFicha(await importarJSON(blob));
+    Mestre.adicionarFicha(await importarJSON(blob), linkVisor);
     return;
   }
   const nova = await importarJSON(blob);

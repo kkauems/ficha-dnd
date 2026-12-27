@@ -19,6 +19,7 @@ import { notarDerrotado, notarQuedas } from './registro-texto.js';
 import { carregarFichas, fichaDe, htmlCriatura } from './ficha-criatura.js';
 import { listaMonstros } from './lista-monstros.js';
 import { htmlFichaJogador, quandoChegarFicha } from './ficha-jogador.js';
+import { botaoAbrirFicha } from './fichas-grupo.js';
 import { htmlEnvio, htmlLado } from './ficha-enviada.js';
 import { htmlUsos } from './usos.js';
 import { htmlOrdem } from './ordem.js';
@@ -144,7 +145,7 @@ export function desenharFolha() {
       <div class="tags condicoes">${CONDICOES.map((c) => `<button type="button" class="tag cond" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</button>`).join('')}</div>
       ${pj ? '' : htmlLado(x)}
       ${m ? htmlFicha(m) : ''}
-      ${pj ? htmlFichaJogador(pj) : ''}
+      ${pj ? botaoAbrirFicha(pj, 'botao largo') + htmlFichaJogador(pj) : ''}
       ${htmlParaJogadores(x)}
       <div class="m-links">${botoesNatural(x)}<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button></div>`;
   } else if (f.tipo === 'criatura') {
