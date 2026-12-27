@@ -5,10 +5,10 @@
 if (!navigator.serviceWorker?.controller) {
   const MODULOS = [
     'app', 'idioma/iniciar', 'idioma/preferencia', 'regras', 'dados/carregar', 'dados/subclasses', 'guia',
-    'icones', 'guia-regras', 'ui/ajuda-pagina', 'ajuda/ficha-pt', 'ajuda/ficha-en', 'ajuda/mestre-pt',
-    'ajuda/mestre-en', 'mestre', 'mestre/combate', 'nucleo/cor', 'interface', 'ui/anunciar', 'nucleo/sinais',
-    'nucleo/utilidades', 'mestre/estado', 'mestre/dados', 'mapa/regras', 'mapa/desenhos', 'mapa/rascunho',
-    'mestre/cenas-regras', 'sessao/mapa', 'proprio/formato', 'proprio/acervo', 'mestre/usos',
+    'icones', 'guia-regras', 'guia-busca', 'ui/ajuda-pagina', 'ajuda/ficha-pt', 'ajuda/ficha-en',
+    'ajuda/mestre-pt', 'ajuda/mestre-en', 'mestre', 'mestre/combate', 'nucleo/cor', 'interface', 'ui/anunciar',
+    'nucleo/sinais', 'nucleo/utilidades', 'mestre/estado', 'mestre/dados', 'mapa/regras', 'mapa/desenhos',
+    'mapa/rascunho', 'mestre/cenas-regras', 'sessao/mapa', 'proprio/formato', 'proprio/acervo', 'mestre/usos',
     'mestre/editar-combatente', 'proprio/catalogo', 'dados/equipamento', 'dados/opcoes', 'dados/xp-nd',
     'nucleo/catalogo', 'nucleo/fontes', 'proprio/editor', 'nucleo/estado', 'armazenamento', 'nucleo/forma',
     'proprio/usados', 'nucleo/ids', 'nucleo/favoritos', 'nucleo/acoes', 'nucleo/campos', 'proprio/formularios',
@@ -52,11 +52,11 @@ if (!navigator.serviceWorker?.controller) {
     'sessao/opcoes-turno', 'abas/sessao-magia', 'magias/cura', 'abas/sessao-recado', 'abas/sessao-campanhas',
     'sessao/campanhas', 'abas/magias', 'abas/itens', 'abas/sessao', 'ui/organizar', 'ui/topo', 'ui/computador',
     'ui/lateral', 'abas/lados', 'ui/colunas', 'combate/bonus-recebido', 'magias/descricao', 'pdf/gerar',
-    'pdf/dados-embutidos', 'pdf/preparar', 'pdf/html', 'pdf/extras', 'pdf/paginas', 'ui/atualizacao',
-    'abas/itens-magicos', 'abas/equipamento-livro', 'ui/eventos', 'ui/outras-abas', 'busca/janela',
-    'busca/indice', 'personagens/subir-nivel', 'nucleo/nivel-regras', 'personagens/subir-nivel-passos',
-    'personagens/link', 'personagens/link-nuvem', 'personagens/link-auto', 'ui/edicao', 'ui/gestos',
-    'ui/gestos-abas',
+    'pdf/dados-embutidos', 'pdf/preparar', 'pdf/html', 'pdf/extras', 'pdf/paginas', 'pdf/fontes-pdf',
+    'pdf/campos', 'pdf/vetor', 'ui/atualizacao', 'abas/itens-magicos', 'abas/equipamento-livro', 'ui/eventos',
+    'ui/outras-abas', 'busca/janela', 'busca/indice', 'personagens/subir-nivel', 'nucleo/nivel-regras',
+    'personagens/subir-nivel-passos', 'personagens/link', 'personagens/link-nuvem', 'personagens/link-auto',
+    'ui/edicao', 'ui/gestos', 'ui/gestos-abas',
   ]; // fim de MODULOS
   const DADOS = [
     'regras', 'racas-livros', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas',

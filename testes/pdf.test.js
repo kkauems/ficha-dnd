@@ -38,9 +38,9 @@ test('PDF: uso de característica própria vai junto dela, não entre os recurso
   ];
   definirFicha(f);
   const html = htmlImpressao();
-  const bloco = html.slice(html.indexOf('Recursos de classe'));
+  const bloco = html.match(/<ul class="pd-recursos">.*?<\/ul>/s)[0];
   assert.ok(bloco.includes('Ki de teste') && !bloco.includes('Talento Sortudo'));
-  assert.ok(html.slice(0, html.indexOf('Recursos de classe')).includes('Talento Sortudo'));
+  assert.ok(html.includes('Talento Sortudo'));
   assert.ok(html.includes('reação'));
 });
 
@@ -88,4 +88,16 @@ test('PDF inclui tempo livre e treinamento só quando a ficha tem registros', as
   t.dias = 10;
   const html = htmlImpressao();
   for (const s of ['Tempo livre', 'Pesquisa', '3 d', 'resultado-tl', 'Treinamento', 'Élfico', '10/250 d']) assert.ok(html.includes(s), s);
+});
+
+test('PDF: o que se anota na mesa vira campo ou marcador, com o que a ficha já tem marcado', () => {
+  const f = fichaNova();
+  f.recursos = [{ uid: 'r1', nome: 'Ki de teste', preset: '', classeUid: '', hab: '', max: 3, usados: 2, recarga: 'curto', descricao: '' }];
+  f.morte = { sucessos: 1, falhas: 0 };
+  definirFicha(f);
+  const html = htmlImpressao();
+  for (const c of ['pv_atuais', 'pv_temporarios', 'dados_de_vida_usados', 'jogador', 'anotacoes', 'historia', 'moedas_po']) assert.ok(html.includes(`data-pdf-campo="${c}"`), c);
+  const marcadas = (campo) => [...html.matchAll(new RegExp(`data-pdf-marca="${campo}" (data-marcada="1")?`, 'g'))].filter((m) => m[1]).length;
+  assert.equal(marcadas('uso'), 2);
+  assert.equal(marcadas('morte_sucesso'), 1);
 });

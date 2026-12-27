@@ -14,7 +14,7 @@ const ler = (arquivo) => readFileSync(join(RAIZ, arquivo), 'utf8');
 
 /** Só baixam quando alguém usa (PDF, sessão ao vivo). Depois de usados, também ficam guardados. */
 const SOB_DEMANDA = [
-  'js/vendor/firebase-vivo.js', 'js/vendor/html2canvas.min.js', 'js/vendor/jspdf.umd.min.js',
+  'js/vendor/firebase-vivo.js', 'js/vendor/jspdf.umd.min.js', 'fontes/pdf/sans.ttf', 'fontes/pdf/sans-bold.ttf', 'fontes/pdf/serif-bold.ttf',
   'js/vendor/pdf.min.js', 'js/vendor/pdf.worker.min.js', 'icons/icon-maskable-512.png',
   'data/idioma/en-conteudo.json', 'data/idioma/en-magias-srd.json',
   'data/monstros-fichas-en.json', 'data/monstros-fichas-livros-en.json', 'data/idioma/en-monstros.json', 'data/idioma/en-mestre.json', 'js/guia-en.js',
