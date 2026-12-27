@@ -7,7 +7,7 @@
 const ARQUIVOS = {
   './css/abas.css': '8c9480ed9e',
   './css/acessibilidade.css': '9224e69577',
-  './css/acrescimos.css': '17ad144dac',
+  './css/acrescimos.css': '2f33d7837e',
   './css/base.css': '7345a5d3a9',
   './css/componentes.css': 'b12d9bdae3',
   './css/computador.css': '4c452a3f02',
@@ -77,7 +77,7 @@ const ARQUIVOS = {
   './icons/icon-192.png': '1738d55c76',
   './icons/icon-512.png': 'd918cd47f8',
   './icons/icone.svg': 'cad3870c37',
-  './index.html': '09115a6526',
+  './index.html': '66664bd93e',
   './js/abas/acessibilidade.js': 'a6b490402b',
   './js/abas/ajuda.js': 'b49587a641',
   './js/abas/ajudante.js': '7fbb502cec',
