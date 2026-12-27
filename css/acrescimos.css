@@ -166,6 +166,35 @@ main { overflow-x: clip; }
 #topo-pv-icone .ic { width: 15px; height: 15px; }
 .mesa-num small .ic { width: 13px; height: 13px; }
 
+/* Cartões recolhíveis */
+section.recolhivel > h2 { cursor: pointer; user-select: none; -webkit-user-select: none; position: relative; padding-right: 26px; }
+section.recolhivel > h2::after {
+  content: ""; position: absolute; right: 2px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
+  transform: rotate(45deg); transition: transform 0.25s cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+section.recolhivel.recolhido > h2::after { transform: rotate(-45deg); margin-top: -4px; }
+section.recolhivel.recolhido > :not(h2) { display: none !important; }
+section.recolhivel.recolhido > h2 { margin-bottom: 0; }
+section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: 6px; }
+.anim-cartao > :not(h2) { animation: entrar 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Títulos de cartão: título à esquerda; números e links juntos à direita, sem quebrar no meio */
+.cartao > h2 { flex-wrap: wrap; row-gap: 2px; justify-content: flex-start; }
+.cartao > h2 > .h2-titulo { flex: 1 1 130px; min-width: 0; }
+.cartao > h2 > small, .cartao > h2 > .link { flex: none; white-space: nowrap; margin-left: auto; }
+
+/* Responsividade: telas estreitas (iPhone SE e Androids pequenos) */
+.grade-2 { align-items: end; }
+.pv-acoes .botao { white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+@media (max-width: 374px) {
+  main { padding-left: 8px; padding-right: 8px; }
+  .sub-abas-fixas { margin-left: -8px; margin-right: -8px; padding-left: 8px; padding-right: 8px; }
+  .pv-acoes { grid-template-columns: 1fr 64px 1fr; gap: 6px; }
+  .cartao { padding-left: 12px; padding-right: 12px; }
+  .topo-status b { font-size: var(--t-corpo); }
+}
+
 /* PDF: as quebras de linha (Enter) dos textos digitados vão para a ficha */
 .impressao .pd-itens li, .impressao .pd-carac li, .impressao .pd-tabela td, .impressao .pd-desc-notas, .impressao .pd-sub-linha td { white-space: pre-line; }
 
