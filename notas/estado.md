@@ -365,7 +365,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Botão flutuante "?" no canto esquerdo (no computador, no topo) abre a ajuda da página aberta, com as outras recolhidas (js/ui/ajuda-pagina.js). Textos em js/ajuda/ (ficha e mestre, pt e en): página nova ou função nova pede a linha lá. Teste: testes/ajuda-pagina.test.js.
 
 ## Detalhes e busca (26/12/2026)
-- Ajustes → Aparência → "Detalhes abrem" (só computador): ao lado ou embaixo, no cartão (`detalhes` em js/tema.js).
+- Ajustes → cartão "Detalhes dos cartões" (só computador): ao lado ou embaixo, no cartão (`detalhes` em js/tema.js).
 - A busca mostra o que está oculto antes de ir: magia oculta, nível ou grupo recolhido e filtro ligado.
 
 ## Ajustes na conta e livros desligados (27/12/2026)
