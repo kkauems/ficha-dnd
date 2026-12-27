@@ -106,8 +106,11 @@ exports.ate = async (p, fn) => {
 exports.abaSessao = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.locator('[role=tab][data-aba="sessao"]').evaluate((b) => b.click()); }; // um aviso pode estar por cima
 exports.abaMesa = async (p) => { await p.click('nav.abas [data-grupo="aventura"]'); await p.locator('[role=tab][data-aba="mesa"]').evaluate((b) => b.click()); };
 exports.entrar = async (p, codigo) => { await p.fill('#sv-codigo', codigo); await p.click('[data-acao="sessao-entrar"]'); };
-/** O mestre entra com a conta e abre a sessão. Devolve o código. */
+/** A Mesa do mestre mostra uma parte por vez: 'ordem' (só no celular), 'mapa', 'combatentes' ou 'sessao'. */
+exports.parteDaMesa = (m, id) => m.locator(`[data-m="mesa-parte"][data-id="${id}"]`).evaluate((b) => b.click()); // um aviso pode estar por cima
+/** O mestre entra com a conta e abre a sessão. Devolve o código e fica na parte Sessão da Mesa. */
 exports.abrirSessao = async (m) => {
+  await exports.parteDaMesa(m, 'sessao');
   await m.click('.mv [data-acao="nuvem-entrar"]');
   await m.click('[data-m="vivo-abrir"]');
   return (await m.locator('.mv-codigo').innerText()).trim();

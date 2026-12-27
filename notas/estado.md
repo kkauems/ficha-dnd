@@ -2,6 +2,11 @@
 
 Atualizado em 24/12/2026.
 
+## Mesa do mestre no celular (27/12/2026)
+- O celular tem as partes da Mesa do computador em sub-abas: Iniciativa, Mapa, Combatentes e Sessão (sessão ao vivo, rolagens, plano e notas). Mapa pelo toque, com dois dedos para aproximar e "Ampliar" na tela toda; dano em área; a janela do combatente usa a mesma ficha do computador (painel.js).
+- Diferença que ficou: no celular cada inimigo tem a própria vez; no computador os iguais jogam juntos. "Janela dos jogadores" e as teclas são só do computador.
+- testes/firestore/mapa-navegador.js voltou a rodar inteiro, com o mestre no computador e com LARGURA=390. Os outros roteiros ainda precisam de `parteDaMesa()` (apoio-navegador.js).
+
 ## Mensagens de erro (27/12/2026)
 - Todo erro conhecido (sem internet, sem espaço, login, nuvem, link cortado, arquivo ou PDF errado) diz o que houve e o que fazer, em português e inglês: js/nucleo/erros.js e js/ui/erros.js. Erro que ninguém tratou também vira aviso. Teste: testes/erros.test.js.
 - Corrigidos: "Exportar tudo" não baixava nada; PDF não gerava na segunda tentativa depois de uma queda; toque no menu antes de abrir (dava erro em inglês); ficha danificada impedia o app de abrir; conta não voltava sem recarregar quando o app abria sem internet; sessão do jogador parada sem aviso quando a nuvem recusava.
