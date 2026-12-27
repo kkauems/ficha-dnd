@@ -53,6 +53,7 @@ import './abas/itens-magicos.js';
 import './abas/equipamento-livro.js';
 import './abas/mesa.js';
 import './ui/nota-rapida.js';
+import { oferecerBoasVindas } from './ui/tour.js';
 import './ui/eventos.js';
 import './ui/outras-abas.js';
 import './busca/janela.js';
@@ -97,3 +98,4 @@ iniciarSessao(); // js/sessao/jogador.js: volta à sessão em que a pessoa estav
 iniciarCampanhas(); // js/sessao/campanhas.js: manda as fichas que mudaram, ou abre o link #campanha=
 Mestre.retomarSessao(); // js/mestre/ao-vivo.js: volta à sessão que o mestre deixou aberta
 receberFichaDoLink(); // js/personagens/link.js (também ao mudar o endereço)
+oferecerBoasVindas(); // js/ui/tour.js: primeira visita

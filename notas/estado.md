@@ -390,6 +390,9 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
 - Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado. Falta da etapa 2: contador, segmentado e botões como peças únicas.
 
+## Boas-vindas na primeira visita (27/12/2026)
+- js/ui/tour.js abre a janela sozinho só com o aparelho vazio, sem link na entrada (`#...`) e sem uso como mestre; fechar conta como visto. Quem abre um convite de campanha ou sessão segue direto para ele. Roteiros de navegador marcam `ficha-dnd:tour` antes de abrir.
+
 ## Página Ajuda reorganizada (27/12/2026)
 - Mais → Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas (os textos do "?", por `js/ajuda/secoes.js`) e créditos.
 - "Links importantes" foi para o Diário (`js/abas/diario-links.js`) e "Descrição das magias" para Ajustes. Os dados seguem em `ficha.ajuda` (`links` e `linkMagia`), sem mudança no formato.

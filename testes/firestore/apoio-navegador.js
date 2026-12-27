@@ -38,6 +38,7 @@ exports.roteiro = async (nome, passos) => {
     p.on('pageerror', (e) => erros.push(`${quem}: ${e.message}`));
     // Gravação negada e queda de internet são parte do roteiro e o navegador as mostra no console.
     p.on('console', (m) => { if (m.type() === 'error' && !/403|ERR_INTERNET_DISCONNECTED|ERR_TUNNEL_CONNECTION_FAILED|RPC_ERROR|Could not reach Cloud Firestore|permission/i.test(m.text())) erros.push(`${quem}: ${m.text()}`); });
+    await p.addInitScript(() => localStorage.setItem('ficha-dnd:tour', '1')); // sem a janela de boas-vindas
     await p.addInitScript((x) => { globalThis.PROJETO_TESTE = x; }, projeto);
     if (antes) await p.addInitScript(antes.fn, antes.arg);
     await p.goto(APP);

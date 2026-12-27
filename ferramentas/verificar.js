@@ -15,6 +15,7 @@ const largura = Number(process.argv[3]) || 390; // 1440: tela de computador
     const p = await ctx.newPage();
     p.on('pageerror', e => res.erros.push(`${modo}: ${e.message}`));
     p.on('console', m => { if (m.type() === 'error') res.erros.push(`${modo}: ${m.text()}`); });
+    await p.addInitScript(() => localStorage.setItem('ficha-dnd:tour', '1')); // sem a janela de boas-vindas
     if (modo === 'mestre') await p.addInitScript(() => {
       if (sessionStorage.getItem('ok')) return; sessionStorage.setItem('ok', '1');
       localStorage.setItem('ficha-dnd:c:t1', JSON.stringify({ id: 't1', nome: 'Teste' }));
