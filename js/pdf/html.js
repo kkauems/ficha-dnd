@@ -155,7 +155,7 @@ export function htmlImpressao() {
         </div>
         <div class="pd-col">
           <div class="pd-caixas-3">
-            ${pdCaixa('Classe de armadura', caPrincipal, 'escudo')}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', deslocComEfeitos(f.deslocamento, catsItens))}
+            ${pdCaixa('Classe de armadura', caPrincipal)}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', deslocComEfeitos(f.deslocamento, catsItens))}
           </div>
           ${linhaCAs}
           <div class="pd-caixas-3">
