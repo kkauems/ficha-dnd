@@ -117,7 +117,7 @@ registrarLista('favorito', (confere) => favoritaveis().map(([grupo, itens]) => {
     return `
     <li class="sel-item">
       <div class="sel-texto"><b>${esc(x.nome)}</b>${x.detalhe ? `<small>${esc(x.detalhe)}</small>` : ''}</div>
-      <button type="button" class="botao ${fixo ? 'destaque' : ''}" data-acao="fav-alternar" data-chave="${esc(x.chave)}" aria-pressed="${fixo}" aria-label="${fixo ? 'Desafixar' : 'Fixar'} ${esc(x.nome)}">${fixo ? '✓ Fixado' : 'Fixar'}</button>
+      <button type="button" class="botao pequeno ${fixo ? 'destaque' : ''}" data-acao="fav-alternar" data-chave="${esc(x.chave)}" aria-pressed="${fixo}" aria-label="${fixo ? 'Desafixar' : 'Fixar'} ${esc(x.nome)}">${fixo ? '✓ Fixado' : 'Fixar'}</button>
     </li>`;
   }).join('')}` : '';
 }).join(''));

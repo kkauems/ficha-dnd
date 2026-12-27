@@ -69,8 +69,6 @@
   #lateral:not([hidden]) { display: block; position: fixed; top: var(--topo-h); right: var(--e-4); bottom: 0; z-index: 4; width: var(--lado-dir); overflow-y: auto; overscroll-behavior: contain; padding: var(--e-4) 0; box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--borda) transparent; }
   #lateral > .cartao { margin: 0; }
   #lateral > .cartao > details > summary { display: none; }
-  .detalhe-alto { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--e-3); margin-bottom: var(--e-3); }
-  .detalhe-alto h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   button.lateral-aqui { all: unset; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; width: 100%; margin-top: var(--e-2); padding: var(--e-2) var(--e-3); cursor: pointer; border: 1px solid var(--destaque); border-radius: var(--r-m); color: var(--destaque); }
   section.lateral-aqui { border-color: var(--destaque); }
   section.lateral-aqui > button { all: unset; box-sizing: border-box; width: 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; cursor: pointer; border-radius: var(--r-s); }
