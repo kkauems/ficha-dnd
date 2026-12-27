@@ -115,7 +115,7 @@ dialog .rl-quem { justify-content: center; margin: 0 0 var(--e-3); }
 .sv-faixa.minha b { color: var(--destaque); }
 .sv-faixa:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
 /* No computador a faixa vai para o topo, à esquerda dos dados: lá não cobre a coluna de testes e não flutua. */
-@media (min-width: 1024px) { .sv-faixa { z-index: 21; left: auto; bottom: auto; top: 11px; right: calc(var(--topo-busca, 260px) + 136px); max-width: 260px; box-shadow: none; } }
+@media (min-width: 1024px) { .sv-faixa { z-index: 21; left: auto; bottom: auto; top: 11px; right: calc(var(--topo-busca, 260px) + 188px); max-width: 260px; box-shadow: none; } }
 
 /* ---------- mestre: cartão da sessão ---------- */
 .mv details > summary { min-height: 44px; display: flex; align-items: center; color: var(--link); cursor: pointer; }

@@ -102,6 +102,9 @@ details[data-chave="ca-alt"] { margin: 8px 0 14px; }
 /* Busca na ficha inteira */
 .fab-busca { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); width: 46px; height: 46px; right: 18px; background: var(--cartao-2); color: var(--destaque); border: 1px solid var(--borda); }
 .fab-busca svg { width: 22px; height: 22px; }
+/* Ajuda da página: sozinha no canto esquerdo; sobe quando a faixa da vez está ali. */
+.fab-ajuda { left: 18px; right: auto; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 14px); }
+body:has(.sv-faixa:not([hidden])) .fab-ajuda { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 76px); }
 #bs-texto { width: 100%; font-size: var(--t-sub); margin: 4px 0 12px; }
 .bs-resultados { display: flex; flex-direction: column; gap: 14px; }
 .bs-grupo h3 { margin: 0 0 6px; font-size: var(--t-legenda); letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); display: flex; gap: 6px; align-items: baseline; }

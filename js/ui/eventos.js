@@ -73,6 +73,7 @@ const fabNoFim = () => {
   $('#chip-dados')?.classList.toggle('no-fim', esconder);
   $('#chip-busca')?.classList.toggle('no-fim', esconder);
   $('#chip-nota')?.classList.toggle('no-fim', esconder);
+  $('#chip-ajuda')?.classList.toggle('no-fim', esconder);
 };
 window.addEventListener('scroll', fabNoFim, { passive: true });
 window.addEventListener('resize', fabNoFim);

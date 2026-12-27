@@ -2,7 +2,7 @@
 
 export const GERAL = [
   ['Menu', 'No celular: Sessão, Grupo, Mundo e Mais, com as páginas no alto (dá para deslizar de lado). No computador, todas ficam no menu à esquerda.'],
-  ['Botões flutuantes', 'O dado rola, a lupa procura na campanha e nas regras e o lápis guarda uma nota no Diário.'],
+  ['Botões flutuantes', 'O “?” explica a página, o dado rola, a lupa procura na campanha e nas regras e o lápis guarda uma nota no Diário.'],
   ['Cartões', 'Toque no título para recolher ou abrir. No fim da página, “Organizar esta página” muda a ordem.'],
   ['Sem obrigação', 'Os jogadores não precisam usar o app, e toda rolagem aceita o número do dado físico.'],
 ];

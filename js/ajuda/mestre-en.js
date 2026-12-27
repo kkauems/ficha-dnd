@@ -2,7 +2,7 @@
 
 export const GERAL = [
   ['Menu', 'On the phone: Session, Party, World and More, with pages at the top (you can swipe sideways). On a computer they are all in the menu on the left.'],
-  ['Floating buttons', 'The die rolls, the magnifier searches the campaign and the rules, and the pencil saves a note in the Diary.'],
+  ['Floating buttons', 'The “?” explains the page, the die rolls, the magnifier searches the campaign and the rules, and the pencil saves a note in the Diary.'],
   ['Cards', 'Tap a title to collapse or open it. At the bottom of the page, “Organize this page” changes the order.'],
   ['No obligation', 'Players don’t need the app, and every roll accepts the number from a physical die.'],
 ];
