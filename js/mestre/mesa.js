@@ -1,5 +1,5 @@
-// Mesa do mestre no computador: ordem de iniciativa, grade de cartões (personagens e inimigos), sessão,
-// notas e a ficha de quem está na vez, tudo à vista. No celular, a aba Combate continua como em combate.js.
+// Mesa do mestre: ordem de iniciativa, grade de cartões (personagens e inimigos), mapa, sessão, notas e a ficha
+// de cada combatente. No computador, em colunas; no celular, uma parte por vez, em sub-abas, e a ficha numa janela.
 
 import { textoForma } from './cartao-sessao.js';
 import { corHex } from '../nucleo/cor.js';
@@ -7,13 +7,15 @@ import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
 import { subAbas } from '../nucleo/botoes.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
-import { $, esc, M, pjPorUid, sessaoPorUid, acao, acoes, editor, desenhos } from './estado.js';
-import './combate.js';
+import { vizinha } from '../ui/gestos-abas-contas.js';
+import { $, esc, M, pjPorUid, sessaoPorUid, acao, acoes, editor, desenhos, quadros } from './estado.js';
+import { cartaoOrdem } from './combate.js';
+import { fecharFolha } from './folha.js';
 import { mudou } from './dados.js';
 import { entradas, entradaDe, daVez, escolhido, fora } from './entradas.js';
 import { dificuldade } from './encontros.js';
 import { htmlRoteiro, sessaoDaMesa } from './roteiro.js';
-import { sessaoDeHoje } from './diario.js';
+import { sessaoDeHoje, anotarDaMesa } from './diario.js';
 import { irPara, abrirRegistro } from './desenho.js';
 import { retrato } from './retrato.js';
 import { htmlPainel, htmlPainelDoGrupo } from './painel.js';
@@ -130,7 +132,7 @@ function cartaoSessao() {
   if (!x) return `
     <section class="cartao">
       <h2>Plano da sessão</h2>
-      <p class="dica">Nenhuma sessão planejada. Cenas, encontros e tesouros planejados aparecem aqui durante o jogo.</p>
+      <p class="dica">Nenhuma sessão planejada.</p>
       <button type="button" class="botao" data-m="nova-sessao-mesa">+ Planejar sessão</button>
     </section>`;
   return `
@@ -145,26 +147,42 @@ function cartaoSessao() {
     </section>`;
 }
 
+const CAMPO_NOTA = '<input id="m-nota" placeholder="O que aconteceu agora" autocomplete="off" aria-label="Nota rápida">';
 function cartaoNotas() {
   const linhas = (sessaoDeHoje(false)?.resumo || '').split('\n').map((l) => l.match(/^\[(\d\d:\d\d)\]\s*(.*)$/)).filter(Boolean).slice(-6).reverse();
   return `
     <section class="cartao">
       <h2>Notas de hoje</h2>
-      <input id="m-nota" placeholder="O que aconteceu agora" autocomplete="off" aria-label="Nota rápida">
-      ${linhas.length ? `<ul class="mm-lista-notas">${linhas.map(([, h, t]) => `<li><small>${h}</small> ${esc(t)}</li>`).join('')}</ul>` : '<p class="dica">Enter salva com o horário, no registro de hoje do Diário.</p>'}
+      ${M.larga ? CAMPO_NOTA : `<div class="m-nota-linha">${CAMPO_NOTA}<button type="button" class="botao" data-m="nota-mesa">Anotar</button></div>`}
+      ${linhas.length ? `<ul class="mm-lista-notas">${linhas.map(([, h, t]) => `<li><small>${h}</small> ${esc(t)}</li>`).join('')}</ul>` : `<p class="dica">${M.larga ? 'Enter salva com o horário, no registro de hoje do Diário.' : 'A nota entra com o horário no registro de hoje do Diário.'}</p>`}
     </section>`;
 }
 
 // O centro da Mesa em partes, para o mapa ficar à vista sem rolar. Sem escolha, o mapa quando há um.
+// No celular a iniciativa, que no computador tem coluna própria, é a primeira parte e a que abre sozinha.
 const PARTES = [['mapa', 'Mapa'], ['combatentes', 'Combatentes'], ['sessao', 'Sessão e notas']];
 const CH_PARTE = 'ficha-dnd:mesaParte';
 
-const parteDaMesa = () => sessionStorage.getItem(CH_PARTE) || (mapaAtual() ? 'mapa' : 'combatentes');
+function partes() {
+  if (M.larga) return PARTES;
+  const doCelular = PARTES.map(([id, nome]) => [id, id === 'sessao' ? 'Sessão' : nome]); // cabe sem rolar de lado
+  return M.camp.combate.lista.length ? [['ordem', 'Iniciativa'], ...doCelular] : doCelular;
+}
+function parteDaMesa() {
+  const escolhida = sessionStorage.getItem(CH_PARTE);
+  if (partes().some(([id]) => id === escolhida)) return escolhida;
+  if (!M.larga) return M.camp.combate.lista.length ? 'ordem' : 'combatentes';
+  return mapaAtual() ? 'mapa' : 'combatentes';
+}
+function abrirParte(id) {
+  sessionStorage.setItem(CH_PARTE, id);
+  M.ctx.render();
+}
 
 function mesa() {
   const vez = daVez();
-  const x = escolhido();
-  const doGrupo = M.sel?.startsWith('pj:') && pjPorUid(M.sel.slice(3)); // personagem aberto fora do combate
+  const x = M.larga ? escolhido() : null; // no celular a ficha abre numa janela
+  const doGrupo = M.larga && M.sel?.startsWith('pj:') && pjPorUid(M.sel.slice(3)); // personagem aberto fora do combate
   const temOrdem = M.camp.combate.lista.length > 0;
   const temFicha = Boolean(doGrupo || x);
   const mapa = mapaAtual(); // com mapa, ele vem antes dos cartões; sem, o convite para criar vem depois
@@ -173,13 +191,14 @@ function mesa() {
   const bloco = (id, html) => `<div class="mm-parte ${id}" id="mm-${id}" role="tabpanel" ${parte === id ? '' : 'hidden'}>${html}</div>`;
   // Coluna sem nada para mostrar não ocupa lugar.
   return `
-    <div class="mm ${mapaAmplo() ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'} ${parte === 'mapa' ? 'no-mapa' : ''}">
-      ${temOrdem ? colunaOrdem(vez) : ''}
+    <div class="mm ${mapaAmplo() && (M.larga || parte === 'mapa') ? 'amplo' : ''} ${temOrdem ? '' : 'sem-ordem'} ${temFicha ? '' : 'sem-ficha'} ${parte === 'mapa' ? 'no-mapa' : ''}">
+      ${temOrdem && M.larga ? colunaOrdem(vez) : ''}
       <div class="mm-centro" data-rola="centro">
         ${cartaoAgora()}
         ${fixo ? `<div class="mm-fixo">${fixo}</div>` : ''}
         ${cartaoFeito().trim() ? `<div class="m-feito">${cartaoFeito()}</div>` : ""}
-        ${subAbas('Partes da mesa', PARTES.map(([id, nome]) => [`data-m="mesa-parte" data-id="${id}" aria-controls="mm-${id}"`, nome, parte === id]))}
+        ${subAbas('Partes da mesa', partes().map(([id, nome]) => [`data-m="mesa-parte" data-id="${id}" aria-controls="mm-${id}"`, nome, parte === id]))}
+        ${temOrdem && !M.larga ? bloco('ordem', cartaoOrdem(vez)) : ''}
         ${bloco('mapa', cartaoMapa(vez, x))}
         ${bloco('combatentes', cartaoGrade(vez, x))}
         ${bloco('sessao', `<div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>`)}
@@ -203,13 +222,26 @@ function topo() {
     <button type="button" class="botao destaque" data-m="proximo">Próximo turno <kbd>N</kbd></button>`;
 }
 
-const noCelular = desenhos.combate;
-desenhos.combate = () => (M.larga ? mesa() : noCelular());
+desenhos.combate = mesa;
 desenhos.topo = topo;
+quadros.combatente = (x) => `${htmlPainel(x)}${htmlNoMapa(x)}`;
+/** Deslizar o dedo na Mesa do celular passa pelas partes. Devolve false na ponta: aí muda de aba. */
+quadros.passarParte = (dir) => {
+  if (M.larga || M.aba !== 'combate') return false;
+  if (mapaAmplo() && parteDaMesa() === 'mapa') return true; // mapa na tela toda: só "Reduzir" sai dele
+  const nova = vizinha(partes().map(([id]) => id), parteDaMesa(), dir);
+  if (nova) abrirParte(nova);
+  return Boolean(nova);
+};
 
-acao('mesa-parte', (alvo) => { sessionStorage.setItem(CH_PARTE, alvo.dataset.id); M.ctx.render(); });
-acao('ficha-pj', (alvo, uid) => { M.sel = `pj:${uid}`; M.ctx.render(); });
-acao('abrir-pj', (alvo, uid) => abrirRegistro('grupo', 'pj', uid));
+acao('mesa-parte', (alvo) => abrirParte(alvo.dataset.id));
+acao('ficha-pj', (alvo, uid) => {
+  if (!M.larga) return abrirRegistro('grupo', 'pj', uid);
+  M.sel = `pj:${uid}`;
+  M.ctx.render();
+});
+acao('abrir-pj', (alvo, uid) => { fecharFolha(); abrirRegistro('grupo', 'pj', uid); });
+acao('nota-mesa', () => anotarDaMesa($('#m-nota')));
 acao('abrir-sessao', (alvo, uid) => abrirRegistro('preparo', 'ses', uid));
 acao('nova-sessao-mesa', () => { irPara('preparo'); acoes['nova-sessao'](); });
 

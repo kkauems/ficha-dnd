@@ -1,6 +1,6 @@
-// Mapa na sessão ao vivo: o mestre no computador e uma jogadora no celular, contra os emuladores.
+// Mapa na sessão ao vivo: o mestre (no computador, ou no celular com LARGURA=390) e uma jogadora no celular, contra os emuladores.
 // Uso: node testes/firestore/mapa-navegador.js <pasta do SDK de teste> [pasta das capturas]
-const { roteiro, abaSessao, abaMesa, entrar, abrirSessao } = require('./apoio-navegador.js');
+const { roteiro, abaSessao, abaMesa, entrar, abrirSessao, parteDaMesa } = require('./apoio-navegador.js');
 
 const mon = (uid, nome, ini) => ({ uid, tipo: 'mon', ref: '', srd: '', nome, ini, desIni: 0, ca: '13', pv: 20, pvMax: 20, cond: [] });
 const campanha = {
@@ -30,6 +30,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   assert.equal(await ana.locator('.sv-mapa button.mapa-peca').count(), 0);
   ok('com o combate, a jogadora vê as três peças, a dela marcada na vez, sem poder mexer');
 
+  await parteDaMesa(m, 'mapa');
   await m.click('[data-m="mapa-ajustes"]');
   // Metade esquerda vermelha, metade direita verde.
   const png = Buffer.from((await m.evaluate(() => {
@@ -114,7 +115,7 @@ roteiro('mapa', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   await ana.waitForFunction(() => document.querySelector('.sv-mapa .mapa-fundo')?.naturalWidth > 0);
   ok('ao recarregar, o mapa e a imagem voltam');
 
-  await m.getByText('1 inimigo está na névoa').first().waitFor();
+  await m.getByText('1 inimigo está na névoa').first().waitFor({ state: 'attached' }); // na parte Mapa do computador o cartão fica escondido
   assert.equal(await m.inputValue('[data-m-vivo="mapa"]'), 'combate');
   await m.click('[data-m="vivo-mapa"][data-v="nao"]');
   await ana.locator('.sv-mapa').waitFor({ state: 'detached' });

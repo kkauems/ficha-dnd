@@ -1,5 +1,5 @@
 // O mouse (ou o dedo) no mapa: arrastar peças com a distância, medir, desenhar, revelar ou cobrir a névoa, marcar o círculo do
-// dano em área e arrastar o fundo quando o mapa está aproximado. Só no computador (js/mestre/mapa.js).
+// dano em área e arrastar o fundo quando o mapa está aproximado. Com dois dedos, aproxima e anda pelo mapa.
 
 import { colocar, distancia, metros, noCirculo, pintarNevoa } from '../mapa/regras.js';
 import { $, M, combPorUid } from './estado.js';
@@ -13,7 +13,7 @@ const FOLGA = 4; // px antes de um clique virar arraste
 let g = null; // gesto em andamento
 let ignorarClique = false;
 
-const noMapa = () => M.camp && M.larga && M.aba === 'combate' && mapaAtual();
+const noMapa = () => M.camp && M.aba === 'combate' && mapaAtual();
 /** Ponto do ponteiro em quadrados (com fração). */
 function ponto(ev) {
   const r = $('.mapa-quadro').getBoundingClientRect();
@@ -47,6 +47,7 @@ document.addEventListener('pointerdown', (ev) => {
   } else if (quadro) {
     const desenhando = lapis.forma === 'borracha' ? 'borracha' : 'desenho';
     g = { ...base, tipo: M.area ? 'circulo' : { mover: 'fundo', medir: 'medir', desenhar: desenhando }[ferramenta()] || 'nevoa', el: quadro };
+    if (g.tipo === 'fundo' && ev.pointerType === 'touch') { g = null; return; } // o dedo já rola o quadro e a página
     if (g.tipo === 'borracha') { g.apagar = new Set(); marcarApagado(ev); }
     if (g.tipo !== 'fundo' && !peca) ev.preventDefault(); // não seleciona texto nem arrasta a imagem
   }
@@ -178,6 +179,36 @@ document.addEventListener('wheel', (ev) => {
   ev.preventDefault();
   darZoom(zoomAtual() * Math.exp(-ev.deltaY / 300), ev.clientX, ev.clientY);
 }, { passive: false });
+
+// Dois dedos: a distância entre eles é o zoom e o meio deles leva o mapa. Vale com qualquer ferramenta.
+let pinca = null;
+const entreDedos = ([a, b]) => ({ d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+document.addEventListener('touchstart', (ev) => {
+  if (ev.touches.length !== 2 || !noMapa() || ![...ev.touches].every((t) => t.target.closest?.('.mapa-area'))) return;
+  ev.preventDefault();
+  soltar(true); // o primeiro dedo podia estar levando uma peça ou desenhando
+  tracar('', '', [0, 0]);
+  pinca = { ...entreDedos(ev.touches), zoom: zoomAtual() };
+  M.arraste = true;
+}, { passive: false });
+document.addEventListener('touchmove', (ev) => {
+  if (!pinca || ev.touches.length !== 2) return;
+  if (ev.cancelable) ev.preventDefault();
+  const { d, x, y } = entreDedos(ev.touches);
+  const area = $('.mapa-area');
+  area.scrollLeft -= x - pinca.x;
+  area.scrollTop -= y - pinca.y;
+  Object.assign(pinca, { x, y });
+  darZoom((pinca.zoom * d) / pinca.d, x, y);
+}, { passive: false });
+for (const fim of ['touchend', 'touchcancel']) {
+  document.addEventListener(fim, () => {
+    if (!pinca) return;
+    pinca = null;
+    M.arraste = false;
+    M.ctx.render(); // os botões de zoom acompanham
+  });
+}
 
 // Teclado: setas movem a peça em foco um quadrado; Delete tira do mapa; Esc larga o que está sendo arrastado.
 const SETAS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

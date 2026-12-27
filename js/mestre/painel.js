@@ -1,4 +1,4 @@
-// Ficha do combatente na mesa do computador: PV, ataques, condições e, nos personagens, o que o mestre consulta.
+// Ficha do combatente, na coluna da Mesa do computador ou na janela do celular: PV, ataques, condições e, nos personagens, o que o mestre consulta.
 
 import { textoForma } from './cartao-sessao.js';
 import { CONDICOES } from '../regras.js';

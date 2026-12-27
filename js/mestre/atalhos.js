@@ -3,8 +3,7 @@
 
 import { abrirCartaoDe } from '../ui/cartoes.js';
 import { $, M, acoes } from './estado.js';
-import { anotar } from './diario.js';
-import { horaAgora } from '../nucleo/utilidades.js';
+import { anotarDaMesa } from './diario.js';
 
 const emCampo = (t) => /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable;
 const livre = () => M.camp && M.larga && !document.querySelector('dialog[open]');
@@ -39,10 +38,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.target.id === 'm-area-qtd') { ev.preventDefault(); $('[data-m="area-aplicar"][data-t="dano"]')?.click(); }
   if (ev.target.id === 'm-nota') {
     ev.preventDefault();
-    const texto = ev.target.value.trim();
-    if (!texto) return;
-    ev.target.value = '';
-    anotar(`[${horaAgora()}] ${texto}`);
+    anotarDaMesa(ev.target);
   }
 });
 

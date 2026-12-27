@@ -47,7 +47,7 @@ function htmlPreparo(x, c, i) {
         <h4>Mapa</h4>
         ${c.mapa ? `
           <p class="dica"><b>${c.mapa.col} × ${c.mapa.lin} quadrados</b>${c.mapa.fundo ? '<span>, com imagem</span>' : ''}${c.mapa.nevoa !== null ? '<span>, com névoa</span>' : ''}</p>
-          <p class="dica">Para ajustar o tamanho e a névoa, abra na mesa (no computador): o que mudar lá fica guardado na cena.</p>
+          <p class="dica">Para ajustar o tamanho e a névoa, abra na Mesa: o que mudar lá fica guardado na cena.</p>
           <div class="botoes">
             <button type="button" class="botao" data-m="cena-mapa-abrir" data-uid="${c.uid}">Abrir na mesa</button>
             <button type="button" class="botao perigo" data-m="cena-mapa-tirar" data-uid="${c.uid}">Tirar mapa</button>
@@ -164,7 +164,7 @@ acao('cena-mapa-abrir', (alvo, uid) => {
   if (!abrirMapa(uid)) return;
   mudou();
   mostrarMapa();
-  toast(M.larga ? 'Mapa na mesa' : 'Mapa aberto. Para ver e mexer nele, use o computador.', 'sucesso', { essencial: !M.larga });
+  toast('Mapa na mesa', 'sucesso');
 });
 
 editor((el, ev) => {

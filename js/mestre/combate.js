@@ -5,17 +5,11 @@ import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
-import { esc, M, pjPorUid, combPorUid, acao, editor, desenhos } from './estado.js';
+import { esc, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { mudou } from './dados.js';
 import { desfazivel } from './desfazer.js';
 import { ordenados, fora, entradas, entradaDe, baseDoNome, definirIniciativa } from './entradas.js';
-import { cartaoAoVivo, linhaAoVivo } from './cartao-sessao.js';
-import { cartaoRolagens } from './ao-vivo-rolagens.js';
-import { cartaoRoteiro } from './roteiro.js';
-import { cartaoAgora } from './agora.js';
-import { cartaoAcoes } from './ao-vivo-acoes.js';
-import { cartaoRecados } from './ao-vivo-recados.js';
-import { cartaoFeito } from './feito.js';
+import { linhaAoVivo } from './cartao-sessao.js';
 import { marcaDeTroca, linkVoltarOrdem } from './ordem.js';
 import { esquecer } from './movimentos.js';
 
@@ -28,13 +22,15 @@ function linhaComb(x, vez) {
   const info = x.tipo === 'pj'
     ? [ca && `CA ${esc(ca)}`, vivo && linhaAoVivo(vivo), pj?.perc && `Perc. ${esc(pj.perc)}`].filter(Boolean).join(' · ') || 'Personagem'
     : [x.aliado && 'Aliado', ca && `CA ${esc(ca)}`, x.pvMax ? `PV <b class="${x.pv <= 0 ? 'zero' : x.pv <= x.pvMax / 2 ? 'meio' : ''}">${x.pv}</b>/${x.pvMax}` : ''].filter(Boolean).join(' · ');
+  const marca = M.area && x.tipo === 'mon'; // dano em área ligado: tocar marca quem levou
+  const marcado = marca && M.area.has(x.uid);
   const conds = [...new Set([...x.cond, ...(vivo?.cond || [])])].map((k) => CONDICOES.find((c) => c.id === k)).filter(Boolean)
     .map((c) => `<button type="button" class="tag todas aviso" data-m="regra" data-id="${c.id}">${c.nome}</button>`).join('');
   return `
-    <li class="m-comb ${vez ? 'vez' : ''} ${fora(x) ? 'fora' : ''}" data-uid="${x.uid}">
+    <li class="m-comb ${vez ? 'vez' : ''} ${fora(x) ? 'fora' : ''} ${marcado ? 'marcado' : ''}" data-uid="${x.uid}">
       <input class="m-ini" type="number" inputmode="numeric" data-m-ini="${x.uid}" value="${x.ini}" placeholder="–" aria-label="Iniciativa de ${esc(x.nome)}">
-      <button type="button" class="m-info" data-m="painel" data-uid="${x.uid}">
-        <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${pontoCor(pj?.cor)}${esc(x.nome)}</b>${vez ? sinal('Na vez', 'sinal-vez') : ''}
+      <button type="button" class="m-info" data-m="${marca ? 'area-marcar' : 'painel'}" data-uid="${x.uid}" ${marca ? `aria-pressed="${marcado}"` : ''}>
+        <b>${vez ? '<span class="m-seta" aria-hidden="true">▶</span> ' : ''}${pontoCor(pj?.cor)}${esc(x.nome)}</b>${vez ? sinal('Na vez', 'sinal-vez') : ''}${marcado ? sinal('Marcado', 'sinal-marcado') : ''}
         <small>${info}${fora(x) ? ' · fora de combate' : ''}${x.oculto ? ' · escondido' : ''}</small>${marcaDeTroca(x.uid) ? `<small>${marcaDeTroca(x.uid)}</small>` : ''}${x.tipo === 'mon' && !fora(x) ? sinalPV(x.pv, x.pvMax) : ''}
       </button>
       <span class="m-abrir" aria-hidden="true">›</span>
@@ -42,18 +38,13 @@ function linhaComb(x, vez) {
     </li>`;
 }
 
-function abaCombate() {
-  const cb = M.camp.combate;
+/** Celular: a ordem de iniciativa, primeira parte da Mesa. No computador, a coluna dela está em mesa.js. */
+export function cartaoOrdem(vez) {
   const lista = ordenados();
-  const vez = cb.vez && combPorUid(cb.vez);
   const monsSemIni = lista.filter((x) => x.ini === '' && x.tipo === 'mon');
   const comAliado = monsSemIni.some((x) => x.aliado);
   return `
-    ${cartaoAgora()}
-    ${cartaoRecados()}
-    ${cartaoAcoes()}
-    ${cartaoFeito()}
-    ${lista.length ? `<section class="cartao">
+    <section class="cartao">
       <h2>Ordem de iniciativa <small>${lista.length}</small></h2>
       <ol class="m-ordem">${lista.map((x) => linhaComb(x, vez && x.uid === vez.uid)).join('')}</ol>
       ${vez && monsSemIni.length ? `<button type="button" class="link m-rolar" data-m="rolar-ini">${ic('dado')} Rolar no app a iniciativa ${comAliado ? 'de quem está' : monsSemIni.length === 1 ? 'do inimigo' : `dos ${monsSemIni.length} inimigos`} sem número</button>` : ''}
@@ -66,10 +57,7 @@ function abaCombate() {
         <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
         <button type="button" class="link perigo" data-m="encerrar">Encerrar combate</button>
       </div>
-    </section>` : ''}
-    ${cartaoRolagens()}
-    ${cartaoAoVivo()}
-    ${cartaoRoteiro()}`;
+    </section>`;
 }
 
 export function adicionarGrupo(silencio = false) {
@@ -157,8 +145,6 @@ function d20() {
   crypto.getRandomValues(v);
   return (v[0] % 20) + 1;
 }
-
-desenhos.combate = abaCombate;
 
 acao('add-grupo', () => { adicionarGrupo(); mudou(); });
 acao('rolar-ini', () => { rolarIniciativas(M.larga); mudou(); });

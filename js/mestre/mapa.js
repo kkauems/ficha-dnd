@@ -1,5 +1,5 @@
-// Mapa quadriculado na mesa do computador: barra de ferramentas, ajustes, bandeja de quem está fora e as ações.
-// Arrastar, medir e revelar com o mouse ficam em mapa-gestos.js; as regras e o desenho, em js/mapa/.
+// Mapa quadriculado na Mesa: barra de ferramentas, ajustes, bandeja de quem está fora e as ações.
+// Arrastar, medir e revelar com o mouse ou o dedo ficam em mapa-gestos.js; as regras e o desenho, em js/mapa/.
 
 import { confirmar } from '../interface.js';
 import { segmentado, botoesDeZoom } from '../nucleo/botoes.js';
@@ -11,7 +11,7 @@ import { mudou } from './dados.js';
 import { desfazivel } from './desfazer.js';
 import { soltarImagens } from './imagens.js';
 import { ordenados } from './entradas.js';
-import { carregarMonstros } from './folha.js';
+import { carregarMonstros, desenharFolha } from './folha.js';
 import { botaoArea } from './area.js';
 import { abrirCartaoDe } from '../ui/cartoes.js';
 import { linhaMapaAoVivo } from './cartao-sessao.js';
@@ -37,7 +37,7 @@ function vazio() {
   return `
     <section class="cartao mapa-cartao">
       <h2>Mapa</h2>
-      <p class="dica">Um quadriculado para pôr os personagens e os inimigos do combate. Cada quadrado vale 1,5 m. Com a imagem de um mapa seu, a névoa esconde o que o grupo ainda não viu.</p>
+      <p class="dica">Cada quadrado vale 1,5 m.</p>
       <div class="botoes">
         <button type="button" class="botao destaque" data-m="mapa-imagem">${est.ocupado ? 'Preparando a imagem…' : 'Usar uma imagem'}</button>
         <button type="button" class="botao" data-m="mapa-novo">Mapa em branco</button>
@@ -49,15 +49,17 @@ const FERRAMENTAS = [['mover', 'Mover'], ['medir', 'Medir'], ['desenhar', 'Desen
 const naNevoa = () => est.ferramenta === 'revelar' || est.ferramenta === 'cobrir';
 const ferramentaDe = (id, nome, ativa) => [`data-m="mapa-ferramenta" data-v="${id}"`, nome, ativa];
 
+const zoom = () => botoesDeZoom(['data-m="mapa-zoom" data-v="menos"', 'Afastar', est.zoom <= 1], ['data-m="mapa-zoom" data-v="mais"', 'Aproximar', est.zoom >= 5]);
+
 function barra(mapa) {
   return `
     <div class="mapa-barra">
       ${segmentado('Ferramenta', FERRAMENTAS.map(([id, nome]) => ferramentaDe(id, nome, !M.area && (id === 'nevoa' ? naNevoa() : est.ferramenta === id))))}
       ${botaoArea()}
       <div class="mapa-grupo mapa-fim">
-        <button type="button" class="botao pequeno" data-m="mapa-janela">Janela dos jogadores</button>
-        ${botoesDeZoom(['data-m="mapa-zoom" data-v="menos"', 'Afastar', est.zoom <= 1], ['data-m="mapa-zoom" data-v="mais"', 'Aproximar', est.zoom >= 5])}
-        <button type="button" class="botao pequeno" data-m="mapa-amplo" aria-pressed="${est.amplo}">Ampliar</button>
+        ${M.larga ? '<button type="button" class="botao pequeno" data-m="mapa-janela">Janela dos jogadores</button>' : '' /* é para a TV ou o monitor da mesa */}
+        ${M.larga ? zoom() : ''}
+        <button type="button" class="botao pequeno" data-m="mapa-amplo" aria-pressed="${est.amplo}">${est.amplo && !M.larga ? 'Reduzir' : 'Ampliar'}</button>
         <button type="button" class="botao pequeno" data-m="mapa-ajustes" aria-expanded="${est.ajustes}">Ajustes</button>
       </div>
     </div>
@@ -95,7 +97,7 @@ export function cartaoMapa(vez, sel) {
   const foraDoMapa = lista.filter((x) => !mapa.pecas[x.uid]);
   return `
     <section class="cartao mapa-cartao">
-      <h2>Mapa</h2>
+      <h2>Mapa${M.larga ? '' : ` <span class="mapa-grupo">${zoom()}</span>` /* no celular a barra já tem duas linhas */}</h2>
       ${barra(mapa)}
       ${linhaEnvio(linhaMapaAoVivo()) || linhaMapaAoVivo()}
       ${linhaAntesDoCombate()}
@@ -139,11 +141,10 @@ export function darZoom(novo, clienteX, clienteY) {
 }
 export const zoomAtual = () => est.zoom;
 
-/** Abre o cartão do mapa, se estiver recolhido, e leva a coluna do centro até ele. */
+/** Abre a parte Mapa da Mesa e o cartão dele, se estiver recolhido, e rola até ele. */
 export function mostrarMapa() {
-  // Na Mesa do computador o mapa é uma das partes do centro.
   sessionStorage.setItem('ficha-dnd:mesaParte', 'mapa');
-  if (M.larga) M.ctx.render();
+  M.ctx.render();
   const cartao = $('.mapa-cartao');
   if (!cartao) return;
   abrirCartaoDe(cartao.querySelector('h2'));
@@ -164,11 +165,12 @@ acao('mapa-por-todos', async () => {
   porTodos(mapaAtual(), ordenados(), ladoDe);
   mudou();
 });
-acao('mapa-tirar', (alvo, uid) => { delete mapaAtual().pecas[uid]; mudou(); });
+acao('mapa-tirar', (alvo, uid) => { delete mapaAtual().pecas[uid]; mudou(); desenharFolha(); });
 acao('mapa-lado', (alvo, uid) => {
   const [x, y] = mapaAtual().pecas[uid];
   colocar(mapaAtual(), uid, x, y, Number(alvo.dataset.v));
   mudou();
+  desenharFolha();
 });
 acao('mapa-nevoa', (alvo) => {
   const v = alvo.dataset.v;

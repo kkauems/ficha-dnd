@@ -10,11 +10,13 @@ import { $, esc } from '../nucleo/utilidades.js';
 const CHAVE = 'ficha-dnd:novidades-vistas';
 
 const dia = (v) => v.id.slice(0, 10);
+/** Ordem das versões: a 10ª do dia (`2026-12-27.10`) vem depois da 9ª. */
+export const compararVersoes = (a, b) => a.localeCompare(b, 'en', { numeric: true });
 
 /** O que mostrar sozinho: o que veio depois da última vista (sem ela, o último dia). Quem chega agora não vê nada. */
 export function novidadesNaoVistas(lista, visto, jaUsava) {
   if (!visto) return jaUsava ? lista.filter((v) => dia(v) === dia(lista[0])) : [];
-  return lista.filter((v) => v.id > visto);
+  return lista.filter((v) => compararVersoes(v.id, visto) > 0);
 }
 
 /** O conteúdo da janela, um bloco por dia. Exportado para os testes. */

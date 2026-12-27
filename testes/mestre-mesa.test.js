@@ -18,7 +18,7 @@ document.createElement = () => {
   });
 };
 
-const { M, acoes, desenhos } = await import('../js/mestre/estado.js');
+const { M, acoes, desenhos, quadros } = await import('../js/mestre/estado.js');
 const Mestre = await import('../js/mestre.js');
 const { normalizarCamp } = await import('../js/mestre/dados.js');
 const { ordenados, proximoTurno, rolarIniciativas } = await import('../js/mestre/combate.js');
@@ -208,6 +208,37 @@ test('a mesa do computador desenha o combate e só usa ações registradas', () 
     const html = desenhos.combate();
     assert.ok(html.includes('<b>12</b>/44') && html.includes('Envenenado'), 'quem está na sessão ao vivo mostra o PV');
   } finally { M.larga = false; M.area = null; M.aoVivo = null; }
+});
+
+test('no celular a Mesa tem as mesmas partes do computador, em sub-abas', () => {
+  M.monstros = [];
+  M.ctx = { render() {} };
+  M.larga = false;
+  M.aba = 'combate';
+  const abas = (html) => [...html.matchAll(/data-m="mesa-parte" data-id="(\w+)"[^>]*aria-selected="(\w+)"/g)].map(([, id, sim]) => (sim === 'true' ? `[${id}]` : id));
+  const antes = globalThis.sessionStorage; // o do apoio não guarda nada
+  globalThis.sessionStorage = globalThis.localStorage;
+  try {
+    M.camp = normalizarCamp({ pjs: [{ uid: 'p1', nome: 'Lia', perc: '14' }] });
+    assert.deepEqual(abas(desenhos.combate()), ['mapa', '[combatentes]', 'sessao'], 'sem combate não há iniciativa, e o grupo aparece');
+    M.camp = normalizarCamp({
+      pjs: [{ uid: 'p1', nome: 'Lia' }], sessoes: [{ uid: 's1', titulo: 'A emboscada', cenas: [{ t: 'Estrada' }], tesouros: '600 pc' }],
+      combate: { vez: 'g1', mapa: { col: 10, lin: 10, pecas: { g1: [1, 1, 1] } }, lista: [gob(1), { uid: 'c1', tipo: 'pj', ref: 'p1', nome: 'Lia', ini: 20, ordem: 3 }] },
+    });
+    for (const area of [null, new Set(['g1'])]) {
+      M.area = area;
+      const html = desenhos.combate();
+      assert.deepEqual(abas(html), ['[ordem]', 'mapa', 'combatentes', 'sessao']);
+      for (const texto of ['Ordem de iniciativa', 'mapa-quadro', 'mm-card', 'A emboscada', 'Estrada', '600 pc', 'id="m-nota"', 'data-m="proximo"']) assert.ok(html.includes(texto), texto);
+      for (const [, nome] of html.matchAll(/data-m="([^"]+)"/g)) assert.ok(acoes[nome], `ação ${nome}`);
+      assert.ok(!/undefined|NaN|\[object/.test(html));
+    }
+    // Deslizar passa pelas partes e, na última, deixa mudar de aba.
+    assert.equal(quadros.passarParte(-1), false);
+    assert.deepEqual([1, 1, 1, 1].map(quadros.passarParte), [true, true, true, false]);
+    assert.deepEqual(abas(desenhos.combate()), ['ordem', 'mapa', 'combatentes', '[sessao]']);
+    assert.match(quadros.combatente(M.camp.combate.lista[0]), /data-m="pv-aplicar"[\s\S]*Tirar do mapa/, 'a janela do celular tem a ficha inteira');
+  } finally { M.area = null; sessionStorage.removeItem('ficha-dnd:mesaParte'); globalThis.sessionStorage = antes; }
 });
 
 test('o cartão do alto da Mesa diz o momento e a próxima ação', async () => {
