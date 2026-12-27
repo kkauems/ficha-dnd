@@ -42,10 +42,14 @@ function barrar(ev) {
 }
 
 function conferir(ev) {
+  // Segurar um ataque abre o jeito de rolar, mesmo pelo nome dele, que aqui só mostra a descrição.
+  if (ev.type === 'pointerdown') {
+    if (ev.target.closest?.(`${COMANDO}, .mesa-ataque-nome`)) ev.stopImmediatePropagation();
+    return;
+  }
   const alvo = ev.target.closest?.(COMANDO);
   if (!alvo || alvo.matches(LIVRE) || alvo.matches(BUSCA)) return;
-  if (ev.type === 'pointerdown') ev.stopImmediatePropagation(); // segurar um ataque; a página continua rolando
-  else barrar(ev);
+  barrar(ev);
 }
 
 /** Liga a trava. Os ouvintes ficam na janela, na captura: respondem antes de qualquer outro do app. */

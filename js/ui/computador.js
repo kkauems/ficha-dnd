@@ -7,6 +7,7 @@ import { $, $$ } from '../nucleo/utilidades.js';
 import * as Mestre from '../mestre.js';
 import { ladoTestes, ladoEstado } from '../abas/lados.js';
 import { ordemSalva } from './ordem.js';
+import { dividir, cartoesAoLado } from './ao-lado.js';
 import { VAO, quantasColunas, montarColunas } from './colunas.js';
 
 const tela = (largura) => globalThis.matchMedia?.(`(min-width: ${largura}px)`) || { matches: false };
@@ -60,11 +61,14 @@ let colunasAtuais = 1;
 let lembranca = { chave: '', colunas: new Map() };
 quandoTrocarFicha(() => { lembranca = { chave: '', colunas: new Map() }; });
 
-const colunasDe = (painel) => (TELA.matches && painel ? quantasColunas(painel.clientWidth) : 1);
+// Onde se joga tudo fica à vista; nas outras páginas, um cartão por vez se a pessoa escolheu "Ao lado".
+const aoLado = () => TELA.matches && !['mesa', 'sessao'].includes(abaAtual) && cartoesAoLado('ficha');
+const colunasDe = (painel) => (TELA.matches && painel && !aoLado() ? quantasColunas(painel.clientWidth) : 1);
 
 /** Divide em colunas cada sequência de cartões. O que não é cartão (dicas, filtros) e o cartão .larga seguem na largura toda. */
 export function emColunas(painel) {
   colunasAtuais = colunasDe(painel);
+  dividir(painel, aoLado() ? { pagina: abaAtual } : null);
   $$(':scope > section.cartao', painel).forEach((sec, i) => { sec.dataset.pos = i; });
   if (colunasAtuais < 2) return;
   const chave = `${abaAtual}:${colunasAtuais}`;

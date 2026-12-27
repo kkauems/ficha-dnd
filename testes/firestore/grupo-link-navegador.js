@@ -39,6 +39,15 @@ roteiro('grupo-link', async ({ mestre, jogador, ok, foto, assert, APP }) => {
   await m.locator('#visor-app.pronto').waitFor();
   assert.equal(await m.frameLocator('#visor-app iframe').locator('#topo-pv').innerText(), '9/31');
   assert.equal((await lerPjs())[0].pvMax, '31');
+  // Fechar uma janela de dentro da ficha não pode fechar a ficha (o histórico do quadro é só dele).
+  const dentro = m.frameLocator('#visor-app iframe');
+  await dentro.locator('nav.abas [data-grupo="personagem"]').click();
+  await dentro.locator('#painel [data-acao="termo"]:visible').first().click();
+  await dentro.locator('dialog[open]').waitFor();
+  await m.keyboard.press('Escape');
+  await dentro.locator('dialog[open]').waitFor({ state: 'detached' });
+  await m.waitForTimeout(400);
+  assert.equal(await m.locator('#visor-app.pronto iframe').count(), 1);
   await m.click('#visor .fechar-x');
   ok('abrir de novo traz a versão de agora e atualiza os números do cartão');
 

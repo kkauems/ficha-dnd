@@ -34,7 +34,15 @@
     window.location.replace('about:blank');
     return;
   }
-  window.history.pushState = () => {}; // o "voltar" do aparelho é de quem abriu o quadro
+  // O "voltar" do aparelho é de quem abriu o quadro. As janelas daqui usam um histórico próprio, também na memória:
+  // no de verdade, fechar uma descrição voltaria uma página inteira e fecharia a ficha.
+  const passos = [];
+  Object.defineProperty(window.history, 'state', { get: () => passos.at(-1) ?? null });
+  window.history.pushState = (estado) => { passos.push(estado); };
+  window.history.back = () => setTimeout(() => {
+    passos.pop();
+    window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+  }, 0);
   window.FichaLeitura = true;
   document.documentElement.dataset.leitura = '';
 })();

@@ -69,6 +69,7 @@ button.mesa-num:active, .mt-atributo button:active, .mt-pericia:active, .mesa-at
 .mesa-barra span { transition: width 0.6s var(--curva), background-color 0.3s ease; }
 details::details-content { block-size: 0; overflow: clip; transition: block-size 0.25s var(--curva), content-visibility 0.25s allow-discrete; }
 details[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { details::details-content { transition: none; } }
 :root { interpolate-size: allow-keywords; }
 
 /* Alça das janelas de baixo: dá para puxar para fechar. */

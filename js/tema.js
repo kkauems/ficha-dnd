@@ -28,9 +28,11 @@
         avisos: t.avisos === true, // avisos esperam a pessoa fechar
         semConfirmacoes: t.semConfirmacoes === true, // some com os avisos de "feito"
         detalhes: t.detalhes === 'embaixo' ? 'embaixo' : 'lado', // no computador, onde os detalhes abrem
+        cartoes: t.cartoes === 'lado' ? 'lado' : 'lugar', // no computador, onde abrem os cartões da ficha
+        cartoesMestre: t.cartoesMestre === 'lugar' ? 'lugar' : 'lado', // e os do modo mestre
       };
     } catch {
-      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false, detalhes: 'lado' };
+      return { modo: 'escuro', cor: 'ouro', corMestre: 'ouro', ultima: '', letra: 'normal', sinais: false, avisos: false, semConfirmacoes: false, detalhes: 'lado', cartoes: 'lugar', cartoesMestre: 'lado' };
     }
   }
 

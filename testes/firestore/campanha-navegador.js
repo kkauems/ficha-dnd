@@ -8,6 +8,9 @@ const grupo = (m) => m.click('nav.abas [data-id="grupo"]');
 roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) => {
   const { p: m } = await mestre(campanha);
   await grupo(m);
+  // No computador os cartões ficam ao lado: o convite abre pelo título dele.
+  const verConvite = async () => { if (await m.locator('.mv.recolhido').count()) await m.locator('.mv > h2 .h2-titulo').click(); };
+  await verConvite();
   await m.click('.mv [data-acao="nuvem-entrar"]');
   await m.click('[data-m="convite-criar"]');
   const codigo = (await m.locator('.mv-codigo').innerText()).trim();
@@ -130,7 +133,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await bia.p.click('#cf-sim');
   await bia.p.getByText('não recebe mais a sua ficha').first().waitFor();
   assert.deepEqual(await admin(`salas/${sala}/fichas`), {});
-  if (!(await m.locator('details[data-chave="convite"]').isVisible())) await m.locator('.mv > h2 .h2-titulo').click(); // no computador, um cartão aberto por vez
+  await verConvite();
   if (!(await m.locator('details[data-chave="convite"]').evaluate((d) => d.open))) await m.click('details[data-chave="convite"] summary');
   await m.click('[data-m="convite-desligar"]');
   await m.click('#cf-sim');

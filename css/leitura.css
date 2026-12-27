@@ -15,6 +15,8 @@ dialog.folha#visor.no-app { height: 96dvh; max-height: 96dvh; }
 
 /* ---------- o app dentro do quadro ---------- */
 [data-leitura] :is(.aba[data-grupo="mais"], .organizar-pagina) { display: none; }
+/* "Editar ataque", "Editar item": só campos; o que há para ler já está acima deles no detalhe. */
+[data-leitura] .mais-campos:is([data-chave^="mais-ataque-"], [data-chave^="mais-item-"], [data-chave^="mais-magia-"], [data-chave^="mais-recurso-"], [data-chave^="mais-sua-"]) { display: none; }
 [data-leitura] [hidden] { display: none !important; }
 [data-leitura] :is(#topo-retrato, #topo-trocar) { pointer-events: none; }
 [data-leitura] :is(.topo-abrir, .topo-nome .seta) { display: none; }

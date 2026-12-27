@@ -30,18 +30,6 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   body.mestre-largo #painel > .m-lista { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; gap: var(--e-4); }
   body.mestre-largo #painel > .cartao { margin: 0; max-width: none; }
 
-  /* ---------- pilha à esquerda, o escolhido aberto à direita (js/mestre/dividido.js) ---------- */
-  body.mestre-largo:not(.mestre-mesa) #painel.dividido { grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); grid-auto-rows: max-content; row-gap: var(--e-3); }
-  body.mestre-largo #painel.dividido > *, body.mestre-largo:not(.mestre-mesa) #painel.dividido > :first-child { grid-column: 1; }
-  body.mestre-largo #painel.dividido > .m-lista { display: contents; }
-  body.mestre-largo #painel.dividido > .m-lista > * { grid-column: 1; margin: 0; }
-  body.mestre-largo #painel.dividido .m-aberto { grid-column: 2; grid-row: 1 / span var(--linhas, 99); position: sticky; top: calc(var(--topo-h, 70px) + var(--e-4)); align-self: start; max-height: calc(100dvh - var(--topo-h, 70px) - 2 * var(--e-4)); overflow-y: auto; overscroll-behavior: contain; margin: 0; }
-  body.mestre-largo #painel.dividido .m-aberto > h2 { cursor: default; }
-  body.mestre-largo #painel.dividido .m-aberto > h2::after { display: none; }
-  .m-marcador { border-color: var(--destaque); margin: 0; }
-  .m-marcador-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--destaque); }
-  .m-marcador-titulo small { color: var(--suave); font-size: var(--t-apoio); }
-
   /* ---------- fichas e opções: gaveta à direita, em vez de janela no meio ---------- */
   body.mestre-largo dialog.folha:is(#mestre-folha, #visor) { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(100% - 48px, 600px); border-radius: var(--r-folha) 0 0 var(--r-folha); }
   body.mestre-largo dialog.folha#visor { width: min(100% - 48px, 860px); }

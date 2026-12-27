@@ -12,7 +12,7 @@ import { prepararCartoes } from '../ui/cartoes.js';
 import { organizacao, salvar } from '../ui/organizacao.js';
 import { $, $$, esc, M, combPorUid, telaLarga, LARGA, desenhos, quadros, acao } from './estado.js';
 import { atualizar as lerFichas } from './convite.js';
-import { dividirMestre } from './dividido.js';
+import { dividir, cartoesAoLado } from '../ui/ao-lado.js';
 
 // Abas de baixo e as sub-abas de cada uma.
 const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], mais: [['campanha', 'Campanha'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido']] };
@@ -154,6 +154,12 @@ export function render(main) {
   devolverFoco();
   queueMicrotask(() => lerFichas()); // fichas dos jogadores chegam com qualquer aba aberta
   mostrarVez();
+}
+
+/** Títulos à esquerda e o cartão escolhido à direita, se for essa a escolha nos Ajustes. A Mesa tem colunas próprias. */
+export function dividirMestre(painel) {
+  const marcar = (d, sim) => { const uid = d.dataset.chave.split(':')[1]; if (sim) M.abertas.add(uid); else M.abertas.delete(uid); };
+  dividir(painel, M.larga && M.aba !== 'combate' && cartoesAoLado('mestre') ? { pagina: `m-${M.aba}`, marcar } : null);
 }
 
 function desenharOrdem() {
