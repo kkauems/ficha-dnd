@@ -152,11 +152,11 @@ async function aoEscolherArquivo(ev) {
     if (await importarSeTudo(arquivo)) return; // o backup de tudo (js/personagens/backup-tudo.js)
     if (await importarSePacote(arquivo)) return; // um pacote de conteúdo próprio, não uma ficha
     const ehPDF = /\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf';
-    let avisos = [];
     let nova;
     if (ehPDF) {
       toast('Lendo o PDF…', 'info', { essencial: true });
-      ({ ficha: nova, avisos } = await (await import('../importar/pdf.js')).importarPDF(arquivo));
+      ({ ficha: nova } = await (await import('../importar/pdf.js')).importarPDF(arquivo));
+      if (!nova) return; // desistiu na conferência
     } else nova = await importarJSON(arquivo);
     salvarAgora(ficha);
     if (!salvarAgora(nova)) throw new ErroApp(SEM_ESPACO);
@@ -164,7 +164,6 @@ async function aoEscolherArquivo(ev) {
     trocarPara(nova);
     irPara('ficha');
     toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada como personagem novo`, 'sucesso');
-    if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info', { essencial: true }), 1800);
   } catch (e) {
     avisarErro('importar', e);
   } finally {

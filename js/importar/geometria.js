@@ -22,7 +22,9 @@ export function juntarFragmentos(brutos) {
       const folga = o.x - fim;
       if (folga < -1 || folga > 9) continue;
       if (folga >= 0.8 && (ehNumero(o.t) || ehNumero(atual.t))) continue;
-      atual = { ...atual, t: atual.t + (folga < 0.8 ? '' : ' ') + o.t, w: o.x + o.w - atual.x };
+      // `corte`: onde a letra muda no meio da linha (o nome em negrito de uma característica, por exemplo).
+      const corte = atual.corte ?? (o.f && atual.f && o.f !== atual.f ? atual.t.length : undefined);
+      atual = { ...atual, t: atual.t + (folga < 0.8 ? '' : ' ') + o.t, w: o.x + o.w - atual.x, corte };
       usados.add(o);
     }
     usados.add(it);

@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extrairDeTexto } from '../js/importar/extrair-texto.js';
 import { extrairDeCampos } from '../js/importar/extrair-campos.js';
-import { montarFicha, lerClasses, idDaRaca } from '../js/importar/montar.js';
+import { montarFicha } from '../js/importar/montar.js';
+import { lerClasses, idDaRaca } from '../js/importar/identidade.js';
 
 const it = (p, t, x, y, w, h = 7) => ({ p, t, x, y, w, h });
 const rot = (t, x, y) => it(1, t, x, y, t.length * 4.2, 6.5);
@@ -88,7 +89,7 @@ test('ficha plana vira personagem novo com proficiências deduzidas dos valores'
   const bola = ficha.magia.lista.find((m) => m.srd === 'fireball');
   assert.ok(bola && bola.preparada && bola.classeUid === ficha.classes[0].uid);
   assert.ok(ficha.magia.lista.some((m) => m.nome === 'Magia Inventada' && !m.srd));
-  assert.ok(avisos.some((a) => /não estão na lista/.test(a)));
+  assert.ok(avisos.some((a) => /fora da lista do app.*Magia Inventada/.test(a)));
   assert.ok(ficha.id.length > 0);
 });
 

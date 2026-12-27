@@ -44,10 +44,10 @@ acao('lado', (alvo, uid) => {
   if (M.folha?.tipo === 'comb') desenharFolha();
 });
 
-/** Lê o arquivo e devolve a ficha e os avisos da leitura. */
+/** Lê o arquivo: { ficha } (null se a pessoa desistiu na conferência) ou { monstros }. */
 async function lerFicha(arquivo) {
   if (/\.pdf$/i.test(arquivo.name) || arquivo.type === 'application/pdf') return (await import('../importar/pdf.js')).importarPDF(arquivo, { aceitaMonstros: true });
-  return { ficha: await importarJSON(arquivo), avisos: [] };
+  return { ficha: await importarJSON(arquivo) };
 }
 
 /** Guarda a ficha como monstro próprio. Enviar de novo a de mesmo nome atualiza a que já existe. */
@@ -65,16 +65,16 @@ async function enviar(arquivo) {
   try {
     if (await importarSePacote(arquivo)) return;
     toast('Lendo a ficha…', 'info', { essencial: true });
-    const { ficha, avisos, monstros } = await lerFicha(arquivo);
+    const { ficha, monstros } = await lerFicha(arquivo);
     await carregarMonstros();
     if (monstros) return receberMonstros(monstros, folha);
+    if (!ficha) return;
     const { criatura: c, iniciativa } = guardarFicha(ficha);
     const dados = { srd: c.id, nome: c.nome, ca: String(c.ca), pv: c.pv, des: iniciativa, xp: 0 };
     if (folha.encontro) adicionarAoEncontro(folha.encontro, dados, folha.qtd);
     else adicionarMonstros(dados, folha.qtd, folha.lado === 'aliado');
     fecharFolha();
     mudou();
-    if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info', { essencial: true }), 1800);
   } catch (e) {
     avisarErro('importar', e);
   }

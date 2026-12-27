@@ -28,7 +28,7 @@ const TAMANHOS = [['Miúdo', /\b(mi[úu]d[oa]|tiny)\b/i], ['Pequeno', /\b(pequen
   ['Grande', /\b(grande|large)\b/i], ['Enorme', /\b(enorme|huge)\b/i], ['Imenso', /\b(imens[oa]|gargantuan)\b/i]];
 const TIPOS_EN = { aberration: 'aberração', beast: 'besta', celestial: 'celestial', construct: 'constructo', fiend: 'corruptor', dragon: 'dragão', elemental: 'elemental',
   fey: 'fada', giant: 'gigante', humanoid: 'humanoide', ooze: 'limo', monstrosity: 'monstruosidade', undead: 'morto-vivo', plant: 'planta' };
-const DANOS_EN = { acid: 'ácido', bludgeoning: 'contundente', slashing: 'cortante', lightning: 'elétrico', fire: 'fogo', force: 'força', cold: 'frio',
+export const DANOS_EN = { acid: 'ácido', bludgeoning: 'contundente', slashing: 'cortante', lightning: 'elétrico', fire: 'fogo', force: 'força', cold: 'frio',
   necrotic: 'necrótico', piercing: 'perfurante', psychic: 'psíquico', radiant: 'radiante', thunder: 'trovão', poison: 'veneno' };
 
 const tamanhoDe = (t) => TAMANHOS.find(([, re]) => re.test(t))?.[0] || '';
