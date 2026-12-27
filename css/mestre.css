@@ -33,7 +33,7 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-tabela-rolar { overflow-x: auto; margin: 0 calc(var(--e-1) * -1); }
 .m-tabela { width: 100%; border-collapse: collapse; font-size: var(--t-corpo-p); }
 .m-tabela th { text-align: left; font-size: var(--t-legenda); color: var(--suave); font-weight: 600; padding: var(--e-1); }
-.m-tabela td { padding: var(--e-2) var(--e-1); border-top: 1px solid var(--borda); vertical-align: top; }
+.m-tabela td { padding: var(--e-2) var(--e-1); border-top: 1px solid var(--borda); vertical-align: middle; }
 .m-tabela td:not(:first-child), .m-tabela th:not(:first-child) { text-align: center; width: 13%; }
 .m-tabela td small { display: block; color: var(--suave); font-size: var(--t-legenda); }
 .m-espaco { margin-top: var(--e-3); }
