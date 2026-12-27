@@ -39,18 +39,25 @@ function cartaoAparencia(dono = 'ficha') {
           <span aria-hidden="true">+</span>
         </label>
       </div>
-      ${dono === 'ficha' ? `<div class="so-computador">
-        <p class="dica abaixo" id="ap-detalhes">Detalhes abrem</p>
-        <div class="tags" role="group" aria-labelledby="ap-detalhes">
-          ${[['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) =>
-            `<button type="button" class="tag todas" data-acao="detalhes-onde" data-onde="${id}" aria-pressed="${t.detalhes === id}">${nome}</button>`).join('')}
-        </div>
-      </div>` : ''}
       <p class="dica abaixo">Dados</p>
       ${htmlEscolhaDados()}
       <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
+    </section>`;
+}
+
+/** Só no computador: no celular os detalhes sempre abrem no próprio cartão. */
+function cartaoDetalhes() {
+  const { detalhes } = window.FichaTema.ler();
+  return `
+    <section class="cartao so-computador">
+      <h2>Detalhes dos cartões</h2>
+      <p class="dica" id="aj-detalhes">Onde abrem os detalhes de magias, itens, ataques e outros cartões.</p>
+      <div class="tags" role="group" aria-labelledby="aj-detalhes">
+        ${[['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) =>
+          `<button type="button" class="tag todas" data-acao="detalhes-onde" data-onde="${id}" aria-pressed="${detalhes === id}">${nome}</button>`).join('')}
+      </div>
     </section>`;
 }
 
@@ -145,6 +152,7 @@ export function abaAjustes() {
     ${cartaoProprio()}
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
+    ${cartaoDetalhes()}
     ${cartaoLivros()}
     ${cartaoDescricaoMagias()}
     ${cartaoInstalar()}`;
