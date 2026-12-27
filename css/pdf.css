@@ -149,10 +149,11 @@
 .impressao.visor { display: block; width: 780px; }
 .visor-rolagem { overflow: auto; max-height: 62vh; margin-top: 10px; background: #8884; border-radius: 8px; padding: 8px; }
 .visor .im-pagina { margin-bottom: 10px; }
-.cp-nuvem { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--borda, #8884); }
+.cp-bloco { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--borda, #8884); }
 #compartilhar h3 { margin: 0 0 6px; font-size: 1rem; }
 #cp-link-nuvem { margin-bottom: var(--e-3); }
-.cp-nuvem .link { min-height: 44px; }
+#cp-nuvem .link { min-height: 44px; }
+#cp-nuvem > .marcador { margin: var(--e-3) 0; }
 .cp-desligar { display: block; margin: var(--e-2) auto 0; }
 .cp-outro + h3, .cp-desligar + h3 { margin-top: var(--e-4); }
 .cp-outro { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
