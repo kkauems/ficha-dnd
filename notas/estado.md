@@ -377,3 +377,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
 - Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).
+
+## Compartilhar num link só (27/12/2026)
+- A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
+- "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.

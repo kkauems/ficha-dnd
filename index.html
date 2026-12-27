@@ -450,15 +450,30 @@
         <h2 id="cp-titulo">Compartilhar ficha</h2>
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
-      <h3>Mandar uma cópia</h3>
-      <p class="dica">Quem abrir o link ou ler o QR code recebe uma cópia desta ficha como personagem novo. A ficha vai dentro do próprio link, sem passar por servidor. A foto não vai junto, e mudanças feitas depois não sincronizam.</p>
-      <label class="marcador"><input type="checkbox" id="cp-diario"><span>Incluir o diário de campanha</span></label>
-      <div id="cp-qr" class="cp-qr"></div>
-      <div class="botoes">
-        <button type="button" class="botao" data-acao="cp-copiar">Copiar link</button>
-        <button type="button" class="botao destaque" data-acao="cp-enviar" id="cp-enviar">Enviar…</button>
+      <h3>Link da ficha</h3>
+      <div id="cp-nuvem"></div>
+      <div id="cp-copia" hidden>
+        <p class="dica">Este link leva uma cópia da ficha: quem abrir recebe um personagem novo e pode editar. A foto não vai junto, e o que você mudar depois não chega lá.</p>
+        <label class="marcador"><input type="checkbox" id="cp-diario"><span>Incluir o diário de campanha</span></label>
+        <div id="cp-qr" class="cp-qr"></div>
+        <div class="botoes">
+          <button type="button" class="botao" data-acao="cp-copiar">Copiar link</button>
+          <button type="button" class="botao destaque" data-acao="cp-enviar" id="cp-enviar">Enviar…</button>
+        </div>
       </div>
-      <div id="cp-nuvem" class="cp-nuvem"></div>
+      <div class="cp-bloco">
+        <h3>Arquivo da ficha (JSON)</h3>
+        <p class="dica">Leva a ficha inteira, com foto e diário. Quem receber abre em Ajustes, “Importar ficha”.</p>
+        <button type="button" class="botao largo" data-acao="cp-arquivo" id="cp-arquivo">Enviar arquivo</button>
+      </div>
+      <div class="cp-bloco">
+        <h3>Link do aplicativo</h3>
+        <p class="dica">Convida alguém a usar o app. Não leva nenhuma ficha.</p>
+        <div class="botoes">
+          <button type="button" class="botao" data-acao="cp-app-copiar">Copiar link do app</button>
+          <button type="button" class="botao" data-acao="cp-app-enviar" id="cp-app-enviar">Enviar app…</button>
+        </div>
+      </div>
     </form>
   </dialog>
 
