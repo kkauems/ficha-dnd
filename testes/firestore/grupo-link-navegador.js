@@ -13,13 +13,15 @@ roteiro('grupo-link', async ({ mestre, jogador, ok, foto, assert, APP }) => {
   });
   const { p: m } = await mestre(campanha);
   await m.evaluate((t) => { location.hash = `#ver=${t}`; }, token);
+  await m.locator('#visor-paginas .pd-nome-v', { hasText: 'Lia Costa' }).first().waitFor();
+  await m.click('[data-acao="visor-vista"][data-vista="app"]');
   await m.locator('#visor-app.pronto').waitFor();
-  assert.equal(await m.frameLocator('#visor-app iframe').locator('#topo-nome').innerText(), 'Lia Costa');
+  assert.equal(await m.frameLocator('#visor-app iframe').locator('.vista h1').innerText(), 'Lia Costa');
   await foto(m, 'link-no-app');
   await m.click('[data-acao="visor-copia"]');
   const cartao = (nome) => m.locator('.m-pj').filter({ has: m.locator('summary', { hasText: nome }) });
-  await cartao('Lia Costa').locator('[data-m="ficha-abrir"]').waitFor();
-  ok('o link abre nas telas do app e entra no grupo');
+  await cartao('Lia Costa').locator('.previa .im-pagina').first().waitFor();
+  ok('o link abre em PDF e no app, entra no grupo e a ficha aparece no cartão');
 
   await cartao('Lia Costa').locator('[data-m-juntar]').selectOption('pLia');
   await m.click('#cf-sim');
@@ -35,14 +37,13 @@ roteiro('grupo-link', async ({ mestre, jogador, ok, foto, assert, APP }) => {
     Object.assign(ficha.pv, { atual: 9, max: 31 });
     await links.atualizar(t, fichaPublica(ficha));
   }, token);
-  await cartao('Lia Costa').locator('[data-m="ficha-abrir"]').click();
+  await cartao('Lia Costa').locator('[data-vista="app"]').click();
   await m.locator('#visor-app.pronto').waitFor();
-  assert.equal(await m.frameLocator('#visor-app iframe').locator('#topo-pv').innerText(), '9/31');
+  assert.equal(await m.frameLocator('#visor-app iframe').locator('.vis-num b').first().innerText(), '9/31');
   assert.equal((await lerPjs())[0].pvMax, '31');
   // Fechar uma janela de dentro da ficha não pode fechar a ficha (o histórico do quadro é só dele).
   const dentro = m.frameLocator('#visor-app iframe');
-  await dentro.locator('nav.abas [data-grupo="personagem"]').click();
-  await dentro.locator('#painel [data-acao="termo"]:visible').first().click();
+  await dentro.locator('.vista [data-acao="termo"]:visible').first().click();
   await dentro.locator('dialog[open]').waitFor();
   await m.keyboard.press('Escape');
   await dentro.locator('dialog[open]').waitFor({ state: 'detached' });
@@ -52,10 +53,10 @@ roteiro('grupo-link', async ({ mestre, jogador, ok, foto, assert, APP }) => {
   ok('abrir de novo traz a versão de agora e atualiza os números do cartão');
 
   await ana.p.evaluate(async (t) => (await import('./js/nuvem/firebase.js')).links.desligar(t), token);
-  await cartao('Lia Costa').locator('[data-m="ficha-abrir"]').click();
+  await cartao('Lia Costa').locator('[data-vista="app"]').click();
   await m.getByText('O link desta ficha foi desligado').first().waitFor();
   await m.locator('#visor-app.pronto').waitFor();
-  assert.equal(await m.frameLocator('#visor-app iframe').locator('#topo-pv').innerText(), '9/31');
+  assert.equal(await m.frameLocator('#visor-app iframe').locator('.vis-num b').first().innerText(), '9/31');
   await m.click('#visor .fechar-x');
   await cartao('Lia Costa').locator('[data-k="ca"]').waitFor();
   assert.equal((await lerPjs())[0].notas, 'segredo do mestre');

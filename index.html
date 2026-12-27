@@ -171,8 +171,11 @@
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <p class="dica" id="visor-info"></p>
-      <div class="botoes" id="visor-topo"><button type="button" class="botao" data-acao="visor-zoom">Ampliar</button><button type="button" class="botao destaque" data-acao="visor-copia">Salvar uma cópia</button></div>
-      <div class="botoes" id="visor-baixar" hidden><button type="button" class="botao" data-acao="visor-pdf">Baixar PDF</button><button type="button" class="botao" data-acao="visor-arquivo">Baixar arquivo</button></div>
+      <div id="visor-vista"></div>
+      <div class="botoes visor-botoes">
+        <div class="botoes" id="visor-topo"><button type="button" class="botao" data-acao="visor-zoom">Ampliar</button><button type="button" class="botao destaque" data-acao="visor-copia">Salvar uma cópia</button></div>
+        <div class="botoes" id="visor-baixar" hidden><button type="button" class="botao" data-acao="visor-pdf">Baixar PDF</button><button type="button" class="botao" data-acao="visor-arquivo">Baixar arquivo</button></div>
+      </div>
       <div id="visor-app" class="visor-app" hidden></div>
       <div class="visor-rolagem"><div id="visor-paginas" class="impressao visor"></div></div>
     </form>

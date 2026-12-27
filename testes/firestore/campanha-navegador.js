@@ -44,15 +44,14 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await foto(m, 'fichas-mestre');
   await abrirCartao('Lia');
   await foto(m, 'cartao-ligado');
-  await cartao('Lia').locator('[data-m="ficha-abrir"]').click();
+  await cartao('Lia').locator('.previa .im-pagina').first().waitFor(); // a ficha em PDF no próprio cartão
+  await cartao('Lia').locator('[data-vista="app"]').click();
   await m.locator('#visor-app.pronto').waitFor();
   const dentro = m.frameLocator('#visor-app iframe');
   assert.equal(await m.innerText('#visor-titulo'), 'Ficha de Lia');
-  assert.equal(await dentro.locator('#topo-nome').innerText(), 'Lia');
-  assert.equal(await dentro.locator('#topo-pv').innerText(), '20/20');
-  assert.equal(await dentro.locator('[data-acao="dano"]').isVisible(), false);
-  await dentro.locator('nav.abas [data-grupo="personagem"]').click();
-  assert.ok(await dentro.locator('[data-campo="nome"]').first().evaluate((el) => el.readOnly));
+  assert.equal(await dentro.locator('.vista h1').innerText(), 'Lia');
+  assert.equal(await dentro.locator('.vis-num b').first().innerText(), '20/20');
+  assert.equal(await dentro.locator(':is(input, select, textarea, nav.abas, .topo):visible').count(), 0);
   await foto(m, 'ficha-no-app');
   assert.equal(await m.locator('[data-acao="visor-copia"]').isVisible(), false);
   await m.locator('#visor .fechar-x').click();
@@ -114,7 +113,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await abrirCartao('Lia');
   await cartao('Lia').locator('[data-m="ficha-soltar"]').click();
   await m.click('#cf-sim');
-  await cartao('Lia').locator('[data-m="ficha-abrir"]').waitFor({ state: 'detached' });
+  await cartao('Lia').locator('.previa').waitFor({ state: 'detached' });
   await abaMesa(ana.p);
   await ana.p.fill('#pv-qtd', '1'); await ana.p.click('[data-acao="cura"]');
   await ana.p.waitForTimeout(700);

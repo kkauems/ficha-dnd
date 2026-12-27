@@ -424,7 +424,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 
 ## Fichas e personagens do Grupo num cartão só (27/12/2026)
 - O cartão do Grupo junta a ficha (campanha, link `#ver=` ou cópia) e as notas do mestre; ficha que chega sem cartão de mesmo nome cria um, e "Juntar com" une ao que já existia. O cartão "Convite dos jogadores" ficou só com o convite.
-- "Abrir ficha" mostra o app inteiro do jogador num iframe só para ler. Quem abre um link fora do modo mestre continua vendo as páginas do PDF. Sem mudança no firestore.rules.
+- Com a ficha ligada, o cartão mostra as páginas do PDF ali mesmo (js/mestre/previa-ficha.js). "Ver no app" abre o modo de visualização (js/leitura/vista.js), uma página só de leitura num iframe; não são as telas do app. No visor, "PDF | No app" troca entre os dois. Quem abre um link fora do modo mestre continua vendo só as páginas do PDF. Sem mudança no firestore.rules.
 - Cartão que veio por link relê a ficha a cada 5 min com a aba Grupo aberta (`pj.link`). A cópia para ler sem internet fica só no aparelho.
 - Testes: testes/grupo-fichas.test.js e testes/firestore/campanha-navegador.js. Falta conferir com conta de verdade.
 

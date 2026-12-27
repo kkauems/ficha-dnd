@@ -27,7 +27,8 @@ export const PAGINAS = {
   ]],
   grupo: ['Party', 'The players’ characters.', [
     ['Characters', 'One card per character, with the player’s sheet and your notes. Without a sheet, you fill in the numbers.'],
-    ['Open sheet', 'Shows the whole sheet as in the player’s app, read-only.'],
+    ['Sheet as PDF', 'Shows in the open card. Swipe through the pages; tap it to enlarge.'],
+    ['View in the app', 'Shows the whole sheet on a read-only page. Tap an underlined name to read its description.'],
     ['Player invite', 'Invite once and each sheet updates here whenever it is saved.'],
   ]],
   mundo: ['World', 'What exists in the campaign.', [

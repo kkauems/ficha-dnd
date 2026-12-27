@@ -1,70 +1,47 @@
-// Trava da ficha aberta só para ler (js/leitura/preparar.js). Dá para trocar de página, abrir e recolher cartões,
-// filtrar e ler descrições; o que muda a ficha ou rola dados não age. Botão que só servia para isso some, e o que
-// também informa (o bônus de uma perícia, o dano de um ataque) vira texto.
+// Ficha aberta só para ler (js/leitura/preparar.js): liga o modo de visualização (vista.js) no lugar das telas do
+// app, e a trava. A página já não tem campos nem botões de jogar; a trava cobre as janelas de descrição, que são as
+// do app, e garante que nada além de LIVRES aja.
+import { definirDesenho, definirNavegacao } from '../nucleo/estado.js';
 import { $$ } from '../nucleo/utilidades.js';
+import { desenharVista } from './vista.js';
 
-/** Ações que só mostram coisas. Ação nova que não muda a ficha entra aqui; fora da lista, não age. */
-export const LIVRES = ['info-magia', 'info-srd', 'info-hab', 'info-item', 'info-carac', 'info-ataque', 'regra-condicao', 'termo', 'recolher-nivel', 'filtrar', 'filtrar-hab', 'mostrar-ocultas', 'ir-mesa'];
-const LIVRE = [...LIVRES.map((a) => `[data-acao="${a}"]`), '[data-aba]', '[data-grupo]', '[data-fechar]', '.fechar-x', '.ver-mais', '#chip-pv', '#chip-ca'].join(',');
-const COMANDO = 'button, [data-acao], [data-calc], [data-m], [data-pers], label, input, select, textarea';
-const CAMPO = 'input, select, textarea';
-const BUSCA = 'input[type="search"]';
+/** Ações que só mostram coisas. Ação nova na visualização entra aqui; fora da lista, não age. */
+export const LIVRES = ['vis-ir', 'info-magia', 'info-srd', 'regra-condicao', 'termo'];
+const LIVRE = [...LIVRES.map((a) => `[data-acao="${a}"]`), '[data-fechar]', '.fechar-x'].join(',');
+const CONTROLE = 'button, input, select, textarea';
+const COMANDO = `${CONTROLE}, [data-acao], [data-calc], [data-m], [data-pers], label`;
 
-function travarCampo(el) {
-  if (el.matches(BUSCA)) return;
-  if (!el.dataset.campo && el.matches('input:not([type="checkbox"])') && !el.value) { el.hidden = true; return; } // de digitar e aplicar (dano, cura)
-  if (el.matches('select, [type="checkbox"], [type="radio"], [type="range"], [type="file"]')) el.disabled = true;
-  else el.readOnly = true;
-  el.tabIndex = -1;
-  el.removeAttribute('placeholder');
-}
-
-function travarBotao(el) {
-  if (el.matches(LIVRE)) return;
-  // Sem texto dentro (um dado, uma lupa) o botão não informa nada.
-  if (el.matches('.icone, .botao, .link, .fab-dados, .tag:not([aria-pressed="true"])') || !el.textContent.trim()) { el.hidden = true; return; }
-  el.classList.add('so-texto');
-  el.tabIndex = -1;
-  el.setAttribute('aria-disabled', 'true');
-}
-
-function travar(raiz) {
-  for (const el of $$(CAMPO, raiz)) travarCampo(el);
-  for (const el of $$('button', raiz)) travarBotao(el);
-  for (const el of $$('[data-calc][role="button"]', raiz)) { el.removeAttribute('role'); el.removeAttribute('tabindex'); }
-  // Fileira em que não sobrou botão nenhum não deixa o espaço dela.
-  for (const el of $$('.botoes', raiz)) el.hidden = !el.querySelector(':scope > :not([hidden])');
-}
+const travar = (raiz) => { for (const el of $$(CONTROLE, raiz)) if (!el.matches(LIVRE)) el.hidden = true; };
+const naJanela = () => document.querySelector('dialog[open]');
 
 function barrar(ev) {
   ev.preventDefault();
   ev.stopImmediatePropagation();
 }
 
-function conferir(ev) {
-  // Segurar um ataque abre o jeito de rolar, mesmo pelo nome dele, que aqui só mostra a descrição.
-  if (ev.type === 'pointerdown') {
-    if (ev.target.closest?.(`${COMANDO}, .mesa-ataque-nome`)) ev.stopImmediatePropagation();
-    return;
-  }
-  const alvo = ev.target.closest?.(COMANDO);
-  if (!alvo || alvo.matches(LIVRE) || alvo.matches(BUSCA)) return;
-  barrar(ev);
-}
-
-/** Liga a trava. Os ouvintes ficam na janela, na captura: respondem antes de qualquer outro do app. */
+/** Liga a visualização e a trava. Os ouvintes ficam na janela, na captura: respondem antes de qualquer outro do app. */
 export function ligarLeitura() {
-  for (const tipo of ['click', 'pointerdown', 'contextmenu']) window.addEventListener(tipo, conferir, true);
-  for (const tipo of ['input', 'change', 'paste', 'drop']) window.addEventListener(tipo, (ev) => { if (!ev.target.matches?.(BUSCA)) barrar(ev); }, true);
+  definirDesenho(desenharVista);
+  definirNavegacao(() => {});
+  window.addEventListener('click', (ev) => {
+    const alvo = ev.target.closest?.(COMANDO);
+    if (alvo && !alvo.matches(LIVRE)) barrar(ev);
+  }, true);
+  for (const tipo of ['input', 'change', 'paste', 'drop']) window.addEventListener(tipo, barrar, true);
+  // Fora das janelas, os gestos e os atalhos do app não valem. A página continua rolando.
+  for (const tipo of ['pointerdown', 'touchstart']) {
+    window.addEventListener(tipo, (ev) => { if (!naJanela()) ev.stopImmediatePropagation(); }, { capture: true, passive: true });
+  }
   window.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-    window.frameElement?.dispatchEvent(new CustomEvent('leitura-fechar'));
-  });
-  new MutationObserver(() => travar(document.body)).observe(document.body, { childList: true, subtree: true });
+    if (naJanela()) return;
+    ev.stopImmediatePropagation();
+    if (ev.key === 'Escape') window.frameElement?.dispatchEvent(new CustomEvent('leitura-fechar'));
+  }, true);
+  for (const janela of $$('dialog')) {
+    travar(janela);
+    new MutationObserver(() => travar(janela)).observe(janela, { childList: true, subtree: true });
+  }
 }
 
-/** A primeira página já está desenhada: quem abriu o quadro pode mostrá-lo. */
-export function leituraPronta() {
-  travar(document.body);
-  window.frameElement?.dispatchEvent(new CustomEvent('leitura-pronta'));
-}
+/** A página já está desenhada: quem abriu o quadro pode mostrá-lo. */
+export const leituraPronta = () => window.frameElement?.dispatchEvent(new CustomEvent('leitura-pronta'));
