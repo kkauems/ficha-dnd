@@ -17,7 +17,7 @@
 
 /* ---------- jogador: ordem de iniciativa e grupo ---------- */
 .sv-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
-.sv-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-1) var(--e-3); min-height: 48px; padding: var(--e-2) var(--e-3); border: 1px solid var(--borda); border-left: 3px solid var(--info); border-radius: var(--r-l); background: var(--cartao-2); }
+.sv-linha { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-1) var(--e-3); min-height: var(--h-botao); padding: var(--e-2) var(--e-3); border: 1px solid var(--borda); border-left: 3px solid var(--info); border-radius: var(--r-l); background: var(--cartao-2); }
 .sv-linha.mon { border-left-color: var(--perigo); }
 .sv-linha.aliado { border-left-color: var(--info); }
 .sv-linha.vez { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 12%, var(--cartao-2)); }
@@ -35,7 +35,7 @@
 
 /* ---------- rolagens: lista do jogador e do mestre, e "Quem vê" ---------- */
 .sv-rolagens { list-style: none; margin: 0; padding: 0; }
-.sv-rolagens li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); min-height: 48px; padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
+.sv-rolagens li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-3); min-height: var(--h-botao); padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
 .sv-rolagens li:first-child { border-top: 0; }
 .sv-rolou { min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
 .sv-rolou small, .sv-saiu small { color: var(--suave); font-size: var(--t-apoio); }
@@ -58,13 +58,13 @@
 .mv-pedido-topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); }
 .mv-pedido-topo small { color: var(--suave); font-size: var(--t-apoio); }
 .mv-pedido ul { list-style: none; margin: 0 0 var(--e-1); padding: 0 0 0 var(--e-3); border-left: 3px solid var(--borda); }
-.mv-pedido ul li { display: flex; justify-content: space-between; gap: var(--e-3); min-height: 0; padding: 2px 0; border: 0; color: var(--suave); }
+.mv-pedido ul li { display: flex; justify-content: space-between; gap: var(--e-3); min-height: 0; padding: var(--e-0) 0; border: 0; color: var(--suave); }
 .mv-pedido ul b { color: var(--texto); font-family: var(--fonte-livro); font-size: var(--t-sub); font-variant-numeric: lining-nums tabular-nums; }
 .mv-pedido .passou span:last-child { color: var(--sucesso); }
 .mv-pedido .falhou span:last-child { color: var(--perigo); }
 #mv-rolagens > .botoes { margin: 0 0 var(--e-2); }
 .mv-quanto { list-style: none; margin-bottom: 0; padding: 0; }
-.mv-quanto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); min-height: 48px; padding: var(--e-1) 0; border-top: 1px solid var(--borda); }
+.mv-quanto li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-1) var(--e-3); min-height: var(--h-botao); padding: var(--e-1) 0; border-top: 1px solid var(--borda); }
 
 /* ---------- entregas (mestre) e cartas e pistas ---------- */
 .mv-moedas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--e-2); margin-bottom: var(--e-2); }
@@ -73,7 +73,7 @@
 .mv-previa img { display: block; max-width: 100%; max-height: 30vh; margin: var(--e-2) auto; border-radius: var(--r-l); }
 .sv-pistas { list-style: none; margin: 0; padding: 0; }
 .sv-pistas li + li { border-top: 1px solid var(--borda); }
-.sv-pista { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.sv-pista { width: 100%; min-height: var(--h-botao); display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); padding: var(--e-2) 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
 .sv-pista span { min-width: 0; overflow-wrap: anywhere; }
 .sv-pista small { color: var(--suave); font-size: var(--t-apoio); }
 .pista-rolagem { flex: 1; min-height: 0; overflow: auto; }
@@ -84,7 +84,7 @@
 
 /* ---------- aviso de turno: faixa grande no alto, por cima de tudo ---------- */
 .sv-aviso { position: fixed; z-index: 40; inset: calc(env(safe-area-inset-top) + var(--e-3)) var(--e-3) auto; width: auto; max-width: 520px; margin: 0 auto; padding: 0; border: 0; background: none; overflow: visible; }
-.sv-aviso button { width: 100%; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--e-3) var(--e-4); border: 0; border-radius: var(--r-xl); background: var(--destaque); color: var(--sobre-destaque); font: inherit; box-shadow: var(--sombra-fab); cursor: pointer; animation: chamar-turno 1.1s ease-in-out 4; }
+.sv-aviso button { width: 100%; min-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--e-0); padding: var(--e-3) var(--e-4); border: 0; border-radius: var(--r-xl); background: var(--destaque); color: var(--sobre-destaque); font: inherit; box-shadow: var(--sombra-fab); cursor: pointer; animation: chamar-turno 1.1s ease-in-out 4; }
 .sv-aviso b { font-family: var(--fonte-livro); font-size: var(--t-numero-m); line-height: 1.15; }
 .sv-aviso small { font-size: var(--t-apoio); }
 @keyframes chamar-turno { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--destaque) 35%, transparent); } }
@@ -99,7 +99,7 @@
 .sv-mapa-barra [aria-pressed="true"] { border-color: var(--texto); box-shadow: 0 0 0 1px var(--texto); }
 
 /* ---------- jogador: faixa da vez, nas outras abas ---------- */
-.sv-faixa { position: fixed; z-index: 9; left: 14px; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 14px); max-width: calc(100vw - 96px); min-height: 48px; padding: 4px var(--e-4); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao-2); color: var(--texto); font: inherit; text-align: left; box-shadow: var(--sombra-fab); cursor: pointer; }
+.sv-faixa { position: fixed; z-index: 9; left: 14px; bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 14px); max-width: calc(100vw - 96px); min-height: var(--h-botao); padding: var(--e-1) var(--e-4); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao-2); color: var(--texto); font: inherit; text-align: left; box-shadow: var(--sombra-fab); cursor: pointer; }
 .sv-faixa[hidden] { display: none; }
 .sv-faixa small { color: var(--suave); font-size: var(--t-legenda); line-height: 1.2; }
 .sv-faixa b { max-width: 100%; font-family: var(--fonte-livro); font-size: var(--t-sub); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -110,7 +110,7 @@
 @media (min-width: 1024px) { .sv-faixa { z-index: 21; left: auto; bottom: auto; top: 11px; right: calc(var(--topo-busca, 260px) + 188px); max-width: 260px; box-shadow: none; } }
 
 /* ---------- mestre: cartão da sessão ---------- */
-.mv details > summary { min-height: 44px; display: flex; align-items: center; color: var(--link); cursor: pointer; }
+.mv details > summary { min-height: var(--h-toque); display: flex; align-items: center; color: var(--link); cursor: pointer; }
 .mv-codigo { margin: 0 0 var(--e-3); padding: var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); text-align: center; font-family: var(--fonte-livro); font-size: var(--t-numero-g); font-weight: 700; line-height: 1.2; letter-spacing: .24em; text-indent: .24em; user-select: all; }
 .mv-lista { list-style: none; margin: var(--e-3) 0; padding: 0; }
 .mv-pessoa { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--e-2); padding: var(--e-2) 0; border-top: 1px solid var(--borda); }
@@ -119,7 +119,7 @@
 .sv-aberta { border-color: var(--destaque); }
 .sv-aberta .dica { margin-top: 0; }
 .sv-campanha { display: flex; flex-direction: column; gap: var(--e-2); padding: var(--e-3) 0; border-top: 1px solid var(--borda); }
-.mv-quem { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.mv-quem { min-width: 0; display: flex; flex-direction: column; gap: var(--e-0); overflow-wrap: anywhere; }
 .mv-quem small { color: var(--suave); font-size: var(--t-apoio); font-variant-numeric: lining-nums tabular-nums; }
 .mv-quem small b, .m-info b { color: var(--texto); }
 .mv-quem small b.meio, .m-info b.meio { color: var(--aviso); }
@@ -184,5 +184,5 @@ p.m-info { display: block; }
 .sv-recados small { color: var(--suave); font-size: var(--t-apoio); }
 .mv-recados { border-color: var(--destaque); }
 .mv-recados ul { list-style: none; margin: 0; padding: 0; }
-.mv-recados summary { min-height: 48px; display: flex; align-items: center; color: var(--link); cursor: pointer; }
+.mv-recados summary { min-height: var(--h-botao); display: flex; align-items: center; color: var(--link); cursor: pointer; }
 .mv-recados .botoes { margin-top: var(--e-2); }

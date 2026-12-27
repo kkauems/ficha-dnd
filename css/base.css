@@ -64,8 +64,14 @@
   --t-numero-g: calc(40px * var(--letra-numero));
   --t-placar: calc(56px * var(--letra-numero));
 
-  /* Espaço (múltiplos de 4) */
-  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px;
+  /* Espaço (múltiplos de 4; --e-0 só entre um nome e a linha de apoio dele) */
+  --e-0: 2px; --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 24px; --e-6: 32px;
+
+  /* Alturas mínimas do que se toca */
+  --h-mini: 36px;    /* só com mouse: link e linha apertada das colunas */
+  --h-toque: 44px;   /* campo, botão pequeno, botão de ícone, opção do segmentado */
+  --h-botao: 48px;   /* botão comum */
+  --h-linha: 56px;   /* linha de lista */
 
   /* Cantos: quanto maior a peça, mais redondo. */
   --r-s: 8px;        /* chips pequenos, barras */
@@ -123,7 +129,7 @@ body {
   color: var(--texto);
   font: 400 var(--t-corpo)/1.45 var(--fonte-ui);
   font-variant-numeric: lining-nums;
-  padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 16px);
+  padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom) + var(--e-4));
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: contain;
 }

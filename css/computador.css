@@ -53,7 +53,7 @@
   body { padding-bottom: 88px; } /* o fim da página passa do aviso que estiver aberto */
   .abas, body.modo-mestre .abas {
     top: var(--topo-h, 70px); right: auto; width: var(--trilho);
-    display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-3) 6px;
+    display: flex; flex-direction: column; gap: var(--e-1); padding: var(--e-3) var(--e-2);
     border-top: 0; border-right: 1px solid var(--borda); overflow-y: auto; scrollbar-width: none;
   }
   .aba { flex: none; height: 66px; border-radius: var(--r-l); }
@@ -77,15 +77,13 @@
   section.recolhivel.ao-lado > h2::after { display: none; }
   /* Títulos: o escolhido tem o mesmo contorno da linha de lista aberta. */
   .dividido .cartao.no-lado { border-color: var(--texto); }
-  .no-lado > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
+  .no-lado > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-0) var(--e-2); font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
   .no-lado > div > .h2-titulo { flex: 1 1 130px; }
-  .no-lado small, #painel.dividido :is(.m-reg, .m-sessao) > details > summary small { color: var(--suave); font: 400 var(--t-apoio)/1.35 var(--fonte-ui); }
+  .no-lado small { color: var(--suave); font: 400 var(--t-apoio)/1.35 var(--fonte-ui); }
   .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > :not(details), .dividido .ao-lado > .m-resumo, .dividido .recolhido > h2 > .link { display: none; }
-  .dividido :is(.m-reg, .m-sessao) > details > summary { position: relative; font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
   .dividido :is(.m-reg, .m-sessao) > details::details-content { transition: none; } /* trocar não encolhe o de antes */
-  :is(.no-lado, .dividido summary) b { font-weight: inherit; }
-  .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > details > summary { padding-right: 26px; }
-  .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > details > summary::after { content: ""; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border: solid var(--suave); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+  .no-lado b { font-weight: inherit; }
+  section.cartao.ao-lado > details > summary::after { display: none; }
 
   /* ---------- painel lateral (js/ui/lateral.js): o que se abre num cartão ---------- */
   /* Uma coluna como as outras: mesma largura, mesmo recuo de 16 px, só o cartão aparece. */

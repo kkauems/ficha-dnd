@@ -20,7 +20,7 @@ body.modo-mestre { --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
 /* grade de cartões */
 .mm-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: var(--e-3); }
 .mm-grade + h2 { margin-top: var(--e-5); }
-.mm-card { all: unset; box-sizing: border-box; position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--e-3) var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-l); background: color-mix(in srgb, var(--mm-inimigo) 7%, var(--cartao-2)); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.mm-card { all: unset; box-sizing: border-box; position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--e-1); padding: var(--e-3) var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-l); background: color-mix(in srgb, var(--mm-inimigo) 7%, var(--cartao-2)); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
 .mm-card.pj { background: color-mix(in srgb, var(--cor-pj, var(--mm-pj)) 9%, var(--cartao-2)); }
 .mm-card:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
 .mm-card.sel { box-shadow: 0 0 0 2px color-mix(in srgb, var(--texto) 55%, transparent); }
@@ -33,14 +33,14 @@ body.modo-mestre { --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
 .mm-retrato.pj { border-color: var(--cor-pj, var(--mm-pj)); }
 .mm-card.vez .mm-retrato { border-color: var(--destaque); }
 .mm-retrato img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.mm-retrato small { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; border-radius: var(--r-pilula); background: var(--cartao); border: 1px solid var(--mm-inimigo); font: 700 var(--t-legenda)/1 var(--fonte-ui); font-variant-numeric: lining-nums; }
+.mm-retrato small { position: absolute; right: -6px; bottom: -4px; min-width: 22px; height: 22px; padding: 0 var(--e-1); box-sizing: border-box; display: grid; place-items: center; border-radius: var(--r-pilula); background: var(--cartao); border: 1px solid var(--mm-inimigo); font: 700 var(--t-legenda)/1 var(--fonte-ui); font-variant-numeric: lining-nums; }
 .mm-ini, .mm-ca { position: absolute; top: 8px; font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
 .mm-ini { left: 8px; min-width: 26px; height: 26px; box-sizing: border-box; display: grid; place-items: center; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-s); font-size: var(--t-corpo-p); }
 .mm-ca { right: 6px; width: 32px; height: 32px; display: grid; place-items: center; font-size: var(--t-corpo-p); }
 .mm-ca svg { position: absolute; inset: 0; width: 32px; height: 32px; fill: var(--fundo); stroke: var(--borda); stroke-width: 1.4; }
 .mm-ca { isolation: isolate; }
 .mm-ca svg { z-index: -1; }
-.mm-nome { max-width: 100%; margin-top: 2px; line-height: 1.2; overflow-wrap: anywhere; }
+.mm-nome { max-width: 100%; margin-top: var(--e-0); line-height: 1.2; overflow-wrap: anywhere; }
 .mm-sub { color: var(--suave); font-size: var(--t-apoio); line-height: 1.25; }
 .mm-vida { color: var(--suave); font: 500 var(--t-corpo)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
 .mm-vida b { font-size: var(--t-titulo); color: var(--texto); }
@@ -49,7 +49,7 @@ body.modo-mestre { --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
 .mm-barra { width: 100%; height: 6px; overflow: hidden; border-radius: var(--r-pilula); background: var(--fundo); }
 .mm-barra i { display: block; height: 100%; border-radius: inherit; background: var(--sucesso); transition: width .25s; }
 .mm-barra.meio i { background: var(--aviso); }
-.mm-conds { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 2px; }
+.mm-conds { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--e-1); margin-top: var(--e-0); }
 
 /* dano em área */
 .mm h2 [data-m="area-alternar"][aria-pressed="true"] { border-color: var(--perigo); color: var(--perigo); }
@@ -60,28 +60,29 @@ body.modo-mestre { --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
 /* sessão e notas */
 .mm-dupla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); align-items: start; }
 .mm-notas { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
-.mm-encontros, .mm-lista-notas { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.mm-encontros, .mm-lista-notas { list-style: none; margin: var(--e-2) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-0); }
 .mm-encontros { gap: var(--e-2); margin: 0; }
 .mm-encontros li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
 .mm-encontros small { display: block; color: var(--suave); font-size: var(--t-apoio); line-height: 1.3; }
 .mm-encontros .botao { flex: none; }
 #m-nota { width: 100%; text-align: left; }
-.mm-lista-notas { gap: 6px; line-height: 1.35; }
-.mm-lista-notas small { color: var(--suave); margin-right: 4px; font-variant-numeric: lining-nums tabular-nums; }
+.mm-lista-notas { gap: var(--e-2); line-height: 1.35; }
+.mm-lista-notas small { color: var(--suave); margin-right: var(--e-1); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ficha do combatente */
 .mm-ficha-topo { display: flex; align-items: center; gap: var(--e-3); margin-bottom: var(--e-3); }
 .mm-ficha-topo h2 { margin: 0; }
-.mm-ficha-topo .dica { margin: 2px 0 0; }
+.mm-ficha-topo .dica { margin: var(--e-0) 0 0; }
 .mm-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-2); }
-.mm-num { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--e-2) 4px; background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-l); }
+.botao + .mm-nums { margin-top: var(--e-3); }
+.mm-num { display: flex; flex-direction: column; align-items: center; gap: var(--e-0); padding: var(--e-2) var(--e-1); background: var(--fundo); border: 1px solid var(--borda); border-radius: var(--r-l); }
 .mm-num b { font: 700 var(--t-numero-p)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
 .mm-num i { font-style: normal; font-size: var(--t-corpo); color: var(--suave); }
 .mm-num small { color: var(--suave); font-size: var(--t-legenda); text-align: center; line-height: 1.15; }
 .mm-pv { display: grid; grid-template-columns: 84px 1fr 1fr; gap: var(--e-2); margin-top: var(--e-3); }
-:is(.mm, #mf-corpo) .m-ataques { padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; line-height: 1.35; }
-.mm-irmaos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--e-3); }
-.mm-irmaos button { min-width: 40px; min-height: 36px; padding: 0 8px; border: 1px solid var(--borda); border-radius: var(--r-s); background: var(--cartao-2); color: var(--texto); font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums; cursor: pointer; }
+:is(.mm, #mf-corpo) .m-ataques { padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--e-2); line-height: 1.35; }
+.mm-irmaos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0 0 var(--e-3); }
+.mm-irmaos button { min-width: 40px; min-height: var(--h-mini); padding: 0 var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-s); background: var(--cartao-2); color: var(--texto); font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums; cursor: pointer; }
 .mm-irmaos button[aria-pressed="true"] { border-color: var(--destaque); color: var(--destaque); }
 .mm-irmaos .fora { opacity: .45; text-decoration: line-through; }
 
@@ -90,7 +91,7 @@ body.modo-mestre { --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
 /* ---------- celular ---------- */
 @media (max-width: 1023.98px) {
   .mm-centro, .mm-parte { gap: var(--e-3); }
-  .mm-links .link, .mm-irmaos button { min-height: 44px; }
+  .mm-links .link, .mm-irmaos button { min-height: var(--h-toque); }
   .mm kbd { display: none; }
   /* O painel do dano em área segue à vista enquanto se marca quem levou. */
   .mm-fixo { display: contents; }

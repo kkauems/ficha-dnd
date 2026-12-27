@@ -16,7 +16,7 @@ export function sugestoesPersonalidade() {
       <div class="tags">${tipos.map(([t, [, nome]]) => `<button type="button" class="botao pequeno" data-acao="pers-sortear" data-tipo="${t}">${ic('dado')} ${nome}</button>`).join('')}</div>
       ${tipos.map(([t, [, nome]]) => `
         <p class="dica"><b>${nome}s</b> (toque para acrescentar)</p>
-        <ul class="lista-simples">${sug[t].map((x, i) => `<li><button class="botao" data-acao="pers-usar" data-tipo="${t}" data-i="${i}">${esc(x)}</button></li>`).join('')}</ul>`).join('')}
+        <ul class="lista-simples">${sug[t].map((x, i) => `<li><button type="button" class="botao pequeno" data-acao="pers-usar" data-tipo="${t}" data-i="${i}">${esc(x)}</button></li>`).join('')}</ul>`).join('')}
     </details>`;
 }
 

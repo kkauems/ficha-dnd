@@ -8,7 +8,7 @@
 /* Resistências: a mesma bolinha das perícias, no lugar da caixa cinza do navegador. */
 .linha-prof input[type="checkbox"] {
   -webkit-appearance: none; appearance: none;
-  width: 18px; height: 18px; margin: 0 2px; border-radius: 50%; cursor: pointer;
+  width: 18px; height: 18px; margin: 0 var(--e-0); border-radius: 50%; cursor: pointer;
   border: 2px solid var(--suave); background: transparent;
   transition: background-color 0.15s var(--curva), border-color 0.15s var(--curva), box-shadow 0.15s var(--curva);
 }
@@ -18,40 +18,40 @@
 /* Nome dentro de uma lista parece texto; a moldura aparece ao tocar. */
 
 /* Atributo como na ficha de papel: o modificador grande e o valor numa cápsula que fica na borda de baixo. */
-.atributos { row-gap: 26px; margin-bottom: 14px; }
-.atributo { position: relative; padding-bottom: 24px; border-radius: var(--r-xl) var(--r-xl) var(--r-folha) var(--r-folha); }
-.atributo > input { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); width: 60px; min-height: 36px; border-radius: var(--r-pilula); background: var(--cartao-2); }
+.atributos { row-gap: var(--e-5); margin-bottom: var(--e-3); }
+.atributo { position: relative; padding-bottom: var(--e-5); border-radius: var(--r-xl) var(--r-xl) var(--r-folha) var(--r-folha); }
+.atributo > input { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); width: 60px; min-height: var(--h-mini); border-radius: var(--r-pilula); background: var(--cartao-2); }
 
 /* Atalhos no alto da Mesa: leva direto à parte. */
 .mesa-atalhos {
   position: sticky; top: calc(var(--topo-h, 64px) + 64px); z-index: 4;
-  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
-  margin: -8px -12px 0; padding: 6px 12px; background: var(--fundo);
+  display: flex; gap: var(--e-2); overflow-x: auto; scrollbar-width: none;
+  margin: calc(var(--e-2) * -1) calc(var(--e-3) * -1) 0; padding: var(--e-2) var(--e-3); background: var(--fundo);
 }
 .mesa-atalhos::-webkit-scrollbar { display: none; }
 .mesa-atalhos button {
-  flex: 1 0 auto; min-height: 44px; padding: 0 14px; border-radius: var(--r-pilula);
+  flex: 1 0 auto; min-height: var(--h-toque); padding: 0 var(--e-4); border-radius: var(--r-pilula);
   border: 1px solid var(--borda); background: var(--cartao); color: var(--texto);
   font-weight: 700; font-size: var(--t-corpo-p); cursor: pointer;
 }
 
 /* Testes na Mesa: atributo, resistência e as perícias, um toque rola. */
-.mt-atributos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mt-atributos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); }
 .mt-atributo { display: flex; flex-direction: column; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); overflow: hidden; }
 .mt-atributo button, .mt-pericia { background: none; border: 0; color: var(--texto); cursor: pointer; font: inherit; }
-.mt-atributo button { display: flex; align-items: baseline; justify-content: center; gap: 6px; min-height: 44px; }
+.mt-atributo button { display: flex; align-items: baseline; justify-content: center; gap: var(--e-2); min-height: var(--h-toque); }
 .mt-atributo button + button { border-top: 1px solid var(--borda); }
 .mt-atributo small { color: var(--suave); font-size: var(--t-legenda); }
 .mt-atributo b, .mt-pericia b { font-family: var(--fonte-livro); font-size: var(--t-sub); font-variant-numeric: lining-nums tabular-nums; }
 .mt-atributo .prof small { color: var(--destaque); font-weight: 700; }
-.mt-pericias { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 12px; margin-top: 8px; }
-.mt-pericia { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; min-height: 44px; padding: 0 2px; text-align: left; border-bottom: 1px solid var(--borda); }
+.mt-pericias { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: var(--e-3); margin-top: var(--e-2); }
+.mt-pericia { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); width: 100%; min-height: var(--h-toque); padding: 0 var(--e-0); text-align: left; border-bottom: 1px solid var(--borda); }
 .mt-pericia.prof span { font-weight: 700; }
 .mt-pericia.prof span::before { content: "● "; color: var(--destaque); font-size: var(--t-micro); }
 .mt-pericia.esp span::before { content: "◆ "; }
 
 /* Habilidades, mochila e companheiros na Mesa: uma linha cada, com o botão à direita. */
-.mesa-linhas > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; }
+.mesa-linhas > li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); padding: var(--e-2) 0; }
 .mesa-linhas > li + li { border-top: 1px solid var(--borda); }
 .mesa-linhas .ml-texto { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; }
 .mesa-linhas .ml-texto small { color: var(--suave); font-size: var(--t-apoio); }
@@ -74,7 +74,7 @@ details[open]::details-content { block-size: auto; }
 
 /* Alça das janelas de baixo: dá para puxar para fechar. */
 @media (max-width: 1023px) and (pointer: coarse) {
-  dialog.folha::before { content: ""; display: block; width: 40px; height: 4px; margin: -8px auto 8px; border-radius: var(--r-pilula); background: var(--borda); }
+  dialog.folha::before { content: ""; display: block; width: 40px; height: 4px; margin: calc(var(--e-2) * -1) auto var(--e-2); border-radius: var(--r-pilula); background: var(--borda); }
 }
 
 @media (min-width: 1024px) {
@@ -95,7 +95,7 @@ details[open]::details-content { block-size: auto; }
 .tags + .botao.pequeno, .campo + .botao, .marcador + .botao, .campo + .marcador, .botoes + .dica { margin-top: var(--e-2); }
 .mesa-inspiracao { margin-top: var(--e-3); }
 .atributo { gap: var(--e-1); }
-.atributos { margin-bottom: 26px; }
+.atributos { margin-bottom: var(--e-5); }
 li > .botao + .botao { margin-left: var(--e-1); }
 
 .grade-2 + .dica, .grade-3 + .dica, .campo + .dica { margin-top: var(--e-2); }
