@@ -96,7 +96,7 @@ export function cartaoRolagens() {
         <button type="button" class="botao" data-m="vivo-entregar">Entregar</button>
         <button type="button" class="botao" data-m="vivo-pista">Mostrar pista</button>
       </div>
-      ${linhas.length ? `<ul class="sv-rolagens">${linhas.slice(0, todas ? linhas.length : POUCAS).map((x) => x.html()).join('')}</ul>` : '<p class="dica abaixo">O que os jogadores rolarem no app aparece aqui. O 20 e o 1 natural vão também para o Diário.</p>'}
+      ${linhas.length ? `<ul class="sv-rolagens">${linhas.slice(0, todas ? linhas.length : POUCAS).map((x) => x.html()).join('')}</ul>` : '<p class="dica abaixo">Nenhuma rolagem ainda. O 20 e o 1 natural vão também para o Diário.</p>'}
       ${mais > 0 ? `<button type="button" class="link" data-m="vivo-rolagens" aria-expanded="${todas}">${todas ? 'Ver só as últimas' : `Ver mais ${mais}`}</button>` : ''}
     </section>`;
 }

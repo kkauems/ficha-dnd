@@ -24,9 +24,9 @@ function origemPersonalizada(r, em) {
   return `
       <details data-chave="origem-personalizada">
         <summary>Personalizar a origem (${TASHA})</summary>
-        <p class="dica">Cada bônus da raça pode ir para outro atributo, um em cada. ${ficha.racaBonusAplicado === r.id ? 'Os atributos mudam na hora.' : ''}</p>
+        <p class="dica">Cada bônus da raça pode ir para outro atributo, um em cada.</p>
         ${linhasDeBonus(r, em, (p) => p.padrao, ATRIBUTOS)}
-        <p class="dica abaixo">Também dá para trocar cada idioma da raça por outro, cada perícia por outra perícia, e proficiências com armas, armaduras ou ferramentas por outras armas simples ou marciais ou ferramentas. Anote as trocas em Proficiências e idiomas.</p>
+        <p class="dica abaixo">Também dá para trocar cada idioma da raça por outro, cada perícia por outra perícia, e proficiências com armas, armaduras ou ferramentas por outras armas simples ou marciais ou ferramentas. Anote as trocas na aba Perícias.</p>
       </details>`;
 }
 

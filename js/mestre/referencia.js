@@ -42,7 +42,7 @@ function cartaoArmadilhas() {
           <button type="button" class="botao" data-m="ref-guardar-armadilha">Guardar no Mundo</button>
           <button type="button" class="botao" data-m="ref-anotar-armadilha">Anotar na sessão</button>
         </div>
-      </div>` : '<p class="dica">Escolha uma para ver gatilho, efeito, CDs e dano.</p>'}
+      </div>` : ''}
       <details class="m-espaco"><summary>Tabela de dano e CD por nível</summary>
         <p class="dica dica-rolar">Deslize a tabela para o lado para ver todas as colunas.</p>
         <table class="tabela-ref"><thead><tr><th>Nível</th>${GRAVIDADES.map(([, n]) => `<th>${n}</th>`).join('')}<th>CD</th><th>Ataque</th></tr></thead>
@@ -64,7 +64,7 @@ function cartaoEncontros() {
       <button type="button" class="botao largo destaque m-espaco" data-m="ref-sortear">🎲 Sortear encontro</button>
       ${r ? `<div class="m-reg"><p class="m-dif"><b>${esc(amb?.nome || '')} · níveis ${esc(r.faixa)} · ${r.indice}:</b> ${esc(r.texto)}</p>
         <div class="botoes"><button type="button" class="botao" data-m="ref-guardar-encontro">Guardar no Mundo</button><button type="button" class="botao" data-m="ref-anotar-encontro">Anotar na sessão</button></div></div>` : ''}
-      <p class="dica">As entradas são ideias curtas; escolha os monstros e a dificuldade em Preparação.</p>
+      <p class="dica">Os monstros e a dificuldade você escolhe em Preparação.</p>
     </section>`;
 }
 
@@ -88,7 +88,6 @@ function cartaoItens() {
       </div>
       <ul id="m-ref-itens" class="m-lista m-espaco">${listaItens()}</ul>
       <button type="button" class="botao m-espaco" data-m="ref-sortear-item">🎲 Item aleatório</button>
-      <p class="dica">Os jogadores podem acrescentar estes itens no inventário (Itens › Item mágico da lista).</p>
     </section>`;
 }
 
@@ -98,7 +97,6 @@ desenhos.referencia = () => {
   if (!cartoes.some(([id]) => id === est.so)) est.so = '';
   return `
     <section class="cartao">
-      <p class="dica">${est.so ? 'Toque de novo para ver todas as tabelas.' : 'Toque numa tabela para ver só ela.'}</p>
       <div class="tags">${cartoes.map(([id, nome]) => `<button type="button" class="tag todas" data-m="ref-so" data-id="${id}" aria-pressed="${est.so === id}">${nome}</button>`).join('')}</div>
     </section>
     ${cartoes.filter(([id]) => !est.so || id === est.so).map(([, , desenho]) => desenho()).join('')}`;

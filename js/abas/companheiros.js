@@ -144,7 +144,6 @@ export function abaCompanheiros() {
   return `
     <section class="cartao">
       <h2>Familiares e companheiros</h2>
-      <p class="dica">Familiar, montaria, companheiro animal ou invocação, cada um com CA, PV e ataques para rolar.</p>
       ${ordenavel('companheiros', `<ul class="lista-comp">${lista || '<li class="vazio">Nenhum companheiro ainda.</li>'}</ul>`)}
       <div class="botoes">
         <button class="botao destaque" data-acao="escolher-criatura">+ Da lista</button>

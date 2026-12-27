@@ -65,7 +65,7 @@ export function cartaoAoVivo() {
     return `
     <section class="cartao mv">
       <h2>Sessão ao vivo</h2>
-      <p class="dica">Os jogadores entram com um código de 4 letras e acompanham o combate no celular. Você vê PV, CA e condições deles. Quem joga no papel continua igual.</p>
+      <p class="dica">Os jogadores acompanham o combate no celular, e você vê os PV, a CA e as condições deles.</p>
       ${outra}${msg}
       ${contaAtiva()
         ? '<button type="button" class="botao largo" data-m="vivo-abrir">Abrir sessão</button>'
@@ -104,8 +104,7 @@ export function cartaoAoVivo() {
             <option value="livre" ${s.opcoes.movimento !== 'travado' ? 'selected' : ''}>Na vez, sem perguntar</option>
             <option value="travado" ${s.opcoes.movimento === 'travado' ? 'selected' : ''}>Travado</option></select></label>
         </div>
-        <p class="dica abaixo">PV e CA dos inimigos nunca são enviados. Eles aparecem para os jogadores com “Começar combate” ou “Mostrar já”.</p>
-        <p class="dica">Aliados aparecem desde já, mesmo na névoa, com o estado (ferido, caído) e sem os números.</p>
+        <p class="dica abaixo">Os inimigos aparecem para os jogadores com “Começar combate” ou “Mostrar já”, sempre sem PV e CA. Os aliados aparecem desde já, mesmo na névoa.</p>
         <button type="button" class="botao largo perigo" data-m="vivo-encerrar">Encerrar sessão</button>
       </details>
     </section>`;

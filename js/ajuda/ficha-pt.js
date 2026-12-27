@@ -14,6 +14,7 @@ export const PAGINAS = {
     ['Atalhos do alto', 'Ataques, Testes e Descanso levam direto ao cartão.'],
     ['Pontos de vida', 'Digite o número e toque em Dano, Cura ou PV temporários.'],
     ['Favoritos e Ataques', 'Toque no dado para rolar; segure um ataque para rolar com vantagem ou desvantagem. Fixe em Favoritos o que usa sempre.'],
+    ['Magias prontas', 'Toque no nome para ler e no brilho para conjurar.'],
     ['Testes e perícias', 'Toque em qualquer um para rolar com o bônus certo.'],
     ['Concentração, condições e efeitos', 'Marque o que está sobre você; as contas se ajustam.'],
     ['Descanso', 'Descanso curto (gasta dados de vida) ou longo (recupera PV, espaços e usos).'],

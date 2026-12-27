@@ -30,7 +30,6 @@ export function cartaoVersoes(en) {
   return `
     <section class="cartao">
       <h2>Histórico de versões</h2>
-      <p class="dica">O que mudou no app desde o começo, da versão mais nova para a mais antiga.</p>
       <div data-sem-traducao>${dados ? htmlVersoes(...dados, en) : ''}</div>
     </section>`;
 }

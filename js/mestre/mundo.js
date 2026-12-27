@@ -16,7 +16,7 @@ function listaMundo() {
   const termo = semAcento(buscaMundo).trim();
   const itens = M.camp.mundo.filter((x) => (!filtroMundo || x.tipo === filtroMundo)
     && (!termo || semAcento(`${x.nome} ${x.texto} ${x.etiquetas}`).includes(termo)));
-  if (!itens.length) return `<p class="dica">${M.camp.mundo.length ? 'Nada encontrado.' : 'Guarde aqui o que o grupo já conheceu e o que você está preparando.'}</p>`;
+  if (!itens.length) return `<p class="dica">${M.camp.mundo.length ? 'Nada encontrado.' : 'Nenhum registro ainda.'}</p>`;
   return itens.map((x) => {
     const tipo = TIPOS_MUNDO.find(([k]) => k === x.tipo);
     const tags = etiquetasDe(x);

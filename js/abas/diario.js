@@ -117,7 +117,7 @@ export function abaDiario() {
     <section class="cartao">
       <h2>Sessões <small>${d.sessoes.length}</small></h2>
       <button class="botao largo destaque" data-acao="adicionar" data-lista="diario.sessoes">+ Nova sessão</button>
-      <ul class="diario-lista">${sessoes || '<li class="vazio">Anote aqui o resumo de cada sessão de jogo.</li>'}</ul>
+      <ul class="diario-lista">${sessoes || '<li class="vazio">Nenhuma sessão anotada.</li>'}</ul>
     </section>
     <section class="cartao">
       <h2>NPCs conhecidos <small>${d.npcs.length}</small></h2>

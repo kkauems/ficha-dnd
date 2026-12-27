@@ -65,7 +65,7 @@ function abaCampanha() {
     </section>
     <section class="cartao">
       <h2>Conteúdo próprio</h2>
-      <p class="dica">Crie monstros, itens, magias e raças da sua mesa. Os monstros aparecem em “+ Criatura”. Para passar o resto aos jogadores, exporte um pacote e mande o arquivo ou o link.</p>
+      <p class="dica">Os monstros aparecem em “+ Criatura”. Para passar raças, magias e itens aos jogadores, exporte um pacote.</p>
       <button type="button" class="botao largo" data-acao="proprio-abrir">Abrir conteúdo próprio</button>
     </section>
     <section class="cartao">
@@ -87,14 +87,13 @@ function abaCampanha() {
 export function htmlCampanhas() {
   const lista = listarCampanhas();
   return `
-    <p class="dica">Modo mestre: iniciativa, inimigos e o grupo à vista. Os jogadores não precisam do app.</p>
     ${lista.length ? `<ul class="lista-personagens">${lista.map((c) => `
       <li class="personagem ${M.camp?.id === c.id ? 'atual' : ''}">
         <button type="button" class="pers-abrir" data-m="abrir-campanha" data-id="${c.id}" ${M.camp?.id === c.id ? 'aria-current="true"' : ''}>
           <span class="pers-inicial">${ic('escudo')}</span>
           <span class="pers-texto"><strong>${esc(c.nome)}</strong><small>${M.camp?.id === c.id ? 'Aberta agora · ' : ''}${c.pjs.length} personage${c.pjs.length === 1 ? 'm' : 'ns'}</small></span>
         </button>
-      </li>`).join('')}</ul>` : ''}
+      </li>`).join('')}</ul>` : '<p class="dica">Para quem mestra: iniciativa, inimigos e o grupo à vista.</p>'}
     <button type="button" class="botao largo" data-m="nova-campanha">+ Nova campanha</button>`;
 }
 

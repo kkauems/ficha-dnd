@@ -86,7 +86,7 @@ export function cartaoRecursos() {
   return `
     <section class="cartao">
       <h2>Recursos de classe e raça</h2>
-      ${ordenavel('recursos', `<ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.</li>'}</ul>`)}
+      ${ordenavel('recursos', `<ul class="lista-recursos">${itens || '<li class="vazio">Nenhum recurso ainda.</li>'}</ul>`)}
       ${sugestoes.length ? `<p class="dica abaixo">Sugestões da sua classe e raça:</p><div class="tags">${sugestoes.join('')}</div>` : ''}
       <button class="botao largo" data-acao="adicionar" data-lista="recursos">+ Recurso personalizado</button>
     </section>${cartaoUsosCaracteristicas()}`;

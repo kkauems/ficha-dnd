@@ -96,14 +96,13 @@ export function abaCaracteristicas() {
     ${barraFiltroHab(tipos)}
     ${blocos.join('') || '<p class="dica fora">Escolha a raça e a classe na aba Ficha para ver as características automáticas.</p>'}
     ${gruposGerais().length ? `<section class="cartao"><h2>Presentes Sombrios <small>Guia de Van Richten</small></h2>
-      <p class="dica">Dados pelo mestre em histórias de horror: poderes com um preço.</p>${blocoEscolhas(gruposGerais(), null)}</section>` : ''}
+      ${blocoEscolhas(gruposGerais(), null)}</section>` : ''}
     ${cartaoTalentos()}
     <section class="cartao">
       <h2>Suas características e talentos</h2>
       ${ordenavel('caracteristicas', `<ul class="lista-magias">${suas || '<li class="vazio">Talentos, dons, traços de antecedente, itens...</li>'}</ul>`)}
       <button class="botao largo" data-acao="adicionar" data-lista="caracteristicas">+ Adicionar característica</button>
-    </section>
-    <p class="dica fora">Abra Detalhes para escrever o que a característica faz. As anotações ficam salvas mesmo se você mudar de nível.</p>`;
+    </section>`;
 }
 
 /** Edição da anotação de uma característica automática. Devolve true se o campo era uma. */

@@ -48,7 +48,7 @@ function linha(x, { vez = false } = {}) {
 
 function placar(m) {
   if (!m) return '<p class="sv-vez">Esperando o mestre…</p>';
-  if (!m.emCombate) return '<p class="sv-vez">Fora de combate</p><p class="dica">Os inimigos e a ordem das vezes aparecem aqui quando o mestre começar o combate.</p>';
+  if (!m.emCombate) return '<p class="sv-vez">Fora de combate</p>';
   const quem = m.lista.find((x) => x.id === m.vez);
   const minha = minhaVez(m, S.conta);
   return `
@@ -75,7 +75,7 @@ function rolagens() {
   return `
     <section class="cartao">
       <h2>Rolagens</h2>
-      ${n ? htmlRolagens(ROL.lista.slice(0, ROL.todas ? n : POUCAS), { eu: S.conta, rotuloSecreta: 'só o mestre vê' }) : '<p class="dica">O que cada um rolar no app aparece aqui, para a mesa toda.</p>'}
+      ${n ? htmlRolagens(ROL.lista.slice(0, ROL.todas ? n : POUCAS), { eu: S.conta, rotuloSecreta: 'só o mestre vê' }) : '<p class="dica">Nenhuma rolagem ainda.</p>'}
       ${n > POUCAS ? `<button type="button" class="link" data-acao="sessao-rolagens" aria-expanded="${ROL.todas}">${ROL.todas ? 'Ver só as últimas' : `Ver mais ${n - POUCAS}`}</button>` : ''}
       ${quem ? `<div class="rl-quem" id="sv-quem">${quem}</div>` : ''}
     </section>`;

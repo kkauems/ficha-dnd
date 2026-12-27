@@ -19,7 +19,7 @@ export function cartaoConviteCampanha() {
   return `
     <section class="cartao sv-convite">
       <h2>Convite: ${esc(nome)}</h2>
-      <p class="dica">O mestre passa a ver a ficha inteira de <strong>${esc(eu)}</strong>, sem a foto e o diário, e recebe as mudanças quando você salvar. Fora da sessão ao vivo ele não muda nada nela, e você pode sair quando quiser.${ja && ja.ficha !== ficha.id && nomeDe(ja.ficha) ? ` Ela entra no lugar de ${esc(nomeDe(ja.ficha))}.` : ''}</p>
+      <p class="dica">O mestre passa a ver a ficha de <strong>${esc(eu)}</strong> sempre em dia, sem a foto e o diário. Ele só muda algo nela durante a sessão ao vivo.${ja && ja.ficha !== ficha.id && nomeDe(ja.ficha) ? ` Ela entra no lugar de ${esc(nomeDe(ja.ficha))}.` : ''}</p>
       ${msg()}
       <button type="button" class="botao largo destaque" data-acao="campanha-aceitar" ${C.ocupado ? 'disabled' : ''}>${C.ocupado ? 'Mandando…' : `Mandar a ficha de ${esc(eu)}`}</button>
       <button type="button" class="botao largo" data-acao="campanha-recusar">Agora não</button>
