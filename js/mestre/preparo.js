@@ -37,7 +37,7 @@ function htmlEncontro(e) {
 function abaPreparo() {
   const niveis = niveisDoGrupo();
   return `
-    <section class="cartao">
+    <section class="cartao" data-comando>
       <h2>Preparação</h2>
       <p class="dica">${niveis.length ? `A dificuldade é calculada para ${niveis.length} personage${niveis.length === 1 ? 'm' : 'ns'} de nível ${nivelMedio()}.` : 'Para calcular a dificuldade, escreva o nível nos cartões do Grupo ou na aba Campanha.'}</p>
       <button type="button" class="botao largo destaque" data-m="nova-sessao">+ Planejar sessão</button>

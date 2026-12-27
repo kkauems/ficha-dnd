@@ -22,7 +22,7 @@ export function textoWhatsApp(d) {
 
 function abaDiario() {
   return `
-    <section class="cartao">
+    <section class="cartao" data-comando>
       <h2>Diário <small>${M.camp.diario.length}</small></h2>
       <p class="dica">Combates encerrados e, na sessão ao vivo, os 20 e 1 naturais entram sozinhos no registro do dia.</p>
       <button type="button" class="botao largo destaque" data-m="novo-diario">+ Registrar sessão</button>

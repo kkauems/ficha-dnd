@@ -54,14 +54,18 @@ function cartaoRolagem() {
     </section>`;
 }
 
-/** Só no computador: no celular os detalhes sempre abrem no próprio cartão. */
-function cartaoDetalhes() {
-  const { detalhes } = window.FichaTema.ler();
+/** Só no computador: no celular cartões e detalhes sempre abrem no lugar. Cada modo tem a sua escolha para os cartões. */
+function cartaoOndeAbre(dono = 'ficha') {
+  const tema = window.FichaTema.ler();
+  const { detalhes } = tema;
+  const pref = dono === 'mestre' ? 'cartoesMestre' : 'cartoes';
   return `
     <section class="cartao so-computador">
-      <h2>Detalhes dos cartões</h2>
-      <p class="dica" id="aj-detalhes">Onde abrem os detalhes de magias, itens, ataques e outros cartões.</p>
-      ${segmentado('Detalhes abrem', [['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) => [`data-acao="detalhes-onde" data-onde="${id}"`, nome, detalhes === id]))}
+      <h2>Cartões e detalhes</h2>
+      <p class="dica" id="aj-cartoes">${dono === 'mestre' ? 'Cartões do modo mestre' : 'Cartões da ficha'}. Ao lado: só os títulos, e o conteúdo de um por vez à direita. A Mesa não muda.</p>
+      ${segmentado('Cartões abrem', [['lado', 'Ao lado'], ['lugar', 'No lugar']].map(([id, nome]) => [`data-acao="cartoes-onde" data-pref="${pref}" data-onde="${id}"`, nome, tema[pref] === id]))}
+      ${dono === 'mestre' ? '' : `<p class="dica abaixo" id="aj-detalhes">Detalhes de magias, itens, ataques e outras linhas.</p>
+      ${segmentado('Detalhes abrem', [['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) => [`data-acao="detalhes-onde" data-onde="${id}"`, nome, detalhes === id]))}`}
     </section>`;
 }
 
@@ -146,6 +150,7 @@ export function abaAjustesMestre() {
     ${cartaoAparencia('mestre')}
     ${cartaoAcessibilidade()}
     ${cartaoRolagem()}
+    ${cartaoOndeAbre('mestre')}
     ${cartaoLivros()}
     ${cartaoInstalar()}`;
 }
@@ -159,7 +164,7 @@ export function abaAjustes() {
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
     ${cartaoRolagem()}
-    ${cartaoDetalhes()}
+    ${cartaoOndeAbre()}
     ${cartaoLivros()}
     ${cartaoDescricaoMagias()}
     ${cartaoInstalar()}`;
@@ -170,6 +175,7 @@ const mudarTema = (mudanca) => {
   desenhar();
 };
 registrar('tema-modo', (alvo) => mudarTema({ modo: alvo.dataset.modo }));
+registrar('cartoes-onde', (alvo) => mudarTema({ [alvo.dataset.pref]: alvo.dataset.onde }));
 registrar('detalhes-onde', (alvo) => mudarTema({ detalhes: alvo.dataset.onde }));
 /** A cor é de cada ficha (vai junto com ela) e o mestre tem a dele. */
 function mudarCor(dono, cor) {

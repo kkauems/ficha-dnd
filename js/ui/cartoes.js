@@ -6,6 +6,7 @@ import { ajustarAlturas } from '../nucleo/campos.js';
 import { destacar } from '../interface.js';
 import { ordemSalva, ordenarPor } from './ordem.js';
 import { organizacao, salvar } from './organizacao.js';
+import { estaNaLista, escolher } from './ao-lado.js';
 
 const estadoCartoes = organizacao.recolhidos;
 const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
@@ -78,6 +79,7 @@ export function prepararCartoes(painel, aba = abaAtual, secs = null) {
 }
 
 export function alternarCartao(sec, abrir = sec.classList.contains('recolhido')) {
+  if (estaNaLista(sec)) { if (abrir) escolher(sec); return; } // ao lado há sempre um aberto
   sec.classList.toggle('recolhido', !abrir);
   $(':scope > h2 > .h2-titulo', sec)?.setAttribute('aria-expanded', String(abrir));
   if (abrir) destacar(sec, 'anim-cartao');

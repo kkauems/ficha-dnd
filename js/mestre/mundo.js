@@ -4,7 +4,7 @@ import { novoUid } from '../regras.js';
 import { confirmar, toast } from '../interface.js';
 import { $, esc, semAcento, M, acao, editor, desenhos } from './estado.js';
 import { TIPOS_MUNDO, salvarCamp, mudou } from './dados.js';
-import { dividirMestre } from './dividido.js';
+import { dividirMestre } from './desenho.js';
 
 let filtroMundo = '';
 let buscaMundo = '';
@@ -41,7 +41,7 @@ function listaMundo() {
 
 function abaMundo() {
   return `
-    <section class="cartao">
+    <section class="cartao" data-comando>
       <h2>Mundo <small>${M.camp.mundo.length}</small></h2>
       <div class="tags">${TIPOS_MUNDO.map(([k, , plural]) => `<button type="button" class="tag todas" data-m="filtro-mundo" data-id="${k}" aria-pressed="${filtroMundo === k}">${plural} ${M.camp.mundo.filter((x) => x.tipo === k).length || ''}</button>`).join('')}</div>
       <div class="m-busca-linha m-espaco">
