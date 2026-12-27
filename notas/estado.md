@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## O que mudou na versão (27/12/2026)
+- Janela mostrada uma vez depois de atualizar, a partir de data/novidades.json (js/ui/novidades.js); para rever, Mais › Ajuda. Teste: testes/novidades.test.js.
+
 ## Descrições do Livro do Jogador (24/12/2026)
 - Resumo próprio (PT e EN) nas 42 magias fora do SRD (data/livro.json, com componentes), nas características de classe e subclasse que faltavam (data/habilidades.json) e no equipamento de aventura (data/equipamento.json). Teste: testes/descricoes-livro.test.js.
 

@@ -76,6 +76,7 @@ export const PAGINAS = {
   ]],
   ajuda: ['Ajuda', 'Apoio e links.', [
     ['Tour', 'Uma volta curta pelo app.'],
+    ['O que mudou', 'O que veio nas últimas atualizações e onde fica.'],
     ['Links e descrição das magias', 'Guarde links da mesa e escolha o site das descrições.'],
   ]],
 };

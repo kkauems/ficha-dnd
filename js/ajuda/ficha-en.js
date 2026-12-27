@@ -75,6 +75,7 @@ export const PAGINAS = {
   ]],
   ajuda: ['Help', 'Support and links.', [
     ['Tour', 'A short walk through the app.'],
+    ['What’s new', 'What came in the latest updates and where it is.'],
     ['Links and spell descriptions', 'Keep your table’s links and pick the site for descriptions.'],
   ]],
 };

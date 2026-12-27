@@ -38,6 +38,7 @@ export function abaAjuda() {
       <h2>Primeiros passos</h2>
       <p class="dica">Um tour curto pelo app, para quem está chegando.</p>
       <button type="button" class="botao largo" data-acao="tour">Fazer o tour</button>
+      <button type="button" class="botao largo" data-acao="novidades">Ver o que mudou</button>
     </section>
 
     <section class="cartao">
