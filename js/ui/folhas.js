@@ -80,6 +80,11 @@ document.addEventListener('close', (ev) => {
   const dlg = ev.target;
   if (dlg instanceof HTMLDialogElement) setTimeout(() => { dlg._devolverFoco?.(); dlg._devolverFoco = null; }, 0);
 }, true);
+// O X que não é botão de formulário (não pode ser o que o Enter aciona): fecha como o Esc.
+document.addEventListener('click', (ev) => {
+  const dlg = ev.target.closest?.('[data-fechar]')?.closest('dialog');
+  if (dlg?.dispatchEvent(new Event('cancel', { cancelable: true }))) dlg.close('');
+});
 // Botões de formulário method="dialog" e a tecla Esc também passam pela animação.
 document.addEventListener('submit', (ev) => {
   const form = ev.target;
