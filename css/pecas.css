@@ -33,6 +33,8 @@ dialog.folha.alta form > .corre:not(:last-child, :has(+ [hidden]:last-child)) { 
 
 dialog.folha .sel-cabecalho { position: sticky; top: 0; z-index: 3; background: var(--cartao); padding-bottom: var(--e-1); }
 dialog.folha .sel-cabecalho::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--e-3); background: linear-gradient(var(--cartao), transparent); pointer-events: none; }
+/* O formulário tem 4 px de folga no alto para o contorno do foco: o alto preso cobre essa faixa também. */
+dialog.folha.alta .sel-cabecalho { top: -4px; margin-top: -4px; padding-top: 4px; }
 dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--jan-alto) * -1); margin-top: calc(var(--jan-alto) * -1); padding-top: var(--jan-alto); }
 @media (min-width: 1024px) {
   dialog.folha { --jan-lado: var(--e-5); --jan-alto: var(--e-5); }
