@@ -48,6 +48,10 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-letra] .mm-turno { overflow: hidden; }
 [data-letra] :is(#personagens, #ordem) li :is(strong, small, span) { white-space: normal; overflow-wrap: anywhere; }
 [data-letra="maior"] :is(.botoes, .mm-ordem) .botao { padding-left: var(--e-2); padding-right: var(--e-2); }
+@media (max-width: 374px) {
+  /* Tela estreita com letra maior: "características" e "+ Adicionar" cabem na mesma fila. */
+  [data-letra="maior"] .cartao > h2 { font-size: var(--t-corpo); gap: var(--e-1); }
+}
 @media (max-width: 420px) {
   /* O nome do personagem precisa do espaço: PV e CA no topo ficam no tamanho comum. */
   [data-letra] .topo-status b { font-size: 17px; }

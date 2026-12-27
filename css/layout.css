@@ -61,10 +61,11 @@ h2 {
   letter-spacing: 0.06em;
   color: var(--destaque);
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--e-2);
 }
+h2 small:empty { display: none; }
 h2 small { text-transform: none; letter-spacing: 0; color: var(--suave); font-size: var(--t-apoio); font-weight: normal; }
 h2 small b { color: var(--texto); }
 
