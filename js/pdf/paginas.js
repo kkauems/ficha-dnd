@@ -46,9 +46,11 @@ export function ajustarPaginas(area) {
 
 /** O texto inteiro de uma caixa, em parágrafos que podem ser divididos entre colunas. */
 function htmlContinuacao(c) {
-  const so = c.children.length === 1 && c.firstElementChild.classList.contains('pd-texto') ? c.firstElementChild : null;
+  const filhos = [...c.children].filter((x) => !x.classList.contains('pd-livre'));
+  const so = filhos.length === 1 && filhos[0].classList.contains('pd-texto') ? filhos[0] : null;
   if (so) return so.textContent.split('\n').map((l) => (l.trim() ? `<p>${esc(l)}</p>` : '<p class="pd-vazio">&nbsp;</p>')).join('');
   const copia = c.cloneNode(true);
+  for (const x of $$('.pd-livre', copia)) x.remove();
   for (const x of $$('.pd-texto', copia)) x.style.minHeight = '0';
   return `<div class="pd-cont-livre">${copia.innerHTML}</div>`;
 }
