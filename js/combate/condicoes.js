@@ -1,4 +1,5 @@
 // Concentração, condições (com a folha de regras) e exaustão.
+import { termo, infoTermo } from '../nucleo/termo.js';
 import { CONDICOES, EXAUSTAO } from '../regras.js';
 import { rodadasDe } from '../efeitos.js';
 import { ic } from '../icones.js';
@@ -35,7 +36,7 @@ function cartaoConcentracao() {
     const passou = total && rodada > total;
     return `
     <section class="cartao conc-cartao ativa">
-      <h2>Concentração</h2>
+      <h2>Concentração ${infoTermo('concentracao', 'concentração')}</h2>
       <div class="conc-ativa">
         <span class="conc-icone" aria-hidden="true">${ic('brilho')}</span>
         <div class="conc-nome">
@@ -57,7 +58,7 @@ function cartaoConcentracao() {
   }
   return `
     <section class="cartao conc-cartao">
-      <h2>Concentração</h2>
+      <h2>Concentração ${infoTermo('concentracao', 'concentração')}</h2>
       <p class="dica">Você não está concentrado em nenhuma magia.${deConc.length ? ` Conjure pela Mesa (botão ${ic('brilho')} em Magias prontas) ou marque aqui sem gastar espaço:` : ''}</p>
       ${deConc.length ? `<div class="tags conc-opcoes">${deConc.map((n) => `<button class="tag todas" data-acao="concentrar" data-nome="${esc(n)}">${ic('brilho')} ${esc(n)}</button>`).join('')}</div>` : ''}
       <details class="conc-outra" data-chave="conc-outra">
@@ -109,7 +110,7 @@ export function cartaoEstado() {
       </div>
       ${ativas.length ? `<ul class="efeitos">${ativas.map((c) => `<li><button class="efeito-regra" data-acao="regra-condicao" data-id="${c.id}"><b>${c.nome}:</b> ${c.efeito} <span class="ver-regra">ver regra</span></button></li>`).join('')}</ul>` : ''}
 
-      <h3>Exaustão</h3>
+      <h3>${termo('exaustao', 'Exaustão')}</h3>
       <div class="linha-exaustao">
         <div class="contador">
           <button class="icone" data-acao="exaustao" data-delta="-1" aria-label="Diminuir exaustão">−</button>

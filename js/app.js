@@ -5,6 +5,7 @@ import './dados/carregar.js';
 import './dados/subclasses.js';
 import './guia.js';
 import './ui/ajuda-pagina.js';
+import './ui/termos.js';
 import './efeitos.js';
 import './interface.js';
 import './icones.js';
