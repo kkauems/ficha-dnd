@@ -16,6 +16,7 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-comb { display: grid; grid-template-columns: 56px 1fr auto; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--fundo); transition: border-color .2s, opacity .2s; }
 .m-comb.vez { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque) inset; }
 .m-comb.fora { opacity: .55; }
+.m-comb.marcado { border-color: var(--perigo); background: color-mix(in srgb, var(--perigo) 16%, var(--fundo)); }
 .m-comb .m-ini { width: 56px; height: 44px; text-align: center; font-size: var(--t-sub); font-weight: 700; padding: 0; }
 .m-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .m-info > b { overflow-wrap: anywhere; }

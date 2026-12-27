@@ -6,8 +6,7 @@ import { nuvemConfigurada } from '../nuvem/config.js';
 import { contaAtiva, aoMudarConta } from '../nuvem/conta.js';
 import { QUANDO_MAPA, mapaAparece, naNevoa } from '../sessao/mapa.js';
 import { pintarNevoa } from '../mapa/regras.js';
-import { mapaVisto, temPendencia } from '../mapa/rascunho.js';
-import { linhaEnvio } from './mapa-envio.js';
+import { mapaVisto } from '../mapa/rascunho.js';
 import { esc, M, combPorUid, acao, editor, redesenhar } from './estado.js';
 import { mudou, salvarCamp } from './dados.js';
 import { AV, sessaoDaqui, abrir, encerrar, mudarEntrada, remover, mudarOpcao, ligar, linkDaSessao, conferir } from './ao-vivo.js';
@@ -78,7 +77,6 @@ export function cartaoAoVivo() {
     <section class="cartao mv">
       <h2>Sessão ao vivo <small>${s.codigo} · ${plural(lista.length, 'jogador', 'jogadores')}</small></h2>
       ${AV.semRede ? '<p class="dica erro">Sem internet. Os jogadores veem o que mudar quando a conexão voltar.</p>' : msg}
-      ${M.larga || !M.camp.combate.mapa || !temPendencia(M.camp.combate) ? '' : linhaEnvio() /* no celular não há cartão do mapa */}
       <details data-chave="vivo" ${AV.aberto ? 'open' : ''}>
         <summary>Código, jogadores e opções</summary>
         <p class="mv-codigo" aria-label="Código ${[...s.codigo].join(' ')}">${s.codigo}</p>

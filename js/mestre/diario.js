@@ -2,6 +2,7 @@
 
 import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
+import { horaAgora } from '../nucleo/utilidades.js';
 import { esc, M, acao, editor, desenhos } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { irPara } from './desenho.js';
@@ -98,6 +99,13 @@ export function anotar(linha) {
   salvarCamp();
   M.ctx.render();
   return d.titulo || 'Sessão de hoje';
+}
+/** O campo "Notas de hoje" da Mesa: guarda com o horário e esvazia. */
+export function anotarDaMesa(campo) {
+  const texto = campo.value.trim();
+  if (!texto) return campo.focus();
+  campo.value = '';
+  anotar(`[${horaAgora()}] ${texto}`);
 }
 
 desenhos.diario = abaDiario;

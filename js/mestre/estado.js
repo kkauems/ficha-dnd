@@ -15,7 +15,7 @@ export const M = {
   monstros: null, // carregados só quando o mestre procura um
   fichas: null, // fichas completas do SRD por id (data/monstros-fichas.json), também sob demanda
   verFicha: sessionStorage.getItem('ficha-dnd:mesa-ficha') === 'completa', // a ficha do inimigo inteira ou só o resumo
-  larga: false, // tela de computador (a mesa em colunas); no celular nada muda
+  larga: false, // tela de computador (a Mesa em colunas); no celular, a Mesa em sub-abas
   sel: null, // combatente escolhido na mesa do computador (vazio: quem está na vez)
 
   arraste: false, // peça do mapa sendo arrastada: o redesenho espera soltar
@@ -44,6 +44,8 @@ export const editores = [];
 export const editor = (fn) => { editores.push(fn); };
 /** O que cada sub-aba desenha no painel. */
 export const desenhos = {};
+/** O que a Mesa (mesa.js) empresta a módulos que ela importa: `combatente(x)`, a ficha dele, e `passarParte(dir)`. */
+export const quadros = {};
 
 /** Redesenha com dado que chegou da nuvem, sem tirar o foco de quem está digitando: nesse caso, espera sair do campo. */
 let pendente = false;
