@@ -9,6 +9,16 @@ import { editarNotaCarac } from '../abas/caracteristicas.js';
 import { ajustarQueda } from '../combate/vida.js';
 import { render, atualizarCalculos } from './tela.js';
 
+// Sair do campo com um clique (no X, em Excluir) termina a edição antes de o clique acontecer:
+// redesenhar no meio dele trocaria o botão de lugar e o clique se perderia.
+let apertado = false;
+document.addEventListener('pointerdown', () => { apertado = true; }, true);
+for (const fim of ['pointerup', 'pointercancel']) document.addEventListener(fim, () => { apertado = false; }, true);
+function redesenharDepois() {
+  if (!apertado) return setTimeout(render, 0);
+  document.addEventListener('pointerup', () => setTimeout(render, 0), { once: true });
+}
+
 function aoEditar(ev) {
   const el = ev.target;
   if (editarNotaCarac(el)) return;
@@ -49,7 +59,7 @@ function aoEditar(ev) {
   salvar(ficha);
   const redesenhar = el.hasAttribute('data-rerender') || caminho === 'magia.espacosAuto';
   // Campo de texto: redesenha depois que o foco passou para o próximo, para Tab não se perder.
-  if (ev.type === 'change' && redesenhar) { if (el.matches('select, [type="checkbox"]')) render(); else setTimeout(render, 0); }
+  if (ev.type === 'change' && redesenhar) { if (el.matches('select, [type="checkbox"]')) render(); else redesenharDepois(); }
   else atualizarCalculos();
 }
 

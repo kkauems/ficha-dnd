@@ -11,6 +11,8 @@ import { contador } from '../nucleo/botoes.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { nomeClasse, get, formatar, calc, maxRecurso } from '../nucleo/calculos.js';
 import { campo, pipsEspacos } from '../nucleo/campos.js';
+import { vazio } from '../nucleo/linha.js';
+import { vazioDe } from '../nucleo/adicionar.js';
 import { cartaoEstado } from '../combate/condicoes.js';
 import { secaoMorte, avisoCaido, pvMaxEfetivo } from '../combate/vida.js';
 import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos } from '../combate/efeitos-ativos.js';
@@ -104,8 +106,8 @@ export function linhasEspacos() {
   return linhas;
 }
 
-/** Espaços de magia e de pacto. */
-export function mesaEspacos() {
+/** Espaços de magia e de pacto. A aba Magias põe embaixo o ajuste dos totais (`fim`) e o que dizer sem espaços (`semEspacos`). */
+export function mesaEspacos({ semEspacos = '', fim = '' } = {}) {
   const linhas = linhasEspacos();
   const pacto = calc.pacto();
   const extras = ficha.magia.extras.reduce((n, x) => n + (x || 0), 0);
@@ -113,7 +115,7 @@ export function mesaEspacos() {
     ficha.magia.espacos.some((e) => e.usados > 0) ? '<button class="link" data-acao="recuperar-espacos">Recuperar todos</button>' : '',
     pacto.total > 0 && ficha.magia.pactoUsados > 0 ? '<button class="link" data-acao="recuperar-pacto">Recuperar pacto</button>' : '',
   ].join(' ');
-  return linhas.length ? `<section class="cartao" data-lado><h2>Espaços de magia ${extras ? `<small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''} ${recuperar}</h2><ul class="lista-espacos">${linhas.join('')}</ul></section>` : '';
+  return linhas.length || semEspacos ? `<section class="cartao" data-lado><h2>Espaços de magia ${extras ? `<small>${extras} criado${extras > 1 ? 's' : ''}</small>` : ''} ${recuperar}</h2>${linhas.length ? `<ul class="lista-espacos">${linhas.join('')}</ul>` : semEspacos}${fim}</section>` : '';
 }
 
 /** Recursos de classe e raça e usos das características. */
@@ -175,7 +177,7 @@ export function abaMesa({ topo = '', fim = '', doAtaque = () => '' } = {}) {
     ${mesaFavoritos({ doAtaque, conjurarDoAtaque })}
 
     <section class="cartao" data-secao="ataques"><h2>Ataques</h2>${ataques ? `<ul class="mesa-ataques">${ataques}</ul>`
-      : '<p class="dica">Nenhum ataque ainda.</p><button type="button" class="botao largo" data-acao="escolher-arma">Arma da lista</button>'}</section>
+      : vazio('Nenhum ataque ainda.', vazioDe('ataques', 'Adicionar ataque'))}</section>
 
     ${temMagia ? `<section class="cartao" data-secao="magias"><h2>Magias prontas</h2>${listaMagias ? `<ul class="mesa-magias">${listaMagias}</ul><p class="dica abaixo">Toque no nome para ver a descrição e em ${ic('brilho')} para conjurar.</p>` : ''}${ocultasProntas ? `<p class="dica abaixo">${ocultasProntas} magia${ocultasProntas > 1 ? 's estão ocultas' : ' está oculta'} na aba Magias e não aparece${ocultasProntas > 1 ? 'm' : ''} aqui. <button class="link" data-acao="mostrar-ocultas">Mostrar todas</button></p>` : ''}</section>` : ''}
 

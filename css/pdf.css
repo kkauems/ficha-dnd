@@ -115,10 +115,6 @@
 .pd-magias .pd-entrada { flex: 1; min-height: 14px; }
 .pd-legenda { text-align: right; color: #5f5f5f; }
 
-.item > .item-desc { grid-column: 1 / -1; margin-top: -2px; }
-.item-desc .desc-ataque { margin: 2px 0 0; }
-.item-desc summary { padding: 4px 0; font-size: var(--t-apoio); }
-.lista-itens .item + .item { border-top: 1px solid var(--borda); padding-top: 10px; }
 
 /* visor de ficha compartilhada (só leitura): as páginas do PDF reduzidas para caber na tela */
 .impressao.visor { display: block; width: 780px; }

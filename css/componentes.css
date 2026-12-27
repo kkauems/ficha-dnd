@@ -29,12 +29,6 @@ dialog.folha.alta form { display: flex; flex-direction: column; gap: 10px; heigh
 .sel-texto a, .cartao a { color: var(--link); font-size: var(--t-apoio); }
 .sel-item .botao { min-width: 48px; font-size: var(--t-titulo); padding: 6px 12px; }
 
-.lista-links { display: flex; flex-direction: column; gap: 10px; }
-.link-ajuda { display: flex; gap: 8px; align-items: center; background: var(--cartao-2); border-radius: var(--r-l); padding: 10px; }
-.link-campos { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.link-campos input:first-child { font-weight: 600; }
-.link-acoes { display: flex; flex-direction: column; gap: 6px; }
-.link-acoes .botao { display: flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; text-decoration: none; color: var(--texto); font-size: var(--t-sub); }
 .cartao > .botoes { margin-top: 10px; }
 
 .aviso-versao {
@@ -146,7 +140,6 @@ details summary::marker { color: var(--destaque); }
 .aba[aria-current="page"] span { animation: pop 0.3s ease-out; }
 .linha-pericia .simbolo { transition: color 0.15s ease, transform 0.15s ease; }
 .linha-pericia:active .simbolo { transform: scale(1.3); }
-.magia.oculta { transition: opacity 0.2s ease; }
 .aviso-versao { animation: entrar 0.3s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {

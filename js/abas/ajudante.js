@@ -2,6 +2,7 @@
 import { AJUDANTES, ND_AJUDANTE, DICA_AJUDANTE, ajudantePorId, htmlAjudante } from '../nucleo/ajudantes.js';
 import { get } from '../nucleo/calculos.js';
 import { campo, selecao } from '../nucleo/campos.js';
+import { maisCampos } from '../nucleo/linha.js';
 import { livroLigado, TASHA } from '../nucleo/fontes.js';
 
 const nivelDe = (cp) => Number(cp.ajudanteNivel) || get('nivelTotal') || 1;
@@ -23,9 +24,6 @@ export function camposAjudante(cp, i, cr) {
 
 export function tracosAjudante(cp) {
   if (!ajudantePorId(cp.ajudante)) return '';
-  return `
-      <details data-chave="comp-ajudante-${cp.uid}">
-        <summary>Ajudante: ${resumoAjudante(cp)}</summary>
-        <div class="im-texto">${htmlAjudante(cp.ajudante, nivelDe(cp))}<p class="dica">${DICA_AJUDANTE} Ajuste PV, CA e ataques em Editar ficha.</p></div>
-      </details>`;
+  return maisCampos(`mais-ajudante-${cp.uid}`, `Ajudante: ${resumoAjudante(cp)}`,
+    `<div class="im-texto">${htmlAjudante(cp.ajudante, nivelDe(cp))}<p class="dica">${DICA_AJUDANTE} Ajuste PV, CA e ataques em “Editar ficha”.</p></div>`);
 }

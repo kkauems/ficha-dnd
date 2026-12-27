@@ -54,8 +54,6 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
   [data-letra] .topo-status button { padding: 6px 8px; }
   [data-letra] #chip-rodada { max-width: 116px; }
   /* O nome do item ganha a linha inteira. */
-  [data-letra="maior"] .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
-  [data-letra="maior"] .item > input { grid-column: 1 / -1; }
 }
 @media (max-width: 374px) {
   [data-letra="maior"] .grade-2 { grid-template-columns: minmax(0, 1fr); }

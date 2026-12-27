@@ -1,5 +1,4 @@
 /* Conjurar magia: escolha de espaço. */
-.magia-topo .conjurar { color: var(--destaque); border-color: color-mix(in srgb, var(--destaque) 55%, transparent); font-size: var(--t-sub); }
 .cj-corpo { display: flex; flex-direction: column; gap: 8px; }
 .cj-opcao {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left;
@@ -30,7 +29,6 @@
 .ef-recebido input { flex: 1; min-width: 0; }
 .ef-mod { color: var(--destaque); }
 .com-efeito b, #chip-ca.com-efeito #topo-ca { color: var(--destaque); }
-.comp-efeitos { margin: 6px 0 2px; }
 .cj-alvos { display: flex; flex-direction: column; gap: 8px; padding: 10px 0 6px; }
 .cj-alvos .dica { margin: 0; }
 .cj-alvo-fixo { margin: 0; }
@@ -70,12 +68,7 @@ textarea::placeholder { color: var(--suave); opacity: 0.7; }
 .campo > span { font-weight: 600; }
 
 /* Itens mágicos e sintonização. */
-.item.magico > input[data-campo$=".nome"] { border-color: color-mix(in srgb, var(--destaque) 60%, transparent); }
-.item-magico { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 2px; }
-.item-magico small { color: var(--destaque); }
-.item-magico small.inativo { color: var(--suave); }
 .item-bonus { margin-top: 8px; }
-.sintonia-conta { margin: -4px 0 8px; }
 .ef-itens { margin: 10px 0 0; }
 .efeitos-cartao > .botao.largo { margin-top: 12px; }
 
@@ -87,14 +80,9 @@ textarea::placeholder { color: var(--suave); opacity: 0.7; }
 .bn-corpo input, .bn-corpo select { text-align: left; font-size: var(--t-corpo); }
 
 /* CA alternativa */
-.ca-alt { margin-top: 10px; }
+.ca-alt { margin-block: 10px var(--e-3); }
 .ca-alt .tag b { margin-left: 4px; }
-.lista-ca-alt { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
-.lista-ca-alt li { display: flex; align-items: flex-end; gap: 8px; }
-.lista-ca-alt li > input { flex: 1; min-width: 0; }
-.lista-ca-alt li > .mini { flex: 0 0 84px; }
-.lista-ca-alt li > input[data-campo$=".nome"] { flex: 1 1 auto; width: auto; }
-details[data-chave="ca-alt"] { margin: 8px 0 14px; }
+
 
 /* Busca na ficha inteira */
 .fab-busca { bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 78px); width: 46px; height: 46px; right: 18px; background: var(--cartao-2); color: var(--destaque); border: 1px solid var(--borda); }
@@ -209,9 +197,6 @@ section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outl
 /* Com uma janela aberta o aviso fica embaixo, para não cobrir título nem campo de busca. */
 dialog .toasts[popover], dialog .toasts { top: calc(env(safe-area-inset-top) + 8px) !important; bottom: auto; } /* no alto: embaixo ficam os botões da janela */
 /* Cabeçalho do treinamento: o nome cresce, o resto não quebra e o ✕ fica na mesma linha. */
-.diario-corpo > .magia-topo { flex-wrap: nowrap; }
-.diario-corpo > .magia-topo > b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.diario-corpo > .magia-topo > .nota { white-space: nowrap; font-size: var(--t-legenda); }
 /* Link "Buscar descrição" nas características: área de toque de 40 px. */
 .dica.abaixo a { display: inline-flex; align-items: center; min-height: 40px; }
 /* No celular, busca e nota ficam sempre à vista, empilhados sobre o dado e centrados nele (dado: 54 px a 14 px do canto). */
@@ -222,6 +207,4 @@ dialog .toasts[popover], dialog .toasts { top: calc(env(safe-area-inset-top) + 8
 
 /* Item do inventário em telas estreitas: o nome na linha toda. */
 @media (max-width: 374px) {
-  .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; }
-  .item > input { grid-column: 1 / -1; }
 }

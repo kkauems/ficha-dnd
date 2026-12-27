@@ -1,12 +1,14 @@
 // Botões genéricos das listas da ficha: adicionar, remover (com desfazer), organizar e mover.
 // Os botões indicam a lista em data-lista (caminho dentro da ficha, ex.: "magia.lista").
 import { novaClasse, novoUid, bonusVazio } from '../regras.js';
-import { ficha, definirFicha, salvarAgora, desenhar } from '../nucleo/estado.js';
+import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, lerCaminho } from '../nucleo/utilidades.js';
 import { nomeClasse, calc } from '../nucleo/calculos.js';
 import { organizando } from '../nucleo/campos.js';
-import { toast, confirmar, animarSaida, destacar } from '../interface.js';
+import { destacar } from '../interface.js';
+import { abrirCartaoDe } from './cartoes.js';
+import { excluirComDesfazer } from './desfazer.js';
 import { mostrarNivel } from '../magias/lista.js';
 import { filtroEtiqueta } from '../magias/etiquetas.js';
 
@@ -23,31 +25,14 @@ function limparSobrescritas(uid) {
   }
 }
 
-/** Textos da confirmação de exclusão para cada tipo de item. */
-function textoExclusao(lista, item) {
-  const nome = (item.nome || item.titulo || '').trim();
-  const aspas = nome ? ` “${nome}”` : '';
-  switch (lista) {
-    case 'classes': {
-      const n = nomeClasse(item);
-      const temMagias = ficha.magia.lista.some((m) => m.classeUid === item.uid);
-      return { titulo: `Remover a classe ${n}?`, texto: temMagias ? 'As magias dela vão para “Outras magias”.' : 'O nível dela sai do nível total.', botao: 'Remover', feito: `${n} removida` };
-    }
-    case 'ataques': return { titulo: `Excluir o ataque${aspas}?`, feito: 'Ataque excluído' };
-    case 'magia.lista': return { titulo: `Excluir a magia${aspas}?`, texto: 'Se quiser só tirar da lista, use “Ocultar magia”.', feito: 'Magia excluída' };
-    case 'caAlt': return { titulo: `Excluir a CA${aspas}?`, feito: 'CA excluída' };
-    case 'inventario': return { titulo: `Excluir${aspas || ' o item'} do inventário?`, feito: 'Item excluído' };
-    case 'etiquetas': return { titulo: `Excluir a etiqueta${aspas}?`, texto: 'Ela sai de todas as magias.', feito: 'Etiqueta excluída' };
-    case 'ajuda.links': return { titulo: `Excluir o link${aspas}?`, feito: 'Link excluído' };
-    case 'recursos': return { titulo: `Excluir o recurso${aspas}?`, feito: 'Recurso excluído' };
-    case 'caracteristicas': return { titulo: `Excluir${aspas || ' a característica'}?`, feito: 'Característica excluída' };
-    case 'diario.sessoes': return { titulo: `Excluir a sessão${aspas}?`, texto: 'O resumo dela será apagado.', feito: 'Sessão excluída' };
-    case 'diario.missoes': return { titulo: `Excluir a missão${aspas}?`, texto: 'Se ela terminou, você pode só marcar como concluída.', feito: 'Missão excluída' };
-    case 'companheiros': return { titulo: `Excluir${aspas || ' o companheiro'}?`, feito: 'Companheiro excluído' };
-    case 'diario.npcs': return { titulo: `Excluir${aspas || ' o NPC'}?`, feito: 'NPC excluído' };
-    default: return { titulo: 'Excluir este item?', feito: 'Excluído' };
-  }
-}
+/** O aviso depois de excluir, para cada lista. */
+const FEITO = {
+  ataques: 'Ataque excluído', 'magia.lista': 'Magia excluída', caAlt: 'CA excluída', inventario: 'Item excluído', etiquetas: 'Etiqueta excluída',
+  'ajuda.links': 'Link excluído', recursos: 'Recurso excluído', caracteristicas: 'Característica excluída', companheiros: 'Companheiro excluído',
+  'diario.sessoes': 'Sessão excluída', 'diario.missoes': 'Missão excluída', 'diario.npcs': 'NPC excluído',
+};
+const avisoDe = (lista, item) => (lista !== 'classes' ? FEITO[lista] || 'Excluído'
+  : `${nomeClasse(item)} removida${ficha.magia.lista.some((m) => m.classeUid === item.uid) ? '. As magias dela estão em “Outras magias”' : ''}`);
 
 function novoItem(lista, alvo) {
   if (fabricas.has(lista)) return fabricas.get(lista)(alvo);
@@ -80,40 +65,24 @@ registrar('adicionar', (alvo) => {
   salvarAgora(ficha);
   desenhar();
   const novo = $(`[data-campo="${alvo.dataset.lista}.${lista.length - 1}.nome"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.classe"], [data-campo="${alvo.dataset.lista}.${lista.length - 1}.titulo"]`);
-  const caixa = novo?.closest('details');
-  if (caixa) caixa.open = true;
+  abrirCartaoDe(novo);
+  // Abre a linha nova e os campos dela; o painel ao lado (js/ui/lateral.js) leva o foco junto.
+  for (let d = novo?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
   destacar(novo?.closest('li'));
   novo?.focus();
 });
 
-registrar('remover', async (alvo) => {
+registrar('remover', (alvo) => {
   const nomeLista = alvo.dataset.lista;
   const idx = Number(alvo.dataset.i);
-  const lista = lerCaminho(ficha, nomeLista);
-  const item = lista[idx];
+  const item = lerCaminho(ficha, nomeLista)[idx];
   if (!item) return;
-  const pergunta = textoExclusao(nomeLista, item);
-  if (!(await confirmar(pergunta))) return;
-  const copia = structuredClone(ficha);
-  animarSaida(alvo.closest('li') || alvo, () => {
-    lista.splice(idx, 1);
+  excluirComDesfazer(alvo, avisoDe(nomeLista, item), () => {
+    lerCaminho(ficha, nomeLista).splice(idx, 1);
     limparSobrescritas(item.uid);
     if (nomeLista === 'etiquetas') {
       for (const m of ficha.magia.lista) m.tags = (m.tags || []).filter((t) => t !== item.id);
     }
-    salvarAgora(ficha);
-    desenhar();
-    toast(pergunta.feito, 'sucesso', {
-      acao: {
-        texto: 'Desfazer',
-        aoClicar: () => {
-          definirFicha(copia);
-          salvarAgora(ficha);
-          desenhar();
-          toast('Exclusão desfeita', 'info');
-        },
-      },
-    });
   });
 });
 

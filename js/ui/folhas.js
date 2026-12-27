@@ -67,6 +67,22 @@ document.addEventListener('close', () => setTimeout(() => {
   history.back();
 }, 0), true);
 
+/** Fecha a janela e só então chama fn, já com a rolagem da página e o histórico de volta ao lugar. */
+export function aoFechar(dlg, fn) {
+  dlg.addEventListener('close', () => {
+    let foi = false;
+    const ir = () => {
+      if (foi) return;
+      foi = true;
+      window.removeEventListener('popstate', ir);
+      fn();
+    };
+    window.addEventListener('popstate', ir);
+    setTimeout(ir, 200); // com outra janela por baixo não há volta no histórico para esperar
+  }, { once: true });
+  dlg.close();
+}
+
 // Ao fechar a última janela, a página volta para onde estava antes de abrir.
 document.addEventListener('close', (ev) => {
   if (!(ev.target instanceof HTMLDialogElement) || rolagemAntesDaJanela === null) return;

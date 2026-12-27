@@ -9,31 +9,42 @@ import { subclasseDe } from '../nucleo/catalogo.js';
 import { esc } from '../nucleo/utilidades.js';
 import { calc, nomeClasse } from '../nucleo/calculos.js';
 import { campo, marcador } from '../nucleo/campos.js';
+import { maisCampos } from '../nucleo/linha.js';
+import { registrarOrigens, adicionarDe, vazioDe } from '../nucleo/adicionar.js';
 import { filtroEtiqueta, limparFiltroEtiqueta, chipEtiqueta, cartaoEtiquetas } from '../magias/etiquetas.js';
 import { CLASSES_SEM_PREPARO, cartaoMagias } from '../magias/lista.js';
 import { incluirMagia, magiasSempreFaltando } from '../magias/seletor.js';
-import { linhasEspacos } from './mesa.js';
+import { linhasEspacos, mesaEspacos } from './mesa.js';
 
-export function abaMagias() {
-  const conjuradoras = ficha.classes.filter((c) => c.conj !== 'nenhuma');
+const conjuradorasDaFicha = () => ficha.classes.filter((c) => c.conj !== 'nenhuma');
 
+/** Espaços com o ajuste dos totais. No computador largo mora só na coluna da direita (js/abas/lados.js). */
+export function cartaoEspacos() {
+  const compartilham = conjuradorasDaFicha().filter((c) => c.conj !== 'pacto');
+  if (!compartilham.length && ficha.magia.espacosAuto && !linhasEspacos().length) return '';
   const manual = ficha.magia.espacos.map((_, i) =>
     campo(`magia.espacos.${i}.total`, { rotulo: `${i + 1}º`, tipo: 'number', min: 0, max: 9, modo: 'numeric', rerender: true })).join('');
-
-  const temCompartilhados = conjuradoras.some((c) => c.conj !== 'pacto') || !ficha.magia.espacosAuto;
-  const linhas = linhasEspacos();
-  const cartaoEspacos = temCompartilhados || linhas.length ? `
-    <section class="cartao">
-      <h2>Espaços de magia</h2>
-      ${ficha.magia.espacosAuto ? `<p class="dica">Nível de conjurador <b data-calc="nivelConjurador"></b>${conjuradoras.filter((c) => c.conj !== 'pacto').length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
-      ${linhas.length ? `<ul class="lista-espacos">${linhas.join('')}</ul>` : '<p>Nenhum espaço de magia neste nível.</p>'}
-      <details data-chave="espacos">
-        <summary>Ajustar espaços</summary>
+  return mesaEspacos({ semEspacos: '<p>Nenhum espaço de magia neste nível.</p>', fim: `
+      ${ficha.magia.espacosAuto ? `<p class="dica abaixo">Nível de conjurador <b data-calc="nivelConjurador"></b>${compartilham.length > 1 ? ', pela regra de multiclasse' : ''}.</p>` : ''}
+      ${maisCampos('espacos', 'Ajustar espaços', `
         ${marcador('magia.espacosAuto', 'Calcular automaticamente pelas classes')}
-        ${ficha.magia.espacosAuto ? '' : `<div class="grade-espacos">${manual}</div>`}
-      </details>
-    </section>` : '';
+        ${ficha.magia.espacosAuto ? '' : `<div class="grade-espacos">${manual}</div>`}`)}` });
+}
 
+registrarOrigens('magia.lista', (alvo) => {
+  const uid = alvo.dataset.classe;
+  const c = calc.classe(uid);
+  const faltam = c ? magiasSempreFaltando(c).length : 0;
+  return ['Adicionar magia', [
+    [`data-acao="abrir-seletor" data-classe="${uid}"`, 'Da lista', c ? `As magias de ${nomeClasse(c)} e as de outras classes.` : 'Todas as magias do app.'],
+    ...(faltam ? [[`data-acao="magias-subclasse" data-classe="${uid}"`, `Magias de ${subclasseDe(c).nome}`, `${faltam} sempre preparada${faltam > 1 ? 's' : ''}, de uma vez.`]] : []),
+    [`data-acao="adicionar" data-lista="magia.lista" data-classe="${uid}"`, 'Em branco', 'Você escreve o nome, o nível e as notas.'],
+    ['data-acao="proprio-criar" data-cat="magia"', 'Criar magia própria', 'Fica guardada em Conteúdo próprio e aparece na lista.'],
+  ]];
+});
+
+export function abaMagias() {
+  const conjuradoras = conjuradorasDaFicha();
   limparFiltroEtiqueta(true);
   const filtro = ficha.etiquetas.length && ficha.magia.lista.length ? `
     <div class="tags filtro" role="group" aria-label="Filtrar por etiqueta">
@@ -50,17 +61,14 @@ export function abaMagias() {
       titulo: esc(nome),
       subtitulo: esc(atr?.nome || ''),
       topo: `
-        <div class="destaque-linha">
+        <div class="destaque-linha" ${conjuradoras.length === 1 ? 'data-lado' : ''}>
           <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>${termo('cdMagia', 'CD de resistência')}</small></div>
           <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>${termo('ataqueMagia', 'Ataque mágico')}</small></div>
-        </div>`,
-      itens: todas.filter(({ m }) => m.classeUid === c.uid),
-      botaoAdicionar: `
-        <div class="botoes">
-          <button class="botao destaque" data-acao="abrir-seletor" data-classe="${c.uid}">Escolher da lista</button>
-          <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="${c.uid}">+ Digitar magia</button>
         </div>
-        ${magiasSempreFaltando(c).length ? `<button class="botao largo" data-acao="magias-subclasse" data-classe="${c.uid}">+ Magias de ${esc(subclasseDe(c).nome)} (${magiasSempreFaltando(c).length})</button>` : ''}`,
+        ${CLASSES_SEM_PREPARO.has(c.classe) ? '' : '<p class="dica">Ligue “Prep.” nas magias preparadas. Truques estão sempre prontos.</p>'}`,
+      itens: todas.filter(({ m }) => m.classeUid === c.uid),
+      adicionar: adicionarDe('magia.lista', `magia de ${nome}`, `data-classe="${c.uid}"`),
+      botaoVazio: vazioDe('magia.lista', 'Adicionar magia', `data-classe="${c.uid}"`),
     });
   }).join('');
 
@@ -69,19 +77,14 @@ export function abaMagias() {
   const cartaoSoltas = soltas.length || !conjuradoras.length ? cartaoMagias({
     chave: 'soltas',
     titulo: conjuradoras.length ? 'Outras magias' : 'Magias',
-    topo: conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em Detalhes.</p>'
+    topo: conjuradoras.length ? '<p class="dica">Magias de raça, talento ou item. Mude a classe em “Editar magia”.</p>'
       : '<p class="dica">Nenhuma classe conjura. Para conjurar por classe, ajuste a conjuração da classe na aba Ficha.</p>',
     itens: soltas,
-    botaoAdicionar: `
-      <div class="botoes">
-        <button class="botao" data-acao="abrir-seletor" data-classe="">Escolher da lista</button>
-        <button class="botao" data-acao="adicionar" data-lista="magia.lista" data-classe="">+ Digitar magia</button>
-      </div>`,
+    adicionar: adicionarDe('magia.lista', 'magia', 'data-classe=""'),
+    botaoVazio: vazioDe('magia.lista', 'Adicionar magia', 'data-classe=""'),
   }) : '';
 
-  return `
-    ${conjuradoras.some((c) => !CLASSES_SEM_PREPARO.has(c.classe)) ? `<p class="dica fora">Marque “Prep.” nas magias preparadas.${conjuradoras.some((c) => CLASSES_SEM_PREPARO.has(c.classe)) ? ' Magias de feiticeiro, bruxo, bardo e patrulheiro estão sempre prontas.' : ''}</p>` : ''}
-    ${cartaoEspacos}${filtro}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
+  return `${filtro}${cartaoEspacos()}${cartoesClasse}${cartaoSoltas}${cartaoEtiquetas()}`;
 }
 
 // ---------- ações ----------

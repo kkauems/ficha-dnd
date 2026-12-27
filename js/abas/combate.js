@@ -2,13 +2,14 @@
 // O que se usa durante o jogo (dano, cura, rolagens, condições, descanso) fica na Mesa (js/abas/mesa.js).
 import { termo } from '../nucleo/termo.js';
 import { ATRIBUTOS, classePorId } from '../regras.js';
-import { ic } from '../icones.js';
 import { toast, destacar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
 import { nomeClasse, temEstilo, usaDuelismo, usaArmasGrandes, usaArremesso, ehDeArremesso, ataqueDeArmaCorpo, valeNoAtaque, itemAtivo } from '../nucleo/calculos.js';
 import { campo, texto, selecao, marcador, ordenavel } from '../nucleo/campos.js';
+import { linha, juntar, leitura, maisCampos, fimDetalhe, excluirDaLista, adicionar, vazio } from '../nucleo/linha.js';
+import { registrarOrigens, adicionarDe, vazioDe } from '../nucleo/adicionar.js';
 import { caEfetiva, deslocEfetivo, chipsCA } from '../combate/efeitos-ativos.js';
 import { cartaoRecursos } from '../combate/recursos.js';
 import { cartaoForma } from '../combate/forma-selvagem.js';
@@ -20,54 +21,76 @@ const OPCOES_ATR_ATAQUE = [
 const OPCOES_MODO_ATAQUE = [['ataque', 'Jogada de ataque'], ['resist', 'Teste de resistência do alvo'], ['auto', 'Acerta sempre']];
 const OPCOES_ESCALA = [['', 'Fixo'], ['truque', 'Truque (mais dados nos níveis 5, 11 e 17)'], ['raios', 'Raios (Rajada Mística)'], ['sopro', 'Arma de Sopro']];
 
-export function abaCombate() {
-  const ataques = ficha.ataques.map((a, i) => `
-    <li class="ataque">
-      <div class="ataque-topo">
-        ${campo(`ataques.${i}.nome`, { placeholder: 'Nome da arma ou ataque', classe: 'largo' })}
-        <button class="icone perigo" data-acao="remover" data-lista="ataques" data-i="${i}" aria-label="Remover ataque">✕</button>
-      </div>
-      <div class="resumo-ataque">
-        ${resumoAcerto(a)}
-        <span>Dano <b data-calc="dano:${a.uid}"></b></span>
-        ${usaDuelismo(a) ? '<small class="selo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="selo">Armas Grandes</small>' : ''}${usaArremesso(a) ? '<small class="selo">Arremesso +2</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="selo">Arquearia +2</small>' : ''}
-      </div>
-      ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
-      <details data-chave="ataque-${i}">
-        <summary>Editar</summary>
-        ${a.origem?.startsWith('magia:') || a.origem === 'sopro' ? `<div class="grade-2">
-          ${a.origem === 'sopro' ? '' : selecao(`ataques.${i}.classeUid`, ficha.classes.map((c) => [c.uid, nomeClasse(c)]), { rotulo: 'Classe que conjura', rerender: true })}
-          ${selecao(`ataques.${i}.modo`, OPCOES_MODO_ATAQUE, { rotulo: 'Como acerta', rerender: true })}
-          ${a.modo === 'resist' ? selecao(`ataques.${i}.resistAtr`, ATRIBUTOS.map((x) => [x.id, x.nome]), { rotulo: 'Resistência do alvo', rerender: true }) : ''}
-          ${selecao(`ataques.${i}.escala`, OPCOES_ESCALA, { rotulo: 'Dano por nível', rerender: true })}
+const comRerender = (html) => html.replace(/data-tipo="(bool|num)"/g, 'data-tipo="$1" data-rerender');
+const ehDeMagiaOuSopro = (a) => a.origem?.startsWith('magia:') || a.origem === 'sopro';
+
+/** Na linha, só o que se rola; o que monta o ataque fica no detalhe. */
+function linhaAtaque(a, i) {
+  const c = `ataques.${i}`;
+  const nome = a.nome || 'Ataque sem nome';
+  const semJogada = a.modo === 'resist' || a.modo === 'auto';
+  const rolar = (acao, texto, rotulo) => `<button type="button" class="botao pequeno" data-acao="${acao}" data-uid="${a.uid}" aria-label="${esc(rotulo)}">${texto}</button>`;
+  const selos = [usaDuelismo(a) && 'Duelismo +2', usaArmasGrandes(a) && 'Armas Grandes', usaArremesso(a) && 'Arremesso +2', a.distancia && temEstilo('arquearia') && 'Arquearia +2'].filter(Boolean);
+  return linha({
+    chave: `ataque-${a.uid}`, nome: esc(nome), digitado: Boolean(a.nome),
+    apoio: juntar(resumoAcerto(a, 'data-mostra'), `<span data-mostra="dano:${a.uid}"></span>`),
+    acoes: `${semJogada ? '' : rolar('rolar-ataque', 'Ataque', `Rolar ataque: ${nome}`)}${rolar('rolar-dano', 'Dano', `Rolar dano: ${nome}`)}`,
+    corpo: `
+      <p class="resumo-ataque">${resumoAcerto(a, 'data-calc', 'Acerto ')}<span>Dano <b data-calc="dano:${a.uid}"></b></span>${selos.map((x) => `<small class="selo">${x}</small>`).join('')}</p>
+      ${leitura(a.descricao)}
+      ${maisCampos(`mais-ataque-${a.uid}`, 'Editar ataque', `
+        ${campo(`${c}.nome`, { rotulo: 'Nome', rerender: true })}
+        ${ehDeMagiaOuSopro(a) ? `<div class="grade-2">
+          ${a.origem === 'sopro' ? '' : selecao(`${c}.classeUid`, ficha.classes.map((x) => [x.uid, nomeClasse(x)]), { rotulo: 'Classe que conjura', rerender: true })}
+          ${selecao(`${c}.modo`, OPCOES_MODO_ATAQUE, { rotulo: 'Como acerta', rerender: true })}
+          ${a.modo === 'resist' ? selecao(`${c}.resistAtr`, ATRIBUTOS.map((x) => [x.id, x.nome]), { rotulo: 'Resistência do alvo', rerender: true }) : ''}
+          ${selecao(`${c}.escala`, OPCOES_ESCALA, { rotulo: 'Dano por nível', rerender: true })}
         </div>` : ''}
         <div class="grade-2">
-          ${selecao(`ataques.${i}.atr`, OPCOES_ATR_ATAQUE, { rotulo: 'Atributo' })}
-          ${campo(`ataques.${i}.bonus`, { rotulo: 'Bônus extra no acerto', tipo: 'number' })}
-          ${campo(`ataques.${i}.dano`, { rotulo: 'Dados de dano', placeholder: '1d8' })}
-          ${campo(`ataques.${i}.tipoDano`, { rotulo: 'Tipo de dano', placeholder: 'cortante' })}
-          ${campo(`ataques.${i}.bonusDano`, { rotulo: 'Bônus extra no dano', tipo: 'number' })}
+          ${selecao(`${c}.atr`, OPCOES_ATR_ATAQUE, { rotulo: 'Atributo' })}
+          ${campo(`${c}.bonus`, { rotulo: 'Bônus extra no acerto', tipo: 'number' })}
+          ${campo(`${c}.dano`, { rotulo: 'Dados de dano', placeholder: '1d8' })}
+          ${campo(`${c}.tipoDano`, { rotulo: 'Tipo de dano', placeholder: 'cortante' })}
+          ${campo(`${c}.bonusDano`, { rotulo: 'Bônus extra no dano', tipo: 'number' })}
         </div>
         <div class="marcadores">
-          ${marcador(`ataques.${i}.prof`, 'Proficiente')}
-          ${temEstilo('arremesso') && ehDeArremesso(a) && !a.distancia ? marcador(`ataques.${i}.arremessada`, 'Arremessar neste ataque (+2 do estilo)').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
-          ${(temEstilo('duelismo') || temEstilo('armas-grandes')) && ataqueDeArmaCorpo(a) ? marcador(`ataques.${i}.semEstilo`, 'Não usar o estilo de luta neste ataque').replace('data-tipo="bool"', 'data-tipo="bool" data-rerender') : ''}
-          ${marcador(`ataques.${i}.somarMod`, 'Somar modificador ao dano')}
+          ${marcador(`${c}.prof`, 'Proficiente')}
+          ${temEstilo('arremesso') && ehDeArremesso(a) && !a.distancia ? comRerender(marcador(`${c}.arremessada`, 'Arremessar neste ataque (+2 do estilo)')) : ''}
+          ${(temEstilo('duelismo') || temEstilo('armas-grandes')) && ataqueDeArmaCorpo(a) ? comRerender(marcador(`${c}.semEstilo`, 'Não usar o estilo de luta neste ataque')) : ''}
+          ${marcador(`${c}.somarMod`, 'Somar modificador ao dano')}
         </div>
         ${itensNoAtaque(a)}
-        ${texto(`ataques.${i}.descricao`, 'Descrição (arma mágica, propriedades, efeitos)', 3)}
-      </details>
-    </li>`).join('');
+        ${texto(`${c}.descricao`, 'Descrição (arma mágica, propriedades, efeitos)', 3).replace('<textarea', '<textarea data-rerender')}`, !a.nome)}
+      ${fimDetalhe('', excluirDaLista('ataques', i, 'Excluir ataque'))}`,
+  });
+}
+
+registrarOrigens('ataques', () => ['Adicionar ataque', [
+  ['data-acao="escolher-arma"', 'Arma da lista', 'Acerto e dano já calculados.'],
+  ['data-acao="escolher-ataque-magia"', 'Magia ou sopro', 'Magias que causam dano e a Arma de Sopro.'],
+  ['data-acao="adicionar" data-lista="ataques"', 'Em branco', 'Você escreve o nome, os dados e o atributo.'],
+  ['data-acao="proprio-criar" data-cat="item" data-tipo="Arma"', 'Criar arma própria', 'Fica guardada em Conteúdo próprio e aparece na lista de armas.'],
+]]);
+
+function linhaCA(x, i) {
+  return linha({
+    chave: `caalt-${x.uid}`, nome: esc(x.nome || 'CA sem nome'), digitado: Boolean(x.nome), apoio: `CA ${esc(x.valor)}`,
+    corpo: `<div class="grade-2">
+        ${campo(`caAlt.${i}.nome`, { rotulo: 'Nome', placeholder: 'Com escudo', rerender: true })}
+        ${campo(`caAlt.${i}.valor`, { rotulo: 'CA', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
+      </div>
+      ${fimDetalhe('', excluirDaLista('caAlt', i, 'Excluir CA'))}`,
+  });
+}
+
+export function abaCombate() {
+  const ataques = ficha.ataques.map(linhaAtaque).join('');
+  const cas = (ficha.caAlt || []).map(linhaCA).join('');
 
   return `
     <section class="cartao">
-      <h2>Ataques</h2>
-      ${ordenavel('ataques', `<ul class="lista-ataques">${ataques || '<li class="vazio">Nenhum ataque ainda.</li>'}</ul>`)}
-      <div class="botoes">
-        <button class="botao destaque" data-acao="escolher-arma">Arma da lista</button>
-        <button class="botao" data-acao="escolher-ataque-magia">Magia ou sopro</button>
-      </div>
-      <button class="botao largo" data-acao="adicionar" data-lista="ataques">+ Ataque personalizado</button>
+      <h2>Ataques <small>${ficha.ataques.length || ''}</small>${adicionarDe('ataques', 'ataque')}</h2>
+      ${ordenavel('ataques', ataques ? `<ul class="lista">${ataques}</ul>` : vazio('Nenhum ataque ainda.', vazioDe('ataques', 'Adicionar ataque')))}
     </section>
 
     <section class="cartao">
@@ -84,17 +107,6 @@ export function abaCombate() {
       </div>
       ${chipsCA()}
       ${temEstilo('defesa') ? `<label class="marcador"><input type="checkbox" data-campo="semArmadura" data-tipo="bool" data-rerender ${ficha.semArmadura ? 'checked' : ''}><span>Estou sem armadura agora (o +1 de Defesa não soma)</span></label>` : ''}
-      <details data-chave="ca-alt">
-        <summary>${ficha.caAlt?.length ? 'Editar CAs alternativas' : 'CA alternativa (com escudo, sem armadura...)'}</summary>
-        ${ordenavel('caAlt', `<ul class="lista-ca-alt">${(ficha.caAlt || []).map((x, i) => `
-          <li>
-            ${campo(`caAlt.${i}.nome`, { placeholder: 'Com escudo', classe: 'largo', rerender: true })}
-            <label class="mini"><small>CA</small>${campo(`caAlt.${i}.valor`, { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}</label>
-            <button class="icone perigo" data-acao="remover" data-lista="caAlt" data-i="${i}" aria-label="Remover CA alternativa">✕</button>
-          </li>`).join('')}</ul>`)}
-        <button class="botao largo" data-acao="adicionar" data-lista="caAlt">+ Adicionar CA alternativa</button>
-        <p class="dica abaixo">Toque numa CA para usá-la. Efeitos de magias e itens somam por cima da que estiver escolhida.</p>
-      </details>
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
       </div>
@@ -106,6 +118,8 @@ export function abaCombate() {
           <small>de ${esc(c.nivel)}</small>
         </li>`).join('')}
       </ul>
+      <div class="sub-titulo"><h3>CA alternativa</h3>${adicionar('data-acao="adicionar" data-lista="caAlt"', 'CA alternativa')}</div>
+      ${cas ? `<p class="dica">Toque numa CA lá em cima para usá-la. Efeitos de magias e itens somam por cima.</p>${ordenavel('caAlt', `<ul class="lista">${cas}</ul>`)}` : '<p class="dica">Com escudo, sem armadura: cadastre cada uma e troque com um toque.</p>'}
     </section>
 
     ${cartaoForma()}
@@ -122,10 +136,11 @@ function itensNoAtaque(a) {
   }).join('')}</div>`;
 }
 
-function resumoAcerto(a) {
+/** `ver`: data-calc deixa pôr um valor seu ao toque; data-mostra só mostra (na linha, o toque abre o detalhe). */
+function resumoAcerto(a, ver, rotulo = '') {
   if (a.modo === 'auto') return '<span>Acerta sempre</span>';
-  if (a.modo === 'resist') return `<span>CD <b data-calc="cdAtaque:${a.uid}"></b> <small>${esc(nomeAtr(a.resistAtr) || '')}</small></span>`;
-  return `<span>Acerto <b data-calc="acerto:${a.uid}"></b></span>`;
+  if (a.modo === 'resist') return `<span>CD <b ${ver}="cdAtaque:${a.uid}"></b> ${esc(nomeAtr(a.resistAtr) || '')}</span>`;
+  return `<span>${rotulo}<b ${ver}="acerto:${a.uid}"></b></span>`;
 }
 
 // ---------- ações ----------

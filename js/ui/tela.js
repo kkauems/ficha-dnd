@@ -128,7 +128,7 @@ export function render() {
   sincronizarEfeitos();
   const main = $('#conteudo');
   const rolagem = window.scrollY;
-  const abertos = new Set($$('details[open][data-chave]', main).map((d) => d.dataset.chave));
+  const abertos = new Set($$('#conteudo details[open][data-chave], #lateral details[open][data-chave]').map((d) => d.dataset.chave));
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel" tabindex="-1"></div>';
   const grupo = grupoDaAba(abaAtual);
   desenharLados(grupo); // antes do resto: as colunas do computador mudam a largura do meio

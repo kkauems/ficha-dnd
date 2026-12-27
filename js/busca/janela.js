@@ -5,6 +5,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { ajustarAltura } from '../nucleo/campos.js';
 import { descricoesSRD, carregarDescricoes } from '../magias/descricao.js';
+import { aoFechar } from '../ui/folhas.js';
 import { alternarCartao } from '../ui/cartoes.js';
 import { revelarMagia } from '../magias/lista.js';
 import { revelarHab } from '../abas/habilidades-lista.js';
@@ -118,7 +119,8 @@ function irParaResultado(r) {
   guardarBusca(buscaAberta.termo.trim());
   const dlg = $('#busca');
   // Espera a folha fechar de vez: com ela aberta a página não rola.
-  if (dlg.open) { dlg.addEventListener('close', () => irParaResultado2(r), { once: true }); dlg.close(); return; }
+  // e a volta do histórico: com um detalhe ao lado, abrir outro no meio disso fecharia o novo.
+  if (dlg.open) { aoFechar(dlg, () => irParaResultado2(r)); return; }
   irParaResultado2(r);
 }
 function irParaResultado2(r) {
@@ -128,17 +130,22 @@ function irParaResultado2(r) {
   if (e.hab) revelarHab(e.hab);
   irPara(e.aba);
   const sel = e.campos[r.campo]?.[0] || e.campos[0]?.[0];
-  const el = sel && $(sel, $('#conteudo'));
+  const achar = () => sel && ($(sel, $('#conteudo')) || $(sel, $('#lateral') || document.createElement('i')));
+  const el = achar();
   if (el) {
     const cartao = el.closest('section.recolhido');
     if (cartao) alternarCartao(cartao, true);
     for (let d = el.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
     if (el.tagName === 'DETAILS') el.open = true;
     if (el.tagName === 'TEXTAREA') ajustarAltura(el);
-    // Depois do fechamento da folha e da troca de aba, que voltam a página para o topo.
+    // Depois da troca de aba, que volta a página para o topo. Com o detalhe ao lado, a tela foi
+    // redesenhada: na lista fica a linha marcada, e o campo está na coluna.
     setTimeout(() => {
-      el.scrollIntoView({ block: 'center' });
-      destacar(el.closest('li, .carac, .cartao') || el, 'anim-busca');
+      const agora = achar() || el;
+      const linha = agora.closest('#lateral') ? $('#painel .linha-aqui') : agora;
+      if (linha !== agora) agora.closest('.campo')?.scrollIntoView({ block: 'nearest' });
+      (linha || agora).scrollIntoView({ block: 'center' });
+      destacar((linha || agora).closest('li, .carac, .cartao') || agora, 'anim-busca');
     }, 80);
   }
   if (e.depois) setTimeout(e.depois, el ? 450 : 0);

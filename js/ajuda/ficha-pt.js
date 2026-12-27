@@ -6,6 +6,7 @@ export const GERAL = [
   ['Barra do alto', 'O retrato ou o nome troca e cria personagens. O coração leva aos pontos de vida; o escudo, à classe de armadura.'],
   ['Botões flutuantes', 'O “?” explica a página, o dado rola qualquer combinação, a lupa procura na ficha e nas regras e o lápis guarda uma nota no Diário. Eles somem ao rolar para baixo e voltam ao rolar para cima.'],
   ['Cartões', 'Toque no título para recolher ou abrir. No fim da página, “Organizar esta página” muda a ordem.'],
+  ['Listas', 'Toque numa linha para ver e editar; no computador o detalhe abre ao lado. “+ Adicionar”, no título do cartão, põe um item novo.'],
   ['Números', 'Toque num número calculado para colocar um valor seu; “Usar automático” desfaz. Tudo é salvo sozinho.'],
 ];
 
@@ -21,7 +22,7 @@ export const PAGINAS = {
   diario: ['Diário', 'O caderno da campanha.', [
     ['Campanha e anotações', 'Nome da campanha e notas soltas.'],
     ['Links importantes', 'Guarde os links da mesa: regras, mapas, grupo de mensagens.'],
-    ['Missões, sessões e NPCs', 'Use “+ Nova …” para registrar e toque num registro para abrir.'],
+    ['Missões, sessões e NPCs', 'Use “+ Adicionar” para registrar e toque numa linha para abrir.'],
     ['Nota rápida', 'O lápis anota na sessão de hoje sem sair da página em que você está.'],
     ['Tempo livre e treinamento', 'Aparecem com os livros opcionais: marque os dias gastos.'],
   ]],
@@ -56,8 +57,8 @@ export const PAGINAS = {
     ['Recursos', 'Usos de classe e raça, como fúria e ki. Dá para criar recursos seus.'],
   ]],
   magias: ['Magias', 'As magias do personagem.', [
-    ['Adicionar', '“Escolher da lista” filtra por classe e nível; “Digitar magia” cria à mão.'],
-    ['Preparar e conjurar', 'Marque as preparadas e conjure gastando espaços, mostrados como bolinhas. “Ver descrição” abre o texto.'],
+    ['Adicionar', '“+ Adicionar” abre a lista, com filtro por classe e nível, ou uma magia em branco.'],
+    ['Preparar e conjurar', 'Ligue “Prep.” nas preparadas e toque em ✦ para conjurar gastando espaços, mostrados como bolinhas. Toque na magia para ler o texto.'],
     ['Etiquetas', 'Crie etiquetas para separar e filtrar.'],
   ]],
   companheiros: ['Companheiros', 'Familiar, montaria, companheiro animal ou invocação.', [
@@ -70,7 +71,7 @@ export const PAGINAS = {
     ['Conteúdo próprio', 'Crie raças, magias, itens e monstros da sua mesa.'],
     ['Aparência e acessibilidade', 'Tema, cor, idioma, tamanho da letra e dados.'],
     ['Livros', 'Ligue só os livros que a sua mesa usa.'],
-    ['Descrição das magias', 'Escolha o site aberto em “Ver descrição”.'],
+    ['Descrição das magias', 'Escolha o site aberto em “Buscar em português”.'],
     ['Instalar', 'Ponha o app na tela inicial para abrir sem internet.'],
   ]],
   guia: ['Guia rápido', 'As regras básicas de D&D, para consultar.', [

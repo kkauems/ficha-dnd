@@ -4,6 +4,7 @@ import { racaPorId, classePorId } from '../regras.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { vazio, botaoVazio } from '../nucleo/linha.js';
 import { contador } from '../nucleo/botoes.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { talentoPorId } from '../nucleo/talentos.js';
@@ -101,10 +102,9 @@ const DESENHOS = {
 /** `ajudas`: { doAtaque(a), conjurarDoAtaque(a) }, os mesmos botões dos ataques da Mesa. */
 export function mesaFavoritos(ajudas) {
   const linhas = ficha.favoritos.map((c) => DESENHOS[tipoDoFavorito(c)]?.(idDoFavorito(c), ajudas) || '').join('');
-  if (!linhas) return `<button type="button" class="botao fantasma largo" data-acao="fav-escolher">${ic('estrela')} Fixar favoritos aqui</button>`;
   return `
-    <section class="cartao" data-secao="favoritos"><h2>Favoritos <button class="link" data-acao="fav-escolher">Editar</button></h2>
-      <ul class="mesa-ataques">${linhas}</ul>
+    <section class="cartao" data-secao="favoritos"><h2>Favoritos ${linhas ? '<button type="button" class="link" data-acao="fav-escolher">Editar</button>' : ''}</h2>
+      ${linhas ? `<ul class="mesa-ataques">${linhas}</ul>` : vazio('Deixe no alto da Mesa o que você mais usa.', botaoVazio('data-acao="fav-escolher"', `${ic('estrela')} Fixar favoritos aqui`))}
     </section>`;
 }
 

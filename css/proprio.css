@@ -1,6 +1,5 @@
 /* Conteúdo próprio: janela de criar e editar, etiqueta "Próprio" e pré-visualização. */
 
-.item-magico { gap: var(--e-2); }
 
 /* ---------- janela ---------- */
 .pp-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-3); padding: 2px 2px var(--e-2); }
