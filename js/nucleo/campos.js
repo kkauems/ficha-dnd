@@ -60,24 +60,29 @@ export function marcador(caminho, rotulo) {
   return `<label class="marcador"><input type="checkbox" data-campo="${caminho}" data-tipo="bool" ${v ? 'checked' : ''}><span>${rotulo}</span></label>`;
 }
 
+/** "Organizar" ou "Concluir": sempre a última coisa do cartão, como o "Organizar esta página" no fim da página. */
+export const botaoOrganizarLista = (chave, modo) => `<div class="fim-lista"><button type="button" class="link" data-acao="organizar" data-chave="${esc(chave)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
+
 /**
- * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
+ * Lista que pode mudar de ordem: termina com "Organizar" e, nesse modo, troca a lista pela
  * versão compacta (só o nome, com ↑ ↓). A ordem é a mesma em todo o app e no PDF.
- * `resumo`: o que se diz da lista inteira (peso, sintonia), na mesma linha do "Organizar".
+ * `resumo`: o que se diz da lista inteira (peso, sintonia), acima dela.
+ * `depois`: o que o cartão ainda mostra abaixo da lista; entra aqui para o "Organizar" ficar no fim.
  */
-export function ordenavel(lista, html, resumo = '') {
+export function ordenavel(lista, html, { resumo = '', depois = '' } = {}) {
   const itens = lerCaminho(ficha, lista) || [];
-  if (itens.length < 2) { organizando.delete(lista); return (resumo ? `<div class="barra-lista"><span class="dica">${resumo}</span></div>` : '') + html; }
+  const frase = (t) => (t ? `<p class="dica resumo-lista">${t}</p>` : '');
+  if (itens.length < 2) { organizando.delete(lista); return frase(resumo) + html + depois; }
   const modo = organizando.has(lista);
   const nome = (x) => x.nome || x.titulo || x.url || 'Sem nome';
-  const barra = `<div class="barra-lista"><span class="dica">${modo ? 'Use ↑ ↓ para mudar a ordem.' : resumo}</span><button class="link" data-acao="organizar" data-chave="${esc(lista)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
-  if (!modo) return barra + html;
-  return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
+  const fim = depois + botaoOrganizarLista(lista, modo);
+  if (!modo) return frase(resumo) + html + fim;
+  return `${frase('Use ↑ ↓ para mudar a ordem.')}<ul class="lista-ordem">${itens.map((x, i) => `
     <li><span>${esc(nome(x))}</span>
       <div class="controles-ordem">
         ${setasDeOrdem([`data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1"`, `Subir ${nome(x)}`, i === 0],
           [`data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1"`, `Descer ${nome(x)}`, i === itens.length - 1])}
-      </div></li>`).join('')}</ul>`;
+      </div></li>`).join('')}</ul>${fim}`;
 }
 
 /** Bolinhas de usos (espaços de magia, recursos): tocar marca ou desmarca. */

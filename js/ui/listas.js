@@ -91,6 +91,8 @@ registrar('organizar', (alvo) => {
   if (organizando.has(chave)) organizando.delete(chave);
   else organizando.add(chave);
   desenhar();
+  // O botão fica no fim da lista, e a lista muda de altura: ele continua à vista.
+  $(`[data-acao="organizar"][data-chave="${CSS.escape(chave)}"]`)?.scrollIntoView({ block: 'nearest' });
 });
 
 registrar('mover', (alvo) => {

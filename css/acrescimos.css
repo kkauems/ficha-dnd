@@ -157,20 +157,21 @@ main { overflow-x: clip; }
 /* Cartões recolhíveis */
 section.recolhivel > h2 { cursor: pointer; user-select: none; -webkit-user-select: none; position: relative; padding-right: var(--e-5); }
 section.recolhivel > h2::after {
-  content: ""; position: absolute; right: 2px; top: 50%; width: 8px; height: 8px; margin-top: calc(var(--e-2) * -1);
+  content: ""; position: absolute; right: 2px; top: 50%; width: 8px; height: 8px; margin-top: calc(var(--e-1) * -1);
   border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
-  transform: rotate(45deg); transition: transform 0.25s cubic-bezier(0.3, 0.8, 0.2, 1);
+  transform: translateY(-2px) rotate(45deg); transition: transform 0.25s cubic-bezier(0.3, 0.8, 0.2, 1);
 }
-section.recolhivel.recolhido > h2::after { transform: rotate(-45deg); margin-top: calc(var(--e-1) * -1); }
+section.recolhivel.recolhido > h2::after { transform: rotate(-45deg); }
 section.recolhivel.recolhido > :not(h2) { display: none !important; }
 section.recolhivel.recolhido > h2 { margin-bottom: 0; }
 section.recolhivel > h2:focus-visible { outline: 2px solid var(--destaque); outline-offset: 4px; border-radius: var(--r-s); }
 .anim-cartao > :not(h2) { animation: entrar 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-/* Títulos de cartão: título à esquerda; números e links juntos à direita, sem quebrar no meio */
-.cartao > h2 { flex-wrap: wrap; row-gap: var(--e-0); justify-content: flex-start; }
-.cartao > h2 > .h2-titulo { flex: 1 1 130px; min-width: 0; }
-.cartao > h2 > small, .cartao > h2 > .link { flex: none; white-space: nowrap; margin-left: auto; }
+/* Títulos de cartão: tudo numa fila só, centrada. Se falta largura, o texto quebra dentro da parte dele; o link e a seta não descem. */
+.cartao > h2 { justify-content: flex-start; }
+.cartao > h2 > .h2-titulo { flex: 1 1 130px; min-width: min-content; overflow-wrap: break-word; }
+.cartao > h2 > small { flex: 0 1 auto; min-width: 0; margin-left: auto; text-align: right; line-height: 1.25; }
+.cartao > h2 > .link { flex: none; white-space: nowrap; margin-left: auto; }
 
 /* Responsividade: telas estreitas (iPhone SE e Androids pequenos) */
 .grade-2 { align-items: end; }

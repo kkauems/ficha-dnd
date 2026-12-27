@@ -394,6 +394,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
 - Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).
+- Cabeçalho do cartão numa fila só, com o mesmo centro, e "Organizar" no fim (`.fim-lista`); `ferramentas/verificar.js` mede e acusa "cabeçalhos tortos".
 - Etapas 4 e 5: a gaveta do mestre virou janela central; lixeira no lugar de ✕, dado e setas em desenho, "− Dano, campo, + Cura" nos dois modos, um verbo para cada coisa (tabela no design system) e `testes/botoes.test.js`, que reprova o que foge. A sub-aba Combate do mestre no celular chama-se Mesa.
 - Etapa 4 (parte): `js/ui/ao-lado.js` substitui `js/mestre/dividido.js` e serve aos dois modos. Trocar de cartão não redesenha a página. Faltam os roteiros de `testes/firestore`.
 - Medidas: tokens `--e-0` a `--e-6`, `--h-*` e `--r-*` em todo o CSS fora do PDF; `testes/medidas.test.js` reprova px solto.

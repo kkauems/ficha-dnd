@@ -58,7 +58,7 @@ export function abaItens() {
   return `
     <section class="cartao">
       <h2>Inventário <small>${ficha.inventario.length || ''}</small>${adicionarDe('inventario', 'item')}</h2>
-      ${ordenavel('inventario', itens ? `<ul class="lista">${itens}</ul>` : vazio('Mochila vazia.', vazioDe('inventario', 'Adicionar item')), resumo)}
+      ${ordenavel('inventario', itens ? `<ul class="lista">${itens}</ul>` : vazio('Mochila vazia.', vazioDe('inventario', 'Adicionar item')), { resumo })}
     </section>
     <section class="cartao">
       <h2>Moedas</h2>

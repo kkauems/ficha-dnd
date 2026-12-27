@@ -279,7 +279,8 @@ dialog.folha form .link, #mf-corpo .link { align-self: flex-start; text-align: l
 .link.perigo { color: var(--perigo); }
 
 /* Organizar a página */
-.organizar-pagina { align-self: center; margin-top: var(--e-1); padding: var(--e-3) var(--e-4); color: var(--suave); font-size: var(--t-apoio); }
+.organizar-pagina { align-self: center; margin-top: var(--e-1); }
+.organizar-pagina, .fim-lista .link { padding: var(--e-3) var(--e-4); color: var(--suave); font-size: var(--t-apoio); }
 .or-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-2); padding-bottom: var(--e-2); }
 .or-corpo h3 { margin: var(--e-2) 0 0; }
 .or-corpo .lista-ordem li > span { font-weight: 600; }
