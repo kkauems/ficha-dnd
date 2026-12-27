@@ -129,8 +129,8 @@ dialog.folha .botoes > * { flex: 1; }
   min-width: 24px; padding: 1px var(--e-2); border-radius: var(--r-pilula);
   background: var(--fundo); color: var(--suave); text-align: center; font-weight: 600;
 }
-.barra-lista { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: var(--e-2); }
-.barra-lista .dica { margin: 0; }
+.fim-lista { display: flex; justify-content: center; margin-top: var(--e-1); }
+.cartao > .dica.resumo-lista { margin: 0 0 var(--e-2); }
 .controles-ordem { display: flex; gap: var(--e-1); }
 
 .tags { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }

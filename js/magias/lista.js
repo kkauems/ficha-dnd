@@ -5,7 +5,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { classePorUid } from '../nucleo/calculos.js';
-import { organizando } from '../nucleo/campos.js';
+import { organizando, botaoOrganizarLista } from '../nucleo/campos.js';
 import { tituloGrupo, vazio } from '../nucleo/linha.js';
 import { filtroEtiqueta, limparFiltroEtiqueta } from './etiquetas.js';
 import { linhaMagia, linhaDeOrdem } from './linha-magia.js';
@@ -52,15 +52,15 @@ export function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, 
   const ocultas = itens.filter(({ m }) => m.oculta).length;
   const lista = listaMagias(itens, modo, chave);
   const semNada = itens.length ? vazio('Nenhuma magia com esta etiqueta.') : vazio('Nenhuma magia ainda.', botaoVazio);
+  const aviso = modo ? `Use ↑ ↓ para mudar a ordem no nível e ${ic('olho')} para ocultar.`
+    : ocultas ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">Mostrar</button>` : '';
   return `
     <section class="cartao">
       <h2>${titulo} ${subtitulo ? `<small>${subtitulo}</small>` : ''}${adicionar}</h2>
       ${topo}
-      ${itens.length ? `<div class="barra-lista">
-        <span class="dica">${modo ? `Use ↑ ↓ para mudar a ordem no nível e ${ic('olho')} para ocultar.` : ocultas ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">Mostrar</button>` : ''}</span>
-        <button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>
-      </div>` : ''}
+      ${aviso ? `<p class="dica resumo-lista">${aviso}</p>` : ''}
       ${lista ? `<ul class="lista">${lista}</ul>` : semNada}
+      ${itens.length ? botaoOrganizarLista(chave, modo) : ''}
     </section>`;
 }
 

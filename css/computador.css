@@ -77,7 +77,7 @@
   section.recolhivel.ao-lado > h2::after { display: none; }
   /* Títulos: o escolhido tem o mesmo contorno da linha de lista aberta. */
   .dividido .cartao.no-lado { border-color: var(--texto); }
-  .no-lado > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e-0) var(--e-2); font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
+  .no-lado > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-0) var(--e-2); font: 700 var(--t-titulo)/1.15 var(--fonte-livro); }
   .no-lado > div > .h2-titulo { flex: 1 1 130px; }
   .no-lado small { color: var(--suave); font: 400 var(--t-apoio)/1.35 var(--fonte-ui); }
   .dividido :is(.m-reg, .m-sessao):not(.ao-lado) > :not(details), .dividido .ao-lado > .m-resumo, .dividido .recolhido > h2 > .link { display: none; }
