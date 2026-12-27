@@ -1,40 +1,40 @@
 /* ---------- SRD, seletor e ajuda ---------- */
 
 input[type="url"], input[type="search"] {
-  width: 100%; min-height: 44px; padding: 9px 11px; border-radius: var(--r-m);
+  width: 100%; min-height: var(--h-toque); padding: var(--e-2) var(--e-3); border-radius: var(--r-m);
   border: 1px solid var(--borda); background: var(--fundo); font-size: var(--t-corpo);
 }
 .abas { grid-template-columns: repeat(7, 1fr); }
 .aba { font-size: var(--t-micro); }
 .aba span { font-size: var(--t-titulo); }
 
-.lista-simples { list-style: disc; padding-left: 20px; margin: 0 0 10px; font-size: var(--t-corpo-p); }
-.lista-simples li { margin: 2px 0; }
-.lista-caracteristicas { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-corpo-p); margin-top: 4px; }
-.lista-caracteristicas li { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px solid var(--borda); }
+.lista-simples { list-style: disc; padding-left: var(--e-4); margin: 0 0 var(--e-3); font-size: var(--t-corpo-p); }
+.lista-simples li { margin: var(--e-0) 0; }
+.lista-caracteristicas { display: flex; flex-direction: column; gap: var(--e-0); font-size: var(--t-corpo-p); margin-top: var(--e-1); }
+.lista-caracteristicas li { display: flex; gap: var(--e-2); align-items: baseline; padding: var(--e-1) 0; border-bottom: 1px solid var(--borda); }
 .lista-caracteristicas small { min-width: 22px; text-align: right; color: var(--destaque); font-weight: 700; }
-.classe .campo { margin-top: 10px; }
+.classe .campo { margin-top: var(--e-3); }
 
 dialog.folha.alta { height: 88vh; height: 88dvh; display: none; }
 dialog.folha.alta[open] { display: block; }
-dialog.folha.alta form { display: flex; flex-direction: column; gap: 10px; height: 100%; }
-.sel-cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-.sel-cabecalho h2 { margin-bottom: 4px; }
+dialog.folha.alta form { display: flex; flex-direction: column; gap: var(--e-2); height: 100%; }
+.sel-cabecalho { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e-2); }
+.sel-cabecalho h2 { margin-bottom: var(--e-1); }
 .sel-cabecalho .dica { margin: 0; }
 #sel-niveis { margin-top: 0; }
-#sel-lista { overflow-y: auto; flex: 1; gap: 6px; padding-bottom: 8px; }
-.sel-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--cartao-2); border-radius: var(--r-l); }
-.sel-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#sel-lista { overflow-y: auto; flex: 1; gap: var(--e-2); padding-bottom: var(--e-2); }
+.sel-item { display: flex; align-items: center; gap: var(--e-2); padding: var(--e-2) var(--e-3); background: var(--cartao-2); border-radius: var(--r-l); }
+.sel-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--e-0); }
 .sel-texto small { color: var(--suave); font-size: var(--t-legenda); }
 .sel-texto a, .cartao a { color: var(--link); font-size: var(--t-apoio); }
-.sel-item .botao { min-width: 48px; font-size: var(--t-titulo); padding: 6px 12px; }
+.sel-item .botao { min-width: 48px; font-size: var(--t-titulo); padding: var(--e-2) var(--e-3); }
 
-.cartao > .botoes { margin-top: 10px; }
+.cartao > .botoes { margin-top: var(--e-3); }
 
 .aviso-versao {
   position: fixed; left: 12px; right: 12px; z-index: 30;
   bottom: calc(var(--nav) + env(safe-area-inset-bottom) + 12px);
-  min-height: 48px; padding: 12px 16px; border-radius: var(--r-xl); border: 0;
+  min-height: var(--h-botao); padding: var(--e-3) var(--e-4); border-radius: var(--r-xl); border: 0;
   background: var(--destaque); color: var(--sobre-destaque); font-weight: 700; font-size: var(--t-corpo);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); cursor: pointer;
 }
@@ -48,14 +48,14 @@ body { min-height: 100vh; min-height: 100dvh; }
 .toasts {
   position: fixed; z-index: 40; left: 12px; right: 12px;
   top: calc(env(safe-area-inset-top) + 70px);
-  display: flex; flex-direction: column; gap: 8px; align-items: center;
+  display: flex; flex-direction: column; gap: var(--e-2); align-items: center;
   pointer-events: none;
 }
 .toast {
   --cor-toast: var(--sucesso);
   pointer-events: auto;
-  display: flex; align-items: center; gap: 10px;
-  width: min(100%, 480px); min-height: 48px; padding: 10px 12px;
+  display: flex; align-items: center; gap: var(--e-2);
+  width: min(100%, 480px); min-height: var(--h-botao); padding: var(--e-3) var(--e-3);
   border-radius: var(--r-xl); border: 1px solid var(--borda); border-left: 4px solid var(--cor-toast);
   background: var(--toast-fundo); color: var(--texto);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
@@ -75,7 +75,7 @@ body { min-height: 100vh; min-height: 100dvh; }
 .toast-erro:has(.toast-acao) { flex-wrap: wrap; justify-content: flex-end; }
 .toast-erro:has(.toast-acao) .toast-texto { flex: 1 1 calc(100% - 34px); }
 .toast-acao {
-  flex: none; min-height: 36px; padding: 6px 12px; border-radius: var(--r-m);
+  flex: none; min-height: var(--h-mini); padding: var(--e-2) var(--e-3); border-radius: var(--r-m);
   border: 1px solid var(--cor-toast); background: transparent; color: var(--cor-toast);
   font-weight: 700; cursor: pointer;
 }
@@ -84,8 +84,8 @@ body { min-height: 100vh; min-height: 100dvh; }
 /* ---------- confirmação ---------- */
 
 .botao.perigo-cheio { background: var(--perigo); border-color: var(--perigo); color: #1c0d0b; }
-#confirmar .botoes { margin-top: 6px; }
-#confirmar #cf-texto { margin-bottom: 8px; }
+#confirmar .botoes { margin-top: var(--e-2); }
+#confirmar #cf-texto { margin-bottom: var(--e-2); }
 
 /* ---------- animações ---------- */
 
@@ -153,12 +153,12 @@ details summary::marker { color: var(--destaque); }
 /* ---------- topo e menu inferior (v2) ---------- */
 
 /* Respiro extra abaixo da barra de status do iPhone. */
-.topo { padding-top: calc(env(safe-area-inset-top) + 18px); padding-bottom: 12px; }
+.topo { padding-top: calc(env(safe-area-inset-top) + var(--e-4)); padding-bottom: var(--e-3); }
 .toasts { top: calc(env(safe-area-inset-top) + 84px); }
 
-.abas { grid-template-columns: repeat(4, 1fr); padding: 0 6px env(safe-area-inset-bottom); }
+.abas { grid-template-columns: repeat(4, 1fr); padding: 0 var(--e-2) env(safe-area-inset-bottom); }
 .aba {
-  gap: 4px; height: var(--nav); padding: 0;
+  gap: var(--e-1); height: var(--nav); padding: 0;
   font-size: var(--t-legenda); color: var(--suave);
 }
 .aba span { font-size: var(--t-legenda); filter: none; line-height: 1; white-space: nowrap; }
@@ -176,7 +176,7 @@ details summary::marker { color: var(--destaque); }
 
 /* iPhone: o sistema desfoca a faixa logo abaixo da barra de status.
    Mais espaço no topo mantém o nome do personagem fora dessa faixa. */
-.topo { padding-top: calc(env(safe-area-inset-top) + 28px); }
+.topo { padding-top: calc(env(safe-area-inset-top) + var(--e-5)); }
 .toasts { top: calc(env(safe-area-inset-top) + 94px); }
 #topo-nome { -webkit-font-smoothing: antialiased; transform: translateZ(0); }
 

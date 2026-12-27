@@ -47,11 +47,11 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-letra] { --nav: 70px; }
 [data-letra] .mm-turno { overflow: hidden; }
 [data-letra] :is(#personagens, #ordem) li :is(strong, small, span) { white-space: normal; overflow-wrap: anywhere; }
-[data-letra="maior"] :is(.botoes, .mm-ordem) .botao { padding-left: 6px; padding-right: 6px; }
+[data-letra="maior"] :is(.botoes, .mm-ordem) .botao { padding-left: var(--e-2); padding-right: var(--e-2); }
 @media (max-width: 420px) {
   /* O nome do personagem precisa do espaço: PV e CA no topo ficam no tamanho comum. */
   [data-letra] .topo-status b { font-size: 17px; }
-  [data-letra] .topo-status button { padding: 6px 8px; }
+  [data-letra] .topo-status button { padding: var(--e-2) var(--e-2); }
   [data-letra] #chip-rodada { max-width: 116px; }
   /* O nome do item ganha a linha inteira. */
 }
@@ -71,9 +71,9 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 
 /* Toque: todo alvo com 44 px, sem mudar o desenho das peças pequenas. */
 @media (pointer: coarse) {
-  .mesa-conjurar, summary, .toast-acao, .nome-ver, .mm-linha button, .efeitos .efeito-regra, .m-tabela .m-ver-pj { min-height: 44px; }
+  .mesa-conjurar, summary, .toast-acao, .nome-ver, .mm-linha button, .efeitos .efeito-regra, .m-tabela .m-ver-pj { min-height: var(--h-toque); }
   .m-ver-pj { min-width: 44px; }
-  .topo-status button { min-height: 42px; } /* com a borda, 44: a altura do retrato */
+  .topo-status button { min-height: var(--h-toque); } /* com a borda, 44: a altura do retrato */
   .cor, .mapa-cor { width: 44px; height: 44px; }
   :is(.dado, .pip, button.link, input[type="checkbox"]) { position: relative; }
   .dado::after { content: ""; position: absolute; inset: -4px; }
@@ -95,8 +95,8 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 
 [data-sinais] .sinal {
   position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none;
-  display: inline-flex; align-items: center; gap: 4px; align-self: center;
-  padding: 1px 8px; border: 1px solid currentColor; border-radius: var(--r-pilula);
+  display: inline-flex; align-items: center; gap: var(--e-1); align-self: center;
+  padding: 1px var(--e-2); border: 1px solid currentColor; border-radius: var(--r-pilula);
   font: 700 var(--t-legenda)/1.35 var(--fonte-ui); color: var(--texto);
 }
 [data-sinais] .sinal::before { content: "●" / ""; font-size: 0.8em; }
@@ -109,7 +109,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-sinais] .sinal-critico, [data-sinais] .sinal-caido { color: var(--perigo); }
 [data-sinais] .sinal-critico::before { content: "▼▼" / ""; letter-spacing: -0.1em; }
 [data-sinais] .sinal-caido::before { content: "✕" / ""; }
-[data-sinais] :is(.m-info, .mm-linha button) > .sinal { align-self: flex-start; margin: 2px 0; }
+[data-sinais] :is(.m-info, .mm-linha button) > .sinal { align-self: flex-start; margin: var(--e-0) 0; }
 [data-sinais] .pv-placar { flex-wrap: wrap; }
 
 /* Ligado e escolhido: ✓ além da cor. */
@@ -145,7 +145,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-sinais] .mapa-peca.mon :is(.mapa-rosto, .mapa-rosto img) { border-radius: 16%; }
 [data-sinais] .mapa-peca.mon .mapa-pv { background: var(--fundo); outline: 1px solid var(--suave); }
 [data-sinais] .mapa-pv.meio b { background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--fundo) 3px 5px); }
-[data-sinais] .mm-linha > button > b::before { content: "●" / ""; margin-right: 6px; font-size: 0.7em; vertical-align: 0.15em; color: var(--mm-pj); }
+[data-sinais] .mm-linha > button > b::before { content: "●" / ""; margin-right: var(--e-2); font-size: 0.7em; vertical-align: 0.15em; color: var(--mm-pj); }
 [data-sinais] .mm-linha.mon > button > b::before { content: "■" / ""; color: var(--mm-inimigo); }
 
 [data-sinais] .lt-resist.prof small::after { content: " ●" / ""; }

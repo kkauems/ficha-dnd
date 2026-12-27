@@ -22,7 +22,7 @@
    na baixa, a própria janela. Faixa vazia fixa embaixo corta o texto no meio: não usar. */
 dialog.folha { --jan-lado: 16px; --jan-alto: 18px; --jan-fim: calc(var(--e-5) + env(safe-area-inset-bottom)); }
 dialog.folha.alta { padding-bottom: 0; }
-dialog.folha.alta form { height: calc(100% + 4px); overflow-y: auto; overscroll-behavior: contain; margin: -4px calc(var(--jan-lado) * -1) 0; padding: 4px var(--jan-lado) 0; }
+dialog.folha.alta form { height: calc(100% + 4px); overflow-y: auto; overscroll-behavior: contain; margin: calc(var(--e-1) * -1) calc(var(--jan-lado) * -1) 0; padding: var(--e-1) var(--jan-lado) 0; }
 dialog.folha.alta form::after { content: ""; flex: none; height: calc(var(--jan-fim) - var(--e-3)); }
 dialog.folha.alta form:has(> .corre:last-child, > .corre + [hidden]:last-child)::after { display: none; }
 dialog.folha.alta form > .corre { margin-inline: calc(var(--jan-lado) * -1); padding-inline: var(--jan-lado); }
@@ -34,14 +34,14 @@ dialog.folha.alta form > .corre:not(:last-child, :has(+ [hidden]:last-child)) { 
 dialog.folha .sel-cabecalho { position: sticky; top: 0; z-index: 3; background: var(--cartao); padding-bottom: var(--e-1); }
 dialog.folha .sel-cabecalho::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--e-3); background: linear-gradient(var(--cartao), transparent); pointer-events: none; }
 /* O formulário tem 4 px de folga no alto para o contorno do foco: o alto preso cobre essa faixa também. */
-dialog.folha.alta .sel-cabecalho { top: -4px; margin-top: -4px; padding-top: 4px; }
+dialog.folha.alta .sel-cabecalho { top: -4px; margin-top: calc(var(--e-1) * -1); padding-top: var(--e-1); }
 dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--jan-alto) * -1); margin-top: calc(var(--jan-alto) * -1); padding-top: var(--jan-alto); }
 @media (min-width: 1024px) {
   dialog.folha { --jan-lado: var(--e-5); --jan-alto: var(--e-5); }
 }
 
 /* ---------- botão pequeno: ação dentro de uma linha ---------- */
-.botao.pequeno, .sel-item .botao.pequeno { min-height: 42px; padding: 8px 12px; font-size: var(--t-corpo-p); }
+.botao.pequeno, .sel-item .botao.pequeno { min-height: var(--h-toque); padding: var(--e-2) var(--e-3); font-size: var(--t-corpo-p); }
 
 /* ---------- contador: − valor + (js/nucleo/botoes.js) ---------- */
 .contador { display: grid; grid-template-columns: 44px minmax(3rem, 1fr) 44px; gap: var(--e-2); align-items: center; }
@@ -51,18 +51,18 @@ dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--jan-alto) * -1); margin
   min-width: 0; text-align: center; font-family: var(--fonte-livro); font-size: var(--t-titulo); font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
 }
-.contador > input { padding: 6px 2px; }
+.contador > input { padding: var(--e-2) var(--e-0); }
 .contador > b small { color: var(--suave); font-size: var(--t-corpo-p); font-weight: 600; }
 
 /* ---------- segmentado: uma escolha entre poucas; sub-abas são o mesmo trilho ---------- */
 .segmentado {
-  display: flex; gap: 2px; min-width: 0; max-width: 100%; padding: 2px; overflow-x: auto; scrollbar-width: none;
+  display: flex; gap: var(--e-0); min-width: 0; max-width: 100%; padding: var(--e-0); overflow-x: auto; scrollbar-width: none;
   border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao);
 }
 .segmentado::-webkit-scrollbar { display: none; }
 :is(.cartao, dialog) .segmentado { background: var(--fundo); }
 .segmentado > button {
-  position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 2px 8px;
+  position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; min-height: var(--h-toque); padding: var(--e-0) var(--e-2);
   border: 0; border-radius: var(--r-m); background: none; color: var(--suave); cursor: pointer;
   font: 700 var(--t-corpo-p)/1.15 var(--fonte-ui); transition: color 0.15s ease;
 }
@@ -88,7 +88,7 @@ dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--jan-alto) * -1); margin
 /* ---------- etiqueta: sempre um botão (filtro, escolha entre várias, condição) ---------- */
 .tag {
   --cor: var(--borda);
-  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--h-mini); padding: var(--e-1) var(--e-3);
   border: 1px solid var(--cor); border-radius: var(--r-pilula); background: transparent; color: var(--texto);
   font: 500 var(--t-apoio)/1.3 var(--fonte-ui); white-space: nowrap;
 }
@@ -106,7 +106,7 @@ button.tag { cursor: pointer; }
 /* Etiqueta com um X para encerrar ou tirar: cada parte tem a própria área de toque. */
 .tag.com-x { padding-block: 0; padding-right: 0; gap: 0; }
 .tag.com-x > button {
-  align-self: stretch; min-width: 34px; min-height: 34px; margin-block: -1px; padding: 0 var(--e-1); display: inline-flex; align-items: center; justify-content: center;
+  align-self: stretch; min-width: 34px; min-height: var(--h-mini); margin-block: -1px; padding: 0 var(--e-1); display: inline-flex; align-items: center; justify-content: center;
   border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer;
 }
 .tag.com-x .ic { width: 16px; height: 16px; stroke-width: 2.4; }
@@ -115,7 +115,7 @@ button.tag { cursor: pointer; }
 /* ---------- selo: só informa, por isso não tem borda nem altura de botão ---------- */
 .selo {
   --tom: var(--suave);
-  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px var(--e-2); vertical-align: middle;
+  display: inline-flex; align-items: center; gap: var(--e-2); min-height: 24px; padding: var(--e-0) var(--e-2); vertical-align: middle;
   border-radius: var(--r-pilula); background: color-mix(in srgb, var(--tom) 16%, transparent); color: var(--texto);
   font: 500 var(--t-legenda)/1.3 var(--fonte-ui); white-space: nowrap;
 }
@@ -125,7 +125,7 @@ button.tag { cursor: pointer; }
 .tags { align-items: center; }
 
 /* ---------- chave: ligar e desligar ---------- */
-.marcador { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.marcador { display: flex; align-items: center; gap: var(--e-2); min-height: var(--h-toque); }
 .marcador input[type="checkbox"] {
   -webkit-appearance: none; appearance: none;
   position: relative; width: 44px; height: 26px; margin: 0; flex: none;
@@ -144,9 +144,9 @@ button.tag { cursor: pointer; }
 
 /* ---------- toque: 44 px ---------- */
 @media (pointer: coarse) {
-  .tag, .botao.pequeno, .sel-item .botao.pequeno { min-height: 44px; }
+  .tag, .botao.pequeno, .sel-item .botao.pequeno { min-height: var(--h-toque); }
   .tag { min-width: 44px; }
-  .tag.com-x > button { min-width: 44px; min-height: 44px; margin-block: -1px; }
+  .tag.com-x > button { min-width: 44px; min-height: var(--h-toque); margin-block: -1px; }
 }
 
 /* Termo do jogo que se explica ao toque: parece texto, com pontilhado embaixo. A área de toque é maior que a letra. */
@@ -156,6 +156,24 @@ button.termo::after { content: ''; position: absolute; inset: -10px -6px; }
 .termo-i::after { content: ''; position: absolute; inset: -11px; }
 #tm-texto { margin: 0; line-height: 1.45; }
 
+/* ---------- medidas do cartão ---------- */
+/* 16 px por dentro, 8 px do título ao conteúdo e nada sobrando no fim. O #_ dá peso para ganhar das margens de cada peça. */
+:is(section.cartao, #_):not(.recolhido, .mapa-cartao) > h2 { margin-bottom: var(--e-2); }
+:is(section.cartao, #_) > h2 + * { margin-top: 0; }
+:is(section.cartao, #_) > :last-child { margin-bottom: 0; }
+h2 b { font-weight: inherit; }
+/* Registro (personagem, sessão, anotação, item do Mundo): o título é o do cartão, com a mesma seta. */
+section.cartao:is(.m-reg, .m-sessao) > details > summary { position: relative; align-items: center; align-content: center; padding: 0 var(--e-5) 0 0; font: 700 var(--t-titulo)/1.15 var(--fonte-livro); list-style: none; }
+section.cartao:is(.m-reg, .m-sessao) > details > summary::-webkit-details-marker { display: none; }
+section.cartao:is(.m-reg, .m-sessao) > details > summary::after {
+  content: ""; position: absolute; right: 2px; top: 50%; width: 8px; height: 8px; margin-top: calc(var(--e-1) * -1);
+  border: solid var(--suave); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.25s var(--curva);
+}
+section.cartao:is(.m-reg, .m-sessao) > details[open] > summary { margin-bottom: var(--e-2); }
+section.cartao:is(.m-reg, .m-sessao) > details[open] > summary::after { transform: translateY(-2px) rotate(45deg); }
+section.cartao:is(.m-reg, .m-sessao) > details > summary b { font-weight: inherit; }
+section.cartao:is(.m-reg, .m-sessao) > details > summary small { font: 400 var(--t-apoio)/1.35 var(--fonte-ui); }
+
 /* ---------- linha de lista: abre o detalhe (js/nucleo/linha.js) ---------- */
 /* Nome e apoio à esquerda, até duas ações e a seta no fim. O <details> não faz caixa: o resumo ocupa a linha toda,
    as ações ficam por cima dele e o detalhe entra na linha de baixo da grade. */
@@ -164,11 +182,11 @@ button.termo::after { content: ''; position: absolute; inset: -10px -6px; }
 .linha > details { display: contents; }
 .linha > details::details-content { grid-column: 1 / -1; min-width: 0; }
 .linha > details > summary, .linha-aqui {
-  grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; min-height: 56px; margin: 0; padding: var(--e-2) 0;
+  grid-area: 1 / 1 / 2 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; min-height: var(--h-linha); margin: 0; padding: var(--e-2) 0;
   border: 0; border-radius: var(--r-s); background: none; color: var(--texto); font: inherit; text-align: left; list-style: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .linha > details > summary::-webkit-details-marker { display: none; }
-.linha-texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.linha-texto { display: flex; flex-direction: column; gap: var(--e-0); min-width: 0; }
 .linha-nome { font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .linha-apoio { color: var(--suave); font-size: var(--t-apoio); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .linha-apoio :is(b, .selo) { vertical-align: baseline; }
@@ -177,7 +195,7 @@ button.termo::after { content: ''; position: absolute; inset: -10px -6px; }
 .linha > details > summary::after, .linha-aqui::after, .grupo > button::after, .mais-campos > summary::after {
   content: ""; width: 8px; height: 8px; border: solid var(--suave); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.2s var(--curva);
 }
-.linha > details > summary::after, .linha-aqui::after { grid-column: 3; justify-self: end; margin-right: 4px; }
+.linha > details > summary::after, .linha-aqui::after { grid-column: 3; justify-self: end; margin-right: var(--e-1); }
 .linha > details[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .linha + .linha { border-top: 1px solid var(--borda); }
 /* Aberta (ou mostrada ao lado): contorno na cor do texto, um pouco para fora da coluna de texto. */
@@ -197,19 +215,19 @@ button.termo::after { content: ''; position: absolute; inset: -10px -6px; }
 .linha-fim > span { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); }
 .linha-fim > .link { margin-left: auto; }
 .linha-acoes a.botao { display: inline-flex; align-items: center; justify-content: center; color: var(--texto); text-decoration: none; }
-.linha-fim :is(.link, a) { min-height: 36px; padding: 6px 0; font-size: var(--t-apoio); font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+.linha-fim :is(.link, a) { min-height: var(--h-mini); padding: var(--e-2) 0; font-size: var(--t-apoio); font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
 .linha-fim a { color: var(--destaque); }
 #lateral .linha-corpo { padding-bottom: 0; }
 
 /* Campos de montar, recolhidos dentro do detalhe. */
 .mais-campos { border-block: 1px solid var(--borda); }
-.mais-campos > summary, .mais-campos[open] > summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 0; padding: 0 4px 0 0; color: var(--texto); font-size: var(--t-corpo-p); font-weight: 700; list-style: none; }
+.mais-campos > summary, .mais-campos[open] > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--h-toque); margin: 0; padding: 0 var(--e-1) 0 0; color: var(--texto); font-size: var(--t-corpo-p); font-weight: 700; list-style: none; }
 .mais-campos > summary::-webkit-details-marker { display: none; }
 .mais-campos > summary::after { transform: rotate(45deg); }
 .mais-campos[open] > summary::after { transform: rotate(-135deg); }
 
 /* Outros trechos que abrem no próprio lugar (ficha do jogador): a mesma seta, no lugar do triângulo do navegador. */
-body:not(.modo-mestre) .cartao details:not(.mais-campos, .carac, .linha > details) > summary { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; list-style: none; }
+body:not(.modo-mestre) .cartao details:not(.mais-campos, .carac, .linha > details) > summary { display: flex; align-items: center; gap: var(--e-3); min-height: var(--h-toque); list-style: none; }
 body:not(.modo-mestre) .cartao details:not(.mais-campos, .carac, .linha > details) > summary::-webkit-details-marker { display: none; }
 body:not(.modo-mestre) .cartao details:not(.mais-campos, .carac, .linha > details) > summary::after {
   content: ""; flex: none; width: 7px; height: 7px; border: solid var(--suave); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform 0.2s var(--curva);
@@ -220,7 +238,7 @@ body:not(.modo-mestre) .cartao details[open]:not(.mais-campos, .carac, .linha > 
 .grupo { margin-top: var(--e-3); }
 .grupo:first-child { margin-top: 0; }
 .grupo > button {
-  display: flex; align-items: center; gap: var(--e-2); width: 100%; min-height: 36px; padding: 0 4px 0 0; border: 0; border-radius: var(--r-s); background: none;
+  display: flex; align-items: center; gap: var(--e-2); width: 100%; min-height: var(--h-mini); padding: 0 var(--e-1) 0 0; border: 0; border-radius: var(--r-s); background: none;
   color: var(--suave); font: 700 var(--t-corpo-p)/1.2 var(--fonte-ui); text-align: left; cursor: pointer;
 }
 .grupo small { font-size: var(--t-apoio); font-weight: 400; }
@@ -231,7 +249,7 @@ body:not(.modo-mestre) .cartao details[open]:not(.mais-campos, .carac, .linha > 
 /* Título com "+ Adicionar", subtítulo com ação e lista vazia. */
 .cartao > h2 > .link { padding-block: 0; min-height: 28px; font-size: var(--t-apoio); font-weight: 700; }
 .cartao > h2 > small + .link { margin-left: var(--e-2); }
-.sub-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-top: var(--e-3); min-height: 36px; }
+.sub-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); margin-top: var(--e-3); min-height: var(--h-mini); }
 .sub-titulo h3 { margin: 0; }
 .sub-titulo h3 small { font-weight: 400; }
 .sub-titulo .link { flex: none; font-weight: 700; }
@@ -243,8 +261,8 @@ body:not(.modo-mestre) .cartao details[open]:not(.mais-campos, .carac, .linha > 
 .linha-corpo .campo:has(> :is(.segmentado, .tags)) > span { margin-bottom: var(--e-1); }
 .cor-etiqueta { display: inline-block; width: 12px; height: 12px; margin-right: var(--e-2); border-radius: 50%; background: var(--cor); }
 .nome-e-cor { display: grid; grid-template-columns: minmax(0, 1fr) 64px; gap: var(--e-2); align-items: end; }
-.nome-e-cor input[type="color"] { width: 100%; height: 44px; padding: 4px; border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--fundo); }
-.linha-ordem { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: 56px; }
+.nome-e-cor input[type="color"] { width: 100%; height: 44px; padding: var(--e-1); border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--fundo); }
+.linha-ordem { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: var(--h-linha); }
 .linha-ordem + .linha-ordem { border-top: 1px solid var(--borda); }
 .grupo > h3 { margin: 0; }
 .depois-da-lista { margin-top: var(--e-3); }
@@ -257,7 +275,7 @@ body:not(.modo-mestre) .cartao details[open]:not(.mais-campos, .carac, .linha > 
 /* Janela do "+ Adicionar": uma origem por linha. */
 .opcoes { display: flex; flex-direction: column; gap: var(--e-2); }
 .opcao-linha {
-  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 56px; justify-content: center; padding: var(--e-2) var(--e-4); text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: var(--e-0); width: 100%; min-height: var(--h-linha); justify-content: center; padding: var(--e-2) var(--e-4); text-align: left; cursor: pointer;
   border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao-2); color: var(--texto); font: inherit;
 }
 .opcao-linha small { color: var(--suave); font-size: var(--t-apoio); }
@@ -269,8 +287,8 @@ body:not(.modo-mestre) .cartao details[open]:not(.mais-campos, .carac, .linha > 
   [data-letra="maior"] .linha-acoes { grid-area: 2 / 1 / 3 / -1; padding-bottom: var(--e-2); }
 }
 @media (pointer: coarse) {
-  .grupo > button, .linha-fim :is(.link, a), .cartao > h2 > .link { min-height: 44px; }
-  .cartao > h2 > .link { margin-block: -10px; } /* a área de toque cresce, o título não */
+  .grupo > button, .linha-fim :is(.link, a), .cartao > h2 > .link { min-height: var(--h-toque); }
+  .cartao > h2 > .link { margin-block: calc(var(--e-3) * -1); } /* a área de toque cresce, o título não */
 }
 /* Navegador sem ::details-content: o <details> não some da grade, e as ações ficam embaixo do nome. */
 @supports not selector(::details-content) {
