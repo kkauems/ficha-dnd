@@ -1,8 +1,10 @@
 // Backup: exportar a ficha em JSON e lembrar de exportar quando o último backup é antigo.
 import { toast } from '../interface.js';
-import { exportarJSON, lerBackup, marcarBackup } from '../armazenamento.js';
+import { exportarJSON, fichasDanificadas, lerBackup, marcarBackup } from '../armazenamento.js';
 import { ficha, abaAtual, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
+import { baixarArquivo } from '../nucleo/utilidades.js';
+import { avisarErro } from '../ui/erros.js';
 
 const DIAS_LEMBRETE = 7;
 
@@ -34,6 +36,15 @@ export function lembrarBackup() {
   }), 1500);
 }
 
+/** Ao abrir o app: uma ficha que não abre some da lista; sem este aviso, pareceria apagada. */
+export function avisarDanificadas() {
+  const lista = fichasDanificadas();
+  if (!lista.length) return;
+  toast(`${lista.length > 1 ? `${lista.length} fichas estão danificadas e não abriram.` : 'Uma ficha está danificada e não abriu.'} Os dados continuam neste aparelho: baixe o arquivo e guarde.`, 'erro', {
+    acao: { texto: 'Baixar', aoClicar: () => lista.forEach(({ id, texto }) => baixarArquivo(new File([texto], `ficha-danificada-${id}.json`, { type: 'application/json' }))) },
+  });
+}
+
 function exportarComAviso() {
   try {
     exportarJSON(ficha);
@@ -41,7 +52,7 @@ function exportarComAviso() {
     toast('Backup baixado', 'sucesso');
     if (abaAtual === 'ajustes') desenhar();
   } catch (e) {
-    toast(`Não consegui exportar: ${e.message}`, 'erro');
+    avisarErro('exportar', e);
   }
 }
 

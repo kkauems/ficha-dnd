@@ -9,6 +9,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { linkMagia } from './seletor.js';
 import { podeConjurar } from './conjurar.js';
 import { ataqueDeMagia } from './ataques-prontos.js';
+import { falha, ehSemInternet } from '../nucleo/erros.js';
 
 export let descricoesSRD = null;
 
@@ -92,8 +93,8 @@ export async function abrirInfoMagia(s, minha) {
       ${s.proprio ? '' : `<p class="dica im-fonte">${idiomaAtual() === 'en'
     ? 'Text from the SRD 5.1 by Wizards of the Coast LLC, licensed under CC-BY-4.0.'
     : 'Tradução livre do SRD 5.1 (licença CC-BY-4.0). Os nomes seguem a tradução oficial; o texto pode diferir do livro.'}</p>`}`;
-  } catch {
-    texto.innerHTML = '<p class="dica">Não consegui carregar a descrição. Use o botão de busca.</p>';
+  } catch (e) {
+    texto.innerHTML = `<p class="dica erro">${ehSemInternet(e) ? esc(falha('carregar a descrição', e)) : 'Não consegui carregar a descrição. Use o botão de busca.'}</p>`;
   }
 }
 

@@ -22,13 +22,3 @@ export async function identidade({ google = false, via = '' } = {}) {
   if (!convidado.auth.currentUser) await sdk.signInAnonymously(convidado.auth);
   return { uid: convidado.auth.currentUser.uid, via: 'convidado', app: convidado.app };
 }
-
-/** O motivo do erro em português, para mostrar na tela. */
-export function motivo(e) {
-  const c = String(e?.code || '');
-  if (c === 'sem-conta') return 'entre com sua conta Google nos Ajustes';
-  if (c === 'permission-denied') return 'as regras novas do Firestore ainda não foram publicadas no Firebase';
-  if (/admin-restricted-operation|operation-not-allowed/.test(c)) return 'o login anônimo ainda não está ligado no Firebase. Entre com sua conta Google nos Ajustes e tente de novo';
-  if (c === 'unavailable' || /network/.test(c) || !navigator.onLine || /fetch|import/i.test(e?.message)) return 'sem internet';
-  return e?.message || c;
-}

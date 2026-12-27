@@ -1,7 +1,7 @@
 // Mapa quadriculado na mesa do computador: barra de ferramentas, ajustes, bandeja de quem está fora e as ações.
 // Arrastar, medir e revelar com o mouse ficam em mapa-gestos.js; as regras e o desenho, em js/mapa/.
 
-import { toast, confirmar } from '../interface.js';
+import { confirmar } from '../interface.js';
 import { MIN, MAX, novoMapa, colocar, vagaLivre, porTodos, tirarSemDono, ladoDoTamanho, ligarNevoa, pintarNevoa, redimensionar } from '../mapa/regras.js';
 import { htmlMapa, htmlPeca } from '../mapa/desenho.js';
 import { imagemAberta, reduzirImagem, guardarImagem } from '../mapa/imagem.js';
@@ -16,6 +16,7 @@ import { abrirCartaoDe } from '../ui/cartoes.js';
 import { linhaMapaAoVivo } from './cartao-sessao.js';
 import { lapis, barraDesenho } from './mapa-desenho.js';
 import { linhaEnvio, linhaAntesDoCombate, marcadorNaHora } from './mapa-envio.js';
+import { avisarErro } from '../ui/erros.js';
 
 const est = { ferramenta: 'mover', zoom: 1, ajustes: false, amplo: false, ocupado: false };
 export const mapaAtual = () => M.camp.combate.mapa;
@@ -207,7 +208,7 @@ async function porImagem(arquivo) {
     mudou(); // a cena guarda a imagem nova antes de a antiga ser solta
     soltarImagens([antigo]);
   } catch (e) {
-    toast(`Não consegui usar a imagem: ${e.message}`, 'erro');
+    avisarErro('usar a imagem', e);
   }
   est.ocupado = false;
   if (M.camp === camp) mudou();

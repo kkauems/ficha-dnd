@@ -7,6 +7,7 @@ import { linhasEmOrdem } from './monstro-linhas.js';
 import { lerMonstros } from './monstro.js';
 import { fichaEmbutida } from '../pdf/dados-embutidos.js';
 import { importarJSON } from '../armazenamento.js';
+import { ErroApp, SEM_INTERNET } from '../nucleo/erros.js';
 
 function carregarScript(src) {
   return new Promise((ok, falha) => {
@@ -14,7 +15,7 @@ function carregarScript(src) {
     const el = document.createElement('script');
     el.src = src;
     el.onload = () => ok();
-    el.onerror = () => falha(new Error('sem internet para baixar o leitor de PDF'));
+    el.onerror = () => { el.remove(); falha(new ErroApp(SEM_INTERNET)); };
     document.head.appendChild(el);
   });
 }
@@ -44,7 +45,7 @@ export async function lerPDF(arquivo) {
   }
   const preenchidos = Object.values(campos).filter((v) => typeof v === 'string' && v.trim()).length;
   if (preenchidos >= 5) return extrairDeCampos(campos);
-  if (!itens.length) throw new Error('este PDF é só imagem (escaneado ou foto). O app só lê PDF com texto');
+  if (!itens.length) throw new ErroApp('este PDF é só imagem (escaneado ou foto). O app só lê PDF com texto');
   // Ficha de personagem tem o campo do nome; bloco de monstro, não.
   const personagem = itens.some((i) => /^(nome do personagem|character name)$/i.test(i.t.trim()));
   const monstros = personagem ? [] : lerMonstros(linhasEmOrdem(itens));
@@ -60,10 +61,10 @@ export async function importarPDF(arquivo, { aceitaMonstros = false } = {}) {
   const dados = await lerPDF(arquivo);
   if (dados.monstros) {
     if (aceitaMonstros) return { monstros: dados.monstros };
-    throw new Error('este PDF é de um monstro. No modo mestre, use Enviar ficha em + Criatura');
+    throw new ErroApp('este PDF é de um monstro. No modo mestre, use Enviar ficha em + Criatura');
   }
   // PDF gerado pelo app: a ficha vem inteira, com id novo.
   if (dados.salva) return { ficha: await importarJSON({ text: async () => dados.salva }), avisos: [] };
-  if (!dados.nome && !dados.classe && !Object.keys(dados.atr || {}).length) throw new Error('não reconheci a ficha padrão neste PDF');
+  if (!dados.nome && !dados.classe && !Object.keys(dados.atr || {}).length) throw new ErroApp('não reconheci a ficha padrão neste PDF');
   return montarFicha(dados);
 }

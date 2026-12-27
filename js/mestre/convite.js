@@ -8,6 +8,8 @@ import { lerResumo } from '../sessao/publico.js';
 import { M, redesenhar } from './estado.js';
 import { salvarCamp, listarCampanhas } from './dados.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
+import { falha } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const CN = () => import('../nuvem/campanha.js');
 const ESPERA = 30000; // entre uma leitura e outra, com o modo mestre na tela
@@ -27,11 +29,10 @@ export function fichaDoCartao(pjUid) {
   return (conta && daCampanha().pessoas.find((p) => p.conta === conta)) || null;
 }
 
-async function falha(id, e) {
-  const { motivo } = await import('../nuvem/identidade.js');
+function falhou(id, e) {
   if (CV.camp !== id) return;
   CV.perdida = e.code === 'permission-denied' && Boolean(mesaDaqui());
-  CV.msg = CV.perdida ? 'Não encontrei as fichas desta campanha nesta conta Google.' : `Não consegui: ${motivo(e)}.`;
+  CV.msg = CV.perdida ? 'Não encontrei as fichas desta campanha nesta conta Google.' : falha('', e);
 }
 async function naNuvem(fn) {
   const cn = await CN();
@@ -43,7 +44,7 @@ async function tentar(fn) {
   Object.assign(CV, { ocupado: true, msg: '' });
   redesenhar();
   let ok = true;
-  try { await naNuvem(fn); } catch (e) { ok = false; await falha(id, e); }
+  try { await naNuvem(fn); } catch (e) { ok = false; falhou(id, e); }
   if (CV.camp === id) CV.ocupado = false;
   redesenhar();
   return ok;
@@ -155,7 +156,7 @@ export async function apagarSalaDe(camp) {
   try {
     const cn = await CN();
     await cn.mestre.apagar(await cn.quem({ google: true }), camp.mesa.sala, camp.mesa.codigo);
-  } catch { toast('Sem internet: as fichas que os jogadores mandaram continuam na nuvem.', 'aviso', { duracao: 6000 }); }
+  } catch (e) { avisarErro('apagar da nuvem as fichas dos jogadores', e); }
 }
 
 /** Mostra a ficha inteira, só para leitura, nas páginas do PDF. */

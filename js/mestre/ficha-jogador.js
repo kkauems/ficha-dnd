@@ -9,6 +9,7 @@ import { M, esc } from './estado.js';
 import { salvarCamp } from './dados.js';
 import { contaDe } from './ligacoes.js';
 import { htmlCriatura } from './ficha-criatura.js';
+import { falha } from '../nucleo/erros.js';
 
 const ESPERA = 60000; // entre uma busca e outra da mesma ficha
 const lidas = new Map(); // conta → {quando, msg}
@@ -36,8 +37,8 @@ async function buscar(uid, conta, sala) {
         salvarCamp();
       }
     }
-  } catch {
-    lida.msg = 'Não consegui buscar a ficha agora.';
+  } catch (e) {
+    lida.msg = falha('buscar a ficha', e);
   }
   if (M.camp === camp) aoChegar();
 }

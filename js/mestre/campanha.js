@@ -14,6 +14,8 @@ import { guardarTexto, textoDaImagem } from '../mapa/imagem.js';
 import { soltarImagem, textoDaConta } from './conta.js';
 import { cenasDe, imagensDe } from './cenas-regras.js';
 import { apagarSalaDe } from './convite.js';
+import { ErroApp } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 export const ativo = () => Boolean(M.camp);
 export const nomeCampanha = () => M.camp?.nome || '';
@@ -157,7 +159,7 @@ acao('importar', () => {
   entrada.onchange = async () => {
     try {
       const dados = JSON.parse(await entrada.files[0].text());
-      if (dados?.tipo !== 'campanha-ficha-dnd') throw new Error('este arquivo não é uma campanha');
+      if (dados?.tipo !== 'campanha-ficha-dnd') throw new ErroApp('este arquivo não é uma campanha. Use o arquivo de campanha baixado pelo app');
       const c = normalizarCamp({ ...dados, id: novoId() });
       await trazerImagens(c, dados);
       if (!gravarCamp(c)) return; // o aviso de falta de espaço já apareceu
@@ -165,7 +167,7 @@ acao('importar', () => {
       entrar(c.id);
       toast(`${c.nome} importada`, 'sucesso');
     } catch (e) {
-      toast(`Não consegui importar: ${e.message}`, 'erro');
+      avisarErro('importar', e);
     }
   };
   entrada.click();

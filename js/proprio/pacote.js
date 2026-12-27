@@ -5,6 +5,7 @@
 import { MAX_LISTA, categoriaPorId, iguais, normalizarLista } from './formato.js';
 import { proprioPorId } from './acervo.js';
 import { conteudoPorId } from './catalogo.js';
+import { ErroApp } from '../nucleo/erros.js';
 
 export const FORMATO = 'ficha-dnd-conteudo';
 const VERSAO_PACOTE = 1;
@@ -42,15 +43,15 @@ export const ehPacote = (d) => Boolean(d) && typeof d === 'object' && d.formato 
 export function lerPacote(entrada) {
   let d = entrada;
   if (typeof entrada === 'string') {
-    if (entrada.length > MAX_TEXTO) throw new Error('o arquivo é grande demais para ser um pacote de conteúdo.');
-    try { d = JSON.parse(entrada); } catch { throw new Error('o arquivo está incompleto ou não é um pacote de conteúdo.'); }
+    if (entrada.length > MAX_TEXTO) throw new ErroApp('o arquivo é grande demais para ser um pacote de conteúdo');
+    try { d = JSON.parse(entrada); } catch { throw new ErroApp('o arquivo está incompleto ou não é um pacote de conteúdo'); }
   }
-  if (!ehPacote(d)) throw new Error('este arquivo não é um pacote de conteúdo.');
-  if (Number(d.versao) > VERSAO_PACOTE) throw new Error('o pacote foi feito numa versão mais nova do app. Atualize o app e tente de novo.');
+  if (!ehPacote(d)) throw new ErroApp('este arquivo não é um pacote de conteúdo');
+  if (Number(d.versao) > VERSAO_PACOTE) throw new ErroApp('o pacote foi feito numa versão mais nova do app. Atualize o app e tente de novo');
   const nome = curto(d.nome, 80) || 'Pacote sem nome';
   const autor = curto(d.autor, 60);
   const itens = normalizarLista(d.itens).map((x) => ({ ...x, pacote: nome, autor: x.autor || autor }));
-  if (!itens.length) throw new Error('o pacote não tem nenhum conteúdo que o app reconheça.');
+  if (!itens.length) throw new ErroApp('o pacote não tem nenhum conteúdo que o app reconheça');
   const total = Math.min(Array.isArray(d.itens) ? d.itens.length : 0, MAX_LISTA);
   return { nome, autor, itens, descartados: total - itens.length };
 }
@@ -89,9 +90,9 @@ export async function linkDoPacote(pacote) {
 export async function pacoteDoLink(hash) {
   if (!hash.startsWith(PREFIXO)) return null;
   const [versao, dados] = hash.slice(PREFIXO.length).split('.');
-  if (versao !== '1' || !dados) throw new Error('o link é de uma versão mais nova do app ou está cortado.');
+  if (versao !== '1' || !dados) throw new ErroApp('o link é de uma versão mais nova do app ou está cortado');
   const { descomprimir } = await import('../compartilhar.js');
   let texto;
-  try { texto = await descomprimir(dados, MAX_TEXTO); } catch { throw new Error('o link está cortado ou não é de um pacote.'); }
+  try { texto = await descomprimir(dados, MAX_TEXTO); } catch { throw new ErroApp('o link está cortado ou não é de um pacote'); }
   return lerPacote(texto);
 }

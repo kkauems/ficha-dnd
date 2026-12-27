@@ -10,6 +10,7 @@ import { abrirRegistro } from './desenho.js';
 import { cenaPorUid, moverCena, abrirMapaDaCena } from './cenas-regras.js';
 import { soltarImagens } from './imagens.js';
 import { mostrarMapa } from './mapa.js';
+import { avisarErro } from '../ui/erros.js';
 
 const tipoDe = (r) => TIPOS_MUNDO.find(([k]) => k === r.tipo)?.[1] || '';
 /** Nome digitado pela pessoa (fica fora da tradução), ou o texto padrão. */
@@ -147,7 +148,7 @@ acao('cena-mapa-imagem', (alvo, uid) => {
       const cena = M.camp === camp && cenaPorUid(camp, uid);
       if (cena) porMapa(cena, mapa); else soltarImagens([fundo]);
     } catch (e) {
-      toast(`Não consegui usar a imagem: ${e.message}`, 'erro');
+      avisarErro('usar a imagem', e);
     }
   };
   entrada.click();

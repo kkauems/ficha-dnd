@@ -77,6 +77,9 @@ body { min-height: 100vh; min-height: 100dvh; }
   background: var(--cor-toast); color: #0f151e; font-weight: 800; font-size: var(--t-corpo-p);
 }
 .toast-texto { flex: 1; }
+/* Erro com botão: o texto é maior (o que houve e o que fazer) e ocupa a linha; o botão vai embaixo, à direita. */
+.toast-erro:has(.toast-acao) { flex-wrap: wrap; justify-content: flex-end; }
+.toast-erro:has(.toast-acao) .toast-texto { flex: 1 1 calc(100% - 34px); }
 .toast-acao {
   flex: none; min-height: 36px; padding: 6px 12px; border-radius: var(--r-m);
   border: 1px solid var(--cor-toast); background: transparent; color: var(--cor-toast);

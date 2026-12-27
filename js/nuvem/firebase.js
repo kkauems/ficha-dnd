@@ -2,6 +2,7 @@
 // faz o login Google e guarda fichas e campanhas no Firestore em users/{uid}/{fichas|campanhas}/{id}.
 import { CONFIG_FIREBASE } from './config.js';
 import { ErroRev } from './sincronia.js';
+import { ErroApp } from '../nucleo/erros.js';
 
 const LIMITE_BYTES = 950000; // o Firestore aceita ~1 MiB por documento
 
@@ -93,7 +94,7 @@ export function caber(texto) {
     const menor = JSON.stringify(f);
     if (new TextEncoder().encode(menor).length < LIMITE_BYTES) return menor;
   } catch { /* cai no erro abaixo */ }
-  throw new Error('Ficha grande demais para a nuvem');
+  throw new ErroApp('a ficha é grande demais para a nuvem, mesmo sem a foto. Encurte os textos longos ou o Diário');
 }
 
 const doDoc = (d) => ({ id: d.id, rev: Number(d.data().rev) || 0, dados: d.data().dados ?? null, excluido: Boolean(d.data().excluido) });
@@ -131,7 +132,7 @@ export const remoto = pastaDaConta('fichas', caber);
 export const conteudo = pastaDaConta('conteudo', (texto) => texto); // os Ajustes (js/nuvem/preferencias.js)
 export const campanhas = pastaDaConta('campanhas', (texto) => {
   if (new TextEncoder().encode(texto).length < LIMITE_BYTES) return texto;
-  throw new Error('campanha grande demais para a nuvem');
+  throw new ErroApp('a campanha é grande demais para a nuvem. Encurte os textos longos ou o Diário');
 });
 
 /** Imagens dos mapas da campanha, um documento por imagem. O id não muda e a imagem também não. */
@@ -175,7 +176,7 @@ export const links = {
     try { nome = String(JSON.parse(texto).nome || '').slice(0, 100); } catch { /* sem nome */ }
     const em = Date.now();
     await sdk.runTransaction(db, async (tx) => {
-      if (existente && !(await tx.get(refIndice(token))).exists()) throw Object.assign(new Error('o link foi desligado em outro aparelho'), { desligado: true });
+      if (existente && !(await tx.get(refIndice(token))).exists()) throw new ErroApp('o link foi desligado em outro aparelho', { desligado: true });
       tx.set(refPublica(token), { dono: auth.currentUser.uid, dados, nome, em });
       tx.set(refIndice(token), { ficha: fichaId, nome, em });
     });

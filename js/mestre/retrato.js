@@ -5,6 +5,8 @@ import { corHex } from '../nucleo/cor.js';
 import { recortarFoto } from '../recorte.js';
 import { esc, pjPorUid, acao } from './estado.js';
 import { mudou } from './dados.js';
+import { ErroApp, IMAGEM_RUIM } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const LADO = 160; // a foto fica pequena: vai junto com a campanha no aparelho
 
@@ -22,7 +24,7 @@ export function retrato(x) {
 export function reduzirFoto(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onerror = () => reject(new Error('formato de imagem não suportado'));
+    img.onerror = () => reject(new ErroApp(IMAGEM_RUIM));
     img.onload = () => {
       const c = document.createElement('canvas');
       c.width = LADO; c.height = LADO;
@@ -51,7 +53,7 @@ acao('retrato-escolher', (alvo, uid) => {
       const recorte = await recortarFoto(url);
       if (recorte) { pj.foto = await reduzirFoto(recorte); mudou(); }
     } catch (e) {
-      toast(`Não consegui abrir a foto: ${e.message}`, 'erro');
+      avisarErro('abrir a foto', e);
     } finally { URL.revokeObjectURL(url); }
   };
   entrada.click();

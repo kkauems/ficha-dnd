@@ -8,6 +8,7 @@ import './ui/ajuda-pagina.js';
 import './ui/termos.js';
 import './efeitos.js';
 import './interface.js';
+import './ui/erros.js'; // o erro que ninguém tratou vira aviso
 import './icones.js';
 import * as Mestre from './mestre.js';
 import './recorte.js';
@@ -63,7 +64,7 @@ import './proprio/trocas.js';
 import './personagens/subir-nivel.js';
 import './personagens/guia-criacao.js';
 import { iniciarNuvem } from './nuvem/ui.js';
-import { lembrarBackup } from './personagens/backup.js';
+import { lembrarBackup, avisarDanificadas } from './personagens/backup.js';
 import { resumoParaMestre, abrirPersonagens } from './personagens/lista.js';
 import { receberFichaDoLink } from './personagens/link.js';
 import { iniciarSessao } from './sessao/jogador.js';
@@ -91,6 +92,8 @@ if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
 // Janelas (folhas) descem ao fechar: js/ui/folhas.js.
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, abrirMagia: (s) => abrirInfoMagia(s, null), resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
+window.fichaPronta?.(); // js/toques-cedo.js: o toque dado no menu antes de o app abrir vale agora
+setTimeout(avisarDanificadas, 600);
 setTimeout(lembrarBackup, 1500);
 setTimeout(() => mostrarNovidades(jaUsava), 800); // js/ui/novidades.js: o que mudou na versão
 iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)

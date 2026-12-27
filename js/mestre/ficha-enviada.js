@@ -14,6 +14,8 @@ import { adicionarMonstros } from './combate.js';
 import { adicionarAoEncontro } from './encontros.js';
 import { fecharFolha, carregarMonstros, desenharFolha } from './folha.js';
 import { receberMonstros } from './monstro-enviado.js';
+import { ErroApp } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const tag = (acaoDe, valor, texto, marcado, extra = '') => `<button type="button" class="tag todas" data-m="${acaoDe}" data-v="${valor}"${extra} aria-pressed="${marcado}">${texto}</button>`;
 const lados = (acaoDe, aliado, extra) => `<div class="tags" role="group" aria-label="Lado">${tag(acaoDe, 'inimigo', 'Inimigo', !aliado, extra)}${tag(acaoDe, 'aliado', 'Aliado', aliado, extra)}</div>`;
@@ -54,7 +56,7 @@ export function guardarFicha(ficha) {
   const antiga = nome && listarProprios('monstro').find((x) => x.pacote === PACOTE_FICHA && x.nome === nome);
   const r = criaturaDaFicha(ficha, antiga?.id);
   const erro = guardarProprio(r.criatura);
-  if (erro) throw new Error(erro);
+  if (erro) throw new ErroApp(erro);
   return r;
 }
 
@@ -74,7 +76,7 @@ async function enviar(arquivo) {
     mudou();
     if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info', { essencial: true }), 1800);
   } catch (e) {
-    toast(`Não consegui importar: ${e.message}`, 'erro');
+    avisarErro('importar', e);
   }
 }
 

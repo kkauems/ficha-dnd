@@ -11,6 +11,8 @@ import { notasBaseMagia } from '../magias/seletor.js';
 import { trocarPara } from './lista.js';
 import { desenharLinkNuvem, receberVisao } from './link-nuvem.js';
 import { receberPacoteDoLink } from '../proprio/trocas.js';
+import { ErroApp, falha, SEM_ESPACO } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 let linkAtual = '';
 
@@ -80,7 +82,7 @@ async function abrirCompartilhar() {
   try {
     await gerarCompartilhamento();
   } catch (e) {
-    $('#cp-qr').innerHTML = `<p class="dica">Não consegui gerar o link: ${esc(e.message)}</p>`;
+    $('#cp-qr').innerHTML = `<p class="dica erro">${esc(falha('gerar o link', e))}</p>`;
   }
 }
 
@@ -106,7 +108,7 @@ async function enviarArquivo() {
   try {
     exportarJSON(ficha);
     toast('Arquivo da ficha baixado', 'sucesso');
-  } catch (e) { toast(`Não consegui exportar: ${e.message}`, 'erro'); }
+  } catch (e) { avisarErro('exportar', e); }
 }
 
 /** Se o app foi aberto por um link de ficha, oferece importar como personagem novo. */
@@ -139,12 +141,12 @@ export async function receberFichaDoLink() {
     if (!ok) return;
     const nova = await importarJSON(new Blob([JSON.stringify(dados)]));
     salvarAgora(ficha);
-    if (!salvarAgora(nova)) throw new Error('não há espaço neste aparelho.');
+    if (!salvarAgora(nova)) throw new ErroApp(SEM_ESPACO);
     trocarPara(nova);
     irPara('ficha');
     toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada`, 'sucesso');
   } catch (e) {
-    toast(`Não consegui abrir a ficha do link: ${e.message}`, 'erro', { duracao: 6000 });
+    avisarErro('abrir a ficha do link', e);
   }
 }
 

@@ -2,6 +2,7 @@
 // em que a parte coberta pela névoa já sai pintada do aparelho do mestre.
 
 import { coberto } from './regras.js';
+import { ErroApp, IMAGEM_RUIM } from '../nucleo/erros.js';
 
 const BANCO = 'ficha-dnd-mapas';
 const LOJA = 'imagens';
@@ -44,7 +45,7 @@ export async function apagarImagem(id) {
 const abrirImagem = (src) => new Promise((resolve, reject) => {
   const img = new Image();
   img.onload = () => resolve(img);
-  img.onerror = () => reject(new Error('formato de imagem não suportado'));
+  img.onerror = () => reject(new ErroApp(IMAGEM_RUIM));
   img.src = src;
 });
 
@@ -81,7 +82,7 @@ async function comprimir(desenhar, w, h, limite) {
     desenhar(tela.getContext('2d'), tela.width, tela.height);
     for (const q of [0.82, 0.7, 0.55]) {
       const blob = await paraJpeg(tela, q);
-      if (!blob) throw new Error('não consegui converter a imagem');
+      if (!blob) throw new ErroApp(IMAGEM_RUIM);
       if (blob.size <= limite) return blob;
     }
     escala *= 0.8;

@@ -20,6 +20,8 @@ import { abrirGuiaCriacao } from './guia-criacao.js';
 import { importarSePacote } from '../proprio/trocas.js';
 import { importarSeTudo } from './backup-tudo.js';
 import { lerCor, corDeNova } from '../nucleo/cor.js';
+import { ErroApp, SEM_ESPACO } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 /** O que o mestre consulta de uma ficha: calcula com as regras da ficha, sem mudar a ficha aberta. */
 export function resumoParaMestre(f) {
@@ -156,14 +158,14 @@ async function aoEscolherArquivo(ev) {
       ({ ficha: nova, avisos } = await (await import('../importar/pdf.js')).importarPDF(arquivo));
     } else nova = await importarJSON(arquivo);
     salvarAgora(ficha);
-    if (!salvarAgora(nova)) throw new Error('não há espaço neste aparelho.');
+    if (!salvarAgora(nova)) throw new ErroApp(SEM_ESPACO);
     if ($('#personagens').open) $('#personagens').close();
     trocarPara(nova);
     irPara('ficha');
     toast(`Ficha${nova.nome ? ` de ${nova.nome}` : ''} importada como personagem novo`, 'sucesso');
     if (avisos.length) setTimeout(() => toast(`Confira: ${avisos.join(' ')}`, 'info', { essencial: true }), 1800);
   } catch (e) {
-    toast(`Não consegui importar: ${e.message}`, 'erro');
+    avisarErro('importar', e);
   } finally {
     ev.target.value = '';
   }

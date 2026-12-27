@@ -3,7 +3,7 @@
 import { lerCor } from '../nucleo/cor.js';
 import { CONDICOES, novoUid } from '../regras.js';
 import { toast } from '../interface.js';
-import { M, novoId } from './estado.js';
+import { M, acoes, novoId } from './estado.js';
 import { normalizarMapa } from '../mapa/regras.js';
 import { acompanhar } from '../mapa/rascunho.js';
 import { guardarMapaDaCena } from './cenas-regras.js';
@@ -12,6 +12,7 @@ import { proprioPorId } from '../proprio/acervo.js';
 import { normalizarUsos } from './usos.js';
 import { DA_CAMPANHA, fotoSegura, limparIds } from '../nucleo/ids.js';
 import { lerFeito, GUARDADAS_FEITO } from '../sessao/feito.js';
+import { falha } from '../nucleo/erros.js';
 
 export const CH_INDICE = 'ficha-dnd:campanhas';
 export const CH_ATUAL = 'ficha-dnd:campanha';
@@ -22,8 +23,8 @@ export function lerJSON(chave) {
   try { return JSON.parse(localStorage.getItem(chave) || 'null'); } catch { return null; }
 }
 export function gravar(chave, valor) {
-  try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch {
-    toast('Não foi possível salvar neste aparelho. Exporte um backup.', 'erro');
+  try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch (e) {
+    toast(falha('salvar', e), 'erro', !M.camp ? {} : { acao: { texto: 'Baixar backup', aoClicar: () => acoes.exportar() } });
     return false;
   }
 }
@@ -135,7 +136,11 @@ export function apagarCamp(id) {
 }
 export function lerCamp(id) {
   const c = lerJSON(chCamp(id));
-  return c && typeof c === 'object' ? normalizarCamp(c) : null;
+  if (!c || typeof c !== 'object') return null;
+  try { return normalizarCamp(c); } catch (e) {
+    console.warn('Campanha danificada', id, e); // o resto do app abre; o texto continua guardado
+    return null;
+  }
 }
 export function listarCampanhas() {
   return indice().map(lerCamp).filter(Boolean);

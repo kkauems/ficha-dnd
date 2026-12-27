@@ -1,5 +1,6 @@
 // Recorte da foto do personagem: arrastar para posicionar, pinça ou controle para dar zoom.
 // Abre a janela #recorte e devolve uma Promise com o JPEG recortado (data URL) ou null se cancelar.
+import { ErroApp, IMAGEM_RUIM } from './nucleo/erros.js';
 
 const SAIDA = 512; // lado da imagem final, em pixels
 const ZOOM_MAX = 4; // até 4x o zoom mínimo
@@ -12,7 +13,7 @@ export function recortarFoto(src) {
 
   return new Promise((resolve, reject) => {
     const fonte = new Image();
-    fonte.onerror = () => reject(new Error('formato de imagem não suportado'));
+    fonte.onerror = () => reject(new ErroApp(IMAGEM_RUIM));
     fonte.onload = () => {
       img.src = src;
       dlg.returnValue = '';

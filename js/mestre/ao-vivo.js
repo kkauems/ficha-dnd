@@ -19,6 +19,8 @@ import { abrirPedidos, entraram, esquecerPedidos } from './ao-vivo-pedidos.js';
 import { contaDe, ligarA, ligarPessoas } from './ligacoes.js';
 import { anunciarSessao } from './convite.js';
 import { vigiarRede } from '../sessao/conexao.js';
+import { falha, motivo, ehSemInternet } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const CHAVE = 'ficha-dnd:sessao-mestre';
 const TR = () => import('../nuvem/tempo-real.js');
@@ -150,8 +152,7 @@ globalThis.window?.addEventListener('campanha-gravada', () => {
 
 // ---------------- abrir, retomar, encerrar ----------------
 
-async function falhou(e) {
-  const { motivo } = await TR().catch(() => ({ motivo: () => 'sem internet' }));
+function falhou(e) {
   AV.msg = `Os jogadores podem não estar vendo as mudanças: ${motivo(e)}.`;
   redesenhar();
 }
@@ -217,8 +218,7 @@ export async function abrir() {
     guardar();
     await ligarNaNuvem();
   } catch (e) {
-    const { motivo } = await TR().catch(() => ({ motivo: () => 'sem internet' }));
-    esquecer(e.code === 'sem-conta' ? 'Entre com sua conta Google para abrir a sessão.' : `Não consegui abrir a sessão: ${motivo(e)}.`);
+    esquecer(e.code === 'sem-conta' ? 'Entre com sua conta Google para abrir a sessão.' : falha('abrir a sessão', e));
   }
   redesenhar();
 }
@@ -236,7 +236,8 @@ export async function retomar() {
     await ligarNaNuvem();
   } catch (e) {
     AV.fase = 'fechada'; // mantém sess: "Abrir sessão" volta para a mesma sala
-    AV.msg = e.code === 'sem-conta' ? 'Entre com sua conta Google para voltar à sessão.' : 'Sem conexão com a sessão. Toque em “Abrir sessão” para voltar a ela.';
+    AV.msg = e.code === 'sem-conta' ? 'Entre com sua conta Google para voltar à sessão.' 
+      : ehSemInternet(e) ? 'Sem conexão com a sessão. Toque em “Abrir sessão” para voltar a ela.' : falha('voltar à sessão', e);
   }
   redesenhar();
 }
@@ -250,8 +251,9 @@ export async function encerrar() {
   try {
     await (await TR()).mestre.encerrar(q, s);
     toast('Sessão encerrada', 'sucesso', sessaoDeHoje(false) ? { acao: { texto: 'Ver o Diário', aoClicar: abrirDiarioDeHoje } } : {});
-  } catch {
-    toast('Sem internet: a sessão vence sozinha, ou some quando você abrir outra.', 'aviso', { duracao: 6000 });
+  } catch (e) {
+    if (ehSemInternet(e)) toast('Sem internet: a sessão vence sozinha, ou some quando você abrir outra.', 'aviso');
+    else avisarErro('encerrar a sessão', e, { tentar: async () => { try { await (await TR()).mestre.encerrar(q, s); } catch (outro) { avisarErro('encerrar a sessão', outro); } } });
   }
 }
 export async function mudarEntrada(aberta) {

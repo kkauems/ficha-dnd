@@ -4,8 +4,6 @@
 import { identidade } from './identidade.js';
 import { achar, apagarDaPessoa, apagarSala, codigoLivre, novaSala, porta, sairDaSala, sala } from './salas.js';
 
-export { motivo } from './identidade.js';
-
 const HORA = 3600000;
 const VALE = 12 * HORA; // sem uso, a sessão vence sozinha; cada mudança renova
 let V = null; // SDK com tempo real
