@@ -2884,7 +2884,7 @@
 "o navegador bloqueia o armazenamento deste site. Permita os cookies ou saia da janela anônima": "the browser is blocking storage for this site. Allow cookies or leave the private window",
 "a nuvem demorou a responder. Tente de novo daqui a pouco": "the cloud took too long to answer. Try again in a moment",
 "a entrada na conta venceu. Nos Ajustes, saia e entre de novo": "your sign-in expired. In Settings, sign out and sign in again",
-"uma parte do app não abriu. Recarregue o app e tente de novo": "part of the app didn't open. Reload the app and try again",
+"uma parte do app não baixou. Confira a internet, recarregue o app e tente de novo": "part of the app didn't download. Check your connection, reload the app and try again",
 "não achei um código livre. Tente de novo": "no free code found. Try again",
 "a nuvem não aceitou o pedido. Atualize o app e tente de novo": "the cloud refused the request. Update the app and try again",
 "a nuvem chegou ao limite de uso do dia. O que você fez continua neste aparelho; tente mais tarde": "the cloud reached its daily limit. What you did is still on this device; try later",

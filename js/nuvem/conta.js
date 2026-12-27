@@ -7,7 +7,7 @@ import {
   idsPersonagens, lerTextoPersonagem, gravarTextoPersonagem, apagarPersonagemLocal, adicionarPersonagem, gravarPendente,
 } from '../armazenamento.js';
 import { ID_ACERVO, textoAcervo, receberAcervo, mesclarAcervo } from '../proprio/acervo.js';
-import { ErroApp, falha, ehDesistencia, ehSemInternet } from '../nucleo/erros.js';
+import { ErroApp, falha, ehDesistencia, naoBaixou } from '../nucleo/erros.js';
 
 const K_ATIVA = 'ficha-dnd:nuvem:ativa'; // "1" se o jogador entrou nesta conta neste aparelho
 const K_UID = 'ficha-dnd:nuvem:uid'; // dono das fichas deste aparelho (para não misturar contas)
@@ -117,7 +117,7 @@ export async function sincronizarAgora({ somente = null } = {}) {
           if (p.tipo === 'fichas') fichas = rel;
           delete conta.erros[p.tipo];
         } catch (e) {
-          if (ehSemInternet(e)) throw e;
+          if (naoBaixou(e)) throw e;
           if (p.tipo === 'fichas') falhaDasFichas = e;
           else conta.erros[p.tipo] = e;
         }
@@ -128,7 +128,7 @@ export async function sincronizarAgora({ somente = null } = {}) {
       mudou({ estado: 'ok', ultima, msg: '' });
       return fichas;
     } catch (e) {
-      mudou(ehSemInternet(e) ? OFFLINE : { estado: 'erro', msg: textoDaFalha(e) });
+      mudou(naoBaixou(e) ? OFFLINE : { estado: 'erro', msg: textoDaFalha(e) });
       return null;
     } finally {
       rodando = null;
@@ -219,20 +219,23 @@ export async function apagarTudo() {
 export async function iniciarConta(confirmarTroca) {
   if (lerTextoPersonagem(ID_ACERVO) !== null) apagarPersonagemLocal(ID_ACERVO); // uma versão antiga do app o baixou como se fosse ficha
   window.addEventListener('ficha-gravada', (ev) => agendar('fichas', ev.detail));
-  window.addEventListener('online', () => { ultimaCompleta = 0; if (ligada) sincronizarSeAntigo(); else ligar(confirmarTroca); });
+  // Sem internet na abertura, o SDK não carregou: tenta de novo quando ela voltar.
+  const retomar = () => { if (!FB.usuarioAtual() && conta.estado === 'offline') ligar(confirmarTroca); else sincronizarSeAntigo(); };
+  window.addEventListener('online', () => { ultimaCompleta = 0; retomar(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') sincronizarSeAntigo(); else [...pendentes.keys()].forEach(enviarPendentes);
+    if (document.visibilityState === 'visible') retomar(); else [...pendentes.keys()].forEach(enviarPendentes);
   });
   await ligar(confirmarTroca);
 }
 
-let ligada = false;
-/** Carrega o SDK e acompanha o login. Sem internet na abertura, tenta de novo quando ela voltar. */
+let ligando = false;
+/** Carrega o SDK e acompanha o login. */
 async function ligar(confirmarTroca) {
-  if (!nuvemConfigurada() || !contaAtiva()) return;
+  if (ligando || !nuvemConfigurada() || !contaAtiva()) return;
+  ligando = true;
   try {
     await FB.iniciar();
-    ligada = true;
+    if (conta.estado === 'offline') mudou({ estado: 'saiu', msg: '' }); // o login guardado volta logo abaixo
     let voltou = null;
     try { voltou = await FB.resultadoRedirecionamento(); } catch (e) { mudou({ msg: falha('entrar', e) }); }
     FB.aoMudarUsuario((u) => {
@@ -240,6 +243,6 @@ async function ligar(confirmarTroca) {
       if (conta.estado === 'saiu' || voltou) aceitarUsuario(u, confirmarTroca).catch(() => {});
     });
   } catch (e) {
-    mudou(ehSemInternet(e) ? OFFLINE : { estado: 'erro', msg: textoDaFalha(e) });
-  }
+    mudou(naoBaixou(e) ? OFFLINE : { estado: 'erro', msg: textoDaFalha(e) });
+  } finally { ligando = false; }
 }

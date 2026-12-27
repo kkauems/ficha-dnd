@@ -31,7 +31,7 @@ test('os erros conhecidos da nuvem, do navegador e do leitor de PDF dizem o que 
     assert.match(motivo(erro('auth/popup-blocked')), /Permita janelas/);
     assert.match(motivo(comNome('PasswordException')), /senha/);
     assert.match(motivo(comNome('InvalidPDFException')), /danificado/);
-    assert.match(motivo(new TypeError('Failed to fetch dynamically imported module: x.js')), /Recarregue o app/);
+    assert.match(motivo(new TypeError('Failed to fetch dynamically imported module: x.js')), /recarregue o app/);
   });
 });
 

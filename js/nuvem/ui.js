@@ -69,7 +69,7 @@ aoMudarConta(({ estado, msg }) => {
   if (estado !== 'erro' || !msg || msg === avisada) return;
   avisada = msg;
   // O cartão da conta já mostra; fora dele, ninguém saberia que as fichas pararam de ir para a nuvem.
-  if (abaAtual !== 'ajustes' || Mestre.ativo()) toast(msg, 'aviso', Mestre.ativo() ? {} : { acao: { texto: 'Ver', aoClicar: () => irPara('ajustes') } });
+  if (abaAtual !== 'ajustes' || Mestre.ativo()) toast(msg, 'erro', Mestre.ativo() ? {} : { acao: { texto: 'Ver', aoClicar: () => irPara('ajustes') } });
 });
 aoReceber((rel) => {
   desenhar(); // a ficha aberta já foi relida (js/ui/outras-abas.js)

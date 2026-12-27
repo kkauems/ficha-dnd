@@ -16,7 +16,7 @@ export const IMAGEM_RUIM = 'o aparelho não abre este tipo de imagem. Use uma fo
 const SEM_ARMAZENAMENTO = 'o navegador bloqueia o armazenamento deste site. Permita os cookies ou saia da janela anônima';
 const DEMOROU = 'a nuvem demorou a responder. Tente de novo daqui a pouco';
 const VENCEU = 'a entrada na conta venceu. Nos Ajustes, saia e entre de novo';
-const NOVA_VERSAO = 'uma parte do app não abriu. Recarregue o app e tente de novo';
+const NAO_BAIXOU = 'uma parte do app não baixou. Confira a internet, recarregue o app e tente de novo';
 
 const REDE = /failed to fetch|load failed|networkerror|network ?error|network request failed|network connection was lost|client is offline|importing a module script failed|dynamically imported module/i;
 
@@ -60,11 +60,14 @@ export function ehSemInternet(e) {
   return semRede() && /^(deadline-exceeded|internal|internal-error|timeout|cancelled|aborted)$/.test(c);
 }
 
+/** Algo não baixou, mesmo que o aparelho diga ter internet (Wi-Fi sem saída). Para o que o app tenta de novo sozinho. */
+export const naoBaixou = (e) => ehSemInternet(e) || REDE.test(String(e?.message));
+
 /** O motivo em português, sem ponto no fim, para vir depois de "Não consegui ...: ". */
 export function motivo(e) {
   if (e instanceof ErroApp) return e.message.replace(/\.$/, '').replace(/^\p{Lu}(?=\p{Ll})/u, (l) => l.toLowerCase());
   if (ehSemInternet(e)) return SEM_INTERNET;
-  if (REDE.test(String(e?.message))) return NOVA_VERSAO; // com internet: o arquivo mudou de versão no servidor
+  if (REDE.test(String(e?.message))) return NAO_BAIXOU; // o aparelho diz ter internet: rede sem saída, ou o arquivo mudou de versão
   const nomes = [codigoDe(e), String(e?.name || '')].filter(Boolean);
   for (const n of nomes) {
     const achou = CONHECIDOS.find(([re]) => re.test(n));
