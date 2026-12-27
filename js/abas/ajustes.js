@@ -1,5 +1,7 @@
 // Aba Ajustes: backup, compartilhar, PDF, aparência (tema, cor, dados) e instalar o app.
 import { ficha, salvar, desenhar } from '../nucleo/estado.js';
+import { campo } from '../nucleo/campos.js';
+import { LINK_MAGIA_PADRAO, linkMagia } from '../magias/seletor.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
@@ -58,6 +60,16 @@ function cartaoLivros() {
       <h2>Livros</h2>
       <p class="dica">O Livro do Jogador está sempre ligado. Os outros vêm desligados: ligue os que a sua mesa usa para pôr as subclasses, magias e opções deles nas listas. O que a ficha já tem continua nela. Com Monstros do Multiverso ligado, a versão dele das raças entra no lugar da do Guia de Volo.</p>
       ${LIVROS.map((l, i) => `<label class="marcador"><input type="checkbox" id="livro-${i}" ${livroLigado(l.fonte) ? 'checked' : ''}><span>${esc(l.nome)}</span></label>`).join('')}
+    </section>`;
+}
+
+function cartaoDescricaoMagias() {
+  return `
+    <section class="cartao">
+      <h2>Descrição das magias</h2>
+      <p class="dica">Endereço aberto em “Ver descrição”. Use {nome} para o nome em português e {en} para o nome em inglês. Deixe vazio para usar uma busca no Google.</p>
+      ${campo('ajuda.linkMagia', { tipo: 'url', placeholder: LINK_MAGIA_PADRAO })}
+      <p class="dica abaixo">Teste: <a href="${esc(linkMagia('Bola de Fogo', 'Fireball'))}" target="_blank" rel="noopener">Bola de Fogo ↗</a></p>
     </section>`;
 }
 
@@ -134,6 +146,7 @@ export function abaAjustes() {
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
     ${cartaoLivros()}
+    ${cartaoDescricaoMagias()}
     ${cartaoInstalar()}`;
 }
 
