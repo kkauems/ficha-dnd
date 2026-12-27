@@ -16,20 +16,27 @@ const TIPOS_CARAC_PDF = { A: 'ação', B: 'ação bônus', R: 'reação', E: 'at
 import { classeSemPreparo } from '../magias/lista.js';
 import { talentosPDF, ferramentasPDF, origemPDF, tempoLivrePDF, treinamentoPDF } from './extras.js';
 
-// Texto sobre linhas pautadas (o fundo do bloco tem as linhas para escrever à mão).
 // Espaço duro (comum em texto colado) não quebra linha e faz o texto vazar da caixa.
-const pdTexto = (v, linhas = 3) => `<div class="pd-texto" style="min-height:${linhas * 15}px">${esc(String(v || '').replace(/[\u00a0\u2007\u202f]/g, ' ').trim())}</div>`;
-const pdCampo = (rot, v) => `<div class="pd-campo"><div class="pd-campo-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
+// Sem texto, a caixa vira um campo para preencher no leitor de PDF.
+const pdTexto = (v, linhas = 3, campo = '') => {
+  const t = String(v || '').replace(/[\u00a0\u2007\u202f]/g, ' ').trim();
+  return t || !campo ? `<div class="pd-texto" style="min-height:${linhas * 15}px">${esc(t)}</div>` : pdEscrever(campo, linhas);
+};
+/** Campo de várias linhas; `linhas` é a altura mínima, e ele cresce com a sobra da caixa. */
+const pdEscrever = (campo, linhas = 0) => `<div class="pd-livre" data-pdf-campo="${campo}" data-multi style="min-height:${linhas * 15}px"></div>`;
+const pdEntrada = (campo, v = '', cls = '') => `<div class="pd-entrada ${cls}" data-pdf-campo="${campo}">${esc(v ?? '')}</div>`;
+const pdCampo = (rot, v, campo = '') => `<div class="pd-campo">${campo && !v ? pdEntrada(campo, '', 'pd-campo-v') : `<div class="pd-campo-v">${esc(v ?? '')}</div>`}<div class="pd-rot">${rot}</div></div>`;
 /** Caixa da ficha. Se o texto não couber na página, ele vai inteiro para a página de continuação. */
-const pdBloco = (rot, conteudo, cls = 'pautado', cortavel = true) => `<section class="pd-bloco ${cls}" ${cortavel ? `data-cortavel="${esc(rot)}"` : ''}><div class="pd-bloco-c">${conteudo}</div><div class="pd-rot">${rot}</div></section>`;
-const pdCaixa = (rot, v, cls = '') => `<div class="pd-caixa ${cls}"><div class="pd-caixa-v">${esc(v ?? '')}</div><div class="pd-rot">${rot}</div></div>`;
-const pdCirculos = (n, marcados = 0) => Array.from({ length: n }, (_, k) => `<span class="pd-bola ${k < marcados ? 'cheia' : ''}"></span>`).join('');
-const pdQuadrados = (n) => '<span class="pd-quad"></span>'.repeat(n);
+const pdBloco = (rot, conteudo, cls = '', cortavel = true) => `<section class="pd-bloco ${cls}" ${cortavel ? `data-cortavel="${esc(rot)}"` : ''}><div class="pd-rot">${rot}</div><div class="pd-bloco-c">${conteudo}</div></section>`;
+const pdCaixa = (rot, v, cls = '') => `<div class="pd-caixa ${cls}"><div class="pd-rot">${rot}</div><div class="pd-caixa-v">${esc(v ?? '')}</div></div>`;
+const pdCaixaCampo = (rot, campo) => `<div class="pd-caixa"><div class="pd-rot">${rot}</div>${pdEntrada(campo, '', 'pd-caixa-v')}</div>`;
+/** Marcadores que se clicam no PDF: os `marcados` primeiros já vêm ligados. */
+const pdMarcas = (campo, n, marcados = 0, forma = 'pd-quad') => Array.from({ length: n }, (_, k) => `<span class="${forma}" data-pdf-marca="${campo}" ${k < marcados ? 'data-marcada="1"' : ''}></span>`).join('');
 
-function pdCabecalho(f, extras) {
+function pdCabecalho(f, extras, foto = '') {
   return `
     <header class="pd-cabecalho">
-      <div class="pd-nome"><div class="pd-nome-v">${esc(f.nome || '')}</div><div class="pd-rot">Nome do personagem</div></div>
+      <div class="pd-quem">${foto}<div class="pd-nome"><div class="pd-nome-v">${esc(f.nome || '')}</div><div class="pd-rot">Nome do personagem</div></div></div>
       <div class="pd-cab-campos">${extras}</div>
     </header>`;
 }
@@ -58,12 +65,12 @@ export function htmlImpressao() {
   const bonusPDF = (a) => (a.modo === 'resist' ? `CD ${get('cdAtaque', a.uid)} ${nomeAtr(a.resistAtr)}` : a.modo === 'auto' ? '—' : formatar('acerto', get('acerto', a.uid)));
   const linhasAtaque = f.ataques.map((a) => `<tr><td>${esc(a.nome)}</td><td>${esc(bonusPDF(a))}</td><td>${esc(get('dano', a.uid))}</td></tr>`
     + (a.descricao?.trim() ? `<tr class="pd-sub-linha"><td colspan="3">${esc(a.descricao.trim())}</td></tr>` : ''));
-  while (linhasAtaque.length < 5) linhasAtaque.push('<tr><td>&nbsp;</td><td></td><td></td></tr>');
+  while (linhasAtaque.length < 3) linhasAtaque.push(`<tr class="pd-vaga">${['ataque_nome', 'ataque_bonus', 'ataque_dano'].map((c) => `<td>${pdEntrada(c)}</td>`).join('')}</tr>`);
   const conj = f.classes.filter((c) => c.conj !== 'nenhuma');
   const resumoConj = conj.map((c) => `${esc(nomeClasse(c))}: CD ${get('cdMagia', c.uid)}, ataque ${formatar('ataqueMagia', get('ataqueMagia', c.uid))}`).join(' · ');
   const ataques = `
     <table class="pd-tabela"><tr><th>Nome</th><th>Bônus</th><th>Dano/Tipo</th></tr>${linhasAtaque.join('')}</table>
-    <div class="pd-pauta">${resumoConj ? `<p class="pd-peq">${resumoConj}</p>` : ''}</div>`;
+    ${resumoConj ? `<p class="pd-peq">${resumoConj}</p>` : ''}`;
 
   // CA e deslocamento permanentes: itens mágicos ativos e estilo Defesa entram; magias não (passam).
   const catsItens = efeitosItens().map((e) => e.cat);
@@ -73,7 +80,7 @@ export function htmlImpressao() {
   const linhaCAs = casAlt.length
     ? `<p class="pd-peq pd-ca-alt">CA ${esc(caPrincipal)} normal · ${casAlt.map((x) => `${esc(x.nome || 'Alternativa')}: <b>${esc(caPDF(x.valor))}</b>`).join(' · ')}</p>`
     : '';
-  const moedas = MOEDAS.map((m) => `<div class="pd-moeda"><small>${m.nome}</small><b>${Number(f.moedas?.[m.id]) ? esc(f.moedas[m.id]) : ''}</b></div>`).join('');
+  const moedas = MOEDAS.map((m) => `<div class="pd-moeda"><small>${m.nome}</small>${pdEntrada(`moedas_${m.id}`, Number(f.moedas?.[m.id]) ? f.moedas[m.id] : '')}</div>`).join('');
   const itens = f.inventario.length
     ? `<ul class="pd-itens">${f.inventario.map((i) => {
       const bon = i.magico ? resumoEfeito(catDoItem(i)) : [];
@@ -109,59 +116,9 @@ export function htmlImpressao() {
   const h = f.historia;
   const dv = f.classes.map((c) => `${esc(c.nivel)}${esc(c.dv)}`).join(' + ');
 
-  const pagina1 = `
-    <div class="im-pagina">
-      ${pdCabecalho(f, [
-        pdCampo('Classe e nível', classes), pdCampo('Antecedente', f.antecedente), pdCampo('Nome do jogador', ''),
-        pdCampo('Raça', raca), pdCampo('Alinhamento', f.alinhamento), pdCampo('Pontos de experiência', f.xp),
-      ].join(''))}
-      <div class="pd-colunas">
-        <div class="pd-col">
-          <div class="pd-atr-area">
-            <div class="pd-atributos">${atributos}</div>
-            <div class="pd-col-estreita">
-              <div class="pd-linha-caixa"><span class="pd-mini"></span><span class="pd-rot">Inspiração</span></div>
-              <div class="pd-linha-caixa"><span class="pd-mini">${esc(formatar('prof', get('prof')))}</span><span class="pd-rot">Bônus de proficiência</span></div>
-              ${pdBloco('Testes de resistência', `<ul class="pd-prof">${resist}</ul>`, 'pd-simples', false)}
-              ${pdBloco('Perícias', `<ul class="pd-prof">${pericias}</ul>`, 'pd-simples pd-crescer', false)}
-            </div>
-          </div>
-          <div class="pd-linha-caixa"><span class="pd-mini">${esc(get('passiva'))}</span><span class="pd-rot">Sabedoria passiva (percepção)</span></div>
-          ${pdBloco('Outras proficiências e idiomas', pdTexto(f.proficiencias, 6), 'pautado pd-crescer')}
-        </div>
-        <div class="pd-col">
-          <div class="pd-caixas-3">
-            ${pdCaixa('Classe de armadura', caPrincipal, 'escudo')}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', deslocComEfeitos(f.deslocamento, catsItens))}
-          </div>
-          ${linhaCAs}
-          <section class="pd-bloco pd-pv">
-            <p class="pd-peq">Pontos de vida máximos: <b>${esc(f.pv.max)}</b></p>
-            <div class="pd-pv-atual"></div>
-            <div class="pd-rot">Pontos de vida atuais</div>
-          </section>
-          ${pdBloco('Pontos de vida temporários', '<div class="pd-pv-temp"></div>', 'pd-simples', false)}
-          <div class="pd-caixas-2">
-            ${pdBloco('Dados de vida', `<p class="pd-peq">Total: <b>${dv}</b></p><div class="pd-dv-usados"></div><small>usados</small>`, 'pd-simples', false)}
-            ${pdBloco('Testes contra a morte', `<div class="pd-morte"><span>Sucessos</span><span>${pdCirculos(3)}</span><span>Falhas</span><span>${pdCirculos(3)}</span></div>`, 'pd-simples', false)}
-          </div>
-          ${pdBloco('Ataques e conjuração', ataques, 'pd-simples pd-crescer pd-fica')}
-          ${pdBloco('Equipamento', `<div class="pd-equip"><div class="pd-moedas">${moedas}</div><div class="pd-pauta pd-movel">${itens}</div></div>`, 'pd-simples pd-crescer')}
-        </div>
-        <div class="pd-col">
-          <div class="pd-grupo">
-            ${pdBloco('Traços de personalidade', pdTexto(h.personalidade, 3))}
-            ${pdBloco('Ideais', pdTexto(h.ideais, 2))}
-            ${pdBloco('Vínculos', pdTexto(h.vinculos, 2))}
-            ${pdBloco('Defeitos', pdTexto(h.defeitos, 2))}
-          </div>
-          ${pdBloco('Características e talentos', carac, 'pautado pd-crescer')}
-        </div>
-      </div>
-    </div>`;
-
-  // ----- página 2 -----
   const foto = /^data:image\//.test(h.foto) ? `<img class="pd-foto" src="${esc(h.foto)}" alt="">` : '';
-  const nomeUsos = (rc) => `<small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}`;
+  const marcasDe = (rc) => (recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdMarcas('uso', maxRecurso(rc), Number(rc.usados) || 0) : `máx. ${maxRecurso(rc)}`);
+  const nomeUsos = (rc) => `<small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${marcasDe(rc)}`;
   // Usos de uma característica sua aparecem junto dela, e não entre os recursos de classe e raça.
   const dosUsos = new Set(f.caracteristicas.map((x) => x.uid));
   const usosDe = (x) => f.recursos.find((rc) => rc.hab === x.uid && maxRecurso(rc) > 0);
@@ -175,28 +132,76 @@ export function htmlImpressao() {
   const origem = origemPDF(f);
   const tempoLivre = tempoLivrePDF(f);
   const treinamento = treinamentoPDF(f);
-  const recursos = f.recursos.filter((rc) => !dosUsos.has(rc.hab)).map((rc) => `<li><b>${esc(rc.nome)}</b> <small>(${TEXTO_RECARGA[recargaDe(rc)]})</small> ${recursoIlimitado(rc) ? 'ilimitado' : maxRecurso(rc) <= 20 ? pdQuadrados(maxRecurso(rc)) : `máx. ${maxRecurso(rc)}`}</li>`).join('');
+  const recursos = f.recursos.filter((rc) => !dosUsos.has(rc.hab)).map((rc) => `<li><b>${esc(rc.nome)}</b><span class="pd-usos">${marcasDe(rc)}</span><small>${TEXTO_RECARGA[recargaDe(rc)]}</small></li>`).join('');
+  const pagina1 = `
+    <div class="im-pagina">
+      ${pdCabecalho(f, [
+        pdCampo('Classe e nível', classes), pdCampo('Antecedente', f.antecedente), pdCampo('Nome do jogador', '', 'jogador'),
+        pdCampo('Raça', raca), pdCampo('Alinhamento', f.alinhamento), pdCampo('Pontos de experiência', f.xp),
+      ].join(''), foto)}
+      <div class="pd-colunas">
+        <div class="pd-col">
+          <div class="pd-atr-area">
+            <div class="pd-atributos">${atributos}</div>
+            <div class="pd-col-estreita">
+              <div class="pd-linha-caixa">${pdEntrada('inspiracao', Number(f.inspiracao) ? f.inspiracao : '', 'pd-mini')}<span class="pd-rot">Inspiração</span></div>
+              <div class="pd-linha-caixa"><span class="pd-mini">${esc(formatar('prof', get('prof')))}</span><span class="pd-rot">Bônus de proficiência</span></div>
+              ${pdBloco('Testes de resistência', `<ul class="pd-prof">${resist}</ul>`, '', false)}
+              ${pdBloco('Perícias', `<ul class="pd-prof">${pericias}</ul>`, 'pd-crescer', false)}
+            </div>
+          </div>
+          <div class="pd-linha-caixa"><span class="pd-mini">${esc(get('passiva'))}</span><span class="pd-rot">Sabedoria passiva (percepção)</span></div>
+          ${pdBloco('Outras proficiências e idiomas', pdTexto(f.proficiencias, 6, 'proficiencias'), 'pd-crescer')}
+        </div>
+        <div class="pd-col">
+          <div class="pd-caixas-3">
+            ${pdCaixa('Classe de armadura', caPrincipal, 'escudo')}${pdCaixa('Iniciativa', formatar('iniciativa', get('iniciativa')))}${pdCaixa('Deslocamento', deslocComEfeitos(f.deslocamento, catsItens))}
+          </div>
+          ${linhaCAs}
+          <div class="pd-caixas-3">
+            ${pdCaixa('PV máximos', f.pv.max)}${pdCaixaCampo('PV atuais', 'pv_atuais')}${pdCaixaCampo('PV temporários', 'pv_temporarios')}
+          </div>
+          <div class="pd-caixas-2">
+            ${pdBloco('Dados de vida', `<p class="pd-peq">Total: <b>${dv}</b></p>${pdEntrada('dados_de_vida_usados', '', 'pd-dv-usados')}<small>usados</small>`, '', false)}
+            ${pdBloco('Testes contra a morte', `<div class="pd-morte"><span>Sucessos</span><span>${pdMarcas('morte_sucesso', 3, f.morte?.sucessos, 'pd-bola')}</span><span>Falhas</span><span>${pdMarcas('morte_falha', 3, f.morte?.falhas, 'pd-bola')}</span></div>`, '', false)}
+          </div>
+          ${pdBloco('Ataques e conjuração', ataques, 'pd-fica')}
+          ${recursos ? pdBloco('Recursos de classe', `<ul class="pd-recursos">${recursos}</ul>`, 'pd-fica') : ''}
+          ${pdBloco('Equipamento', `<div class="pd-equip"><div class="pd-moedas">${moedas}</div><div class="pd-pauta"><div class="pd-movel">${itens}</div>${pdEscrever('equipamento_extra')}</div></div>`, 'pd-crescer')}
+        </div>
+        <div class="pd-col">
+          <div class="pd-grupo">
+            ${pdBloco('Traços de personalidade', pdTexto(h.personalidade, 3, 'personalidade'))}
+            ${pdBloco('Ideais', pdTexto(h.ideais, 2, 'ideais'))}
+            ${pdBloco('Vínculos', pdTexto(h.vinculos, 2, 'vinculos'))}
+            ${pdBloco('Defeitos', pdTexto(h.defeitos, 2, 'defeitos'))}
+          </div>
+          ${pdBloco('Características e talentos', carac, 'pd-crescer')}
+        </div>
+      </div>
+    </div>`;
+
+  // ----- página 2 -----
   const pagina2 = `
     <div class="im-pagina">
       ${pdCabecalho(f, [
-        pdCampo('Idade', h.idade), pdCampo('Altura', h.altura), pdCampo('Peso', h.peso),
-        pdCampo('Olhos', h.olhos), pdCampo('Pele', h.pele), pdCampo('Cabelo', h.cabelo),
+        pdCampo('Idade', h.idade, 'idade'), pdCampo('Altura', h.altura, 'altura'), pdCampo('Peso', h.peso, 'peso'),
+        pdCampo('Olhos', h.olhos, 'olhos'), pdCampo('Pele', h.pele, 'pele'), pdCampo('Cabelo', h.cabelo, 'cabelo'),
       ].join(''))}
       <div class="pd-colunas pd-2">
         <div class="pd-col">
-          ${pdBloco('Aparência do personagem', `${foto ? `<div class="pd-foto-area">${foto}</div>` : ''}${pdTexto(h.aparencia, foto ? 3 : 10)}`)}
+          ${pdBloco('Aparência do personagem', pdTexto(h.aparencia, 5, 'aparencia'))}
           ${origem ? pdBloco('Origem do personagem', origem) : ''}
           ${tempoLivre ? pdBloco('Tempo livre', tempoLivre) : ''}
           ${treinamento ? pdBloco('Treinamento', treinamento) : ''}
-          ${pdBloco('História do personagem', pdTexto(h.historia, 20), 'pautado pd-crescer')}
+          ${pdBloco('História do personagem', `${pdTexto(h.historia, String(h.historia || '').trim() ? 0 : 12, 'historia')}${String(h.historia || '').trim() ? pdEscrever('historia_extra') : ''}`, 'pd-crescer')}
         </div>
         <div class="pd-col">
-          ${pdBloco('Aliados e organizações', pdTexto(h.aliados, 7))}
-          ${pdBloco('Características e talentos adicionais', `${ativas.length + suas.length + talentos.length ? `<ul class="pd-carac">${ativas.join('')}${talentos.join('')}${suas}</ul>` : pdTexto('', 8)}`)}
+          ${pdBloco('Aliados e organizações', pdTexto(h.aliados, 6, 'aliados'))}
+          ${pdBloco('Características e talentos adicionais', `${ativas.length + suas.length + talentos.length ? `<ul class="pd-carac">${ativas.join('')}${talentos.join('')}${suas}</ul>` : pdEscrever('talentos_extra', 8)}`)}
           ${ferramentas ? pdBloco('Ferramentas', ferramentas) : ''}
-          ${pdBloco('Recursos de classe', `<ul class="pd-carac" style="min-height:60px">${recursos}</ul>`)}
-          ${pdBloco('Tesouros', pdTexto(h.tesouros, 6))}
-          ${pdBloco('Anotações', pdTexto(f.notas, 6), 'pautado pd-crescer')}
+          ${pdBloco('Tesouros', pdTexto(h.tesouros, 5, 'tesouros'))}
+          ${pdBloco('Anotações', `${pdTexto(f.notas, String(f.notas || '').trim() ? 0 : 6, 'anotacoes')}${String(f.notas || '').trim() ? pdEscrever('anotacoes_extra') : ''}`, 'pd-crescer')}
         </div>
       </div>
     </div>`;
@@ -210,13 +215,13 @@ export function htmlImpressao() {
       const magias = visiveis.filter((m) => Number(m.nivel) === n);
       const total = n ? calc.espaco(n - 1) : 0;
       const minimo = n === 0 ? 12 : n <= 2 ? 19 : n <= 5 ? 17 : 11; // linhas em branco para preencher à mão
-      const linhas = magias.map((m) => `<li>${n ? `<span class="pd-bola ${m.preparada || classeSemPreparo(m) ? 'cheia' : ''}"></span>` : ''}${esc(m.nome)}${pdMagiaTags(m)}</li>`);
-      while (linhas.length < minimo) linhas.push(`<li>${n ? '<span class="pd-bola"></span>' : ''}&nbsp;</li>`);
+      const linhas = magias.map((m) => `<li>${n ? pdMarcas('preparada', 1, m.preparada || classeSemPreparo(m) ? 1 : 0, 'pd-bola') : ''}${esc(m.nome)}${pdMagiaTags(m)}</li>`);
+      while (linhas.length < minimo) linhas.push(`<li>${n ? pdMarcas('preparada', 1, 0, 'pd-bola') : ''}${pdEntrada(`magia_${n}`)}</li>`);
       return `
         <section class="pd-nivel">
           <div class="pd-nivel-cab">
             <span class="pd-nivel-n">${n}</span>
-            ${n ? `<span class="pd-nivel-esp"><b>${total || ''}</b><small>Espaços</small></span><span class="pd-nivel-esp"><b></b><small>Gastos</small></span>` : '<span class="pd-nivel-tit">Truques</span>'}
+            ${n ? `<span class="pd-nivel-esp"><b>${total || ''}</b><small>Espaços</small></span><span class="pd-nivel-esp">${pdEntrada(`espacos_gastos_${n}`, '', 'pd-gastos')}<small>Gastos</small></span>` : '<span class="pd-nivel-tit">Truques</span>'}
           </div>
           <ul class="pd-magias">${linhas.join('')}</ul>
         </section>`;
@@ -233,13 +238,13 @@ export function htmlImpressao() {
           <div class="pd-nome"><div class="pd-nome-v">${esc(f.nome || '')}</div><div class="pd-rot">Nome do personagem</div></div>
           <div class="pd-cab-campos pd-4">${cabConj}</div>
         </header>
-        ${pacto.total > 0 ? `<p class="pd-peq pd-pacto">Magia de pacto: ${pacto.total} espaço${pacto.total > 1 ? 's' : ''} de ${pacto.circulo}º círculo ${pdQuadrados(pacto.total)} (voltam no descanso curto)</p>` : ''}
+        ${pacto.total > 0 ? `<p class="pd-peq pd-pacto">Magia de pacto: ${pacto.total} espaço${pacto.total > 1 ? 's' : ''} de ${pacto.circulo}º círculo ${pdMarcas('pacto', pacto.total)} (voltam no descanso curto)</p>` : ''}
         <div class="pd-colunas pd-magias-col">
           <div class="pd-col">${[0, 1, 2].map(nivelBox).join('')}</div>
           <div class="pd-col">${[3, 4, 5].map(nivelBox).join('')}</div>
           <div class="pd-col">${[6, 7, 8, 9].map(nivelBox).join('')}</div>
         </div>
-        <p class="pd-peq pd-legenda">● preparada · C concentração · R ritual</p>
+        <p class="pd-peq pd-legenda">círculo marcado: preparada · C concentração · R ritual</p>
       </div>`;
   }
   return pagina1 + pagina2 + pagina3;

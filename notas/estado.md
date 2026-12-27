@@ -46,7 +46,7 @@ Modo mestre (computador): Mapa › Desenhar (quadrado, retângulo, círculo, con
 - Dados de verdade (22/12/2026): "Digitar meus dados" na janela de rolagem (ou Ajustes → Dados) vale para toda rolagem: a pessoa digita o que saiu e o app soma. A peça é js/dados-rolagem/manual.js (`modoManual`, `comDado(titulo, expr, usar)`); rolagem nova deve passar por `abrirRolagem` ou `comDado`, nunca por `dado()` direto. Ficam só no app: "Item aleatório" do mestre e "Sortear" sugestão de personalidade (ali a pessoa escolhe na lista).
 - Multiclasse, subclasses, escolhas de classe e raça, assistente para subir de nível.
 - Efeitos ativos de magias, itens mágicos com sintonização, bônus recebidos de outro jogador.
-- Vários personagens, salvamento automático, backup JSON, compartilhar por link/QR, PDF no estilo da ficha oficial.
+- Vários personagens, salvamento automático, backup JSON, compartilhar por link/QR, PDF no estilo da ficha oficial, em texto (não imagem), com as letras do app e campos preenchíveis (27/12/2026; `js/pdf/vetor.js` copia o layout do HTML; jsPDF sem `compress`, que estraga os campos).
 - Fichas dos jogadores (campanha): o mestre lê a cada 30 s com o modo mestre na tela e avisa "Chegou a ficha de X" (js/mestre/convite.js, `atualizar`); o jogador vê "entregue ao mestre" na aba Sessão. Corrigido em 22/12/2026: a ficha chegava à nuvem e a tela do mestre não lia. No visor de "Ver ficha", o mestre tem "Baixar PDF" e "Baixar arquivo" (js/personagens/link-nuvem.js, `baixar`), só com o que o jogador mandou (sem foto nem diário).
 - Modo mesa, modo mestre, diário de campanha, companheiros, busca, guia rápido, temas.
 - Verificação de 16/12/2026: o app abre e navega por todas as abas sem erros no console.
