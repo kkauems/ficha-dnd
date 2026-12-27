@@ -1,6 +1,7 @@
 // Contadores de usos, opcionais, que só o mestre vê. Nas criaturas, cada traço ou ação pode ter `usos`
 // (na ficha dela) e cada combatente conta o que gastou (x.gastos). Nos personagens, a lista fica no
 // cartão do Grupo (p.usos) e vale de um combate para o outro.
+import { ic } from '../icones.js';
 import { novoUid } from '../regras.js';
 import { contador } from '../nucleo/botoes.js';
 import { esc, M, pjPorUid, combPorUid, acao } from './estado.js';
@@ -52,7 +53,7 @@ export const htmlUsosDoCartao = (p) => `
     <div class="m-uso-campos">
       <label class="campo"><span>Habilidade ou item</span><input data-m-pj="${p.uid}" data-uso="${u.id}" data-k="n" value="${esc(u.n)}" autocomplete="off" placeholder="Ex.: Fúria"></label>
       <label class="campo"><span>Usos</span><input data-m-pj="${p.uid}" data-uso="${u.id}" data-k="max" value="${u.max || ''}" inputmode="numeric" autocomplete="off"></label>
-      <button type="button" class="icone" data-m="uso-tirar" data-uid="${p.uid}" data-id="${u.id}" aria-label="Tirar o contador ${esc(u.n)}">✕</button>
+      <button type="button" class="icone perigo" data-m="uso-tirar" data-uid="${p.uid}" data-id="${u.id}" aria-label="Tirar o contador ${esc(u.n)}">${ic('lixeira')}</button>
     </div>`).join('')}
     <button type="button" class="link" data-m="uso-novo" data-uid="${p.uid}">+ Contador de usos</button>
   </div>`;

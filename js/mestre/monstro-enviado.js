@@ -36,7 +36,7 @@ async function adicionar(x, item) {
 
 function conferir(i) {
   const item = lidos[i];
-  conferirRascunho(item.x, { botao: destino.encontro ? 'Guardar e pôr no encontro' : 'Guardar e pôr no combate', confirmar: (x) => adicionar(x, item) });
+  conferirRascunho(item.x, { botao: destino.encontro ? 'Salvar e pôr no encontro' : 'Salvar e pôr no combate', confirmar: (x) => adicionar(x, item) });
 }
 
 function abrirLista() {

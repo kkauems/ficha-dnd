@@ -21,7 +21,7 @@ export function cartaoConviteCampanha() {
       <h2>Convite: ${esc(nome)}</h2>
       <p class="dica">O mestre passa a ver a ficha de <strong>${esc(eu)}</strong> sempre em dia, sem a foto e o diário. Ele só muda algo nela durante a sessão ao vivo.${ja && ja.ficha !== ficha.id && nomeDe(ja.ficha) ? ` Ela entra no lugar de ${esc(nomeDe(ja.ficha))}.` : ''}</p>
       ${msg()}
-      <button type="button" class="botao largo destaque" data-acao="campanha-aceitar" ${C.ocupado ? 'disabled' : ''}>${C.ocupado ? 'Mandando…' : `Mandar a ficha de ${esc(eu)}`}</button>
+      <button type="button" class="botao largo destaque" data-acao="campanha-aceitar" ${C.ocupado ? 'disabled' : ''}>${C.ocupado ? 'Enviando…' : `Enviar a ficha de ${esc(eu)}`}</button>
       <button type="button" class="botao largo" data-acao="campanha-recusar">Agora não</button>
       <p class="dica abaixo">Para mandar outra ficha, abra-a pelo nome no alto da tela e volte aqui.</p>
     </section>`;
@@ -34,8 +34,8 @@ function campanha(m) {
       <li class="sv-campanha">
         <div class="mv-quem"><b>${esc(m.nome)}</b><small>${esc(estado)}</small>${nome && esperandoEnvio(m.ficha) ? '<small>Há mudanças esperando o envio.</small>' : ''}</div>
         <div class="mv-acoes">
-          ${m.ficha !== ficha.id ? `<button type="button" class="link" data-acao="campanha-trocar" data-sala="${m.sala}">Mandar ${esc(ficha.nome || 'a ficha aberta')} no lugar</button>` : ''}
-          <button type="button" class="link perigo-texto" data-acao="campanha-sair" data-sala="${m.sala}">Sair da campanha</button>
+          ${m.ficha !== ficha.id ? `<button type="button" class="link" data-acao="campanha-trocar" data-sala="${m.sala}">Enviar ${esc(ficha.nome || 'a ficha aberta')} no lugar</button>` : ''}
+          <button type="button" class="link perigo" data-acao="campanha-sair" data-sala="${m.sala}">Sair da campanha</button>
         </div>
       </li>`;
 }

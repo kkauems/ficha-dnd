@@ -1,4 +1,5 @@
 // Avisos (toasts), confirmações e pequenas animações da interface.
+import { ic } from './icones.js';
 import { anunciar } from './ui/anunciar.js';
 
 const reduzirMovimento = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -88,7 +89,7 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao, essenc
     const x = document.createElement('button');
     x.className = 'toast-acao toast-fechar';
     x.setAttribute('aria-label', 'Fechar aviso');
-    x.textContent = '✕';
+    x.innerHTML = ic('fechar');
     x.addEventListener('click', () => fechar());
     el.appendChild(x);
   }

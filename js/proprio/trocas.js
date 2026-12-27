@@ -14,7 +14,7 @@ import { avisarErro } from '../ui/erros.js';
 const K_AUTOR = 'ficha-dnd:proprio-autor';
 const MAX_ARQUIVO = 3000000;
 const MAX_LINK = 12000; // acima disso os aplicativos de mensagem costumam cortar o link
-const voltar = '<button type="button" class="link" data-acao="pp-voltar">‹ Voltar para a lista</button>';
+const voltar = '<button type="button" class="link" data-acao="pp-voltar">Voltar para a lista</button>';
 
 // ---------- exportar ----------
 

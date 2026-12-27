@@ -1,6 +1,7 @@
 // Tabelas do mestre com o conteúdo do Caldeirão de Tasha: ajudantes, conversa com criaturas, patronos do grupo,
 // perigos naturais, regiões sobrenaturais e sessão zero. Aparecem só com o livro ligado nos Ajustes.
 
+import { ic } from '../icones.js';
 import { toast } from '../interface.js';
 import { TASHA } from '../nucleo/fontes.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
@@ -32,7 +33,7 @@ const cartaoAjudantes = () => `
         <p>${esc(por(AJUDANTES, est.ajudante).resumo)}</p>
         ${htmlAjudante(est.ajudante, nivelAjudante())}
         <p class="dica">${DICA_AJUDANTE}</p>
-        ${botoes(['tce-guardar-ajudante', 'Guardar no Mundo'])}
+        ${botoes(['tce-guardar-ajudante', 'Salvar no Mundo'])}
       </div>
       <p class="dica">O jogador que controla o ajudante escolhe a classe em Companheiros › Editar ficha.</p>
     </section>`;
@@ -48,7 +49,7 @@ function cartaoConversa() {
         <p class="m-dif"><b>${esc(c.pericia)} CD ${cdPesquisa(est.nd)}</b> para lembrar ou pesquisar o que ela quer.</p>
         ${lista(c.quer)}
         <p class="dica">Os desejos são ideias do app. Oferecer o certo pode melhorar a atitude dela ou dar vantagem no teste de Carisma.</p>
-        ${botoes(['tce-guardar-conversa', 'Guardar no Mundo'], ['tce-anotar-conversa', 'Anotar na sessão'])}
+        ${botoes(['tce-guardar-conversa', 'Salvar no Mundo'], ['tce-anotar-conversa', 'Anotar na sessão'])}
       </div>` : '<p class="dica">Fração de ND conta como 0.</p>'}
     </section>`;
 }
@@ -64,7 +65,7 @@ function cartaoPatronos() {
         <p>${esc(p.resumo)}</p>
         <p><b>O que oferece</b></p>${lista(p.vantagens)}
         <p><b>Missões para começar</b></p>${lista(p.missoes)}
-        ${botoes(['tce-guardar-patrono', 'Guardar no Mundo'])}
+        ${botoes(['tce-guardar-patrono', 'Salvar no Mundo'])}
       </div>` : ''}
     </section>`;
 }
@@ -92,9 +93,9 @@ function cartaoRegioes() {
       ${r ? `
       <div class="m-reg m-espaco">
         <p>${esc(r.resumo)}</p>
-        <button type="button" class="botao largo destaque" data-m="tce-sortear-regiao">🎲 Sortear acontecimento</button>
+        <button type="button" class="botao largo destaque" data-m="tce-sortear-regiao">${ic('dado')} Sortear acontecimento</button>
         ${est.sorteio ? `<p class="m-dif"><b>Acontece:</b> ${esc(est.sorteio)}.</p>` : ''}
-        ${botoes(['tce-guardar-regiao', 'Guardar no Mundo'], ...(est.sorteio ? [['tce-anotar-regiao', 'Anotar na sessão']] : []))}
+        ${botoes(['tce-guardar-regiao', 'Salvar no Mundo'], ...(est.sorteio ? [['tce-anotar-regiao', 'Anotar na sessão']] : []))}
       </div>` : ''}
       <p class="dica">Bons momentos para sortear: o grupo entra ou passa uma hora ali, alguém conjura uma magia de 1º círculo ou maior, usa um item mágico ou perde mais da metade dos PV. Os acontecimentos são ideias do app.</p>
       <details data-chave="tce-fenomenos"><summary>Fenômenos mágicos</summary>

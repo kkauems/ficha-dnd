@@ -15,7 +15,7 @@ import { atualizar as lerFichas } from './convite.js';
 import { dividir, cartoesAoLado } from '../ui/ao-lado.js';
 
 // Abas de baixo e as sub-abas de cada uma.
-const GRUPOS_MESTRE = { sessao: [['combate', 'Combate'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], mais: [['campanha', 'Campanha'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido']] };
+const GRUPOS_MESTRE = { sessao: [['combate', 'Mesa'], ['preparo', 'Preparação'], ['referencia', 'Tabelas']], grupo: [['grupo', 'Grupo']], mundo: [['mundo', 'Mundo'], ['diario', 'Diário']], mais: [['campanha', 'Campanha'], ['ajustes', 'Ajustes'], ['guia', 'Guia rápido']] };
 // Ordem escolhida pela pessoa: cartões de cada aba e sub-abas de cada grupo (no aparelho todo).
 const ordem = organizacao.mestre;
 const salvarOrdem = () => salvar('mestre');

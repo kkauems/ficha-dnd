@@ -65,7 +65,7 @@ export function cartaoPersonagem(p) {
       ${juntarCom(p)}
       <div class="mv-acoes m-espaco">
         ${temFicha(p) ? `<button type="button" class="link" data-m="ficha-soltar" data-uid="${p.uid}">Desligar a ficha</button>` : ''}
-        <button type="button" class="link perigo-texto" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button>
+        <button type="button" class="link perigo" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button>
       </div>
       </details>
     </section>`;

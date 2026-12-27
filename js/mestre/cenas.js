@@ -1,5 +1,6 @@
 // Cenas preparadas, na aba Preparação: ordem, anotações, registros do Mundo, encontro e mapa de cada uma.
 
+import { setasDeOrdem } from '../nucleo/botoes.js';
 import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { ic } from '../icones.js';
@@ -32,7 +33,7 @@ function htmlPreparo(x, c, i) {
       <div class="m-cena-topo">
         <label class="marcador"><input type="checkbox" data-m-cena="${c.uid}" ${c.feita ? 'checked' : ''} aria-label="Cena feita"></label>
         <input data-m-cena="${c.uid}" value="${esc(c.t)}" placeholder="O que acontece" autocomplete="off">
-        <button type="button" class="icone" data-m="tirar-cena" data-uid="${c.uid}" aria-label="Tirar cena">✕</button>
+        <button type="button" class="icone perigo" data-m="tirar-cena" data-uid="${c.uid}" aria-label="Excluir cena">${ic('lixeira')}</button>
       </div>
       <details data-chave="cen:${c.uid}" ${M.abertas.has(c.uid) ? 'open' : ''}>
         <summary>Preparar a cena${resumo ? ` <small>${resumo}</small>` : ''}</summary>
@@ -40,17 +41,17 @@ function htmlPreparo(x, c, i) {
         <h4>NPCs, lugares e outros do Mundo</h4>
         ${ligados.length ? `<div class="tags">${ligados.map((r) => `<span class="tag todas com-x"><button type="button" data-m="cena-abrir-reg" data-uid="${r.uid}">${nomeDe(r.nome, 'Sem nome')}</button><button type="button" data-m="cena-tirar-reg" data-uid="${c.uid}" data-reg="${r.uid}" aria-label="Tirar ${esc(r.nome || 'Sem nome')} da cena">${ic('fechar')}</button></span>`).join('')}</div>` : ''}
         ${outros.length ? `<label class="campo"><span>Juntar do Mundo</span><select data-m-cenareg="${c.uid}"><option value="">Escolher…</option>${outros.map((r) => `<option value="${r.uid}">${esc(r.nome || 'Sem nome')} (${tipoDe(r)})</option>`).join('')}</select></label>` : ''}
-        <button type="button" class="link" data-m="cena-npc" data-uid="${c.uid}">+ NPC novo</button>
+        <button type="button" class="link" data-m="cena-npc" data-uid="${c.uid}">+ NPC</button>
         <h4>Encontro</h4>
         ${x.encontros.length ? `<label class="campo"><span>Encontro desta cena</span><select data-m-cenaenc="${c.uid}"><option value="">Nenhum</option>${x.encontros.map((e) => `<option value="${e.uid}" ${e.uid === c.encontro ? 'selected' : ''}>${esc(e.nome || 'Encontro')}</option>`).join('')}</select></label>` : ''}
-        <button type="button" class="link" data-m="cena-encontro" data-uid="${c.uid}">+ Encontro novo</button>
+        <button type="button" class="link" data-m="cena-encontro" data-uid="${c.uid}">+ Encontro</button>
         <h4>Mapa</h4>
         ${c.mapa ? `
           <p class="dica"><b>${c.mapa.col} × ${c.mapa.lin} quadrados</b>${c.mapa.fundo ? '<span>, com imagem</span>' : ''}${c.mapa.nevoa !== null ? '<span>, com névoa</span>' : ''}</p>
           <p class="dica">Para ajustar o tamanho e a névoa, abra na Mesa: o que mudar lá fica guardado na cena.</p>
           <div class="botoes">
             <button type="button" class="botao" data-m="cena-mapa-abrir" data-uid="${c.uid}">Abrir na mesa</button>
-            <button type="button" class="botao perigo" data-m="cena-mapa-tirar" data-uid="${c.uid}">Tirar mapa</button>
+            <button type="button" class="botao perigo" data-m="cena-mapa-tirar" data-uid="${c.uid}">Excluir mapa</button>
           </div>` : `
           <div class="botoes">
             <button type="button" class="botao" data-m="cena-mapa-imagem" data-uid="${c.uid}">Usar uma imagem</button>
@@ -58,8 +59,8 @@ function htmlPreparo(x, c, i) {
           </div>
           ${M.camp.combate.mapa ? `<button type="button" class="link" data-m="cena-mapa-mesa" data-uid="${c.uid}">Usar o mapa que está na mesa</button>` : ''}`}
         <div class="m-cena-ordem">
-          <button type="button" class="botao pequeno" data-m="cena-mover" data-uid="${c.uid}" data-dir="-1" ${i === 0 ? 'disabled' : ''}>↑ Antes</button>
-          <button type="button" class="botao pequeno" data-m="cena-mover" data-uid="${c.uid}" data-dir="1" ${i === x.cenas.length - 1 ? 'disabled' : ''}>↓ Depois</button>
+          ${setasDeOrdem([`data-m="cena-mover" data-uid="${c.uid}" data-dir="-1"`, 'Mover cena para antes', i === 0],
+            [`data-m="cena-mover" data-uid="${c.uid}" data-dir="1"`, 'Mover cena para depois', i === x.cenas.length - 1])}
         </div>
       </details>
     </li>`;
@@ -89,7 +90,7 @@ acao('tirar-cena', async (alvo, uid) => {
   const c = cenaPorUid(M.camp, uid);
   if (!c) return;
   if (c.notas.trim() || c.mapa) {
-    const ok = await confirmar({ titulo: `Tirar ${c.t.trim() || 'esta cena'}?`, texto: 'As anotações e o mapa guardados nela saem. Os registros do Mundo e os encontros continuam.' });
+    const ok = await confirmar({ titulo: `Excluir ${c.t.trim() || 'esta cena'}?`, texto: 'As anotações e o mapa guardados nela saem. Os registros do Mundo e os encontros continuam.' });
     if (!ok) return;
   }
   if (M.camp.combate.mapa?.cena === uid) delete M.camp.combate.mapa.cena;

@@ -91,13 +91,13 @@ export function desenharLinkNuvem(recarregar = false) {
          </div>
          ${campoCopia()}
          ${auto.pendente(ficha.id) ? '<button type="button" class="botao largo" data-acao="ln-atualizar">Atualizar agora</button>' : ''}
-         <button type="button" class="link perigo-texto cp-desligar" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar link</button>`
+         <button type="button" class="link perigo cp-desligar" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar link</button>`
       : `<p class="dica">Qualquer pessoa com o link vê a ficha sempre atualizada, sem a foto e o diário, e não pode editar. Dá para desligar quando quiser.</p>
          ${campoCopia()}
          <button type="button" class="botao largo destaque" data-acao="ln-criar">Criar link</button>`;
   el.innerHTML = `${erro ? `<p class="dica erro" role="alert">${esc(erro)}</p>` : ''}${corpo}${outros.length ? `<h3>Outros links ligados</h3>${outros.map((l) => `
     <div class="cp-outro"><span>${esc(l.nome || 'Sem nome')} <small>${quando(l.em)}</small></span>
-    <button type="button" class="link perigo-texto" data-acao="ln-desligar" data-token="${esc(l.token)}">Desligar</button></div>`).join('')}` : ''}`;
+    <button type="button" class="link perigo" data-acao="ln-desligar" data-token="${esc(l.token)}">Desligar</button></div>`).join('')}` : ''}`;
   if (meu) desenharQR();
 }
 

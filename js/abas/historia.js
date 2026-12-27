@@ -1,4 +1,5 @@
 // Aba História: foto do personagem (escolher, recortar, remover), aparência, personalidade e história.
+import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { campo, texto } from '../nucleo/campos.js';
@@ -69,12 +70,12 @@ export function abaHistoria() {
     <section class="cartao cartao-foto">
       <h2>Foto</h2>
       <button class="foto-personagem ${foto ? '' : 'vazia'}" data-acao="escolher-foto" aria-label="${foto ? 'Trocar foto' : 'Adicionar foto do personagem'}">
-        ${foto ? `<img src="${foto}" alt="Foto de ${esc(ficha.nome || 'personagem')}">` : '<span>＋<small>Foto do personagem</small></span>'}
+        ${foto ? `<img src="${foto}" alt="Foto de ${esc(ficha.nome || 'personagem')}">` : `<span>${ic('mais')}<small>Foto do personagem</small></span>`}
       </button>
       <div class="foto-acoes">
         <button class="botao" data-acao="escolher-foto">${foto ? 'Trocar' : 'Escolher foto'}</button>
         ${foto ? '<button class="botao" data-acao="ajustar-foto">Ajustar</button>' : ''}
-        ${foto ? '<button class="botao perigo" data-acao="remover-foto">Remover</button>' : ''}
+        ${foto ? '<button class="botao perigo" data-acao="remover-foto">Excluir foto</button>' : ''}
       </div>
       <input id="arquivo-foto" type="file" accept="image/*" hidden>
     </section>
@@ -129,7 +130,7 @@ registrar('ajustar-foto', async () => {
 });
 
 registrar('remover-foto', async () => {
-  const ok = await confirmar({ titulo: 'Remover a foto do personagem?' });
+  const ok = await confirmar({ titulo: 'Excluir a foto do personagem?' });
   if (!ok) return;
   const antiga = ficha.historia.foto;
   ficha.historia.foto = '';

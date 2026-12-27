@@ -1,6 +1,7 @@
 // Pedidos aos jogadores na sessão ao vivo (teste, dano, cura, PV temporários, entregas, descanso) e as cartas e pistas
 // mostradas. Guarda o que foi mandado, manda a cada um só o dele e anota as respostas. A CD fica aqui: quem compara é
 // o aparelho do mestre. As janelas ficam em pedidos-folha.js e entregas-folha.js; a lista, em ao-vivo-rolagens.js.
+import { ic } from '../icones.js';
 import { CONDICOES } from '../regras.js';
 import { anotar } from './feito.js';
 import { toast } from '../interface.js';
@@ -138,9 +139,9 @@ export function htmlPvDoJogador(ref, classe) {
   if (!M.aoVivo?.(ref)) return '';
   return `
     <div class="${classe}">
+      <button type="button" class="botao perigo" data-m="vivo-pv-ja" data-t="dano" data-ref="${ref}">− Dano</button>
       <input id="vp-ja" type="number" inputmode="numeric" min="1" placeholder="0" aria-label="Quanto mandar ao jogador">
-      <button type="button" class="botao perigo" data-m="vivo-pv-ja" data-t="dano" data-ref="${ref}">Dano</button>
-      <button type="button" class="botao sucesso" data-m="vivo-pv-ja" data-t="cura" data-ref="${ref}">Cura</button>
+      <button type="button" class="botao sucesso" data-m="vivo-pv-ja" data-t="cura" data-ref="${ref}">+ Cura</button>
     </div>
     <p class="dica abaixo">Entra direto na ficha do jogador.</p>`;
 }
@@ -166,10 +167,10 @@ export function htmlGrupo({ g, lista }) {
   return `
     <li class="mv-pedido">
       <div class="mv-pedido-topo"><span><b>${esc(nome)}</b>${p.cd ? ` CD ${p.cd}` : ''}${detalheDoPedido(p) ? ` <small>${detalheDoPedido(p)}</small>` : ''}</span>
-        <button type="button" class="icone" data-m="vivo-tirar-pedido" data-g="${g}" aria-label="Tirar o pedido: ${esc(nome)}">✕</button></div>
+        <button type="button" class="icone perigo" data-m="vivo-tirar-pedido" data-g="${g}" aria-label="Tirar o pedido: ${esc(nome)}">${ic('lixeira')}</button></div>
       <ul>${lista.map(linha).join('')}</ul>
       ${p.tipo === 'teste' ? '' : `<button type="button" class="link" data-m="vivo-desfazer" data-g="${g}">Desfazer</button>`}
-      ${p.q?.startsWith('resist:') && respondeu ? `<button type="button" class="link" data-m="vivo-pv" data-g="${g}">Mandar o dano</button>` : ''}
+      ${p.q?.startsWith('resist:') && respondeu ? `<button type="button" class="link" data-m="vivo-pv" data-g="${g}">Enviar o dano</button>` : ''}
     </li>`;
 }
 
@@ -197,7 +198,7 @@ export function htmlPista(p) {
   return `
     <li class="mv-pedido">
       <div class="mv-pedido-topo"><span><b>${esc(p.t)}</b> <small>${p.img ? 'pista com imagem' : 'pista'}</small></span>
-        <button type="button" class="icone" data-m="vivo-tirar-pista" data-id="${esc(p.id)}" aria-label="Tirar a pista: ${esc(p.t)}">✕</button></div>
+        <button type="button" class="icone perigo" data-m="vivo-tirar-pista" data-id="${esc(p.id)}" aria-label="Tirar a pista: ${esc(p.t)}">${ic('lixeira')}</button></div>
       <ul>${nomes.map((x) => `<li class="${x.viu ? 'passou' : ''}"><span>${esc(x.nome)}</span><span>${x.viu ? 'abriu' : 'não abriu'}</span></li>`).join('')}</ul>
     </li>`;
 }

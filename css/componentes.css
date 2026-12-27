@@ -181,6 +181,7 @@ details summary::marker { color: var(--destaque); }
 #topo-nome { -webkit-font-smoothing: antialiased; transform: translateZ(0); }
 
 /* Botão que é um rótulo de arquivo: o foco do campo escondido aparece nele. */
+label.botao { display: flex; align-items: center; justify-content: center; }
 label.botao:focus-within { outline: 3px solid var(--destaque); outline-offset: 3px; }
 
 /* Cor de destaque de um personagem ao lado do nome (mestre e sessão ao vivo). */

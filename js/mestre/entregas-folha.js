@@ -56,7 +56,7 @@ function abrirEntrega() {
 let imagem = ''; // data URL da imagem escolhida para a pista
 function previa() {
   const el = $('#vp-previa');
-  if (el) el.innerHTML = imagem ? `<img src="${imagem}" alt="Imagem escolhida"><button type="button" class="link perigo-texto" data-m="vivo-sem-imagem">Tirar a imagem</button>` : '';
+  if (el) el.innerHTML = imagem ? `<img src="${imagem}" alt="Imagem escolhida"><button type="button" class="link perigo" data-m="vivo-sem-imagem">Excluir imagem</button>` : '';
 }
 function abrirPistaNova() {
   imagem = '';

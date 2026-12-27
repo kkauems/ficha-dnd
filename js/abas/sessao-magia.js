@@ -41,7 +41,7 @@ export function abrirUso({ nome = '', expr = '', efeito = 'aviso' } = {}) {
       ${expr ? `<button type="button" class="botao" data-acao="us-rolar">${ic('dado')} Rolar</button>` : ''}
     </div>
     <label class="campo" id="us-cond" ${efeito === 'cond' ? '' : 'hidden'}><span>Condição</span><select id="us-qual">${CONDICOES.map((c) => `<option value="${c.id}">${esc(c.nome)}</option>`).join('')}</select></label>
-    <button type="button" class="botao largo destaque" data-acao="us-mandar">Mandar ao mestre</button>`;
+    <button type="button" class="botao largo destaque" data-acao="us-mandar">Enviar ao mestre</button>`;
   if (!$('#atacar').open) $('#atacar').showModal();
 }
 

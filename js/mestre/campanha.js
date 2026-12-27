@@ -94,7 +94,7 @@ export function htmlCampanhas() {
           <span class="pers-texto"><strong>${esc(c.nome)}</strong><small>${M.camp?.id === c.id ? 'Aberta agora · ' : ''}${c.pjs.length} personage${c.pjs.length === 1 ? 'm' : 'ns'}</small></span>
         </button>
       </li>`).join('')}</ul>` : '<p class="dica">Para quem mestra: iniciativa, inimigos e o grupo à vista.</p>'}
-    <button type="button" class="botao largo" data-m="nova-campanha">+ Nova campanha</button>`;
+    <button type="button" class="botao largo" data-m="nova-campanha">+ Campanha</button>`;
 }
 
 desenhos.campanha = abaCampanha;

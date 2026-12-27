@@ -79,7 +79,7 @@ body.modo-mestre { --mm-inimigo: var(--perigo); --mm-pj: var(--info); }
 .mm-num b { font: 700 var(--t-numero-p)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
 .mm-num i { font-style: normal; font-size: var(--t-corpo); color: var(--suave); }
 .mm-num small { color: var(--suave); font-size: var(--t-legenda); text-align: center; line-height: 1.15; }
-.mm-pv { display: grid; grid-template-columns: 84px 1fr 1fr; gap: var(--e-2); margin-top: var(--e-3); }
+.mm-pv { display: grid; grid-template-columns: 1fr 72px 1fr; gap: var(--e-2); margin-top: var(--e-3); }
 :is(.mm, #mf-corpo) .m-ataques { padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--e-2); line-height: 1.35; }
 .mm-irmaos { display: flex; flex-wrap: wrap; gap: var(--e-2); margin: 0 0 var(--e-3); }
 .mm-irmaos button { min-width: 40px; min-height: var(--h-mini); padding: 0 var(--e-2); border: 1px solid var(--borda); border-radius: var(--r-s); background: var(--cartao-2); color: var(--texto); font: 700 var(--t-corpo)/1 var(--fonte-livro); font-variant-numeric: lining-nums; cursor: pointer; }

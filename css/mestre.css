@@ -37,7 +37,6 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-tabela td:not(:first-child), .m-tabela th:not(:first-child) { text-align: center; width: 13%; }
 .m-tabela td small { display: block; color: var(--suave); font-size: var(--t-legenda); }
 .m-espaco { margin-top: var(--e-3); }
-.perigo-texto { color: var(--perigo); }
 .m-pj h2 .link { margin-left: auto; }
 .m-qtd { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); margin: var(--e-3) 0; }
 .m-qtd span { color: var(--suave); font-size: var(--t-corpo-p); }
@@ -108,7 +107,7 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-usos li span { min-width: 0; overflow-wrap: anywhere; }
 .m-usos-cartao { display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; }
 .m-uso-campos { display: grid; grid-template-columns: 1fr 72px auto; gap: var(--e-2); align-items: end; align-self: stretch; }
-/* O que o Diário guardou sozinho: hora, texto que dá para corrigir e o ✕. */
+/* O que o Diário guardou sozinho: hora, texto que dá para corrigir e a lixeira. */
 .m-fatos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
 .m-fatos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; }
 .m-fatos textarea { min-height: var(--h-toque); field-sizing: content; }
@@ -277,7 +276,7 @@ section.recolhivel.recolhido > h2 { margin-bottom: calc(var(--e-2) * -1); }
 .comp-ca small, .comp-atr small { font-size: var(--t-micro); }
 /* Links de texto nas janelas ficam alinhados à esquerda, junto do conteúdo (não esticados no meio). */
 dialog.folha form .link, #mf-corpo .link { align-self: flex-start; text-align: left; }
-.link.perigo, .link.perigo-texto { color: var(--perigo); }
+.link.perigo { color: var(--perigo); }
 
 /* Organizar a página */
 .organizar-pagina { align-self: center; margin-top: var(--e-1); padding: var(--e-3) var(--e-4); color: var(--suave); font-size: var(--t-apoio); }

@@ -1,4 +1,4 @@
-// Cartas e pistas que o mestre mostrou, na aba Sessão: a lista e a janela de ler, com a imagem e "Guardar no Diário".
+// Cartas e pistas que o mestre mostrou, na aba Sessão: a lista e a janela de ler, com a imagem e "Salvar no Diário".
 // Quem recebe e busca a imagem é js/sessao/pedidos-jogador.js.
 import { toast } from '../interface.js';
 import { registrar } from '../nucleo/acoes.js';

@@ -42,7 +42,7 @@ export function cartaoConta() {
         <button class="botao" data-acao="nuvem-sair">Sair</button>
       </div>
       <p class="dica abaixo">Ao sair, fichas e campanhas continuam neste aparelho.</p>
-      <button class="botao largo perigo" data-acao="nuvem-apagar">Apagar minha conta e os dados da nuvem</button>
+      <button class="botao largo perigo" data-acao="nuvem-apagar">Excluir minha conta e os dados da nuvem</button>
     </section>`;
 }
 
@@ -54,9 +54,9 @@ registrar('nuvem-sincronizar', async () => {
 registrar('nuvem-sair', () => sair());
 registrar('nuvem-apagar', async () => {
   const ok = await confirmar({
-    titulo: 'Apagar conta e dados da nuvem?',
+    titulo: 'Excluir conta e dados da nuvem?',
     texto: 'Todas as suas fichas, as campanhas e o conteúdo próprio guardados na nuvem e o seu login serão apagados para sempre. O que está neste aparelho continua nele. Pode pedir para entrar com o Google de novo para confirmar.',
-    botao: 'Apagar tudo da nuvem',
+    botao: 'Excluir tudo da nuvem',
   });
   if (ok && await apagarTudo()) toast('Conta e dados da nuvem apagados', 'sucesso');
 });

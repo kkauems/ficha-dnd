@@ -61,7 +61,7 @@ function abrirPv(quanto = new Map(), qtd = '') {
       </div>
       <ul class="mv-quanto m-espaco">${pessoas().map((p) => `
         <li data-conta="${esc(p.conta)}"><span>${esc(p.nome)}</span>${segmentado(`Quanto para ${p.nome}`, [parte(p.conta, '', 'Nada'), parte(p.conta, 'metade', 'Metade'), parte(p.conta, 'tudo', 'Inteiro')])}</li>`).join('')}</ul>
-      <button type="button" class="botao largo destaque m-espaco" data-m="vivo-mandar-pv">Mandar</button>
+      <button type="button" class="botao largo destaque m-espaco" data-m="vivo-mandar-pv">Enviar</button>
       <p class="dica abaixo">Entra direto na ficha. Escolha Metade para quem resistiu; dá para desfazer na lista.</p>`,
   });
 }

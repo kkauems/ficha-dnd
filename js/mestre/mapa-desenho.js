@@ -17,7 +17,7 @@ export function barraDesenho() {
       <div class="mapa-grupo mapa-cores" role="group" aria-label="Cor">
         ${Object.entries(CORES).map(([id, nome]) => `<button type="button" class="mapa-cor" data-m="mapa-cor" data-v="${id}" data-cor="${id}" aria-pressed="${lapis.cor === id}" aria-label="${nome}" title="${nome}"></button>`).join('')}
       </div>
-      ${n ? '<div class="mapa-grupo mapa-fim"><button type="button" class="link" data-m="mapa-desenho-ultimo">Tirar o último</button><button type="button" class="link" data-m="mapa-desenho-limpar">Apagar desenhos</button></div>' : ''}
+      ${n ? '<div class="mapa-grupo mapa-fim"><button type="button" class="link" data-m="mapa-desenho-ultimo">Tirar o último</button><button type="button" class="link" data-m="mapa-desenho-limpar">Limpar desenhos</button></div>' : ''}
       <p class="dica">${lapis.forma === 'borracha' ? 'Clique num desenho para apagar.' : 'Arraste no mapa. Círculo e cone saem do ponto onde começa.'}</p>
     </div>`;
 }

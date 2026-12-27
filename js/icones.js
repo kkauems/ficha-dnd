@@ -14,6 +14,8 @@ const TRACOS = {
   menos: '<path d="M5 12h14"/>',
   mais: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+  lixeira: '<path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v5M14 11v5"/>',
+  copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   'seta-cima': '<path d="m6 15 6-6 6 6"/>',
   'seta-baixo': '<path d="m6 9 6 6 6-6"/>',
   subir: '<path d="M12 20V5"/><path d="m5 11.5 7-7 7 7"/>',

@@ -54,7 +54,7 @@ export function cartaoOrdem(vez) {
       </div>
       <div class="m-links">
         ${linkVoltarOrdem()}
-        <button type="button" class="link" data-m="limpar-ini">Apagar iniciativas</button>
+        <button type="button" class="link" data-m="limpar-ini">Limpar iniciativas</button>
         <button type="button" class="link perigo" data-m="encerrar">Encerrar combate</button>
       </div>
     </section>`;
