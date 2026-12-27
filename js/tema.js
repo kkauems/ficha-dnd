@@ -47,8 +47,8 @@
   const sobre = (hex) => (luz(hex) > 0.22 ? '#16120a' : '#ffffff');
 
   /** Com os sinais ligados, escurece (ou clareia) o destaque até ler bem sobre qualquer fundo do app. */
-  function reforcar(hex, claro) {
-    const fundo = luz(claro ? '#dfe3e8' : '#26313f');
+  function reforcar(hex, claro, papel = claro ? '#dfe3e8' : '#26313f') {
+    const fundo = luz(papel);
     const alvo = claro ? 0 : 255;
     let cor = hex;
     for (let k = 1; k <= 10; k++) {
@@ -61,6 +61,9 @@
     }
     return cor;
   }
+
+  /** A cor no papel branco (PDF): o tom claro, em qualquer tema, escurecido se não der para ler. */
+  const noPapel = (cor) => reforcar(resolver(cor, true) || resolver(ler().cor, true) || PALETA[0].claro, true, '#ffffff');
 
   const temaClaro = (t) => t.modo === 'claro' || (t.modo === 'auto' && sistemaClaro());
 
@@ -102,6 +105,6 @@
   }
 
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => aplicar());
-  window.FichaTema = { PALETA, ler, salvar, aplicar, usar, corDe: (cor) => resolver(cor, temaClaro(ler())) };
+  window.FichaTema = { PALETA, ler, salvar, aplicar, usar, noPapel, corDe: (cor) => resolver(cor, temaClaro(ler())) };
   aplicar();
 })();
