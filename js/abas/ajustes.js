@@ -2,6 +2,7 @@
 import { ficha, salvar, desenhar } from '../nucleo/estado.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
 import { htmlEscolhaDados } from '../dados-rolagem/estilo.js';
 import { pdfComDescricoes, guardarPdfComDescricoes } from '../pdf/preferencia.js';
@@ -25,10 +26,7 @@ function cartaoAparencia(dono = 'ficha') {
   return `
     <section class="cartao">
       <h2>Aparência</h2>
-      <div class="tags">
-        ${[['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) =>
-          `<button class="tag todas" data-acao="tema-modo" data-modo="${id}" aria-pressed="${t.modo === id}">${nome}</button>`).join('')}
-      </div>
+      ${segmentado('Tema', [['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) => [`data-acao="tema-modo" data-modo="${id}"`, nome, t.modo === id]))}
       <p class="dica abaixo">${dono === 'mestre' ? 'Cor de destaque do modo mestre' : 'Cor de destaque desta ficha'}</p>
       <div class="cores">
         ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-dono="${dono}" data-cor="${x.id}" aria-pressed="${cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
@@ -38,11 +36,8 @@ function cartaoAparencia(dono = 'ficha') {
         </label>
       </div>
       ${dono === 'ficha' ? `<div class="so-computador">
-        <p class="dica abaixo" id="ap-detalhes">Detalhes abrem</p>
-        <div class="tags" role="group" aria-labelledby="ap-detalhes">
-          ${[['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) =>
-            `<button type="button" class="tag todas" data-acao="detalhes-onde" data-onde="${id}" aria-pressed="${t.detalhes === id}">${nome}</button>`).join('')}
-        </div>
+        <p class="dica abaixo">Detalhes abrem</p>
+        ${segmentado('Detalhes abrem', [['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) => [`data-acao="detalhes-onde" data-onde="${id}"`, nome, t.detalhes === id]))}
       </div>` : ''}
       <p class="dica abaixo">Dados</p>
       ${htmlEscolhaDados()}

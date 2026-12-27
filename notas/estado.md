@@ -377,8 +377,9 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
 - Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).
+- Etapa 2, controles: `js/nucleo/botoes.js` escreve contador, segmentado, sub-abas e setas de ordem; `js/ui/segmentado.js` desliza a escolhida; estilos em css/pecas.css (com etiqueta, selo, chave e botão pequeno). Fica para as etapas 3 a 5: `.botao` e `.icone` ainda em layout.css, lixeira no lugar do ✕ de apagar, dado desenhado no lugar do 🎲, rótulos e listas em linha.
 
 ## Compartilhar num link só (27/12/2026)
 - A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
 - "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
-- Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado. Falta da etapa 2: contador, segmentado e botões como peças únicas.
+- Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado.

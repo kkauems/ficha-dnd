@@ -2,6 +2,7 @@
 // O app.js trata a edição (aoEditar) e as ações organizar/mover.
 import { ficha } from './estado.js';
 import { esc, lerCaminho } from './utilidades.js';
+import { setasDeOrdem } from './botoes.js';
 
 // Listas em modo de organizar (estado só da tela, não vai para o backup).
 export const organizando = new Set();
@@ -73,8 +74,8 @@ export function ordenavel(lista, html) {
   return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
     <li><span>${esc(nome(x))}</span>
       <div class="controles-ordem">
-        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome(x))}">↑</button>
-        <button class="icone" data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1" ${i === itens.length - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome(x))}">↓</button>
+        ${setasDeOrdem([`data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="-1"`, `Subir ${nome(x)}`, i === 0],
+          [`data-acao="mover" data-lista="${esc(lista)}" data-i="${i}" data-dir="1"`, `Descer ${nome(x)}`, i === itens.length - 1])}
       </div></li>`).join('')}</ul>`;
 }
 

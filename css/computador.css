@@ -98,8 +98,8 @@
     border-color: color-mix(in srgb, var(--destaque) 55%, var(--borda));
   }
   .botao.destaque:hover { background: color-mix(in srgb, var(--destaque) 88%, var(--texto)); }
-  .aba:hover, .sub-abas button:hover, .topo-nome:hover #topo-nome, #chip-busca:hover { color: var(--texto); }
-  .aba[aria-current="page"]:hover, .sub-abas button[aria-selected="true"]:hover { color: var(--destaque); }
+  .aba:hover, .segmentado button:hover, .topo-nome:hover #topo-nome, #chip-busca:hover { color: var(--texto); }
+  .aba[aria-current="page"]:hover, .segmentado :is([aria-selected="true"], [aria-pressed="true"]):hover { color: var(--destaque); }
   .aba:hover { background: var(--cartao); }
   .linha-pericia:hover, .linha-prof:hover { background: color-mix(in srgb, var(--destaque) 7%, transparent); border-radius: var(--r-s); }
   .link:hover { text-decoration: underline; text-underline-offset: 3px; }

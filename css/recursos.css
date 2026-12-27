@@ -25,7 +25,7 @@
 .gc-falta { margin: 0; min-height: 1.3em; flex: none; }
 .gc-info { background: var(--cartao-2); border: 1px solid var(--borda); border-radius: var(--r-l); padding: var(--e-3) var(--e-4); display: flex; flex-direction: column; gap: var(--e-2); }
 .gc-info p, .gc-info ul { margin: 0; }
-.gc-atrs { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-2); }
+.gc-atrs { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e-2) var(--e-4); }
 .gc-atrs .campo { margin: 0; }
 .gc-atrs small { color: var(--suave); font-size: var(--t-legenda); }
 .gc-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-2); }
@@ -33,11 +33,6 @@
 .gc-numero b { font-family: 'Alegreya', serif; font-size: var(--t-numero-m); font-variant-numeric: lining-nums tabular-nums; line-height: 1.1; }
 .gc-numero small { color: var(--suave); font-size: var(--t-legenda); }
 .gc-niveis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--e-2); margin: 0; }
-.gc-niveis .tag { justify-content: center; min-height: 44px; font-family: 'Alegreya', serif; font-size: var(--t-sub); }
-.tags.gc-lista .tag { min-height: 44px; }
-.gc-passos { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); }
-.gc-passos b { font-family: 'Alegreya', serif; font-size: var(--t-numero-p); font-variant-numeric: lining-nums tabular-nums; }
-.gc-passos .botao { flex: none; width: 44px; min-height: 44px; padding: 0; }
 .gc-equip { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; }
 @media (prefers-reduced-motion: reduce) { #gc-barra { transition: none; } }
 
@@ -96,10 +91,9 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .diario-check { padding-top: 11px; }
 .diario-item.feita .diario-resumo { text-decoration: line-through; color: var(--suave); }
 .diario-feitas > summary { color: var(--suave); cursor: pointer; padding: 8px 0; }
-.tag.atitude { font-size: var(--t-legenda); padding: 1px 8px; }
-.tag.atitude.aliado { --cor: var(--sucesso); }
-.tag.atitude.neutro { --cor: var(--suave); }
-.tag.atitude.hostil { --cor: var(--perigo); }
+.selo.atitude.aliado { --cor: var(--sucesso); }
+.selo.atitude.neutro { --cor: var(--suave); }
+.selo.atitude.hostil { --cor: var(--perigo); }
 #busca-npc { margin-top: 6px; }
 
 /* ---------- compartilhar ---------- */
@@ -117,13 +111,11 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-ca { display: grid; place-items: center; min-width: 56px; height: 56px; border: 2px solid var(--destaque); border-radius: 12px 12px 22px 22px; }
 .comp-ca small { font-size: calc(10px * var(--letra)); color: var(--suave); line-height: 1; }
 .comp-ca b { font-size: var(--t-titulo); line-height: 1; }
-.comp-pv { display: grid; grid-template-columns: 44px 1fr 44px; gap: 8px; align-items: center; }
-.comp-pv .botao { min-height: 44px; padding: 0; font-size: var(--t-titulo); }
 .comp-pv-num { display: flex; align-items: center; justify-content: center; gap: 6px; }
 .comp-pv-num small { color: var(--suave); font-size: var(--t-legenda); }
 .comp-pv-num input { width: 64px; text-align: center; font-weight: 700; }
 .comp-pv-num span { color: var(--suave); white-space: nowrap; }
-.comp-barra { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--borda); overflow: hidden; }
+.comp-barra { margin-top: var(--e-2); height: 6px; border-radius: 3px; background: var(--borda); overflow: hidden; }
 .comp-barra i { display: block; height: 100%; background: var(--sucesso); }
 .comp.caido .comp-barra i { background: var(--perigo); }
 .comp-linha { margin: 0; }
@@ -135,7 +127,6 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 .comp-ataques { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .comp-ataque { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .comp-ataque-nome { flex: 1 1 100px; font-weight: 600; }
-.comp-ataque .botao.pequeno { min-height: 38px; padding: 4px 12px; font-size: var(--t-corpo-p); }
 .comp-ataque .botao small { color: var(--suave); font-size: var(--t-micro); }
 .comp details summary { cursor: pointer; color: var(--destaque); font-size: var(--t-corpo-p); padding: 6px 0; }
 .comp-editar { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
@@ -159,6 +150,4 @@ input[type="date"] { width: 100%; min-height: 44px; padding: 8px 10px; border: 1
 #nv-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--e-3); padding: var(--e-1) 2px; }
 #nv-corpo > p, #nv-corpo > ul { margin: 0; }
 #nv-corpo h3 { margin: var(--e-2) 0 0; font-size: var(--t-apoio); color: var(--suave); text-transform: uppercase; letter-spacing: 0.06em; }
-.nv-opcoes .tag { min-height: 44px; }
-.nv-opcoes .tag small { color: var(--suave); margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) { #nv-barra { transition: none; } }

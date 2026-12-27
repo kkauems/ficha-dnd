@@ -77,7 +77,7 @@ export function abaDiario() {
         <summary>
           <span class="diario-resumo">${esc(n.nome.trim() || 'Sem nome')}</span>
           ${n.papel.trim() ? `<small>${esc(n.papel.trim())}</small>` : ''}
-          ${n.atitude ? `<span class="tag atitude ${n.atitude}">${esc(ATITUDES.find(([v]) => v === n.atitude)?.[1] || '')}</span>` : ''}
+          ${n.atitude ? `<span class="selo ponto atitude ${n.atitude}">${esc(ATITUDES.find(([v]) => v === n.atitude)?.[1] || '')}</span>` : ''}
         </summary>
         <div class="diario-corpo">
           <div class="grade-2">

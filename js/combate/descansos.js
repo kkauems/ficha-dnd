@@ -3,6 +3,7 @@ import { confirmar, toast } from '../interface.js';
 import { ficha, definirFicha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { get, calc, classePorUid, nomeClasse, recargaDe } from '../nucleo/calculos.js';
 import { comDado } from '../dados-rolagem/manual.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
@@ -28,11 +29,8 @@ function desenharDescanso() {
     return `
       <li>
         <span>${esc(nomeClasse(c))} <small>${esc(c.dv)}</small><br><small class="dica">${rolagem}</small></span>
-        <div class="contador">
-          <button type="button" class="icone" data-acao="dc-dado" data-classe="${c.uid}" data-delta="-1" aria-label="Gastar menos">−</button>
-          <b>${k}</b>
-          <button type="button" class="icone" data-acao="dc-dado" data-classe="${c.uid}" data-delta="1" aria-label="Gastar mais" ${k >= livres ? 'disabled' : ''}>+</button>
-        </div>
+        ${contador([`data-acao="dc-dado" data-classe="${c.uid}" data-delta="-1"`, 'Gastar menos', !k], `<b>${k}</b>`,
+          [`data-acao="dc-dado" data-classe="${c.uid}" data-delta="1"`, 'Gastar mais', k >= livres])}
       </li>`;
   }).join('');
   const volta = [];

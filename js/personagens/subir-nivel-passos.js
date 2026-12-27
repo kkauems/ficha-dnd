@@ -1,6 +1,7 @@
 // Subir de nível: o HTML de cada passo. O estado (`s`) e as regras ficam em subir-nivel.js e nucleo/nivel-regras.js.
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { esc } from '../nucleo/utilidades.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
 import { nomeClasse, get } from '../nucleo/calculos.js';
@@ -42,14 +43,12 @@ export function passoAumento(s) {
     const cheio = folga(ficha, x.id) < 1;
     return `<button type="button" class="tag todas" data-acao="${acao}" data-id="${x.id}" ${cheio ? 'disabled' : ''} aria-pressed="${atual.includes(x.id)}">${x.sigla} ${ficha.atr[x.id]}${extra[x.id] ? ` → ${extra[x.id]}` : ''}</button>`;
   }).join('');
-  const tipo = `<div class="tags nv-opcoes">
-    ${botao('nv-aum-tipo', { tipo: 'atr' }, 'Aumentar atributos', a.tipo === 'atr')}
-    ${botao('nv-aum-tipo', { tipo: 'talento' }, 'Talento', a.tipo === 'talento')}
-    ${botao('nv-aum-tipo', { tipo: 'depois' }, 'Decidir depois', a.tipo === 'depois')}</div>`;
+  const tipo = segmentado('Aumento', [['atr', 'Aumentar atributos'], ['talento', 'Talento'], ['depois', 'Decidir depois']]
+    .map(([id, nome]) => [`data-acao="nv-aum-tipo" data-tipo="${id}"`, nome, a.tipo === id]));
   if (a.tipo === 'atr') {
     const alvos = a.modo === 'dois' ? [a.a] : [a.a, a.b];
     const prev = Object.fromEntries(alvos.filter(Boolean).map((id, i, l) => [id, Math.min(LIMITE_ATRIBUTO, (Number(ficha.atr[id]) || 0) + (a.modo === 'dois' ? 2 : 1))]));
-    return `${tipo}<div class="tags nv-opcoes">${botao('nv-aum-modo', { modo: 'dois' }, '+2 em um', a.modo === 'dois')}${botao('nv-aum-modo', { modo: 'um-um' }, '+1 em dois', a.modo === 'um-um')}</div>
+    return `${tipo}${segmentado('Como dividir o bônus', [['data-acao="nv-aum-modo" data-modo="dois"', '+2 em um', a.modo === 'dois'], ['data-acao="nv-aum-modo" data-modo="um-um"', '+1 em dois', a.modo === 'um-um']])}
       <p class="dica">${a.modo === 'dois' ? 'Escolha o atributo que sobe 2.' : 'Escolha dois atributos diferentes, +1 em cada.'} O máximo é ${LIMITE_ATRIBUTO}.</p>
       <div class="tags nv-opcoes">${chips('nv-aum-atr', alvos.filter(Boolean), prev)}</div>`;
   }

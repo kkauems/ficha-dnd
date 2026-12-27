@@ -32,8 +32,8 @@ function vida(x) {
 }
 function etiquetas(x) {
   const t = [
-    ...x.cond.map((id) => `<button type="button" class="tag todas" data-acao="regra-condicao" data-id="${id}">${esc(nomeCond(id))}</button>`),
-    x.exaustao ? `<span class="tag todas">Exaustão ${x.exaustao}</span>` : '',
+    ...x.cond.map((id) => `<button type="button" class="tag todas aviso" data-acao="regra-condicao" data-id="${id}">${esc(nomeCond(id))}</button>`),
+    x.exaustao ? `<span class="selo aviso">Exaustão ${x.exaustao}</span>` : '',
   ].filter(Boolean).join('');
   return t ? `<div class="sv-conds">${t}</div>` : '';
 }
@@ -77,7 +77,7 @@ function rolagens() {
       <h2>Rolagens</h2>
       ${n ? htmlRolagens(ROL.lista.slice(0, ROL.todas ? n : POUCAS), { eu: S.conta, rotuloSecreta: 'só o mestre vê' }) : '<p class="dica">O que cada um rolar no app aparece aqui, para a mesa toda.</p>'}
       ${n > POUCAS ? `<button type="button" class="link" data-acao="sessao-rolagens" aria-expanded="${ROL.todas}">${ROL.todas ? 'Ver só as últimas' : `Ver mais ${n - POUCAS}`}</button>` : ''}
-      ${quem ? `<div class="tags rl-quem" id="sv-quem" role="group" aria-label="Quem vê as suas próximas rolagens">${quem}</div>` : ''}
+      ${quem ? `<div class="rl-quem" id="sv-quem">${quem}</div>` : ''}
     </section>`;
 }
 

@@ -4,6 +4,7 @@ import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { TASHA, livroLigado } from '../nucleo/fontes.js';
 import {
   parcelasNaFicha, usaTres, trocarModoLivre, podeMoverBonus, ondeEntram, parcelaEscondida, faltaEscolher, moverBonus, aplicarBonusDaRaca,
@@ -33,8 +34,7 @@ function origemPersonalizada(r, em) {
 function modoLivre(r) {
   if (!r.livre) return '';
   const tres = usaTres(ficha, r);
-  const botao = (v, rotulo) => `<button type="button" class="tag todas" data-acao="raca-bonus-modo" data-tres="${v ? 1 : ''}" aria-pressed="${tres === v}">${rotulo}</button>`;
-  return `<div class="tags" role="group" aria-label="Como dividir o bônus">${botao(false, '+2 e +1')}${botao(true, '+1 em três')}</div>`;
+  return segmentado('Como dividir o bônus', [['data-acao="raca-bonus-modo" data-tres=""', '+2 e +1', !tres], ['data-acao="raca-bonus-modo" data-tres="1"', '+1 em três', tres]]);
 }
 
 export function cartaoRaca() {

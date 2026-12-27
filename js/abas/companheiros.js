@@ -8,6 +8,7 @@ import { ic } from '../icones.js';
 import { ficha, salvar, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { sinal } from '../nucleo/sinais.js';
 import { companheiroPorUid } from '../nucleo/calculos.js';
 import { criaturaPorId, comFormula, formasDe, contextoDaCriatura, ataquesDaCriatura, atualizarEscala } from '../nucleo/criaturas.js';
@@ -97,13 +98,13 @@ export function abaCompanheiros() {
         ${cp.pv <= 0 ? sinal('Caído', 'sinal-caido') : ''}<div class="comp-ca ${caEfetiva(cp.uid) !== (Number(cp.ca) || 0) ? 'com-efeito' : ''}"><small>CA</small><b>${caEfetiva(cp.uid)}</b></div>
       </div>
       <div class="comp-pv">
-        <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="-1" aria-label="Tirar 1 PV">−</button>
-        <label class="comp-pv-num"><small>PV</small>${campo(`companheiros.${i}.pv`, { tipo: 'number', modo: 'numeric', rerender: true })}<span>/ ${esc(cp.pvMax)}</span></label>
-        <button type="button" class="botao" data-acao="comp-pv" data-uid="${cp.uid}" data-d="1" aria-label="Dar 1 PV">+</button>
+        ${contador([`data-acao="comp-pv" data-uid="${cp.uid}" data-d="-1"`, 'Tirar 1 PV'],
+          `<label class="comp-pv-num"><small>PV</small>${campo(`companheiros.${i}.pv`, { tipo: 'number', modo: 'numeric', rerender: true })}<span>/ ${esc(cp.pvMax)}</span></label>`,
+          [`data-acao="comp-pv" data-uid="${cp.uid}" data-d="1"`, 'Dar 1 PV'])}
         <div class="comp-barra"><i style="width:${pct}%"></i></div>
       </div>
       ${escolhasDeEscala(cp, i, base)}
-      ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="tag todas" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">${ic('brilho')} ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
+      ${efeitosDe(cp.uid).length ? `<div class="tags comp-efeitos">${efeitosDe(cp.uid).map((ef) => `<span class="selo" title="${esc(resumoEfeito(catEfeito(ef)).join(', '))}">${ic('brilho')} ${esc(ef.nome)} · ${esc(tempoRestante(ef.restam))}</span>`).join('')}</div>` : ''}
       <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(deslocEfetivo(cp.uid) || '—')}${cp.sentidos ? ` · ${esc(cp.sentidos)}` : ''}</p>
       <div class="comp-atrs">${atrs}</div>
       ${ataques ? `<ul class="comp-ataques">${ataques}</ul>` : ''}

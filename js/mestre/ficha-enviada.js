@@ -11,12 +11,12 @@ import { criaturaDaFicha, PACOTE_FICHA } from '../personagens/ficha-monstro.js';
 import { M, combPorUid, acao, editor } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { adicionarMonstros } from './combate.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { adicionarAoEncontro } from './encontros.js';
 import { fecharFolha, carregarMonstros, desenharFolha } from './folha.js';
 import { receberMonstros } from './monstro-enviado.js';
 
-const tag = (acaoDe, valor, texto, marcado, extra = '') => `<button type="button" class="tag todas" data-m="${acaoDe}" data-v="${valor}"${extra} aria-pressed="${marcado}">${texto}</button>`;
-const lados = (acaoDe, aliado, extra) => `<div class="tags" role="group" aria-label="Lado">${tag(acaoDe, 'inimigo', 'Inimigo', !aliado, extra)}${tag(acaoDe, 'aliado', 'Aliado', aliado, extra)}</div>`;
+const lados = (acaoDe, aliado, extra = '') => segmentado('Lado', [[`data-m="${acaoDe}" data-v="inimigo"${extra}`, 'Inimigo', !aliado], [`data-m="${acaoDe}" data-v="aliado"${extra}`, 'Aliado', aliado]]);
 
 /** Topo da janela de adicionar. No encontro planejado só entram inimigos. */
 export const htmlEnvio = (f) => `

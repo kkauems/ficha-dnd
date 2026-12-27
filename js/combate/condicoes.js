@@ -7,6 +7,7 @@ import * as Mestre from '../mestre.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
 import { avancarTempo } from './efeitos-ativos.js';
 import { pvMaxEfetivo, INCAPACITAM } from './vida.js';
@@ -44,9 +45,9 @@ function cartaoConcentracao() {
         </div>
       </div>
       <div class="conc-rodadas">
-        <span>Rodada <b>${rodada}</b>${total && total <= 100 ? ` de ${total}` : ''}${passou ? ' · <em>a duração acabou</em>' : ''}</span>
-        <button class="botao pequeno" data-acao="conc-rodada" data-d="-1" aria-label="Voltar uma rodada" ${rodada <= 1 ? 'disabled' : ''}>−</button>
-        <button class="botao pequeno" data-acao="conc-rodada" data-d="1">+1 rodada</button>
+        <span>Rodada${passou ? ' · <em>a duração acabou</em>' : ''}</span>
+        ${contador(['data-acao="conc-rodada" data-d="-1"', 'Voltar uma rodada', rodada <= 1],
+          `<b>${rodada}${total && total <= 100 ? `<small>/${total}</small>` : ''}</b>`, ['data-acao="conc-rodada" data-d="1"', 'Passar uma rodada'])}
       </div>
       <div class="botoes">
         <button class="botao" data-acao="rolar" data-tipo="resist" data-arg="con">${ic('dado')} Teste CON <small data-calc="resist:con"></small></button>
@@ -105,17 +106,14 @@ export function cartaoEstado() {
     <section class="cartao">
       <h2>Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''} <button class="link" data-acao="regra-condicao">Ver regras</button></h2>
       <div class="tags condicoes">
-        ${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</span>`).join('')}
+        ${CONDICOES.map((c) => `<button type="button" class="tag cond" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</button>`).join('')}
       </div>
       ${ativas.length ? `<ul class="efeitos">${ativas.map((c) => `<li><button class="efeito-regra" data-acao="regra-condicao" data-id="${c.id}"><b>${c.nome}:</b> ${c.efeito} <span class="ver-regra">ver regra</span></button></li>`).join('')}</ul>` : ''}
 
       <h3>Exaustão</h3>
       <div class="linha-exaustao">
-        <div class="contador">
-          <button class="icone" data-acao="exaustao" data-delta="-1" aria-label="Diminuir exaustão">−</button>
-          <b class="valor-exaustao ${ex ? 'alerta' : ''}">${ex}</b>
-          <button class="icone" data-acao="exaustao" data-delta="1" aria-label="Aumentar exaustão">+</button>
-        </div>
+        ${contador(['data-acao="exaustao" data-delta="-1"', 'Diminuir exaustão', !ex], `<b class="${ex ? 'alerta' : ''}">${ex}</b>`,
+          ['data-acao="exaustao" data-delta="1"', 'Aumentar exaustão', ex >= 6])}
         <p class="dica">${ex ? EXAUSTAO.slice(1, ex + 1).join(' ') : EXAUSTAO[0]}</p>
       </div>
     </section>`;

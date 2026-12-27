@@ -21,7 +21,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, [role="button"]:fo
   outline: 2px solid var(--destaque); outline-offset: 2px;
 }
 .cor:focus-visible, .cor-livre:focus-within { outline: 3px solid var(--destaque); outline-offset: 5px; }
-.lt-atributo button:focus-visible, .sub-abas [role="tab"]:focus-visible { outline-offset: -2px; }
+.lt-atributo button:focus-visible, .segmentado button:focus-visible { outline-offset: -2px; }
 #painel:focus { outline: none; }
 
 /* O elemento com foco não fica atrás do topo nem do menu de baixo. */
@@ -37,7 +37,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 
 /* Alto contraste do sistema (Windows): barras e bolinhas são desenhadas com o fundo, que ele apaga. */
 @media (forced-colors: active) {
-  .mesa-barra span, .mm-barra i, .comp-barra i, .pip, .sub-ind, .gc-trilho > div { forced-color-adjust: none; }
+  .mesa-barra span, .mm-barra i, .comp-barra i, .pip, .gc-trilho > div { forced-color-adjust: none; }
 }
 
 /* ---------- 2. letra maior ---------- */
@@ -73,8 +73,10 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 
 /* Toque: todo alvo com 44 px, sem mudar o desenho das peças pequenas. */
 @media (pointer: coarse) {
-  button.tag, .botao.pequeno, .m-acoes .botao.pequeno, .mesa-conjurar, summary, .m-ver-pj { min-height: 44px; }
+  .mesa-conjurar, summary, .toast-acao, .nome-ver, .mm-linha button, .efeitos .efeito-regra, .m-tabela .m-ver-pj { min-height: 44px; }
   .m-ver-pj { min-width: 44px; }
+  .topo-status button { min-height: 42px; } /* com a borda, 44: a altura do retrato */
+  .cor, .mapa-cor { width: 44px; height: 44px; }
   :is(.dado, .pip, button.link, input[type="checkbox"]) { position: relative; }
   .dado::after { content: ""; position: absolute; inset: -4px; }
   .pip::after { content: ""; position: absolute; inset: -3px; } /* o espaço entre elas é de 6 px */
@@ -116,7 +118,7 @@ html { scroll-padding: calc(var(--topo-h, 64px) + 64px) 0 calc(var(--nav) + 24px
 [data-sinais] :is(.tag, .mm-irmaos button)[aria-pressed="true"]::after { content: "✓" / ""; font-weight: 800; }
 [data-sinais] .botao[aria-pressed="true"]::before { content: "✓ " / ""; }
 [data-sinais] .tag[aria-pressed="true"] { box-shadow: 0 0 0 1px currentColor; }
-[data-sinais] :is(.aba[aria-current="page"] span, .sub-abas [aria-selected="true"]) {
+[data-sinais] :is(.aba[aria-current="page"] span, .segmentado :is([aria-selected="true"], [aria-pressed="true"])) {
   text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px;
 }
 

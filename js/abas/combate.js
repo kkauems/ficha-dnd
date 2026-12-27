@@ -29,7 +29,7 @@ export function abaCombate() {
       <div class="resumo-ataque">
         ${resumoAcerto(a)}
         <span>Dano <b data-calc="dano:${a.uid}"></b></span>
-        ${usaDuelismo(a) ? '<small class="tag-estilo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="tag-estilo">Armas Grandes</small>' : ''}${usaArremesso(a) ? '<small class="tag-estilo">Arremesso +2</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="tag-estilo">Arquearia +2</small>' : ''}
+        ${usaDuelismo(a) ? '<small class="selo">Duelismo +2</small>' : ''}${usaArmasGrandes(a) ? '<small class="selo">Armas Grandes</small>' : ''}${usaArremesso(a) ? '<small class="selo">Arremesso +2</small>' : ''}${a.distancia && temEstilo('arquearia') ? '<small class="selo">Arquearia +2</small>' : ''}
       </div>
       ${a.descricao?.trim() ? `<p class="desc-ataque">${esc(a.descricao.trim())}</p>` : ''}
       <details data-chave="ataque-${i}">

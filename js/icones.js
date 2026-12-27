@@ -11,6 +11,11 @@ const TRACOS = {
   escudo: '<path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6z"/>',
   coracao: '<path d="M12 21s-7.5-4.6-9.3-9.4C1.3 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.7 3.4 4.3 7.1C19.5 16.4 12 21 12 21z"/>',
   alerta: '<path d="M12 3 2 20.5h20z"/><path d="M12 10v4.5"/><path d="M12 17.5h.01"/>',
+  menos: '<path d="M5 12h14"/>',
+  mais: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  fechar: '<path d="M6 6l12 12M18 6 6 18"/>',
+  'seta-cima': '<path d="m6 15 6-6 6 6"/>',
+  'seta-baixo': '<path d="m6 9 6 6 6-6"/>',
   subir: '<path d="M12 20V5"/><path d="m5 11.5 7-7 7 7"/>',
 };
 // Ícones cheios (a forma toda na cor do texto).
