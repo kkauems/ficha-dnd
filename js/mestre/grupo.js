@@ -27,7 +27,7 @@ function abaGrupo() {
         <button type="button" class="botao destaque" data-m="novo-pj">+ Personagem</button>
         <button type="button" class="botao" data-m="pj-local">Copiar de uma ficha</button>
       </div>
-      <p class="dica abaixo">Quem não quer ligar a ficha à campanha pode mandar uma vez só, pelo link de "Compartilhar ficha". Aberto aqui, o link preenche o cartão sozinho.</p>
+      <p class="dica abaixo">Quem não quer ligar a ficha à campanha pode mandar uma vez só, pelo link de "Compartilhar ficha". Aberto aqui, o link deixa pôr a ficha no grupo.</p>
     </section>
     ${cartaoConvite()}
     ${pjs.map((p) => `

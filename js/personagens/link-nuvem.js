@@ -56,31 +56,48 @@ async function carregarMeu() {
   desenharLinkNuvem();
 }
 
-/** Bloco "Link de leitura" dentro da janela Compartilhar. Chamado ao abrir a janela. */
+const campoCopia = () => `<label class="marcador"><input type="checkbox" id="cp-permitir"${ficha.semCopia ? '' : ' checked'}><span>Permitir que salvem uma cópia</span></label>`;
+
+async function desenharQR() {
+  const { qrSVG } = await import('../compartilhar.js');
+  const el = $('#cp-qr-ver');
+  if (el && meu) el.innerHTML = qrSVG(urlDe(meu.token));
+}
+
+/** Parte "Link da ficha" da janela Compartilhar. Sem conta (ou sem a nuvem), sobra o link com a ficha dentro (#cp-copia). */
 export function desenharLinkNuvem(recarregar = false) {
   const el = $('#cp-nuvem');
   if (!el) return;
-  if (!nuvemConfigurada()) { el.innerHTML = ''; return; }
-  if (conta.estado === 'saiu' || conta.estado === 'entrando') {
-    el.innerHTML = '<h3>Link de leitura</h3><p class="dica">Entre com sua conta Google nos Ajustes para criar um link que mostra esta ficha, só para leitura, a quem você mandar. Quem abre não precisa de conta.</p>';
+  const semConta = !nuvemConfigurada() || conta.estado === 'saiu' || conta.estado === 'entrando';
+  if (semConta) {
+    $('#cp-copia').hidden = false;
+    el.innerHTML = nuvemConfigurada()
+      ? '<p class="dica">Entre com sua conta Google nos Ajustes para ter um link que se atualiza sozinho. Quem abre não precisa de conta.</p>'
+      : '';
     return;
   }
   if (recarregar) { meu = null; outros = []; consultou = false; carregarMeu(); }
+  $('#cp-copia').hidden = !(erro && !meu);
   const corpo = !consultou || (carregando && !meu)
     ? (carregando ? '<p class="dica">Aguarde…</p>' : '')
     : meu
-      ? `<p class="dica">Ficha publicada em ${quando(meu.em)}. O link se atualiza sozinho cerca de um minuto depois de cada mudança, com internet. Quem já estiver com ele aberto precisa abrir de novo.</p>
-         <input class="campo" id="cp-link-nuvem" readonly value="${esc(urlDe(meu.token))}" aria-label="Link de leitura">
+      ? `<p class="dica">Quem abrir vê a ficha sempre atualizada, sem editar. Publicada em ${quando(meu.em)}; cada mudança chega cerca de um minuto depois, com internet.</p>
+         <div id="cp-qr-ver" class="cp-qr"></div>
+         <input class="campo" id="cp-link-nuvem" readonly value="${esc(urlDe(meu.token))}" aria-label="Link da ficha">
          <div class="botoes">
            <button type="button" class="botao" data-acao="ln-copiar">Copiar link</button>
-           ${auto.pendente(ficha.id) ? '<button type="button" class="botao" data-acao="ln-atualizar">Atualizar agora</button>' : ''}
+           ${navigator.share ? '<button type="button" class="botao destaque" data-acao="ln-enviar">Enviar…</button>' : ''}
          </div>
+         ${campoCopia()}
+         ${auto.pendente(ficha.id) ? '<button type="button" class="botao largo" data-acao="ln-atualizar">Atualizar agora</button>' : ''}
          <button type="button" class="link perigo-texto cp-desligar" data-acao="ln-desligar" data-token="${esc(meu.token)}">Desligar link</button>`
-      : `<p class="dica">Cria um link para ver esta ficha só para leitura, sem conta. Sem foto nem diário. Quem tiver o link consegue ver a ficha: mande só a quem você confia. Você pode desligar quando quiser.</p>
-         <button type="button" class="botao largo" data-acao="ln-criar">Criar link de leitura</button>`;
-  el.innerHTML = `<h3>Link de leitura</h3>${erro ? `<p class="dica erro" role="alert">${esc(erro)}</p>` : ''}${corpo}${outros.length ? `<h3>Outros links ligados</h3>${outros.map((l) => `
+      : `<p class="dica">Cria um link para ver esta ficha sempre atualizada, sem conta e sem editar. Sem foto nem diário. Quem tiver o link consegue ver a ficha: mande só a quem você confia. Você pode desligar quando quiser.</p>
+         ${campoCopia()}
+         <button type="button" class="botao largo destaque" data-acao="ln-criar">Criar link</button>`;
+  el.innerHTML = `${erro ? `<p class="dica erro" role="alert">${esc(erro)}</p>` : ''}${corpo}${outros.length ? `<h3>Outros links ligados</h3>${outros.map((l) => `
     <div class="cp-outro"><span>${esc(l.nome || 'Sem nome')} <small>${quando(l.em)}</small></span>
     <button type="button" class="link perigo-texto" data-acao="ln-desligar" data-token="${esc(l.token)}">Desligar</button></div>`).join('')}` : ''}`;
+  if (meu) desenharQR();
 }
 
 async function gravar(token) {
@@ -105,6 +122,18 @@ registrar('ln-criar', () => gravar());
 registrar('ln-atualizar', () => gravar(meu?.token));
 registrar('ln-copiar', async () => {
   try { await navigator.clipboard.writeText(urlDe(meu.token)); toast('Link copiado', 'sucesso'); } catch { $('#cp-link-nuvem')?.select(); toast('Selecione e copie o link.', 'info', { essencial: true }); }
+});
+registrar('ln-enviar', async () => {
+  try { await navigator.share({ title: `Ficha de ${ficha.nome || 'personagem'}`, url: urlDe(meu.token) }); } catch (e) {
+    if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento.', 'erro');
+  }
+});
+// A escolha mora na própria ficha (`semCopia`): vai junto para os outros aparelhos e para quem abre o link.
+document.addEventListener('change', (ev) => {
+  if (ev.target.id !== 'cp-permitir') return;
+  if (ev.target.checked) delete ficha.semCopia; else ficha.semCopia = true;
+  salvarAgora(ficha);
+  if (meu) gravar(meu.token);
 });
 registrar('ln-desligar', async (el) => {
   const { token } = el.dataset;
@@ -186,6 +215,7 @@ export async function abrirVisor(dados, { titulo, em, copia = true, baixar = fal
   $('#visor-info').textContent = `Só leitura, como estava em ${quando(em)}.`;
   $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
   $('[data-acao="visor-copia"]').hidden = !copia;
+  if (!copia && dados.semCopia) $('#visor-info').textContent += ' O dono não liberou cópias.';
   $('#visor-baixar').hidden = !baixar;
   await desenharPaginas(dadosVisor);
   ampliado = false;
@@ -203,7 +233,9 @@ export async function receberVisao() {
     const fb = await FB();
     const r = await fb.links.ler(token);
     if (!r) { toast('Este link foi desligado ou não existe.', 'erro', { duracao: 6000 }); return true; }
-    await abrirVisor(JSON.parse(r.dados), { titulo: r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada', em: r.em });
+    const dados = JSON.parse(r.dados);
+    // No modo mestre o botão só põe os números no grupo, não faz cópia da ficha.
+    await abrirVisor(dados, { titulo: r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada', em: r.em, copia: !dados.semCopia || Mestre.ativo() });
   } catch (e) {
     toast(`Não consegui abrir a ficha do link: ${motivo(e)}.`, 'erro', { duracao: 6000 });
   }
@@ -228,6 +260,7 @@ registrar('visor-copia', async () => {
     return;
   }
   const nova = await importarJSON(blob);
+  delete nova.semCopia; // a escolha era do dono
   salvarAgora(ficha);
   if (!salvarAgora(nova)) return; // o aviso de falta de espaço já apareceu
   trocarPara(nova);

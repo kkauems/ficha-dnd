@@ -373,3 +373,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
 - Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
 - Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+
+## Compartilhar num link só (27/12/2026)
+- A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
+- "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
