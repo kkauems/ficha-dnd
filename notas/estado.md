@@ -393,3 +393,6 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Página Ajuda reorganizada (27/12/2026)
 - Mais → Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas (os textos do "?", por `js/ajuda/secoes.js`) e créditos.
 - "Links importantes" foi para o Diário (`js/abas/diario-links.js`) e "Descrição das magias" para Ajustes. Os dados seguem em `ficha.ajuda` (`links` e `linkMagia`), sem mudança no formato.
+
+## Explicar termos ao toque (27/12/2026)
+- Tocar no nome (CA, proficiência, CD de magia...) ou no "i" do cartão abre a regra curta com atalho para o tópico do Guia rápido (js/ui/termos.js, js/nucleo/termo.js). Só na ficha; o modo mestre não marca termos. Na Mesa, "Iniciativa" continua sendo o botão de rolar.

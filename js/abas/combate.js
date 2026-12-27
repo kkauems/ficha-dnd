@@ -1,5 +1,6 @@
 // Aba Combate: configuração de PV, CA, iniciativa, dados de vida, recursos e ataques.
 // O que se usa durante o jogo (dano, cura, rolagens, condições, descanso) fica na Mesa (js/abas/mesa.js).
+import { termo } from '../nucleo/termo.js';
 import { ATRIBUTOS, classePorId } from '../regras.js';
 import { ic } from '../icones.js';
 import { toast, destacar } from '../interface.js';
@@ -77,9 +78,9 @@ export function abaCombate() {
         ${campo('pv.temp', { rotulo: 'Temporário', tipo: 'number', min: 0, modo: 'numeric', rerender: true })}
       </div>
       <div class="grade-3 estatisticas">
-        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${ficha.caAlt?.length ? 'CA base' : 'CA'}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
-        <div class="estat"><b data-calc="iniciativa"></b><small>Iniciativa</small></div>
-        <label class="estat">${campo('deslocamento', { rerender: true })}<small>Deslocamento${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
+        <label class="estat">${campo('ca', { tipo: 'number', min: 0, modo: 'numeric', rerender: true })}<small>${termo('ca', ficha.caAlt?.length ? 'CA base' : 'CA')}${caEfetiva() !== (Number(ficha.ca) || 0) ? ` <b class="ef-mod">→ ${caEfetiva()}</b>` : ''}</small></label>
+        <div class="estat"><b data-calc="iniciativa"></b><small>${termo('iniciativa', 'Iniciativa')}</small></div>
+        <label class="estat">${campo('deslocamento', { rerender: true })}<small>${termo('deslocamento', 'Deslocamento')}${deslocEfetivo() !== ficha.deslocamento ? ` <b class="ef-mod">→ ${esc(deslocEfetivo())}</b>` : ''}</small></label>
       </div>
       ${chipsCA()}
       ${temEstilo('defesa') ? `<label class="marcador"><input type="checkbox" data-campo="semArmadura" data-tipo="bool" data-rerender ${ficha.semArmadura ? 'checked' : ''}><span>Estou sem armadura agora (o +1 de Defesa não soma)</span></label>` : ''}
@@ -97,7 +98,7 @@ export function abaCombate() {
       <div class="grade-2">
         ${campo('iniciativaBonus', { rotulo: 'Bônus extra de iniciativa', tipo: 'number' })}
       </div>
-      <h3>Dados de vida usados</h3>
+      <h3>${termo('dv', 'Dados de vida usados')}</h3>
       <ul class="lista-dv">${ficha.classes.map((c, i) => `
         <li>
           <span>${esc(c.nome || classePorId(c.classe)?.nome || 'Classe')} <small>${esc(c.dv)}</small></span>

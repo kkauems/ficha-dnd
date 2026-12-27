@@ -1,4 +1,5 @@
 // Aba Perícias: proficiência (nenhuma, proficiente, especialista), percepção passiva e idiomas.
+import { termo } from '../nucleo/termo.js';
 import { toast } from '../interface.js';
 import { PERICIAS } from '../regras.js';
 import { ic } from '../icones.js';
@@ -28,8 +29,8 @@ export function abaPericias() {
   return `
     <section class="cartao destaque-linha">
       <h2>Percepção e proficiência</h2>
-      <div class="numero-grande"><span data-calc="passiva"></span><small>Percepção passiva</small></div>
-      <div class="numero-grande"><span data-calc="prof"></span><small>Proficiência</small></div>
+      <div class="numero-grande"><span data-calc="passiva"></span><small>${termo('passiva', 'Percepção passiva')}</small></div>
+      <div class="numero-grande"><span data-calc="prof"></span><small>${termo('prof', 'Proficiência')}</small></div>
     </section>
     <section class="cartao">
       <h2>Perícias</h2>
