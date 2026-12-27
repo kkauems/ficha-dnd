@@ -13,9 +13,17 @@ const { LIVROS, livroLigado, ligarLivro, filtrarFontes } = await import('../js/n
 const { SUBCLASSES } = await import('../js/dados/subclasses.js');
 
 const XGE = 'Guia de Xanathar';
-beforeEach(() => guardado.clear());
+beforeEach(() => { guardado.clear(); guardado.set('ficha-dnd:fontes', '[]'); });
 
-test('livros começam ligados; sem fonte é sempre ligado', () => {
+test('quem nunca escolheu tem os livros desligados; ligar um não liga os outros', () => {
+  guardado.clear();
+  assert.ok(LIVROS.every((l) => !livroLigado(l.fonte)));
+  assert.equal(livroLigado(undefined), true);
+  ligarLivro(XGE, true);
+  assert.deepEqual(LIVROS.filter((l) => livroLigado(l.fonte)).map((l) => l.fonte), [XGE]);
+});
+
+test('escolha antiga é mantida; sem fonte é sempre ligado', () => {
   assert.ok(LIVROS.some((l) => l.fonte === XGE));
   assert.equal(livroLigado(XGE), true);
   assert.equal(livroLigado(undefined), true);

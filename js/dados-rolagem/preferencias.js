@@ -6,6 +6,7 @@ export function prefDados() {
 }
 export function salvarPrefDados(p) {
   try { localStorage.setItem(CHAVE_PREF_DADOS, JSON.stringify(p)); } catch { /* sem espaço: segue com o padrão */ }
+  globalThis.window?.dispatchEvent?.(new Event('preferencia-mudou'));
 }
 
 /** Antes do primeiro toque na página o navegador recusa vibrar, e reclama no console. */

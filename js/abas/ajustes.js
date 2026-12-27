@@ -4,6 +4,7 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
 import { htmlEscolhaDados } from '../dados-rolagem/estilo.js';
+import { pdfComDescricoes, guardarPdfComDescricoes } from '../pdf/preferencia.js';
 import { textoUltimoBackup } from '../personagens/backup.js';
 import { cartaoConta } from '../nuvem/ui.js';
 import { LIVROS, livroLigado, ligarLivro } from '../nucleo/fontes.js';
@@ -55,7 +56,7 @@ function cartaoLivros() {
   return `
     <section class="cartao">
       <h2>Livros</h2>
-      <p class="dica">O Livro do Jogador está sempre ligado. Desligue um livro que a sua mesa não usa para tirar as subclasses, magias e opções dele das listas. O que a ficha já tem continua nela. Com Monstros do Multiverso ligado, a versão dele das raças entra no lugar da do Guia de Volo.</p>
+      <p class="dica">O Livro do Jogador está sempre ligado. Os outros vêm desligados: ligue os que a sua mesa usa para pôr as subclasses, magias e opções deles nas listas. O que a ficha já tem continua nela. Com Monstros do Multiverso ligado, a versão dele das raças entra no lugar da do Guia de Volo.</p>
       ${LIVROS.map((l, i) => `<label class="marcador"><input type="checkbox" id="livro-${i}" ${livroLigado(l.fonte) ? 'checked' : ''}><span>${esc(l.nome)}</span></label>`).join('')}
     </section>`;
 }
@@ -91,7 +92,7 @@ function cartoesBackup() {
     <section class="cartao">
       <h2>Imprimir</h2>
       <p class="dica">Gera um PDF da ficha em folha A4, pronto para imprimir, salvar em Arquivos ou mandar para alguém. Texto que não couber numa caixa continua numa página no fim.</p>
-      <label class="marcador"><input type="checkbox" id="pdf-descricoes" checked><span>Incluir páginas com a descrição das magias</span></label>
+      <label class="marcador"><input type="checkbox" id="pdf-descricoes" ${pdfComDescricoes() ? 'checked' : ''}><span>Incluir páginas com a descrição das magias</span></label>
       <button class="botao largo" data-acao="imprimir">Gerar PDF</button>
     </section>`;
 }
@@ -179,7 +180,8 @@ document.addEventListener('change', (ev) => {
   else if (id === 'pref-anim' || id === 'pref-vibrar') {
     salvarPrefDados({ ...prefDados(), [id === 'pref-anim' ? 'anim' : 'vibrar']: ev.target.checked });
     if (id === 'pref-vibrar' && ev.target.checked) vibrar(30);
-  } else if (id.startsWith('livro-')) {
+  } else if (id === 'pdf-descricoes') guardarPdfComDescricoes(ev.target.checked);
+  else if (id.startsWith('livro-')) {
     const livro = LIVROS[Number(id.slice(6))];
     if (livro) ligarLivro(livro.fonte, ev.target.checked);
   } else if (id === 'tema-cor-livre') mudarCor(ev.target.dataset.dono, ev.target.value);

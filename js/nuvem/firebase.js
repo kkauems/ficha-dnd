@@ -128,6 +128,7 @@ function pastaDaConta(tipo, preparar) {
   };
 }
 export const remoto = pastaDaConta('fichas', caber);
+export const conteudo = pastaDaConta('conteudo', (texto) => texto); // os Ajustes (js/nuvem/preferencias.js)
 export const campanhas = pastaDaConta('campanhas', (texto) => {
   if (new TextEncoder().encode(texto).length < LIMITE_BYTES) return texto;
   throw new Error('campanha grande demais para a nuvem');

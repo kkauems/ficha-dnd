@@ -8,4 +8,5 @@ export function idiomaAtual() {
 
 export function guardarIdioma(id) {
   try { localStorage.setItem(CHAVE_IDIOMA, id === 'en' ? 'en' : 'pt'); } catch { /* sem armazenamento */ }
+  globalThis.window?.dispatchEvent?.(new Event('preferencia-mudou'));
 }
