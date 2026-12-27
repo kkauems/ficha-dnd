@@ -59,7 +59,7 @@ const ARQUIVOS = {
   './data/monstros-fichas.json': '4cdfe23da5',
   './data/monstros-livros.json': '359995c181',
   './data/monstros.json': '22845a5dd4',
-  './data/novidades.json': 'f045554be9',
+  './data/novidades.json': '4f2ec5d174',
   './data/opcoes.json': 'b2aeef000f',
   './data/origens.json': 'b34cc0a37f',
   './data/personalidade.json': '3bb9f9b510',
