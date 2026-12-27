@@ -373,3 +373,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
 - Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
 - Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+
+## Padrão de interface (27/12/2026)
+- Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
+- Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).

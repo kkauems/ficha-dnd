@@ -7,15 +7,19 @@ let tela = null; // a configuração de quem desenhou
 let removendo = null; // quantos havia na lista quando se tocou em "Remover"
 
 const prefixo = (chave) => chave.split('-')[0];
-const contar = (escopo, chave) => $$(tela.seletor, escopo).filter((d) => prefixo(d.dataset.chave) === prefixo(chave)).length;
+const contar = (escopo, chave) => (escopo ? $$(tela.seletor, escopo).filter((d) => prefixo(d.dataset.chave) === prefixo(chave)).length : 0);
 
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+// Na tela larga o detalhe entra na própria coluna de estado, abaixo dos PV; na menor, numa coluna igual a ela.
 function painelLateral(main) {
-  let lado = $('#lateral', main);
+  let lado = $('#lateral');
   if (!lado) {
     lado = Object.assign(document.createElement('aside'), { id: 'lateral', hidden: true });
     lado.setAttribute('aria-label', 'Detalhes');
-    main.append(lado);
   }
+  const coluna = document.body.classList.contains('com-estado') ? $('#lado-estado') : main;
+  if (lado.parentElement !== coluna) coluna.append(lado);
   return lado;
 }
 
@@ -29,6 +33,13 @@ function descartar(d) {
   d.open = false;
 }
 
+/** O nome do que está aberto: o que a pessoa digitou ou o que a linha já mostra. */
+function nomeDe(d) {
+  const linha = d.closest('li') || d;
+  const digitado = $('input[data-campo$=".nome"], input[data-campo$=".titulo"]', linha)?.value?.trim();
+  return digitado || $(':scope > summary .diario-resumo, .hab-nome', linha)?.textContent.trim() || '';
+}
+
 /** Só o que estava recolhido vai para o painel; no lugar fica um botão. */
 function levarDetalhe(lado, d) {
   const resumo = $(':scope > summary', d);
@@ -38,11 +49,11 @@ function levarDetalhe(lado, d) {
   botao.dataset.lateral = 'fechar';
   botao.setAttribute('aria-expanded', 'true');
   botao.innerHTML = resumo.innerHTML;
-  const nome = $('input[data-campo$=".nome"]', d.closest('li') || d)?.value?.trim();
+  const nome = nomeDe(d);
+  const titulo = nome ? `<h2 data-sem-traducao>${esc(nome)}</h2>` : `<h2>${esc(resumo.textContent.trim())}</h2>`;
   const caixa = document.createElement('section');
   caixa.className = 'cartao';
-  if (nome) caixa.innerHTML = `<h2 data-sem-traducao>${esc(nome)}</h2>`;
-  d.classList.toggle('com-titulo', Boolean(nome));
+  caixa.innerHTML = `<div class="detalhe-alto">${titulo}<button type="button" class="fechar-x" data-lateral="fechar" aria-label="Fechar">${X}</button></div>`;
   d.before(botao);
   caixa.append(d);
   lado.append(caixa);
@@ -52,8 +63,13 @@ function levarDetalhe(lado, d) {
 export function aplicarLateral(main, escopo, config) {
   tela = config;
   const lado = painelLateral(main);
-  const rolagem = lado.scrollTop;
+  const solto = lado.parentElement === main;
+  const rolador = solto ? lado : lado.parentElement;
+  const rolagem = solto ? lado.scrollTop : Number(rolador.dataset.rolagem || 0);
   if (!tela.ativo()) { atual = null; return esvaziar(lado); }
+  // As colunas são redesenhadas do zero: o que estava no painel continua aberto.
+  const meu = atual && $(`details[data-chave="${atual}"]`, escopo);
+  if (meu) meu.open = true;
   const abertos = $$(tela.seletor, escopo).filter((d) => d.open);
   // Um só por vez: quem acabou de ser aberto ganha do que já estava no painel.
   let d = abertos.find((x) => x.dataset.chave !== atual) || abertos[0];
@@ -67,11 +83,11 @@ export function aplicarLateral(main, escopo, config) {
   for (const outro of abertos) if (outro !== d && outro.open) descartar(outro);
   const mesmo = atual === d.dataset.chave;
   atual = d.dataset.chave;
-  lado.innerHTML = '<button type="button" class="icone lateral-x" data-lateral="fechar" aria-label="Fechar">✕</button>';
+  lado.innerHTML = '';
   levarDetalhe(lado, d);
   lado.hidden = false;
   document.body.classList.add('com-lateral');
-  lado.scrollTop = mesmo ? rolagem : 0;
+  rolador.scrollTop = mesmo ? rolagem : 0;
 }
 
 function fechar() {
@@ -88,7 +104,7 @@ const aberto = () => atual && document.body.classList.contains('com-lateral');
 
 document.addEventListener('click', (ev) => {
   if (ev.target.closest?.('[data-lateral="fechar"]')) return fechar();
-  if (aberto() && ev.target.closest?.('[data-acao="remover"]')) removendo = contar($('#conteudo'), atual);
+  if (aberto() && ev.target.closest?.('[data-acao="remover"]')) removendo = contar($('#painel'), atual) + contar($('#lateral'), atual);
 }, true);
 
 document.addEventListener('toggle', (ev) => {
@@ -98,7 +114,7 @@ document.addEventListener('toggle', (ev) => {
     for (const x of $$('#lateral details[data-chave]').filter((y) => y.matches(tela.seletor))) descartar(x);
     atual = d.dataset.chave;
     tela.redesenhar();
-    $('#lateral summary')?.focus({ preventScroll: true });
+    $('#lateral .fechar-x')?.focus({ preventScroll: true });
   } else if (!d.open && d.dataset.chave === atual && d.closest('#lateral')) fechar();
 }, true);
 
