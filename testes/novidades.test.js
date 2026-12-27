@@ -22,6 +22,6 @@ test('data/novidades.json: da mais nova para a mais antiga, em português e ingl
     assert.equal(i.pt.length, 2);
     assert.equal(i.en.length, 2);
   }
-  assert.match(htmlNovidades(lista, false), /O que mudou/);
-  assert.match(htmlNovidades(lista, true), /What's new|What&#39;s new/);
+  assert.match(htmlNovidades(lista, false), /Esta lista/);
+  assert.match(htmlNovidades(lista, true), /This list/);
 });
