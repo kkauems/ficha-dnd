@@ -38,7 +38,7 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Raças do SRD (deslocamento, bônus e traços) e características de classe por nível
 - Aba Características: traços da raça, características da classe e da subclasse até o nível (com anotações suas) e características próprias
 - Subclasses do Livro do Jogador (e o patrono Celestial): características por nível e magias de patrono, domínio e juramento
-- Aba Ajuda com links seus e o modelo de link das magias
+- Aba Ajuda com o tour, o atalho do Guia rápido e a explicação de cada página; links seus no Diário e modelo de link das magias em Ajustes
 - Aviso de nova versão quando o app é atualizado
 - Confirmação antes de excluir (com Desfazer), avisos de sucesso, alerta e erro, e animações
 - Pontos de inspiração
