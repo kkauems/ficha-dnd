@@ -2,6 +2,7 @@
 import { textoOriginal } from '../idioma/original.js';
 import * as Mestre from '../mestre.js';
 import { guiaHTML } from '../guia.js';
+import { cartaoNoSeuTurno } from '../abas/sessao-opcoes.js';
 import { toast } from '../interface.js';
 import { ficha, abaAtual, quandoTrocarFicha } from '../nucleo/estado.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
@@ -32,7 +33,7 @@ import { desenharLados, tirarRepetidos, emColunas, lateralFicha } from './comput
 import { lembrarFoco, prepararAbas } from './foco.js';
 
 export const ABAS = {
-  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: () => abaMesa({ topo: vivoTopo(), fim: vivoFim(), doAtaque: botaoAtacar }), companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: guiaHTML, ajuda: abaAjuda,
+  ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: () => abaMesa({ topo: vivoTopo(), fim: vivoFim(), doAtaque: botaoAtacar }), companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: () => guiaHTML(cartaoNoSeuTurno()), ajuda: abaAjuda,
 };
 
 let estavaAcimaDaCarga = null;
