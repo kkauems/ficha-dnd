@@ -2,6 +2,9 @@
 
 Atualizado em 24/12/2026.
 
+## O que mudou na versão (27/12/2026)
+- Janela mostrada uma vez depois de atualizar, a partir de data/novidades.json (js/ui/novidades.js); para rever, Mais › Ajuda. Teste: testes/novidades.test.js.
+
 ## Guia rápido (27/12/2026)
 - Cartões "Aprender" e "Consultar" com busca própria (js/guia-busca.js); cada assunto num lugar só. Condições e exaustão vêm de data/regras.json.
 - Falta: "No seu turno" com as opções do personagem (ataques, ações bônus e reações), como entrega separada.
