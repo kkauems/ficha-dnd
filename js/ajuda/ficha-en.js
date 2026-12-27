@@ -19,6 +19,7 @@ export const PAGINAS = {
   ]],
   diario: ['Diary', 'The campaign notebook.', [
     ['Campaign and notes', 'Campaign name and loose notes.'],
+    ['Important links', 'Keep your table’s links: rules, maps, group chat.'],
     ['Quests, sessions and NPCs', 'Use the “+ New …” buttons to record, and tap an entry to open it.'],
     ['Quick note', 'The pencil writes into today’s session without leaving your page.'],
     ['Downtime and training', 'Shown with the optional books: mark the days spent.'],
@@ -68,13 +69,17 @@ export const PAGINAS = {
     ['Homebrew content', 'Create your table’s races, spells, items and monsters.'],
     ['Appearance and accessibility', 'Theme, color, language, text size and dice.'],
     ['Books', 'Turn on only the books your table uses.'],
+    ['Spell descriptions', 'Pick the site opened by “View description”.'],
     ['Install', 'Put the app on your home screen to open it offline.'],
   ]],
   guia: ['Quick guide', 'The basic D&D rules, for reference.', [
-    ['Topics', 'Tap a title to open it. The magnifier searches here too.'],
+    ['On your turn', 'Your character’s attacks, spells and features, by action, bonus action and reaction.'],
+    ['Learn and Look up', 'Learn explains the game for newcomers. Look up has the rules for mid-session.'],
+    ['Search the guide', 'Type a word to see only the topics that mention it.'],
   ]],
-  ajuda: ['Help', 'Support and links.', [
+  ajuda: ['Help', 'How to use the app.', [
     ['Tour', 'A short walk through the app.'],
-    ['Links and spell descriptions', 'Keep your table’s links and pick the site for descriptions.'],
+    ['What’s new', 'What came in the latest updates and where it is.'],
+    ['Quick guide and pages', 'Open the game rules or read how to use each page.'],
   ]],
 };

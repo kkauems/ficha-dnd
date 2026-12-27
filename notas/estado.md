@@ -2,6 +2,13 @@
 
 Atualizado em 24/12/2026.
 
+## O que mudou na versão (27/12/2026)
+- Janela mostrada uma vez depois de atualizar, a partir de data/novidades.json (js/ui/novidades.js); para rever, Mais › Ajuda. Teste: testes/novidades.test.js.
+
+## Guia rápido (27/12/2026)
+- Cartões "Aprender" e "Consultar" com busca própria (js/guia-busca.js); cada assunto num lugar só. Condições e exaustão vêm de data/regras.json.
+- Cartão "No seu turno" (js/abas/sessao-opcoes.js, só na ficha): ataques, magias prontas e habilidades por ação, ação bônus e reação.
+
 ## Descrições do Livro do Jogador (24/12/2026)
 - Resumo próprio (PT e EN) nas 42 magias fora do SRD (data/livro.json, com componentes), nas características de classe e subclasse que faltavam (data/habilidades.json) e no equipamento de aventura (data/equipamento.json). Teste: testes/descricoes-livro.test.js.
 
@@ -46,7 +53,7 @@ Modo mestre (computador): Mapa › Desenhar (quadrado, retângulo, círculo, con
 - Dados de verdade (22/12/2026): "Digitar meus dados" na janela de rolagem (ou Ajustes → Dados) vale para toda rolagem: a pessoa digita o que saiu e o app soma. A peça é js/dados-rolagem/manual.js (`modoManual`, `comDado(titulo, expr, usar)`); rolagem nova deve passar por `abrirRolagem` ou `comDado`, nunca por `dado()` direto. Ficam só no app: "Item aleatório" do mestre e "Sortear" sugestão de personalidade (ali a pessoa escolhe na lista).
 - Multiclasse, subclasses, escolhas de classe e raça, assistente para subir de nível.
 - Efeitos ativos de magias, itens mágicos com sintonização, bônus recebidos de outro jogador.
-- Vários personagens, salvamento automático, backup JSON, compartilhar por link/QR, PDF no estilo da ficha oficial.
+- Vários personagens, salvamento automático, backup JSON, compartilhar por link/QR, PDF no estilo da ficha oficial, em texto (não imagem), com as letras do app, a cor de destaque da ficha e campos preenchíveis (27/12/2026; `js/pdf/vetor.js` copia o layout do HTML; jsPDF sem `compress`, que estraga os campos).
 - Fichas dos jogadores (campanha): o mestre lê a cada 30 s com o modo mestre na tela e avisa "Chegou a ficha de X" (js/mestre/convite.js, `atualizar`); o jogador vê "entregue ao mestre" na aba Sessão. Corrigido em 22/12/2026: a ficha chegava à nuvem e a tela do mestre não lia. No visor de "Ver ficha", o mestre tem "Baixar PDF" e "Baixar arquivo" (js/personagens/link-nuvem.js, `baixar`), só com o que o jogador mandou (sem foto nem diário).
 - Modo mesa, modo mestre, diário de campanha, companheiros, busca, guia rápido, temas.
 - Verificação de 16/12/2026: o app abre e navega por todas as abas sem erros no console.
@@ -361,18 +368,18 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Botão flutuante "?" no canto esquerdo (no computador, no topo) abre a ajuda da página aberta, com as outras recolhidas (js/ui/ajuda-pagina.js). Textos em js/ajuda/ (ficha e mestre, pt e en): página nova ou função nova pede a linha lá. Teste: testes/ajuda-pagina.test.js.
 
 ## Detalhes e busca (26/12/2026)
-- Ajustes → Aparência → "Detalhes abrem" (só computador): ao lado ou embaixo, no cartão (`detalhes` em js/tema.js).
+- Ajustes → cartão "Detalhes dos cartões" (só computador): ao lado ou embaixo, no cartão (`detalhes` em js/tema.js).
 - A busca mostra o que está oculto antes de ir: magia oculta, nível ou grupo recolhido e filtro ligado.
 
 ## Ajustes na conta e livros desligados (27/12/2026)
 - Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
 - Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
-- Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+- Falta testar com duas contas/aparelhos de verdade. Fica só no aparelho: "mandar o mapa na hora" (mestre).
 
-## Ajustes na conta e livros desligados (27/12/2026)
-- Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
-- Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
-- Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+## Organização das páginas na conta (27/12/2026)
+- Ordem dos cartões e das sub-abas (ficha e mestre) e cartões recolhidos vão para `users/{uid}/conteudo/organizacao` (js/nuvem/organizacao.js; contas em organizacao-regras.js, testadas em testes/organizacao.test.js). O que está no aparelho fica em js/ui/organizacao.js, que avisa com `organizacao-mudou`. Vale a escolha mais nova de cada página ou cartão. Sem mudança nas regras do Firestore.
+- Para poupar gravações, espera 30 s sem mexer (no máximo 1 min, ou ao sair do app) e manda tudo numa gravação só.
+- Conferido em dois navegadores com a nuvem simulada; falta em dois aparelhos com conta de verdade. Níveis de magia recolhidos continuam só no aparelho.
 
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
@@ -383,3 +390,14 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
 - "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
 - Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado.
+- Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado. Falta da etapa 2: contador, segmentado e botões como peças únicas.
+
+## Boas-vindas na primeira visita (27/12/2026)
+- js/ui/tour.js abre a janela sozinho só com o aparelho vazio, sem link na entrada (`#...`) e sem uso como mestre; fechar conta como visto. Quem abre um convite de campanha ou sessão segue direto para ele. Roteiros de navegador marcam `ficha-dnd:tour` antes de abrir.
+
+## Página Ajuda reorganizada (27/12/2026)
+- Mais → Ajuda: tour, atalho do Guia rápido, explicação de todas as páginas (os textos do "?", por `js/ajuda/secoes.js`) e créditos.
+- "Links importantes" foi para o Diário (`js/abas/diario-links.js`) e "Descrição das magias" para Ajustes. Os dados seguem em `ficha.ajuda` (`links` e `linkMagia`), sem mudança no formato.
+
+## Explicar termos ao toque (27/12/2026)
+- Tocar no nome (CA, proficiência, CD de magia...) ou no "i" do cartão abre a regra curta com atalho para o tópico do Guia rápido (js/ui/termos.js, js/nucleo/termo.js). Só na ficha; o modo mestre não marca termos. Na Mesa, "Iniciativa" continua sendo o botão de rolar.

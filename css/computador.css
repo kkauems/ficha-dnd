@@ -17,7 +17,7 @@
   }
   .aba.so-computador { display: flex; }
   span.so-computador, kbd.so-computador { display: inline; }
-  div.so-computador, p.so-computador { display: block; }
+  div.so-computador, p.so-computador, section.so-computador { display: block; }
 
   /* ---------- topo ---------- */
   .topo {

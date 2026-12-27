@@ -8,6 +8,9 @@ export const corDeNova = () => lerCor(globalThis.FichaTema?.ler().ultima);
 /** O tom para o tema em uso, ou '' quando não há cor. */
 export const corHex = (v) => globalThis.FichaTema?.corDe(lerCor(v)) || '';
 
+/** O tom para o papel branco do PDF; sem cor na ficha, o destaque padrão do app. */
+export const corPapel = (v) => globalThis.FichaTema?.noPapel(lerCor(v)) || '';
+
 /** Bolinha com a cor do personagem, ao lado do nome. Enfeite: o nome já diz quem é. */
 export function pontoCor(v) {
   const hex = corHex(v);

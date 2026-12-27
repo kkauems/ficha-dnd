@@ -38,7 +38,7 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Raças do SRD (deslocamento, bônus e traços) e características de classe por nível
 - Aba Características: traços da raça, características da classe e da subclasse até o nível (com anotações suas) e características próprias
 - Subclasses do Livro do Jogador (e o patrono Celestial): características por nível e magias de patrono, domínio e juramento
-- Aba Ajuda com links seus e o modelo de link das magias
+- Aba Ajuda com o tour, o atalho do Guia rápido e a explicação de cada página; links seus no Diário e modelo de link das magias em Ajustes
 - Aviso de nova versão quando o app é atualizado
 - Confirmação antes de excluir (com Desfazer), avisos de sucesso, alerta e erro, e animações
 - Pontos de inspiração
@@ -47,7 +47,7 @@ Ficha de personagem de D&D 5ª edição feita para celular, com uma tela própri
 - Descanso curto (gastar dados de vida) e longo, recuperando PV, espaços de magia e recursos
 - Recursos de classe com usos por descanso (pontos de feitiçaria, ki, fúria, canalizar divindade...) e Fonte de Magia
 - Testes contra a morte, condições, exaustão, concentração (com lembrete do teste) e PV temporários
-- Gerar a ficha em PDF (A4, 3 páginas no estilo da ficha oficial: frente, detalhes e magias) para imprimir ou compartilhar, com jsPDF e html2canvas (MIT, em js/vendor)
+- Gerar a ficha em PDF (A4, 3 páginas no estilo da ficha oficial: frente, detalhes e magias) para imprimir ou compartilhar, com jsPDF (MIT, em js/vendor), texto selecionável e campos para preencher no leitor de PDF
 - Mesa (em Aventura): PV com barra, CA, iniciativa, CD, ataques com dados, espaços de magia, recursos e magias prontas numa tela só
 - Assistente para subir de nível: PV pela média, rolando ou digitado (com CON, Tenacidade Anã e Resiliência Dracônica) e o que a classe ganha no nível (características, espaços, proficiência, escolhas novas)
 - Guia rápido de regras para novatos (aba Mais)

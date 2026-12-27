@@ -134,13 +134,13 @@ function enviarPendentes(tipo) {
   sincronizarAgora({ somente: { tipo, ids: [...x.ids] } });
 }
 /** Um item mudou neste aparelho: vai para a nuvem quando a pessoa parar de mexer, ou em até um minuto. */
-export function agendar(tipo, id) {
+export function agendar(tipo, id, espera) {
   if (!FB.usuarioAtual()) return;
   const p = pastas.find((x) => x.tipo === tipo);
   const x = pendentes.get(tipo) || { ids: new Set(), desde: Date.now() };
   x.ids.add(id);
   clearTimeout(x.timer);
-  x.timer = setTimeout(() => enviarPendentes(tipo), Math.min(p.espera, Math.max(0, x.desde + 60000 - Date.now())));
+  x.timer = setTimeout(() => enviarPendentes(tipo), Math.min(espera ?? p.espera, Math.max(0, x.desde + 60000 - Date.now())));
   pendentes.set(tipo, x);
 }
 

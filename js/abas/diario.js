@@ -5,6 +5,7 @@ import { $$, esc } from '../nucleo/utilidades.js';
 import { campo, selecao, texto } from '../nucleo/campos.js';
 import { registrarNovoItem } from '../ui/listas.js';
 import { cartaoTempoLivre, cartaoTreinamento } from './tempo-livre.js';
+import { cartaoLinks } from './diario-links.js';
 
 const ATITUDES = [['', 'Não sei'], ['aliado', 'Aliado'], ['neutro', 'Neutro'], ['hostil', 'Hostil']];
 
@@ -106,6 +107,7 @@ export function abaDiario() {
       <h2>Anotações gerais</h2>
       ${texto('notas', '<span class="so-leitor">Anotações gerais</span>', 6)}
     </section>
+    ${cartaoLinks()}
     <section class="cartao">
       <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small></h2>
       <ul class="diario-lista">${abertas || '<li class="vazio">Nenhuma missão aberta.</li>'}</ul>

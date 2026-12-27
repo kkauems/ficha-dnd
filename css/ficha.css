@@ -120,6 +120,8 @@ dialog.folha input { font-size: var(--t-titulo); text-align: center; }
 .botao.destaque { background: var(--destaque); color: var(--sobre-destaque); border-color: var(--destaque); }
 .botao.fantasma { background: transparent; border-color: transparent; color: var(--suave); }
 dialog.folha .botoes { display: flex; }
+dialog.folha .botoes[hidden] { display: none; }
+#tr-titulo:focus { outline: none; } /* recebe o foco só para o leitor de tela; não é um controle */
 dialog.folha .botoes > * { flex: 1; }
 
 /* ---------- organizar magias, etiquetas e descrições ---------- */

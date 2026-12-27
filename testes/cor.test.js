@@ -22,3 +22,22 @@ test('cor: chega ao mestre e aos outros jogadores', () => {
   assert.equal(lido.lista[0].cor, 'ametista');
   assert.equal(lido.grupo[0].cor, 'ametista');
 });
+
+test('cor: no papel, o tom claro da cor da ficha, sempre legível sobre branco', async () => {
+  globalThis.window ??= globalThis;
+  globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+  globalThis.document ??= {};
+  document.documentElement = { dataset: {}, style: { setProperty() {} }, toggleAttribute() {}, removeAttribute() {} };
+  document.querySelector ??= () => null;
+  await import('../js/tema.js');
+  globalThis.FichaTema ??= window.FichaTema;
+  const { corPapel } = await import('../js/nucleo/cor.js');
+  assert.equal(corPapel('rubi'), '#bf2f4a');
+  assert.equal(corPapel('safira'), '#2a5fc0');
+  assert.equal(corPapel(''), corPapel('ouro'));
+  const canal = (v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const luz = (h) => [0.2126, 0.7152, 0.0722].reduce((t, peso, i) => t + peso * canal(parseInt(h.slice(1 + 2 * i, 3 + 2 * i), 16) / 255), 0);
+  for (const c of ['#ffffff', '#ffee00', '#7fd6e0', 'gelo', 'ouro', 'cobre', 'esmeralda']) {
+    assert.ok(1.05 / (luz(corPapel(c)) + 0.05) >= 4.5, `${c} vira ${corPapel(c)}`);
+  }
+});

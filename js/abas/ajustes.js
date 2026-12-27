@@ -1,5 +1,7 @@
 // Aba Ajustes: backup, compartilhar, PDF, aparência (tema, cor, dados) e instalar o app.
 import { ficha, salvar, desenhar } from '../nucleo/estado.js';
+import { campo } from '../nucleo/campos.js';
+import { LINK_MAGIA_PADRAO, linkMagia } from '../magias/seletor.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
 import { segmentado } from '../nucleo/botoes.js';
@@ -35,15 +37,22 @@ function cartaoAparencia(dono = 'ficha') {
           <span aria-hidden="true">+</span>
         </label>
       </div>
-      ${dono === 'ficha' ? `<div class="so-computador">
-        <p class="dica abaixo">Detalhes abrem</p>
-        ${segmentado('Detalhes abrem', [['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) => [`data-acao="detalhes-onde" data-onde="${id}"`, nome, t.detalhes === id]))}
-      </div>` : ''}
       <p class="dica abaixo">Dados</p>
       ${htmlEscolhaDados()}
       <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
+    </section>`;
+}
+
+/** Só no computador: no celular os detalhes sempre abrem no próprio cartão. */
+function cartaoDetalhes() {
+  const { detalhes } = window.FichaTema.ler();
+  return `
+    <section class="cartao so-computador">
+      <h2>Detalhes dos cartões</h2>
+      <p class="dica" id="aj-detalhes">Onde abrem os detalhes de magias, itens, ataques e outros cartões.</p>
+      ${segmentado('Detalhes abrem', [['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) => [`data-acao="detalhes-onde" data-onde="${id}"`, nome, detalhes === id]))}
     </section>`;
 }
 
@@ -53,6 +62,16 @@ function cartaoLivros() {
       <h2>Livros</h2>
       <p class="dica">O Livro do Jogador está sempre ligado. Os outros vêm desligados: ligue os que a sua mesa usa para pôr as subclasses, magias e opções deles nas listas. O que a ficha já tem continua nela. Com Monstros do Multiverso ligado, a versão dele das raças entra no lugar da do Guia de Volo.</p>
       ${LIVROS.map((l, i) => `<label class="marcador"><input type="checkbox" id="livro-${i}" ${livroLigado(l.fonte) ? 'checked' : ''}><span>${esc(l.nome)}</span></label>`).join('')}
+    </section>`;
+}
+
+function cartaoDescricaoMagias() {
+  return `
+    <section class="cartao">
+      <h2>Descrição das magias</h2>
+      <p class="dica">Endereço aberto em “Ver descrição”. Use {nome} para o nome em português e {en} para o nome em inglês. Deixe vazio para usar uma busca no Google.</p>
+      ${campo('ajuda.linkMagia', { tipo: 'url', placeholder: LINK_MAGIA_PADRAO })}
+      <p class="dica abaixo">Teste: <a href="${esc(linkMagia('Bola de Fogo', 'Fireball'))}" target="_blank" rel="noopener">Bola de Fogo ↗</a></p>
     </section>`;
 }
 
@@ -128,7 +147,9 @@ export function abaAjustes() {
     ${cartaoProprio()}
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
+    ${cartaoDetalhes()}
     ${cartaoLivros()}
+    ${cartaoDescricaoMagias()}
     ${cartaoInstalar()}`;
 }
 

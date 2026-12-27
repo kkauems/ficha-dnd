@@ -43,21 +43,21 @@
 .pd-continua { font-size: 10px; font-style: italic; color: #333; text-align: center; padding: 4px 0; line-height: 15px; }
 .pd-continua b { font-style: normal; }
 .im-pagina.pd-extra { gap: 8px; }
-.pd-extra-cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #1a1a1a; padding-bottom: 4px; }
-.pd-extra-cab b { font: 700 18px/1.1 Georgia, "Times New Roman", serif; }
+.pd-extra-cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--pd-cor); padding-bottom: 4px; }
+.pd-extra-cab b { font: 700 20px/1.1 "Alegreya", serif; color: var(--pd-cor); }
 .pd-extra-cab span { font-size: 9px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .pd-extra-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .pd-extra-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pd-desc { font-size: 10px; line-height: 1.35; overflow-wrap: anywhere; }
-.pd-desc h4 { margin: 0 0 2px; font: 700 13px/1.2 Georgia, "Times New Roman", serif; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px; }
-.pd-desc h4 small { font: 400 9px/1 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #555; margin-left: 4px; }
+.pd-desc { font-size: 10.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.pd-desc h4 { margin: 0 0 2px; font: 700 13px/1.2 "Alegreya", serif; color: var(--pd-cor); border-bottom: 1px solid var(--pd-cor); padding-bottom: 2px; }
+.pd-desc h4 small { font: 400 9.5px/1 "Alegreya Sans", sans-serif; color: #555; margin-left: 4px; }
 .pd-desc h5 { margin: 6px 0 2px; font-size: 10px; }
 .pd-desc p, .pd-desc ul { margin: 0 0 4px; }
 .pd-desc ul { padding-left: 14px; }
 .pd-desc.pd-segue { margin-top: -6px; }
 .pd-desc-meta { font-size: 9px; color: #333; }
 .pd-desc-mat { font-size: 9px; font-style: italic; color: #555; }
-.pd-desc-notas { border-left: 2px solid #1a1a1a; padding-left: 6px; }
+.pd-desc-notas { border-left: 2px solid var(--pd-cor); padding-left: 6px; }
 .pd-desc .im-tabela table { border-collapse: collapse; width: 100%; font-size: 9px; margin: 2px 0 4px; }
 .pd-desc .im-tabela th, .pd-desc .im-tabela td { border: 1px solid #999; padding: 1px 4px; text-align: left; }
 .pd-desc .pd-vazio { height: 6px; margin: 0; }
@@ -116,8 +116,6 @@ body:has(.sv-faixa:not([hidden])) .fab-ajuda { bottom: calc(var(--nav) + env(saf
 
 
 /* PDF: texto justificado e número das páginas */
-.impressao .pd-texto, .impressao .pd-desc p, .impressao .pd-carac li, .impressao .pd-itens li, .impressao .pd-desc li { text-align: justify; }
-.impressao .pd-desc .pd-desc-meta, .impressao .pd-desc .pd-continua { text-align: left; }
 .im-pagina { position: relative; }
 .pd-rodape { position: absolute; right: 18px; bottom: 4px; font-size: 8px; color: #777; }
 
