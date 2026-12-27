@@ -5,9 +5,9 @@ import { $, $$ } from '../nucleo/utilidades.js';
 import { ajustarAlturas } from '../nucleo/campos.js';
 import { destacar } from '../interface.js';
 import { ordemSalva, ordenarPor } from './ordem.js';
+import { organizacao, salvar } from './organizacao.js';
 
-const CHAVE_CARTOES = 'ficha-dnd:cartoes';
-const estadoCartoes = (() => { try { return JSON.parse(localStorage.getItem(CHAVE_CARTOES)) || {}; } catch { return {}; } })();
+const estadoCartoes = organizacao.recolhidos;
 const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).map(textoDoNo).join('').trim();
 
 /** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
@@ -81,7 +81,7 @@ export function alternarCartao(sec, abrir = sec.classList.contains('recolhido'))
   $(':scope > h2 > .h2-titulo', sec)?.setAttribute('aria-expanded', String(abrir));
   if (abrir) destacar(sec, 'anim-cartao');
   estadoCartoes[sec.dataset.cartao] = !abrir;
-  try { localStorage.setItem(CHAVE_CARTOES, JSON.stringify(estadoCartoes)); } catch { /* sem espaço */ }
+  salvar('recolhidos');
   ajustarAlturas($$('textarea', sec));
 }
 
