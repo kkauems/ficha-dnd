@@ -1,22 +1,19 @@
 // Desenhar no mapa, lado do mestre: a barra (forma, cor, borracha) e as mudanças. O arraste fica em mapa-gestos.js.
 import { FORMAS, CORES, MAX_DESENHOS } from '../mapa/desenhos.js';
 import { toast } from '../interface.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { M, acao } from './estado.js';
 import { mudou } from './dados.js';
 import { desfazivel } from './desfazer.js';
 
 export const lapis = { forma: 'circulo', cor: 'vermelho' };
 const mapa = () => M.camp.combate.mapa;
-const botao = (id, nome) => `<button type="button" class="botao pequeno" data-m="mapa-forma" data-v="${id}" aria-pressed="${lapis.forma === id}">${nome}</button>`;
 
 export function barraDesenho() {
   const n = mapa().desenhos.length;
   return `
     <div class="mapa-barra">
-      <div class="mapa-grupo" role="group" aria-label="Forma">
-        ${Object.entries(FORMAS).map(([id, nome]) => botao(id, nome)).join('')}
-        ${botao('borracha', 'Borracha')}
-      </div>
+      ${segmentado('Forma', [...Object.entries(FORMAS), ['borracha', 'Borracha']].map(([id, nome]) => [`data-m="mapa-forma" data-v="${id}"`, nome, lapis.forma === id]))}
       <div class="mapa-grupo mapa-cores" role="group" aria-label="Cor">
         ${Object.entries(CORES).map(([id, nome]) => `<button type="button" class="mapa-cor" data-m="mapa-cor" data-v="${id}" data-cor="${id}" aria-pressed="${lapis.cor === id}" aria-label="${nome}" title="${nome}"></button>`).join('')}
       </div>

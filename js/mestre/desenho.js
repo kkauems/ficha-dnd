@@ -5,6 +5,8 @@ import { textoDoNo } from '../idioma/original.js';
 import { destacar, toast } from '../interface.js';
 import { ic } from '../icones.js';
 import { lembrarFoco, prepararAbas } from '../ui/foco.js';
+import { mostrarEscolhida } from '../ui/segmentado.js';
+import { subAbas, setasDeOrdem } from '../nucleo/botoes.js';
 import { anunciar } from '../ui/anunciar.js';
 import { prepararCartoes } from '../ui/cartoes.js';
 import { organizacao, salvar } from '../ui/organizacao.js';
@@ -131,9 +133,10 @@ export function render(main) {
   if (!$('#painel', main)) main.innerHTML = '<div id="barra-sub"></div><div id="painel" tabindex="-1"></div>';
   const barra = $('#barra-sub', main);
   const subs = subsDe(grupo);
-  barra.innerHTML = subs.length > 1 && !M.larga ? `<div class="sub-abas-fixas"><div class="sub-abas m-sub" role="tablist">${subs.map(([id, nome]) => `<button role="tab" data-m="aba" data-id="${id}" aria-selected="${id === M.aba}">${nome}</button>`).join('')}</div></div>` : '';
+  barra.innerHTML = subs.length > 1 && !M.larga ? `<div class="sub-abas-fixas">${subAbas('', subs.map(([id, nome]) => [`data-m="aba" data-id="${id}"`, nome, id === M.aba]))}</div>` : '';
   delete barra.dataset.grupo;
   prepararAbas(barra);
+  mostrarEscolhida($('.segmentado', barra), false);
   const nomeAba = (M.larga ? MENU_LARGO : subs).find(([id]) => id === M.aba)?.[1] || '';
   $('#titulo-pagina').textContent = `${nomeAba}: ${M.camp.nome}, modo mestre`;
   $('#painel', main).setAttribute('role', barra.innerHTML ? 'tabpanel' : 'region');
@@ -162,8 +165,8 @@ function desenharOrdem() {
   const linha = (tipo, nome, i, n) => `
     <li><span>${esc(nome)}</span>
       <div class="controles-ordem">
-        <button type="button" class="icone" data-m="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome)}">↑</button>
-        <button type="button" class="icone" data-m="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome)}">↓</button>
+        ${setasDeOrdem([`data-m="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1"`, `Subir ${nome}`, i === 0],
+          [`data-m="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1"`, `Descer ${nome}`, i === n - 1])}
       </div></li>`;
   const mexido = ordem.cartoes[M.aba]?.length || ordem.subs[g]?.length;
   $('#or-corpo').innerHTML = `

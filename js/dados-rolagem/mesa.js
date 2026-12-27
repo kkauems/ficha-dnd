@@ -2,6 +2,7 @@
 // botões "Quem vê". Quem leva até a nuvem é js/sessao/rolagens-jogador.js ou js/mestre/ao-vivo-rolagens.js.
 import { registrar } from '../nucleo/acoes.js';
 import { $ } from '../nucleo/utilidades.js';
+import { segmentado } from '../nucleo/botoes.js';
 
 /**
  * Um lado da sessão: { ativo(), segredo: quem vê a rolagem secreta ("Só o mestre"), secreta(): a escolha
@@ -16,8 +17,8 @@ const lado = () => lados.find((x) => x.ativo());
 export function htmlQuemVe() {
   const x = lado();
   if (!x) return '';
-  const botao = (secreta, nome) => `<button type="button" class="tag todas" data-acao="quem-ve" data-v="${secreta ? 'segredo' : 'mesa'}" aria-pressed="${x.secreta() === secreta}">${nome}</button>`;
-  return `<span class="rl-quem-rotulo">Quem vê</span>${botao(false, 'Mesa toda')}${botao(true, x.segredo)}`;
+  const opcao = (secreta, nome) => [`data-acao="quem-ve" data-v="${secreta ? 'segredo' : 'mesa'}"`, nome, x.secreta() === secreta];
+  return `<span class="rl-quem-rotulo">Quem vê</span>${segmentado('Quem vê', [opcao(false, 'Mesa toda'), opcao(true, x.segredo)])}`;
 }
 export function desenharQuemVe() {
   const html = htmlQuemVe();
@@ -55,7 +56,7 @@ export function mandarRolagem(r, totais, linhas) {
 
 registrar('quem-ve', (alvo) => {
   const foco = alvo.dataset.v;
-  const caixa = alvo.parentElement;
+  const caixa = alvo.closest('.rl-quem');
   // Com a rolagem ainda por digitar, a escolha é só para ela: não muda a anterior.
   lado()?.mudar(foco === 'segredo', Boolean(alvo.closest('#rolagem')) && !$('#rl-manual')?.innerHTML);
   desenharQuemVe();

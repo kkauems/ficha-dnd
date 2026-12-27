@@ -10,8 +10,10 @@ export let filtroEtiqueta = '';
 export const corValida = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? c : '#888888');
 export const etiquetaPorId = (id) => ficha.etiquetas.find((e) => e.id === id);
 
-export function chipEtiqueta(e, extra = '') {
-  return `<span class="tag" style="--cor:${corValida(e.cor)}" ${extra}>${esc(e.nome || 'Etiqueta')}</span>`;
+export function chipEtiqueta(e, atributos = '') {
+  const cor = `style="--cor:${corValida(e.cor)}"`;
+  const nome = esc(e.nome || 'Etiqueta');
+  return atributos ? `<button type="button" class="tag" ${cor} ${atributos}>${nome}</button>` : `<span class="selo ponto" ${cor}>${nome}</span>`;
 }
 
 /** Desliga o filtro (ao trocar de personagem) ou se a etiqueta filtrada não existe mais. */

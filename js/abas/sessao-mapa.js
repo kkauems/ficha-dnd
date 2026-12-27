@@ -3,6 +3,7 @@ import { htmlMapa } from '../mapa/desenho.js';
 import { registrar } from '../nucleo/acoes.js';
 import { desenhar } from '../nucleo/estado.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { botoesDeZoom } from '../nucleo/botoes.js';
 import { lerPersonagem } from '../armazenamento.js';
 import { S } from '../sessao/jogador.js';
 import { MAPA, aoMudarMapa } from '../sessao/mapa-jogador.js';
@@ -39,8 +40,7 @@ export function cartaoMapaSessao() {
       <div class="sv-mapa-barra">
         ${podeMover() ? `<button type="button" class="botao pequeno ${est.movendo ? 'destaque' : ''}" data-acao="sessao-mapa-mover" aria-pressed="${est.movendo}">Mover</button>` : ''}
         <button type="button" class="botao pequeno" data-acao="sessao-mapa-nomes" aria-pressed="${est.nomes}">Nomes</button>
-        <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="menos" aria-label="Afastar" ${est.zoom <= 1 ? 'disabled' : ''}>−</button>
-        <button type="button" class="icone" data-acao="sessao-mapa-zoom" data-v="mais" aria-label="Aproximar" ${est.zoom >= ZOOM_MAX ? 'disabled' : ''}>+</button>
+        ${botoesDeZoom(['data-acao="sessao-mapa-zoom" data-v="menos"', 'Afastar', est.zoom <= 1], ['data-acao="sessao-mapa-zoom" data-v="mais"', 'Aproximar', est.zoom >= ZOOM_MAX])}
       </div>
     </section>`;
 }

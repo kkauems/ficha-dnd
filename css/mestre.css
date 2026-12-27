@@ -3,7 +3,6 @@ body.modo-mestre #chip-pv, body.modo-mestre #chip-ca, body.modo-mestre #chip-bus
 body.modo-mestre #topo-retrato { cursor: default; }
 body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .pers-seg { margin: 4px 0 14px; }
-.pers-seg button[aria-selected="true"] { background: var(--cartao-2); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset; }
 .pers-campanhas > .dica { margin-top: 0; }
 .pers-campanhas .lista-personagens { margin-bottom: 12px; }
 .pers-secao { font-size: var(--t-apoio); text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin: 0 0 8px; }
@@ -25,10 +24,7 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-info small b.zero { color: var(--perigo); }
 .m-seta { color: var(--destaque); font-size: var(--t-legenda); }
 .m-conds { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.m-conds .m-cond { font: inherit; font-size: var(--t-legenda); min-height: 26px; padding: 2px 8px; cursor: pointer; }
 .m-acoes { display: flex; gap: 4px; align-items: center; }
-.m-acoes .botao.pequeno { min-height: 38px; padding: 4px 10px; }
-.m-acoes .icone { width: 38px; height: 38px; }
 .m-det { grid-column: 1 / -1; font-size: var(--t-corpo-p); }
 .m-det summary { color: var(--destaque); cursor: pointer; font-size: var(--t-apoio); }
 .m-det ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
@@ -42,9 +38,8 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-espaco { margin-top: 10px; }
 .perigo-texto { color: var(--perigo); }
 .m-pj h2 .link { margin-left: auto; font-size: var(--t-corpo-p); }
-.m-qtd { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.m-qtd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
 .m-qtd span { color: var(--suave); font-size: var(--t-corpo-p); }
-.m-qtd b { min-width: 24px; text-align: center; font-size: var(--t-sub); }
 .m-mao { margin-top: 14px; border-top: 1px solid var(--borda); padding-top: 10px; }
 .m-mao summary { cursor: pointer; color: var(--destaque); margin-bottom: 10px; }
 .m-pv-grande { font-size: var(--t-sub); margin: 0 0 12px; color: var(--suave); }
@@ -62,7 +57,6 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .grade-2 > .campo, .grade-3 > .campo { align-self: stretch; justify-content: space-between; }
 
 /* Modo mestre: preparação, mundo e diário */
-.m-sub button[aria-selected="true"] { background: var(--cartao-2); color: var(--destaque); }
 .m-sessao > details > summary, .m-reg > details > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--texto); font-size: var(--t-corpo); padding: 2px 0; }
 .m-sessao > details > summary small, .m-reg > details > summary small { color: var(--suave); font-size: var(--t-apoio); }
 .m-sessao.jogada, .m-reg.jogada { opacity: .75; }
@@ -75,9 +69,6 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-cena summary small { color: var(--suave); }
 .m-cena h4 { margin: var(--e-3) 0 var(--e-1); font-size: var(--t-apoio); color: var(--suave); }
 .m-cena .campo { margin-top: var(--e-1); }
-.m-cena-reg { display: inline-flex; align-items: center; padding: 0; }
-.m-cena-reg button { all: unset; box-sizing: border-box; min-height: 36px; min-width: 36px; padding: 0 var(--e-2); cursor: pointer; text-align: center; }
-.m-cena-reg button:focus-visible { outline: 2px solid var(--destaque); }
 .m-cena-ordem { display: flex; gap: var(--e-2); margin-top: var(--e-3); }
 .m-roteiro > li.atual { border-color: var(--destaque); box-shadow: 0 0 0 1px var(--destaque) inset; }
 .m-roteiro > li > details > summary { min-height: 44px; display: flex; align-items: center; gap: var(--e-2); cursor: pointer; list-style: none; }
@@ -102,9 +93,7 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-dif.dif-medio b { color: var(--destaque); }
 .m-dif.dif-dificil b { color: var(--aviso); }
 .m-dif.dif-mortal b { color: var(--perigo); }
-.m-tipo { font-size: var(--t-micro); text-transform: uppercase; letter-spacing: .06em; color: var(--destaque); border: 1px solid var(--borda); border-radius: var(--r-pilula); padding: 1px 8px; }
 .m-tags { margin-top: 8px; }
-.m-tags .tag { font: inherit; font-size: var(--t-apoio); cursor: pointer; min-height: 30px; }
 .m-ligado { color: var(--destaque); }
 .m-lista { display: flex; flex-direction: column; gap: 12px; }
 .m-busca-linha { display: flex; gap: 8px; align-items: center; }
@@ -114,10 +103,8 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-links .link { min-height: 44px; }
 /* Contadores de usos: na ficha do combatente e no cartão do personagem. */
 .m-usos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--e-2); }
-.m-usos li { display: grid; grid-template-columns: 1fr auto minmax(3.5em, auto) auto; align-items: center; gap: var(--e-2); }
+.m-usos li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--e-2); }
 .m-usos li span { min-width: 0; overflow-wrap: anywhere; }
-.m-usos b { text-align: center; }
-.m-usos .icone:disabled { opacity: .4; }
 .m-usos-cartao { display: flex; flex-direction: column; gap: var(--e-2); align-items: flex-start; }
 .m-uso-campos { display: grid; grid-template-columns: 1fr 72px auto; gap: var(--e-2); align-items: end; align-self: stretch; }
 /* O que o Diário guardou sozinho: hora, texto que dá para corrigir e o ✕. */
@@ -125,7 +112,6 @@ body.modo-mestre #topo-inicial .ic { width: 20px; height: 20px; }
 .m-fatos li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--e-2); align-items: center; }
 .m-fatos textarea { min-height: 44px; field-sizing: content; }
 .m-fatos small { color: var(--suave); font-size: var(--t-apoio); font-variant-numeric: lining-nums tabular-nums; }
-.linha-check { display: flex; align-items: center; gap: 8px; }
 body.modo-mestre .abas { grid-template-columns: repeat(4, 1fr); }
 
 /* Nota rápida: acima da busca; no modo mestre, onde a busca ficaria. */
@@ -199,12 +185,11 @@ h3, .subtitulo, .pers-secao, .m-sessao h3, .bs-grupo h3, #rolagem h3, #nivel h3,
   font-size: var(--t-corpo-p); font-weight: 700; color: var(--suave);
 }
 .lista-magias .subtitulo { font-size: var(--t-corpo-p); }
-.m-tipo { text-transform: none; letter-spacing: 0; font-size: var(--t-legenda); }
 
 /* Números da mesa: a parte que se procura com os olhos. Serifa, algarismos alinhados. */
 .atributo .mod, .numero-grande span, .estat b, .estat input, .pv-atual, .pv-max, .bonus,
-.chip b, .topo-status b, .resumo-ataque b, .contador input, .contador > b, .valor-exaustao,
-.rl-total b, .mesa-num b, .comp-ca b, .m-pv-grande b, .m-comb .m-ini, .m-qtd b,
+.chip b, .topo-status b, .resumo-ataque b, 
+.rl-total b, .mesa-num b, .comp-ca b, .m-pv-grande b, .m-comb .m-ini,
 .pv-acoes input, .m-pv-linha input, .dd-linha input, .lista-espacos .nivel, .carac-nivel,
 .lista-caracteristicas small, .moeda input, .grade-espacos input, #topo-vez {
   font-family: var(--fonte-livro);
@@ -231,8 +216,6 @@ h3, .subtitulo, .pers-secao, .m-sessao h3, .bs-grupo h3, #rolagem h3, #nivel h3,
 input[type="text"], input[type="number"], input:not([type]), select, textarea,
 input[type="date"], input[type="time"], input[type="url"], input[type="search"] { border-radius: var(--r-m); }
 .ataque, .magia, .classe, .sel-item, .link-ajuda, .personagem, .diario-item, .comp, .efeito, .bs-item { border-radius: var(--r-l); }
-.sub-abas { border-radius: var(--r-l); }
-.sub-abas button, .sub-ind { border-radius: var(--r-m); }
 
 /* Janelas que sobem de baixo: cantos maiores, sombra própria, alça para arrastar com os olhos. */
 dialog.folha { border-radius: var(--r-folha) var(--r-folha) 0 0; box-shadow: var(--sombra-folha); }
@@ -240,8 +223,8 @@ dialog.folha::backdrop { background: var(--veu); }
 .fab-dados { box-shadow: var(--sombra-fab); }
 
 /* Foco visível de teclado em tudo que é tocável. */
-.botao:focus-visible, .icone:focus-visible, .tag:focus-visible, .aba:focus-visible,
-.sub-abas button:focus-visible, .link:focus-visible, .fab-dados:focus-visible, .pip:focus-visible {
+.botao:focus-visible, .icone:focus-visible, .aba:focus-visible,
+.link:focus-visible, .fab-dados:focus-visible, .pip:focus-visible {
   outline: 2px solid var(--destaque); outline-offset: 2px;
 }
 
@@ -249,8 +232,6 @@ dialog.folha::backdrop { background: var(--veu); }
 #topo-nome { font-size: var(--t-corpo); font-weight: 700; color: var(--texto); }
 .pers-texto strong, .m-info > b { font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; }
 
-/* Etiquetas de condição marcadas usam a cor de aviso do tema. */
-.tags.condicoes .tag[aria-pressed="true"] { background: color-mix(in srgb, var(--aviso) 14%, transparent); }
 
 /* =====================================================================
    Revisão de UX: só o que melhora o uso na mesa.
@@ -279,14 +260,12 @@ dialog.folha input[type="number"], dialog.folha input[inputmode="numeric"], dial
 /* Em grade (vários campos lado a lado) todos ficam iguais: à esquerda, no tamanho do texto. */
 dialog.folha .grade-2 input, dialog.folha .grade-3 input { font-size: var(--t-corpo); text-align: left; }
 dialog.folha h3 { margin: var(--e-1) 0 0; }
-dialog.folha .rl-modos { margin: 0; }
 dialog.folha input[type="checkbox"] { flex: none; }
 
 /* Alvos de toque: o desenho continua do mesmo tamanho, a área que aceita o toque cresce. */
 .dado, .pip, .fechar-x { position: relative; }
 .dado::after, .pip::after { content: ""; position: absolute; inset: -6px; }
 .dado-atr::after { inset: -9px -7px; }
-.botao.pequeno { min-height: 42px; }
 .carac details a { display: inline-block; padding: 10px 0; }
 .item-desc summary { padding: 10px 0; }
 

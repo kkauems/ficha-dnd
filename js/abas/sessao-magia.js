@@ -6,6 +6,7 @@ import * as Mestre from '../mestre.js';
 import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, $$, esc } from '../nucleo/utilidades.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { get } from '../nucleo/calculos.js';
 import { toast } from '../interface.js';
 import { aoConjurar } from '../magias/conjurar.js';
@@ -34,7 +35,7 @@ export function abrirUso({ nome = '', expr = '', efeito = 'aviso' } = {}) {
     <div class="cj-alvos"><b>Em quem? <small>pode marcar vários</small></b>
       <div class="tags" role="group" aria-label="Alvos">${todos().map((x) => pilula('us-alvo', x.id, x.conta === S.conta ? 'Você' : x.nome, false)).join('')}</div></div>
     <div class="cj-alvos"><b>O que acontece?</b>
-      <div class="tags" role="group" aria-label="O que acontece">${[['cura', 'Cura'], ['cond', 'Condição'], ['aviso', 'Outra coisa']].map(([v, n]) => pilula('us-efeito', v, n, v === efeito)).join('')}</div></div>
+      ${segmentado('O que acontece', [['cura', 'Cura'], ['cond', 'Condição'], ['aviso', 'Outra coisa']].map(([v, n]) => [`data-acao="us-efeito" data-v="${v}"`, n, v === efeito]))}</div>
     <div id="us-cura" class="at-numero" ${efeito === 'cura' ? '' : 'hidden'}>
       <label class="campo"><span>Cura${expr ? ` (${esc(expr)})` : ''}</span><input id="us-qtd" type="number" inputmode="numeric" min="0"></label>
       ${expr ? `<button type="button" class="botao" data-acao="us-rolar">${ic('dado')} Rolar</button>` : ''}

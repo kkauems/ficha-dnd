@@ -80,7 +80,7 @@ export function abaCaracteristicas() {
         <button class="icone livro" data-acao="info-carac" data-i="${i}" aria-label="Ver ${esc(x.nome || 'característica')}">${ic('livro')}</button>
         <button class="icone perigo" data-acao="remover" data-lista="caracteristicas" data-i="${i}" aria-label="Remover">✕</button>
       </div>
-      <div class="tags">${seloTipo(x.tipo || 'P')}${x.origem ? `<span class="selo-hab">${esc(x.origem)}</span>` : ''}</div>
+      <div class="tags">${seloTipo(x.tipo || 'P')}${x.origem ? `<span class="selo">${esc(x.origem)}</span>` : ''}</div>
       ${usosHab(x.uid, x.nome || '', null, x.origem || '', '', true)}
       ${x.descricao ? `<p class="hab-resumo nota">${esc(x.descricao)}</p>` : ''}
       <details data-chave="sua-${esc(x.uid)}">

@@ -1,32 +1,35 @@
 // "O que mudou": depois de uma atualização, mostra uma vez o que é novo e onde fica.
 // Os textos estão em data/novidades.json, uma versão por linha, da mais nova para a mais antiga.
+// O histórico completo fica no fim da aba Ajuda (js/ajuda/versoes.js).
+import { itens } from '../ajuda/secoes.js';
+import { dataPorExtenso } from '../ajuda/versoes.js';
 import { carregarDados } from '../dados/carregar.js';
 import { idiomaAtual } from '../idioma/preferencia.js';
-import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 
 const CHAVE = 'ficha-dnd:novidades-vistas';
 
-/** O que mostrar sozinho: as versões depois da última vista. Quem chega agora não vê nada. */
+const dia = (v) => v.id.slice(0, 10);
+
+/** O que mostrar sozinho: o que veio depois da última vista (sem ela, o último dia). Quem chega agora não vê nada. */
 export function novidadesNaoVistas(lista, visto, jaUsava) {
-  if (!visto) return jaUsava ? lista.slice(0, 1) : [];
+  if (!visto) return jaUsava ? lista.filter((v) => dia(v) === dia(lista[0])) : [];
   return lista.filter((v) => v.id > visto);
 }
 
-const data = (id, en) => new Date(`${id.slice(0, 10)}T12:00`).toLocaleDateString(en ? 'en' : 'pt-BR', { day: 'numeric', month: 'long' });
-
-/** O conteúdo da janela. Exportado para os testes. */
+/** O conteúdo da janela, um bloco por dia. Exportado para os testes. */
 export function htmlNovidades(versoes, en) {
-  return versoes.map((v) => `${versoes.length > 1 ? `<h3>${esc(data(v.id, en))}</h3>` : ''}<dl class="ajuda-itens">${
-    v.itens.map((i) => { const [nome, texto] = i[en ? 'en' : 'pt']; return `<dt>${esc(nome)}</dt><dd>${esc(texto)}</dd>`; }).join('')}</dl>`).join('');
+  const dias = [...new Set(versoes.map(dia))];
+  return dias.map((d) => `${dias.length > 1 ? `<h3>${esc(dataPorExtenso(d, en))}</h3>` : ''}${
+    itens(versoes.filter((v) => dia(v) === d).flatMap((v) => v.itens).map((i) => i[en ? 'en' : 'pt']))}`).join('');
 }
 
 function abrir(versoes) {
   const en = idiomaAtual() === 'en';
   $('#nv-titulo').textContent = en ? "What's new" : 'O que mudou';
-  $('#nv-corpo').innerHTML = htmlNovidades(versoes, en);
+  $('#nd-corpo').innerHTML = htmlNovidades(versoes, en);
   $('#novidades').showModal();
-  $('#nv-corpo').scrollTop = 0;
+  $('#nd-corpo').scrollTop = 0;
 }
 
 const lerVisto = () => { try { return localStorage.getItem(CHAVE); } catch { return null; } };
@@ -43,8 +46,3 @@ export async function mostrarNovidades(jaUsava) {
   marcarVisto(lista[0].id);
   abrir(novas);
 }
-
-registrar('novidades', async () => {
-  const lista = await carregarDados('novidades').catch(() => null);
-  if (lista) abrir(lista);
-});

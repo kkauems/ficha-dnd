@@ -2,6 +2,7 @@
 
 import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
+import { ic } from '../icones.js';
 import { novoMapa, redimensionar } from '../mapa/regras.js';
 import { imagemAberta, reduzirImagem, guardarImagem } from '../mapa/imagem.js';
 import { $, esc, M, sessaoPorUid, acao, editor } from './estado.js';
@@ -29,7 +30,7 @@ function htmlPreparo(x, c, i) {
   return `
     <li class="m-cena">
       <div class="m-cena-topo">
-        <input type="checkbox" data-m-cena="${c.uid}" ${c.feita ? 'checked' : ''} aria-label="Cena feita">
+        <label class="marcador"><input type="checkbox" data-m-cena="${c.uid}" ${c.feita ? 'checked' : ''} aria-label="Cena feita"></label>
         <input data-m-cena="${c.uid}" value="${esc(c.t)}" placeholder="O que acontece" autocomplete="off">
         <button type="button" class="icone" data-m="tirar-cena" data-uid="${c.uid}" aria-label="Tirar cena">✕</button>
       </div>
@@ -37,7 +38,7 @@ function htmlPreparo(x, c, i) {
         <summary>Preparar a cena${resumo ? ` <small>${resumo}</small>` : ''}</summary>
         <label class="campo"><span>Anotações da cena</span><textarea data-m-cenan="${c.uid}" rows="3" placeholder="O que ler ou contar, pistas, o que os NPCs querem">${esc(c.notas)}</textarea></label>
         <h4>NPCs, lugares e outros do Mundo</h4>
-        ${ligados.length ? `<div class="tags">${ligados.map((r) => `<span class="tag todas m-cena-reg"><button type="button" data-m="cena-abrir-reg" data-uid="${r.uid}">${nomeDe(r.nome, 'Sem nome')}</button><button type="button" data-m="cena-tirar-reg" data-uid="${c.uid}" data-reg="${r.uid}" aria-label="Tirar ${esc(r.nome || 'Sem nome')} da cena">✕</button></span>`).join('')}</div>` : ''}
+        ${ligados.length ? `<div class="tags">${ligados.map((r) => `<span class="tag todas com-x"><button type="button" data-m="cena-abrir-reg" data-uid="${r.uid}">${nomeDe(r.nome, 'Sem nome')}</button><button type="button" data-m="cena-tirar-reg" data-uid="${c.uid}" data-reg="${r.uid}" aria-label="Tirar ${esc(r.nome || 'Sem nome')} da cena">${ic('fechar')}</button></span>`).join('')}</div>` : ''}
         ${outros.length ? `<label class="campo"><span>Juntar do Mundo</span><select data-m-cenareg="${c.uid}"><option value="">Escolher…</option>${outros.map((r) => `<option value="${r.uid}">${esc(r.nome || 'Sem nome')} (${tipoDe(r)})</option>`).join('')}</select></label>` : ''}
         <button type="button" class="link" data-m="cena-npc" data-uid="${c.uid}">+ NPC novo</button>
         <h4>Encontro</h4>

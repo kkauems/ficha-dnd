@@ -38,7 +38,7 @@ export function cartaoTalentos() {
           <b>${esc(t.nome)}</b>
           <button class="icone perigo" data-acao="talento-remover" data-uid="${x.uid}" aria-label="Remover ${esc(t.nome)}">✕</button>
         </div>
-        <div class="tags"><span class="selo-hab">${esc(t.fonte || 'Livro do Jogador')}</span><span class="selo-hab">${esc(t.req)}</span></div>
+        <div class="tags"><span class="selo">${esc(t.fonte || 'Livro do Jogador')}</span><span class="selo">${esc(t.req)}</span></div>
         <p class="hab-resumo nota">${esc(t.resumo)}</p>
         ${t.atr ? opcoes('talento-atr', x.uid, t.atr, x.atr, 'Atributo aumentado') : ''}
         ${t.pericias ? opcoes('talento-pericia', x.uid, t.pericias, x.pericia, 'Perícia') : ''}

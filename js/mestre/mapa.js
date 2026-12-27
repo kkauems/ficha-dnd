@@ -2,6 +2,7 @@
 // Arrastar, medir e revelar com o mouse ficam em mapa-gestos.js; as regras e o desenho, em js/mapa/.
 
 import { confirmar } from '../interface.js';
+import { segmentado, botoesDeZoom } from '../nucleo/botoes.js';
 import { MIN, MAX, novoMapa, colocar, vagaLivre, porTodos, tirarSemDono, ladoDoTamanho, ligarNevoa, pintarNevoa, redimensionar } from '../mapa/regras.js';
 import { htmlMapa, htmlPeca } from '../mapa/desenho.js';
 import { imagemAberta, reduzirImagem, guardarImagem } from '../mapa/imagem.js';
@@ -46,19 +47,16 @@ function vazio() {
 
 const FERRAMENTAS = [['mover', 'Mover'], ['medir', 'Medir'], ['desenhar', 'Desenhar'], ['nevoa', 'Névoa']];
 const naNevoa = () => est.ferramenta === 'revelar' || est.ferramenta === 'cobrir';
-const botaoFer = (id, nome, ativo) => `<button type="button" class="botao pequeno" data-m="mapa-ferramenta" data-v="${id}" aria-pressed="${ativo}">${nome}</button>`;
+const ferramentaDe = (id, nome, ativa) => [`data-m="mapa-ferramenta" data-v="${id}"`, nome, ativa];
 
 function barra(mapa) {
   return `
     <div class="mapa-barra">
-      <div class="mapa-grupo" role="group" aria-label="Ferramenta">
-        ${FERRAMENTAS.map(([id, nome]) => botaoFer(id, nome, !M.area && (id === 'nevoa' ? naNevoa() : est.ferramenta === id))).join('')}
-      </div>
+      ${segmentado('Ferramenta', FERRAMENTAS.map(([id, nome]) => ferramentaDe(id, nome, !M.area && (id === 'nevoa' ? naNevoa() : est.ferramenta === id))))}
       ${botaoArea()}
       <div class="mapa-grupo mapa-fim">
         <button type="button" class="botao pequeno" data-m="mapa-janela">Janela dos jogadores</button>
-        <button type="button" class="icone" data-m="mapa-zoom" data-v="menos" aria-label="Afastar" ${est.zoom <= 1 ? 'disabled' : ''}>−</button>
-        <button type="button" class="icone" data-m="mapa-zoom" data-v="mais" aria-label="Aproximar" ${est.zoom >= 5 ? 'disabled' : ''}>+</button>
+        ${botoesDeZoom(['data-m="mapa-zoom" data-v="menos"', 'Afastar', est.zoom <= 1], ['data-m="mapa-zoom" data-v="mais"', 'Aproximar', est.zoom >= 5])}
         <button type="button" class="botao pequeno" data-m="mapa-amplo" aria-pressed="${est.amplo}">Ampliar</button>
         <button type="button" class="botao pequeno" data-m="mapa-ajustes" aria-expanded="${est.ajustes}">Ajustes</button>
       </div>
@@ -68,7 +66,7 @@ function barra(mapa) {
     <div class="mapa-barra">
       ${mapa.nevoa === null
         ? '<button type="button" class="botao pequeno destaque" data-m="mapa-nevoa" data-v="ligar">Cobrir o mapa todo</button><p class="dica">Depois, arraste sobre as salas para revelar aos poucos. Os jogadores só recebem o que estiver revelado.</p>'
-        : `<div class="mapa-grupo" role="group" aria-label="Névoa">${botaoFer('revelar', 'Revelar', est.ferramenta === 'revelar')}${botaoFer('cobrir', 'Cobrir', est.ferramenta === 'cobrir')}</div>
+        : `${segmentado('Névoa', [ferramentaDe('revelar', 'Revelar', est.ferramenta === 'revelar'), ferramentaDe('cobrir', 'Cobrir', est.ferramenta === 'cobrir')])}
           <p class="dica">Arraste sobre a área.</p>
           <div class="mapa-grupo mapa-fim"><button type="button" class="link" data-m="mapa-nevoa" data-v="tudo">Revelar tudo</button><button type="button" class="link" data-m="mapa-nevoa" data-v="ligar">Cobrir tudo</button><button type="button" class="link" data-m="mapa-nevoa" data-v="desligar">Tirar a névoa</button></div>`}
     </div>` : ''}

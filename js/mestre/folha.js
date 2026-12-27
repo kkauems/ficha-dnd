@@ -4,6 +4,7 @@ import { CONDICOES } from '../regras.js';
 import { toast } from '../interface.js';
 import { carregarDados } from '../dados/carregar.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
+import { contador } from '../nucleo/botoes.js';
 import { $, esc, M, pjPorUid, combPorUid, acao, editor } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { XP_ND, adicionarAoEncontro } from './encontros.js';
@@ -64,6 +65,8 @@ export function htmlFicha(m, resumo = '') {
   return `${htmlAtaques(m)}${resumo}${x ? troca : ''}`;
 }
 
+const quantos = (f) => `<div class="m-qtd"><span>Quantos</span>${contador(['data-m="qtd" data-d="-1"', 'Menos'], `<b id="mf-n">${f.qtd}</b>`, ['data-m="qtd" data-d="1"', 'Mais'])}</div>`;
+
 export function desenharFolha() {
   const f = M.folha;
   if (!f || (M.larga && f.tipo === 'comb')) return;
@@ -75,9 +78,7 @@ export function desenharFolha() {
       corpo.innerHTML = `
         ${htmlEnvio(f)}
         <input id="mf-busca" type="search" placeholder="Buscar criatura (goblin, bandido, dragão…)" autocomplete="off" value="${esc(f.busca || '')}">
-        <div class="m-qtd"><span>Quantos</span>
-          <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
-          <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
+        ${quantos(f)}
         <div id="mf-lista"></div>
         <button type="button" class="link" data-acao="proprio-criar" data-cat="monstro">Criar monstro próprio</button>
         <details class="m-mao"><summary>Criatura à mão (NPC ou outro)</summary>
@@ -110,7 +111,7 @@ export function desenharFolha() {
     if (!x) return fecharFolha();
     titulo.textContent = `Condições de ${x.nome}`;
     corpo.innerHTML = `
-      <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
+      <div class="tags condicoes">${CONDICOES.map((c) => `<button type="button" class="tag cond" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</button>`).join('')}</div>
       <p class="dica abaixo">Toque na condição marcada, na lista do combate, para ver a regra.</p>`;
   } else if (f.tipo === 'comb') {
     const x = combPorUid(f.uid);
@@ -140,7 +141,7 @@ export function desenharFolha() {
       ${htmlUsos(x)}
       ${htmlOrdem(x)}
       <h3 class="pers-secao">Condições</h3>
-      <div class="tags condicoes">${CONDICOES.map((c) => `<span class="tag cond" role="button" tabindex="0" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</span>`).join('')}</div>
+      <div class="tags condicoes">${CONDICOES.map((c) => `<button type="button" class="tag cond" data-m="cond-alternar" data-id="${c.id}" aria-pressed="${x.cond.includes(c.id)}">${c.nome}</button>`).join('')}</div>
       ${pj ? '' : htmlLado(x)}
       ${m ? htmlFicha(m) : ''}
       ${pj ? htmlFichaJogador(pj) : ''}
@@ -154,9 +155,7 @@ export function desenharFolha() {
     if (!ficha) carregarFichas().then((chegou) => chegou && redesenhar());
     corpo.innerHTML = `
       ${f.volta ? '<button type="button" class="link" data-m="voltar-lista">Voltar à lista</button>' : ''}
-      <div class="m-qtd"><span>Quantos</span>
-        <button type="button" class="icone" data-m="qtd" data-d="-1" aria-label="Menos">−</button><b id="mf-n">${f.qtd}</b>
-        <button type="button" class="icone" data-m="qtd" data-d="1" aria-label="Mais">+</button></div>
+      ${quantos(f)}
       <button type="button" class="botao largo destaque" data-m="pegar-monstro" data-id="${m.id}">${f.encontro ? 'Pôr no encontro' : 'Pôr no combate'}</button>
       ${botaoEditarDaLista(m.id)}
       ${ficha ? htmlCriatura(ficha, { abrirMagia: true }) : `

@@ -2,6 +2,7 @@
 import { abaAtual, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, $$, esc } from '../nucleo/utilidades.js';
+import { setasDeOrdem } from '../nucleo/botoes.js';
 import { toast } from '../interface.js';
 import { GRUPOS, ordemSalva, salvarOrdem, subsDe, grupoDaAba } from './ordem.js';
 
@@ -25,8 +26,8 @@ function desenharOrdem() {
   const linha = (tipo, nome, i, n) => `
     <li><span>${esc(nome)}</span>
       <div class="controles-ordem">
-        <button type="button" class="icone" data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${esc(nome)}">↑</button>
-        <button type="button" class="icone" data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1" ${i === n - 1 ? 'disabled' : ''} aria-label="Descer ${esc(nome)}">↓</button>
+        ${setasDeOrdem([`data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="-1"`, `Subir ${nome}`, i === 0],
+          [`data-acao="or-mover" data-tipo="${tipo}" data-i="${i}" data-dir="1"`, `Descer ${nome}`, i === n - 1])}
       </div></li>`;
   const mexido = (ordemSalva.cartoes[abaAtual]?.length) || (ordemSalva.subs[g]?.length);
   $('#or-corpo').innerHTML = `

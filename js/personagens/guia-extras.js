@@ -5,6 +5,7 @@ import { filtrarFontes } from '../nucleo/fontes.js';
 import { SUBCLASSES, TERMO_SUBCLASSE } from '../dados/subclasses.js';
 import { circuloMaximo, modificador, ATRIBUTOS, comSinal } from '../regras.js';
 import { esc } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 
 const NIVEIS_ASI = { padrao: [4, 8, 12, 16, 19], guerreiro: [4, 6, 8, 12, 14, 16, 19], ladino: [4, 8, 10, 12, 16, 19] };
 
@@ -64,9 +65,8 @@ export function htmlAumentos(g, valorSemAumento) {
     <div class="gc-atrs">${ATRIBUTOS.map((a) => {
       const v = valorSemAumento(a.id);
       return `<div class="campo"><span>${a.nome}</span>
-        <div class="gc-passos"><button type="button" class="botao" data-acao="gc-asi" data-id="${a.id}" data-d="-1" aria-label="Diminuir ${a.nome}" ${g.asi[a.id] > 0 ? '' : 'disabled'}>−</button>
-        <b>${v + g.asi[a.id]}</b>
-        <button type="button" class="botao" data-acao="gc-asi" data-id="${a.id}" data-d="1" aria-label="Aumentar ${a.nome}" ${usados < total && v + g.asi[a.id] < 20 ? '' : 'disabled'}>+</button></div>
+        ${contador([`data-acao="gc-asi" data-id="${a.id}" data-d="-1"`, `Diminuir ${a.nome}`, !(g.asi[a.id] > 0)], `<b>${v + g.asi[a.id]}</b>`,
+          [`data-acao="gc-asi" data-id="${a.id}" data-d="1"`, `Aumentar ${a.nome}`, usados >= total || v + g.asi[a.id] >= 20])}
         <small>${comSinal(modificador(v + g.asi[a.id]))}${g.asi[a.id] ? ` (+${g.asi[a.id]} do nível)` : ''}</small></div>`;
     }).join('')}</div>`;
 }

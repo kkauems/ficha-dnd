@@ -37,8 +37,8 @@ export function abaMagias() {
   limparFiltroEtiqueta(true);
   const filtro = ficha.etiquetas.length && ficha.magia.lista.length ? `
     <div class="tags filtro" role="group" aria-label="Filtrar por etiqueta">
-      <span class="tag todas" role="button" tabindex="0" data-acao="filtrar" data-tag="" aria-pressed="${!filtroEtiqueta}">Todas</span>
-      ${ficha.etiquetas.map((e) => chipEtiqueta(e, `role="button" tabindex="0" data-acao="filtrar" data-tag="${e.id}" aria-pressed="${filtroEtiqueta === e.id}"`)).join('')}
+      <button type="button" class="tag todas" data-acao="filtrar" data-tag="" aria-pressed="${!filtroEtiqueta}">Todas</button>
+      ${ficha.etiquetas.map((e) => chipEtiqueta(e, `data-acao="filtrar" data-tag="${e.id}" aria-pressed="${filtroEtiqueta === e.id}"`)).join('')}
     </div>` : '';
 
   const todas = ficha.magia.lista.map((m, i) => ({ m, i }));

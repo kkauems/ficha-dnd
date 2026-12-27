@@ -24,14 +24,14 @@ function listaMundo() {
     return `
     <section class="cartao m-reg ${x.tipo === 'missao' && x.feita ? 'jogada' : ''}">
       <details data-chave="mun:${x.uid}" ${M.abertas.has(x.uid) ? 'open' : ''}>
-        <summary><span class="m-tipo">${tipo[1]}</span><b>${esc(x.nome || 'Sem nome')}</b>${x.tipo === 'missao' && x.feita ? '<small>concluída</small>' : ''}</summary>
+        <summary><span class="selo">${tipo[1]}</span><b>${esc(x.nome || 'Sem nome')}</b>${x.tipo === 'missao' && x.feita ? '<small>concluída</small>' : ''}</summary>
         <div class="grade-2">
           <label class="campo"><span>Nome</span><input data-m-mundo="${x.uid}" data-k="nome" value="${esc(x.nome)}" autocomplete="off"></label>
           <label class="campo"><span>Tipo</span><select data-m-mundo="${x.uid}" data-k="tipo">${TIPOS_MUNDO.map(([k, n]) => `<option value="${k}" ${k === x.tipo ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         </div>
         <label class="campo m-espaco"><span>Anotações</span><textarea data-m-mundo="${x.uid}" data-k="texto" rows="3">${esc(x.texto)}</textarea></label>
         <label class="campo m-espaco"><span>Etiquetas (separadas por vírgula; o nome de outro registro liga os dois)</span><input data-m-mundo="${x.uid}" data-k="etiquetas" value="${esc(x.etiquetas)}" autocomplete="off"></label>
-        ${x.tipo === 'missao' ? `<label class="linha-check m-espaco"><input type="checkbox" data-m-mundo="${x.uid}" ${x.feita ? 'checked' : ''}> Missão concluída</label>` : ''}
+        ${x.tipo === 'missao' ? `<label class="marcador m-espaco"><input type="checkbox" data-m-mundo="${x.uid}" ${x.feita ? 'checked' : ''}><span>Missão concluída</span></label>` : ''}
         <button type="button" class="link perigo-texto m-espaco" data-m="excluir-mundo" data-uid="${x.uid}">Excluir</button>
       </details>
       ${tags.length || ligados.length ? `<div class="tags m-tags">${tags.map((t) => `<button type="button" class="tag todas" data-m="etiqueta" data-id="${esc(t)}">${esc(t)}</button>`).join('')}${ligados.filter((o) => !tags.some((t) => semAcento(t) === semAcento(o.nome))).map((o) => `<button type="button" class="tag todas m-ligado" data-m="etiqueta" data-id="${esc(o.nome)}">↔ ${esc(o.nome)}</button>`).join('')}</div>` : ''}

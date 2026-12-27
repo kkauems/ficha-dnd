@@ -5,6 +5,7 @@ import { textoForma } from './cartao-sessao.js';
 import { corHex } from '../nucleo/cor.js';
 import { CONDICOES } from '../regras.js';
 import { ic } from '../icones.js';
+import { subAbas } from '../nucleo/botoes.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { $, esc, M, pjPorUid, sessaoPorUid, acao, acoes, editor, desenhos } from './estado.js';
 import './combate.js';
@@ -88,7 +89,7 @@ function cartaoCombatente(x, vez, sel) {
       ${x.aliado ? '<span class="mm-sub">Aliado</span>' : ''}
       ${vivo?.forma ? `<span class="mm-sub">${textoForma(vivo.forma)}</span>` : ''}
       ${x.oculto ? '<span class="mm-sub">Escondido</span>' : ''}
-      ${conds.length ? `<span class="mm-conds">${conds.map((c) => `<span>${c}</span>`).join('')}</span>` : ''}
+      ${conds.length ? `<span class="mm-conds">${conds.map((c) => `<span class="selo aviso">${c}</span>`).join('')}</span>` : ''}
     </button>`;
 }
 
@@ -178,7 +179,7 @@ function mesa() {
         ${cartaoAgora()}
         ${fixo ? `<div class="mm-fixo">${fixo}</div>` : ''}
         ${cartaoFeito().trim() ? `<div class="m-feito">${cartaoFeito()}</div>` : ""}
-        <div class="mm-partes" role="tablist" aria-label="Partes da mesa">${PARTES.map(([id, nome]) => `<button type="button" role="tab" data-m="mesa-parte" data-id="${id}" aria-selected="${parte === id}" aria-controls="mm-${id}">${nome}</button>`).join('')}</div>
+        ${subAbas('Partes da mesa', PARTES.map(([id, nome]) => [`data-m="mesa-parte" data-id="${id}" aria-controls="mm-${id}"`, nome, parte === id]))}
         ${bloco('mapa', cartaoMapa(vez, x))}
         ${bloco('combatentes', cartaoGrade(vez, x))}
         ${bloco('sessao', `<div class="mm-dupla">${cartaoAoVivo()}${cartaoRolagens()}${cartaoSessao()}${cartaoNotas()}</div>`)}
