@@ -7,7 +7,7 @@ Atualizado em 24/12/2026.
 
 ## Guia rápido (27/12/2026)
 - Cartões "Aprender" e "Consultar" com busca própria (js/guia-busca.js); cada assunto num lugar só. Condições e exaustão vêm de data/regras.json.
-- Falta: "No seu turno" com as opções do personagem (ataques, ações bônus e reações), como entrega separada.
+- Cartão "No seu turno" (js/abas/sessao-opcoes.js, só na ficha): ataques, magias prontas e habilidades por ação, ação bônus e reação.
 
 ## Descrições do Livro do Jogador (24/12/2026)
 - Resumo próprio (PT e EN) nas 42 magias fora do SRD (data/livro.json, com componentes), nas características de classe e subclasse que faltavam (data/habilidades.json) e no equipamento de aventura (data/equipamento.json). Teste: testes/descricoes-livro.test.js.

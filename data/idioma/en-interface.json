@@ -2863,5 +2863,7 @@
 "Se o dano que sobra depois de chegar a # PV for igual ou maior que o seu PV máximo, você morre na hora.": "If the damage left over after reaching # HP equals or exceeds your HP maximum, you die instantly.",
 "Pelo menos # hora. Você gasta dados de vida: rola cada um, soma o mod. de CON e recupera esses PV. Algumas habilidades voltam aqui, como a magia de pacto do bruxo e o ki do monge.": "At least # hour. You spend Hit Dice: roll each, add your CON mod and regain that many HP. Some features come back here, like the warlock's pact magic and the monk's ki.",
 "Pelo menos # horas, com no máximo # horas de atividade leve. Recupera todos os PV, todos os espaços de magia e metade dos dados de vida (mínimo #). Só um por # horas, e precisa ter ao menos # PV.": "At least # hours, with no more than # hours of light activity. Regain all HP, all spell slots and half your Hit Dice (minimum #). Only one per # hours, and you need at least # HP.",
-"Use os botões de descanso em Mesa → Jogar: o app faz as contas.": "Use the rest buttons in Table → Play: the app does the math."
+"Use os botões de descanso em Mesa → Jogar: o app faz as contas.": "Use the rest buttons in Table → Play: the app does the math.",
+"No seu turno": "On your turn",
+"O que o seu personagem pode fazer, além de se mover e das ações que todos têm.": "What your character can do, besides moving and the actions everyone has."
 }
