@@ -1,0 +1,26 @@
+/* =====================================================================
+   Ficha de um jogador aberta nas telas do app, só para ler, no modo mestre.
+   Em cima, o visor que a mostra num quadro; embaixo, o app dentro do quadro ([data-leitura]).
+   ===================================================================== */
+
+dialog.folha#visor.no-app { height: 96dvh; max-height: 96dvh; }
+.visor-app { position: relative; flex: 1; min-height: 0; border: 1px solid var(--borda); border-radius: var(--r-l); overflow: hidden; background: var(--fundo); }
+.visor-app iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; }
+.visor-app.pronto iframe { visibility: visible; }
+.visor-app > .dica { margin: var(--e-4); text-align: center; }
+.visor-app.pronto > .dica { display: none; }
+@media (min-width: 1024px) {
+  body.mestre-largo dialog.folha#visor.no-app { width: min(100% - 48px, 1400px); height: 100dvh; max-height: 100dvh; }
+}
+
+/* ---------- o app dentro do quadro ---------- */
+[data-leitura] :is(.aba[data-grupo="mais"], .organizar-pagina) { display: none; }
+/* "Editar ataque", "Editar item": só campos; o que há para ler já está acima deles no detalhe. */
+[data-leitura] .mais-campos:is([data-chave^="mais-ataque-"], [data-chave^="mais-item-"], [data-chave^="mais-magia-"], [data-chave^="mais-recurso-"], [data-chave^="mais-sua-"]) { display: none; }
+[data-leitura] [hidden] { display: none !important; }
+[data-leitura] :is(#topo-retrato, #topo-trocar) { pointer-events: none; }
+[data-leitura] :is(.topo-abrir, .topo-nome .seta) { display: none; }
+/* Botão que também informa vira texto; campo travado continua com a letra cheia. */
+[data-leitura] .so-texto { cursor: default; opacity: 1; }
+[data-leitura] :is(input, select, textarea) { cursor: default; opacity: 1; color: var(--texto); -webkit-text-fill-color: var(--texto); }
+[data-leitura] [data-calc] { cursor: default; }

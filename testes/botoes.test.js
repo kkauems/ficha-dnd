@@ -26,6 +26,10 @@ test('todo botão é uma peça do design system', () => {
   assert.deepEqual(botoes.filter((b) => b.classe && ![...PECAS, ...DE_JOGO].includes(b.classe)).map((b) => `${b.onde}: ${b.classe}`), []);
 });
 
+test('tom de perigo é sempre a classe perigo', () => {
+  assert.deepEqual(arquivos.filter((f) => ler(f).includes('perigo-texto')), []);
+});
+
 test('sinal de botão é desenho de icones.js, nunca letra ou emoji', () => {
   assert.deepEqual(botoes.filter((b) => /[✕✖⧉🎲🗑↑↓＋‹›]/u.test(b.dentro)).map((b) => `${b.onde}: ${b.dentro.trim().slice(0, 60)}`), []);
 });

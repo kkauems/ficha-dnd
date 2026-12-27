@@ -26,8 +26,9 @@ export const PAGINAS = {
     ['Tables', 'Traps, encounters, magic items, hazards and more, depending on the books turned on. Die buttons roll at random.'],
   ]],
   grupo: ['Party', 'The players’ characters.', [
-    ['Characters', 'Record what you check at the table, or copy from a sheet.'],
-    ['Player sheets', 'Invite once and each sheet arrives here whenever it is saved.'],
+    ['Characters', 'One card per character, with the player’s sheet and your notes. Without a sheet, you fill in the numbers.'],
+    ['Open sheet', 'Shows the whole sheet as in the player’s app, read-only.'],
+    ['Player invite', 'Invite once and each sheet updates here whenever it is saved.'],
   ]],
   mundo: ['World', 'What exists in the campaign.', [
     ['Entries', 'NPCs, places, factions, quests and hooks. Add entries and use the tags to filter.'],

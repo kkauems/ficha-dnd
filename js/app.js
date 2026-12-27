@@ -87,19 +87,26 @@ definirNavegacao(irPara);
 
 // Comportamentos gerais (teclado, colar, topo, botões flutuantes): js/ui/eventos.js.
 const jaUsava = Boolean(navigator.serviceWorker?.controller);
-iniciarAtualizacao(); // js/ui/atualizacao.js
-pedirArmazenamentoPersistente();
+const leitura = window.FichaLeitura && await import('./leitura/so-leitura.js'); // ficha aberta só para ler, no modo mestre
+if (leitura) leitura.ligarLeitura();
+else {
+  iniciarAtualizacao(); // js/ui/atualizacao.js
+  pedirArmazenamentoPersistente();
+}
 if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
 // Janelas (folhas) descem ao fechar: js/ui/folhas.js.
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, abrirMagia: (s) => abrirInfoMagia(s, null), resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 window.fichaPronta?.(); // js/toques-cedo.js: o toque dado no menu antes de o app abrir vale agora
-setTimeout(avisarDanificadas, 600);
-setTimeout(lembrarBackup, 1500);
-setTimeout(() => mostrarNovidades(jaUsava), 800); // js/ui/novidades.js: o que mudou na versão
-iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)
-iniciarSessao(); // js/sessao/jogador.js: volta à sessão em que a pessoa estava, ou abre o link #sessao=
-iniciarCampanhas(); // js/sessao/campanhas.js: manda as fichas que mudaram, ou abre o link #campanha=
-Mestre.retomarSessao(); // js/mestre/ao-vivo.js: volta à sessão que o mestre deixou aberta
-receberFichaDoLink(); // js/personagens/link.js (também ao mudar o endereço)
-oferecerBoasVindas(); // js/ui/tour.js: primeira visita
+if (leitura) leitura.leituraPronta();
+else {
+  setTimeout(avisarDanificadas, 600);
+  setTimeout(lembrarBackup, 1500);
+  setTimeout(() => mostrarNovidades(jaUsava), 800); // js/ui/novidades.js: o que mudou na versão
+  iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)
+  iniciarSessao(); // js/sessao/jogador.js: volta à sessão em que a pessoa estava, ou abre o link #sessao=
+  iniciarCampanhas(); // js/sessao/campanhas.js: manda as fichas que mudaram, ou abre o link #campanha=
+  Mestre.retomarSessao(); // js/mestre/ao-vivo.js: volta à sessão que o mestre deixou aberta
+  receberFichaDoLink(); // js/personagens/link.js (também ao mudar o endereço)
+  oferecerBoasVindas(); // js/ui/tour.js: primeira visita
+}

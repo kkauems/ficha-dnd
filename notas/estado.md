@@ -420,3 +420,9 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Regra nova no design system (Textos de apoio): só fica no cartão o que evita erro ou perda, ou o que não dá para entender pela tela. Como usar vai em `js/ajuda/`; lista vazia diz só "Nenhum … ainda.".
 - O texto do Backup muda conforme a conta: com a sincronização em dia, diz que as fichas também estão na nuvem.
 - Ficaram para as frentes que estão refazendo as telas: grupo.js, cartao-convite.js, folha.js, mesa.js, mapa.js e cenas.js.
+
+## Fichas e personagens do Grupo num cartão só (27/12/2026)
+- O cartão do Grupo junta a ficha (campanha, link `#ver=` ou cópia) e as notas do mestre; ficha que chega sem cartão de mesmo nome cria um, e "Juntar com" une ao que já existia. O cartão "Convite dos jogadores" ficou só com o convite.
+- "Abrir ficha" mostra o app inteiro do jogador num iframe só para ler. Quem abre um link fora do modo mestre continua vendo as páginas do PDF. Sem mudança no firestore.rules.
+- Cartão que veio por link relê a ficha a cada 5 min com a aba Grupo aberta (`pj.link`). A cópia para ler sem internet fica só no aparelho.
+- Testes: testes/grupo-fichas.test.js e testes/firestore/campanha-navegador.js. Falta conferir com conta de verdade.
