@@ -1,0 +1,105 @@
+// Grupo do mestre: a ficha do jogador e o cartão dele num lugar só, e a ficha aberta só para ler.
+import './apoio/fetch-local.js';
+import './apoio/dom-minimo.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+class Memoria { // como o do navegador: as chaves guardadas são propriedades do objeto
+  getItem(k) { return Object.hasOwn(this, k) ? this[k] : null; }
+  setItem(k, v) { this[k] = String(v); }
+  removeItem(k) { delete this[k]; }
+}
+globalThis.HTMLDialogElement ??= class { showModal() {} close() {} };
+globalThis.localStorage = new Memoria();
+globalThis.sessionStorage = new Memoria();
+
+const { M } = await import('../js/mestre/estado.js');
+const { normalizarCamp } = await import('../js/mestre/dados.js');
+await import('../js/mestre.js');
+const { cartaoPersonagem, juntar } = await import('../js/mestre/cartao-personagem.js');
+const { adicionarFicha } = await import('../js/mestre/grupo.js');
+const { guardarCopia, lerCopia, segueFicha, temFicha } = await import('../js/mestre/fichas-grupo.js');
+const { fichaNova } = await import('../js/regras.js');
+const { resumoParaMestre } = await import('../js/personagens/lista.js');
+const { LIVRES } = await import('../js/leitura/so-leitura.js');
+const { temAcao } = await import('../js/nucleo/acoes.js');
+
+const TOKEN = 'abcdefghijklmnopqrstuvwx';
+M.ctx = { render() {}, resumirFicha: resumoParaMestre };
+const fichaDe = (nome) => Object.assign(fichaNova(), { nome });
+const mesa = (ligacoes) => ({ sala: 'campanha-x', codigo: 'ABCD', ligacoes });
+
+test('juntar mantém o que é do mestre e traz a ficha, a ligação e o combate', () => {
+  M.camp = normalizarCamp({
+    id: 'c1', mesa: mesa({ ana: 'novo' }),
+    pjs: [{ uid: 'velho', nome: 'Safira', jogador: 'Ana', notas: 'segredo', ca: '10', usos: [{ id: 'u', n: 'Fúria', max: 2 }] }, { uid: 'novo', nome: 'Safira Noite', ca: '17', pvMax: '40' }],
+    combate: { lista: [{ uid: 'k', tipo: 'pj', ref: 'novo', nome: 'Safira Noite' }] },
+  });
+  guardarCopia('novo', { dados: '{}', nome: 'Safira Noite', em: 5 });
+  const [velho, novo] = M.camp.pjs;
+  juntar(novo, velho);
+  assert.deepEqual(M.camp.pjs.map((p) => p.uid), ['velho']);
+  assert.deepEqual([velho.nome, velho.ca, velho.pvMax, velho.jogador, velho.notas, velho.usos.length], ['Safira Noite', '17', '40', 'Ana', 'segredo', 1]);
+  assert.equal(M.camp.mesa.ligacoes.ana, 'velho');
+  assert.equal(M.camp.combate.lista[0].ref, 'velho');
+  assert.equal(lerCopia('velho').em, 5);
+  assert.equal(lerCopia('novo'), null);
+});
+
+test('juntar com os dois no combate deixa um só', () => {
+  M.camp = normalizarCamp({
+    id: 'c2', pjs: [{ uid: 'a', nome: 'Lia' }, { uid: 'b', nome: 'Lia Costa' }],
+    combate: { lista: [{ uid: 'ka', tipo: 'pj', ref: 'a', nome: 'Lia' }, { uid: 'kb', tipo: 'pj', ref: 'b', nome: 'Lia Costa' }] },
+  });
+  juntar(M.camp.pjs[1], M.camp.pjs[0]);
+  assert.deepEqual(M.camp.combate.lista.map((x) => [x.uid, x.nome]), [['ka', 'Lia Costa']]);
+});
+
+test('ficha por link entra no cartão de mesmo nome, sem perder notas, e o mesmo link acha o cartão com outro nome', () => {
+  M.camp = normalizarCamp({ id: 'c3', pjs: [{ uid: 'a', nome: 'Lia', jogador: 'Ana', notas: 'fala élfico' }] });
+  adicionarFicha(fichaDe('Lia'), { link: TOKEN, em: 9 });
+  const [p] = M.camp.pjs;
+  assert.deepEqual([M.camp.pjs.length, p.jogador, p.notas, p.link, p.ca], [1, 'Ana', 'fala élfico', TOKEN, '10']);
+  assert.equal(lerCopia('a').em, 9);
+  adicionarFicha(fichaDe('Lia Costa'), { link: TOKEN });
+  assert.equal(M.camp.pjs.length, 1);
+  assert.equal(normalizarCamp(structuredClone(M.camp)).pjs[0].link, TOKEN);
+  assert.equal(normalizarCamp({ pjs: [{ link: '../x' }] }).pjs[0].link, '');
+});
+
+test('números só se editam no cartão que não segue uma ficha', () => {
+  M.camp = normalizarCamp({ id: 'c4', mesa: mesa({ ana: 'a' }), pjs: [{ uid: 'a', nome: 'Lia', ca: '15', notas: 'x' }, { uid: 'b', nome: 'Bruna', ca: '12' }] });
+  const [a, b] = M.camp.pjs;
+  assert.equal(segueFicha(a), true);
+  assert.doesNotMatch(cartaoPersonagem(a), /data-k="ca"/);
+  assert.match(cartaoPersonagem(a), /data-k="notas"[\s\S]*Juntar com Bruna/);
+  assert.match(cartaoPersonagem(a), /data-m="ficha-abrir"/);
+  assert.equal(temFicha(b), false);
+  assert.match(cartaoPersonagem(b), /data-k="ca"/);
+  assert.doesNotMatch(cartaoPersonagem(b), /ficha-abrir|Juntar com/);
+});
+
+test('toda ação livre na leitura existe', () => {
+  assert.deepEqual(LIVRES.filter((a) => !temAcao(a)), []);
+});
+
+test('a ficha só para ler não enxerga nem grava no armazenamento do aparelho', () => {
+  const doAparelho = new Map([['ficha-dnd:tema', '{"modo":"claro"}'], ['ficha-dnd:p:minha', '{}'], ['ficha-dnd:nuvem:ativa', '1']]);
+  const real = { getItem: (k) => doAparelho.get(k) ?? null, setItem: (k, v) => doAparelho.set(k, v) };
+  const janela = { frameElement: { fichaParaLer: '{"nome":"Lia"}' }, localStorage: real, sessionStorage: real, history: {} };
+  const documento = { documentElement: { dataset: {} } };
+  const codigo = readFileSync(new URL('../js/leitura/preparar.js', import.meta.url), 'utf8');
+  vm.runInNewContext(codigo, { window: janela, document: documento });
+  assert.equal(janela.FichaLeitura, true);
+  assert.equal(janela.localStorage.getItem('ficha-dnd:tema'), '{"modo":"claro"}');
+  assert.equal(janela.localStorage.getItem('ficha-dnd:p:minha'), null);
+  assert.equal(janela.localStorage.getItem('ficha-dnd:nuvem:ativa'), null);
+  janela.localStorage.setItem('ficha-dnd:p:leitura', 'mudou');
+  assert.equal(doAparelho.size, 3);
+  const normal = { frameElement: null, localStorage: real };
+  vm.runInNewContext(codigo, { window: normal, document: documento });
+  assert.equal(normal.FichaLeitura, undefined);
+  assert.equal(normal.localStorage, real);
+});

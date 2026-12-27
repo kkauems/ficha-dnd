@@ -36,7 +36,7 @@ export function cartaoConvite() {
     return `
     <section class="cartao mv">
       <h2>Convite dos jogadores</h2>
-      <p class="dica">${mesa ? 'Entre com a sua conta Google para ver as fichas ligadas a esta campanha.' : 'Convide uma vez, e a ficha de cada jogador chega ao personagem dele sempre que for salva. Você abre a ficha inteira e não muda nada nela.'}</p>
+      <p class="dica">${mesa ? 'Entre com a sua conta Google para ver as fichas ligadas a esta campanha.' : 'Convide uma vez, e a ficha de cada jogador se atualiza aqui sempre que for salva.'}</p>
       ${msg}
       ${contaAtiva()
         ? `<button type="button" class="botao largo" data-m="convite-criar" ${CV.ocupado ? 'disabled' : ''}>${CV.ocupado ? 'Criando o convite…' : 'Convidar jogadores'}</button>`
@@ -50,7 +50,7 @@ export function cartaoConvite() {
       <h2>Convite dos jogadores</h2>
       ${msg}
       ${CV.perdida ? '<button type="button" class="botao largo" data-m="convite-esquecer">Começar um convite novo</button>' : `
-      <p class="dica">${n ? `${n === 1 ? '1 ficha ligada' : `${n} fichas ligadas`}. Cada uma está no cartão do personagem.` : CV.chegou ? 'Ninguém mandou a ficha ainda. Quando chegar, o personagem aparece no grupo sozinho.' : 'Procurando as fichas…'}</p>
+      <p class="dica">${n ? `${n === 1 ? '1 ficha ligada.' : `${n} fichas ligadas.`}` : CV.chegou ? 'Ninguém mandou a ficha ainda. Quando chegar, o personagem aparece no grupo sozinho.' : 'Procurando as fichas…'}</p>
       <button type="button" class="link" data-m="convite-atualizar" ${CV.ocupado ? 'disabled' : ''}>${CV.ocupado ? 'Atualizando…' : 'Atualizar agora'}</button>
       ${convite(mesa)}`}
     </section>`;

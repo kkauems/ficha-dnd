@@ -21,15 +21,15 @@ function abaGrupo() {
         <thead><tr><th>Personagem</th><th>CA</th><th>Perc.</th><th>Intu.</th><th>Inv.</th><th>CD</th></tr></thead>
         <tbody>${pjs.map((p) => `<tr><td><button type="button" class="link m-ver-pj" data-m="ver-pj" data-uid="${p.uid}">${pontoCor(p.cor)}${esc(p.nome || 'Sem nome')}</button>${p.jogador ? `<small>${esc(p.jogador)}</small>` : ''}</td><td>${esc(p.ca) || '–'}</td><td>${esc(p.perc) || '–'}</td><td>${esc(p.intu) || '–'}</td><td>${esc(p.inv) || '–'}</td><td>${esc(p.cd) || '–'}</td></tr>`).join('')}</tbody>
       </table></div>`
-        : '<p class="dica">Convide os jogadores e cada ficha vira um personagem aqui, com os números em dia. Quem não usa o app você cadastra à mão.</p>'}
+        : '<p class="dica">Convide os jogadores e cada ficha vira um personagem aqui. Quem não usa o app, cadastre à mão.</p>'}
       <div class="botoes">
         <button type="button" class="botao destaque" data-m="novo-pj">+ Personagem</button>
         <button type="button" class="botao" data-m="pj-local">Copiar de uma ficha</button>
       </div>
-      <p class="dica abaixo">O link de "Compartilhar ficha", aberto no modo mestre, também põe a ficha no grupo.</p>
+      <p class="dica abaixo">Link de ficha aberto no modo mestre também entra no grupo.</p>
     </section>
-    ${cartaoConvite()}
-    ${pjs.map(cartaoPersonagem).join('')}`;
+    ${pjs.map(cartaoPersonagem).join('')}
+    ${cartaoConvite()}`;
 }
 
 /**

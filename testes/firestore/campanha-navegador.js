@@ -32,7 +32,7 @@ roteiro('campanha', async ({ mestre, jogador, admin, ok, foto, assert, APP }) =>
   await m.getByText('Chegou a ficha de Lia').first().waitFor();
   ok('a ficha chega ao mestre sem reabrir o app, com aviso');
 
-  const cartao = (nome) => m.locator('.m-pj', { hasText: nome });
+  const cartao = (nome) => m.locator('.m-pj').filter({ has: m.locator('summary', { hasText: nome }) });
   const abrirCartao = async (nome) => { if (!(await cartao(nome).locator('details').first().evaluate((d) => d.open))) await cartao(nome).locator('summary').first().click(); };
   const atualizar = async () => { await m.evaluate(async () => { await (await import('./js/mestre/convite.js')).atualizar(true); }); };
   await atualizar();

@@ -406,3 +406,9 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 
 ## Explicar termos ao toque (27/12/2026)
 - Tocar no nome (CA, proficiência, CD de magia...) ou no "i" do cartão abre a regra curta com atalho para o tópico do Guia rápido (js/ui/termos.js, js/nucleo/termo.js). Só na ficha; o modo mestre não marca termos. Na Mesa, "Iniciativa" continua sendo o botão de rolar.
+
+## Fichas e personagens do Grupo num cartão só (27/12/2026)
+- O cartão do Grupo junta a ficha (campanha, link `#ver=` ou cópia) e as notas do mestre; ficha que chega sem cartão de mesmo nome cria um, e "Juntar com" une ao que já existia. O cartão "Convite dos jogadores" ficou só com o convite.
+- "Abrir ficha" mostra o app inteiro do jogador num iframe só para ler. Quem abre um link fora do modo mestre continua vendo as páginas do PDF. Sem mudança no firestore.rules.
+- Cartão que veio por link relê a ficha a cada 5 min com a aba Grupo aberta (`pj.link`). A cópia para ler sem internet fica só no aparelho.
+- Testes: testes/grupo-fichas.test.js e testes/firestore/campanha-navegador.js. Falta conferir com conta de verdade.

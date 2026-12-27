@@ -25,8 +25,9 @@ export const PAGINAS = {
     ['Tabelas', 'Armadilhas, encontros, itens mágicos, perigos e outras, conforme os livros ligados. Os botões com dado sorteiam.'],
   ]],
   grupo: ['Grupo', 'Os personagens dos jogadores.', [
-    ['Personagens', 'Cadastre o que você consulta na mesa, ou copie de uma ficha.'],
-    ['Fichas dos jogadores', 'Convide uma vez e a ficha de cada um chega aqui sempre que for salva.'],
+    ['Personagens', 'Um cartão por personagem, com a ficha do jogador e as suas notas. Sem ficha, você preenche os números.'],
+    ['Abrir ficha', 'Mostra a ficha inteira como no app do jogador, só para ler.'],
+    ['Convite dos jogadores', 'Convide uma vez e a ficha de cada um se atualiza aqui sempre que for salva.'],
   ]],
   mundo: ['Mundo', 'O que existe na campanha.', [
     ['Registros', 'NPCs, lugares, facções, missões e ganchos. Use “+ Registro” e as etiquetas para filtrar.'],
