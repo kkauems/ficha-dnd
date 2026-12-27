@@ -80,7 +80,7 @@ export const PAGINAS = {
   ]],
   ajuda: ['Ajuda', 'Como usar o app.', [
     ['Tour', 'Uma volta curta pelo app.'],
-    ['O que mudou', 'O que veio nas últimas atualizações e onde fica.'],
+    ['Histórico de versões', 'No fim da página: o que mudou no app desde o começo.'],
     ['Guia rápido e páginas', 'Abra as regras do jogo ou leia como usar cada página.'],
   ]],
 };
