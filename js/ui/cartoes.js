@@ -15,6 +15,7 @@ function comecaRecolhido(aba, titulo, sec) {
   if (aba === 'ficha') return Boolean(sec.querySelector('h2 small')) && /\d+\s*m$/.test(sec.querySelector('h2 small').textContent.trim()); // raça
   if (aba === 'mesa' && titulo === 'Condições') return !sec.querySelector('[aria-pressed="true"]');
   if (aba === 'diario' && (titulo === 'Sessões' || titulo === 'NPCs conhecidos')) return Number(sec.querySelector('h2 small')?.textContent) > 3;
+  if (aba === 'magias' && titulo === 'Etiquetas') return true;
   if (aba === 'ajustes' && titulo === 'Instalar no celular') return true;
   return false;
 }
@@ -34,7 +35,7 @@ function marcarCartoes(painel) {
 const SEM_TITULO_ANTES = {
   ficha: ['Identidade'], pericias: ['Percepção e proficiência', 'Outras proficiências e idiomas'],
   historia: ['Foto', 'Aliados e tesouros'], combate: ['Vida, defesa e movimento'],
-  mesa: ['Pontos de vida', 'Números da mesa', 'Descanso'], diario: ['Anotações gerais'],
+  mesa: ['Pontos de vida', 'Números da mesa', 'Descanso'], diario: ['Anotações gerais'], magias: ['Etiquetas'],
 };
 
 /** Reordena os cartões do painel pela ordem salva. Outros elementos ficam onde estão. */

@@ -1,6 +1,6 @@
-// Painel lateral da ficha no computador: o que se abre num cartão aparece ao lado,
-// um por vez, e o cartão fica como estava, marcado. No celular abre no próprio lugar.
-import { $, $$, esc } from '../nucleo/utilidades.js';
+// Painel lateral da ficha no computador: o detalhe de uma linha (js/nucleo/linha.js) aparece ao lado,
+// um por vez, e a linha fica marcada na lista. No celular abre no próprio lugar.
+import { $, $$ } from '../nucleo/utilidades.js';
 
 let atual = null; // data-chave do que está no painel
 let tela = null; // a configuração de quem desenhou
@@ -43,27 +43,24 @@ function descartar(d) {
   d.open = false;
 }
 
-/** O nome do que está aberto: o que a pessoa digitou ou o que a linha já mostra. */
-function nomeDe(d) {
-  const linha = d.closest('li') || d;
-  const digitado = $('input[data-campo$=".nome"], input[data-campo$=".titulo"]', linha)?.value?.trim();
-  return digitado || $(':scope > summary .diario-resumo, .hab-nome', linha)?.textContent.trim() || '';
-}
-
-/** Só o que estava recolhido vai para o painel; no lugar fica um botão. */
+/** Só o que estava recolhido vai para o painel, com o nome e o apoio da linha no alto; a linha fica marcada. */
 function levarDetalhe(lado, d) {
   const resumo = $(':scope > summary', d);
   const botao = document.createElement('button');
   botao.type = 'button';
-  botao.className = 'lateral-aqui';
+  botao.className = 'linha-aqui';
   botao.dataset.lateral = 'fechar';
   botao.setAttribute('aria-expanded', 'true');
   botao.innerHTML = resumo.innerHTML;
-  const nome = nomeDe(d);
-  const titulo = nome ? `<h2 data-sem-traducao>${esc(nome)}</h2>` : `<h2>${esc(resumo.textContent.trim())}</h2>`;
+  const nome = $('.linha-nome', resumo);
+  const apoio = $('.linha-apoio', resumo);
   const caixa = document.createElement('section');
   caixa.className = 'cartao';
-  caixa.innerHTML = `<div class="detalhe-alto">${titulo}<button type="button" class="fechar-x" data-lateral="fechar" aria-label="Fechar">${X}</button></div>`;
+  caixa.innerHTML = `
+    <div class="detalhe-alto">
+      <div><h2 ${nome.hasAttribute('data-sem-traducao') ? 'data-sem-traducao' : ''}>${nome.innerHTML}</h2>${apoio ? `<p class="dica">${apoio.innerHTML}</p>` : ''}</div>
+      <button type="button" class="fechar-x" data-lateral="fechar" aria-label="Fechar">${X}</button>
+    </div>`;
   d.before(botao);
   caixa.append(d);
   lado.append(caixa);
@@ -126,8 +123,10 @@ document.addEventListener('toggle', (ev) => {
   if (d.open && d.closest('#painel')) {
     for (const x of $$('#lateral details[data-chave]').filter((y) => y.matches(tela.seletor))) descartar(x);
     atual = d.dataset.chave;
+    // Item recém-adicionado: o foco já está no campo do nome e vai com ele; senão, começa pelo X.
+    const campo = d.contains(document.activeElement) && document.activeElement.dataset.campo;
     tela.redesenhar();
-    $('#lateral .fechar-x')?.focus({ preventScroll: true });
+    ((campo && $(`#lateral [data-campo="${campo}"]`)) || $('#lateral .fechar-x'))?.focus({ preventScroll: true });
   } else if (!d.open && d.dataset.chave === atual && d.closest('#lateral')) fechar();
 }, true);
 

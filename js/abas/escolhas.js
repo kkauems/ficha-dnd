@@ -10,7 +10,9 @@ import { $, esc } from '../nucleo/utilidades.js';
 import { escolha, abrirEscolha, itemEscolha, desenharEscolha, registrarLista } from '../nucleo/janela-escolha.js';
 import { filtrarFontes, mostrarCartao } from '../nucleo/fontes.js';
 import { grupoTrocado } from '../nucleo/opcionais.js';
-import { usosHab } from './habilidades-usos.js';
+import { linha, juntar, leitura, fimDetalhe, linkExcluir } from '../nucleo/linha.js';
+import { excluirComDesfazer } from '../ui/desfazer.js';
+import { usosHab, usoNaLinha } from './habilidades-usos.js';
 
 /** Grupos de escolha que valem para uma classe da ficha agora. */
 export function gruposDaClasse(c) {
@@ -43,6 +45,19 @@ export function bloqueioOpcao(x, c) {
   return '';
 }
 
+function linhaOpcao(g, x, uid, aviso) {
+  const uso = x.usos ? usoNaLinha(`presente|${x.id}`, x.nome, '') : { apoio: '', acao: '' };
+  return linha({
+    chave: `opcao-${g.id}-${x.id}`, nome: esc(x.nome), apoio: juntar(aviso ? `<span class="aviso-lista">${esc(aviso)}</span>` : '', uso.apoio, x.custo ? `${x.custo} PF` : '', esc(x.efeito)), acoes: uso.acao,
+    corpo: `
+      ${aviso ? `<p class="aviso-lista">${esc(aviso)}</p>` : ''}
+      ${leitura(x.efeito)}
+      ${x.custo ? `<p>${x.custo === 1 ? 'Custa 1 ponto de feitiçaria.' : `Custa ${x.custo} pontos de feitiçaria.`}</p>` : ''}
+      ${x.usos ? usosHab(`presente|${x.id}`, x.nome, '', g.nome, '') : ''}
+      ${fimDetalhe('', linkExcluir(`data-acao="tirar-opcao" data-g="${g.id}" data-classe="${uid}" data-id="${x.id}"`, 'Excluir escolha'))}`,
+  });
+}
+
 export function blocoEscolhas(grupos, c) {
   if (!grupos.length) return '';
   return grupos.map((g) => {
@@ -52,19 +67,14 @@ export function blocoEscolhas(grupos, c) {
     const itens = atuais.map((id) => g.itens.find((x) => x.id === id)).filter(Boolean);
     const invalidos = itens.filter((x) => bloqueioOpcao(x, c));
     const falta = qtd - itens.length;
+    const rotulo = g.opcional ? 'Escolher característica opcional' : (g.botao || `Escolher: ${g.nome}`).replace(/^\+ /, '');
     return `
       <div class="escolhas" data-g="${g.id}">
-        <h3>${esc(g.nome)} <small class="${falta < 0 ? 'excesso' : ''}">${g.opcional ? esc(g.fonte) : `${itens.length}/${qtd}`}</small></h3>
+        <div class="sub-titulo"><h3>${esc(g.nome)} <small class="${falta < 0 ? 'excesso' : ''}">${g.opcional ? esc(g.fonte) : `${itens.length}/${qtd}`}</small></h3>
+          ${falta > 0 ? `<button type="button" class="link" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}" aria-label="${esc(rotulo)}">+ Escolher</button>` : ''}</div>
         ${g.opcional && !itens.length ? '<p class="dica">Regras a mais ou no lugar das originais. Combine com o mestre antes de usar.</p>' : ''}
-        <ul class="lista-escolhas">${itens.map((x) => `
-          <li>
-            <div><b>${esc(x.nome)}</b><small>${esc(x.efeito)}${x.custo ? ` · ${x.custo} PF` : ''}</small>
-              ${invalidos.includes(x) ? `<small class="aviso-lista">${esc(bloqueioOpcao(x, c))}</small>` : ''}
-              ${x.usos ? usosHab(`presente|${x.id}`, x.nome, '', g.nome, '') : ''}</div>
-            <button class="icone perigo" data-acao="tirar-opcao" data-g="${g.id}" data-classe="${uid}" data-id="${x.id}" aria-label="Remover ${esc(x.nome)}">✕</button>
-          </li>`).join('')}</ul>
-        ${falta > 0 ? `<button class="botao largo" data-acao="abrir-opcoes" data-g="${g.id}" data-classe="${uid}">${g.opcional ? '+ Característica opcional' : g.botao || `+ Escolher ${falta === 1 ? '' : `(faltam ${falta})`}`}</button>` : ''}
         ${falta < 0 ? `<p class="dica">Você tem ${-falta} a mais do que o nível permite.</p>` : ''}
+        ${itens.length ? `<ul class="lista">${itens.map((x) => linhaOpcao(g, x, uid, invalidos.includes(x) ? bloqueioOpcao(x, c) : '')).join('')}</ul>` : ''}
       </div>`;
   }).join('');
 }
@@ -78,14 +88,15 @@ export function textoEscolhas(grupos, c) {
 }
 
 registrar('tirar-opcao', (alvo) => {
-  const c = classePorUid(alvo.dataset.classe);
-  const dono = c ? c.escolhas : ficha.escolhasRaca;
-  const lista = dono?.[alvo.dataset.g];
-  if (!lista) return;
-  dono[alvo.dataset.g] = lista.filter((x) => x !== alvo.dataset.id);
-  if (grupoPorId(alvo.dataset.g)?.geral) ficha.recursos = ficha.recursos.filter((r) => r.hab !== `presente|${alvo.dataset.id}`);
-  salvarAgora(ficha);
-  desenhar();
+  const { g, id, classe } = alvo.dataset;
+  const nome = grupoPorId(g)?.itens.find((x) => x.id === id)?.nome || 'Opção';
+  excluirComDesfazer(alvo, `${nome}: escolha excluída`, () => {
+    const c = classePorUid(classe);
+    const dono = c ? c.escolhas : ficha.escolhasRaca;
+    if (!dono?.[g]) return;
+    dono[g] = dono[g].filter((x) => x !== id);
+    if (grupoPorId(g)?.geral) ficha.recursos = ficha.recursos.filter((r) => r.hab !== `presente|${id}`);
+  });
 });
 
 // ---------- janela de escolher opção ----------

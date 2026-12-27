@@ -1,63 +1,20 @@
-// Lista de magias da aba Magias: cada magia, níveis recolhidos, cartão por classe e a ordem manual.
+// Lista de magias da aba Magias (cada linha em linha-magia.js): níveis recolhidos, cartão por classe e a ordem manual.
 import { ic } from '../icones.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
-import { setasDeOrdem } from '../nucleo/botoes.js';
-import { classePorUid, nomeClasse } from '../nucleo/calculos.js';
-import { campo, texto, selecao, organizando } from '../nucleo/campos.js';
-import { filtroEtiqueta, limparFiltroEtiqueta, etiquetaPorId, chipEtiqueta } from './etiquetas.js';
-import { linkMagia } from './seletor.js';
-
-const NIVEIS_MAGIA = [['0', 'Truque'], ...Array.from({ length: 9 }, (_, i) => [String(i + 1), `${i + 1}º nível`])];
+import { classePorUid } from '../nucleo/calculos.js';
+import { organizando } from '../nucleo/campos.js';
+import { tituloGrupo, vazio } from '../nucleo/linha.js';
+import { filtroEtiqueta, limparFiltroEtiqueta } from './etiquetas.js';
+import { linhaMagia, linhaDeOrdem } from './linha-magia.js';
 
 // Classes de magias conhecidas: tudo o que sabem está sempre pronto, sem preparo.
 export const CLASSES_SEM_PREPARO = new Set(['bruxo', 'feiticeiro', 'bardo', 'patrulheiro']);
 export const classeSemPreparo = (m) => CLASSES_SEM_PREPARO.has(classePorUid(m.classeUid)?.classe);
 /** Pronta para usar na mesa: truque, preparada, de classe sem preparo ou sem classe ligada. */
 export const magiaPronta = (m) => Number(m.nivel) === 0 || m.preparada || classeSemPreparo(m) || !classePorUid(m.classeUid);
-
-function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
-  const opcoesClasse = [
-    ...ficha.classes.filter((c) => c.conj !== 'nenhuma' || c.uid === m.classeUid)
-      .map((c) => [c.uid, nomeClasse(c)]),
-    ['', 'Sem classe'],
-  ];
-  const etiquetas = (m.tags || []).map(etiquetaPorId).filter(Boolean);
-  const controles = modoOrganizar ? `
-      <div class="controles-ordem">
-        ${setasDeOrdem([`data-acao="mover-magia" data-i="${i}" data-dir="-1"`, 'Subir', primeiro], [`data-acao="mover-magia" data-i="${i}" data-dir="1"`, 'Descer', ultimo])}
-        <button class="icone ${m.oculta ? 'ativo' : ''}" data-acao="ocultar-magia" data-i="${i}" aria-label="${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}" aria-pressed="${m.oculta}">${ic(m.oculta ? 'olho-fechado' : 'olho')}</button>
-      </div>` : '';
-  const seletorEtiquetas = ficha.etiquetas.map((e) => chipEtiqueta(e,
-    `data-acao="etiqueta-magia" data-i="${i}" data-tag="${e.id}" aria-pressed="${(m.tags || []).includes(e.id)}"`)).join('');
-
-  return `
-    <li class="magia ${m.oculta ? 'oculta' : ''}">
-      <div class="magia-topo">
-        ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
-        ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">${ic('livro')}</button>` : ''}
-        ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="marcador prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
-        ${controles}
-      </div>
-      ${etiquetas.length ? `<div class="tags">${etiquetas.map((e) => chipEtiqueta(e)).join('')}</div>` : ''}
-      <details data-chave="magia-${m.uid}">
-        <summary>Detalhes</summary>
-        <div class="grade-2">
-          ${selecao(`magia.lista.${i}.nivel`, NIVEIS_MAGIA, { rotulo: 'Nível', rerender: true })}
-          ${selecao(`magia.lista.${i}.classeUid`, opcoesClasse, { rotulo: 'Classe', rerender: true })}
-        </div>
-        <div class="campo"><span>Etiquetas</span><div class="tags seletor">${seletorEtiquetas || '<small class="dica">Crie etiquetas no fim da página.</small>'}</div></div>
-        ${texto(`magia.lista.${i}.notas`, 'Notas (alcance, duração, efeito)', 3)}
-        ${m.nome ? `<p class="dica abaixo"><a href="${esc(linkMagia(m.nome, m.nomeEn))}" target="_blank" rel="noopener">Ver descrição de ${esc(m.nome)} ↗</a></p>` : ''}
-        <div class="botoes-detalhe">
-          <button class="botao" data-acao="ocultar-magia" data-i="${i}">${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}</button>
-          <button class="botao perigo" data-acao="remover" data-lista="magia.lista" data-i="${i}">Remover</button>
-        </div>
-      </details>
-    </li>`;
-}
 
 // Níveis recolhidos na aba Magias: só muda a tela, a magia continua pronta na Mesa.
 const CHAVE_RECOLHIDOS = 'ficha-dnd:recolhidos';
@@ -81,39 +38,29 @@ export function listaMagias(itens, modoOrganizar, chave = '') {
     const doNivel = filtrados.filter(({ m }) => Number(m.nivel) === nivel);
     const kRec = chaveRecolhido(chave, nivel);
     const recolhido = !modoOrganizar && recolhidos.has(kRec);
-    const visiveis = recolhido ? [] : doNivel.filter(({ m }) => modoOrganizar || !m.oculta);
-    const contagem = String(doNivel.length);
-    const cab = `
-      <li class="subtitulo">
-        <span>${nivel === 0 ? 'Truques' : `${nivel}º nível`}</span>
-        <small>${contagem}</small>
-        ${modoOrganizar ? '' : `<button class="link" data-acao="recolher-nivel" data-k="${esc(kRec)}"
-          aria-label="${recolhido ? 'Mostrar' : 'Recolher'} magias deste nível" aria-expanded="${!recolhido}">
-          ${recolhido ? 'Mostrar' : 'Recolher'}</button>`}
-      </li>`;
-    return cab + visiveis.map(({ m, i }, k) =>
-      itemMagia(m, i, modoOrganizar, k === 0, k === visiveis.length - 1)).join('');
+    const visiveis = recolhido ? [] : doNivel.filter(({ m }) => !m.oculta);
+    const nome = nivel === 0 ? 'Truques' : `${nivel}º nível`;
+    if (modoOrganizar) return `<li class="grupo"><h3>${nome}</h3></li>${doNivel.map(({ m, i }, k) => linhaDeOrdem(m, i, k === 0, k === doNivel.length - 1)).join('')}`;
+    return tituloGrupo(`data-acao="recolher-nivel" data-k="${esc(kRec)}"`, nome, doNivel.length, !recolhido)
+      + visiveis.map(({ m, i }) => linhaMagia(m, i, { sempreProntas: classeSemPreparo(m) })).join('');
   }).join('');
 }
 
-export function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, botaoAdicionar }) {
+/** `adicionar`: o "+ Adicionar" do título; `botaoVazio`: o botão de quando não há magia nenhuma. */
+export function cartaoMagias({ chave, titulo, subtitulo = '', topo = '', itens, adicionar, botaoVazio }) {
   const modo = organizando.has(chave);
   const ocultas = itens.filter(({ m }) => m.oculta).length;
   const lista = listaMagias(itens, modo, chave);
-  const vazio = itens.length
-    ? (filtroEtiqueta ? '<li class="vazio">Nenhuma magia com esta etiqueta.</li>' : '<li class="vazio">Todas as magias estão ocultas.</li>')
-    : '<li class="vazio">Nenhuma magia ainda.</li>';
+  const semNada = itens.length ? vazio('Nenhuma magia com esta etiqueta.') : vazio('Nenhuma magia ainda.', botaoVazio);
   return `
     <section class="cartao">
-      <h2>${titulo} <small>${subtitulo}</small></h2>
+      <h2>${titulo} ${subtitulo ? `<small>${subtitulo}</small>` : ''}${adicionar}</h2>
       ${topo}
-      <div class="barra-lista">
-        <span class="dica">${ocultas && !modo ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">mostrar</button>` : ''}</span>
-        ${itens.length ? `<button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>` : ''}
-      </div>
-      ${modo ? `<p class="dica">Use ↑ ↓ para mudar a ordem dentro do nível e ${ic('olho')} para ocultar ou mostrar.</p>` : ''}
-      <ul class="lista-magias">${lista || vazio}</ul>
-      ${botaoAdicionar}
+      ${itens.length ? `<div class="barra-lista">
+        <span class="dica">${modo ? `Use ↑ ↓ para mudar a ordem no nível e ${ic('olho')} para ocultar.` : ocultas ? `${ocultas} oculta${ocultas > 1 ? 's' : ''} · <button class="link" data-acao="mostrar-ocultas">Mostrar</button>` : ''}</span>
+        <button class="link" data-acao="organizar" data-chave="${chave}">${modo ? 'Concluir' : 'Organizar'}</button>
+      </div>` : ''}
+      ${lista ? `<ul class="lista">${lista}</ul>` : semNada}
     </section>`;
 }
 

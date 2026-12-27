@@ -3,6 +3,7 @@ import { novoUid } from '../regras.js';
 import { ficha } from '../nucleo/estado.js';
 import { $$, esc } from '../nucleo/utilidades.js';
 import { campo, selecao, texto } from '../nucleo/campos.js';
+import { linha, juntar, maisCampos, fimDetalhe, excluirDaLista, adicionar, vazio, botaoVazio } from '../nucleo/linha.js';
 import { registrarNovoItem } from '../ui/listas.js';
 import { cartaoTempoLivre, cartaoTreinamento } from './tempo-livre.js';
 import { cartaoLinks } from './diario-links.js';
@@ -22,49 +23,38 @@ export function dataCurta(iso) {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
 }
 
+const digitado = (t) => (t ? `<span data-sem-traducao>${esc(t)}</span>` : '');
+let buscaNPC = ''; // o filtro continua ligado quando a tela é redesenhada
+
 export function abaDiario() {
   const d = ficha.diario;
+  if (d.npcs.length <= 5) buscaNPC = '';
 
   // Sessões: a mais recente primeiro.
-  const sessoes = d.sessoes.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => `
-    <li class="diario-item">
-      <details data-chave="sessao-${s.uid}">
-        <summary>
-          <b>Sessão ${i + 1}</b>${s.data ? ` <small>${dataCurta(s.data)}</small>` : ''}
-          <span class="diario-resumo">${esc(s.titulo.trim() || (s.resumo.trim() ? s.resumo.trim().slice(0, 60) : 'Sem título'))}</span>
-        </summary>
-        <div class="diario-corpo">
-          <div class="grade-2">
-            ${campo(`diario.sessoes.${i}.titulo`, { rotulo: 'Título', placeholder: 'Ex.: A emboscada na estrada', classe: 'largo', rerender: true })}
-            ${campo(`diario.sessoes.${i}.data`, { rotulo: 'Data', tipo: 'date', rerender: true })}
-          </div>
-          ${texto(`diario.sessoes.${i}.resumo`, 'O que aconteceu', 6)}
-          ${texto(`diario.sessoes.${i}.loot`, 'Tesouros, XP e itens ganhos', 2)}
-          <button class="link perigo" data-acao="remover" data-lista="diario.sessoes" data-i="${i}">Excluir sessão</button>
-        </div>
-      </details>
-    </li>`).join('');
+  const sessoes = d.sessoes.map((s, i) => ({ s, i })).reverse().map(({ s, i }) => linha({
+    chave: `sessao-${s.uid}`, nome: esc(s.titulo.trim() || `Sessão ${i + 1}`), digitado: Boolean(s.titulo.trim()),
+    apoio: juntar(s.titulo.trim() ? `Sessão ${i + 1}` : '', dataCurta(s.data), digitado(s.resumo.trim().slice(0, 80))),
+    corpo: `
+      <div class="grade-2">
+        ${campo(`diario.sessoes.${i}.titulo`, { rotulo: 'Título', placeholder: 'Ex.: A emboscada na estrada', classe: 'largo', rerender: true })}
+        ${campo(`diario.sessoes.${i}.data`, { rotulo: 'Data', tipo: 'date', rerender: true })}
+      </div>
+      ${texto(`diario.sessoes.${i}.resumo`, 'O que aconteceu', 6)}
+      ${texto(`diario.sessoes.${i}.loot`, 'Tesouros, XP e itens ganhos', 2)}
+      ${fimDetalhe('', excluirDaLista('diario.sessoes', i, 'Excluir sessão'))}`,
+  })).join('');
 
   // Missões: abertas no topo, concluídas recolhidas embaixo.
-  const missao = (m, i) => `
-    <li class="diario-item${m.feita ? ' feita' : ''}">
-      <label class="marcador diario-check" title="${m.feita ? 'Reabrir missão' : 'Marcar como concluída'}">
-        <input type="checkbox" data-campo="diario.missoes.${i}.feita" data-tipo="bool" data-rerender ${m.feita ? 'checked' : ''}>
-        <span class="so-leitor">Concluída</span>
-      </label>
-      <details data-chave="missao-${m.uid}">
-        <summary>
-          <span class="diario-resumo">${esc(m.titulo.trim() || 'Missão sem nome')}</span>
-          ${m.quem.trim() ? `<small>${esc(m.quem.trim())}</small>` : ''}
-        </summary>
-        <div class="diario-corpo">
-          ${campo(`diario.missoes.${i}.titulo`, { rotulo: 'Missão', placeholder: 'Ex.: Resgatar o ferreiro', rerender: true })}
-          ${campo(`diario.missoes.${i}.quem`, { rotulo: 'Quem pediu / recompensa', placeholder: 'Ex.: Prefeita Lia, 50 po', rerender: true })}
-          ${texto(`diario.missoes.${i}.notas`, 'Pistas e próximos passos', 3)}
-          <button class="link perigo" data-acao="remover" data-lista="diario.missoes" data-i="${i}">Excluir missão</button>
-        </div>
-      </details>
-    </li>`;
+  const missao = (m, i) => linha({
+    chave: `missao-${m.uid}`, classe: m.feita ? 'feita' : '', nome: esc(m.titulo.trim() || 'Missão sem nome'), digitado: Boolean(m.titulo.trim()),
+    apoio: digitado(m.quem.trim() || m.notas.trim().slice(0, 80)),
+    acoes: `<label class="marcador prep"><input type="checkbox" data-campo="diario.missoes.${i}.feita" data-tipo="bool" data-rerender aria-label="Missão concluída: ${esc(m.titulo.trim() || 'sem nome')}" ${m.feita ? 'checked' : ''}><small>Feita</small></label>`,
+    corpo: `
+      ${campo(`diario.missoes.${i}.titulo`, { rotulo: 'Missão', placeholder: 'Ex.: Resgatar o ferreiro', rerender: true })}
+      ${campo(`diario.missoes.${i}.quem`, { rotulo: 'Quem pediu / recompensa', placeholder: 'Ex.: Prefeita Lia, 50 po', rerender: true })}
+      ${texto(`diario.missoes.${i}.notas`, 'Pistas e próximos passos', 3)}
+      ${fimDetalhe('', excluirDaLista('diario.missoes', i, 'Excluir missão'))}`,
+  });
   const abertas = d.missoes.map((m, i) => (m.feita ? '' : missao(m, i))).join('');
   const feitas = d.missoes.map((m, i) => (m.feita ? missao(m, i) : '')).join('');
   const nFeitas = d.missoes.filter((m) => m.feita).length;
@@ -72,15 +62,13 @@ export function abaDiario() {
   // NPCs em ordem alfabética, com busca.
   const npcs = d.npcs.map((n, i) => ({ n, i }))
     .sort((a, b) => a.n.nome.localeCompare(b.n.nome, 'pt-BR'))
-    .map(({ n, i }) => `
-    <li class="diario-item npc" data-busca="${esc(`${n.nome} ${n.papel} ${n.local} ${n.notas}`.toLowerCase())}">
-      <details data-chave="npc-${n.uid}">
-        <summary>
-          <span class="diario-resumo">${esc(n.nome.trim() || 'Sem nome')}</span>
-          ${n.papel.trim() ? `<small>${esc(n.papel.trim())}</small>` : ''}
-          ${n.atitude ? `<span class="selo ponto atitude ${n.atitude}">${esc(ATITUDES.find(([v]) => v === n.atitude)?.[1] || '')}</span>` : ''}
-        </summary>
-        <div class="diario-corpo">
+    .map(({ n, i }) => {
+      const busca = `${n.nome} ${n.papel} ${n.local} ${n.notas}`.toLowerCase();
+      return linha({
+        chave: `npc-${n.uid}`, classe: 'npc', atributos: `data-busca="${esc(busca)}" ${buscaNPC && !busca.includes(buscaNPC) ? 'hidden' : ''}`,
+        nome: esc(n.nome.trim() || 'NPC sem nome'), digitado: Boolean(n.nome.trim()),
+        apoio: juntar(n.atitude ? `<span class="selo ponto atitude ${n.atitude}">${esc(ATITUDES.find(([v]) => v === n.atitude)?.[1] || '')}</span>` : '', digitado(n.papel.trim()), digitado(n.local.trim())),
+        corpo: `
           <div class="grade-2">
             ${campo(`diario.npcs.${i}.nome`, { rotulo: 'Nome', classe: 'largo', rerender: true })}
             ${selecao(`diario.npcs.${i}.atitude`, ATITUDES, { rotulo: 'Atitude', rerender: true })}
@@ -90,10 +78,10 @@ export function abaDiario() {
             ${campo(`diario.npcs.${i}.local`, { rotulo: 'Onde encontrar', placeholder: 'Ex.: Vila Pedra-Funda', rerender: true })}
           </div>
           ${texto(`diario.npcs.${i}.notas`, 'O que sabemos', 3)}
-          <button class="link perigo" data-acao="remover" data-lista="diario.npcs" data-i="${i}">Excluir NPC</button>
-        </div>
-      </details>
-    </li>`).join('');
+          ${fimDetalhe('', excluirDaLista('diario.npcs', i, 'Excluir NPC'))}`,
+      });
+    }).join('');
+  const novo = (lista) => `data-acao="adicionar" data-lista="diario.${lista}"`;
 
   return `
     <section class="cartao">
@@ -109,29 +97,26 @@ export function abaDiario() {
     </section>
     ${cartaoLinks()}
     <section class="cartao">
-      <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small></h2>
-      <ul class="diario-lista">${abertas || '<li class="vazio">Nenhuma missão aberta.</li>'}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="diario.missoes">+ Nova missão</button>
-      ${nFeitas ? `<details class="diario-feitas" data-chave="missoes-feitas"><summary>Concluídas (${nFeitas})</summary><ul class="diario-lista">${feitas}</ul></details>` : ''}
+      <h2>Missões abertas <small>${d.missoes.length - nFeitas}</small>${adicionar(novo('missoes'), 'missão')}</h2>
+      ${abertas ? `<ul class="lista">${abertas}</ul>` : vazio('Nenhuma missão aberta.', botaoVazio(novo('missoes'), 'Adicionar missão'))}
+      ${nFeitas ? `<div class="depois-da-lista">${maisCampos('missoes-feitas', `Concluídas (${nFeitas})`, `<ul class="lista">${feitas}</ul>`)}</div>` : ''}
     </section>
     <section class="cartao">
-      <h2>Sessões <small>${d.sessoes.length}</small></h2>
-      <button class="botao largo destaque" data-acao="adicionar" data-lista="diario.sessoes">+ Nova sessão</button>
-      <ul class="diario-lista">${sessoes || '<li class="vazio">Nenhuma sessão anotada.</li>'}</ul>
+      <h2>Sessões <small>${d.sessoes.length}</small>${adicionar(novo('sessoes'), 'sessão')}</h2>
+      ${sessoes ? `<ul class="lista">${sessoes}</ul>` : vazio('Nenhuma sessão anotada.', botaoVazio(novo('sessoes'), 'Adicionar sessão'))}
     </section>
     <section class="cartao">
-      <h2>NPCs conhecidos <small>${d.npcs.length}</small></h2>
-      ${d.npcs.length > 5 ? '<input type="search" id="busca-npc" class="busca" placeholder="Buscar NPC por nome, lugar ou nota" autocomplete="off">' : ''}
-      <ul class="diario-lista" id="lista-npcs">${npcs || '<li class="vazio">Ninguém anotado ainda.</li>'}</ul>
-      <button class="botao largo" data-acao="adicionar" data-lista="diario.npcs">+ Novo NPC</button>
+      <h2>NPCs conhecidos <small>${d.npcs.length}</small>${adicionar(novo('npcs'), 'NPC')}</h2>
+      ${d.npcs.length > 5 ? `<input type="search" id="busca-npc" class="busca" value="${esc(buscaNPC)}" placeholder="Buscar NPC por nome, lugar ou nota" autocomplete="off">` : ''}
+      ${npcs ? `<ul class="lista" id="lista-npcs">${npcs}</ul>` : vazio('Ninguém anotado ainda.', botaoVazio(novo('npcs'), 'Adicionar NPC'))}
     </section>
     ${cartaoTempoLivre()}
     ${cartaoTreinamento()}`;
 }
 
 function filtrarNPCs(termo) {
-  const t = termo.trim().toLowerCase();
-  for (const li of $$('#lista-npcs .npc')) li.hidden = Boolean(t) && !li.dataset.busca.includes(t);
+  buscaNPC = termo.trim().toLowerCase();
+  for (const li of $$('#lista-npcs .npc')) li.hidden = Boolean(buscaNPC) && !li.dataset.busca.includes(buscaNPC);
 }
 
 document.addEventListener('input', (ev) => {

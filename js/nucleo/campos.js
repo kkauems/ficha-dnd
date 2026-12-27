@@ -63,13 +63,14 @@ export function marcador(caminho, rotulo) {
 /**
  * Lista que pode mudar de ordem: mostra "Organizar" e, nesse modo, troca a lista pela
  * versão compacta (só o nome, com ↑ ↓). A ordem é a mesma em todo o app e no PDF.
+ * `resumo`: o que se diz da lista inteira (peso, sintonia), na mesma linha do "Organizar".
  */
-export function ordenavel(lista, html) {
+export function ordenavel(lista, html, resumo = '') {
   const itens = lerCaminho(ficha, lista) || [];
-  if (itens.length < 2) { organizando.delete(lista); return html; }
+  if (itens.length < 2) { organizando.delete(lista); return (resumo ? `<div class="barra-lista"><span class="dica">${resumo}</span></div>` : '') + html; }
   const modo = organizando.has(lista);
   const nome = (x) => x.nome || x.titulo || x.url || 'Sem nome';
-  const barra = `<div class="barra-lista"><span class="dica">${modo ? 'Use ↑ ↓ para mudar a ordem.' : ''}</span><button class="link" data-acao="organizar" data-chave="${esc(lista)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
+  const barra = `<div class="barra-lista"><span class="dica">${modo ? 'Use ↑ ↓ para mudar a ordem.' : resumo}</span><button class="link" data-acao="organizar" data-chave="${esc(lista)}">${modo ? 'Concluir' : 'Organizar'}</button></div>`;
   if (!modo) return barra + html;
   return `${barra}<ul class="lista-ordem">${itens.map((x, i) => `
     <li><span>${esc(nome(x))}</span>

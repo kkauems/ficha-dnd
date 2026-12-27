@@ -16,10 +16,7 @@
 .estat b { font-size: var(--t-numero-m); font-variant-numeric: lining-nums tabular-nums; min-height: 40px; display: flex; align-items: center; }
 .estat small { font-size: var(--t-legenda); color: var(--suave); }
 
-.lista-ataques, .lista-magias, .lista-itens { display: flex; flex-direction: column; gap: 10px; }
-.ataque, .magia { background: var(--cartao-2); border-radius: var(--r-l); padding: 10px; }
-.ataque-topo { display: flex; gap: 8px; align-items: center; }
-.ataque-topo input:not([type="checkbox"]) { flex: 1; font-weight: 600; }
+.lista-magias { display: flex; flex-direction: column; gap: 10px; }
 .resumo-ataque { display: flex; gap: 16px; padding: 8px 2px 0; color: var(--suave); font-size: var(--t-corpo-p); flex-wrap: wrap; }
 .resumo-ataque b { color: var(--texto); font-size: var(--t-sub); }
 
@@ -46,10 +43,6 @@
 .moeda { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .moeda small { font-size: var(--t-legenda); font-weight: 700; color: var(--suave); }
 .moeda input { text-align: center; padding: 6px 2px; }
-.item { display: grid; grid-template-columns: 1fr 58px 64px 44px; gap: 6px; align-items: end; }
-.item .mini { display: flex; flex-direction: column; gap: 2px; }
-.item .mini small { font-size: var(--t-micro); color: var(--suave); text-align: center; }
-.item .mini input { text-align: center; padding: 6px 2px; }
 .alerta { color: var(--perigo); font-weight: 700; }
 
 /* ---------- navegação inferior ---------- */
@@ -75,7 +68,6 @@
   .atributos { grid-template-columns: repeat(6, 1fr); }
 }
 
-.magia details .campo + .campo { margin-top: 10px; }
 
 /* ---------- classes ---------- */
 
@@ -94,7 +86,6 @@ h3 { margin: 14px 0 6px; font-size: var(--t-apoio); color: var(--suave); font-we
 .lista-dv input { text-align: center; }
 .lista-dv small { color: var(--suave); }
 .dica.fora { margin: 0 4px; }
-.magia .grade-2 { margin-bottom: 10px; }
 
 /* ---------- números personalizáveis ---------- */
 
@@ -141,17 +132,11 @@ dialog.folha .botoes > * { flex: 1; }
 .barra-lista { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-top: 6px; }
 .barra-lista .dica { margin: 0; }
 .controles-ordem { display: flex; gap: 4px; }
-.magia.oculta { opacity: 0.5; }
-.botoes-detalhe { display: flex; gap: 8px; margin-top: 10px; }
-.botoes-detalhe .botao { flex: 1; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tags.filtro { margin: 0 2px; }
 .tags.seletor { margin-top: 2px; }
 
-.lista-etiquetas { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-.linha-etiqueta { display: grid; grid-template-columns: 48px 1fr 44px; gap: 8px; align-items: center; }
-.linha-etiqueta input[type="color"] { width: 48px; height: 44px; padding: 2px; border: 1px solid var(--borda); border-radius: var(--r-m); background: var(--fundo); }
 
 .desc-ataque {
   margin: 8px 2px 0; padding-left: 10px;
@@ -159,10 +144,7 @@ dialog.folha .botoes > * { flex: 1; }
   color: var(--texto); font-size: var(--t-corpo-p);
   white-space: pre-line;
 }
-.magia .grade-2 { align-items: end; }
 
 /* nome da magia alinhado à esquerda; "Prep." e controles à direita */
-.magia-topo { display: flex; align-items: center; gap: 8px; }
-.magia-topo > input { flex: 1; min-width: 0; font-weight: 600; }
 .lista-magias .subtitulo { gap: 8px; }
 .lista-magias .subtitulo span { flex: 1; }

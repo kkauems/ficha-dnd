@@ -216,7 +216,7 @@ h3, .subtitulo, .pers-secao, .m-sessao h3, .bs-grupo h3, #rolagem h3, #nivel h3,
 .icone { border-radius: var(--r-m); }
 input[type="text"], input[type="number"], input:not([type]), select, textarea,
 input[type="date"], input[type="time"], input[type="url"], input[type="search"] { border-radius: var(--r-m); }
-.ataque, .magia, .classe, .sel-item, .link-ajuda, .personagem, .diario-item, .comp, .efeito, .bs-item { border-radius: var(--r-l); }
+.classe, .sel-item, .personagem, .efeito, .bs-item { border-radius: var(--r-l); }
 
 /* Janelas que sobem de baixo: cantos maiores, sombra própria, alça para arrastar com os olhos. */
 dialog.folha { border-radius: var(--r-folha) var(--r-folha) 0 0; box-shadow: var(--sombra-folha); }
@@ -268,7 +268,6 @@ dialog.folha input[type="checkbox"] { flex: none; }
 .dado::after, .pip::after { content: ""; position: absolute; inset: -6px; }
 .dado-atr::after { inset: -9px -7px; }
 .carac details a { display: inline-block; padding: 10px 0; }
-.item-desc summary { padding: 10px 0; }
 
 /* Título que recolhe o cartão: a faixa tocável tem 40 px, sem mudar o espaço visível. */
 section.recolhivel > h2 { padding-top: 8px; padding-bottom: 8px; margin-top: -8px; margin-bottom: 2px; }

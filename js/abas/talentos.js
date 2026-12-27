@@ -6,7 +6,11 @@ import { LIVROS, filtrarFontes, livroLigado } from '../nucleo/fontes.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { toast } from '../interface.js';
-import { usosHab } from './habilidades-usos.js';
+import { texto } from '../nucleo/campos.js';
+import { segmentado } from '../nucleo/botoes.js';
+import { linha, juntar, leitura, fimDetalhe, linkExcluir, adicionar, vazio, botaoVazio } from '../nucleo/linha.js';
+import { excluirComDesfazer } from '../ui/desfazer.js';
+import { usosHab, usoNaLinha } from './habilidades-usos.js';
 import {
   TALENTOS, talentoPorId, bloqueioTalento, adicionarTalento, definirAtrTalento, definirPericiaTalento, removerTalento,
 } from '../nucleo/talentos.js';
@@ -15,11 +19,11 @@ import { get } from '../nucleo/calculos.js';
 const nomeAtr = (id) => (ATRIBUTOS.find((a) => a.id === id)?.sigla || id).toUpperCase();
 const nomePericia = (id) => PERICIAS.find((p) => p.id === id)?.nome || id;
 
+/** Até quatro opções, o trilho; mais do que isso, etiquetas que quebram a linha. */
 function opcoes(acao, uid, ids, atual, nome) {
-  return `
-    <div class="tags talento-opcoes" role="group" aria-label="${esc(nome)}">
-      ${ids.map((id) => `<button type="button" class="botao ${atual === id ? 'destaque' : ''}" data-acao="${acao}" data-uid="${uid}" data-id="${id}" aria-pressed="${atual === id}">${atual === id ? '✓ ' : ''}${esc(acao === 'talento-atr' ? `+1 ${nomeAtr(id)}` : nomePericia(id))}</button>`).join('')}
-    </div>`;
+  const itens = ids.map((id) => [`data-acao="${acao}" data-uid="${uid}" data-id="${id}"`, esc(acao === 'talento-atr' ? `+1 ${nomeAtr(id)}` : nomePericia(id)), atual === id]);
+  return `<div class="campo"><span>${nome}</span>${ids.length <= 4 ? segmentado(nome, itens)
+    : `<div class="tags seletor" role="group" aria-label="${esc(nome)}">${itens.map(([at, texto, sim]) => `<button type="button" class="tag todas" ${at} aria-pressed="${sim}">${texto}</button>`).join('')}</div>`}</div>`;
 }
 
 /** "Livro do Jogador, Guia de Xanathar e Caldeirão de Tasha": os livros ligados que têm talentos. */
@@ -32,25 +36,25 @@ export function cartaoTalentos() {
   const itens = ficha.talentos.map((x, i) => {
     const t = talentoPorId(x.id);
     if (!t) return '';
-    return `
-      <li class="magia hab">
-        <div class="magia-topo">
-          <b>${esc(t.nome)}</b>
-          <button class="icone perigo" data-acao="talento-remover" data-uid="${x.uid}" aria-label="Remover ${esc(t.nome)}">✕</button>
-        </div>
-        <div class="tags"><span class="selo">${esc(t.fonte || 'Livro do Jogador')}</span><span class="selo">${esc(t.req)}</span></div>
-        <p class="hab-resumo nota">${esc(t.resumo)}</p>
+    const uso = usoNaLinha(chaveDoTalento(t.id), t.nome, '');
+    const falta = (t.atr && !x.atr && 'escolha o atributo') || (t.pericias && !x.pericia && 'escolha a perícia');
+    return linha({
+      chave: `talento-${x.uid}`, nome: esc(t.nome), acoes: uso.acao,
+      apoio: juntar(falta ? `<span class="aviso-lista">${falta}</span>` : '', x.atr ? `+1 ${nomeAtr(x.atr)}` : '', x.pericia ? esc(nomePericia(x.pericia)) : '', uso.apoio, esc(t.resumo)),
+      corpo: `
+        <p class="selos"><span class="selo">${esc(t.fonte || 'Livro do Jogador')}</span><span class="selo">${esc(t.req)}</span></p>
+        ${leitura(t.resumo)}
+        ${usosHab(chaveDoTalento(t.id), t.nome, '', 'Talento', '')}
         ${t.atr ? opcoes('talento-atr', x.uid, t.atr, x.atr, 'Atributo aumentado') : ''}
         ${t.pericias ? opcoes('talento-pericia', x.uid, t.pericias, x.pericia, 'Perícia') : ''}
-        ${usosHab(chaveDoTalento(t.id), t.nome, '', 'Talento', '')}
-        <textarea data-campo="talentos.${i}.nota" rows="2" placeholder="Anotações (escolhas, dados do livro...)">${esc(x.nota)}</textarea>
-      </li>`;
+        ${texto(`talentos.${i}.nota`, 'Anotações (escolhas, dados do livro...)', 2)}
+        ${fimDetalhe('', linkExcluir(`data-acao="talento-remover" data-uid="${x.uid}"`, 'Excluir talento'))}`,
+    });
   }).join('');
   return `
     <section class="cartao">
-      <h2>Talentos <small>${esc(livrosDosTalentos())}</small></h2>
-      <ul class="lista-magias">${itens || '<li class="vazio">Nenhum talento ainda.</li>'}</ul>
-      <button class="botao largo" data-acao="abrir-talentos">+ Escolher talento</button>
+      <h2>Talentos <small>${ficha.talentos.length || ''}</small>${adicionar('data-acao="abrir-talentos"', 'talento')}</h2>
+      ${itens ? `<ul class="lista">${itens}</ul>` : vazio(`Nenhum talento. Os da lista vêm de: ${esc(livrosDosTalentos())}.`, botaoVazio('data-acao="abrir-talentos"', 'Escolher talento'))}
     </section>`;
 }
 
@@ -61,13 +65,14 @@ registrarLista('talento', (confere) => {
 });
 
 /** CON que muda pelo talento muda os PV de todos os níveis. */
-function comPVDaCon(mudar) {
+function comPVDaCon(mudar, avisar = true) {
   const antes = get('mod', 'con');
   mudar();
   const dif = (get('mod', 'con') - antes) * get('nivelTotal');
   if (!dif) return;
   ficha.pv.max = Math.max(1, (Number(ficha.pv.max) || 0) + dif);
   ficha.pv.atual = Math.max(0, Math.min(ficha.pv.max, (Number(ficha.pv.atual) || 0) + Math.max(0, dif)));
+  if (!avisar) return;
   salvarAgora(ficha);
   desenhar();
   toast(`PV máximo ${dif > 0 ? '+' : '−'}${Math.abs(dif)} pela Constituição`, 'info');
@@ -94,8 +99,9 @@ registrar('talento-pericia', (alvo) => {
 });
 registrar('talento-remover', (alvo) => {
   const x = ficha.talentos.find((y) => y.uid === alvo.dataset.uid);
-  comPVDaCon(() => removerTalento(ficha, alvo.dataset.uid));
-  if (x) ficha.recursos = ficha.recursos.filter((r) => r.hab !== chaveDoTalento(x.id)); // os usos saem junto
-  salvarAgora(ficha);
-  desenhar();
+  if (!x) return;
+  excluirComDesfazer(alvo, `${talentoPorId(x.id)?.nome || 'Talento'} excluído`, () => {
+    comPVDaCon(() => removerTalento(ficha, x.uid), false);
+    ficha.recursos = ficha.recursos.filter((r) => r.hab !== chaveDoTalento(x.id)); // os usos saem junto
+  });
 });

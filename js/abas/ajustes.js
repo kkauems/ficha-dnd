@@ -38,8 +38,16 @@ function cartaoAparencia(dono = 'ficha') {
           <span aria-hidden="true">+</span>
         </label>
       </div>
-      <p class="dica abaixo">Dados</p>
+      <p class="dica abaixo">Cor e estilo dos dados</p>
       ${htmlEscolhaDados()}
+    </section>`;
+}
+
+/** Como a rolagem funciona; a cor e o estilo dos dados são aparência e ficam lá. */
+function cartaoRolagem() {
+  return `
+    <section class="cartao">
+      <h2>Rolagem de dados</h2>
       <label class="marcador"><input type="checkbox" id="pref-manual" ${prefDados().manual ? 'checked' : ''}><span>Uso dados de verdade e digito o que saiu</span></label>
       <label class="marcador"><input type="checkbox" id="pref-anim" ${prefDados().anim ? 'checked' : ''}><span>Animar a rolagem dos dados</span></label>
       <label class="marcador"><input type="checkbox" id="pref-vibrar" ${prefDados().vibrar ? 'checked' : ''}><span>Vibrar ao rolar${navigator.vibrate ? '' : ' (o iPhone não deixa sites vibrarem)'}</span></label>
@@ -137,6 +145,7 @@ export function abaAjustesMestre() {
     </section>
     ${cartaoAparencia('mestre')}
     ${cartaoAcessibilidade()}
+    ${cartaoRolagem()}
     ${cartaoLivros()}
     ${cartaoInstalar()}`;
 }
@@ -149,6 +158,7 @@ export function abaAjustes() {
     ${cartaoProprio()}
     ${cartaoAparencia()}
     ${cartaoAcessibilidade()}
+    ${cartaoRolagem()}
     ${cartaoDetalhes()}
     ${cartaoLivros()}
     ${cartaoDescricaoMagias()}

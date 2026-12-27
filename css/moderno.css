@@ -16,13 +16,6 @@
 .linha-prof:has(input:checked) .nome { font-weight: 700; }
 
 /* Nome dentro de uma lista parece texto; a moldura aparece ao tocar. */
-:is(.ataque-topo, .magia-topo) > input:not([type="checkbox"]), .item > .campo.largo input {
-  border-color: transparent; background: transparent; padding-left: 4px; padding-right: 4px;
-  font-family: var(--fonte-livro); font-size: var(--t-sub); font-weight: 700; text-overflow: ellipsis;
-}
-:is(.ataque-topo, .magia-topo) > input:hover, .item > .campo.largo input:hover { border-color: var(--borda); }
-:is(.ataque-topo, .magia-topo) > input:focus, .item > .campo.largo input:focus { background: var(--fundo); }
-.item { grid-template-columns: minmax(0, 1fr) 46px 54px 44px; }
 
 /* Atributo como na ficha de papel: o modificador grande e o valor numa cápsula que fica na borda de baixo. */
 .atributos { row-gap: 26px; margin-bottom: 14px; }

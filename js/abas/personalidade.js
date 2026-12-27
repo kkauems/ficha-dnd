@@ -3,6 +3,7 @@ import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { toast } from '../interface.js';
+import { ic } from '../icones.js';
 import { CAMPOS_PERSONALIDADE, sugestoesDoAntecedente, sortearSugestao, usarSugestao } from '../nucleo/personalidade.js';
 
 export function sugestoesPersonalidade() {
@@ -10,9 +11,9 @@ export function sugestoesPersonalidade() {
   if (!sug) return '<p class="dica">Escolha um antecedente da lista na aba Ficha para ver sugestões de traços, ideais, vínculos e defeitos.</p>';
   const tipos = Object.entries(CAMPOS_PERSONALIDADE);
   return `
-    <details class="sugestoes-personalidade">
+    <details class="sugestoes-personalidade" data-chave="sugestoes">
       <summary>Sugestões do antecedente ${esc(sug.antecedente)}</summary>
-      <div class="tags">${tipos.map(([t, [, nome]]) => `<button class="botao" data-acao="pers-sortear" data-tipo="${t}">🎲 ${nome}</button>`).join('')}</div>
+      <div class="tags">${tipos.map(([t, [, nome]]) => `<button type="button" class="botao pequeno" data-acao="pers-sortear" data-tipo="${t}">${ic('dado')} ${nome}</button>`).join('')}</div>
       ${tipos.map(([t, [, nome]]) => `
         <p class="dica"><b>${nome}s</b> (toque para acrescentar)</p>
         <ul class="lista-simples">${sug[t].map((x, i) => `<li><button class="botao" data-acao="pers-usar" data-tipo="${t}" data-i="${i}">${esc(x)}</button></li>`).join('')}</ul>`).join('')}

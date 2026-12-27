@@ -394,6 +394,7 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
 - Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).
+- Etapa 3: listas da ficha saem de `js/nucleo/linha.js` (linha, detalhe, "+ Adicionar", vazio); origens de item novo em `js/nucleo/adicionar.js` e janela `#adicionar`; excluir sem pergunta com Desfazer em `js/ui/desfazer.js`. Ajustes: "Rolagem de dados" separado de "Aparência".
 - Etapa 2, controles: `js/nucleo/botoes.js` escreve contador, segmentado, sub-abas e setas de ordem; `js/ui/segmentado.js` desliza a escolhida; estilos em css/pecas.css (com etiqueta, selo, chave e botão pequeno). Fica para as etapas 3 a 5: `.botao` e `.icone` ainda em layout.css, lixeira no lugar do ✕ de apagar, dado desenhado no lugar do 🎲, rótulos e listas em linha.
 
 ## Compartilhar num link só (27/12/2026)

@@ -1,9 +1,10 @@
-// Cada habilidade da aba Características como cartão de magia: nível, nome, tipo (ação, passiva...), recarga, resumo e anotação.
+// Cada habilidade da aba Características como linha: nível, usos e resumo; no detalhe, tipo, recarga, usos e anotação.
 import { ficha, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
 import { estaRecolhido, chaveDeRecolher, mostrarNivel } from '../magias/lista.js';
-import { botaoLivro, usosHab, ajusteUsosHab } from './habilidades-usos.js';
+import { linha, juntar, leitura, fimDetalhe, tituloGrupo } from '../nucleo/linha.js';
+import { usosHab, usoNaLinha, ajusteUsosHab } from './habilidades-usos.js';
 import { TIPOS_HAB, RECARGAS_HAB, FILTROS_HAB, infoHabilidade, passaFiltroHab } from '../nucleo/habilidades.js';
 
 // Filtro ligado na aba (só da tela).
@@ -32,47 +33,36 @@ export function barraFiltroHab(tipos) {
   return `<div class="tags filtro" role="group" aria-label="Filtrar por tipo">${botoes}</div>`;
 }
 
-/** Uma habilidade automática (raça, classe ou subclasse), no mesmo cartão das magias: { tipo, html }. */
+/** Uma habilidade automática (raça, classe ou subclasse) como linha: { tipo, html }. */
 export function itemHab(chave, nivel, nome, contexto, ehSub, classeUid = '') {
   const info = infoHabilidade(nome);
   const nota = ficha.notasCarac[chave] || '';
-  const html = `
-    <li class="magia hab">
-      <div class="magia-topo">
-        <span class="hab-nome">${esc(nome)}</span>
-        ${nivel !== null ? `<small class="hab-nivel">Nv ${nivel}</small>` : ''}
-        ${botaoLivro(chave, nome, nivel, contexto, classeUid)}
-      </div>
-      <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}${ehSub ? `<span class="selo">${esc(contexto)}</span>` : ''}</div>
+  const uso = usoNaLinha(chave, nome, classeUid);
+  const html = linha({
+    chave: `carac-${chave}`, nome: esc(nome),
+    apoio: juntar(nivel !== null ? `Nv ${nivel}` : '', uso.apoio || (RECARGAS_HAB[info.recarga] ? `↻ ${RECARGAS_HAB[info.recarga]}` : ''), nota.trim() ? 'com anotação' : '', esc(info.resumo || '')),
+    acoes: uso.acao,
+    corpo: `
+      <p class="selos">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}${ehSub ? `<span class="selo">${esc(contexto)}</span>` : ''}</p>
+      ${leitura(info.resumo)}
       ${usosHab(chave, nome, nivel, contexto, classeUid)}
-      ${info.resumo ? `<p class="hab-resumo">${esc(info.resumo)}</p>` : ''}
-      ${nota ? `<p class="hab-resumo nota">${esc(nota)}</p>` : ''}
-      <details data-chave="carac-${esc(chave)}">
-        <summary>Detalhes${nota ? ' ✎' : ''}</summary>
-        <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
-          <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
-        ${ajusteUsosHab(chave, nome, classeUid)}
-        <p class="dica abaixo"><a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição de ${esc(nome)} ↗</a></p>
-      </details>
-    </li>`;
+      <label class="campo"><span>Sua anotação (o que faz, usos, detalhes)</span>
+        <textarea data-nota-carac="${esc(chave)}" rows="3">${esc(nota)}</textarea></label>
+      ${ajusteUsosHab(chave, nome, classeUid)}
+      ${info.proprio ? '' : fimDetalhe(`<a href="${esc(linkCaracteristica(nome, contexto))}" target="_blank" rel="noopener">Buscar descrição ↗</a>`)}`,
+  });
   return { tipo: info.tipo, html };
 }
 
 const ORDEM_TIPOS = ['A', 'B', 'R', 'E', 'P', 'M'];
 const TITULO_GRUPO = { A: 'Ações', B: 'Ações bônus', R: 'Reações', E: 'Ativas', P: 'Passivas', M: 'Escolhas' };
 
-/** Lista agrupada por tipo, com cabeçalho recolhível igual ao dos níveis das magias. Vazia se o filtro esconde tudo. */
+/** Lista agrupada por tipo, com o mesmo título de recolher dos níveis das magias. Vazia se o filtro esconde tudo. */
 export function listaHab(chave, entradas) {
   const lista = entradas.filter((e) => passaFiltroHab(e.tipo, filtroHab));
   const grupos = ORDEM_TIPOS.map((tp) => [tp, lista.filter((e) => e.tipo === tp)]).filter(([, l]) => l.length);
   return grupos.map(([tp, l]) => {
-    const rec = estaRecolhido(chave, tp);
-    const k = chaveDeRecolher(chave, tp);
-    return `
-      <li class="subtitulo">
-        <span>${TITULO_GRUPO[tp]}</span><small>${l.length}</small>
-        <button class="link" data-acao="recolher-nivel" data-k="${esc(k)}" aria-expanded="${!rec}"
-          aria-label="${rec ? 'Mostrar' : 'Recolher'} ${TITULO_GRUPO[tp].toLowerCase()}">${rec ? 'Mostrar' : 'Recolher'}</button>
-      </li>${rec ? '' : l.map((e) => e.html).join('')}`;
+    const aberto = !estaRecolhido(chave, tp);
+    return tituloGrupo(`data-acao="recolher-nivel" data-k="${esc(chaveDeRecolher(chave, tp))}"`, TITULO_GRUPO[tp], l.length, aberto) + (aberto ? l.map((e) => e.html).join('') : '');
   }).join('');
 }

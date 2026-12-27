@@ -484,5 +484,17 @@
 ["Não consegui buscar a ficha: (.*?)\\.", "Couldn't fetch the sheet: $1."],
 ["Não consegui carregar a lista de monstros: (.*?)\\.", "Couldn't load the monster list: $1."],
 ["Não consegui carregar a descrição: (.*?)\\.", "Couldn't load the description: $1."],
-["Não consegui importar tudo: (.*?)\\.", "Couldn't import everything: $1."]
+["Não consegui importar tudo: (.*?)\\.", "Couldn't import everything: $1."],
+["Usar (.+)", "Use $1"],
+["(.+): escolha excluída", "$1: choice deleted"],
+["(.+) removida\\. As magias dela estão em “Outras magias”", "$1 removed. Its spells are in “Other spells”"],
+["(.+) removida", "$1 removed"],
+["Resumo próprio \\((.+)\\); o texto completo está no livro\\.", "Short summary ($1); the full text is in the book."],
+["As magias de (.+) e as de outras classes\\.", "$1 spells and those of other classes."],
+["Preparada: (.+)", "Prepared: $1"],
+["Peso carregado \\(kg\\): (.+)\\. Trocar o valor", "Carried weight (kg): $1. Change the value"],
+["Missão concluída: (.+)", "Quest completed: $1"],
+["Mais um dia: (.+)", "One more day: $1"],
+["Abrir (Mapa .+)", "Open $1"],
+["Nenhum talento\\. Os da lista vêm de: (.+)\\.", "No feats. The list comes from: $1."]
 ]
