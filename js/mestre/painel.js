@@ -49,9 +49,9 @@ function painelInimigo(x) {
     </div>
     ${x.pvMax ? `
     <div class="mm-pv">
+      <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">− Dano</button>
       <input id="mf-qtd" data-de="${x.uid}" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quanto (vazio vale 1)">
-      <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">Dano</button>
-      <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">Cura</button>
+      <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">+ Cura</button>
     </div>` : ''}
     ${htmlAtacar(x).replace('class="pers-secao"', '')}
     ${htmlUsos(x).replace('class="pers-secao"', '')}
@@ -86,7 +86,7 @@ function painelPersonagem(x, p = pjPorUid(x.ref)) {
     ${x ? `<div class="mm-links">${botoesNatural(x)}</div>` : ''}
     <div class="mm-links">
       ${p ? `${botaoVerFicha(p.uid)}<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
-      ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Tirar retrato</button>` : ''}
+      ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Excluir retrato</button>` : ''}
       <button type="button" class="link" data-m="abrir-pj" data-uid="${p.uid}">Editar cartão${nivelDoPj(p) ? '' : ' (falta o nível)'}</button>` : ''}
       ${x ? `<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>` : ''}
     </div>`;

@@ -1,5 +1,6 @@
 // Tabelas do mestre com o Guia de Van Richten: domínios do medo e regras de terror
 // (data/mestre-richten.json, resumos e ganchos próprios). Aparecem só com o livro ligado nos Ajustes.
+import { ic } from '../icones.js';
 import { carregarDados } from '../dados/carregar.js';
 import { RICHTEN } from '../nucleo/fontes.js';
 import { toast } from '../interface.js';
@@ -22,14 +23,14 @@ function cartaoDominios() {
     <section class="cartao">
       <h2>Domínios do medo <small>${RICHTEN}</small></h2>
       <label class="campo"><span>Domínio</span><select data-m-vrg="dominio"><option value="">Escolha</option>${DOMINIOS.map((x) => `<option value="${x.id}" ${x.id === est.dominio ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
-      <button type="button" class="botao largo destaque m-espaco" data-m="vrg-sortear">🎲 Sortear domínio</button>
+      <button type="button" class="botao largo destaque m-espaco" data-m="vrg-sortear">${ic('dado')} Sortear domínio</button>
       ${d ? `
       <div class="m-reg m-espaco">
         <p><b>Lorde Sombrio:</b> <span>${esc(d.lorde)}</span></p>
         <p><b>Gênero:</b> <span>${esc(d.genero)}</span></p>
         <p>${esc(d.resumo)}</p>
         <p><b>Ganchos</b></p>${lista(d.ganchos)}
-        <div class="botoes"><button type="button" class="botao" data-m="vrg-guardar">Guardar no Mundo</button><button type="button" class="botao" data-m="vrg-anotar">Anotar na sessão</button></div>
+        <div class="botoes"><button type="button" class="botao" data-m="vrg-guardar">Salvar no Mundo</button><button type="button" class="botao" data-m="vrg-anotar">Anotar na sessão</button></div>
       </div>` : '<p class="dica">Os ganchos são ideias do app.</p>'}
     </section>`;
 }

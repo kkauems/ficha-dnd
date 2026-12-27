@@ -54,7 +54,7 @@ export function abrir(uid, pedido = null, { expr = '' } = {}) {
     ${acerto ? `${numero('at-acerto', 'Total do ataque', 'at-rolar')}
     <div class="tags" role="group" aria-label="Dado natural">${chip('at-natural', 20, '20 natural', false)}${chip('at-natural', 1, '1 natural', false)}</div>` : ''}
     ${parte === 'acerto' ? '' : numero('at-dano', 'Dano', 'at-rolar-dano')}
-    <button type="button" class="botao largo destaque" data-acao="at-mandar">Mandar ao mestre</button>
+    <button type="button" class="botao largo destaque" data-acao="at-mandar">Enviar ao mestre</button>
     <p class="dica">${pedido ? 'O mestre vê o resultado.' : 'Só o mestre vê os números. Em branco, vocês resolvem na conversa.'}</p>`;
   if (!$('#atacar').open) $('#atacar').showModal();
 }

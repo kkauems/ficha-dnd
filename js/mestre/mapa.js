@@ -70,15 +70,15 @@ function barra(mapa) {
         ? '<button type="button" class="botao pequeno destaque" data-m="mapa-nevoa" data-v="ligar">Cobrir o mapa todo</button><p class="dica">Depois, arraste sobre as salas para revelar aos poucos. Os jogadores só recebem o que estiver revelado.</p>'
         : `${segmentado('Névoa', [ferramentaDe('revelar', 'Revelar', est.ferramenta === 'revelar'), ferramentaDe('cobrir', 'Cobrir', est.ferramenta === 'cobrir')])}
           <p class="dica">Arraste sobre a área.</p>
-          <div class="mapa-grupo mapa-fim"><button type="button" class="link" data-m="mapa-nevoa" data-v="tudo">Revelar tudo</button><button type="button" class="link" data-m="mapa-nevoa" data-v="ligar">Cobrir tudo</button><button type="button" class="link" data-m="mapa-nevoa" data-v="desligar">Tirar a névoa</button></div>`}
+          <div class="mapa-grupo mapa-fim"><button type="button" class="link" data-m="mapa-nevoa" data-v="tudo">Revelar tudo</button><button type="button" class="link" data-m="mapa-nevoa" data-v="ligar">Cobrir tudo</button><button type="button" class="link" data-m="mapa-nevoa" data-v="desligar">Limpar névoa</button></div>`}
     </div>` : ''}
     ${est.ajustes ? `
     <div class="mapa-barra">
       <label class="campo"><span>Largura (quadrados)</span><input type="number" inputmode="numeric" min="${MIN}" max="${MAX}" data-m-mapa="col" value="${mapa.col}"></label>
       <label class="campo"><span>Altura</span><input type="number" inputmode="numeric" min="${MIN}" max="${MAX}" data-m-mapa="lin" value="${mapa.lin}"></label>
       <button type="button" class="botao pequeno" data-m="mapa-imagem">${est.ocupado ? 'Preparando…' : mapa.fundo ? 'Trocar imagem' : 'Pôr imagem'}</button>
-      ${mapa.fundo ? '<button type="button" class="link" data-m="mapa-sem-imagem">Tirar imagem</button>' : ''}
-      <button type="button" class="link perigo" data-m="mapa-apagar">Apagar mapa</button>
+      ${mapa.fundo ? '<button type="button" class="link" data-m="mapa-sem-imagem">Excluir imagem</button>' : ''}
+      <button type="button" class="link perigo" data-m="mapa-apagar">Excluir mapa</button>
       ${marcadorNaHora()}
       ${mapa.fundo ? '<p class="dica">Ajuste a largura até o quadriculado bater com o da imagem. A altura acompanha.</p>' : ''}
     </div>` : ''}`;
@@ -226,7 +226,7 @@ acao('mapa-sem-imagem', () => {
   soltarImagens([antigo]);
 });
 acao('mapa-apagar', async () => {
-  const ok = await confirmar({ titulo: 'Apagar o mapa?', texto: 'A imagem, a névoa, os desenhos e a posição das peças saem da mesa. O combate continua, e o mapa preparado numa cena segue guardado nela.', botao: 'Apagar' });
+  const ok = await confirmar({ titulo: 'Excluir o mapa?', texto: 'A imagem, a névoa, os desenhos e a posição das peças saem da mesa. O combate continua, e o mapa preparado numa cena segue guardado nela.', botao: 'Excluir' });
   if (!ok) return;
   const antigo = mapaAtual()?.fundo;
   M.camp.combate.mapa = null;

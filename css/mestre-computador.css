@@ -30,9 +30,7 @@ body.modo-mestre #im-acoes [data-acao="es-magia-info"] { display: none; }
   body.mestre-largo #painel > .m-lista { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: start; gap: var(--e-4); }
   body.mestre-largo #painel > .cartao { margin: 0; max-width: none; }
 
-  /* ---------- fichas e opções: gaveta à direita, em vez de janela no meio ---------- */
-  body.mestre-largo dialog.folha:is(#mestre-folha, #visor) { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(100% - 48px, 600px); border-radius: var(--r-folha) 0 0 var(--r-folha); }
-  body.mestre-largo dialog.folha#visor { width: min(100% - 48px, 860px); }
+  body.mestre-largo dialog.folha#visor { width: min(100% - 48px, 860px); } /* a ficha do jogador tem duas colunas */
 
   /* ---------- Mesa: três colunas, cada uma com a sua rolagem ---------- */
   body.mestre-mesa { overflow: hidden; padding-bottom: 0; }

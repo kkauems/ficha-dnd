@@ -2,6 +2,7 @@
 // os outros cartões do Caldeirão de Tasha ficam em referencia-tasha.js. As pílulas do topo mostram um cartão só.
 // Tudo é consulta e sorteio; o que interessa pode ir para o Mundo (gancho) ou para o resumo da sessão.
 
+import { ic } from '../icones.js';
 import { alternarCartao } from '../ui/cartoes.js';
 import { toast } from '../interface.js';
 import { filtrarFontes, livroLigado } from '../nucleo/fontes.js';
@@ -39,7 +40,7 @@ function cartaoArmadilhas() {
         <p class="dica">Detectar CD ${a.cdDetectar} · Desarmar CD ${a.cdDesarmar} · Salvaguarda ${esc(a.salva)} · ${nomeGravidade(a.gravidade)}</p>
         <p class="m-dif"><b>Dano sugerido:</b> ${danoArmadilha(a, nivelUsado())} (nível ${nivelUsado()})</p>
         <div class="botoes">
-          <button type="button" class="botao" data-m="ref-guardar-armadilha">Guardar no Mundo</button>
+          <button type="button" class="botao" data-m="ref-guardar-armadilha">Salvar no Mundo</button>
           <button type="button" class="botao" data-m="ref-anotar-armadilha">Anotar na sessão</button>
         </div>
       </div>` : ''}
@@ -61,9 +62,9 @@ function cartaoEncontros() {
         <label class="campo"><span>Ambiente</span><select data-m-ref="ambiente">${AMBIENTES.map((x) => `<option value="${x.id}" ${x.id === est.ambiente ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</select></label>
         <label class="campo"><span>Nível do grupo</span><input type="number" inputmode="numeric" min="1" max="20" data-m-ref="nivel" value="${est.nivel || ''}" placeholder="${nivelMedio() || 1}"></label>
       </div>
-      <button type="button" class="botao largo destaque m-espaco" data-m="ref-sortear">🎲 Sortear encontro</button>
+      <button type="button" class="botao largo destaque m-espaco" data-m="ref-sortear">${ic('dado')} Sortear encontro</button>
       ${r ? `<div class="m-reg"><p class="m-dif"><b>${esc(amb?.nome || '')} · níveis ${esc(r.faixa)} · ${r.indice}:</b> ${esc(r.texto)}</p>
-        <div class="botoes"><button type="button" class="botao" data-m="ref-guardar-encontro">Guardar no Mundo</button><button type="button" class="botao" data-m="ref-anotar-encontro">Anotar na sessão</button></div></div>` : ''}
+        <div class="botoes"><button type="button" class="botao" data-m="ref-guardar-encontro">Salvar no Mundo</button><button type="button" class="botao" data-m="ref-anotar-encontro">Anotar na sessão</button></div></div>` : ''}
       <p class="dica">Os monstros e a dificuldade você escolhe em Preparação.</p>
     </section>`;
 }
@@ -87,7 +88,7 @@ function cartaoItens() {
         <label class="campo"><span>Raridade</span><select data-m-ref="raridade"><option value="">Todas</option>${RARIDADES.map((r) => `<option ${r === est.raridade ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
       </div>
       <ul id="m-ref-itens" class="m-lista m-espaco">${listaItens()}</ul>
-      <button type="button" class="botao m-espaco" data-m="ref-sortear-item">🎲 Item aleatório</button>
+      <button type="button" class="botao m-espaco" data-m="ref-sortear-item">${ic('dado')} Item aleatório</button>
     </section>`;
 }
 

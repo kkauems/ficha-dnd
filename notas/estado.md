@@ -328,7 +328,7 @@ Livro do Jogador: etapas L1 a L5 concluídas. Faltam, se o Kauê quiser: conferi
 
 ## Layout do mestre no computador (24/12/2026)
 - Menu: Mesa, Grupo, Mundo, Preparar, Tabelas, Diário, Campanha.
-- Fora a Mesa: pilha à esquerda e o escolhido à direita (js/mestre/dividido.js). Mesa: partes Mapa, Combatentes, Sessão e notas. Fichas em gaveta à direita.
+- Fora a Mesa: pilha à esquerda e o escolhido à direita (js/mestre/dividido.js). Mesa: partes Mapa, Combatentes, Sessão e notas. Fichas em janela central.
 
 ## “Mais” nos dois modos (24/12/2026)
 - A aba Campanha do mestre virou o grupo Mais: Campanha, Ajustes (`abaAjustesMestre`) e Guia rápido com os créditos. Acessibilidade saiu da Campanha e foi para Ajustes.
@@ -394,7 +394,8 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Padrão de interface (27/12/2026)
 - Plano aprovado pelo Kauê (artefato "Um padrão só: plano da interface"; auditorias em /mnt/project-files/ficha-dnd/auditoria-ui/). Cinco etapas: 1 detalhe na coluna (feita), 2 peças comuns e janelas com o mesmo alto e X, 3 páginas da ficha em lista como a Mesa, 4 modo mestre (fim da gaveta), 5 vocabulário, design system e teste que reprova fora do padrão.
 - Etapa 1: o detalhe no computador ocupa a coluna da direita, abaixo dos PV (≥1280 px) ou no lugar dos testes (1024–1279 px).
-- Etapa 4 (parte): `js/ui/ao-lado.js` substitui `js/mestre/dividido.js` e serve aos dois modos. Trocar de cartão não redesenha a página. Faltam a gaveta do mestre e os roteiros de `testes/firestore`.
+- Etapas 4 e 5: a gaveta do mestre virou janela central; lixeira no lugar de ✕, dado e setas em desenho, "− Dano, campo, + Cura" nos dois modos, um verbo para cada coisa (tabela no design system) e `testes/botoes.test.js`, que reprova o que foge. A sub-aba Combate do mestre no celular chama-se Mesa.
+- Etapa 4 (parte): `js/ui/ao-lado.js` substitui `js/mestre/dividido.js` e serve aos dois modos. Trocar de cartão não redesenha a página. Faltam os roteiros de `testes/firestore`.
 - Medidas: tokens `--e-0` a `--e-6`, `--h-*` e `--r-*` em todo o CSS fora do PDF; `testes/medidas.test.js` reprova px solto.
 - Etapa 3: listas da ficha saem de `js/nucleo/linha.js` (linha, detalhe, "+ Adicionar", vazio); origens de item novo em `js/nucleo/adicionar.js` e janela `#adicionar`; excluir sem pergunta com Desfazer em `js/ui/desfazer.js`. Ajustes: "Rolagem de dados" separado de "Aparência".
 - Etapa 2, controles: `js/nucleo/botoes.js` escreve contador, segmentado, sub-abas e setas de ordem; `js/ui/segmentado.js` desliza a escolhida; estilos em css/pecas.css (com etiqueta, selo, chave e botão pequeno). Fica para as etapas 3 a 5: `.botao` e `.icone` ainda em layout.css, lixeira no lugar do ✕ de apagar, dado desenhado no lugar do 🎲, rótulos e listas em linha.

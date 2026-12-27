@@ -8,7 +8,7 @@ export const GERAL = [
 ];
 
 export const PAGINAS = {
-  combate: ['Combate', 'A mesa do jogo: quem está em cena e de quem é a vez.', [
+  combate: ['Mesa', 'Onde se joga: quem está em cena e de quem é a vez.', [
     ['Primeiro cartão', 'Diz o momento e traz a próxima ação: montar, começar o combate ou passar o turno.'],
     ['Partes da mesa', 'Iniciativa, Mapa, Combatentes e Sessão ficam em abas logo abaixo; no celular dá para deslizar de uma para a outra. Sessão junta a sessão ao vivo, as rolagens, o plano e as notas de hoje.'],
     ['Adicionar', 'Ponha o grupo e as criaturas (da lista, suas ou lidas de um PDF), como inimigos ou aliados.'],
@@ -38,7 +38,7 @@ export const PAGINAS = {
   campanha: ['Campanha', 'Os dados da campanha.', [
     ['Campanha', 'Nome, regras e opções dela.'],
     ['Conteúdo próprio', 'Monstros, itens, magias e raças seus; os monstros aparecem em “+ Criatura”.'],
-    ['Guardar e sair', 'Exporte, importe ou sincronize com a conta Google; volte para as fichas quando quiser.'],
+    ['Salvar e sair', 'Exporte, importe ou sincronize com a conta Google; volte para as fichas quando quiser.'],
   ]],
   ajustes: ['Ajustes', 'O app do seu jeito.', [
     ['Conta e backup', '“Exportar tudo” leva fichas, campanhas e conteúdo num arquivo.'],

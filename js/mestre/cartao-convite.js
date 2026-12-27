@@ -1,4 +1,5 @@
 // Cartão "Fichas dos jogadores", no Grupo: o convite e quem já mandou a ficha. A conversa com a nuvem fica em convite.js.
+import { ic } from '../icones.js';
 import { toast, confirmar } from '../interface.js';
 import { haQuanto } from '../nucleo/utilidades.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
@@ -14,7 +15,7 @@ const pessoa = (p) => `
       <div class="mv-quem"><b>${esc(p.resumo.nome || 'Sem nome')}</b><small>${esc(p.resumo.classe)}</small><small>PV ${p.resumo.pv}/${p.resumo.pvMax}. Última mudança: ${haQuanto(p.em)}</small></div>
       <div class="mv-acoes">
         <button type="button" class="botao pequeno" data-m="ficha-ver" data-conta="${esc(p.conta)}">Ver ficha</button>
-        <button type="button" class="icone perigo" data-m="convite-tirar" data-conta="${esc(p.conta)}" aria-label="Tirar ${esc(p.resumo.nome || 'esta pessoa')} da campanha">✕</button>
+        <button type="button" class="icone perigo" data-m="convite-tirar" data-conta="${esc(p.conta)}" aria-label="Tirar ${esc(p.resumo.nome || 'esta pessoa')} da campanha">${ic('lixeira')}</button>
       </div>${htmlLigar(mesaDaqui().ligacoes, p, 'data-m-convite')}
     </li>`;
 

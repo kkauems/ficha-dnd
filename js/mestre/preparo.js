@@ -1,5 +1,7 @@
 // Preparação do modo mestre: sessões planejadas com objetivo, cenas, encontros e tesouros.
 
+import { ic } from '../icones.js';
+import { adicionar } from '../nucleo/linha.js';
 import { novoUid } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { esc, M, sessaoPorUid, encontroPorUid, acao, editor, desenhos } from './estado.js';
@@ -21,11 +23,11 @@ function htmlEncontro(e) {
     <div class="m-encontro">
       <div class="m-enc-topo">
         <input data-m-encontro="${e.uid}" value="${esc(e.nome)}" aria-label="Nome do encontro" autocomplete="off">
-        <button type="button" class="icone perigo" data-m="tirar-encontro" data-uid="${e.uid}" aria-label="Excluir ${esc(e.nome)}">✕</button>
+        <button type="button" class="icone perigo" data-m="tirar-encontro" data-uid="${e.uid}" aria-label="Excluir ${esc(e.nome)}">${ic('lixeira')}</button>
       </div>
       ${e.inimigos.length ? `<ul class="m-inimigos">${e.inimigos.map((i) => `
         <li><input type="number" inputmode="numeric" min="1" data-m-qtd="${i.uid}" value="${i.qtd}" aria-label="Quantos ${esc(i.nome)}"><span>× <b>${esc(i.nome)}</b><small>${[i.ca && `CA ${esc(i.ca)}`, i.pv && `PV ${i.pv}`, i.xp && `${i.xp} XP`].filter(Boolean).join(' · ')}</small></span>
-        <button type="button" class="icone" data-m="tirar-inimigo" data-uid="${i.uid}" aria-label="Tirar ${esc(i.nome)}">✕</button></li>`).join('')}</ul>` : '<p class="dica">Nenhum inimigo ainda.</p>'}
+        <button type="button" class="icone perigo" data-m="tirar-inimigo" data-uid="${i.uid}" aria-label="Tirar ${esc(i.nome)}">${ic('lixeira')}</button></li>`).join('')}</ul>` : '<p class="dica">Nenhum inimigo ainda.</p>'}
       ${d ? `<p class="m-dif ${d.nivel ? `dif-${d.nivel.normalize('NFD').replace(/[̀-ͯ]/g, '')}` : ''}">${d.semGrupo ? `${d.xp} XP. Para saber a dificuldade, escreva o nível nos cartões do Grupo ou na aba Campanha.` : `<b>${d.nivel[0].toUpperCase()}${d.nivel.slice(1)}</b> para o grupo · ${d.xp} XP (${d.ajustado} ajustado)${d.semInfo ? ' · algum inimigo sem ND' : ''}`}</p>` : ''}
       <div class="botoes">
         <button type="button" class="botao" data-m="inimigo-encontro" data-uid="${e.uid}">+ Inimigo</button>
@@ -51,12 +53,10 @@ function abaPreparo() {
           <label class="campo"><span>Data</span><input type="date" data-m-sessao="${x.uid}" data-k="data" value="${esc(x.data)}"></label>
         </div>
         <label class="campo m-espaco"><span>Objetivo</span><textarea data-m-sessao="${x.uid}" data-k="objetivo" rows="2" placeholder="O que o grupo precisa resolver ou descobrir">${esc(x.objetivo)}</textarea></label>
-        <h3>Cenas</h3>
+        <div class="sub-titulo"><h3>Cenas</h3>${adicionar(`data-m="nova-cena" data-uid="${x.uid}"`, 'cena')}</div>
         ${htmlCenas(x)}
-        <button type="button" class="link" data-m="nova-cena" data-uid="${x.uid}">+ Cena</button>
-        <h3>Encontros</h3>
+        <div class="sub-titulo"><h3>Encontros</h3>${adicionar(`data-m="novo-encontro" data-uid="${x.uid}"`, 'encontro')}</div>
         ${x.encontros.map(htmlEncontro).join('')}
-        <button type="button" class="link" data-m="novo-encontro" data-uid="${x.uid}">+ Encontro</button>
         <label class="campo m-espaco"><span>Tesouros a entregar</span><textarea data-m-sessao="${x.uid}" data-k="tesouros" rows="2" placeholder="Ex.: 50 po, Poção de Cura, mapa da mina">${esc(x.tesouros)}</textarea></label>
         <div class="botoes m-espaco">
           <button type="button" class="botao perigo" data-m="excluir-sessao" data-uid="${x.uid}">Excluir</button>

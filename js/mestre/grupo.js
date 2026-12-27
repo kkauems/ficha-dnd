@@ -45,7 +45,7 @@ function abaGrupo() {
       <label class="campo m-espaco"><span>Notas (idiomas, vínculos, segredos)</span><textarea data-m-pj="${p.uid}" data-k="notas" rows="2">${esc(p.notas)}</textarea></label>
       ${htmlUsosDoCartao(p)}
       ${p.atualizado ? `<p class="dica abaixo">Copiado da ficha em ${esc(p.atualizado)}.</p>` : ''}
-      <div class="mv-acoes m-espaco">${botaoVerFicha(p.uid)}<button type="button" class="link perigo-texto" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button></div>
+      <div class="mv-acoes m-espaco">${botaoVerFicha(p.uid)}<button type="button" class="link perigo" data-m="excluir-pj" data-uid="${p.uid}">Excluir</button></div>
       </details>
     </section>`).join('')}`;
 }

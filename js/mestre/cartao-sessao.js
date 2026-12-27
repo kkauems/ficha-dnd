@@ -1,5 +1,6 @@
 // Cartão "Sessão ao vivo" do mestre: código, quem entrou, o que os jogadores veem. Também o trecho
 // "Para os jogadores" na ficha de cada inimigo. A conexão fica em js/mestre/ao-vivo.js.
+import { ic } from '../icones.js';
 import { CONDICOES } from '../regras.js';
 import { toast, confirmar } from '../interface.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
@@ -31,7 +32,7 @@ function participante(p) {
   return `
     <li class="mv-pessoa">
       <div class="mv-quem"><b>${esc(r.nome || 'Sem nome')}</b><small>${[r.ca && `CA ${esc(r.ca)}`, linhaAoVivo(r)].filter(Boolean).join(' · ')}</small>${estado ? `<small>${esc(estado)}</small>` : ''}</div>
-      <button type="button" class="icone perigo" data-m="vivo-remover" data-conta="${esc(conta)}" aria-label="Tirar ${esc(r.nome || 'esta pessoa')} da sessão">✕</button>${htmlLigar(AV.sess.ligacoes, p, 'data-m-vivo')}
+      <button type="button" class="icone perigo" data-m="vivo-remover" data-conta="${esc(conta)}" aria-label="Tirar ${esc(r.nome || 'esta pessoa')} da sessão">${ic('lixeira')}</button>${htmlLigar(AV.sess.ligacoes, p, 'data-m-vivo')}
     </li>`;
 }
 

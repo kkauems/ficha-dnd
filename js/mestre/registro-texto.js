@@ -2,6 +2,7 @@
 // encerrado e as rolagens marcantes. Só contas e desenho; os botões ficam em js/mestre/registro.js.
 // Este texto pode ir para o grupo: inimigo escondido não entra, e quem tem apelido entra com ele.
 
+import { ic } from '../icones.js';
 import { novoUid } from '../regras.js';
 import { horaAgora } from '../nucleo/utilidades.js';
 import { esc, M } from './estado.js';
@@ -83,7 +84,7 @@ export function mudarFatos(d, fatos) {
 const TIPOS = [['combate', 'Combates', 'combate', 'combates'], ['rolagem', 'Rolagens marcantes', 'rolagem', 'rolagens']];
 const doTipo = (d, tipo) => d.fatos.filter((f) => f.tipo === tipo);
 
-/** No registro aberto: cada fato num campo que dá para corrigir, com o ✕ ao lado. */
+/** No registro aberto: cada fato num campo que dá para corrigir, com a lixeira ao lado. */
 export const htmlFatos = (d) => TIPOS.map(([tipo, titulo]) => {
   const lista = doTipo(d, tipo);
   return lista.length ? `
@@ -91,7 +92,7 @@ export const htmlFatos = (d) => TIPOS.map(([tipo, titulo]) => {
         <ul class="m-fatos">${lista.map((f) => `
           <li><small>${esc(f.hora)}</small>
             <textarea data-m-fato="${f.uid}" data-de="${d.uid}" rows="${tipo === 'combate' ? 2 : 1}" aria-label="${titulo}, ${esc(f.hora)}">${esc(f.texto)}</textarea>
-            <button type="button" class="icone perigo" data-m="excluir-fato" data-uid="${f.uid}" aria-label="Tirar do registro">✕</button></li>`).join('')}</ul>` : '';
+            <button type="button" class="icone perigo" data-m="excluir-fato" data-uid="${f.uid}" aria-label="Tirar do registro">${ic('lixeira')}</button></li>`).join('')}</ul>` : '';
 }).join('');
 
 /** "2 combates, 1 rolagem", ao lado da data. */

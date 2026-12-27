@@ -80,7 +80,7 @@ function corpoLista() {
     ${daFicha.length ? `
       <h3>Vieram com esta ficha</h3>
       <p class="dica">Funcionam nela, mas não estão no seu conteúdo. Guarde para usar em outras fichas e poder editar.</p>
-      <ul class="lista-magias">${daFicha.map((x) => linha(x, `<button type="button" class="botao pequeno" data-acao="pp-guardar" data-id="${x.id}">Guardar</button>`)).join('')}</ul>` : ''}`;
+      <ul class="lista-magias">${daFicha.map((x) => linha(x, `<button type="button" class="botao pequeno" data-acao="pp-guardar" data-id="${x.id}">Salvar</button>`)).join('')}</ul>` : ''}`;
 }
 const htmlLinhas = (lista, total) => lista.map((x) => linha(x, `<button type="button" class="botao pequeno" data-acao="proprio-editar" data-id="${x.id}" aria-label="Editar ${esc(nomeConteudo(x))}">Editar</button>`)).join('')
   || `<li class="vazio">${total ? 'Nada encontrado.' : 'Nada criado ainda.'}</li>`;

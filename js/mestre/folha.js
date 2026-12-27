@@ -96,9 +96,9 @@ export function desenharFolha() {
     titulo.textContent = `PV de ${x.nome}`;
     corpo.innerHTML = `
       <p class="m-pv-grande"><b>${x.pv}</b> / ${x.pvMax}</p>
-      <label class="campo"><span>Quanto (vazio vale 1)</span><input id="mf-qtd" type="number" inputmode="numeric" min="0" placeholder="1"></label>
-      <div class="botoes">
+      <div class="mm-pv">
         <button type="button" class="botao perigo" data-m="pv-aplicar" data-t="dano">− Dano</button>
+        <input id="mf-qtd" type="number" inputmode="numeric" min="0" placeholder="1" aria-label="Quanto (vazio vale 1)">
         <button type="button" class="botao sucesso" data-m="pv-aplicar" data-t="cura">+ Cura</button>
       </div>
       <button type="button" class="link m-espaco" data-m="pv-cheio">Voltar ao PV cheio</button>`;

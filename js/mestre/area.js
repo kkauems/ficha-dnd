@@ -69,7 +69,7 @@ export function htmlArea() {
       <button type="button" class="botao perigo" data-m="area-aplicar" data-t="metade">Metade</button>
       <button type="button" class="botao sucesso" data-m="area-aplicar" data-t="cura">Cura</button>
       <p class="dica" aria-live="polite">${dica}</p>
-      ${naSessao.length ? `<button type="button" class="link" data-m="vivo-pv" data-refs="${naSessao.map((x) => x.ref).join(',')}">Mandar o dano a ${naSessao.map((x) => esc(x.nome)).join(', ')}</button>` : ''}
+      ${naSessao.length ? `<button type="button" class="link" data-m="vivo-pv" data-refs="${naSessao.map((x) => x.ref).join(',')}">Enviar o dano a ${naSessao.map((x) => esc(x.nome)).join(', ')}</button>` : ''}
     </div>`;
 }
 

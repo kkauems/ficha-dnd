@@ -24,7 +24,7 @@ function cartaoNaves() {
       <div class="m-reg im-texto m-espaco">
         ${linhas(n).map(([r, v]) => `<p><b>${r}</b>: <span>${esc(v)}</span></p>`).join('')}
         ${n.nota ? `<p>${esc(n.nota)}</p>` : ''}
-        <div class="botoes"><button type="button" class="botao" data-m="aag-guardar-nave">Guardar no Mundo</button></div>
+        <div class="botoes"><button type="button" class="botao" data-m="aag-guardar-nave">Salvar no Mundo</button></div>
       </div>` : ''}
     </section>`;
 }

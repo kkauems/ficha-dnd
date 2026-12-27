@@ -32,7 +32,7 @@ function listaMundo() {
         <label class="campo m-espaco"><span>Anotações</span><textarea data-m-mundo="${x.uid}" data-k="texto" rows="3">${esc(x.texto)}</textarea></label>
         <label class="campo m-espaco"><span>Etiquetas (separadas por vírgula; o nome de outro registro liga os dois)</span><input data-m-mundo="${x.uid}" data-k="etiquetas" value="${esc(x.etiquetas)}" autocomplete="off"></label>
         ${x.tipo === 'missao' ? `<label class="marcador m-espaco"><input type="checkbox" data-m-mundo="${x.uid}" ${x.feita ? 'checked' : ''}><span>Missão concluída</span></label>` : ''}
-        <button type="button" class="link perigo-texto m-espaco" data-m="excluir-mundo" data-uid="${x.uid}">Excluir</button>
+        <button type="button" class="link perigo m-espaco" data-m="excluir-mundo" data-uid="${x.uid}">Excluir</button>
       </details>
       ${tags.length || ligados.length ? `<div class="tags m-tags">${tags.map((t) => `<button type="button" class="tag todas" data-m="etiqueta" data-id="${esc(t)}">${esc(t)}</button>`).join('')}${ligados.filter((o) => !tags.some((t) => semAcento(t) === semAcento(o.nome))).map((o) => `<button type="button" class="tag todas m-ligado" data-m="etiqueta" data-id="${esc(o.nome)}">↔ ${esc(o.nome)}</button>`).join('')}</div>` : ''}
     </section>`;

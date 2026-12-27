@@ -181,7 +181,7 @@ export function cartaoEfeitos(mesa = false) {
   const itensAtivos = efeitosItens();
   return `
     <section class="cartao efeitos-cartao">
-      <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada ›</button>' : ''}</h2>
+      <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada</button>' : ''}</h2>
       ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora.</p>'}
       ${itensAtivos.length ? `<p class="dica ef-itens">De itens: ${itensAtivos.map((ef) => `<b>${esc(ef.nome)}</b> (${esc(resumoEfeito(ef.cat).join(', '))})`).join(' · ')}</p>` : ''}
       <button type="button" class="botao largo" data-acao="abrir-bonus">+ Receber bônus de outro jogador</button>

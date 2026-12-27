@@ -1,4 +1,5 @@
 // Vários personagens: janela de fichas, abrir, criar, duplicar, excluir (com desfazer) e importar.
+import { ic } from '../icones.js';
 import { fichaNova, classePorId } from '../regras.js';
 import { toast, confirmar, destacar } from '../interface.js';
 import * as Mestre from '../mestre.js';
@@ -65,8 +66,8 @@ function desenharPersonagens() {
             <small>${atual ? '<span>Aberto agora</span> · ' : ''}<span>PV ${f.pv.atual}/${f.pv.max}</span> · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
           </span>
         </button>
-        <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${esc(f.nome || 'personagem')}">⧉</button>
-        <button type="button" class="icone perigo" data-acao="excluir-personagem" data-id="${f.id}" aria-label="Excluir ${esc(f.nome || 'personagem')}">✕</button>
+        <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${esc(f.nome || 'personagem')}">${ic('copiar')}</button>
+        <button type="button" class="icone perigo" data-acao="excluir-personagem" data-id="${f.id}" aria-label="Excluir ${esc(f.nome || 'personagem')}">${ic('lixeira')}</button>
       </li>`;
   }).join('');
 }

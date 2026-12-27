@@ -8,7 +8,7 @@ export const GERAL = [
 ];
 
 export const PAGINAS = {
-  combate: ['Combat', 'The game table: who is in the scene and whose turn it is.', [
+  combate: ['Table', 'Where you play: who is in the scene and whose turn it is.', [
     ['First card', 'Tells the moment and offers the next action: set up, start combat or pass the turn.'],
     ['Table sections', 'Initiative, Map, Combatants and Session are tabs just below; on the phone you can swipe between them. Session holds the live session, the rolls, the plan and today’s notes.'],
     ['Adding', 'Add the party and creatures (from the list, your own or read from a PDF), as enemies or allies.'],

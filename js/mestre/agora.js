@@ -45,7 +45,7 @@ export function cartaoAgora() {
   return cartao(`Vez de <b>${esc(vez.nome)}</b>`, `
     ${avisos}
     <div class="botoes">
-      <button type="button" class="botao" data-m="voltar-turno">‹ Voltar</button>
-      <button type="button" class="botao destaque" data-m="proximo">Próximo turno ›</button>
+      <button type="button" class="botao" data-m="voltar-turno">Voltar</button>
+      <button type="button" class="botao destaque" data-m="proximo">Próximo turno</button>
     </div>`, ` <small>Rodada ${cb.rodada}</small>`);
 }

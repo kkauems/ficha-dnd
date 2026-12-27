@@ -146,7 +146,7 @@
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="pista-rolagem corre"><p id="pista-texto" class="pista-texto"></p><div id="pista-imagem" class="pista-imagem"></div></div>
-      <div class="botoes"><button type="button" class="botao" data-acao="pista-ampliar">Ampliar</button><button type="button" class="botao" data-acao="pista-guardar">Guardar no Diário</button></div>
+      <div class="botoes"><button type="button" class="botao" data-acao="pista-ampliar">Ampliar</button><button type="button" class="botao" data-acao="pista-guardar">Salvar no Diário</button></div>
     </form>
   </dialog>
 
@@ -157,7 +157,7 @@
         <button class="fechar-x" value="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <label class="campo"><span>Só o mestre lê. Os outros jogadores não veem.</span><textarea id="recado-texto" maxlength="400" rows="3" placeholder="Quero roubar a bolsa dele sem ninguém ver"></textarea></label>
-      <div class="botoes"><button type="button" class="botao destaque" data-acao="recado-mandar">Mandar recado</button></div>
+      <div class="botoes"><button type="button" class="botao destaque" data-acao="recado-mandar">Enviar recado</button></div>
       <div class="pista-rolagem corre"><ul id="recado-lista" class="sv-recados"></ul></div>
     </form>
   </dialog>
@@ -212,7 +212,7 @@
         <ul class="lista-personagens" id="pers-lista"></ul>
         <div class="botoes">
           <button type="button" class="botao" data-acao="importar">Importar ficha (JSON ou PDF)</button>
-          <button type="button" class="botao destaque" data-acao="novo-personagem">+ Novo personagem</button>
+          <button type="button" class="botao destaque" data-acao="novo-personagem">+ Personagem</button>
         </div>
       </div>
       <div id="pers-campanhas" class="pers-campanhas" hidden></div>

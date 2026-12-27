@@ -78,7 +78,7 @@ roteiro('pedidos', async ({ mestre, jogador, admin, ok, foto, assert }) => {
   if (await m.evaluate(() => innerWidth >= 1024)) {
     await m.evaluate(async () => { const [{ M }, a] = await Promise.all([import('./js/mestre/estado.js'), import('./js/mestre/area.js')]); M.area = new Set(); a.marcarSo(['cLia']); M.ctx.render(); });
     await m.fill('#m-area-qtd', '9');
-    await m.getByText('Mandar o dano a Lia').click();
+    await m.getByText('Enviar o dano a Lia').click();
     assert.equal(await m.inputValue('#vp-qtd'), '9');
     assert.deepEqual(await m.locator('.mv-quanto [aria-pressed="true"]').allInnerTexts(), ['Inteiro', 'Nada']);
     await m.click('#mestre-folha .fechar-x');
