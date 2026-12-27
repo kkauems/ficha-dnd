@@ -3,6 +3,7 @@
 import { ic } from './icones.js';
 import { idiomaAtual } from './idioma/preferencia.js';
 import { REGRAS_RESUMO, corpoRegra } from './guia-regras.js';
+import { filtrarGuia } from './guia-busca.js';
 
 const SECOES_PT = [
   ['comeco', 'Como o jogo funciona', `
@@ -64,7 +65,7 @@ const SECOES_PT = [
       <li>No seu turno você pode fazer, na ordem que quiser:
         <ul>
           <li><b>Movimento</b> até o seu deslocamento (normalmente 9 m), podendo dividir antes e depois da ação.</li>
-          <li><b>Uma ação</b>: Atacar, Conjurar uma Magia, Disparada (andar o dobro), Desengajar (sair de perto sem levar ataque), Esquivar (ataques contra você têm desvantagem), Ajudar, Esconder, Preparar uma reação, Usar um Objeto.</li>
+          <li><b>Uma ação</b>: atacar, conjurar uma magia, andar mais, se esquivar, ajudar e outras. Cada uma está em Consultar → Ações em combate.</li>
           <li><b>Uma ação bônus</b>, só se alguma habilidade ou magia der uma.</li>
           <li>Uma interação simples com um objeto, como sacar a espada ou abrir uma porta.</li>
         </ul>
@@ -91,12 +92,8 @@ const SECOES_PT = [
       <li>20 natural: você volta com 1 PV. 1 natural: contam duas falhas.</li>
       <li>Levar dano em 0 PV conta uma falha (um crítico conta duas).</li>
       <li>Qualquer cura levanta você na hora.</li>
+      <li><b>Dano maciço</b>: se o dano que sobra depois de chegar a 0 PV for igual ou maior que o seu PV máximo, você morre na hora.</li>
     </ul>`],
-
-  ['descanso', 'Descansos', `
-    <p><b>Descanso curto</b> (1 hora): você pode gastar <b>dados de vida</b> para recuperar PV. Para cada dado, role-o e some sua CON. Algumas habilidades voltam aqui, como a magia de pacto do bruxo e o ki do monge.</p>
-    <p><b>Descanso longo</b> (8 horas, uma vez por dia): recupera todos os PV, todos os espaços de magia e metade dos dados de vida.</p>
-    <p class="dica">Use os botões de descanso em Mesa → Jogar: o app faz as contas.</p>`],
 
   ['magia', 'Magias', `
     <ul>
@@ -104,34 +101,16 @@ const SECOES_PT = [
       <li>Magias de nível 1 ou mais gastam um <b>espaço de magia</b> daquele nível ou maior. Usar um espaço maior costuma deixar a magia mais forte.</li>
       <li><b>CD de magia</b> = 8 + proficiência + modificador do atributo de magia. É o número que os inimigos precisam tirar para resistir.</li>
       <li><b>Ataque mágico</b> = proficiência + modificador do atributo de magia.</li>
-      <li><b>Concentração</b>: você só mantém uma magia de concentração por vez. Se levar dano, faz um teste de CON (CD 10 ou metade do dano, o que for maior), ou a magia acaba.</li>
-      <li><b>Componentes</b>: V (falar), S (gestos) e M (material). Um foco arcano ou uma bolsa de componentes substitui os materiais sem preço.</li>
-      <li><b>Ritual</b>: dá para conjurar sem gastar espaço, levando 10 minutos a mais.</li>
+      <li><b>Concentração</b>: algumas magias duram enquanto você se concentra, uma por vez. Os detalhes estão em Consultar → Concentração e conjuração.</li>
     </ul>
     <p>Algumas classes <b>preparam</b> magias todo dia (clérigo, druida, mago, paladino). Outras <b>conhecem</b> uma lista fixa (bardo, bruxo, feiticeiro, patrulheiro).</p>`],
 
-  ['outros', 'Outras regras que aparecem muito', `
+  ['outros', 'Outras coisas que aparecem muito', `
     <ul>
       <li><b>Inspiração</b>: o Mestre dá quando você interpreta bem. Gaste para ter vantagem numa rolagem.</li>
       <li><b>Percepção passiva</b> = 10 + Percepção. É o que você nota sem procurar.</li>
-      <li><b>Condições</b> (caído, envenenado, amedrontado...) mudam o que você pode fazer. Marque-as em Mesa → Jogar para ver o efeito.</li>
-      <li><b>Cobertura</b>: meia cobertura dá +2 na CA, três quartos dá +5 e cobertura total impede o ataque.</li>
       <li><b>Subir de nível</b>: o Mestre avisa quando, seja por XP ou por marco da história. Use o botão "Subir de nível" na aba Ficha.</li>
     </ul>`],
-
-  ['glossario', 'Glossário rápido', `
-    <dl class="guia-glossario">
-      <dt>CA</dt><dd>Classe de Armadura: quão difícil é acertar você.</dd>
-      <dt>CD</dt><dd>Classe de Dificuldade: o número a alcançar num teste.</dd>
-      <dt>PV</dt><dd>Pontos de vida.</dd>
-      <dt>DV</dt><dd>Dado de vida: o dado da sua classe, usado no descanso curto e ao subir de nível.</dd>
-      <dt>Mestre</dt><dd>Quem narra e conduz o jogo (em inglês, DM).</dd>
-      <dt>NPC / PdM</dt><dd>Personagem do Mestre: qualquer um que não é de um jogador.</dd>
-      <dt>XP</dt><dd>Pontos de experiência, para subir de nível.</dd>
-      <dt>Rodada / turno</dt><dd>A rodada tem uns 6 segundos, e cada um age no seu turno dentro dela.</dd>
-      <dt>Nat 20 / Nat 1</dt><dd>Tirar 20 ou 1 no próprio dado, antes de somar qualquer coisa.</dd>
-      <dt>SRD</dt><dd>A parte das regras liberada de graça pela Wizards of the Coast.</dd>
-    </dl>`],
 
   ['dicas', 'Dicas para a primeira sessão', `
     <ul>
@@ -144,27 +123,50 @@ const SECOES_PT = [
     </ul>`],
 ];
 
+// O glossário aparece em Consultar.
+const GLOSSARIO_PT = ['glossario', 'Glossário rápido', `
+    <dl class="guia-glossario">
+      <dt>CA</dt><dd>Classe de Armadura: quão difícil é acertar você.</dd>
+      <dt>CD</dt><dd>Classe de Dificuldade: o número a alcançar num teste.</dd>
+      <dt>PV</dt><dd>Pontos de vida.</dd>
+      <dt>DV</dt><dd>Dado de vida: o dado da sua classe, usado no descanso curto e ao subir de nível.</dd>
+      <dt>Mestre</dt><dd>Quem narra e conduz o jogo (em inglês, DM).</dd>
+      <dt>NPC / PdM</dt><dd>Personagem do Mestre: qualquer um que não é de um jogador.</dd>
+      <dt>XP</dt><dd>Pontos de experiência, para subir de nível.</dd>
+      <dt>Rodada / turno</dt><dd>A rodada tem uns 6 segundos, e cada um age no seu turno dentro dela.</dd>
+      <dt>Nat 20 / Nat 1</dt><dd>Tirar 20 ou 1 no próprio dado, antes de somar qualquer coisa.</dd>
+      <dt>SRD</dt><dd>A parte das regras liberada de graça pela Wizards of the Coast.</dd>
+    </dl>`];
+
 // Em inglês o guia vem de guia-en.js (baixado só nesse caso); sem ele, fica o português.
-export const SECOES = idiomaAtual() === 'en' ? await import('./guia-en.js').then((m) => m.SECOES, () => SECOES_PT) : SECOES_PT;
+const EN = idiomaAtual() === 'en' ? await import('./guia-en.js').catch(() => null) : null;
+export const SECOES = EN?.SECOES || SECOES_PT;
+export const GLOSSARIO = EN?.GLOSSARIO || GLOSSARIO_PT;
+
+const secao = (id, titulo, corpo) => `
+        <details class="guia-secao" data-chave="guia-${id}">
+          <summary>${titulo}</summary>
+          <div class="guia-corpo">${corpo}</div>
+        </details>`;
 
 export function guiaHTML() {
   return `
     <section class="cartao guia">
       <h2>Guia rápido de D&amp;D</h2>
       <p class="dica">O básico das regras de D&amp;D 5ª edição. Toque num tópico para abrir.</p>
-      ${SECOES.map(([id, titulo, corpo]) => `
-        <details class="guia-secao" data-chave="guia-${id}">
-          <summary>${titulo}</summary>
-          <div class="guia-corpo">${corpo}</div>
-        </details>`).join('')}
+      <input type="search" class="busca" id="busca-guia" placeholder="Buscar no guia" aria-label="Buscar no guia" autocomplete="off">
+      <p class="dica" id="guia-vazio" hidden>Nada no guia com essas palavras.</p>
     </section>
-    <section class="cartao guia">
-      <h2>Regras de referência</h2>
-      <p class="dica">Resumo em palavras próprias, para consultar durante o jogo. Na dúvida, vale o livro e a palavra do Mestre.</p>
-      ${REGRAS_RESUMO.map((r) => `
-        <details class="guia-secao" data-chave="guia-${r.id}">
-          <summary>${r.titulo}</summary>
-          <div class="guia-corpo">${corpoRegra(r)}</div>
-        </details>`).join('')}
+    <section class="cartao guia guia-lista">
+      <h2>Aprender</h2>
+      <p class="dica">Para quem está começando: leia na ordem.</p>${SECOES.map(([id, titulo, corpo]) => secao(id, titulo, corpo)).join('')}
+    </section>
+    <section class="cartao guia guia-lista">
+      <h2>Consultar</h2>
+      <p class="dica">Resumo em palavras próprias, para o meio do jogo. Na dúvida, vale o livro e a palavra do Mestre.</p>${REGRAS_RESUMO.map((r) => secao(r.id, r.titulo, corpoRegra(r))).join('')}${secao(...GLOSSARIO)}
     </section>`;
 }
+
+globalThis.document?.addEventListener?.('input', (ev) => {
+  if (ev.target.id === 'busca-guia') filtrarGuia(ev.target.value);
+});

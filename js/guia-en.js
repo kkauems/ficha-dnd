@@ -61,7 +61,7 @@ export const SECOES = [
       <li>On your turn you can do, in any order:
         <ul>
           <li><b>Movement</b> up to your speed (usually 30 ft.), which you can split before and after your action.</li>
-          <li><b>One action</b>: Attack, Cast a Spell, Dash (move twice as far), Disengage (leave without being attacked), Dodge (attacks against you have disadvantage), Help, Hide, Ready a reaction, Use an Object.</li>
+          <li><b>One action</b>: attack, cast a spell, move farther, dodge, help and others. Each one is in Look up → Actions in combat.</li>
           <li><b>One bonus action</b>, only if a feature or spell gives you one.</li>
           <li>One simple interaction with an object, like drawing your sword or opening a door.</li>
         </ul>
@@ -88,12 +88,8 @@ export const SECOES = [
       <li>Natural 20: you are back with 1 HP. Natural 1: counts as two failures.</li>
       <li>Taking damage at 0 HP counts as one failure (a critical counts as two).</li>
       <li>Any healing gets you up right away.</li>
+      <li><b>Massive damage</b>: if the damage left over after reaching 0 HP equals or exceeds your HP maximum, you die instantly.</li>
     </ul>`],
-
-  ['descanso', 'Rests', `
-    <p><b>Short rest</b> (1 hour): you can spend <b>Hit Dice</b> to regain HP. For each die, roll it and add your CON. Some features come back here, like the warlock's pact magic and the monk's ki.</p>
-    <p><b>Long rest</b> (8 hours, once a day): you regain all HP, all spell slots and half your Hit Dice.</p>
-    <p class="dica">Use the rest buttons in Table → Play: the app does the math.</p>`],
 
   ['magia', 'Spells', `
     <ul>
@@ -101,9 +97,7 @@ export const SECOES = [
       <li>Spells of 1st level or higher spend a <b>spell slot</b> of that level or higher. A higher slot usually makes the spell stronger.</li>
       <li><b>Spell save DC</b> = 8 + proficiency + spellcasting ability modifier. It is the number enemies need to resist.</li>
       <li><b>Spell attack</b> = proficiency + spellcasting ability modifier.</li>
-      <li><b>Concentration</b>: you keep only one concentration spell at a time. If you take damage, make a CON save (DC 10 or half the damage, whichever is higher) or the spell ends.</li>
-      <li><b>Components</b>: V (speech), S (gestures) and M (material). An arcane focus or component pouch replaces materials with no listed cost.</li>
-      <li><b>Ritual</b>: can be cast without spending a slot, taking 10 extra minutes.</li>
+      <li><b>Concentration</b>: some spells last while you concentrate, one at a time. Details are in Look up → Concentration and casting.</li>
     </ul>
     <p>Some classes <b>prepare</b> spells each day (cleric, druid, wizard, paladin). Others <b>know</b> a fixed list (bard, warlock, sorcerer, ranger).</p>`],
 
@@ -111,24 +105,8 @@ export const SECOES = [
     <ul>
       <li><b>Inspiration</b>: the DM awards it for good roleplaying. Spend it for advantage on a roll.</li>
       <li><b>Passive Perception</b> = 10 + Perception. It is what you notice without looking.</li>
-      <li><b>Conditions</b> (prone, poisoned, frightened...) change what you can do. Mark them in Table → Play to see the effect.</li>
-      <li><b>Cover</b>: half cover gives +2 AC, three-quarters gives +5 and total cover prevents the attack.</li>
       <li><b>Leveling up</b>: the DM says when, by XP or story milestone. Use the "Level up" button on the Sheet tab.</li>
     </ul>`],
-
-  ['glossario', 'Quick glossary', `
-    <dl class="guia-glossario">
-      <dt>AC</dt><dd>Armor Class: how hard you are to hit.</dd>
-      <dt>DC</dt><dd>Difficulty Class: the number to reach on a check.</dd>
-      <dt>HP</dt><dd>Hit points.</dd>
-      <dt>HD</dt><dd>Hit Die: your class's die, used on short rests and when leveling up.</dd>
-      <dt>DM</dt><dd>Dungeon Master: who narrates and runs the game.</dd>
-      <dt>NPC</dt><dd>Non-player character: anyone who isn't played by a player.</dd>
-      <dt>XP</dt><dd>Experience points, used to level up.</dd>
-      <dt>Round / turn</dt><dd>A round lasts about 6 seconds, and each one acts on their turn within it.</dd>
-      <dt>Nat 20 / Nat 1</dt><dd>Rolling 20 or 1 on the die itself, before adding anything.</dd>
-      <dt>SRD</dt><dd>The part of the rules Wizards of the Coast released for free.</dd>
-    </dl>`],
 
   ['dicas', 'Tips for the first session', `
     <ul>
@@ -140,3 +118,17 @@ export const SECOES = [
       <li>On a phone, <b>swipe</b> sideways to change tabs. <b>Hold an attack</b> to roll with advantage or disadvantage.</li>
     </ul>`],
 ];
+
+export const GLOSSARIO = ['glossario', 'Quick glossary', `
+    <dl class="guia-glossario">
+      <dt>AC</dt><dd>Armor Class: how hard you are to hit.</dd>
+      <dt>DC</dt><dd>Difficulty Class: the number to reach on a check.</dd>
+      <dt>HP</dt><dd>Hit points.</dd>
+      <dt>HD</dt><dd>Hit Die: your class's die, used on short rests and when leveling up.</dd>
+      <dt>DM</dt><dd>Dungeon Master: who narrates and runs the game.</dd>
+      <dt>NPC</dt><dd>Non-player character: anyone who isn't played by a player.</dd>
+      <dt>XP</dt><dd>Experience points, used to level up.</dd>
+      <dt>Round / turn</dt><dd>A round lasts about 6 seconds, and each one acts on their turn within it.</dd>
+      <dt>Nat 20 / Nat 1</dt><dd>Rolling 20 or 1 on the die itself, before adding anything.</dd>
+      <dt>SRD</dt><dd>The part of the rules Wizards of the Coast released for free.</dd>
+    </dl>`];
