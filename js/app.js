@@ -4,6 +4,7 @@ import './regras.js';
 import './dados/carregar.js';
 import './dados/subclasses.js';
 import './guia.js';
+import './ui/ajuda-pagina.js';
 import './efeitos.js';
 import './interface.js';
 import './icones.js';

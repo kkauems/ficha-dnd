@@ -60,6 +60,7 @@ const APP = [
       <li>${ic('dado')}<span>O botão Rolar dados serve para qualquer outra rolagem.</span></li>
       <li>${ic('lupa')}<span>A lupa procura na ficha e nas regras.</span></li>
       <li>${ic('lapis')}<span>O lápis guarda uma nota rápida no Diário.</span></li>
+      <li><b class="tr-ajuda">?</b><span>O botão no alto explica a página aberta.</span></li>
     </ul>` },
   { titulo: 'Sua ficha fica guardada', html: () => P(
     'Tudo é salvo sozinho neste aparelho e funciona sem internet. Toque no retrato ou no nome, no alto, para trocar ou criar personagens.',
