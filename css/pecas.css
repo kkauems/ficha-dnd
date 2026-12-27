@@ -17,17 +17,135 @@
 .detalhe-alto { margin-bottom: var(--e-3); }
 .detalhe-alto h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
-/* O alto fica preso enquanto a janela rola. Na janela alta quem rola é o formulário;
-   na baixa, a própria janela, e o alto cobre o recuo de cima. */
-dialog.folha.alta form { overflow-y: auto; overscroll-behavior: contain; padding: 4px 4px 0; margin: -4px -4px 0; }
+/* Rolar uma janela: o alto fica preso, o conteúdo corre até a borda de baixo e o respiro vem só
+   depois do último botão. Na janela alta quem rola é o formulário ou a lista de dentro (.corre);
+   na baixa, a própria janela. Faixa vazia fixa embaixo corta o texto no meio: não usar. */
+dialog.folha { --jan-lado: 16px; --jan-alto: 18px; --jan-fim: calc(var(--e-5) + env(safe-area-inset-bottom)); }
+dialog.folha.alta { padding-bottom: 0; }
+dialog.folha.alta form { height: calc(100% + 4px); overflow-y: auto; overscroll-behavior: contain; margin: -4px calc(var(--jan-lado) * -1) 0; padding: 4px var(--jan-lado) 0; }
+dialog.folha.alta form::after { content: ""; flex: none; height: calc(var(--jan-fim) - var(--e-3)); }
+dialog.folha.alta form:has(> .corre:last-child, > .corre + [hidden]:last-child)::after { display: none; }
+dialog.folha.alta form > .corre { margin-inline: calc(var(--jan-lado) * -1); padding-inline: var(--jan-lado); }
+dialog.folha.alta form > .corre:is(:last-child, :has(+ [hidden]:last-child))::after { content: ""; display: block; flex: none; height: var(--jan-fim); }
+@media (max-width: 1023px) and (pointer: coarse) { dialog.folha.alta form { height: 100%; } } /* a alça ocupa 4 px */
+/* Com botões fixos embaixo, uma linha mostra que a lista continua por trás deles. */
+dialog.folha.alta form > .corre:not(:last-child, :has(+ [hidden]:last-child)) { border-bottom: 1px solid var(--borda); }
+
 dialog.folha .sel-cabecalho { position: sticky; top: 0; z-index: 3; background: var(--cartao); padding-bottom: var(--e-1); }
-dialog.folha:not(.alta) .sel-cabecalho { top: -16px; margin-top: -16px; padding-top: 16px; }
+dialog.folha .sel-cabecalho::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--e-3); background: linear-gradient(var(--cartao), transparent); pointer-events: none; }
+dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--jan-alto) * -1); margin-top: calc(var(--jan-alto) * -1); padding-top: var(--jan-alto); }
 @media (min-width: 1024px) {
-  dialog.folha:not(.alta) .sel-cabecalho { top: calc(var(--e-5) * -1); margin-top: calc(var(--e-5) * -1); padding-top: var(--e-5); }
+  dialog.folha { --jan-lado: var(--e-5); --jan-alto: var(--e-5); }
 }
 
-/* Na lista de escolher, o botão diz uma palavra: no tamanho de botão pequeno. */
-.sel-item .botao.pequeno { font-size: var(--t-corpo-p); }
+/* ---------- botão pequeno: ação dentro de uma linha ---------- */
+.botao.pequeno, .sel-item .botao.pequeno { min-height: 42px; padding: 8px 12px; font-size: var(--t-corpo-p); }
+
+/* ---------- contador: − valor + (js/nucleo/botoes.js) ---------- */
+.contador { display: grid; grid-template-columns: 44px minmax(3rem, 1fr) 44px; gap: var(--e-2); align-items: center; }
+.contador > .icone { display: grid; place-items: center; padding: 0; }
+.contador > .icone .ic { stroke-width: 2.4; }
+.contador > :is(b, input) {
+  min-width: 0; text-align: center; font-family: var(--fonte-livro); font-size: var(--t-titulo); font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.contador > input { padding: 6px 2px; }
+.contador > b small { color: var(--suave); font-size: var(--t-corpo-p); font-weight: 600; }
+
+/* ---------- segmentado: uma escolha entre poucas; sub-abas são o mesmo trilho ---------- */
+.segmentado {
+  display: flex; gap: 2px; min-width: 0; max-width: 100%; padding: 2px; overflow-x: auto; scrollbar-width: none;
+  border: 1px solid var(--borda); border-radius: var(--r-l); background: var(--cartao);
+}
+.segmentado::-webkit-scrollbar { display: none; }
+:is(.cartao, dialog) .segmentado { background: var(--fundo); }
+.segmentado > button {
+  position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 2px 8px;
+  border: 0; border-radius: var(--r-m); background: none; color: var(--suave); cursor: pointer;
+  font: 700 var(--t-corpo-p)/1.15 var(--fonte-ui); transition: color 0.15s ease;
+}
+/* Sub-abas não quebram o nome: se não couberem, o trilho rola de lado. */
+.segmentado[role="tablist"] > button { flex-shrink: 0; white-space: nowrap; }
+/* O fundo da escolhida desliza de um lugar ao outro (js/ui/segmentado.js), por baixo dos nomes. */
+.segmentado > :is([aria-selected="true"], [aria-pressed="true"]) { z-index: 0; color: var(--destaque); }
+.segmentado > :is([aria-selected="true"], [aria-pressed="true"])::before {
+  content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: 100%; height: 100%;
+  border-radius: inherit; background: var(--cartao-2);
+}
+/* No tema claro, o poço e o cartão 2 são quase iguais: dentro do cartão a escolhida fica branca. */
+:root[data-tema="claro"] :is(.cartao, dialog) .segmentado > button::before { background: var(--cartao); }
+.cartao > .segmentado { margin-block: var(--e-2); }
+
+/* Na janela de rolar: como, vantagem e quem vê. Vazio, não ocupa lugar. */
+:is(.rl-como, .rl-modos, .rl-quem):empty { display: none; }
+.rl-quem:not([hidden]) { display: flex; align-items: center; gap: var(--e-3); }
+.rl-quem > .segmentado { flex: 1; }
+.rl-quem-rotulo { color: var(--suave); font-size: var(--t-apoio); }
+.cartao > .rl-quem { margin-top: var(--e-3); }
+
+/* ---------- etiqueta: sempre um botão (filtro, escolha entre várias, condição) ---------- */
+.tag {
+  --cor: var(--borda);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 4px 12px;
+  border: 1px solid var(--cor); border-radius: var(--r-pilula); background: transparent; color: var(--texto);
+  font: 500 var(--t-apoio)/1.3 var(--fonte-ui); white-space: nowrap;
+}
+button.tag { cursor: pointer; }
+.tag::before, .selo.ponto::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); }
+.tag:is(.todas, .cond, .sugestao)::before { display: none; } /* a bolinha é da etiqueta com cor própria */
+.tag[aria-pressed="false"] { border-color: var(--borda); color: var(--suave); }
+.tag[aria-pressed="true"] { background: var(--cartao-2); font-weight: 700; }
+.tag.todas[aria-pressed="true"] { border-color: var(--destaque); }
+.tag.aviso, .tag.cond[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--aviso) 55%, var(--borda)); background: color-mix(in srgb, var(--aviso) 14%, transparent); color: color-mix(in srgb, var(--aviso) 70%, var(--texto));
+}
+.tag.sugestao { border-style: dashed; border-color: var(--destaque); color: var(--destaque); }
+.tag small { color: var(--suave); }
+/* Etiqueta com um X para encerrar ou tirar: cada parte tem a própria área de toque. */
+.tag.com-x { padding-block: 0; padding-right: 0; gap: 0; }
+.tag.com-x > button {
+  align-self: stretch; min-width: 34px; min-height: 34px; margin-block: -1px; padding: 0 var(--e-1); display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.tag.com-x .ic { width: 16px; height: 16px; stroke-width: 2.4; }
+.mesa-conc { border-color: var(--destaque); }
+
+/* ---------- selo: só informa, por isso não tem borda nem altura de botão ---------- */
+.selo {
+  --tom: var(--suave);
+  display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 2px var(--e-2); vertical-align: middle;
+  border-radius: var(--r-pilula); background: color-mix(in srgb, var(--tom) 16%, transparent); color: var(--texto);
+  font: 500 var(--t-legenda)/1.3 var(--fonte-ui); white-space: nowrap;
+}
+.selo.aviso { --tom: var(--aviso); }
+.selo.destaque { --tom: var(--destaque); font-weight: 700; }
+.selo:is(.aviso, .destaque) { color: color-mix(in srgb, var(--tom) 70%, var(--texto)); } /* no tema claro a cor pura não teria contraste */
+.tags { align-items: center; }
+
+/* ---------- chave: ligar e desligar ---------- */
+.marcador { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.marcador input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  position: relative; width: 44px; height: 26px; margin: 0; flex: none;
+  border-radius: var(--r-pilula); border: 1px solid var(--borda); background: var(--fundo); cursor: pointer;
+  transition: background-color 0.2s var(--curva), border-color 0.2s var(--curva);
+}
+.marcador input[type="checkbox"]::before {
+  content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--suave); transition: transform 0.2s var(--curva), background-color 0.2s var(--curva);
+}
+.marcador input[type="checkbox"]:checked { background: var(--destaque); border-color: var(--destaque); }
+.marcador input[type="checkbox"]:checked::before { transform: translateX(18px); background: var(--sobre-destaque); }
+/* "Prep." das magias: a mesma chave, com o nome embaixo, para o nome da magia não perder espaço. */
+.marcador.prep { flex: none; flex-direction: column; justify-content: center; gap: 0; width: 44px; cursor: pointer; }
+.prep small { font-size: var(--t-micro); line-height: 1.4; color: var(--suave); }
+
+/* ---------- toque: 44 px ---------- */
+@media (pointer: coarse) {
+  .tag, .botao.pequeno, .sel-item .botao.pequeno { min-height: 44px; }
+  .tag { min-width: 44px; }
+  .tag.com-x > button { min-width: 44px; min-height: 44px; margin-block: -1px; }
+}
 
 /* Termo do jogo que se explica ao toque: parece texto, com pontilhado embaixo. A área de toque é maior que a letra. */
 button.termo { position: relative; display: inline; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }

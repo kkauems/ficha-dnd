@@ -33,7 +33,7 @@ export function abaItens() {
       <div class="item-desc">
         ${it.proprio && !it.magico ? `<div class="item-magico">${seloProprio()}</div>` : ''}
         ${it.magico ? `<div class="item-magico">
-          <span class="tag todas">${ic('brilho')} Mágico</span>${it.proprio ? seloProprio() : ''}
+          <span class="selo">${ic('brilho')} Mágico</span>${it.proprio ? seloProprio() : ''}
           ${it.sintonia ? `<button type="button" class="tag todas" data-acao="sintonizar" data-i="${i}" aria-pressed="${Boolean(it.sintonizado)}">${it.sintonizado ? '✓ Sintonizado' : 'Sintonizar'}</button>` : ''}
           ${bon.length ? `<small class="${ativo ? '' : 'inativo'}">${esc(bon.join(' · '))}${ativo ? '' : ' (sem efeito até sintonizar)'}</small>` : ''}
         </div>` : ''}

@@ -4,19 +4,6 @@
    de papel, atalhos da Mesa e respostas curtas ao toque.
    ===================================================================== */
 
-/* Marcar e desmarcar é uma chave que desliza. */
-.marcador input[type="checkbox"] {
-  -webkit-appearance: none; appearance: none;
-  position: relative; width: 44px; height: 26px; margin: 0; flex: none;
-  border-radius: var(--r-pilula); border: 1px solid var(--borda); background: var(--fundo); cursor: pointer;
-  transition: background-color 0.2s var(--curva), border-color 0.2s var(--curva);
-}
-.marcador input[type="checkbox"]::before {
-  content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--suave); transition: transform 0.2s var(--curva), background-color 0.2s var(--curva);
-}
-.marcador input[type="checkbox"]:checked { background: var(--destaque); border-color: var(--destaque); }
-.marcador input[type="checkbox"]:checked::before { transform: translateX(18px); background: var(--sobre-destaque); }
 
 /* Resistências: a mesma bolinha das perícias, no lugar da caixa cinza do navegador. */
 .linha-prof input[type="checkbox"] {
@@ -75,7 +62,6 @@
 .mesa-linhas > li + li { border-top: 1px solid var(--borda); }
 .mesa-linhas .ml-texto { flex: 1 1 140px; min-width: 0; display: flex; flex-direction: column; }
 .mesa-linhas .ml-texto small { color: var(--suave); font-size: var(--t-apoio); }
-.mesa-linhas .botao { min-height: 44px; padding: 6px 12px; }
 
 /* Grade de números da Mesa: a última linha preenche a largura. */
 .mesa-nums { display: flex; flex-wrap: wrap; }

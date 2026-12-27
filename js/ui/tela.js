@@ -31,6 +31,8 @@ import { botaoOrganizar } from './organizar.js';
 import { atualizarTopo } from './topo.js';
 import { desenharLados, tirarRepetidos, emColunas, lateralFicha } from './computador.js';
 import { lembrarFoco, prepararAbas } from './foco.js';
+import { subAbas } from '../nucleo/botoes.js';
+import { deslizar, lugarDaEscolhida, mostrarEscolhida } from './segmentado.js';
 
 export const ABAS = {
   ficha: abaFicha, pericias: abaPericias, caracteristicas: abaCaracteristicas, historia: abaHistoria, combate: abaCombate, mesa: () => abaMesa({ topo: vivoTopo(), fim: vivoFim(), doAtaque: botaoAtacar }), companheiros: abaCompanheiros, magias: abaMagias, itens: abaItens, ajustes: abaAjustes, diario: abaDiario, sessao: abaSessao, guia: () => guiaHTML(cartaoNoSeuTurno()), ajuda: abaAjuda,
@@ -70,15 +72,12 @@ export function atualizarCalculos() {
 // Descrições longas que a pessoa abriu ("ver mais"), para continuarem abertas ao redesenhar.
 const descAbertas = new Set();
 
-function subAbas() {
+function barraDeSubAbas() {
   const abas = subsDe(grupoDaAba(abaAtual));
   if (abas.length < 2) return '';
   return `
     <div class="sub-abas-fixas">
-      <div class="sub-abas" role="tablist">
-        <span class="sub-ind" aria-hidden="true"></span>
-        ${abas.map(([id, nome]) => `<button role="tab" data-aba="${id}" aria-selected="${id === abaAtual}">${nome}</button>`).join('')}
-      </div>
+      ${subAbas('', abas.map(([id, nome]) => [`data-aba="${id}"`, nome, id === abaAtual]))}
     </div>`;
 }
 
@@ -90,30 +89,17 @@ function atualizarSubAbas(barra) {
   const grupo = grupoDaAba(abaAtual);
   const nova = barra.dataset.grupo !== grupo;
   if (nova) {
-    barra.innerHTML = subAbas();
+    barra.innerHTML = barraDeSubAbas();
     barra.dataset.grupo = grupo;
   }
+  const trilho = $('.segmentado', barra);
+  const antes = nova ? null : lugarDaEscolhida(trilho);
   for (const b of $$('[role="tab"]', barra)) b.setAttribute('aria-selected', String(b.dataset.aba === abaAtual));
   prepararAbas(barra);
-  moverIndicador(barra, !nova);
+  deslizar(trilho, antes);
+  mostrarEscolhida(trilho, !nova);
 }
-function moverIndicador(barra, animar) {
-  const ind = $('.sub-ind', barra);
-  const ativa = $('[aria-selected="true"]', barra);
-  if (!ind || !ativa) return;
-  if (!ativa.offsetWidth) { requestAnimationFrame(() => moverIndicador(barra, false)); return; }
-  ind.classList.toggle('sem-anim', !animar);
-  ind.style.width = `${ativa.offsetWidth}px`;
-  ind.style.transform = `translateX(${ativa.offsetLeft}px)`;
-  ind.classList.add('pronto');
-  // Em tela estreita a barra rola de lado: mantém a aba escolhida à vista.
-  const sa = ativa.parentElement;
-  if (sa.scrollWidth > sa.clientWidth) {
-    const alvo = Math.max(0, Math.min(ativa.offsetLeft - (sa.clientWidth - ativa.offsetWidth) / 2, sa.scrollWidth - sa.clientWidth));
-    sa.scrollTo({ left: alvo, behavior: animar ? 'smooth' : 'auto' });
-  }
-}
-window.addEventListener('resize', () => { const barra = $('#barra-sub'); if (barra) moverIndicador(barra, false); });
+window.addEventListener('resize', () => mostrarEscolhida($('#barra-sub .segmentado'), false));
 
 /** Magias salvas com o nome antigo passam a usar o nome da tradução oficial. */
 function atualizarNomesMagias() {

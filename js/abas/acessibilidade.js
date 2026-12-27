@@ -2,6 +2,7 @@
 // Aparece em Ajustes e, no modo mestre, na aba Campanha. Quem guarda e aplica é js/tema.js.
 import { desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
+import { segmentado } from '../nucleo/botoes.js';
 
 const LETRAS = [['normal', 'Normal'], ['grande', 'Grande'], ['maior', 'Muito grande']];
 
@@ -10,10 +11,8 @@ export function cartaoAcessibilidade() {
   return `
     <section class="cartao">
       <h2>Acessibilidade</h2>
-      <p class="dica" id="ac-letra">Tamanho da letra</p>
-      <div class="tags" role="group" aria-labelledby="ac-letra">
-        ${LETRAS.map(([id, nome]) => `<button type="button" class="tag todas" data-acao="letra" data-letra-id="${id}" aria-pressed="${t.letra === id}">${nome}</button>`).join('')}
-      </div>
+      <p class="dica">Tamanho da letra</p>
+      ${segmentado('Tamanho da letra', LETRAS.map(([id, nome]) => [`data-acao="letra" data-letra-id="${id}"`, nome, t.letra === id]))}
       <label class="marcador espaco"><input type="checkbox" id="ac-sinais" ${t.sinais ? 'checked' : ''}><span>Cores e sinais para daltônicos</span></label>
       <p class="dica">Dano, cura, condições e a vez ganham palavra ou forma, e as cores mudam para tons fáceis de separar.</p>
       <label class="marcador"><input type="checkbox" id="ac-avisos" ${t.avisos ? 'checked' : ''}><span>Avisos esperam eu fechar</span></label>

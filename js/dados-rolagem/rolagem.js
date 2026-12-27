@@ -6,6 +6,7 @@ import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc, nomeAtr } from '../nucleo/utilidades.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { get, ataquePorUid, expressaoDano, usaArmasGrandes, ehDeMagia, UM_RAIO } from '../nucleo/calculos.js';
 import { sinalExpr, extrasDaRolagem, vantagemPorEfeito, rolarExtras, consumirUmaVez } from '../combate/efeitos-rolagem.js';
 import { ajustarQueda } from '../combate/vida.js';
@@ -173,17 +174,16 @@ function rolarAgora() {
     || '<li class="vazio">As rolagens anteriores aparecem aqui.</li>';
 }
 
-/** As etiquetas do alto: como rolar, vantagem ou crítico, e os extras dos efeitos. */
+/** As escolhas do alto: como rolar, vantagem ou crítico, e os extras dos efeitos. */
 function desenharOpcoes(r) {
-  const tag = (acao, dados, nome, ligado) => `<button type="button" class="tag todas" data-acao="${acao}" ${dados} aria-pressed="${ligado}">${nome}</button>`;
   $('#rl-como').innerHTML = r.tipo === 'pedir' || r.feito ? ''
-    : tag('rl-como', 'data-v="app"', 'Rolar no app', !r.digitado) + tag('rl-como', 'data-v="meus"', 'Digitar meus dados', Boolean(r.digitado));
+    : segmentado('Como rolar', [['data-acao="rl-como" data-v="app"', 'Rolar no app', !r.digitado], ['data-acao="rl-como" data-v="meus"', 'Digitar meus dados', r.digitado]]);
   const modos = r.tipo === 'd20'
     ? [['des', 'Desvantagem'], ['normal', 'Normal'], ['van', 'Vantagem']]
     : r.tipo === 'dano' ? [['normal', 'Normal'], ['critico', 'Crítico']] : [];
-  $('#rl-modos').innerHTML = modos.map(([id, nome]) => tag('rl-modo', `data-modo="${id}"`, nome, r.modo === id)).join('');
+  $('#rl-modos').innerHTML = modos.length ? segmentado('Vantagem ou crítico', modos.map(([id, nome]) => [`data-acao="rl-modo" data-modo="${id}"`, nome, r.modo === id])) : '';
   $('#rl-extras').innerHTML = (r.extras || []).map((x) =>
-    tag('rl-extra', `data-uid="${x.uid}"`, `${esc(sinalExpr(x.expr))} ${esc(x.nome)}`, !r.extrasOff.has(x.uid))).join('');
+    `<button type="button" class="tag todas" data-acao="rl-extra" data-uid="${x.uid}" aria-pressed="${!r.extrasOff.has(x.uid)}">${esc(sinalExpr(x.expr))} ${esc(x.nome)}</button>`).join('');
   $('#rl-extras').hidden = !(r.extras || []).length;
 }
 

@@ -9,7 +9,7 @@ import { irPara } from './navegacao.js';
 import { vizinha, direcaoDoArraste, dentroDaBorda } from './gestos-abas-contas.js';
 
 // Quem já usa o arrasto de lado (ou o dedo parado) não troca de aba.
-const SEM_DESLIZE = 'input, textarea, select, [contenteditable="true"], dialog, table, .tags, .sub-abas, .mesa-atalhos, .mm-quadro, .mapa-quadro, .sv-mapa, [data-sem-gesto]';
+const SEM_DESLIZE = 'input, textarea, select, [contenteditable="true"], dialog, table, .tags, .segmentado, .mesa-atalhos, .mm-quadro, .mapa-quadro, .sv-mapa, [data-sem-gesto]';
 const ATAQUE = '[data-acao="rolar-ataque"], [data-acao="at-rolar"], [data-acao="comp-acerto"], [data-acao="forma-acerto"], [data-m="atacar-abrir"][data-acerto], [data-m="atacar-rolar"][data-v="ma-acerto"]';
 const ESPERA = 450; // ms com o dedo parado
 const FOLGA = 10; // px de tremida aceitos

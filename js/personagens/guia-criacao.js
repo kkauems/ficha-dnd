@@ -15,6 +15,7 @@ import { toast, confirmar } from '../interface.js';
 import { ficha, salvarAgora, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { focarDeNovo } from '../ui/foco.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
 import { seloProprio } from '../proprio/marcas.js';
@@ -113,7 +114,7 @@ function htmlPasso() {
   if (g.passo === 'raca') {
     const r = racaPorId(g.racaId);
     const pede = !r?.escolha ? '' : r.livre
-      ? `<div class="tags" role="group" aria-label="Como dividir o bônus"><button type="button" class="tag todas" data-acao="gc-modo" data-tres="" aria-pressed="${!g.tres}">+2 e +1</button><button type="button" class="tag todas" data-acao="gc-modo" data-tres="1" aria-pressed="${!!g.tres}">+1 em três</button></div><p class="dica">${g.tres ? 'Escolha três atributos.' : 'Toque primeiro no atributo do +2, depois no do +1.'}</p>`
+      ? `${segmentado('Como dividir o bônus', [['data-acao="gc-modo" data-tres=""', '+2 e +1', !g.tres], ['data-acao="gc-modo" data-tres="1"', '+1 em três', g.tres]])}<p class="dica">${g.tres ? 'Escolha três atributos.' : 'Toque primeiro no atributo do +2, depois no do +1.'}</p>`
       : `<p class="dica">Escolha ${r.escolha} ${r.escolha > 1 ? 'atributos' : 'atributo'} para +${valorExtra(r)}:</p>`;
     const extra = r?.escolha ? `${pede}<div class="tags">${ATRIBUTOS.filter((a) => !(a.id in r.bonus)).map((a) => `<button type="button" class="tag todas" data-acao="gc-extra" data-id="${a.id}" aria-pressed="${g.extras.includes(a.id)}">${a.sigla}</button>`).join('')}</div>` : '';
     return `<div class="tags gc-lista">${racasLista().map((x) => `<button type="button" class="tag todas" data-acao="gc-raca" data-id="${x.id}" aria-pressed="${x.id === g.racaId}">${esc(x.nome)}${x.proprio ? ` ${seloProprio('Própria')}` : ''}</button>`).join('')}</div>

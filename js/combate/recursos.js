@@ -5,6 +5,7 @@ import { toast, destacar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $$, esc } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { get, calc, classePorUid, presetDe, presetAtivo, maxRecurso, maximoAutomatico, recargaDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { campo, texto, selecao, ordenavel, pipsEspacos } from '../nucleo/campos.js';
 import { infoHabilidade } from '../nucleo/habilidades.js';
@@ -19,12 +20,9 @@ export function controleRecurso(r, i) {
   if (max <= 12) {
     return `<span class="pips">${max ? pipsEspacos(max, usados, 'recurso', `data-i="${i}"`, esc(r.nome || 'Uso')) : '<small class="dica">Sem usos</small>'}</span>`;
   }
-  return `
-    <div class="contador">
-      <button class="icone" data-acao="recurso-delta" data-i="${i}" data-delta="-1" aria-label="Gastar 1">−</button>
-      <input type="number" inputmode="numeric" min="0" max="${max}" value="${max - usados}" data-restam="${i}" aria-label="Restam">
-      <button class="icone" data-acao="recurso-delta" data-i="${i}" data-delta="1" aria-label="Recuperar 1">+</button>
-    </div>`;
+  return contador([`data-acao="recurso-delta" data-i="${i}" data-delta="-1"`, 'Gastar 1'],
+    `<input type="number" inputmode="numeric" min="0" max="${max}" value="${max - usados}" data-restam="${i}" aria-label="Restam">`,
+    [`data-acao="recurso-delta" data-i="${i}" data-delta="1"`, 'Recuperar 1']);
 }
 
 /** Uso ligado a uma característica própria (aba Características): fica separado dos recursos de classe e raça. */

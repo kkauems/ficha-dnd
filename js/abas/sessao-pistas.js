@@ -14,7 +14,7 @@ export function cartaoPistas() {
       <h2>Cartas e pistas <small>${lista.length}</small></h2>
       <ul class="sv-pistas">${lista.map((p) => `
         <li><button type="button" class="sv-pista" data-acao="pista-abrir" data-id="${esc(p.id)}">
-          <span><b>${esc(p.t)}</b>${p.img ? ' <small>com imagem</small>' : ''}</span>${p.nova ? '<em class="sv-nova">Nova</em>' : ''}
+          <span><b>${esc(p.t)}</b>${p.img ? ' <small>com imagem</small>' : ''}</span>${p.nova ? '<em class="selo destaque">Nova</em>' : ''}
         </button></li>`).join('')}</ul>
     </section>`;
 }

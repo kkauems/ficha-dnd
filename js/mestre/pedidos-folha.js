@@ -2,6 +2,7 @@
 // sessão ao vivo. O envio e o campo rápido na ficha do personagem ficam em ao-vivo-pedidos.js.
 import { ATRIBUTOS, PERICIAS } from '../regras.js';
 import { toast } from '../interface.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { TIPOS_DANO } from '../proprio/formato.js';
 import { fraseDoPedido, nomeDoTeste, resultadoDoPedido } from '../sessao/pedidos.js';
 import { $, $$, esc, M, acao } from './estado.js';
@@ -37,12 +38,11 @@ function abrirTeste() {
 
 const quemVai = () => `<div class="tags" role="group" aria-label="Quem descansa">${pessoas().map((p) => `<button type="button" class="tag todas" data-m="vivo-quem" data-conta="${esc(p.conta)}" aria-pressed="true">${esc(p.nome)}</button>`).join('')}</div>`;
 function abrirDescanso() {
-  const chip = (v, nome) => `<button type="button" class="tag todas" data-m="vivo-quanto" data-v="${v}" aria-pressed="${v === 'curto'}">${nome}</button>`;
   abrirFolha({
     tipo: 'texto', titulo: 'Pedir um descanso', curta: true,
     html: `
       ${quemVai()}
-      <div class="tags m-espaco" role="group" aria-label="Qual descanso" id="vp-desc">${chip('curto', 'Descanso curto')}${chip('longo', 'Descanso longo')}</div>
+      <div class="m-espaco" id="vp-desc">${segmentado('Qual descanso', [['data-m="vivo-quanto" data-v="curto"', 'Descanso curto', true], ['data-m="vivo-quanto" data-v="longo"', 'Descanso longo']])}</div>
       <button type="button" class="botao largo destaque m-espaco" data-m="vivo-mandar-descanso">Pedir</button>
       <p class="dica abaixo">O longo entra direto na ficha; no curto, cada um escolhe os dados de vida. Dá para desfazer na lista.</p>`,
   });
@@ -50,7 +50,7 @@ function abrirDescanso() {
 
 /** quanto: Map conta → 'tudo' | 'metade' de quem já vem marcado. */
 function abrirPv(quanto = new Map(), qtd = '') {
-  const chip = (conta, v, nome) => `<button type="button" class="tag todas" data-m="vivo-quanto" data-v="${v}" aria-pressed="${(quanto.get(conta) || '') === v}">${nome}</button>`;
+  const parte = (conta, v, nome) => [`data-m="vivo-quanto" data-v="${v}"`, nome, (quanto.get(conta) || '') === v];
   abrirFolha({
     tipo: 'texto', titulo: 'Dano ou cura', curta: true,
     html: `
@@ -60,13 +60,13 @@ function abrirPv(quanto = new Map(), qtd = '') {
         <label class="campo"><span>Tipo de dano</span><select id="vp-dt"><option value="">Não dizer</option>${opcoes(TIPOS_DANO.map((t) => [t, t]))}</select></label>
       </div>
       <ul class="mv-quanto m-espaco">${pessoas().map((p) => `
-        <li data-conta="${esc(p.conta)}"><span>${esc(p.nome)}</span><div class="tags" role="group" aria-label="Quanto para ${esc(p.nome)}">${chip(p.conta, '', 'Nada')}${chip(p.conta, 'metade', 'Metade')}${chip(p.conta, 'tudo', 'Inteiro')}</div></li>`).join('')}</ul>
+        <li data-conta="${esc(p.conta)}"><span>${esc(p.nome)}</span>${segmentado(`Quanto para ${p.nome}`, [parte(p.conta, '', 'Nada'), parte(p.conta, 'metade', 'Metade'), parte(p.conta, 'tudo', 'Inteiro')])}</li>`).join('')}</ul>
       <button type="button" class="botao largo destaque m-espaco" data-m="vivo-mandar-pv">Mandar</button>
       <p class="dica abaixo">Entra direto na ficha. Escolha Metade para quem resistiu; dá para desfazer na lista.</p>`,
   });
 }
 
-const marcar = (alvo) => $$('.tag', alvo.parentElement).forEach((b) => b.setAttribute('aria-pressed', String(b === alvo)));
+const marcar = (alvo) => $$('button', alvo.parentElement).forEach((b) => b.setAttribute('aria-pressed', String(b === alvo)));
 const alguem = () => { if (pessoas().length) return true; toast('Ninguém entrou na sessão ainda.', 'aviso'); return false; };
 
 acao('vivo-pedir', () => { if (alguem()) abrirTeste(); });

@@ -4,6 +4,7 @@ import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
+import { setasDeOrdem } from '../nucleo/botoes.js';
 import { classePorUid, nomeClasse } from '../nucleo/calculos.js';
 import { campo, texto, selecao, organizando } from '../nucleo/campos.js';
 import { filtroEtiqueta, limparFiltroEtiqueta, etiquetaPorId, chipEtiqueta } from './etiquetas.js';
@@ -26,19 +27,18 @@ function itemMagia(m, i, modoOrganizar, primeiro, ultimo) {
   const etiquetas = (m.tags || []).map(etiquetaPorId).filter(Boolean);
   const controles = modoOrganizar ? `
       <div class="controles-ordem">
-        <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="-1" ${primeiro ? 'disabled' : ''} aria-label="Subir">↑</button>
-        <button class="icone" data-acao="mover-magia" data-i="${i}" data-dir="1" ${ultimo ? 'disabled' : ''} aria-label="Descer">↓</button>
+        ${setasDeOrdem([`data-acao="mover-magia" data-i="${i}" data-dir="-1"`, 'Subir', primeiro], [`data-acao="mover-magia" data-i="${i}" data-dir="1"`, 'Descer', ultimo])}
         <button class="icone ${m.oculta ? 'ativo' : ''}" data-acao="ocultar-magia" data-i="${i}" aria-label="${m.oculta ? 'Mostrar magia' : 'Ocultar magia'}" aria-pressed="${m.oculta}">${ic(m.oculta ? 'olho-fechado' : 'olho')}</button>
       </div>` : '';
   const seletorEtiquetas = ficha.etiquetas.map((e) => chipEtiqueta(e,
-    `role="button" tabindex="0" data-acao="etiqueta-magia" data-i="${i}" data-tag="${e.id}" aria-pressed="${(m.tags || []).includes(e.id)}"`)).join('');
+    `data-acao="etiqueta-magia" data-i="${i}" data-tag="${e.id}" aria-pressed="${(m.tags || []).includes(e.id)}"`)).join('');
 
   return `
     <li class="magia ${m.oculta ? 'oculta' : ''}">
       <div class="magia-topo">
         ${campo(`magia.lista.${i}.nome`, { placeholder: 'Nome da magia' })}
         ${!modoOrganizar ? `<button class="icone livro" data-acao="info-magia" data-i="${i}" aria-label="Ver magia">${ic('livro')}</button>` : ''}
-        ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
+        ${Number(m.nivel) > 0 && !modoOrganizar && !classeSemPreparo(m) ? `<label class="marcador prep"><input type="checkbox" data-campo="magia.lista.${i}.preparada" data-tipo="bool" ${m.preparada ? 'checked' : ''}><small>Prep.</small></label>` : ''}
         ${controles}
       </div>
       ${etiquetas.length ? `<div class="tags">${etiquetas.map((e) => chipEtiqueta(e)).join('')}</div>` : ''}
@@ -87,7 +87,7 @@ export function listaMagias(itens, modoOrganizar, chave = '') {
       <li class="subtitulo">
         <span>${nivel === 0 ? 'Truques' : `${nivel}º nível`}</span>
         <small>${contagem}</small>
-        ${modoOrganizar ? '' : `<button class="olho" data-acao="recolher-nivel" data-k="${esc(kRec)}"
+        ${modoOrganizar ? '' : `<button class="link" data-acao="recolher-nivel" data-k="${esc(kRec)}"
           aria-label="${recolhido ? 'Mostrar' : 'Recolher'} magias deste nível" aria-expanded="${!recolhido}">
           ${recolhido ? 'Mostrar' : 'Recolher'}</button>`}
       </li>`;

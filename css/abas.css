@@ -81,15 +81,11 @@ button.topo-nome {
 .concentracao { display: flex; gap: 8px; align-items: center; }
 .concentracao input { flex: 1; min-width: 0; }
 .concentracao.ativa input { border-color: var(--destaque); color: var(--destaque); font-weight: 600; }
-.tags.condicoes .tag::before { display: none; }
-.tags.condicoes .tag[aria-pressed="true"] { border-color: var(--aviso); color: var(--aviso); background: rgba(240, 166, 74, 0.12); }
 .efeitos { margin: 10px 0 0; padding-left: 18px; list-style: disc; font-size: var(--t-apoio); color: var(--suave); }
 .efeitos li { margin: 3px 0; }
 .efeitos b { color: var(--texto); }
-.linha-exaustao { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; }
+.linha-exaustao { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; }
 .linha-exaustao .dica { margin: 0; }
-.valor-exaustao { text-align: center; font-size: var(--t-titulo); }
-.contador > b { text-align: center; font-size: var(--t-titulo); font-variant-numeric: lining-nums tabular-nums; }
 .icone:disabled, .botao:disabled { opacity: 0.4; cursor: default; }
 
 .lista-recursos { display: flex; flex-direction: column; gap: 12px; }
@@ -98,14 +94,10 @@ button.topo-nome {
 .recurso-uso .contador { width: 170px; }
 .recurso-uso .restam { margin-left: auto; color: var(--suave); font-size: var(--t-apoio); }
 .recurso-uso .restam b { color: var(--texto); }
-.tag.sugestao { background: transparent; border: 1px dashed var(--destaque); color: var(--destaque); cursor: pointer; min-height: 34px; padding: 4px 12px; font: inherit; font-size: var(--t-apoio); }
-.tag.sugestao::before { display: none; }
 
 .botoes-fonte { display: flex; flex-wrap: wrap; gap: 8px; }
-.botao.pequeno { padding: 8px 12px; font-size: var(--t-corpo-p); }
 
-.descanso-dados li { grid-template-columns: 1fr 150px; }
-.descanso-dados .contador { grid-template-columns: 44px 1fr 44px; }
+.descanso-dados li { grid-template-columns: 1fr auto; }
 .descanso-dados { margin-bottom: 14px; }
 
 .sel-separador { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; padding: 10px; border-radius: var(--r-l); border: 1px dashed var(--aviso); }
@@ -148,6 +140,4 @@ button.topo-nome {
 .hab details { margin-top: var(--e-2); }
 .hab .recurso-uso { margin-top: var(--e-2); gap: var(--e-3); }
 .hab .recurso-uso .restam { margin-left: 0; }
-.selo-hab { font-size: var(--t-legenda); padding: var(--e-1) var(--e-2); border-radius: var(--r-pilula); border: 1px solid var(--borda); color: var(--suave); white-space: nowrap; line-height: 1.2; }
-.selo-hab.tipo-M { border-style: dashed; }
-.tag small { color: var(--suave); }
+

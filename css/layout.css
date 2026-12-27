@@ -105,7 +105,6 @@ input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--destaque
 .grade-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .grade-2 .largo { grid-column: 1 / -1; }
 
-.marcador { display: flex; align-items: center; gap: 10px; min-height: 44px; }
 .marcadores { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
 
 /* ---------- botões ---------- */
