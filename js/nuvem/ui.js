@@ -25,7 +25,7 @@ export function cartaoConta() {
     return `
     <section class="cartao">
       <h2>Conta Google <small>opcional</small></h2>
-      <p class="dica">Entre para guardar suas fichas, suas campanhas e seu conteúdo próprio e seus Ajustes na sua conta Google e abrir tudo em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
+      <p class="dica">Entre para guardar suas fichas, suas campanhas, seu conteúdo próprio, seus Ajustes e a organização das páginas na sua conta Google e abrir tudo em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
       ${msg ? `<p class="dica erro" role="alert">${esc(msg)}</p>` : ''}
       <button class="botao largo" data-acao="nuvem-entrar" ${estado === 'entrando' ? 'disabled' : ''}>${estado === 'entrando' ? 'Entrando…' : 'Entrar com Google'}</button>
     </section>`;

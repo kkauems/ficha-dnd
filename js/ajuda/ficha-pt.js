@@ -74,11 +74,13 @@ export const PAGINAS = {
     ['Instalar', 'Ponha o app na tela inicial para abrir sem internet.'],
   ]],
   guia: ['Guia rápido', 'As regras básicas de D&D, para consultar.', [
+    ['No seu turno', 'Ataques, magias e habilidades do seu personagem, por ação, ação bônus e reação.'],
     ['Aprender e Consultar', 'Aprender explica o jogo para quem está começando. Consultar traz as regras para o meio da sessão.'],
     ['Buscar no guia', 'Digite uma palavra para ver só os tópicos que falam dela.'],
   ]],
   ajuda: ['Ajuda', 'Como usar o app.', [
     ['Tour', 'Uma volta curta pelo app.'],
+    ['O que mudou', 'O que veio nas últimas atualizações e onde fica.'],
     ['Guia rápido e páginas', 'Abra as regras do jogo ou leia como usar cada página.'],
   ]],
 };

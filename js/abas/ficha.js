@@ -1,4 +1,5 @@
 // Aba Ficha: dados básicos, raça, classes (multiclasse e subclasse), atributos e testes de resistência.
+import { termo, infoTermo } from '../nucleo/termo.js';
 import { toast } from '../interface.js';
 import { tirarBonusDaRaca } from '../nucleo/origem.js';
 import {
@@ -59,13 +60,13 @@ export function abaFicha() {
     </section>`;
   const testes = `
     <section class="cartao">
-      <h2>Atributos <small>Proficiência <b data-calc="prof"></b></small></h2>
+      <h2>Atributos <small>${termo('prof', 'Proficiência')} <b data-calc="prof"></b></small></h2>
       <div class="atributos">${atributos}</div>
       <p class="dica abaixo">Toque em qualquer número calculado para colocar um valor seu. Números em dourado estão personalizados.</p>
     </section>
 
     <section class="cartao">
-      <h2>Testes de resistência</h2>
+      <h2>Testes de resistência ${infoTermo('resist', 'teste de resistência')}</h2>
       <ul class="lista-prof">${resist}</ul>
     </section>`;
   // Ficha em branco começa pelo nome; depois de escolhida a classe, pelo que se consulta na mesa.

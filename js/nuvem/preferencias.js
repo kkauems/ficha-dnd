@@ -1,5 +1,6 @@
 // As escolhas dos Ajustes na conta Google: aparência, acessibilidade, dados, livros, idioma e PDF.
 // Vão num documento só (pasta `conteudo`). Quem muda uma preferência dispara `preferencia-mudou`.
+// A mesma pasta leva a organização das páginas (organizacao.js), em outro documento.
 import { toast } from '../interface.js';
 import { desenhar, salvarAgora } from '../nucleo/estado.js';
 import { prefDados, salvarPrefDados } from '../dados-rolagem/preferencias.js';
@@ -8,6 +9,9 @@ import { idiomaAtual, guardarIdioma } from '../idioma/preferencia.js';
 import { pdfComDescricoes, guardarPdfComDescricoes } from '../pdf/preferencia.js';
 import { conta, metaCom, registrarPasta, agendar } from './conta.js';
 import { anotar, juntar, paraTexto, deTexto } from './preferencias-regras.js';
+import {
+  ID_ORG, atualizarOrganizacao, receberOrganizacao, textoOrganizacao, organizacaoChegou,
+} from './organizacao.js';
 
 const ID = 'preferencias';
 const CHAVE = 'ficha-dnd:prefs'; // o que já foi escolhido neste aparelho, com a data de cada escolha
@@ -85,20 +89,22 @@ const texto = () => {
   return Object.keys(sombra).length ? paraTexto(sombra) : null;
 };
 
+const DOCS = { [ID]: { texto, receber }, [ID_ORG]: { texto: textoOrganizacao, receber: receberOrganizacao } };
 const meta = metaCom('ficha-dnd:sync-pref:');
 export const local = {
-  ids: () => (texto() ? [ID] : []),
-  ler: (id) => (id === ID ? texto() : null),
-  gravar: (id, t) => { if (id === ID) receber(t); },
-  mesclar: (id, t) => (id === ID ? receber(t) : null),
+  ids: () => Object.keys(DOCS).filter((id) => DOCS[id].texto()),
+  ler: (id) => DOCS[id]?.texto() ?? null,
+  gravar: (id, t) => { DOCS[id]?.receber(t); },
+  mesclar: (id, t) => DOCS[id]?.receber(t) ?? null,
   apagar: () => {},
   ...meta,
-  meta: (id) => (texto() ? meta.meta(id) : null), // nada escolhido aqui nunca é pedido para excluir o da nuvem
+  meta: (id) => (DOCS[id]?.texto() ? meta.meta(id) : null), // nada escolhido aqui nunca é pedido para excluir o da nuvem
   copiar: () => null,
 };
 
 function depois() {
-  if (!mudouTela) return;
+  const organizou = organizacaoChegou();
+  if (!mudouTela && !organizou) return;
   mudouTela = false;
   window.dispatchEvent(new Event('resize')); // a altura do topo e as colunas mudam com a letra
   desenhar();
@@ -125,5 +131,11 @@ if (globalThis.window?.FichaTema) {
     if (aplicando) return;
     atualizar();
     agendar('conteudo', ID);
+  });
+  atualizarOrganizacao(1);
+  // Recolher cartões é um toque frequente: espera mais para gastar menos gravações.
+  window.addEventListener('organizacao-mudou', () => {
+    atualizarOrganizacao();
+    agendar('conteudo', ID_ORG, 30000);
   });
 }

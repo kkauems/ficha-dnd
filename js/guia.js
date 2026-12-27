@@ -149,14 +149,15 @@ const secao = (id, titulo, corpo) => `
           <div class="guia-corpo">${corpo}</div>
         </details>`;
 
-export function guiaHTML() {
+/** `doPersonagem`: cartão que só a ficha tem (o mestre não passa nada). */
+export function guiaHTML(doPersonagem = '') {
   return `
     <section class="cartao guia">
       <h2>Guia rápido de D&amp;D</h2>
       <p class="dica">O básico das regras de D&amp;D 5ª edição. Toque num tópico para abrir.</p>
       <input type="search" class="busca" id="busca-guia" placeholder="Buscar no guia" aria-label="Buscar no guia" autocomplete="off">
       <p class="dica" id="guia-vazio" hidden>Nada no guia com essas palavras.</p>
-    </section>
+    </section>${doPersonagem}
     <section class="cartao guia guia-lista">
       <h2>Aprender</h2>
       <p class="dica">Para quem está começando: leia na ordem.</p>${SECOES.map(([id, titulo, corpo]) => secao(id, titulo, corpo)).join('')}

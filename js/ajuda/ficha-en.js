@@ -73,11 +73,13 @@ export const PAGINAS = {
     ['Install', 'Put the app on your home screen to open it offline.'],
   ]],
   guia: ['Quick guide', 'The basic D&D rules, for reference.', [
+    ['On your turn', 'Your character’s attacks, spells and features, by action, bonus action and reaction.'],
     ['Learn and Look up', 'Learn explains the game for newcomers. Look up has the rules for mid-session.'],
     ['Search the guide', 'Type a word to see only the topics that mention it.'],
   ]],
   ajuda: ['Help', 'How to use the app.', [
     ['Tour', 'A short walk through the app.'],
+    ['What’s new', 'What came in the latest updates and where it is.'],
     ['Quick guide and pages', 'Open the game rules or read how to use each page.'],
   ]],
 };

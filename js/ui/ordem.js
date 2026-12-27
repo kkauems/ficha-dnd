@@ -1,4 +1,5 @@
 // Grupos do menu inferior e a ordem escolhida pela pessoa (cartões de cada aba e sub-abas de cada grupo).
+import { organizacao, salvar } from './organizacao.js';
 
 /** Botões do menu inferior. Grupos com mais de uma aba mostram sub-abas no topo da página. */
 export const GRUPOS = {
@@ -7,10 +8,9 @@ export const GRUPOS = {
   acoes: [['combate', 'Combate'], ['magias', 'Magias'], ['companheiros', 'Companheiros']],
   mais: [['ajustes', 'Ajustes e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 };
-// Ordem escolhida pela pessoa. Vale para o aparelho todo.
-const CHAVE_ORDEM = 'ficha-dnd:ordem';
-export const ordemSalva = (() => { try { const o = JSON.parse(localStorage.getItem(CHAVE_ORDEM)) || {}; return { cartoes: o.cartoes || {}, subs: o.subs || {} }; } catch { return { cartoes: {}, subs: {} }; } })();
-export function salvarOrdem() { try { localStorage.setItem(CHAVE_ORDEM, JSON.stringify(ordemSalva)); } catch { /* sem espaço */ } }
+// Ordem escolhida pela pessoa. Vale para o aparelho todo e vai para a conta.
+export const ordemSalva = organizacao.ficha;
+export const salvarOrdem = () => salvar('ficha');
 /** Põe os itens na ordem salva; os que a ordem não conhece ficam logo depois do vizinho de antes. */
 export function ordenarPor(itens, chave, salva) {
   if (!salva?.length) return itens;

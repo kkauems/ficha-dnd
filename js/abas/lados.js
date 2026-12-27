@@ -1,6 +1,7 @@
 // Colunas fixas da ficha no computador (js/ui/computador.js decide quando aparecem).
 // Esquerda: testes de atributo, resistências e perícias, um clique rola.
 // Direita: PV, defesa, condições, espaços de magia e recursos, com as mesmas peças da aba Mesa.
+import { termo } from '../nucleo/termo.js';
 import { ATRIBUTOS, PERICIAS, CONDICOES } from '../regras.js';
 import { ficha } from '../nucleo/estado.js';
 import { nomeAtr } from '../nucleo/utilidades.js';
@@ -32,10 +33,10 @@ export function ladoTestes() {
   }).join('');
   return `
     <section class="cartao">
-      <h2>Testes <small>Proficiência <b data-mostra="prof"></b></small></h2>
+      <h2>Testes <small>${termo('prof', 'Proficiência')} <b data-mostra="prof"></b></small></h2>
       <div class="lt-atributos">${atributos}</div>
       <ul class="lt-pericias">${pericias}</ul>
-      <p class="lt-passiva"><span>Percepção passiva</span><b data-mostra="passiva"></b></p>
+      <p class="lt-passiva"><span>${termo('passiva', 'Percepção passiva')}</span><b data-mostra="passiva"></b></p>
     </section>`;
 }
 
