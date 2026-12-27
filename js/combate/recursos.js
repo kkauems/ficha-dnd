@@ -93,7 +93,7 @@ export function cartaoRecursos() {
   return `
     <section class="cartao">
       <h2>Recursos de classe e raça <small>${itens ? ficha.recursos.filter((r) => !ehUsoDeCaracteristica(r)).length : ''}</small>${adicionar('data-acao="adicionar" data-lista="recursos"', 'recurso')}</h2>
-      ${ordenavel('recursos', itens ? `<ul class="lista">${itens}</ul>` : vazio(sugestoes.length ? 'Nenhum recurso ainda. Use as sugestões da sua classe ou crie um.' : 'Nenhum recurso ainda.', sugestoes.length ? '' : botaoVazio('data-acao="adicionar" data-lista="recursos"', 'Adicionar recurso')))}
+      ${ordenavel('recursos', itens ? `<ul class="lista">${itens}</ul>` : vazio('Nenhum recurso ainda.', sugestoes.length ? '' : botaoVazio('data-acao="adicionar" data-lista="recursos"', 'Adicionar recurso')))}
       ${sugestoes.length ? `<div class="sub-titulo"><h3>Sugestões da sua classe e raça</h3></div><div class="tags">${sugestoes.join('')}</div>` : ''}
     </section>${cartaoUsosCaracteristicas()}`;
 }

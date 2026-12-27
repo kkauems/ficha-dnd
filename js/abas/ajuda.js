@@ -22,19 +22,16 @@ export function abaAjuda() {
   return `
     <section class="cartao">
       <h2>Primeiros passos</h2>
-      <p class="dica">Um tour curto pelo app, para quem está chegando.</p>
       <button type="button" class="botao largo" data-acao="tour">Fazer o tour</button>
     </section>
 
     <section class="cartao">
       <h2>Regras do jogo</h2>
-      <p class="dica">O Guia rápido explica como jogar D&amp;D e traz as regras para consultar na mesa.</p>
       <button type="button" class="botao largo" data-acao="ajuda-guia">Abrir o Guia rápido</button>
     </section>
 
     <section class="cartao">
       <h2>Como usar cada página</h2>
-      <p class="dica">O botão “?” mostra a explicação da página em que você está. Aqui estão todas.</p>
       ${bloco(en ? 'On every page' : 'Em todas as páginas', itens(textos.GERAL), 'ajuda-geral')}
       ${blocosPaginas(textos, 'ajuda', en)}
     </section>

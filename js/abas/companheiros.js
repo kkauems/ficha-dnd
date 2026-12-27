@@ -51,7 +51,7 @@ export function abaCompanheiros() {
   return `
     <section class="cartao">
       <h2>Familiares e companheiros <small>${ficha.companheiros.length || ''}</small>${adicionarDe('companheiros', 'companheiro')}</h2>
-      ${ordenavel('companheiros', lista ? `<ul class="lista">${lista}</ul>` : vazio('Familiar, montaria, companheiro animal ou invocação, cada um com CA, PV e ataques para rolar.', vazioDe('companheiros', 'Adicionar companheiro')))}
+      ${ordenavel('companheiros', lista ? `<ul class="lista">${lista}</ul>` : vazio('Nenhum companheiro ainda.', vazioDe('companheiros', 'Adicionar companheiro')))}
     </section>`;
 }
 

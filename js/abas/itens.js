@@ -79,7 +79,7 @@ function camposMagicos(it, i) {
   const inteiro = { tipo: 'number', modo: 'numeric' };
   return `
     ${marcador(`${c}.sintonia`, `Exige sintonização (máximo de ${limiteSintonia()})`).replace('data-tipo="bool"', 'data-tipo="bool" data-rerender')}
-    <p class="dica">Bônus que somam sozinhos enquanto o item ${it.sintonia ? 'estiver sintonizado' : 'estiver com você'}. Ataque, dano e resistências aceitam número ou dado (1, 2, 1d4).</p>
+    <p class="dica">Somam enquanto o item ${it.sintonia ? 'estiver sintonizado' : 'estiver com você'}. Ataque, dano e resistências aceitam dado (1d4).</p>
     <div class="grade-2 item-bonus">
       ${bonus('ca', 'CA', inteiro)}
       ${bonus('desloc', 'Deslocamento (m)', { tipo: 'number', modo: 'decimal' })}

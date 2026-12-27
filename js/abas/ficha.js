@@ -63,7 +63,7 @@ export function abaFicha() {
     <section class="cartao">
       <h2>Atributos <small>${termo('prof', 'Proficiência')} <b data-calc="prof"></b></small></h2>
       <div class="atributos">${atributos}</div>
-      <p class="dica abaixo">Toque em qualquer número calculado para colocar um valor seu. Números em dourado estão personalizados.</p>
+      <p class="dica abaixo">Toque num número calculado para colocar um valor seu. Os que você mudou ficam coloridos e sublinhados.</p>
     </section>
 
     <section class="cartao">

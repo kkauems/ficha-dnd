@@ -119,7 +119,7 @@ export function abaCombate() {
         </li>`).join('')}
       </ul>
       <div class="sub-titulo"><h3>CA alternativa</h3>${adicionar('data-acao="adicionar" data-lista="caAlt"', 'CA alternativa')}</div>
-      ${cas ? `<p class="dica">Toque numa CA lá em cima para usá-la. Efeitos de magias e itens somam por cima.</p>${ordenavel('caAlt', `<ul class="lista">${cas}</ul>`)}` : '<p class="dica">Com escudo, sem armadura: cadastre cada uma e troque com um toque.</p>'}
+      ${cas ? `<p class="dica">Efeitos de magias e itens somam por cima da CA escolhida.</p>${ordenavel('caAlt', `<ul class="lista">${cas}</ul>`)}` : '<p class="dica">Com escudo, sem armadura: cadastre cada uma e troque com um toque.</p>'}
     </section>
 
     ${cartaoForma()}

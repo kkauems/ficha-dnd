@@ -99,7 +99,7 @@ export function abaCaracteristicas() {
     ${barraFiltroHab(tipos)}
     ${blocos.join('') || (filtroHab ? '' : `<section class="cartao"><h2>Raça e classe</h2>${vazio('Com a raça e a classe escolhidas, as características delas aparecem aqui.', botaoVazio('data-aba="ficha"', 'Escolher raça e classe'))}</section>`)}
     ${gruposGerais().length ? `<section class="cartao"><h2>Presentes Sombrios <small>Guia de Van Richten</small></h2>
-      <p class="dica">Dados pelo mestre em histórias de horror: poderes com um preço.</p>${blocoEscolhas(gruposGerais(), null)}</section>` : ''}
+      ${blocoEscolhas(gruposGerais(), null)}</section>` : ''}
     ${cartaoTalentos()}
     <section class="cartao">
       <h2>Suas características <small>${ficha.caracteristicas.length || ''}</small>${adicionar(nova, 'característica')}</h2>

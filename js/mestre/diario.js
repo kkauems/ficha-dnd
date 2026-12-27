@@ -24,7 +24,7 @@ function abaDiario() {
   return `
     <section class="cartao">
       <h2>Diário <small>${M.camp.diario.length}</small></h2>
-      <p class="dica">O que aconteceu em cada sessão. O combate encerrado e os 20 e 1 naturais que você anotar entram sozinhos no registro do dia. O botão Enviar monta um resumo pronto para o grupo do WhatsApp.</p>
+      <p class="dica">Combates encerrados e, na sessão ao vivo, os 20 e 1 naturais entram sozinhos no registro do dia.</p>
       <button type="button" class="botao largo destaque" data-m="novo-diario">+ Registrar sessão</button>
     </section>
     ${M.camp.diario.map((d) => `

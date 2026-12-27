@@ -12,7 +12,7 @@ import { campo, marcador } from '../nucleo/campos.js';
 import { maisCampos } from '../nucleo/linha.js';
 import { registrarOrigens, adicionarDe, vazioDe } from '../nucleo/adicionar.js';
 import { filtroEtiqueta, limparFiltroEtiqueta, chipEtiqueta, cartaoEtiquetas } from '../magias/etiquetas.js';
-import { CLASSES_SEM_PREPARO, cartaoMagias } from '../magias/lista.js';
+import { cartaoMagias } from '../magias/lista.js';
 import { incluirMagia, magiasSempreFaltando } from '../magias/seletor.js';
 import { linhasEspacos, mesaEspacos } from './mesa.js';
 
@@ -65,7 +65,7 @@ export function abaMagias() {
           <div class="numero-grande"><span data-calc="cdMagia:${c.uid}"></span><small>${termo('cdMagia', 'CD de resistência')}</small></div>
           <div class="numero-grande"><span data-calc="ataqueMagia:${c.uid}"></span><small>${termo('ataqueMagia', 'Ataque mágico')}</small></div>
         </div>
-        ${CLASSES_SEM_PREPARO.has(c.classe) ? '' : '<p class="dica">Ligue “Prep.” nas magias preparadas. Truques estão sempre prontos.</p>'}`,
+        `,
       itens: todas.filter(({ m }) => m.classeUid === c.uid),
       adicionar: adicionarDe('magia.lista', `magia de ${nome}`, `data-classe="${c.uid}"`),
       botaoVazio: vazioDe('magia.lista', 'Adicionar magia', `data-classe="${c.uid}"`),

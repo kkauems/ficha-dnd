@@ -14,6 +14,7 @@ export const PAGINAS = {
     ['Shortcuts at the top', 'Attacks, Checks and Rest jump to their card.'],
     ['Hit points', 'Type a number and tap Damage, Heal or Temporary HP.'],
     ['Favorites and Attacks', 'Tap the die to roll; hold an attack to roll with advantage or disadvantage. Pin what you use often to Favorites.'],
+    ['Prepared spells', 'Tap the name to read it and the sparkle to cast.'],
     ['Checks and skills', 'Tap any of them to roll with the right bonus.'],
     ['Concentration, conditions and effects', 'Mark what affects you; the math adjusts.'],
     ['Rest', 'Short rest (spends hit dice) or long rest (restores HP, slots and uses).'],

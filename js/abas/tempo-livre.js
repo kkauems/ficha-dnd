@@ -61,7 +61,7 @@ export function cartaoTreinamento() {
   return `
     <section class="cartao">
       <h2>Treinamento <small>${ficha.diario.treinos.length || ''}</small>${adicionar('data-acao="treino-novo"', 'treinamento')}</h2>
-      <p class="dica">Aprender um idioma ou ferramenta com um instrutor: marque os dias dedicados. Prazo e custo são editáveis. Padrão: 250 dias a 1 po por dia (Livro do Jogador). Pelo Guia de Xanathar: 10 semanas de trabalho menos o mod. de Int (só se positivo), a 25 po por semana.</p>
+      <p class="dica">Padrão: 250 dias a 1 po por dia (Livro do Jogador). Pelo Guia de Xanathar: 10 semanas de trabalho menos o mod. de Int (só se positivo), a 25 po por semana.</p>
       ${itens ? `<ul class="lista">${itens}</ul>` : vazio('Nenhum treinamento em andamento.', botaoVazio('data-acao="treino-novo"', 'Adicionar treinamento'))}
     </section>`;
 }
