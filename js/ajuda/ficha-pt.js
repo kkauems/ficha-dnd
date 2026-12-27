@@ -20,6 +20,7 @@ export const PAGINAS = {
   ]],
   diario: ['Diário', 'O caderno da campanha.', [
     ['Campanha e anotações', 'Nome da campanha e notas soltas.'],
+    ['Links importantes', 'Guarde os links da mesa: regras, mapas, grupo de mensagens.'],
     ['Missões, sessões e NPCs', 'Use “+ Nova …” para registrar e toque num registro para abrir.'],
     ['Nota rápida', 'O lápis anota na sessão de hoje sem sair da página em que você está.'],
     ['Tempo livre e treinamento', 'Aparecem com os livros opcionais: marque os dias gastos.'],
@@ -69,15 +70,16 @@ export const PAGINAS = {
     ['Conteúdo próprio', 'Crie raças, magias, itens e monstros da sua mesa.'],
     ['Aparência e acessibilidade', 'Tema, cor, idioma, tamanho da letra e dados.'],
     ['Livros', 'Ligue só os livros que a sua mesa usa.'],
+    ['Descrição das magias', 'Escolha o site aberto em “Ver descrição”.'],
     ['Instalar', 'Ponha o app na tela inicial para abrir sem internet.'],
   ]],
   guia: ['Guia rápido', 'As regras básicas de D&D, para consultar.', [
     ['Aprender e Consultar', 'Aprender explica o jogo para quem está começando. Consultar traz as regras para o meio da sessão.'],
     ['Buscar no guia', 'Digite uma palavra para ver só os tópicos que falam dela.'],
   ]],
-  ajuda: ['Ajuda', 'Apoio e links.', [
+  ajuda: ['Ajuda', 'Como usar o app.', [
     ['Tour', 'Uma volta curta pelo app.'],
     ['O que mudou', 'O que veio nas últimas atualizações e onde fica.'],
-    ['Links e descrição das magias', 'Guarde links da mesa e escolha o site das descrições.'],
+    ['Guia rápido e páginas', 'Abra as regras do jogo ou leia como usar cada página.'],
   ]],
 };
