@@ -10,6 +10,7 @@ import { imagensDe } from './cenas-regras.js';
 import { soltarImagens } from './imagens.js';
 import { M, esc, novoId, redesenhar } from './estado.js';
 import { apagarCamp, chCamp, gravarCamp, indice, lerCamp, lerJSON, gravar, listarCampanhas, normalizarCamp } from './dados.js';
+import { ErroApp, motivo, SEM_ESPACO } from '../nucleo/erros.js';
 
 const CH_IMAGENS = 'ficha-dnd:mapas-na-conta'; // imagens que já estão na nuvem
 let recebendo = false; // o que chega da nuvem não volta para ela
@@ -30,7 +31,7 @@ const local = {
 };
 /** Sem espaço, a sincronização precisa saber que não guardou (senão destruiria a versão da nuvem). */
 function guardar(c) {
-  if (!gravarCamp(c)) throw new Error('Sem espaço neste aparelho para guardar a campanha da nuvem.');
+  if (!gravarCamp(c)) throw new ErroApp(SEM_ESPACO);
 }
 function semDevolver(fn) {
   recebendo = true;
@@ -102,7 +103,7 @@ export function textoDaConta() {
       <button type="button" class="botao largo" data-acao="nuvem-entrar">Entrar com Google</button>`;
   }
   const e = conta.erros.campanhas;
-  if (e) return `<p class="dica erro" role="alert">A campanha não está indo para a sua conta: ${esc(e.code === 'permission-denied' ? 'as regras novas do Firestore ainda não foram publicadas no Firebase' : e.message)}. Por enquanto, ela fica só neste aparelho.</p>`;
+  if (e) return `<p class="dica erro" role="alert">A campanha não está indo para a sua conta: ${esc(motivo(e))}. Por enquanto, ela fica só neste aparelho.</p>`;
   return `<p class="dica">Neste aparelho e na sua conta Google${conta.ultima ? `. Última sincronização: ${haQuanto(conta.ultima)}` : ''}. Para abrir em outro aparelho, entre lá com a mesma conta.</p>
       <button type="button" class="botao largo" data-acao="nuvem-sincronizar">Sincronizar agora</button>`;
 }

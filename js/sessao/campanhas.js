@@ -12,6 +12,8 @@ import { anunciar } from '../ui/anunciar.js';
 import { resumoParaMestre } from '../personagens/lista.js';
 import { S, entrar, aoMudarSessao } from './jogador.js';
 import { resumoDoJogador } from './publico.js';
+import { falha, motivo } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const CHAVE = 'ficha-dnd:mesas';
 const HASH = '#campanha=';
@@ -79,7 +81,6 @@ async function falhou(m, e) {
     toast(`A campanha ${m.nome} não recebe mais a sua ficha: o mestre encerrou o convite ou tirou você.`, 'info', { duracao: 7000, essencial: true });
     return;
   }
-  const { motivo } = await import('../nuvem/identidade.js');
   C.erros[m.sala] = motivo(e);
 }
 
@@ -112,8 +113,7 @@ async function comAviso(fn) {
   Object.assign(C, { ocupado: true, msg: '' });
   mostrar();
   try { await fn(); } catch (e) {
-    const { motivo } = await import('../nuvem/identidade.js');
-    C.msg = e.code === 'permission-denied' ? 'O mestre não está aceitando novas fichas nesta campanha.' : `Não consegui: ${motivo(e)}.`;
+    C.msg = e.code === 'permission-denied' ? 'O mestre não está aceitando novas fichas nesta campanha.' : falha('', e);
   }
   C.ocupado = false;
   mostrar();
@@ -146,11 +146,11 @@ export async function sairDaCampanha(sala) {
     const q = await cn.quem({ via: m.via });
     await naFila(() => cn.jogador.sair(q, sala));
     toast('O mestre não recebe mais a sua ficha', 'info');
-  } catch {
+  } catch (e) {
     C.lista.push(m);
     guardar();
     mostrar();
-    toast('Sem internet: não consegui sair da campanha. Tente de novo.', 'aviso', { duracao: 6000 });
+    avisarErro('sair da campanha', e, { tentar: () => sairDaCampanha(sala) });
   }
 }
 
@@ -226,7 +226,7 @@ function receberLink() {
   if (!location.hash.startsWith(HASH)) return;
   const [sala, nome = ''] = location.hash.slice(HASH.length).split('.');
   history.replaceState(null, '', location.pathname + location.search);
-  if (!/^campanha-[a-z2-7]{24}$/.test(sala)) return toast('Convite de campanha inválido.', 'erro');
+  if (!/^campanha-[a-z2-7]{24}$/.test(sala)) return toast('O convite da campanha está cortado. Peça o link de novo ao mestre.', 'erro');
   let titulo = '';
   try { titulo = decodeURIComponent(nome).slice(0, 60); } catch { /* sem nome */ }
   convidar({ sala, nome: titulo || 'Campanha' });

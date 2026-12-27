@@ -7,6 +7,8 @@ import { toast, confirmar, destacar } from '../interface.js';
 import { recortarFoto } from '../recorte.js';
 import { cartaoOrigens } from './origens.js';
 import { sugestoesPersonalidade } from './personalidade.js';
+import { ErroApp, IMAGEM_RUIM } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const TAMANHO_FOTO = 1600; // maior lado da imagem usada no recorte, em pixels
 
@@ -17,7 +19,7 @@ async function reduzirImagem(arquivo) {
     const img = await new Promise((resolve, reject) => {
       const i = new Image();
       i.onload = () => resolve(i);
-      i.onerror = () => reject(new Error('formato de imagem não suportado'));
+      i.onerror = () => reject(new ErroApp(IMAGEM_RUIM));
       i.src = url;
     });
     const escala = Math.min(1, TAMANHO_FOTO / Math.max(img.naturalWidth, img.naturalHeight));
@@ -45,7 +47,7 @@ async function aoEscolherFoto(ev) {
   try {
     await enquadrarFoto(await reduzirImagem(arquivo));
   } catch (e) {
-    toast(`Não consegui usar essa imagem: ${e.message}`, 'erro');
+    avisarErro('usar essa imagem', e);
   }
 }
 
@@ -122,7 +124,7 @@ registrar('ajustar-foto', async () => {
   try {
     await enquadrarFoto(ficha.historia.foto);
   } catch (e) {
-    toast(`Não consegui abrir a foto: ${e.message}`, 'erro');
+    avisarErro('abrir a foto', e);
   }
 });
 

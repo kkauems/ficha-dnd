@@ -12,6 +12,7 @@ import { anotar, juntar, paraTexto, deTexto } from './preferencias-regras.js';
 import {
   ID_ORG, atualizarOrganizacao, receberOrganizacao, textoOrganizacao, organizacaoChegou,
 } from './organizacao.js';
+import { motivo } from '../nucleo/erros.js';
 
 const ID = 'preferencias';
 const CHAVE = 'ficha-dnd:prefs'; // o que já foi escolhido neste aparelho, com a data de cada escolha
@@ -120,7 +121,7 @@ function depois() {
 export function erroDasPreferencias() {
   const e = conta.erros.conteudo;
   if (!e) return '';
-  return `Os Ajustes não estão indo para a sua conta: ${e.code === 'permission-denied' ? 'as regras novas do Firestore ainda não foram publicadas no Firebase' : e.message}.`;
+  return `Os Ajustes não estão indo para a sua conta: ${motivo(e)}.`;
 }
 
 registrarPasta({ tipo: 'conteudo', local, remoto: (fb) => fb.conteudo, espera: 3000, depois });

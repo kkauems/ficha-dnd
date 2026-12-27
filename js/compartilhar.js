@@ -4,6 +4,7 @@
 import qrcode from './lib/qrcode.js';
 import { fichaNova, novaClasse, novoUid } from './regras.js';
 import { normalizar } from './armazenamento.js';
+import { ErroApp } from './nucleo/erros.js';
 
 const PREFIXO = '#ficha=';
 // 1: ficha inteira. 2: sem os campos que a importação recria e com os uids curtos.
@@ -211,9 +212,12 @@ export async function criarLink(ficha, opcoes) {
 export async function lerLink(hash = location.hash) {
   if (!hash.startsWith(PREFIXO)) return null;
   const [versao, dados] = hash.slice(PREFIXO.length).split('.');
-  if (!['1', '2'].includes(versao) || !dados) throw new Error('link de uma versão mais nova do app. Atualize o app e abra de novo');
-  const bytes = await transformar(deBase64Url(dados), new DecompressionStream('deflate-raw'));
-  const ficha = JSON.parse(new TextDecoder().decode(bytes));
+  if (!['1', '2'].includes(versao) || !dados) throw new ErroApp('o link é de uma versão mais nova do app ou está cortado. Atualize o app ou peça o link de novo');
+  if (!('DecompressionStream' in globalThis)) throw new ErroApp('este navegador é antigo demais para abrir o link. Atualize o navegador');
+  let ficha;
+  try {
+    ficha = JSON.parse(new TextDecoder().decode(await transformar(deBase64Url(dados), new DecompressionStream('deflate-raw'))));
+  } catch { throw new ErroApp('o link está cortado. Peça para mandarem de novo'); }
   return versao === '2' ? voltarUids(voltarChaves(ficha)) : ficha;
 }
 

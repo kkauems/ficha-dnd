@@ -25,6 +25,7 @@ import { htmlOrdem } from './ordem.js';
 import { htmlAtacar } from './atacar.js';
 import { criaturaDe, botaoEditarDaLista } from './editar-combatente.js';
 import { quandoFecharProprio } from '../proprio/janela.js';
+import { avisarErro } from '../ui/erros.js';
 
 export function abrirFolha(f) {
   M.folha = f;
@@ -199,9 +200,9 @@ async function buscarMonstros() {
   try {
     const [srd, livros] = await Promise.all([carregarDados('monstros'), carregarDados('monstros-livros')]);
     M.monstros = juntarLivros(srd, livros);
-  } catch {
-    M.monstros = [];
-    toast('Não consegui carregar a lista de monstros. Use "Criatura à mão".', 'erro');
+  } catch (e) {
+    M.monstros = []; // a tela segue sem a lista; “Criatura à mão” continua servindo
+    avisarErro('carregar a lista de monstros', e, { tentar: () => { M.monstros = null; carregarMonstros(); } });
   }
   if (M.folha?.tipo === 'monstro' || M.folha?.tipo === 'comb') desenharFolha();
   if (M.camp && M.larga && M.aba === 'combate') M.ctx.render();

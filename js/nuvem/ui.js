@@ -1,5 +1,6 @@
 // Cartão "Conta" nos Ajustes e as ações de entrar, sincronizar, sair e apagar.
-import { abaAtual, desenhar } from '../nucleo/estado.js';
+import * as Mestre from '../mestre.js';
+import { abaAtual, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc, haQuanto } from '../nucleo/utilidades.js';
 import { toast, confirmar } from '../interface.js';
@@ -61,7 +62,15 @@ registrar('nuvem-apagar', async () => {
 });
 
 // Redesenha os Ajustes quando o estado da conta muda, e a tela quando chegam fichas.
-aoMudarConta(() => { if (abaAtual === 'ajustes') desenhar(); });
+let avisada = ''; // a mesma falha avisa uma vez, até a sincronização dar certo
+aoMudarConta(({ estado, msg }) => {
+  if (abaAtual === 'ajustes') desenhar();
+  if (estado === 'ok') avisada = '';
+  if (estado !== 'erro' || !msg || msg === avisada) return;
+  avisada = msg;
+  // O cartão da conta já mostra; fora dele, ninguém saberia que as fichas pararam de ir para a nuvem.
+  if (abaAtual !== 'ajustes' || Mestre.ativo()) toast(msg, 'erro', Mestre.ativo() ? {} : { acao: { texto: 'Ver', aoClicar: () => irPara('ajustes') } });
+});
 aoReceber((rel) => {
   desenhar(); // a ficha aberta já foi relida (js/ui/outras-abas.js)
   if (rel.conflitos.length) toast('Uma ficha mudou nos dois aparelhos. A versão da nuvem ficou como “cópia da nuvem”.', 'info', { duracao: 8000, essencial: true });

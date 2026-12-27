@@ -29,7 +29,7 @@ export function cartaoConviteCampanha() {
 
 function campanha(m) {
   const nome = nomeDe(m.ficha);
-  const estado = !nome ? 'A ficha não está mais neste aparelho' : C.erros[m.sala] ? `Não consegui mandar: ${C.erros[m.sala]}` : m.em ? `Ficha de ${nome} entregue ao mestre ${haQuanto(m.em)}.` : `Ficha de ${nome} ainda não enviada deste aparelho.`;
+  const estado = !nome ? 'A ficha não está mais neste aparelho' : C.erros[m.sala] ? `Não consegui mandar: ${C.erros[m.sala]}.` : m.em ? `Ficha de ${nome} entregue ao mestre ${haQuanto(m.em)}.` : `Ficha de ${nome} ainda não enviada deste aparelho.`;
   return `
       <li class="sv-campanha">
         <div class="mv-quem"><b>${esc(m.nome)}</b><small>${esc(estado)}</small>${nome && esperandoEnvio(m.ficha) ? '<small>Há mudanças esperando o envio.</small>' : ''}</div>

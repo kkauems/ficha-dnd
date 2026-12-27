@@ -13,6 +13,8 @@ import { conta, aoMudarConta } from '../nuvem/conta.js';
 import { fichaPublica } from '../nuvem/sincronia.js';
 import { trocarPara } from './lista.js';
 import { imprimirOutra } from '../pdf/gerar.js';
+import { falha } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const PREFIXO = '#ver=';
 let meu = null; // {token, em} do link da ficha aberta, se houver
@@ -37,8 +39,6 @@ const auto = criarLinkAuto({
   },
 });
 const quando = (ms) => new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-const motivo = (e) => (e.code === 'permission-denied' ? 'as regras novas do Firestore ainda não foram publicadas no Firebase'
-  : e.code === 'unavailable' || !navigator.onLine ? 'sem internet' : e.message);
 
 async function carregarMeu() {
   carregando = true; erro = '';
@@ -50,7 +50,7 @@ async function carregarMeu() {
     outros = todos.filter((l) => l !== meu);
     consultou = true;
   } catch (e) {
-    erro = `Não consegui consultar seus links: ${motivo(e)}.`;
+    erro = falha('consultar seus links', e);
   }
   carregando = false;
   desenharLinkNuvem();
@@ -111,7 +111,7 @@ async function gravar(token) {
     auto.ligado(id, meu.token, dados);
     toast(token ? 'Link atualizado' : 'Link criado', 'sucesso');
   } catch (e) {
-    erro = `Não consegui publicar: ${motivo(e)}.`;
+    erro = falha('publicar', e);
     if (e.desligado) { meu = null; auto.desligado(token); }
   }
   carregando = false;
@@ -146,7 +146,7 @@ registrar('ln-desligar', async (el) => {
     outros = outros.filter((l) => l.token !== token);
     erro = '';
     toast('Link desligado', 'sucesso');
-  } catch (e) { erro = `Não consegui desligar: ${motivo(e)}.`; }
+  } catch (e) { erro = falha('desligar', e); }
   desenharLinkNuvem();
 });
 aoMudarConta(() => { if ($('#compartilhar')?.open) desenharLinkNuvem(true); });
@@ -228,16 +228,16 @@ export async function receberVisao() {
   if (!location.hash.startsWith(PREFIXO)) return false;
   const token = location.hash.slice(PREFIXO.length).replace(/[^\w-]/g, '');
   history.replaceState(null, '', location.pathname + location.search);
-  if (!nuvemConfigurada() || token.length < 20) { toast('Link inválido.', 'erro'); return true; }
+  if (!nuvemConfigurada() || token.length < 20) { toast('Este link está cortado. Peça para mandarem de novo.', 'erro'); return true; }
   try {
     const fb = await FB();
     const r = await fb.links.ler(token);
-    if (!r) { toast('Este link foi desligado ou não existe.', 'erro', { duracao: 6000 }); return true; }
+    if (!r) { toast('Este link foi desligado ou não existe. Peça outro a quem mandou.', 'erro'); return true; }
     const dados = JSON.parse(r.dados);
     // No modo mestre o botão só põe os números no grupo, não faz cópia da ficha.
     await abrirVisor(dados, { titulo: r.nome ? `Ficha de ${r.nome}` : 'Ficha compartilhada', em: r.em, copia: !dados.semCopia || Mestre.ativo() });
   } catch (e) {
-    toast(`Não consegui abrir a ficha do link: ${motivo(e)}.`, 'erro', { duracao: 6000 });
+    avisarErro('abrir a ficha do link', e, { tentar: () => { location.hash = `${PREFIXO}${token}`; } });
   }
   return true;
 }
@@ -248,7 +248,7 @@ registrar('visor-arquivo', () => {
   try {
     exportarJSON(fichaDoVisor());
     toast('Arquivo da ficha baixado', 'sucesso');
-  } catch (e) { toast(`Não consegui exportar: ${e.message}`, 'erro'); }
+  } catch (e) { avisarErro('exportar', e); }
 });
 registrar('visor-zoom', () => { ampliado = !ampliado; ajustarZoom(); });
 registrar('visor-copia', async () => {

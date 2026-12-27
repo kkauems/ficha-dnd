@@ -18,6 +18,7 @@ import { esperaPessoa, fraseDoPedido } from './pedidos.js';
 import { esquecerAcoesEnviadas } from './acoes-jogador.js';
 import { vibrar } from '../dados-rolagem/preferencias.js';
 import { avisarTurno, tirarAviso, seguirSessao, sairDaSessao } from './aviso-turno.js';
+import { falha, ehSemInternet } from '../nucleo/erros.js';
 
 const CHAVE = 'ficha-dnd:sessao'; // {codigo, sala, via, ficha, nome}
 const HASH = '#sessao=';
@@ -89,6 +90,15 @@ function terminou() {
   toast('A sessão terminou ou o mestre tirou você dela.', 'info', { duracao: 6000, essencial: true });
 }
 
+/** A nuvem parou de responder a esta sessão: a tela diz o motivo e oferece voltar, em vez de ficar parada. */
+function caiu(e) {
+  parar?.();
+  parar = null;
+  rede?.parar();
+  rede = null;
+  mudou({ fase: 'caiu', semRede: false, msg: falha('continuar na sessão', e) });
+}
+
 function receber(texto, em) {
   const antes = minhaVez(S.mesa, S.conta);
   const mesa = lerPublico(texto);
@@ -152,7 +162,7 @@ async function conectar(dados, { novo = false } = {}) {
   abrirPedidos((id) => tr.jogador.imagem(q, dados.sala, `pista-${id}`), () => S.dados?.ficha || dados.ficha);
   parar = tr.jogador.ouvir(q, dados.sala, {
     aoEstado: receber, aoMapa: (texto) => receberMapa(texto, () => tr.jogador.imagem(q, dados.sala, 'mapa')),
-    aoRolagens: receberRolagens, aoPedidos: receberPedidos, aoSair: terminou, aoErro: () => {},
+    aoRolagens: receberRolagens, aoPedidos: receberPedidos, aoSair: terminou, aoErro: caiu,
     aoServidor: (ok) => rede?.servidor(ok),
   });
   mudou({ fase: 'dentro', dados: completo, conta: q.uid, msg: '' });
@@ -184,7 +194,7 @@ export async function entrar(texto, { ficha: qual = ficha.id } = {}) {
     mudou({ codigo: '' });
     toast('Você entrou na sessão', 'sucesso');
   } catch (e) {
-    mudou({ fase: 'fora', msg: `Não consegui entrar: ${(await TR().catch(() => null))?.motivo(e) || 'sem internet'}.` });
+    mudou({ fase: 'fora', msg: falha('entrar', e) });
   }
 }
 
@@ -215,7 +225,8 @@ export async function voltar() {
     await conectar(dados);
   } catch (e) {
     if (e.code === 'permission-denied') return terminou();
-    mudou({ fase: 'caiu', msg: e.code === 'sem-conta' ? 'Você entrou com a conta Google. Entre de novo nos Ajustes para voltar à sessão.' : 'Sem conexão com a sessão.' });
+    mudou({ fase: 'caiu', msg: e.code === 'sem-conta' ? 'Você entrou com a conta Google. Entre de novo nos Ajustes para voltar à sessão.' 
+      : ehSemInternet(e) ? 'Sem conexão com a sessão.' : falha('voltar à sessão', e) });
   }
 }
 
@@ -224,7 +235,7 @@ function receberLink() {
   if (!location.hash.startsWith(HASH)) return;
   const codigo = lerCodigo(location.hash.slice(HASH.length));
   history.replaceState(null, '', location.pathname + location.search);
-  if (!codigo) return toast('Link de sessão inválido.', 'erro');
+  if (!codigo) return toast('O link da sessão está cortado. Peça o código de 4 letras ao mestre.', 'erro');
   if (S.fase === 'fora') S.codigo = codigo;
   abrirAba('sessao');
 }

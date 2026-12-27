@@ -19,7 +19,7 @@ roteiro('conta', async ({ publicarRegras, mestre, jogador, admin, ok, foto, asse
   await publicarRegras((t) => t.replaceAll("['fichas', 'campanhas', 'conteudo']", "['fichas']"));
   await pc.click('nav.abas [data-id="campanha"]');
   await pc.click('[data-acao="nuvem-entrar"]');
-  await pc.getByText('regras novas do Firestore ainda não foram publicadas').first().waitFor();
+  await pc.getByText('a nuvem não aceitou o pedido').first().waitFor();
   assert.equal(await pc.evaluate(async () => (await import('./js/nuvem/conta.js')).conta.estado), 'ok');
   await publicarRegras();
   await sincronizar(pc);

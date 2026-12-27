@@ -8,8 +8,12 @@ import { ajustarAltura, ajustarAlturas } from '../nucleo/campos.js';
 import { buscarEscolha } from '../nucleo/janela-escolha.js';
 import { concluirDescansoCurto } from '../combate/descansos.js';
 import { buscarNoSeletor } from '../magias/seletor.js';
+import { executar } from '../nucleo/acoes.js';
+import { falha } from '../nucleo/erros.js';
 
-window.addEventListener('ficha-erro', (ev) => toast(ev.detail, 'erro', { duracao: 6000 }));
+window.addEventListener('ficha-erro', (ev) => toast(falha('salvar', ev.detail), 'erro', {
+  acao: { texto: 'Baixar backup', aoClicar: () => executar('exportar') },
+}));
 document.addEventListener('keydown', (ev) => {
   if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches?.('[role="button"]:not(button, a, .h2-titulo)')) {
     ev.preventDefault();
@@ -39,7 +43,7 @@ document.addEventListener('toggle', (ev) => {
 $('#es-busca').addEventListener('input', (ev) => buscarEscolha(ev.target.value));
 $('#sel-busca').addEventListener('input', (ev) => buscarNoSeletor(ev.target.value));
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') salvarAgora(ficha);
+  if (ficha && document.visibilityState === 'hidden') salvarAgora(ficha); // sem ficha: o app ainda está abrindo
 });
 
 // iPhone: depois que o teclado fecha, o Safari às vezes deixa a tela deslocada e a barra inferior

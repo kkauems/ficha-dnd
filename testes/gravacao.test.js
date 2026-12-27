@@ -28,8 +28,8 @@ test('sem espaço, gravar o que veio da nuvem e criar ficha dão erro', () => {
   const antes = localStorage.setItem;
   localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
   try {
-    assert.throws(() => A.gravarTextoPersonagem('x', '{}'), /Sem espaço/);
-    assert.throws(() => A.adicionarPersonagem({}), /Sem espaço/);
+    assert.throws(() => A.gravarTextoPersonagem('x', '{}'), /falta espaço/);
+    assert.throws(() => A.adicionarPersonagem({}), /falta espaço/);
   } finally {
     localStorage.setItem = antes;
   }

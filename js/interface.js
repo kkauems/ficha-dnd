@@ -45,6 +45,12 @@ document.addEventListener('close', (ev) => {
 export const deveMostrar = (tipo, botoes, essencial, semConfirmacoes) =>
   !semConfirmacoes || tipo === 'erro' || tipo === 'aviso' || botoes > 0 || Boolean(essencial);
 
+/** Quanto tempo o aviso fica: o erro diz o que fazer, então dá tempo de ler (perto de 60 ms por letra). */
+export function tempoDoAviso(texto, tipo, botoes = 0) {
+  if (tipo !== 'erro') return botoes ? 5000 : 2600;
+  return Math.min(12000, Math.max(botoes ? 8000 : 4500, 1500 + texto.length * 60));
+}
+
 /**
  * Mostra um aviso curto.
  * tipo: 'sucesso' | 'aviso' | 'erro' | 'info'
@@ -58,10 +64,14 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao, essenc
     anunciar(mensagem); // o leitor de tela continua sabendo o que aconteceu
     return () => {};
   }
+  // O mesmo erro de novo (salvar sem espaço, a cada letra): o que já está na tela ganha mais tempo.
+  const igual = tipo === 'erro' && document.querySelector('#toasts .toast-erro:not(.saindo):last-child');
+  if (igual?.renovar && igual.querySelector('.toast-texto').dataset.texto === mensagem) return igual.renovar();
   const el = document.createElement('div');
   el.className = `toast toast-${tipo}`;
   el.innerHTML = `<span class="toast-icone" aria-hidden="true">${ICONES[tipo] || ''}</span><span class="toast-texto"></span>`;
   el.querySelector('.toast-texto').textContent = mensagem;
+  el.querySelector('.toast-texto').dataset.texto = mensagem; // a tela em inglês troca o que está escrito
   for (const a of botoes) {
     const b = document.createElement('button');
     b.className = 'toast-acao';
@@ -101,12 +111,13 @@ export function toast(mensagem, tipo = 'sucesso', { acao, acoes, duracao, essenc
     el.classList.add('saindo');
     setTimeout(() => el.remove(), reduzirMovimento() ? 0 : 200);
   }
-  const tempo = duracao ?? (botoes.length ? 5000 : tipo === 'erro' ? 4500 : 2600);
+  const tempo = duracao ?? tempoDoAviso(mensagem, tipo, botoes.length);
   // O tempo para enquanto o mouse ou o foco do teclado está no aviso.
   let relogio = 0;
   let voltarPara = null;
   const contar = () => { clearTimeout(relogio); if (!espera) relogio = setTimeout(fechar, tempo); };
   const parar = () => clearTimeout(relogio);
+  el.renovar = () => { contar(); return fechar; };
   // Só conta o mouse que se mexeu: um aviso que nasce embaixo do cursor parado fecha sozinho.
   el.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse' && (ev.movementX || ev.movementY)) parar(); });
   el.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') contar(); });

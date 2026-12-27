@@ -7,6 +7,7 @@ import {
   idsPersonagens, lerTextoPersonagem, gravarTextoPersonagem, apagarPersonagemLocal, adicionarPersonagem, gravarPendente,
 } from '../armazenamento.js';
 import { ID_ACERVO, textoAcervo, receberAcervo, mesclarAcervo } from '../proprio/acervo.js';
+import { ErroApp, falha, ehDesistencia, naoBaixou } from '../nucleo/erros.js';
 
 const K_ATIVA = 'ficha-dnd:nuvem:ativa'; // "1" se o jogador entrou nesta conta neste aparelho
 const K_UID = 'ficha-dnd:nuvem:uid'; // dono das fichas deste aparelho (para não misturar contas)
@@ -44,7 +45,7 @@ export const local = {
   gravar(id, texto) {
     if (!doAcervo(id)) return gravarTextoPersonagem(id, texto);
     const erro = receberAcervo(texto);
-    if (erro) throw new Error(erro);
+    if (erro) throw new ErroApp(erro);
   },
   apagar: (id) => { if (!doAcervo(id)) apagarPersonagemLocal(id); }, // excluir um conteúdo vai dentro do acervo; ele inteiro nunca some
   /** Os dois lados mudaram: o acervo junta tudo em vez de virar cópia. As fichas devolvem null. */
@@ -77,15 +78,25 @@ const limparMeta = () => pastas.forEach((p) => p.local.metaIds().forEach((id) =>
 
 // ---- sincronização ----
 let rodando = null;
+const OFFLINE = { estado: 'offline', msg: 'Sem internet. Sincroniza quando voltar.' };
 const pendentes = new Map(); // tipo → {ids, timer}
 
-const semRede = (e) => !navigator.onLine || /network|offline|unavailable|Failed to fetch/i.test(`${e.code} ${e.message}`);
+/** Nome da ficha que falhou, para a mensagem dizer qual é. */
+function nomeDaFicha(id) {
+  if (doAcervo(id)) return '';
+  try { return String(JSON.parse(lerTextoPersonagem(id)).nome || ''); } catch { return ''; }
+}
+const textoDaFalha = (e) => falha(`sincronizar${e.ficha ? ` “${e.ficha}”` : ''}`, e);
 async function sincronizarPasta(p, somente) {
   const rel = await sincronizar({ local: p.local, remoto: p.remoto(FB), somente });
   try {
     await p.depois?.(rel, FB); // o que chegou vale mesmo que outro item tenha falhado
   } finally {
-    if (rel.erros.length) throw rel.erros[0].erro;
+    if (rel.erros.length) {
+      const [{ id, erro }] = rel.erros;
+      if (p.tipo === 'fichas' && erro instanceof ErroApp) erro.ficha = nomeDaFicha(id);
+      throw erro;
+    }
   }
   return rel;
 }
@@ -106,7 +117,7 @@ export async function sincronizarAgora({ somente = null } = {}) {
           if (p.tipo === 'fichas') fichas = rel;
           delete conta.erros[p.tipo];
         } catch (e) {
-          if (semRede(e)) throw e;
+          if (naoBaixou(e)) throw e;
           if (p.tipo === 'fichas') falhaDasFichas = e;
           else conta.erros[p.tipo] = e;
         }
@@ -117,7 +128,7 @@ export async function sincronizarAgora({ somente = null } = {}) {
       mudou({ estado: 'ok', ultima, msg: '' });
       return fichas;
     } catch (e) {
-      mudou(semRede(e) ? { estado: 'offline', msg: 'Sem internet. Sincroniza quando voltar.' } : { estado: 'erro', msg: `${e.code || ''} ${e.message || e}`.trim() });
+      mudou(naoBaixou(e) ? OFFLINE : { estado: 'erro', msg: textoDaFalha(e) });
       return null;
     } finally {
       rodando = null;
@@ -172,9 +183,8 @@ export async function entrar(confirmarTroca) {
     const u = await FB.entrarComGoogle();
     if (u) await aceitarUsuario(u, confirmarTroca);
   } catch (e) {
-    const cancelou = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code);
     localStorage.removeItem(K_ATIVA);
-    mudou({ estado: 'saiu', msg: cancelou ? '' : `Não consegui entrar (${e.code || e.message}).` });
+    mudou({ estado: 'saiu', msg: ehDesistencia(e) ? '' : falha('entrar', e) });
   }
 }
 
@@ -200,7 +210,7 @@ export async function apagarTudo() {
     mudou({ estado: 'saiu', email: '', nome: '', ultima: 0, msg: '' });
     return true;
   } catch (e) {
-    mudou({ estado: 'erro', msg: `Não consegui apagar (${e.code || e.message}).` });
+    mudou(ehDesistencia(e) ? { estado: 'ok' } : { estado: 'erro', msg: falha('apagar', e) });
     return false;
   }
 }
@@ -209,20 +219,30 @@ export async function apagarTudo() {
 export async function iniciarConta(confirmarTroca) {
   if (lerTextoPersonagem(ID_ACERVO) !== null) apagarPersonagemLocal(ID_ACERVO); // uma versão antiga do app o baixou como se fosse ficha
   window.addEventListener('ficha-gravada', (ev) => agendar('fichas', ev.detail));
-  window.addEventListener('online', () => { ultimaCompleta = 0; sincronizarSeAntigo(); });
+  // Sem internet na abertura, o SDK não carregou: tenta de novo quando ela voltar.
+  const retomar = () => { if (!FB.usuarioAtual() && conta.estado === 'offline') ligar(confirmarTroca); else sincronizarSeAntigo(); };
+  window.addEventListener('online', () => { ultimaCompleta = 0; retomar(); });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') sincronizarSeAntigo(); else [...pendentes.keys()].forEach(enviarPendentes);
+    if (document.visibilityState === 'visible') retomar(); else [...pendentes.keys()].forEach(enviarPendentes);
   });
-  if (!nuvemConfigurada() || !contaAtiva()) return;
+  await ligar(confirmarTroca);
+}
+
+let ligando = false;
+/** Carrega o SDK e acompanha o login. */
+async function ligar(confirmarTroca) {
+  if (ligando || !nuvemConfigurada() || !contaAtiva()) return;
+  ligando = true;
   try {
     await FB.iniciar();
+    if (conta.estado === 'offline') mudou({ estado: 'saiu', msg: '' }); // o login guardado volta logo abaixo
     let voltou = null;
-    try { voltou = await FB.resultadoRedirecionamento(); } catch (e) { mudou({ msg: `Não consegui entrar (${e.code || e.message}).` }); }
+    try { voltou = await FB.resultadoRedirecionamento(); } catch (e) { mudou({ msg: falha('entrar', e) }); }
     FB.aoMudarUsuario((u) => {
       if (!u) { if (conta.estado !== 'saiu') mudou({ estado: 'saiu', email: '', nome: '' }); return; }
       if (conta.estado === 'saiu' || voltou) aceitarUsuario(u, confirmarTroca).catch(() => {});
     });
   } catch (e) {
-    mudou({ estado: 'offline', msg: 'Sem internet. Sincroniza quando voltar.' });
-  }
+    mudou(naoBaixou(e) ? OFFLINE : { estado: 'erro', msg: textoDaFalha(e) });
+  } finally { ligando = false; }
 }

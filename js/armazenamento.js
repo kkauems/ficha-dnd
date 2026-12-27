@@ -7,6 +7,7 @@ import { conteudoDaFicha } from './proprio/usados.js';
 import { ID_ACERVO } from './proprio/acervo.js';
 import { bonusSeguro, fotoSegura, limparIds } from './nucleo/ids.js';
 import { limparFavoritos } from './nucleo/favoritos.js';
+import { ErroApp, SEM_ESPACO } from './nucleo/erros.js';
 
 // Cada personagem fica numa chave própria; o índice guarda a ordem da lista.
 const CHAVE_ANTIGA = 'ficha-dnd:personagem'; // versões com um personagem só
@@ -217,9 +218,7 @@ function gravar(chave, valor) {
     localStorage.setItem(chave, typeof valor === 'string' ? valor : JSON.stringify(valor));
     return true;
   } catch (e) {
-    window.dispatchEvent(new CustomEvent('ficha-erro', {
-      detail: 'Não foi possível salvar neste aparelho. Exporte um backup.',
-    }));
+    window.dispatchEvent(new CustomEvent('ficha-erro', { detail: e }));
     return false;
   }
 }
@@ -254,12 +253,16 @@ function idsSalvos() {
 /** Lê um personagem pelo id (ou null se não existir). */
 export function lerPersonagem(id) {
   const dados = lerJSON(chavePersonagem(id));
-  if (!dados || typeof dados !== 'object') return null;
-  const ficha = normalizar(dados);
+  let ficha = null;
+  try { ficha = dados && typeof dados === 'object' ? normalizar(dados) : null; } catch (e) { console.warn('Ficha danificada', id, e); }
+  if (!ficha) return null;
   ficha.id = id;
   conhecida.set(ficha, JSON.stringify({ ...ficha, proprio: conteudoDaFicha(ficha) }));
   return ficha;
 }
+
+/** Fichas da lista que não abrem: [{id, texto}]. O texto continua guardado, para a pessoa poder baixar. */
+export const fichasDanificadas = () => idsSalvos().filter((id) => !lerPersonagem(id)).map((id) => ({ id, texto: lerTextoPersonagem(id) }));
 
 /** Todos os personagens salvos, na ordem da lista. */
 export function listarPersonagens() {
@@ -342,7 +345,7 @@ export const lerTextoPersonagem = (id) => localStorage.getItem(chavePersonagem(i
 
 /** Ficha de um app mais novo: abrir aqui apagaria os campos que este não conhece. */
 function exigirVersao(dados) {
-  if (Number(dados.versao) > fichaNova().versao) throw new Error('Esta ficha é de uma versão mais nova do app. Atualize o app neste aparelho.');
+  if (Number(dados.versao) > fichaNova().versao) throw new ErroApp('esta ficha é de uma versão mais nova do app. Atualize o app neste aparelho');
 }
 
 /** Grava o texto de uma ficha vinda da nuvem, sem avisar a sincronização. */
@@ -358,7 +361,7 @@ export function gravarTextoPersonagem(id, texto) {
     dados.historia.foto = dados.historia.foto || aqui;
     texto = JSON.stringify(dados);
   }
-  if (!gravar(chavePersonagem(id), texto)) throw new Error('Sem espaço neste aparelho para guardar a ficha da nuvem.');
+  if (!gravar(chavePersonagem(id), texto)) throw new ErroApp(SEM_ESPACO);
   entrarNaLista(id);
   avisarTrocaPorFora(id);
 }
@@ -379,7 +382,7 @@ export function apagarPersonagemLocal(id) {
 export function adicionarPersonagem(ficha) {
   ficha.id = novoId();
   conhecida.delete(ficha); // ficha já lida (duplicar): com id novo, não é uma excluída em outro lugar
-  if (!salvarAgora(ficha)) throw new Error('Sem espaço neste aparelho.');
+  if (!salvarAgora(ficha)) throw new ErroApp(SEM_ESPACO);
   return ficha;
 }
 
@@ -410,7 +413,7 @@ export function lerBackup(id) {
 }
 
 export function marcarBackup(id) {
-  localStorage.setItem(chaveBackup(id), String(Date.now()));
+  try { localStorage.setItem(chaveBackup(id), String(Date.now())); } catch { /* sem espaço: o arquivo já foi baixado */ }
 }
 
 /** Pede ao navegador para não apagar os dados sozinho (quando suportado). */
@@ -444,9 +447,9 @@ export function exportarJSON(ficha) {
 export async function importarJSON(arquivo) {
   const texto = await arquivo.text();
   let dados;
-  try { dados = JSON.parse(texto); } catch { throw new Error('O arquivo está corrompido ou não é uma ficha.'); }
+  try { dados = JSON.parse(texto); } catch { throw new ErroApp('o arquivo está danificado ou não é uma ficha. Use o arquivo .json baixado pelo app ou a ficha em PDF'); }
   if (!dados || typeof dados !== 'object' || Array.isArray(dados) || !dados.atr) {
-    throw new Error('Este arquivo não parece ser uma ficha.');
+    throw new ErroApp('este arquivo não é uma ficha. Use o arquivo .json baixado pelo app ou a ficha em PDF');
   }
   exigirVersao(dados);
   const ficha = normalizar(dados);

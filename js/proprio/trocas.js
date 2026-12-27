@@ -8,6 +8,8 @@ import { compararPacote, contar, criarPacote, ehPacote, lerPacote, linkDoPacote,
 import { htmlConteudo, resumoConteudo } from './detalhes.js';
 import { desenharJanela, irParaTela, registrarTela } from './janela.js';
 import { atualizarFichas } from './uso.js';
+import { ErroApp } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 const K_AUTOR = 'ficha-dnd:proprio-autor';
 const MAX_ARQUIVO = 3000000;
@@ -144,10 +146,10 @@ document.addEventListener('change', async (ev) => {
     const arquivo = el.files?.[0];
     if (!arquivo) return;
     try {
-      if (arquivo.size > MAX_ARQUIVO) throw new Error('o arquivo é grande demais para ser um pacote de conteúdo.');
+      if (arquivo.size > MAX_ARQUIVO) throw new ErroApp('o arquivo é grande demais para ser um pacote de conteúdo');
       conferirPacote(await arquivo.text());
     } catch (e) {
-      toast(`Não consegui importar: ${e.message}`, 'erro', { duracao: 6000 });
+      avisarErro('importar', e);
     } finally { el.value = ''; }
   }
 });
@@ -163,7 +165,7 @@ export async function receberPacoteDoLink() {
     trocarMudados = false;
     irParaTela('importar');
   } catch (e) {
-    toast(`Não consegui abrir o pacote: ${e.message}`, 'erro', { duracao: 6000 });
+    avisarErro('abrir o pacote', e);
   }
   return true;
 }

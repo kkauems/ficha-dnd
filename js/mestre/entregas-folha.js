@@ -12,6 +12,7 @@ import { $, $$, esc, acao } from './estado.js';
 import { AV } from './ao-vivo.js';
 import { mostrarPista, pedir } from './ao-vivo-pedidos.js';
 import { abrirFolha, fecharFolha } from './folha.js';
+import { avisarErro } from '../ui/erros.js';
 
 const pessoas = () => AV.participantes.map((p) => ({ conta: p.conta, nome: p.resumo.nome || 'Sem nome' }));
 const listar = (nomes) => new Intl.ListFormat('pt-BR').format(nomes);
@@ -81,7 +82,7 @@ acao('vivo-imagem', () => {
     try {
       imagem = await paraTexto(await reduzirImagem(entrada.files[0], { lado: 1600, limite: 450_000 }));
       previa();
-    } catch (e) { toast(`Não consegui usar a imagem: ${e.message}.`, 'erro'); }
+    } catch (e) { avisarErro('usar a imagem', e); }
   };
   entrada.click();
 });

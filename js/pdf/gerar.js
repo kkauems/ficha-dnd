@@ -9,14 +9,16 @@ import { prepararPaginas } from './preparar.js';
 import { registrarFontes } from './fontes-pdf.js';
 import { criarCampos } from './campos.js';
 import { desenharPagina } from './vetor.js';
+import { ErroApp, SEM_INTERNET } from '../nucleo/erros.js';
+import { avisarErro } from '../ui/erros.js';
 
 function carregarScript(src) {
   return new Promise((ok, falha) => {
-    if (document.querySelector(`script[src="${src}"]`)) return ok();
+    if (window.jspdf) return ok();
     const el = document.createElement('script');
     el.src = src;
     el.onload = () => ok();
-    el.onerror = () => falha(new Error('sem internet para baixar o gerador de PDF'));
+    el.onerror = () => { el.remove(); falha(new ErroApp(SEM_INTERNET)); };
     document.head.appendChild(el);
   });
 }
@@ -90,7 +92,7 @@ async function oferecerPDF(botao, { descricoes = true, outra = null } = {}) {
     if (navigator.canShare?.({ files: [arquivo] })) acoes.unshift({ texto: 'Compartilhar', aoClicar: () => entregarPDF(arquivo) });
     toast('PDF pronto', 'sucesso', { duracao: 15000, acoes });
   } catch (e) {
-    toast(`Não consegui gerar o PDF: ${e.message}`, 'erro');
+    avisarErro('gerar o PDF', e, { tentar: () => oferecerPDF(botao, { descricoes, outra }) });
   } finally {
     gerandoPDF = false;
     if (botao) { botao.disabled = false; botao.textContent = rotulo; }

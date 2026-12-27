@@ -3,6 +3,7 @@
 // `fora` existe para uma exclusão num aparelho não voltar pela conta Google. Quem mexe no acervo
 // avisa a janela com o evento 'acervo-mudou' (catálogo) e a nuvem com 'ficha-gravada' (js/nuvem/conta.js).
 import { normalizarLista, normalizarConteudo, ehProprio, iguais, MAX_LISTA } from './formato.js';
+import { ErroApp } from '../nucleo/erros.js';
 
 const CHAVE = 'ficha-dnd:proprio';
 /** Nome do acervo na sincronização: fica junto das fichas, em users/{uid}/fichas/conteudo-proprio. */
@@ -112,7 +113,7 @@ export function mesclarAcervo(texto, { nuvem = false } = {}) {
   const itens = [...juntos.values()].filter((x) => !(fora[x.id] >= x.em)).slice(0, MAX_LISTA);
   for (const x of itens) Reflect.deleteProperty(fora, x.id);
   const erro = gravar({ itens, fora }, { nuvem });
-  if (erro) throw new Error(erro);
+  if (erro) throw new ErroApp(erro);
   return textoAcervo();
 }
 

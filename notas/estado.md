@@ -2,6 +2,11 @@
 
 Atualizado em 24/12/2026.
 
+## Mensagens de erro (27/12/2026)
+- Todo erro conhecido (sem internet, sem espaço, login, nuvem, link cortado, arquivo ou PDF errado) diz o que houve e o que fazer, em português e inglês: js/nucleo/erros.js e js/ui/erros.js. Erro que ninguém tratou também vira aviso. Teste: testes/erros.test.js.
+- Corrigidos: "Exportar tudo" não baixava nada; PDF não gerava na segunda tentativa depois de uma queda; toque no menu antes de abrir (dava erro em inglês); ficha danificada impedia o app de abrir; conta não voltava sem recarregar quando o app abria sem internet; sessão do jogador parada sem aviso quando a nuvem recusava.
+- Falta: os roteiros testes/firestore/sessao, quedas e conta param no meio porque os botões mudaram de lugar (já paravam antes desta mudança).
+
 ## O que mudou na versão (27/12/2026)
 - Janela mostrada uma vez depois de atualizar, a partir de data/novidades.json (js/ui/novidades.js); o histórico em 8 grandes versões fica no fim de Mais › Ajuda (data/versoes.json, js/ajuda/versoes.js). Teste: testes/novidades.test.js.
 

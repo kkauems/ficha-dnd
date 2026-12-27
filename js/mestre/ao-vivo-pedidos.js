@@ -9,6 +9,7 @@ import { esc, M, novoId, acao, redesenhar } from './estado.js';
 import { definirIniciativa } from './entradas.js';
 import { salvarCamp } from './dados.js';
 import { AV, contaDoCartao } from './ao-vivo.js';
+import { avisarErro } from '../ui/erros.js';
 
 const GUARDADOS = 120;
 const PISTAS = 10; // o que cabe em lerPistas()
@@ -38,8 +39,8 @@ export async function avisar(conta) {
   try {
     await sessao?.enviar(conta, textoDosPedidos(pedidos().filter((p) => p.conta === conta && !p.resp && !p.fora), pistasMostradas().filter((p) => ve(p, conta)), resultadosDe(conta), lidosDe(conta)));
     return true;
-  } catch {
-    toast('O pedido não chegou ao jogador. Confira a internet e tente de novo.', 'erro');
+  } catch (e) {
+    avisarErro('mandar o pedido ao jogador', e, { tentar: () => avisar(conta) });
     return false;
   }
 }
@@ -82,8 +83,8 @@ export async function mostrarPista(para, { t, x, imagem }) {
   const pista = { id: novoId(), t, x, img: Boolean(imagem), em: Date.now(), para, vistas: [] };
   try {
     if (imagem) await sessao.imagem(`pista-${pista.id}`, { nome: t, dados: imagem, para: para === 'todos' ? ['todos'] : para });
-  } catch {
-    toast('A imagem não foi enviada. Confira a internet e tente de novo.', 'erro');
+  } catch (e) {
+    avisarErro('enviar a imagem', e);
     return false;
   }
   const lista = [...pistasMostradas(), pista];
