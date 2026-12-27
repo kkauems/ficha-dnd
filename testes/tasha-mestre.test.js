@@ -20,7 +20,7 @@ document.createElement = () => {
 const { M, acoes, desenhos, editores } = await import('../js/mestre/estado.js');
 const Mestre = await import('../js/mestre.js');
 const { normalizarCamp } = await import('../js/mestre/dados.js');
-const { TASHA, ligarLivro } = await import('../js/nucleo/fontes.js');
+const { LIVROS, TASHA, ligarLivro } = await import('../js/nucleo/fontes.js');
 const { AJUDANTES, ajudanteNoNivel, htmlAjudante } = await import('../js/nucleo/ajudantes.js');
 const T = await import('../js/dados/mestre-tasha.js');
 const { magiaPorId } = await import('../js/nucleo/catalogo.js');
@@ -31,7 +31,7 @@ const { normalizar } = await import('../js/armazenamento.js');
 
 const mudar = (campo, valor) => editores.some((fn) => fn({ dataset: { mTce: campo }, value: valor }, { type: 'change' }));
 beforeEach(() => {
-  ligarLivro(TASHA, true);
+  for (const l of LIVROS) ligarLivro(l.fonte, true);
   M.camp = normalizarCamp({ nome: 'Teste' });
   M.aba = 'referencia';
   M.ctx = { render() {} };

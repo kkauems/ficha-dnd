@@ -1,5 +1,5 @@
-// Livros opcionais (além do Livro do Jogador): ligar ou desligar o conteúdo de cada um.
-// Fica guardado no aparelho. Um item sem `fonte` é do Livro do Jogador/SRD e aparece sempre.
+// Livros opcionais (além do Livro do Jogador): ligar ou desligar o conteúdo de cada um. Vêm desligados.
+// Guardado no aparelho (e na conta, js/nuvem/preferencias.js) como a lista dos desligados. Um item sem `fonte` é do Livro do Jogador/SRD e aparece sempre.
 
 const CHAVE = 'ficha-dnd:fontes';
 export const XANATHAR = 'Guia de Xanathar', TASHA = 'Caldeirão de Tasha', RICHTEN = 'Guia de Van Richten';
@@ -18,7 +18,9 @@ export const LIVROS = [
 
 function desligados() {
   try {
-    const v = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+    const t = localStorage.getItem(CHAVE);
+    if (t === null) return LIVROS.map((l) => l.fonte); // nunca escolheu: todos desligados
+    const v = JSON.parse(t);
     return Array.isArray(v) ? v : [];
   } catch { return []; }
 }
@@ -33,6 +35,7 @@ export function ligarLivro(fonte, ligado) {
   const lista = desligados().filter((f) => f !== fonte);
   if (!ligado) lista.push(fonte);
   try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch { /* sem espaço: segue como estava */ }
+  globalThis.window?.dispatchEvent?.(new Event('preferencia-mudou'));
 }
 
 /** O item aparece? Vale se o livro dele (`fonte`) ou o outro em que também saiu (`tambem`) está ligado. */

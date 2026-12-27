@@ -98,6 +98,7 @@
   function salvar(t) {
     localStorage.setItem(CHAVE, JSON.stringify(t));
     aplicar(t);
+    window.dispatchEvent?.(new Event('preferencia-mudou'));
   }
 
   window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', () => aplicar());

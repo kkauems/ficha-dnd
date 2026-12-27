@@ -14,7 +14,7 @@ const { HABILIDADES } = await import('../js/dados/carregar.js');
 const { VOLO, MULTIVERSO, ligarLivro, filtrarFontes } = await import('../js/nucleo/fontes.js');
 const { parcelasNaFicha, moverBonus, aplicarBonusDaRaca, trocarModoLivre } = await import('../js/nucleo/origem.js');
 
-beforeEach(() => guardado.clear());
+beforeEach(() => { guardado.clear(); guardado.set('ficha-dnd:fontes', '[]'); }); // os testes partem com os livros ligados
 const ids = (manter) => filtrarFontes(RACAS, manter).map((r) => r.id);
 const base = (t) => t.replace(/\s*\(.*\)\s*$/, '');
 

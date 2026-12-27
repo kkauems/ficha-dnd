@@ -4,6 +4,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { esc, haQuanto } from '../nucleo/utilidades.js';
 import { toast, confirmar } from '../interface.js';
 import { conta, contaDisponivel, aoMudarConta, aoReceber, entrar, sair, sincronizarAgora, apagarTudo, iniciarConta } from './conta.js';
+import { erroDasPreferencias } from './preferencias.js';
 
 const trocaDeConta = () => confirmar({
   titulo: 'Entrar com outra conta?',
@@ -24,7 +25,7 @@ export function cartaoConta() {
     return `
     <section class="cartao">
       <h2>Conta Google <small>opcional</small></h2>
-      <p class="dica">Entre para guardar suas fichas, suas campanhas e seu conteúdo próprio na sua conta Google e abrir tudo em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
+      <p class="dica">Entre para guardar suas fichas, suas campanhas e seu conteúdo próprio e seus Ajustes na sua conta Google e abrir tudo em outro aparelho. Sem entrar, tudo continua como hoje: salvo só neste aparelho, e funciona sem internet. Só você lê o que é seu.</p>
       ${msg ? `<p class="dica erro" role="alert">${esc(msg)}</p>` : ''}
       <button class="botao largo" data-acao="nuvem-entrar" ${estado === 'entrando' ? 'disabled' : ''}>${estado === 'entrando' ? 'Entrando…' : 'Entrar com Google'}</button>
     </section>`;
@@ -34,6 +35,7 @@ export function cartaoConta() {
       <h2>Conta Google <small>${esc(STATUS[estado] || 'Sincronizada')}</small></h2>
       <p class="dica">Conectada como <strong>${esc(email)}</strong>. Última sincronização: ${quando(ultima)}.</p>
       ${msg ? `<p class="dica erro" role="alert">${esc(msg)}</p>` : ''}
+      ${erroDasPreferencias() ? `<p class="dica erro" role="alert">${esc(erroDasPreferencias())}</p>` : ''}
       <div class="botoes">
         <button class="botao" data-acao="nuvem-sincronizar" ${estado === 'sincronizando' ? 'disabled' : ''}>Sincronizar agora</button>
         <button class="botao" data-acao="nuvem-sair">Sair</button>

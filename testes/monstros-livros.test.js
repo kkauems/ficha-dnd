@@ -15,7 +15,7 @@ const [lista, fichas, en, srd] = await Promise.all(
   ['monstros-livros', 'monstros-fichas-livros', 'monstros-fichas-livros-en', 'monstros'].map(carregarDados),
 );
 
-beforeEach(() => guardado.clear());
+beforeEach(() => { guardado.clear(); guardado.set('ficha-dnd:fontes', '[]'); }); // os testes partem com os livros ligados
 
 test('cada criatura tem ficha nos dois idiomas, livro conhecido e id que não bate com o SRD', () => {
   const livros = LIVROS.map((l) => l.fonte), doSrd = new Set(srd.map((m) => m.id));

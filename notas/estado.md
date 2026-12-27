@@ -360,3 +360,13 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Detalhes e busca (26/12/2026)
 - Ajustes → Aparência → "Detalhes abrem" (só computador): ao lado ou embaixo, no cartão (`detalhes` em js/tema.js).
 - A busca mostra o que está oculto antes de ir: magia oculta, nível ou grupo recolhido e filtro ligado.
+
+## Ajustes na conta e livros desligados (27/12/2026)
+- Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
+- Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
+- Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).
+
+## Ajustes na conta e livros desligados (27/12/2026)
+- Tema, acessibilidade, dados, livros, idioma e a opção do PDF vão para `users/{uid}/conteudo/preferencias` (js/nuvem/preferencias.js; contas em preferencias-regras.js, testadas em testes/preferencias.test.js). Vale a escolha mais nova de cada campo. A regra do Firestore já previa `conteudo`.
+- Livros extras vêm desligados para quem nunca marcou nenhum; escolha já feita é mantida e o que está na ficha continua nela.
+- Falta testar com duas contas/aparelhos de verdade. Ficam só no aparelho: ordem e recolhimento dos cartões e "mandar o mapa na hora" (mestre).

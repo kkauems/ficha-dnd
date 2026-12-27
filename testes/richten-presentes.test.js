@@ -11,6 +11,7 @@ import { infoHabilidade } from '../js/nucleo/habilidades.js';
 import { gruposGerais, blocoEscolhas, textoEscolhas } from '../js/abas/escolhas.js';
 
 test('oito presentes; somem com o livro desligado, mas o escolhido fica', () => {
+  ligarLivro(RICHTEN, true);
   const f = fichaNova();
   definirFicha(f);
   const [g] = gruposGerais();
