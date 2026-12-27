@@ -13,7 +13,7 @@ const ARQUIVOS = {
   './css/computador.css': 'e318ed09e4',
   './css/criatura.css': '67c0dca9da',
   './css/ficha-computador.css': '42883a1a16',
-  './css/ficha.css': '820669d052',
+  './css/ficha.css': 'cc27c4d119',
   './css/layout.css': 'd5d3cdfd61',
   './css/mapa.css': '38b401ded2',
   './css/mestre-computador.css': 'd6c2807497',
