@@ -386,3 +386,6 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
 - "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
 - Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado. Falta da etapa 2: contador, segmentado e botões como peças únicas.
+
+## Boas-vindas na primeira visita (27/12/2026)
+- js/ui/tour.js abre a janela sozinho só com o aparelho vazio, sem link na entrada (`#...`) e sem uso como mestre; fechar conta como visto. Quem abre um convite de campanha ou sessão segue direto para ele. Roteiros de navegador marcam `ficha-dnd:tour` antes de abrir.

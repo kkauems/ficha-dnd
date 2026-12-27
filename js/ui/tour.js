@@ -1,15 +1,19 @@
-// Primeiros passos: tour curto e opcional. Um convite aparece na aba Ficha enquanto ela está em branco;
-// depois o tour fica em Mais → Ajuda. Regras do jogo ficam no Guia rápido: aqui só o mínimo para começar.
+// Primeiros passos: tour curto e opcional. Na primeira visita a janela de boas-vindas abre sozinha
+// (criar o personagem ou conhecer o app); depois o tour fica em Mais → Ajuda. Regras do jogo ficam no Guia rápido: aqui só o mínimo para começar.
 import { ficha, desenhar, irPara } from '../nucleo/estado.js';
 import { registrar, executar } from '../nucleo/acoes.js';
 import { $ } from '../nucleo/utilidades.js';
+import { listarPersonagens } from '../armazenamento.js';
 import { ic } from '../icones.js';
 
 const CHAVE = 'ficha-dnd:tour';
+// Lido já na importação: quem trata o link (ficha, sessão, convite) limpa o endereço antes das boas-vindas.
+const chegouComLink = (globalThis.location?.hash.length || 0) > 1;
 let passos = [];
 let i = 0;
 
-const fichaEmBranco = () => !ficha.nome && !ficha.racaId && !ficha.classes[0]?.classe;
+const emBranco = (f) => !f.nome && !f.racaId && !f.classes?.[0]?.classe;
+const fichaEmBranco = () => emBranco(ficha);
 const jaViu = () => { try { return !!localStorage.getItem(CHAVE); } catch { return true; } };
 const marcarVisto = () => { try { localStorage.setItem(CHAVE, '1'); } catch { /* sem armazenamento: o convite volta */ } };
 
@@ -27,7 +31,20 @@ export function conviteTour() {
     </section>`;
 }
 
+/** Só para quem está chegando: nada preenchido no aparelho, sem link para abrir e sem uso como mestre. */
+export function ehPrimeiraVisita({ visto, hash, fichas, mestre }) {
+  return !visto && !hash && !mestre && fichas.every(emBranco);
+}
+
 const P = (...linhas) => linhas.map((t) => `<p>${t}</p>`).join('');
+
+const ACOLHIDA = {
+  titulo: 'Sua ficha de D&D',
+  html: () => `${P('Por onde você quer começar?')}
+    <button type="button" class="botao largo destaque" data-acao="tour-criar">Criar personagem com o guia</button>
+    <button type="button" class="botao largo" data-acao="tour">Conhecer o app antes</button>
+    <button type="button" class="botao largo" data-acao="tour-ja-tenho">Já tenho uma ficha</button>`,
+};
 
 const INICIO = {
   titulo: 'Boas-vindas',
@@ -78,7 +95,7 @@ const FIM = {
 
 function desenharTour() {
   const p = passos[i];
-  const escolha = p === INICIO;
+  const escolha = p === INICIO || p === ACOLHIDA;
   $('#tr-titulo').textContent = p.titulo;
   $('#tr-passo').textContent = escolha ? '' : `Passo ${i} de ${passos.length - 1}`;
   $('#tr-corpo').innerHTML = p.html();
@@ -92,12 +109,22 @@ function mostrar(n) {
   $('#tr-titulo').focus(); // o leitor de tela lê o título do passo novo
 }
 
-registrar('tour', () => {
-  passos = [INICIO];
+function abrir(passo) {
+  passos = [passo];
   i = 0;
   desenharTour();
-  $('#tour').showModal();
-});
+  if (!$('#tour').open) $('#tour').showModal();
+}
+
+/** Chamado na entrada do app: abre as boas-vindas para quem chega pela primeira vez. */
+export function oferecerBoasVindas() {
+  let mestre = true; // sem armazenamento não há como lembrar que já abriu: não abre
+  try { mestre = localStorage.getItem('ficha-dnd:modo') === 'mestre' || !!localStorage.getItem('ficha-dnd:campanhas'); } catch { /* fica sem abrir */ }
+  if (ehPrimeiraVisita({ visto: jaViu(), hash: chegouComLink, fichas: listarPersonagens(), mestre })) abrir(ACOLHIDA);
+}
+
+registrar('tour', () => abrir(INICIO));
+registrar('tour-ja-tenho', () => { $('#tour').close(); irPara('ajustes'); });
 registrar('tour-caminho', (alvo) => { passos = [INICIO, ...(alvo.dataset.novato ? JOGO : []), ...APP, FIM]; mostrar(1); });
 registrar('tour-voltar', () => mostrar(Math.max(0, i - 1)));
 registrar('tour-proximo', () => { if (i === passos.length - 1) $('#tour').close(); else mostrar(i + 1); });
