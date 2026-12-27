@@ -2,7 +2,7 @@
 // O link em si (compactar, QR) fica em js/compartilhar.js, carregado só quando precisa.
 import { toast, confirmar } from '../interface.js';
 import * as Mestre from '../mestre.js';
-import { importarJSON } from '../armazenamento.js';
+import { importarJSON, exportarJSON, nomeDoArquivo } from '../armazenamento.js';
 import { ficha, salvarAgora, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { magiaPorId } from '../nucleo/catalogo.js';
@@ -61,15 +61,22 @@ async function gerarCompartilhamento() {
     : '<p class="dica">Esta ficha é grande demais para caber num QR code. Use “Copiar link” ou “Enviar…”.' + ($('#cp-diario').checked ? ' Sem o diário ela pode caber.' : '') + '</p>';
 }
 
+const enderecoDoApp = () => `${location.origin}${location.pathname}`;
+
+/** O navegador deixa mandar o JSON pelo menu de compartilhar? O Chrome não deixa: aí o arquivo é baixado. */
+const arquivoDaFicha = () => new File([JSON.stringify(ficha, null, 2)], nomeDoArquivo(ficha), { type: 'application/json' });
+const podeEnviarArquivo = () => Boolean(navigator.canShare?.({ files: [arquivoDaFicha()] }));
+
 async function abrirCompartilhar() {
-  if (!('CompressionStream' in window)) {
-    toast('Este navegador não consegue compartilhar por link. Use “Exportar ficha”.', 'erro');
-    return;
-  }
-  $('#cp-qr').innerHTML = '<p class="dica">Gerando…</p>';
+  const comprime = 'CompressionStream' in window;
+  $('#cp-qr').innerHTML = `<p class="dica">${comprime ? 'Gerando…' : 'Este navegador não consegue criar este link. Use o arquivo, logo abaixo.'}</p>`;
+  $('#cp-copia .botoes').hidden = !comprime;
   $('#cp-enviar').hidden = !navigator.share;
+  $('#cp-app-enviar').hidden = !navigator.share;
+  $('#cp-arquivo').textContent = podeEnviarArquivo() ? 'Enviar arquivo' : 'Baixar arquivo';
   $('#compartilhar').showModal();
   desenharLinkNuvem(true);
+  if (!comprime) return;
   try {
     await gerarCompartilhamento();
   } catch (e) {
@@ -77,21 +84,29 @@ async function abrirCompartilhar() {
   }
 }
 
-async function copiarLink() {
+async function copiar(url) {
   try {
-    await navigator.clipboard.writeText(linkAtual);
+    await navigator.clipboard.writeText(url);
     toast('Link copiado', 'sucesso');
   } catch {
     toast('Não consegui copiar. Use “Enviar…”.', 'erro');
   }
 }
 
-async function enviarLink() {
+async function enviar(dados) {
   try {
-    await navigator.share({ title: `Ficha de ${ficha.nome || 'personagem'}`, url: linkAtual });
+    await navigator.share(dados);
   } catch (e) {
     if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhamento.', 'erro');
   }
+}
+
+async function enviarArquivo() {
+  if (podeEnviarArquivo()) return enviar({ files: [arquivoDaFicha()] });
+  try {
+    exportarJSON(ficha);
+    toast('Arquivo da ficha baixado', 'sucesso');
+  } catch (e) { toast(`Não consegui exportar: ${e.message}`, 'erro'); }
 }
 
 /** Se o app foi aberto por um link de ficha, oferece importar como personagem novo. */
@@ -134,8 +149,11 @@ export async function receberFichaDoLink() {
 }
 
 registrar('compartilhar', () => abrirCompartilhar());
-registrar('cp-copiar', () => copiarLink());
-registrar('cp-enviar', () => enviarLink());
+registrar('cp-copiar', () => copiar(linkAtual));
+registrar('cp-enviar', () => enviar({ title: `Ficha de ${ficha.nome || 'personagem'}`, url: linkAtual }));
+registrar('cp-arquivo', () => enviarArquivo());
+registrar('cp-app-copiar', () => copiar(enderecoDoApp()));
+registrar('cp-app-enviar', () => enviar({ title: 'Ficha D&D', url: enderecoDoApp() }));
 
 document.addEventListener('change', (ev) => {
   if (ev.target.id === 'cp-diario') gerarCompartilhamento();

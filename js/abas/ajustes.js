@@ -86,7 +86,7 @@ function cartoesBackup() {
     </section>
     <section class="cartao">
       <h2>Compartilhar</h2>
-      <p class="dica">Mande a ficha para o mestre ou para outro aparelho por link ou QR code.</p>
+      <p class="dica">Mande a ficha por link, QR code ou arquivo, ou convide alguém para o app.</p>
       <button class="botao largo" data-acao="compartilhar">Compartilhar ficha</button>
     </section>
     <section class="cartao">

@@ -424,14 +424,17 @@ export async function pedirArmazenamentoPersistente() {
   }
 }
 
+export function nomeDoArquivo(ficha) {
+  const nome = (ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-');
+  return `ficha-${nome}-${new Date().toISOString().slice(0, 10)}.json`;
+}
+
 export function exportarJSON(ficha) {
   const blob = new Blob([JSON.stringify(ficha, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  const nome = (ficha.nome || 'personagem').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-');
-  const data = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `ficha-${nome}-${data}.json`;
+  a.download = nomeDoArquivo(ficha);
   document.body.appendChild(a);
   a.click();
   a.remove();
