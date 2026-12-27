@@ -45,6 +45,7 @@ export const PAGINAS = {
     ['Books', 'Turn on only the books your table uses.'],
   ]],
   guia: ['Quick guide', 'The basic rules, to check at the table.', [
-    ['Topics', 'Tap a title to open it.'],
+    ['Learn and Look up', 'Learn explains the game. Look up has the rules for mid-session.'],
+    ['Search the guide', 'Type a word to see only the topics that mention it.'],
   ]],
 };

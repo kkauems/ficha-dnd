@@ -45,6 +45,7 @@ export const PAGINAS = {
     ['Livros', 'Ligue só os livros que a sua mesa usa.'],
   ]],
   guia: ['Guia rápido', 'As regras básicas, para consultar na mesa.', [
-    ['Tópicos', 'Toque num título para abrir.'],
+    ['Aprender e Consultar', 'Aprender explica o jogo. Consultar traz as regras para o meio da sessão.'],
+    ['Buscar no guia', 'Digite uma palavra para ver só os tópicos que falam dela.'],
   ]],
 };
