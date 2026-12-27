@@ -14,7 +14,7 @@ import { htmlLado } from './ficha-enviada.js';
 import { htmlUsos } from './usos.js';
 import { htmlAtacar } from './atacar.js';
 import { criaturaDe } from './editar-combatente.js';
-import { botaoVerFicha } from './cartao-convite.js';
+import { botaoAbrirFicha } from './fichas-grupo.js';
 import { htmlFichaJogador } from './ficha-jogador.js';
 import { htmlOrdem } from './ordem.js';
 
@@ -85,7 +85,7 @@ function painelPersonagem(x, p = pjPorUid(x.ref)) {
     ${p?.notas.trim() ? `<h3>Notas</h3><p class="mm-notas">${esc(p.notas.trim())}</p>` : ''}
     ${x ? `<div class="mm-links">${botoesNatural(x)}</div>` : ''}
     <div class="mm-links">
-      ${p ? `${botaoVerFicha(p.uid)}<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
+      ${p ? `${botaoAbrirFicha(p)}<button type="button" class="link" data-m="retrato-escolher" data-uid="${p.uid}">${p.foto ? 'Trocar retrato' : 'Escolher retrato'}</button>
       ${p.foto ? `<button type="button" class="link" data-m="retrato-tirar" data-uid="${p.uid}">Tirar retrato</button>` : ''}
       <button type="button" class="link" data-m="abrir-pj" data-uid="${p.uid}">Editar cartão${nivelDoPj(p) ? '' : ' (falta o nível)'}</button>` : ''}
       ${x ? `<button type="button" class="link perigo" data-m="tirar" data-uid="${x.uid}">Tirar do combate</button>` : ''}

@@ -8,6 +8,11 @@ export const GRUPOS = {
   acoes: [['combate', 'Combate'], ['magias', 'Magias'], ['companheiros', 'Companheiros']],
   mais: [['ajustes', 'Ajustes e backup'], ['guia', 'Guia rápido'], ['ajuda', 'Ajuda']],
 };
+// Ficha de outra pessoa aberta só para ler: sem as páginas que são de quem joga ou do aparelho.
+if (globalThis.FichaLeitura) {
+  GRUPOS.aventura = GRUPOS.aventura.filter(([id]) => id !== 'diario' && id !== 'sessao');
+  delete GRUPOS.mais;
+}
 // Ordem escolhida pela pessoa. Vale para o aparelho todo e vai para a conta.
 export const ordemSalva = organizacao.ficha;
 export const salvarOrdem = () => salvar('ficha');

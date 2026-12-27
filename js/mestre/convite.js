@@ -68,6 +68,10 @@ async function ler(nuvem, q, camp) {
   avisarNovas(mesa);
   // Quem está na sessão ao vivo já manda os números na hora: os daqui podem ser mais velhos.
   ligarPessoas(mesa.ligacoes, CV.pessoas.filter((p) => !M.aoVivo?.(mesa.ligacoes[p.conta])));
+  // Quem saiu da campanha: o cartão volta a ser só do mestre, com os últimos números.
+  for (const conta of Object.keys(mesa.ligacoes)) if (!CV.pessoas.some((p) => p.conta === conta)) delete mesa.ligacoes[conta];
+  // Ficha sem cartão de mesmo nome vira um personagem do grupo; juntar com outro cartão é escolha do mestre.
+  for (const p of CV.pessoas) if (!mesa.ligacoes[p.conta]) ligarA(mesa.ligacoes, p, 'novo');
   const mudou = antes !== JSON.stringify([CV.pessoas, mesa]);
   if (mudou) salvarCamp();
   return mudou;
@@ -97,7 +101,7 @@ export function atualizar(agora = false) {
       if (CV.camp === camp.id) { mudou ||= !CV.chegou || Boolean(CV.msg); Object.assign(CV, { chegou: true, msg: '' }); }
     } catch (e) {
       const antes = CV.msg;
-      await falha(camp.id, e);
+      falhou(camp.id, e);
       mudou = antes !== CV.msg;
     }
     CV.lendo = false;
@@ -128,13 +132,6 @@ export const tirar = (conta) => tentar(async (nuvem, q) => {
   CV.pessoas = CV.pessoas.filter((p) => p.conta !== conta);
   salvarCamp();
 });
-export function ligar(conta, pjUid) {
-  const p = CV.pessoas.find((x) => x.conta === conta);
-  if (!p) return;
-  ligarA(mesaDaqui().ligacoes, p, pjUid);
-  salvarCamp();
-  redesenhar();
-}
 /** Para de receber as fichas e apaga da nuvem o que chegou. Os cartões do Grupo ficam. */
 export const desligar = () => tentar(async (nuvem, q) => {
   await nuvem.apagar(q, mesaDaqui().sala, mesaDaqui().codigo);
@@ -157,16 +154,6 @@ export async function apagarSalaDe(camp) {
     const cn = await CN();
     await cn.mestre.apagar(await cn.quem({ google: true }), camp.mesa.sala, camp.mesa.codigo);
   } catch (e) { avisarErro('apagar da nuvem as fichas dos jogadores', e); }
-}
-
-/** Mostra a ficha inteira, só para leitura, nas páginas do PDF. */
-export async function verFicha(conta) {
-  let r = null;
-  const ok = await tentar(async (nuvem, q) => { r = await nuvem.ficha(q, mesaDaqui().sala, conta); });
-  if (!ok) return;
-  if (!r) return toast('Essa ficha ainda não chegou.', 'aviso');
-  const { abrirVisor } = await import('../personagens/link-nuvem.js');
-  await abrirVisor(JSON.parse(r.dados), { titulo: `Ficha de ${r.nome || 'Sem nome'}`, em: r.em, copia: false, baixar: true });
 }
 
 /** Chamado pela sessão ao vivo: os jogadores da campanha ficam sabendo que ela abriu ou acabou. */
