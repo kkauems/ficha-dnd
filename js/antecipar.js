@@ -53,10 +53,10 @@ if (!navigator.serviceWorker?.controller) {
     'sessao/campanhas', 'abas/magias', 'abas/itens', 'abas/sessao', 'ui/organizar', 'ui/topo', 'ui/computador',
     'ui/lateral', 'abas/lados', 'ui/colunas', 'combate/bonus-recebido', 'magias/descricao', 'pdf/gerar',
     'pdf/dados-embutidos', 'pdf/preparar', 'pdf/html', 'pdf/extras', 'pdf/paginas', 'pdf/fontes-pdf',
-    'pdf/campos', 'pdf/vetor', 'ui/atualizacao', 'abas/itens-magicos', 'abas/equipamento-livro', 'ui/eventos',
-    'ui/outras-abas', 'busca/janela', 'busca/indice', 'personagens/subir-nivel', 'nucleo/nivel-regras',
-    'personagens/subir-nivel-passos', 'personagens/link', 'personagens/link-nuvem', 'personagens/link-auto',
-    'ui/edicao', 'ui/gestos', 'ui/gestos-abas',
+    'pdf/campos', 'pdf/vetor', 'ui/atualizacao', 'ui/novidades', 'abas/itens-magicos', 'abas/equipamento-livro',
+    'ui/eventos', 'ui/outras-abas', 'busca/janela', 'busca/indice', 'personagens/subir-nivel',
+    'nucleo/nivel-regras', 'personagens/subir-nivel-passos', 'personagens/link', 'personagens/link-nuvem',
+    'personagens/link-auto', 'ui/edicao', 'ui/gestos', 'ui/gestos-abas',
   ]; // fim de MODULOS
   const DADOS = [
     'regras', 'racas-livros', 'magias', 'caracteristicas', 'livro', 'armas', 'ataques-magia', 'criaturas',

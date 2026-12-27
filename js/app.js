@@ -45,6 +45,7 @@ import './ui/cartoes.js';
 import './ui/organizar.js';
 import './ui/listas.js';
 import { iniciarAtualizacao } from './ui/atualizacao.js';
+import { mostrarNovidades } from './ui/novidades.js';
 import './abas/diario.js';
 import './abas/companheiros.js';
 import './abas/itens-magicos.js';
@@ -81,6 +82,7 @@ definirDesenho(render);
 definirNavegacao(irPara);
 
 // Comportamentos gerais (teclado, colar, topo, botões flutuantes): js/ui/eventos.js.
+const jaUsava = Boolean(navigator.serviceWorker?.controller);
 iniciarAtualizacao(); // js/ui/atualizacao.js
 pedirArmazenamentoPersistente();
 if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
@@ -88,6 +90,7 @@ if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, abrirMagia: (s) => abrirInfoMagia(s, null), resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
 render();
 setTimeout(lembrarBackup, 1500);
+setTimeout(() => mostrarNovidades(jaUsava), 800); // js/ui/novidades.js: o que mudou na versão
 iniciarNuvem(); // js/nuvem: conta Google opcional (só age se a pessoa já entrou)
 iniciarSessao(); // js/sessao/jogador.js: volta à sessão em que a pessoa estava, ou abre o link #sessao=
 iniciarCampanhas(); // js/sessao/campanhas.js: manda as fichas que mudaram, ou abre o link #campanha=
