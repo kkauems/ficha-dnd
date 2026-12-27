@@ -2,6 +2,8 @@
 "O idioma da sua conta é outro. Recarregue para trocar.": "Your account uses another language. Reload to switch.",
 "Recarregar": "Reload",
 "Os Ajustes não estão indo para a sua conta: as regras novas do Firestore ainda não foram publicadas no Firebase.": "Your Settings aren't reaching your account: the new Firestore rules haven't been published in Firebase yet.",
+"Ajuda desta página": "Help for this page",
+"O botão no alto explica a página aberta.": "The button at the top explains the current page.",
   "Cor dos dados": "Dice color",
   "Estilo dos dados": "Dice style",
   "Igual ao destaque": "Same as accent",

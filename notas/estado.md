@@ -357,6 +357,9 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 Conferir com o livro: nomes em português; se há outros itens mágicos além dos dois; idiomas, equipamento e ouro dos dois antecedentes (fonte única: dnd5e.wikidot.com); números das naves (uma fonte para 13 das 16); dano e tripulação das armas de nave.
 - Etapa V2 (criaturas): 47 do Volo/Multiverso, números conferidos em aidedd.org. Fonte em ferramentas/monstros_livros/*.py; `python3 ferramentas/gerar_monstros_livros.py` gera data/monstros-livros.json (lista), monstros-fichas-livros.json e -en.json e os nomes em en-mestre.json. Outro livro: novo arquivo lá, com o `fonte` no 4º argumento de C(). `itemLigado` (fontes.js) filtra a lista e a busca do mestre. Números são da revisão do Multiverso, mesmo com só o Volo ligado; textos resumidos. Teste: testes/monstros-livros.test.js. Ampliável: faltam as demais (centenas).
 
+## Ajuda por página (27/12/2026)
+- Botão "?" no topo (ficha e mestre) abre a ajuda da página aberta, com as outras recolhidas (js/ui/ajuda-pagina.js). Textos em js/ajuda/ (ficha e mestre, pt e en): página nova ou função nova pede a linha lá. Teste: testes/ajuda-pagina.test.js.
+
 ## Detalhes e busca (26/12/2026)
 - Ajustes → Aparência → "Detalhes abrem" (só computador): ao lado ou embaixo, no cartão (`detalhes` em js/tema.js).
 - A busca mostra o que está oculto antes de ir: magia oculta, nível ou grupo recolhido e filtro ligado.

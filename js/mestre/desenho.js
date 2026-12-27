@@ -185,6 +185,8 @@ function moverOrdem(tipo, i, dir) {
   (alvo && !alvo.disabled ? alvo : $(`#or-corpo [data-m="or-mover"][data-tipo="${tipo}"][data-i="${j}"]:not([disabled])`))?.focus();
 }
 
+export const abaAberta = () => M.aba;
+
 export function irPara(nova) {
   if (nova === M.aba) return window.scrollTo(0, 0);
   M.aba = nova;
