@@ -22,11 +22,10 @@
   /* ---------- topo ---------- */
   .topo {
     height: 70px; gap: var(--e-3);
-    padding: var(--e-3) calc(var(--e-4) * 2 + var(--topo-busca) + 120px) var(--e-3) var(--e-4);
+    padding: var(--e-3) calc(var(--e-4) * 2 + var(--topo-busca) + 172px) var(--e-3) var(--e-4);
   }
   .topo-nome { flex: 0 1 auto; }
   .topo-status { margin-left: var(--e-2); }
-  .topo-ajuda { margin-left: auto; width: 44px; }
 
   /* Dados, nota e busca saem do canto de baixo e entram no topo. */
   .fab-dados, .fab-busca, .fab-nota, body.modo-mestre .fab-nota {
@@ -38,6 +37,7 @@
   .fab-dados svg { width: 22px; height: 22px; }
   .fab-dados { right: calc(var(--e-4) + var(--topo-busca) + 60px); }
   .fab-nota, body.modo-mestre .fab-nota { right: calc(var(--e-4) + var(--topo-busca) + 8px); }
+  .fab-ajuda, body:has(.sv-faixa:not([hidden])) .fab-ajuda { left: auto; right: calc(var(--e-4) + var(--topo-busca) + 112px); top: 14px; bottom: auto; }
   #chip-busca {
     right: var(--e-4); width: var(--topo-busca); padding: 0 var(--e-3);
     display: flex; align-items: center; gap: var(--e-2);

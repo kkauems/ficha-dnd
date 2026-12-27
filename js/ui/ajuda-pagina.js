@@ -1,4 +1,4 @@
-// Botão "?" do topo: explica a página aberta (o que tem e como usar) e, recolhidas, as demais.
+// Botão flutuante "?": explica a página aberta (o que tem e como usar) e, recolhidas, as demais.
 // Os textos estão em js/ajuda/, um arquivo por modo e idioma.
 import * as ficha from '../ajuda/ficha-pt.js';
 import * as fichaEn from '../ajuda/ficha-en.js';
