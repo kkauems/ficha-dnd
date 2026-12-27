@@ -386,3 +386,6 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - A janela tem Link da ficha, Arquivo da ficha (JSON) e Link do aplicativo. Com conta Google há só o link `#ver=`, com "Permitir que salvem uma cópia" (`ficha.semCopia`, sem mudança nas regras; esconde o botão no visor, não é proteção). Sem conta, ou se a consulta falhar, aparece o `#ficha=` (cópia dentro do link). O PDF continua só em Imprimir.
 - "Enviar arquivo" usa o menu do aparelho quando o navegador aceita JSON; senão baixa. Falta testar no celular e com conta de verdade.
 - Etapa 2 (parte): css/pecas.css com o X e o alto preso das janelas e do detalhe; X nas quatro janelas que não tinham; 24 px no fim das janelas; voltar do aparelho fecha o detalhe ao lado. Falta da etapa 2: contador, segmentado e botões como peças únicas.
+
+## Explicar termos ao toque (27/12/2026)
+- Tocar no nome (CA, proficiência, CD de magia...) ou no "i" do cartão abre a regra curta com atalho para o tópico do Guia rápido (js/ui/termos.js, js/nucleo/termo.js). Só na ficha; o modo mestre não marca termos. Na Mesa, "Iniciativa" continua sendo o botão de rolar.
