@@ -19,8 +19,6 @@
   border-radius: var(--r-m); background: var(--destaque); color: var(--sobre-destaque); font-size: var(--t-apoio); font-weight: 700;
   display: grid; place-items: center;
 }
-.dd-linha { display: grid; grid-template-columns: 48px 1fr 48px; gap: 8px; margin-bottom: 12px; }
-.dd-linha .botao { padding: 0; font-size: var(--t-titulo); }
 .dd-linha input { text-align: center; font-size: var(--t-sub); font-weight: 600; }
 
 /* Sub-abas grudadas logo abaixo do topo ao rolar a página. */
@@ -128,7 +126,6 @@ dialog.folha.fechando::backdrop { animation: sumir 0.2s ease-in forwards; }
 .conc-rodadas em { color: var(--aviso); font-style: normal; }
 .conc-cartao .botoes small { color: var(--suave); font-size: var(--t-legenda); margin-left: 4px; }
 .conc-opcoes { margin: 6px 0 4px; }
-.conc-opcoes .tag { cursor: pointer; min-height: 36px; padding: 4px 12px; background: var(--cartao-2); font: inherit; color: var(--texto); }
 .conc-outra summary { cursor: pointer; color: var(--suave); font-size: var(--t-corpo-p); padding: 8px 0; }
 .aviso-caido { display: flex; align-items: center; gap: 12px; border-color: var(--aviso); background: color-mix(in srgb, var(--aviso) 10%, var(--cartao)); }
 .aviso-caido > div { flex: 1; display: flex; flex-direction: column; gap: 2px; }

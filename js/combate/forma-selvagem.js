@@ -7,6 +7,7 @@ import { toast, confirmar } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { get, maxRecurso, presetDe, recursoIlimitado } from '../nucleo/calculos.js';
 import { registrarLista, abrirEscolha, itemEscolha } from '../nucleo/janela-escolha.js';
 import { limitesForma, motivoForma, criarForma, ehElemental } from '../nucleo/forma.js';
@@ -57,9 +58,9 @@ function cartaoNaForma(f) {
         <div class="comp-ca"><small>CA</small><b>${f.ca}</b></div>
       </div>
       <div class="comp-pv">
-        <button type="button" class="botao" data-acao="forma-pv" data-arg="-1" aria-label="Tirar 1 PV da fera">−</button>
-        <span class="comp-pv-num"><small>PV</small><b>${f.pv}</b><span>/ ${f.pvMax}</span></span>
-        <button type="button" class="botao" data-acao="forma-pv" data-arg="1" aria-label="Dar 1 PV à fera">+</button>
+        ${contador(['data-acao="forma-pv" data-arg="-1"', 'Tirar 1 PV da fera'],
+          `<span class="comp-pv-num"><small>PV</small><b>${f.pv}</b><span>/ ${f.pvMax}</span></span>`,
+          ['data-acao="forma-pv" data-arg="1"', 'Dar 1 PV à fera'])}
         <div class="comp-barra"><i style="width:${pct}%"></i></div>
       </div>
       <p class="dica comp-linha"><b>Deslocamento:</b> ${esc(f.desloc || '—')}${f.sentidos ? ` · ${esc(f.sentidos)}` : ''}</p>

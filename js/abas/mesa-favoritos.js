@@ -4,6 +4,7 @@ import { racaPorId, classePorId } from '../regras.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { subclasseDe } from '../nucleo/catalogo.js';
 import { talentoPorId } from '../nucleo/talentos.js';
 import { registrarLista, abrirEscolha, desenharEscolha } from '../nucleo/janela-escolha.js';
@@ -91,11 +92,8 @@ const DESENHOS = {
     if (!it) return '';
     const qtd = Math.max(0, Number(it.qtd) || 0);
     return linha(esc(it.nome || 'Item'), '', `
-      <div class="contador">
-        <button class="icone" data-acao="fav-qtd" data-uid="${it.uid}" data-delta="-1" ${qtd ? '' : 'disabled'} aria-label="Usar um: ${esc(it.nome)}">−</button>
-        <b>${qtd}</b>
-        <button class="icone" data-acao="fav-qtd" data-uid="${it.uid}" data-delta="1" aria-label="Ganhar um: ${esc(it.nome)}">+</button>
-      </div>
+      ${contador([`data-acao="fav-qtd" data-uid="${it.uid}" data-delta="-1"`, `Usar um: ${it.nome}`, !qtd], `<b>${qtd}</b>`,
+        [`data-acao="fav-qtd" data-uid="${it.uid}" data-delta="1"`, `Ganhar um: ${it.nome}`])}
       <button type="button" class="icone" data-acao="info-item" data-i="${ficha.inventario.indexOf(it)}" aria-label="Ver ${esc(it.nome || 'item')}">${ic('livro')}</button>`, it.descricao || '');
   },
 };

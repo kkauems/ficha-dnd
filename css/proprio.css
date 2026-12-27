@@ -1,11 +1,5 @@
 /* Conteúdo próprio: janela de criar e editar, etiqueta "Próprio" e pré-visualização. */
 
-/* ---------- etiqueta: contorno neutro, porque o destaque é só para ação e estado ---------- */
-.selo-proprio {
-  display: inline-block; padding: 1px var(--e-2); vertical-align: middle; white-space: nowrap;
-  border: 1px solid var(--borda); border-radius: var(--r-pilula); background: var(--fundo);
-  color: var(--suave); font: 600 var(--t-micro)/1.4 var(--fonte-ui);
-}
 .item-magico { gap: var(--e-2); }
 
 /* ---------- janela ---------- */
@@ -13,7 +7,6 @@
 .pp-corpo > * { flex: none; }
 .pp-corpo > .dica, .pp-grupo-corpo > .dica { margin: 0; }
 .pp-corpo .tags, .pp-criar { margin: 0; }
-.pp-corpo .tag { min-height: 44px; }
 .pp-corpo h3 { margin: var(--e-2) 0 0; }
 .pp-criar.grade-2 { gap: var(--e-2); }
 .pp-criar .botao { width: 100%; }

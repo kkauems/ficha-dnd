@@ -7,6 +7,7 @@ import { ic } from '../icones.js';
 import { ficha } from '../nucleo/estado.js';
 import { MAGIAS } from '../nucleo/catalogo.js';
 import { esc, nomeAtr } from '../nucleo/utilidades.js';
+import { contador } from '../nucleo/botoes.js';
 import { sinal, sinalPV } from '../nucleo/sinais.js';
 import { nomeClasse, get, formatar, calc, maxRecurso } from '../nucleo/calculos.js';
 import { campo, pipsEspacos } from '../nucleo/campos.js';
@@ -62,9 +63,9 @@ export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } =
 
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
   const estado = [
-    ficha.concentracao ? `<span class="tag todas mesa-conc">Concentrado: ${esc(ficha.concentracao)} <button class="link" data-acao="fim-concentracao" aria-label="Encerrar concentração">✕</button></span>` : '',
-    ...ativas.map((c) => `<button class="tag todas" data-acao="regra-condicao" data-id="${c.id}" title="${esc(c.efeito)}">${esc(c.nome)}</button>`),
-    ficha.exaustao ? `<span class="tag todas">Exaustão ${ficha.exaustao}</span>` : '',
+    ficha.concentracao ? `<span class="tag todas com-x mesa-conc">Concentrado: ${esc(ficha.concentracao)} <button type="button" data-acao="fim-concentracao" aria-label="Encerrar concentração">${ic('fechar')}</button></span>` : '',
+    ...ativas.map((c) => `<button type="button" class="tag todas aviso" data-acao="regra-condicao" data-id="${c.id}" title="${esc(c.efeito)}">${esc(c.nome)}</button>`),
+    ficha.exaustao ? `<span class="selo aviso">Exaustão ${ficha.exaustao}</span>` : '',
   ].filter(Boolean).join('');
 
   return `
@@ -79,11 +80,9 @@ export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } =
         ${cds}
       </div>
       <div class="campo mesa-inspiracao"><span>${termo('inspiracao', 'Pontos de inspiração')}</span>
-        <div class="contador">
-          <button class="icone" data-acao="inspiracao" data-delta="-1" aria-label="Usar inspiração">−</button>
-          ${campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric', aria: 'Pontos de inspiração' })}
-          <button class="icone" data-acao="inspiracao" data-delta="1" aria-label="Ganhar inspiração">+</button>
-        </div>
+        ${contador(['data-acao="inspiracao" data-delta="-1"', 'Usar inspiração'],
+          campo('inspiracao', { tipo: 'number', min: 0, modo: 'numeric', aria: 'Pontos de inspiração' }),
+          ['data-acao="inspiracao" data-delta="1"', 'Ganhar inspiração'])}
       </div>
       ${chipsCA()}
       ${comEstado && estado ? `<div class="tags mesa-estado">${estado}</div>` : ''}${extra}

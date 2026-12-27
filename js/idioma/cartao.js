@@ -1,6 +1,7 @@
 // Cartão de Ajustes para escolher o idioma. Trocar recarrega a página.
 import { idiomaAtual, guardarIdioma } from './preferencia.js';
 import { registrar } from '../nucleo/acoes.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { salvarAgora } from '../nucleo/estado.js';
 
 export function cartaoIdioma() {
@@ -8,10 +9,7 @@ export function cartaoIdioma() {
   return `
     <section class="cartao" data-sem-traducao>
       <h2>Idioma · Language</h2>
-      <div class="tags">
-        ${[['pt', 'Português'], ['en', 'English']].map(([id, nome]) =>
-          `<button class="tag todas" data-acao="idioma" data-idioma="${id}" aria-pressed="${atual === id}">${nome}</button>`).join('')}
-      </div>
+      ${segmentado('Idioma · Language', [['pt', 'Português'], ['en', 'English']].map(([id, nome]) => [`data-acao="idioma" data-idioma="${id}"`, nome, atual === id]))}
     </section>`;
 }
 

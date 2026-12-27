@@ -3,6 +3,7 @@
 import { modificador, novoUid } from '../regras.js';
 import { EFEITOS_MAGIA, rodadasDe, tempoRestante, resumoEfeito, caComEfeitos, deslocComEfeitos } from '../efeitos.js';
 import { toast } from '../interface.js';
+import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
@@ -168,12 +169,12 @@ export function cartaoEfeitos(mesa = false) {
     return `
       <li class="efeito">
         <div class="ef-topo">
-          <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="ef-c" title="Concentração">C</span>' : ''}
+          <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="selo destaque" title="Concentração">C</span>' : ''}
           <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
-          <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">✕</button>
+          <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">${ic('fechar')}</button>
         </div>
         <small class="ef-alvos">${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
-        ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+        ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span class="selo">${esc(x)}</span>`).join('')}</div>` : ''}
         ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
       </li>`;
   }).join('');

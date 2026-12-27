@@ -24,9 +24,9 @@ export function htmlNovidades(versoes, en) {
 function abrir(versoes) {
   const en = idiomaAtual() === 'en';
   $('#nv-titulo').textContent = en ? "What's new" : 'O que mudou';
-  $('#nv-corpo').innerHTML = htmlNovidades(versoes, en);
+  $('#nd-corpo').innerHTML = htmlNovidades(versoes, en);
   $('#novidades').showModal();
-  $('#nv-corpo').scrollTop = 0;
+  $('#nd-corpo').scrollTop = 0;
 }
 
 const lerVisto = () => { try { return localStorage.getItem(CHAVE); } catch { return null; } };

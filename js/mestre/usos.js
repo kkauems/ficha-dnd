@@ -2,6 +2,7 @@
 // (na ficha dela) e cada combatente conta o que gastou (x.gastos). Nos personagens, a lista fica no
 // cartão do Grupo (p.usos) e vale de um combate para o outro.
 import { novoUid } from '../regras.js';
+import { contador } from '../nucleo/botoes.js';
 import { esc, M, pjPorUid, combPorUid, acao } from './estado.js';
 import { salvarCamp, mudou } from './dados.js';
 import { criaturaDe } from './editar-combatente.js';
@@ -37,9 +38,9 @@ export function htmlUsos(x) {
     <h3 class="pers-secao">Usos</h3>
     <ul class="m-usos">${lista.map((u) => `
       <li><span>${esc(u.n)}</span>
-        <button type="button" class="icone" data-m="uso" data-uid="${x.uid}" data-k="${esc(u.k)}" data-d="1" ${u.gasto >= u.max ? 'disabled' : ''} aria-label="Gastar um uso de ${esc(u.n)}">−</button>
-        <b aria-label="${u.max - u.gasto} de ${u.max} usos">${u.max - u.gasto}/${u.max}</b>
-        <button type="button" class="icone" data-m="uso" data-uid="${x.uid}" data-k="${esc(u.k)}" data-d="-1" ${u.gasto <= 0 ? 'disabled' : ''} aria-label="Devolver um uso de ${esc(u.n)}">+</button>
+        ${contador([`data-m="uso" data-uid="${x.uid}" data-k="${esc(u.k)}" data-d="1"`, `Gastar um uso de ${u.n}`, u.gasto >= u.max],
+          `<b aria-label="${u.max - u.gasto} de ${u.max} usos">${u.max - u.gasto}<small>/${u.max}</small></b>`,
+          [`data-m="uso" data-uid="${x.uid}" data-k="${esc(u.k)}" data-d="-1"`, `Devolver um uso de ${u.n}`, u.gasto <= 0])}
       </li>`).join('')}</ul>
     <button type="button" class="link" data-m="uso-todos" data-uid="${x.uid}">Recuperar todos</button>`;
 }
@@ -51,7 +52,7 @@ export const htmlUsosDoCartao = (p) => `
     <div class="m-uso-campos">
       <label class="campo"><span>Habilidade ou item</span><input data-m-pj="${p.uid}" data-uso="${u.id}" data-k="n" value="${esc(u.n)}" autocomplete="off" placeholder="Ex.: Fúria"></label>
       <label class="campo"><span>Usos</span><input data-m-pj="${p.uid}" data-uso="${u.id}" data-k="max" value="${u.max || ''}" inputmode="numeric" autocomplete="off"></label>
-      <button type="button" class="icone" data-m="uso-tirar" data-uid="${p.uid}" data-id="${u.id}" aria-label="Tirar o contador ${esc(u.n)}">×</button>
+      <button type="button" class="icone" data-m="uso-tirar" data-uid="${p.uid}" data-id="${u.id}" aria-label="Tirar o contador ${esc(u.n)}">✕</button>
     </div>`).join('')}
     <button type="button" class="link" data-m="uso-novo" data-uid="${p.uid}">+ Contador de usos</button>
   </div>`;

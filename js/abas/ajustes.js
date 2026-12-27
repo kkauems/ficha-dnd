@@ -4,6 +4,7 @@ import { campo } from '../nucleo/campos.js';
 import { LINK_MAGIA_PADRAO, linkMagia } from '../magias/seletor.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { registrar } from '../nucleo/acoes.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { prefDados, salvarPrefDados, vibrar } from '../dados-rolagem/preferencias.js';
 import { htmlEscolhaDados } from '../dados-rolagem/estilo.js';
 import { pdfComDescricoes, guardarPdfComDescricoes } from '../pdf/preferencia.js';
@@ -27,10 +28,7 @@ function cartaoAparencia(dono = 'ficha') {
   return `
     <section class="cartao">
       <h2>Aparência</h2>
-      <div class="tags">
-        ${[['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) =>
-          `<button class="tag todas" data-acao="tema-modo" data-modo="${id}" aria-pressed="${t.modo === id}">${nome}</button>`).join('')}
-      </div>
+      ${segmentado('Tema', [['escuro', 'Escuro'], ['claro', 'Claro'], ['auto', 'Igual ao aparelho']].map(([id, nome]) => [`data-acao="tema-modo" data-modo="${id}"`, nome, t.modo === id]))}
       <p class="dica abaixo">${dono === 'mestre' ? 'Cor de destaque do modo mestre' : 'Cor de destaque desta ficha'}</p>
       <div class="cores">
         ${p.map((x) => `<button class="cor" style="--c:${claro ? x.claro : x.escuro}" data-acao="tema-cor" data-dono="${dono}" data-cor="${x.id}" aria-pressed="${cor === x.id}" aria-label="${x.nome}" title="${x.nome}"></button>`).join('')}
@@ -54,10 +52,7 @@ function cartaoDetalhes() {
     <section class="cartao so-computador">
       <h2>Detalhes dos cartões</h2>
       <p class="dica" id="aj-detalhes">Onde abrem os detalhes de magias, itens, ataques e outros cartões.</p>
-      <div class="tags" role="group" aria-labelledby="aj-detalhes">
-        ${[['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) =>
-          `<button type="button" class="tag todas" data-acao="detalhes-onde" data-onde="${id}" aria-pressed="${detalhes === id}">${nome}</button>`).join('')}
-      </div>
+      ${segmentado('Detalhes abrem', [['lado', 'Ao lado'], ['embaixo', 'Embaixo, no cartão']].map(([id, nome]) => [`data-acao="detalhes-onde" data-onde="${id}"`, nome, detalhes === id]))}
     </section>`;
 }
 

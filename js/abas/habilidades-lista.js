@@ -18,8 +18,8 @@ export function revelarHab(tipo) {
 const linkCaracteristica = (nome, contexto) =>
   `https://www.google.com/search?q=${encodeURIComponent(`${nome.replace(/\s*\(.*\)$/, '')} ${contexto} D&D 5e`)}`;
 
-export const seloTipo = (tipo) => `<span class="selo-hab tipo-${tipo}">${esc(TIPOS_HAB[tipo] || 'Passiva')}</span>`;
-const seloRecarga = (r) => (RECARGAS_HAB[r] ? `<span class="selo-hab recarga">↻ ${RECARGAS_HAB[r]}</span>` : '');
+export const seloTipo = (tipo) => `<span class="selo">${esc(TIPOS_HAB[tipo] || 'Passiva')}</span>`;
+const seloRecarga = (r) => (RECARGAS_HAB[r] ? `<span class="selo">↻ ${RECARGAS_HAB[r]}</span>` : '');
 
 /** Botões de filtro por tipo, com a contagem de cada um. `tipos` são os tipos de todas as habilidades da aba. */
 export function barraFiltroHab(tipos) {
@@ -27,7 +27,7 @@ export function barraFiltroHab(tipos) {
   const botoes = FILTROS_HAB.map(([id, nome]) => {
     const n = tipos.filter((t) => passaFiltroHab(t, id)).length;
     if (id && !n) return '';
-    return `<span class="tag todas" role="button" tabindex="0" data-acao="filtrar-hab" data-filtro="${id}" aria-pressed="${filtroHab === id}">${nome} <small>${n}</small></span>`;
+    return `<button type="button" class="tag todas" data-acao="filtrar-hab" data-filtro="${id}" aria-pressed="${filtroHab === id}">${nome} <small>${n}</small></button>`;
   }).join('');
   return `<div class="tags filtro" role="group" aria-label="Filtrar por tipo">${botoes}</div>`;
 }
@@ -43,7 +43,7 @@ export function itemHab(chave, nivel, nome, contexto, ehSub, classeUid = '') {
         ${nivel !== null ? `<small class="hab-nivel">Nv ${nivel}</small>` : ''}
         ${botaoLivro(chave, nome, nivel, contexto, classeUid)}
       </div>
-      <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}${ehSub ? `<span class="selo-hab">${esc(contexto)}</span>` : ''}</div>
+      <div class="tags">${seloTipo(info.tipo)}${seloRecarga(info.recarga)}${ehSub ? `<span class="selo">${esc(contexto)}</span>` : ''}</div>
       ${usosHab(chave, nome, nivel, contexto, classeUid)}
       ${info.resumo ? `<p class="hab-resumo">${esc(info.resumo)}</p>` : ''}
       ${nota ? `<p class="hab-resumo nota">${esc(nota)}</p>` : ''}
@@ -71,7 +71,7 @@ export function listaHab(chave, entradas) {
     return `
       <li class="subtitulo">
         <span>${TITULO_GRUPO[tp]}</span><small>${l.length}</small>
-        <button class="olho" data-acao="recolher-nivel" data-k="${esc(k)}" aria-expanded="${!rec}"
+        <button class="link" data-acao="recolher-nivel" data-k="${esc(k)}" aria-expanded="${!rec}"
           aria-label="${rec ? 'Mostrar' : 'Recolher'} ${TITULO_GRUPO[tp].toLowerCase()}">${rec ? 'Mostrar' : 'Recolher'}</button>
       </li>${rec ? '' : l.map((e) => e.html).join('')}`;
   }).join('');
