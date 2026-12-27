@@ -27,7 +27,8 @@ export const PAGINAS = {
   ]],
   grupo: ['Grupo', 'Os personagens dos jogadores.', [
     ['Personagens', 'Um cartão por personagem, com a ficha do jogador e as suas notas. Sem ficha, você preenche os números.'],
-    ['Abrir ficha', 'Mostra a ficha inteira como no app do jogador, só para ler.'],
+    ['Ficha em PDF', 'Aparece no cartão aberto. Passe as páginas para o lado; tocar nela amplia.'],
+    ['Ver no app', 'Mostra a ficha inteira numa página só de leitura. Toque num nome sublinhado para ler a descrição.'],
     ['Convite dos jogadores', 'Convide uma vez e a ficha de cada um se atualiza aqui sempre que for salva.'],
   ]],
   mundo: ['Mundo', 'O que existe na campanha.', [

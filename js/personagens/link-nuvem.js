@@ -5,7 +5,7 @@ import { toast, confirmar } from '../interface.js';
 import * as Mestre from '../mestre.js';
 import { normalizar, importarJSON, exportarJSON, lerPersonagem } from '../armazenamento.js';
 import { criarLinkAuto } from './link-auto.js';
-import { ficha, definirFicha, salvarAgora, irPara } from '../nucleo/estado.js';
+import { ficha, salvarAgora, irPara } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { nuvemConfigurada } from '../nuvem/config.js';
@@ -13,7 +13,8 @@ import { conta, aoMudarConta } from '../nuvem/conta.js';
 import { fichaPublica } from '../nuvem/sincronia.js';
 import { trocarPara } from './lista.js';
 import { imprimirOutra } from '../pdf/gerar.js';
-import { abrirFichaNoApp } from './visor-app.js';
+import { abrirFichaNoApp, fecharFichaNoApp } from './visor-app.js';
+import { segmentado } from '../nucleo/botoes.js';
 import { falha } from '../nucleo/erros.js';
 import { avisarErro } from '../ui/erros.js';
 
@@ -175,22 +176,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // ---------------- quem abre o link ----------------
 
 /** Desenha as páginas da ficha recebida (as mesmas do PDF) sem mexer na ficha aberta. */
-export async function desenharPaginas(dados) {
-  const { prepararPaginas } = await import('../pdf/preparar.js');
-  const original = ficha;
-  const area = document.createElement('div'); // área própria: a do PDF pode estar em uso
-  area.className = 'impressao';
-  document.body.append(area);
-  const visita = normalizar(structuredClone(dados));
-  visita.historia.foto = ''; // sem imagem não há espera, e a ficha aberta volta antes de qualquer toque ou gravação
-  try {
-    definirFicha(visita);
-    await prepararPaginas(area, { descricoes: false });
-    $('#visor-paginas').replaceChildren(...area.childNodes);
-  } finally {
-    definirFicha(original);
-    area.remove();
-  }
+async function desenharPaginas(dados) {
+  const { paginasDe } = await import('../pdf/preparar.js');
+  $('#visor-paginas').replaceChildren(...await paginasDe(dados));
 }
 
 let ampliado = false; // página inteira na tela ou tamanho de leitura, rolando para os lados
@@ -210,22 +198,15 @@ function fichaDoVisor() {
   return f;
 }
 
-/**
- * Mostra uma ficha recebida no visor, só para leitura: no modo mestre, nas telas do app; fora dele, nas páginas do PDF.
- * `copia`: oferece guardar uma cópia; `baixar`: PDF e arquivo; `link`: o código, se ela veio de um link.
- */
-export async function abrirVisor(dados, { titulo, em, copia = true, baixar = false, link = '' }) {
-  dadosVisor = dados;
-  linkVisor = { link, em };
-  const noApp = Mestre.ativo();
-  $('#visor-titulo').textContent = titulo;
-  $('#visor-info').textContent = `Só leitura, como estava em ${quando(em)}.`;
-  $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
-  $('[data-acao="visor-copia"]').hidden = !copia;
-  if (!copia && dados.semCopia) $('#visor-info').textContent += ' O dono não liberou cópias.';
-  $('#visor-baixar').hidden = !baixar;
+let ofereceBaixar = false;
+
+/** Troca o que o visor mostra: as páginas do PDF ou a ficha no app, em modo de visualização. */
+async function mostrarVista(vista) {
+  const noApp = vista === 'app';
+  $('#visor-vista').innerHTML = Mestre.ativo() ? segmentado('Como ver a ficha', [['data-acao="visor-vista" data-vista="pdf"', 'PDF', !noApp], ['data-acao="visor-vista" data-vista="app"', 'No app', noApp]]) : '';
   $('[data-acao="visor-zoom"]').hidden = noApp;
-  $('#visor-topo').hidden = noApp && !copia;
+  $('#visor-topo').hidden = noApp && $('[data-acao="visor-copia"]').hidden;
+  $('#visor-baixar').hidden = noApp || !ofereceBaixar;
   $('#visor').classList.toggle('no-app', noApp);
   $('#visor-app').hidden = !noApp;
   $('.visor-rolagem').hidden = noApp;
@@ -234,10 +215,32 @@ export async function abrirVisor(dados, { titulo, em, copia = true, baixar = fal
     abrirFichaNoApp(fichaDoVisor());
     return;
   }
+  fecharFichaNoApp();
   await desenharPaginas(dadosVisor);
   ampliado = false;
   if (!$('#visor').open) $('#visor').showModal();
   ajustarZoom();
+}
+registrar('visor-vista', (alvo) => {
+  const { vista } = alvo.dataset;
+  if (alvo.getAttribute('aria-pressed') === 'true') return undefined;
+  return mostrarVista(vista).then(() => $(`[data-acao="visor-vista"][data-vista="${vista}"]`)?.focus({ preventScroll: true }));
+});
+
+/**
+ * Mostra uma ficha recebida no visor, só para leitura, nas páginas do PDF. No modo mestre dá para trocar pelo app.
+ * `copia`: oferece guardar uma cópia; `baixar`: PDF e arquivo; `link`: o código, se ela veio de um link.
+ */
+export async function abrirVisor(dados, { titulo, em, copia = true, baixar = false, link = '', vista = 'pdf' }) {
+  dadosVisor = dados;
+  linkVisor = { link, em };
+  ofereceBaixar = baixar;
+  $('#visor-titulo').textContent = titulo;
+  $('#visor-info').textContent = `Só leitura, como estava em ${quando(em)}.`;
+  $('[data-acao="visor-copia"]').textContent = Mestre.ativo() ? 'Adicionar ao grupo' : 'Salvar uma cópia';
+  $('[data-acao="visor-copia"]').hidden = !copia;
+  if (!copia && dados.semCopia) $('#visor-info').textContent += ' O dono não liberou cópias.';
+  await mostrarVista(vista);
 }
 
 /** Se o app abriu por um link de leitura (#ver=código), mostra a ficha. Devolve true se tratou. */

@@ -1,5 +1,5 @@
 // A ficha de cada personagem do Grupo: de onde ela vem (campanha, link de leitura ou cópia), a leitura e a
-// abertura nas telas do app. Só leitura: nada volta para o jogador.
+// abertura no visor, em PDF ou no app. Só leitura: nada volta para o jogador.
 // A última versão que chegou fica neste aparelho, em ficha-dnd:g:<uid do cartão>, e serve sem internet.
 import { toast } from '../interface.js';
 import { normalizar } from '../armazenamento.js';
@@ -116,13 +116,13 @@ async function versaoDeAgora(p) {
   }
 }
 
-/** Abre a ficha do personagem nas telas do app: a versão de agora ou, sem ela, a última que chegou aqui. */
-export async function abrirFicha(p) {
+/** Abre a ficha do personagem no visor: a versão de agora ou, sem ela, a última que chegou aqui. `vista`: 'pdf' ou 'app'. */
+export async function abrirFicha(p, vista = 'pdf') {
   const r = await versaoDeAgora(p) || lerCopia(p.uid);
   redesenhar();
   if (!r) return;
   const { abrirVisor } = await import('../personagens/link-nuvem.js');
-  await abrirVisor(JSON.parse(r.dados), { titulo: `Ficha de ${r.nome || p.nome || 'Sem nome'}`, em: r.em, copia: false, baixar: true });
+  await abrirVisor(JSON.parse(r.dados), { titulo: `Ficha de ${r.nome || p.nome || 'Sem nome'}`, em: r.em, copia: false, baixar: true, vista });
 }
 
 let abrindo = false;
@@ -131,7 +131,7 @@ acao('ficha-abrir', async (alvo, uid) => {
   if (!p || abrindo) return;
   abrindo = true;
   alvo.disabled = true;
-  try { await abrirFicha(p); } catch (e) { avisarErro('abrir a ficha', e); } finally {
+  try { await abrirFicha(p, alvo.dataset.vista); } catch (e) { avisarErro('abrir a ficha', e); } finally {
     abrindo = false;
     alvo.disabled = false;
   }

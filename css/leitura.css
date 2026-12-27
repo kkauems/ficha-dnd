@@ -1,10 +1,28 @@
 /* =====================================================================
-   Ficha de um jogador aberta nas telas do app, só para ler, no modo mestre.
-   Em cima, o visor que a mostra num quadro; embaixo, o app dentro do quadro ([data-leitura]).
+   Ficha de um jogador vista pelo mestre: a prévia em PDF no cartão do Grupo, o visor e, dentro do quadro
+   ([data-leitura]), o modo de visualização: uma página só de leitura, sem as telas do app.
    ===================================================================== */
 
+/* ---------- prévia em PDF no Grupo: uma página por vez, passando para o lado ---------- */
+.m-pj > details > .botoes { margin-top: var(--e-2); }
+.previa { margin: var(--e-3) 0; }
+.impressao.previa-paginas {
+  display: flex; width: auto; max-width: 780px; margin: 0 auto; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  border: 1px solid var(--borda); border-radius: var(--r-l); background: #fff; cursor: zoom-in;
+}
+.previa-paginas::-webkit-scrollbar { display: none; }
+.previa-paginas > .im-pagina { flex: none; margin: 0; zoom: var(--reduz, 0.4); scroll-snap-align: start; scroll-snap-stop: always; }
+.previa-barra { display: flex; align-items: center; justify-content: center; gap: var(--e-3); margin-top: var(--e-2); color: var(--suave); font-size: var(--t-apoio); }
+.previa-barra .ic { transform: rotate(-90deg); }
+
+/* ---------- visor ---------- */
+#visor-vista:empty { display: none; }
+/* Tudo o que age sobre o PDF numa fila só. */
+dialog.folha .visor-botoes > .botoes:not([hidden]) { display: contents; }
+.visor-botoes .botao { flex: 1; padding-inline: var(--e-2); }
+.visor-botoes:not(:has(> .botoes:not([hidden]))) { display: none; }
 dialog.folha#visor.no-app { height: 96dvh; max-height: 96dvh; }
-.visor-app { position: relative; flex: 1; min-height: 0; border: 1px solid var(--borda); border-radius: var(--r-l); overflow: hidden; background: var(--fundo); }
+.visor-app { position: relative; flex: 1; min-height: 0; border: 1px solid var(--borda); border-radius: var(--r-l); overflow: hidden; background: var(--cartao); }
 .visor-app iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; }
 .visor-app.pronto iframe { visibility: visible; }
 .visor-app > .dica { margin: var(--e-4); text-align: center; }
@@ -13,14 +31,67 @@ dialog.folha#visor.no-app { height: 96dvh; max-height: 96dvh; }
   body.mestre-largo dialog.folha#visor.no-app { width: min(100% - 48px, 1400px); height: 100dvh; max-height: 100dvh; }
 }
 
-/* ---------- o app dentro do quadro ---------- */
-[data-leitura] :is(.aba[data-grupo="mais"], .organizar-pagina) { display: none; }
-/* "Editar ataque", "Editar item": só campos; o que há para ler já está acima deles no detalhe. */
-[data-leitura] .mais-campos:is([data-chave^="mais-ataque-"], [data-chave^="mais-item-"], [data-chave^="mais-magia-"], [data-chave^="mais-recurso-"], [data-chave^="mais-sua-"]) { display: none; }
+/* ---------- modo de visualização ---------- */
+/* Do app só ficam as janelas de descrição. */
+[data-leitura] body > :is(.topo, nav.abas, .lado, .fab-dados) { display: none !important; }
+html[data-leitura] { scroll-padding: 0; }
 [data-leitura] [hidden] { display: none !important; }
-[data-leitura] :is(#topo-retrato, #topo-trocar) { pointer-events: none; }
-[data-leitura] :is(.topo-abrir, .topo-nome .seta) { display: none; }
-/* Botão que também informa vira texto; campo travado continua com a letra cheia. */
-[data-leitura] .so-texto { cursor: default; opacity: 1; }
-[data-leitura] :is(input, select, textarea) { cursor: default; opacity: 1; color: var(--texto); -webkit-text-fill-color: var(--texto); }
-[data-leitura] [data-calc] { cursor: default; }
+[data-leitura] body { padding: 0; background: var(--cartao); }
+[data-leitura] body:not(.modo-mestre) main { display: block; max-width: none; margin: 0; padding: 0 var(--e-4) var(--e-6); }
+
+.vista { max-width: 1320px; margin: 0 auto; }
+.vis-alto { padding: var(--e-4) 0 var(--e-3); }
+.vista h1 { margin: 0; font: 700 var(--t-numero)/1.1 var(--fonte-livro); overflow-wrap: anywhere; }
+.vis-alto > p { margin: var(--e-1) 0 0; color: var(--suave); font-size: var(--t-corpo-p); }
+.vis-numeros { display: flex; flex-wrap: wrap; gap: var(--e-3) var(--e-5); margin-top: var(--e-4); }
+.vis-num b { display: block; font: 700 var(--t-numero-m)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+.vis-num b span { color: var(--suave); font-size: var(--t-sub); }
+.vis-num small { color: var(--suave); font-size: var(--t-legenda); }
+.vis-estado { margin-top: var(--e-3); }
+.vista .selo { gap: 0; white-space: pre-wrap; }
+
+.vista .vis-indice { position: sticky; top: 0; z-index: 2; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--e-4) * -1); padding: var(--e-2) var(--e-4); background: var(--cartao); border-block: 1px solid var(--borda); }
+.vis-indice .tag { flex: none; min-height: var(--h-toque); }
+.vis-indice .tag[aria-current] { border-color: var(--destaque); font-weight: 700; }
+
+.vis-parte { padding-top: var(--e-4); scroll-margin-top: 60px; }
+.vista h2 { display: block; margin: 0 0 var(--e-2); padding-bottom: var(--e-1); border-bottom: 1px solid var(--borda); color: var(--texto); font: 700 var(--t-titulo)/1.2 var(--fonte-livro); outline-offset: 4px; }
+.vista h3 { margin: var(--e-4) 0 var(--e-1); color: var(--suave); font: 700 var(--t-corpo-p)/1.3 var(--fonte-ui); }
+.vista h2 + h3 { margin-top: 0; }
+.vista h3 small { font-weight: 400; font-size: var(--t-apoio); }
+.vista .leitura { margin: var(--e-1) 0 0; font-size: var(--t-corpo-p); }
+.vista .dica { margin-top: var(--e-2); }
+
+.vis-lista, .vis-pericias, .vis-escolhas, .vis-escolhas ul { margin: 0; padding: 0; list-style: none; }
+.vis-item { padding: var(--e-2) 0; }
+.vis-item + .vis-item { border-top: 1px solid color-mix(in srgb, var(--borda) 60%, transparent); }
+.vis-linha { display: flex; align-items: baseline; justify-content: space-between; gap: var(--e-3); }
+.vis-linha > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.vis-linha b, .vis-valor { font: 700 var(--t-sub)/1.2 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+.vis-valor { flex: none; text-align: right; }
+.vis-item > small { color: var(--suave); font-size: var(--t-apoio); }
+.vis-item.apagada .nome-ver { color: var(--suave); }
+.vis-escolhas li { padding: var(--e-1) 0; font-size: var(--t-corpo-p); line-height: 1.4; }
+
+.vis-atributos { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--e-3); }
+.vis-atr { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: var(--e-2); }
+.vis-atr > small:first-child { grid-column: 1 / -1; }
+.vis-atr small, .vis-resist { color: var(--suave); font-size: var(--t-legenda); }
+.vis-atr > b { font: 700 var(--t-numero-m)/1.1 var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+.vis-resist { grid-column: 1 / -1; }
+.vis-resist .vis-grau { margin-right: var(--e-1); }
+.vis-resist b { color: var(--texto); }
+.vis-pericias { columns: 2; column-gap: var(--e-5); margin-top: var(--e-3); }
+.vis-pericias li { display: flex; align-items: baseline; gap: var(--e-2); padding: var(--e-1) 0; break-inside: avoid; color: var(--suave); font-size: var(--t-corpo-p); }
+.vis-pericias li.prof { color: var(--texto); }
+.vis-pericias b { margin-left: auto; font-family: var(--fonte-livro); font-variant-numeric: lining-nums tabular-nums; }
+/* Vazio: sem treino. Cheio: proficiente. Losango: especialista (o mesmo sinal da Mesa). */
+.vis-grau { display: inline-block; flex: none; width: 8px; height: 8px; border: 1px solid var(--suave); border-radius: 50%; }
+.vis-grau:is(.g1, .g2) { border-color: var(--destaque); background: var(--destaque); }
+.vis-grau.g2 { border-radius: 0; transform: rotate(45deg); }
+
+@media (min-width: 1024px) {
+  .vista .vis-indice { display: none; }
+  .vis-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.1fr); gap: 0 var(--e-6); align-items: start; }
+  .vis-testes { order: -1; }
+}

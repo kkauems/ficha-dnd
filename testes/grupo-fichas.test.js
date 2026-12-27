@@ -23,6 +23,9 @@ const { adicionarFicha } = await import('../js/mestre/grupo.js');
 const { guardarCopia, lerCopia, segueFicha, temFicha } = await import('../js/mestre/fichas-grupo.js');
 const { fichaNova } = await import('../js/regras.js');
 const { LIVRES } = await import('../js/leitura/so-leitura.js');
+const { htmlVista } = await import('../js/leitura/vista.js');
+const { definirFicha } = await import('../js/nucleo/estado.js');
+const { normalizar } = await import('../js/armazenamento.js');
 
 const TOKEN = 'abcdefghijklmnopqrstuvwx';
 M.ctx = { render() {}, resumirFicha: (f) => ({ nome: f.nome, classe: 'Guerreiro 1', ca: '10', pvMax: '12', perc: '10', intu: '10', inv: '10', cd: '', cor: '' }) };
@@ -73,16 +76,34 @@ test('números só se editam no cartão que não segue uma ficha', () => {
   assert.equal(segueFicha(a), true);
   assert.doesNotMatch(cartaoPersonagem(a), /data-k="ca"/);
   assert.match(cartaoPersonagem(a), /data-k="notas"[\s\S]*Juntar com Bruna/);
-  assert.match(cartaoPersonagem(a), /data-m="ficha-abrir"/);
+  assert.match(cartaoPersonagem(a), /data-vista="app"[\s\S]*data-previa="a"/);
   assert.equal(temFicha(b), false);
   assert.match(cartaoPersonagem(b), /data-k="ca"/);
-  assert.doesNotMatch(cartaoPersonagem(b), /ficha-abrir|Juntar com/);
+  assert.doesNotMatch(cartaoPersonagem(b), /ficha-abrir|data-previa|Juntar com/);
 });
 
 test('toda ação livre na leitura existe', () => {
   const pasta = new URL('../js/', import.meta.url);
-  const codigo = readdirSync(pasta, { recursive: true }).filter((f) => /^(abas|combate|magias|ui)[\\/].*\.js$/.test(f)).map((f) => readFileSync(new URL(f, pasta), 'utf8')).join('');
+  const codigo = readdirSync(pasta, { recursive: true }).filter((f) => /^(abas|combate|leitura|magias|ui)[\\/].*\.js$/.test(f)).map((f) => readFileSync(new URL(f, pasta), 'utf8')).join('');
   assert.deepEqual(LIVRES.filter((a) => !codigo.includes(`registrar('${a}'`)), []);
+});
+
+test('a visualização só tem o que se lê: nenhum campo, só ações livres, e só as partes com conteúdo', () => {
+  const f = fichaDe('Safira <i>');
+  Object.assign(f.classes[0], { classe: 'mago', nome: 'Mago', nivel: 5, conj: 'completo', atrConj: 'int' });
+  f.pv = { ...f.pv, atual: 12, max: 27 };
+  f.condicoes = ['envenenado'];
+  f.pericias.arcanismo = 2;
+  f.magia.lista.push({ uid: 'm1', srd: 'fireball', nome: 'Bola de Fogo', nivel: 3, preparada: false, classeUid: '' });
+  definirFicha(normalizar(f));
+  const html = htmlVista();
+  assert.doesNotMatch(html, /<(input|select|textarea)|<i>/);
+  assert.deepEqual([...html.matchAll(/data-acao="([^"]+)"/g)].map((x) => x[1]).filter((a) => !LIVRES.includes(a)), []);
+  assert.match(html, /12<span>\/27/);
+  assert.match(html, /Arcanismo<\/span><span class="so-leitor">, especialista/);
+  assert.match(html, /3º nível[\s\S]*Bola de Fogo/);
+  assert.match(html, /data-parte="magias"/);
+  assert.doesNotMatch(html, /data-parte="(itens|companheiros|ataques)"/);
 });
 
 test('a ficha só para ler não enxerga nem grava no armazenamento do aparelho', () => {

@@ -1,4 +1,4 @@
-// A ficha recebida aberta nas telas do próprio app, só para ler, dentro do visor do modo mestre.
+// A ficha recebida aberta no próprio app, em modo de visualização (js/leitura/vista.js), dentro do visor do mestre.
 // O app roda num quadro à parte, com armazenamento só na memória (js/leitura/): nada muda neste aparelho.
 import { $ } from '../nucleo/utilidades.js';
 
@@ -19,5 +19,6 @@ export function abrirFichaNoApp(ficha) {
   area.replaceChildren(espera, quadro);
 }
 
-// Fechado, o quadro não fica ocupando memória.
-$('#visor')?.addEventListener('close', () => $('#visor-app').replaceChildren());
+/** Fechado, o quadro não fica ocupando memória. */
+export const fecharFichaNoApp = () => $('#visor-app').replaceChildren();
+$('#visor')?.addEventListener('close', fecharFichaNoApp);

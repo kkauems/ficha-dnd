@@ -7,7 +7,8 @@ import { esc, M, acao, editor, pjPorUid } from './estado.js';
 import { mudou } from './dados.js';
 import { tirarDoCombate } from './combate.js';
 import { fichaDoCartao, tirar } from './convite.js';
-import { apagarCopia, botaoAbrirFicha, contaDoCartao, guardarCopia, lerCopia, segueFicha, temFicha } from './fichas-grupo.js';
+import { apagarCopia, contaDoCartao, guardarCopia, lerCopia, segueFicha, temFicha } from './fichas-grupo.js';
+import { htmlPrevia } from './previa-ficha.js';
 import { htmlUsosDoCartao } from './usos.js';
 
 const CAMPOS_PJ = [['ca', 'CA'], ['pvMax', 'PV máximo'], ['cd', 'CD de magia'], ['perc', 'Percepção passiva'], ['intu', 'Intuição passiva'], ['inv', 'Investigação passiva']];
@@ -55,8 +56,8 @@ export function cartaoPersonagem(p) {
     <section class="cartao m-pj m-reg" id="pj-${p.uid}">
       <details data-chave="pj:${p.uid}" ${M.abertas.has(p.uid) ? 'open' : ''}>
       <summary><b class="h2-titulo">${pontoCor(p.cor)}${esc(p.nome || 'Sem nome')}</b><small>${[esc(p.classe), esc(p.jogador), pvDe(p)].filter(Boolean).join(' · ')}</small></summary>
-      ${botaoAbrirFicha(p, 'botao largo')}
       ${de ? `<p class="dica">${de}</p>` : ''}
+      ${htmlPrevia(p)}
       ${segueFicha(p) ? numeros(p) : ''}
       <div class="grade-2">${campo(p, 'nome', 'Personagem')}${campo(p, 'jogador', 'Jogador')}</div>
       ${segueFicha(p) ? '' : numeros(p)}

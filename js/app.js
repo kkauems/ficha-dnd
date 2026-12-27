@@ -13,7 +13,7 @@ import './icones.js';
 import * as Mestre from './mestre.js';
 import './recorte.js';
 import { carregar, pedirArmazenamentoPersistente, listarPersonagens } from './armazenamento.js';
-import { ficha, definirFicha, abaAtual, definirAba, definirDesenho, definirNavegacao } from './nucleo/estado.js';
+import { ficha, definirFicha, abaAtual, definirAba, definirDesenho, definirNavegacao, desenhar } from './nucleo/estado.js';
 import { baixarArquivo } from './nucleo/utilidades.js';
 import './nucleo/catalogo.js';
 import './nucleo/calculos.js';
@@ -96,7 +96,7 @@ else {
 if (!ABAS[abaAtual] || !grupoDaAba(abaAtual)) definirAba('ficha');
 // Janelas (folhas) descem ao fechar: js/ui/folhas.js.
 Mestre.iniciar({ render, abrirPersonagens, abrirRegraCondicao, abrirMagia: (s) => abrirInfoMagia(s, null), resumirFicha: resumoParaMestre, listarFichas: listarPersonagens, baixarArquivo });
-render();
+desenhar();
 window.fichaPronta?.(); // js/toques-cedo.js: o toque dado no menu antes de o app abrir vale agora
 if (leitura) leitura.leituraPronta();
 else {

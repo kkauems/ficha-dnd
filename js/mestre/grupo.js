@@ -9,11 +9,12 @@ import { copiarFoto } from './retrato.js';
 import { cartaoConvite } from './cartao-convite.js';
 import { cartaoPersonagem } from './cartao-personagem.js';
 import { conferirLinks, guardarFicha, porNoCartao } from './fichas-grupo.js';
+import { prepararPrevias } from './previa-ficha.js';
 import { editarUso } from './usos.js';
 
 function abaGrupo() {
   const pjs = M.camp.pjs;
-  queueMicrotask(() => conferirLinks());
+  queueMicrotask(() => { prepararPrevias(); conferirLinks(); });
   return `
     <section class="cartao">
       <h2>Grupo ${pjs.length ? `<small>${pjs.length}</small>` : ''}</h2>
