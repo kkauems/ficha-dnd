@@ -10,6 +10,7 @@ import { registrar } from '../nucleo/acoes.js';
 import { $, esc } from '../nucleo/utilidades.js';
 import { contador } from '../nucleo/botoes.js';
 import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
+import { desenharSeguindo } from '../ui/cartoes.js';
 import { avancarTempo } from './efeitos-ativos.js';
 import { pvMaxEfetivo, INCAPACITAM } from './vida.js';
 
@@ -36,7 +37,7 @@ function cartaoConcentracao() {
   if (ativa) {
     const passou = total && rodada > total;
     return `
-    <section class="cartao conc-cartao ativa">
+    <section class="cartao conc-cartao ativa" data-destaque>
       <h2>Concentração ${infoTermo('concentracao', 'concentração')}</h2>
       <div class="conc-ativa">
         <span class="conc-icone" aria-hidden="true">${ic('brilho')}</span>
@@ -104,8 +105,8 @@ export function cartaoEstado() {
   const ex = ficha.exaustao;
   return `
     ${cartaoConcentracao()}
-    <section class="cartao">
-      <h2>Condições ${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''} <button class="link" data-acao="regra-condicao">Ver regras</button></h2>
+    <section class="cartao${ativas.length || ex ? ' cond-ativas" data-destaque' : '"'}>
+      <h2>Condições${ativas.length ? `<small>${ativas.length} ativa${ativas.length > 1 ? 's' : ''}</small>` : ''} <button class="link" data-acao="regra-condicao">Ver regras</button></h2>
       <div class="tags condicoes">
         ${CONDICOES.map((c) => `<button type="button" class="tag cond" data-acao="condicao" data-id="${c.id}" aria-pressed="${ficha.condicoes.includes(c.id)}">${c.nome}</button>`).join('')}
       </div>
@@ -146,7 +147,7 @@ registrar('condicao', (alvo) => {
   }
   if ($('#regra').open) desenharRegra();
   salvarAgora(ficha);
-  desenhar();
+  desenharSeguindo(alvo);
 });
 
 registrar('regra-condicao', (alvo) => abrirRegraCondicao(alvo.dataset.id));
@@ -159,7 +160,7 @@ registrar('exaustao', (alvo) => {
   if (ficha.exaustao >= 6) ficha.concentracao = '';
   if (ficha.exaustao > antes) toast(`Exaustão ${ficha.exaustao}: ${EXAUSTAO[ficha.exaustao]}`, ficha.exaustao >= 6 ? 'erro' : 'aviso');
   salvarAgora(ficha);
-  desenhar();
+  desenharSeguindo(alvo);
 });
 
 registrar('concentrar', (alvo) => {
@@ -168,7 +169,7 @@ registrar('concentrar', (alvo) => {
   ficha.concRodada = 1;
   if (antes && antes !== ficha.concentracao) toast(`${antes} encerrada: só dá para manter uma concentração.`, 'aviso');
   salvarAgora(ficha);
-  desenhar();
+  desenharSeguindo(alvo);
 });
 
 registrar('conc-rodada', (alvo) => {

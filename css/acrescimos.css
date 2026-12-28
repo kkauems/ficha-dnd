@@ -18,12 +18,12 @@
 
 /* Efeitos ativos de magias. */
 .lista-efeitos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--e-2); }
-.efeito { padding: var(--e-3) var(--e-3); border-radius: var(--r-l); border: 1px solid var(--borda); background: var(--cartao-2); }
-.efeito.recebido { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 7%, var(--cartao-2)); }
-.ef-topo { display: flex; align-items: center; gap: var(--e-2); }
-.ef-topo b { flex: 1; min-width: 0; }
+.efeito + .efeito { margin-top: var(--e-1); padding-top: var(--e-4); border-top: 1px solid var(--borda); }
 .ef-tempo { font-size: var(--t-apoio); color: var(--suave); white-space: nowrap; }
-.ef-alvos { display: block; color: var(--suave); margin-top: var(--e-0); }
+.efeito .conc-ativa { margin-bottom: 0; }
+.efeito .conc-nome { flex: 1; }
+.efeito .botoes { margin-top: var(--e-3); }
+.efeito .botoes > :only-child { grid-column: 1 / -1; }
 .ef-partes { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
 .efeito .dica { margin: var(--e-2) 0 0; }
 .efeito .ef-texto { margin: var(--e-2) 0 0; }

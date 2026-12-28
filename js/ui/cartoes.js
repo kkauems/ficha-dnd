@@ -1,10 +1,10 @@
 // Cartões recolhíveis: toque no título mostra ou esconde o conteúdo. Também põe os cartões na ordem salva.
 import { textoDoNo, textoOriginal } from '../idioma/original.js';
-import { abaAtual } from '../nucleo/estado.js';
+import { abaAtual, desenhar } from '../nucleo/estado.js';
 import { $, $$ } from '../nucleo/utilidades.js';
 import { ajustarAlturas } from '../nucleo/campos.js';
 import { destacar } from '../interface.js';
-import { ordemSalva, ordenarPor } from './ordem.js';
+import { ordemSalva, ordenarPor, subirDestaque } from './ordem.js';
 import { organizacao, salvar } from './organizacao.js';
 import { estaNaLista, escolher } from './ao-lado.js';
 
@@ -13,6 +13,7 @@ const tituloCartao = (h2) => [...h2.childNodes].filter((n) => n.nodeType === 3).
 
 /** Cartões que começam fechados: informação de consulta, longa ou pouco usada. */
 function comecaRecolhido(aba, titulo, sec) {
+  if ('destaque' in sec.dataset) return false;
   if (aba === 'ficha') return Boolean(sec.querySelector('h2 small')) && /\d+\s*m$/.test(sec.querySelector('h2 small').textContent.trim()); // raça
   if (aba === 'mesa' && titulo === 'Condições') return !sec.querySelector('[aria-pressed="true"]');
   if (aba === 'diario' && (titulo === 'Sessões' || titulo === 'NPCs conhecidos')) return Number(sec.querySelector('h2 small')?.textContent) > 3;
@@ -39,13 +40,25 @@ const SEM_TITULO_ANTES = {
   mesa: ['Pontos de vida', 'Números da mesa', 'Descanso'], diario: ['Anotações gerais'], magias: ['Etiquetas'],
 };
 
-/** Reordena os cartões do painel pela ordem salva. Outros elementos ficam onde estão. */
+/** Os cartões com algo ativo (`data-destaque`) sobem; `data-repouso` guarda o lugar de sempre, para "Organizar esta página". */
+function subirAtivos(secs, novas) {
+  if (abaAtual !== 'mesa' || !novas.some((s) => 'destaque' in s.dataset)) return novas;
+  novas.forEach((s, i) => { s.dataset.repouso = i; });
+  const porId = new Map();
+  for (const s of secs) porId.set(porId.has(s.dataset.ordem) ? `${s.dataset.ordem}#${porId.size}` : s.dataset.ordem, s); // título repetido
+  const ids = new Map([...porId].map(([id, s]) => [s, id]));
+  const ativos = novas.filter((s) => 'destaque' in s.dataset).map((s) => ids.get(s));
+  return subirDestaque(novas.map((s) => ids.get(s)), ativos, [...porId.keys()]).map((id) => porId.get(id));
+}
+
+/** Reordena os cartões do painel pela ordem salva e sobe os que têm algo ativo. Outros elementos ficam onde estão. */
 export function ordenarCartoes(painel) {
   marcarCartoes(painel);
   const secs = $$(':scope > section.cartao', painel);
+  if (secs.length < 2) return;
   const salva = ordemSalva.cartoes[abaAtual]?.map((k) => SEM_TITULO_ANTES[abaAtual]?.[k.match(/^sem-titulo-(\d+)$/)?.[1]] || k);
-  if (!salva?.length || secs.length < 2) return;
-  const novas = ordenarPor(secs, (s) => s.dataset.ordem, salva);
+  const novas = subirAtivos(secs, ordenarPor(secs, (s) => s.dataset.ordem, salva));
+  if (novas.every((s, i) => s === secs[i])) return;
   const marcas = secs.map((s) => { const m = document.createComment(''); s.replaceWith(m); return m; });
   marcas.forEach((m, i) => m.replaceWith(novas[i]));
 }
@@ -66,10 +79,13 @@ export function prepararCartoes(painel, aba = abaAtual, secs = null) {
       h2.prepend(span);
     }
     const chave = `${aba}:${titulo}`;
-    const fechado = chave in estadoCartoes ? estadoCartoes[chave] : comecaRecolhido(aba, titulo, sec);
+    // Com algo ativo, lembra à parte se foi recolhido: quem deixou o cartão fechado vazio vê o efeito chegar.
+    const guardado = 'destaque' in sec.dataset ? `${chave}:ativo` : chave;
+    const fechado = guardado in estadoCartoes ? estadoCartoes[guardado] : comecaRecolhido(aba, titulo, sec);
     sec.classList.add('recolhivel');
     sec.classList.toggle('recolhido', fechado);
     sec.dataset.cartao = chave;
+    sec.dataset.recolher = guardado;
     // O botão é o texto do título: o h2 continua título, para o leitor de tela pular de cartão em cartão.
     const botao = $(':scope > .h2-titulo', h2);
     botao.setAttribute('role', 'button');
@@ -83,7 +99,7 @@ export function alternarCartao(sec, abrir = sec.classList.contains('recolhido'))
   sec.classList.toggle('recolhido', !abrir);
   $(':scope > h2 > .h2-titulo', sec)?.setAttribute('aria-expanded', String(abrir));
   if (abrir) destacar(sec, 'anim-cartao');
-  estadoCartoes[sec.dataset.cartao] = !abrir;
+  estadoCartoes[sec.dataset.recolher] = !abrir;
   salvar('recolhidos');
   ajustarAlturas($$('textarea', sec));
 }
@@ -103,3 +119,13 @@ document.addEventListener('keydown', (ev) => {
   const h2 = ev.target.matches?.('.h2-titulo') && ev.target.closest('section.recolhivel > h2');
   if (h2 && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); alternarCartao(h2.parentElement); }
 });
+
+/** Redesenha e, se o cartão do botão tocado subiu por ter algo ativo, a página vai junto: ele não some de baixo do dedo. */
+export function desenharSeguindo(alvo) {
+  const sec = alvo.closest('#painel section.cartao');
+  const topo = sec?.getBoundingClientRect().top;
+  desenhar();
+  const novo = sec && $$('#painel section.cartao').find((s) => s.dataset.ordem === sec.dataset.ordem);
+  const subiu = novo ? topo - novo.getBoundingClientRect().top : 0;
+  if (subiu > 1) window.scrollBy(0, -subiu);
+}

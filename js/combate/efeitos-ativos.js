@@ -161,33 +161,15 @@ export function avancarTempo(rodadas) {
   return fim;
 }
 
-/** O que a pessoa escreveu ao receber o bônus, o link que guardou e a descrição da magia. */
+/** O que a pessoa escreveu ao receber o bônus e o link que guardou. */
 function escritoNoEfeito(ef) {
   const { texto = '', link = '' } = ef.custom || {};
   const url = urlSegura(link);
-  const acoes = [
-    !ef.proprio && magiaPorId.has(ef.srd) ? `<button type="button" class="link" data-acao="info-srd" data-id="${esc(ef.srd)}">Ver descrição</button>` : '',
-    url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Abrir link ↗</a>` : '',
-  ].join('');
-  return `${texto ? `<p class="leitura ef-texto" data-sem-traducao>${esc(texto)}</p>` : ''}${acoes ? `<div class="ef-links">${acoes}</div>` : ''}`;
+  return `${texto ? `<p class="leitura ef-texto" data-sem-traducao>${esc(texto)}</p>` : ''}${url ? `<div class="ef-links"><a class="link" href="${esc(url)}" target="_blank" rel="noopener">Abrir link ↗</a></div>` : ''}`;
 }
 
-/** O bônus veio de outro jogador e está em você: ganha destaque na Mesa, como a concentração. */
-const recebidoEmMim = (ef) => !ef.proprio && ef.alvos.some((a) => a.tipo === 'eu');
-const encurtar = (t, max = 60) => (t.length > max ? `${t.slice(0, max).trimEnd()}…` : t);
-
-/** Etiquetas dos bônus recebidos, junto da concentração e das condições: nome, o que muda (ou o texto escrito) e X. */
-export function etiquetasRecebidas() {
-  return (ficha.efeitos || []).filter(recebidoEmMim).map((ef) => {
-    const cat = catEfeito(ef);
-    const partes = resumoEfeito(cat, ef.aplicado?.pvMax || 0).join(', ');
-    const texto = partes ? '' : (ef.custom?.texto || '').replace(/\s+/g, ' ');
-    const apoio = texto ? `<small data-sem-traducao>${esc(encurtar(texto))}</small>` : partes || cat?.nota ? `<small>${esc(partes || cat.nota)}</small>` : '';
-    return `<span class="tag todas com-x mesa-recebido"><span>Bônus: <b>${esc(ef.nome)}</b> ${apoio}</span><button type="button" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">${ic('fechar')}</button></span>`;
-  }).join('');
-}
-
-export function cartaoEfeitos(mesa = false) {
+/** Com algum efeito, o cartão tem o mesmo destaque da Concentração e sobe na Mesa (`data-destaque`, js/ui/cartoes.js). */
+export function cartaoEfeitos() {
   const efs = ficha.efeitos || [];
   const linhas = efs.map((ef) => {
     const cat = catEfeito(ef);
@@ -195,21 +177,27 @@ export function cartaoEfeitos(mesa = false) {
     const aplica = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
     const soOutro = !aplica;
     return `
-      <li class="efeito${recebidoEmMim(ef) ? ' recebido' : ''}">
-        <div class="ef-topo">
-          <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="selo destaque" title="Concentração">C</span>' : ''}
-          <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
-          <button type="button" class="icone" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">${ic('fechar')}</button>
+      <li class="efeito">
+        <div class="conc-ativa">
+          <span class="conc-icone" aria-hidden="true">${ic('brilho')}</span>
+          <div class="conc-nome">
+            <b>${esc(ef.nome)}</b>
+            <small>${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
+          </div>
+          <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>${ef.conc ? '<span class="selo destaque" title="Concentração">C</span>' : ''}
         </div>
-        <small class="ef-alvos">${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
         ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span class="selo">${esc(x)}</span>`).join('')}</div>` : ''}
         ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
         ${escritoNoEfeito(ef)}
+        <div class="botoes">
+          ${magiaPorId.has(ef.srd) ? `<button type="button" class="botao" data-acao="info-srd" data-id="${esc(ef.srd)}">Ver descrição</button>` : ''}
+          <button type="button" class="botao perigo" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">Encerrar</button>
+        </div>
       </li>`;
   }).join('');
   const itensAtivos = efeitosItens();
   return `
-    <section class="cartao efeitos-cartao">
+    <section class="cartao efeitos-cartao${efs.length ? ' conc-cartao ativa" data-destaque' : '"'}>
       <h2>Efeitos ativos ${efs.some((e) => e.total) ? '<button class="link" data-acao="conc-rodada" data-d="1">Passar rodada</button>' : ''}</h2>
       ${linhas ? `<ul class="lista-efeitos">${linhas}</ul>` : '<p class="dica">Nenhum efeito agora.</p>'}
       ${itensAtivos.length ? `<p class="dica ef-itens">De itens: ${itensAtivos.map((ef) => `<b>${esc(ef.nome)}</b> (${esc(resumoEfeito(ef.cat).join(', '))})`).join(' · ')}</p>` : ''}

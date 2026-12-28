@@ -15,7 +15,7 @@ import { vazio } from '../nucleo/linha.js';
 import { vazioDe } from '../nucleo/adicionar.js';
 import { cartaoEstado } from '../combate/condicoes.js';
 import { secaoMorte, avisoCaido, pvMaxEfetivo } from '../combate/vida.js';
-import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos, etiquetasRecebidas } from '../combate/efeitos-ativos.js';
+import { caBase, chipsCA, caEfetiva, deslocEfetivo, cartaoEfeitos } from '../combate/efeitos-ativos.js';
 import { controleRecurso, ehUsoDeCaracteristica, cartaoFonteMagia } from '../combate/recursos.js';
 import { magiaPronta } from '../magias/lista.js';
 import { podeConjurar } from '../magias/conjurar.js';
@@ -66,7 +66,6 @@ export function mesaNumeros({ comTestes = true, comEstado = true, extra = '' } =
   const ativas = CONDICOES.filter((c) => ficha.condicoes.includes(c.id));
   const estado = [
     ficha.concentracao ? `<span class="tag todas com-x mesa-conc">Concentrado: ${esc(ficha.concentracao)} <button type="button" data-acao="fim-concentracao" aria-label="Encerrar concentração">${ic('fechar')}</button></span>` : '',
-    etiquetasRecebidas(),
     ...ativas.map((c) => `<button type="button" class="tag todas aviso" data-acao="regra-condicao" data-id="${c.id}" title="${esc(c.efeito)}">${esc(c.nome)}</button>`),
     ficha.exaustao ? `<span class="selo aviso">Exaustão ${ficha.exaustao}</span>` : '',
   ].filter(Boolean).join('');
