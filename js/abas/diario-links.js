@@ -1,10 +1,9 @@
 // Cartão "Links importantes" do Diário. Os links ficam em ficha.ajuda.links (onde sempre foram salvos).
 import { ficha } from '../nucleo/estado.js';
 import { esc } from '../nucleo/utilidades.js';
+import { urlSegura } from '../nucleo/ids.js';
 import { campo, ordenavel } from '../nucleo/campos.js';
 import { linha, fimDetalhe, excluirDaLista, adicionar, vazio, botaoVazio } from '../nucleo/linha.js';
-
-const urlSegura = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : '');
 
 export function cartaoLinks() {
   const links = ficha.ajuda.links.map((l, i) => {

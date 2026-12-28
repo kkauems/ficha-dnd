@@ -53,7 +53,7 @@ function estado() {
     f.exaustao ? `<span class="selo aviso">Exaustão ${esc(f.exaustao)}</span>` : '',
     ...(f.efeitos || []).map((ef) => {
       const resumo = resumoEfeito(catEfeito(ef)).join(', ');
-      return `<span class="selo"><span>${esc(ef.nome)}</span>${resumo ? `: ${esc(resumo)}` : ''}</span>`;
+      return `<span class="selo"><span>${esc(ef.nome)}</span>${resumo ? `: ${esc(resumo)}` : ''}${ef.custom?.texto ? `<span data-sem-traducao> (${esc(ef.custom.texto)})</span>` : ''}</span>`;
     }),
     Number(f.inspiracao) ? `<span class="selo destaque">Inspiração ${esc(f.inspiracao)}</span>` : '',
   ].filter(Boolean).join('');

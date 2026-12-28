@@ -1,35 +1,31 @@
 // Janela de receber bônus de outro jogador (magia, Inspiração de Bardo, Ação Ajudar...).
-import { EFEITOS_MAGIA, rodadasDe, tempoRestante, resumoEfeito } from '../efeitos.js';
+import { rodadasDe, tempoRestante, resumoEfeito } from '../efeitos.js';
 import { toast } from '../interface.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { $, $$, esc } from '../nucleo/utilidades.js';
-import { MAGIAS, magiaPorId } from '../nucleo/catalogo.js';
+import { urlSegura } from '../nucleo/ids.js';
+import { idiomaAtual } from '../idioma/preferencia.js';
+import { anunciarContagem } from '../ui/anunciar.js';
+import { procurarBonus, acharBonus, detalheBonus } from './busca-bonus.js';
 import { catEfeito, criarEfeito, nomeAlvo } from './efeitos-ativos.js';
 
 // ---------- receber bônus de outro jogador ----------
 
-// Bônus comuns que não são magia (o jogador ajusta os números).
-const BONUS_COMUNS = {
-  'Inspiração de Bardo': { custom: { ataque: '1d6', resist: '1d6', teste: '1d6', umaVez: true }, rodadas: 100, dica: 'Um uso: some o dado num ataque, teste ou resistência. O dado cresce com o nível do bardo (d8, d10, d12).' },
-  'Aura de Proteção (paladino)': { custom: { resist: '' }, rodadas: 0, dica: 'Escreva em Resistências o modificador de Carisma do paladino. Vale enquanto você estiver a até 3 m dele.' },
-  'Ação Ajudar': { custom: { vant: { ataque: true, teste: true }, umaVez: true }, rodadas: 1, dica: 'Vantagem no próximo ataque ou teste.' },
-  'Inspiração Heroica / do mestre': { custom: { vant: { ataque: true, teste: true, resist: 'todas' }, umaVez: true }, rodadas: 0, dica: 'Vantagem numa rolagem à sua escolha.' },
-};
 const DURACOES_BONUS = [[1, '1 rodada'], [10, '1 minuto'], [100, '10 minutos'], [600, '1 hora (acaba no descanso curto)'], [4800, '8 horas (acaba no descanso longo)'], [0, 'Sem limite (tire à mão)']];
 
 function abrirBonus() {
-  const nomesMagias = [...new Set(Object.keys(EFEITOS_MAGIA).map((id) => magiaPorId.get(id)?.nome).filter(Boolean))];
-  const opcoes = [...Object.keys(BONUS_COMUNS), ...nomesMagias.sort((a, b) => a.localeCompare(b))];
   const chip = (acao, id, rot, on = false) => `<button type="button" class="tag todas" data-acao="${acao}" data-id="${esc(id)}" aria-pressed="${on}">${esc(rot)}</button>`;
   $('#bn-corpo').innerHTML = `
     <p class="dica">Entra na sua ficha e nas rolagens enquanto durar.</p>
-    <label class="campo"><span>Nome do bônus</span><input id="bn-nome" list="bn-lista" placeholder="Ex.: Bênção, Inspiração de Bardo" autocomplete="off"></label>
-    <datalist id="bn-lista">${opcoes.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-    <p class="dica bn-auto" id="bn-auto" hidden></p>
+    <label class="campo"><span>Magia ou nome do bônus</span><input id="bn-nome" placeholder="Ex.: Bênção, Inspiração de Bardo" autocomplete="off" enterkeyhint="search"></label>
+    <div id="bn-achados" hidden></div>
+    <div class="bn-auto" id="bn-auto" tabindex="-1" hidden></div>
+    <label class="campo"><span>O que ele faz</span><textarea id="bn-texto" rows="2" placeholder="Ex.: posso rolar de novo um teste"></textarea></label>
+    <label class="campo"><span>Link</span><input id="bn-link" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://..." autocomplete="off"></label>
     <div class="grade-2 bn-grade">
       <label class="campo"><span>CA</span><input id="bn-ca" type="number" inputmode="numeric" placeholder="0"></label>
-      <label class="campo"><span>Deslocamento (m)</span><input id="bn-desloc" type="number" inputmode="decimal" placeholder="0"></label>
+      <label class="campo"><span>Deslocamento (m)</span><input id="bn-desloc" type="number" step="any" inputmode="decimal" placeholder="0"></label>
       <label class="campo"><span>Ataques</span><input id="bn-ataque" placeholder="1 ou 1d4"></label>
       <label class="campo"><span>Dano</span><input id="bn-dano" placeholder="1d6"></label>
       <label class="campo"><span>Resistências</span><input id="bn-resist" placeholder="1 ou 1d4"></label>
@@ -41,57 +37,89 @@ function abrirBonus() {
     <label class="marcador"><input type="checkbox" id="bn-umavez"><span>Vale uma vez só (acaba depois da rolagem em que for usado)</span></label>
     <div class="campo"><span>Em quem</span><div class="tags">${chip('bn-alvo', 'eu', 'Você', true)}${ficha.companheiros.map((cp) => chip('bn-alvo', cp.uid, cp.nome || 'Companheiro')).join('')}</div></div>
     <button type="button" class="botao destaque largo" data-acao="bn-receber">Receber bônus</button>`;
-  $('#bn-nome').addEventListener('input', preencherBonus);
+  const nome = $('#bn-nome');
+  nome.addEventListener('input', () => { mostrarAchados(); preencherBonus(acharBonus(nome.value)); });
+  nome.addEventListener('focus', () => { if (!nome.value.trim()) mostrarAchados(); });
+  // Enter escolhe o primeiro da lista (sozinho, ele fecharia a janela).
+  nome.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    if (nome.value.trim() && achados.length) escolherBonus(achados[0]);
+  });
+  // Nome fora da lista: ao seguir para outro campo, os resultados saem da frente.
+  for (const c of $$('#bn-corpo :is(input, textarea, select)')) if (c !== nome) c.addEventListener('focus', () => { $('#bn-achados').hidden = true; });
   const dlg = $('#bonus');
   if (!dlg.open) dlg.showModal();
 }
 
-/** Ao escolher um nome conhecido, preenche os campos com o que ele faz. */
-function preencherBonus() {
-  const nome = $('#bn-nome').value.trim().toLowerCase();
-  const comum = Object.entries(BONUS_COMUNS).find(([n]) => n.toLowerCase() === nome);
-  const s = !comum && MAGIAS.find((x) => x.nome.toLowerCase() === nome && EFEITOS_MAGIA[x.id]);
-  if (!comum && !s) { $('#bn-auto').hidden = true; return; }
-  const cat = comum ? comum[1].custom : EFEITOS_MAGIA[s.id];
+let achados = [];
+/** A lista embaixo do nome: o que o app conhece com aquele pedaço de nome. */
+function mostrarAchados() {
+  const busca = $('#bn-nome').value.trim();
+  const todos = procurarBonus(busca, Infinity);
+  achados = todos.slice(0, 8);
+  const caixa = $('#bn-achados');
+  caixa.hidden = false;
+  caixa.innerHTML = achados.length ? `
+    <ul class="bn-lista" aria-label="Bônus encontrados">${achados.map((x, k) => `
+      <li><button type="button" class="bs-item" data-acao="bn-escolher" data-k="${k}">
+        <b ${x.magia?.proprio ? 'data-sem-traducao' : ''}>${esc(x.nome)}</b><span>${esc(detalheBonus(x))}</span>
+      </button></li>`).join('')}</ul>
+    ${todos.length > achados.length ? `<p class="dica">Mais ${todos.length - achados.length}. Escreva mais do nome.</p>` : ''}`
+    : '<p class="dica">Nenhuma magia com esse nome. Você pode receber assim mesmo.</p>';
+  if (busca) anunciarContagem(todos.length);
+}
+
+function escolherBonus(x) {
+  $('#bn-nome').value = idiomaAtual() === 'en' && x.en ? x.en : x.nome;
+  $('#bn-achados').hidden = true;
+  preencherBonus(x);
+  $('#bn-auto').focus({ preventScroll: true }); // o botão tocado sumiu: a leitura segue daqui
+}
+
+/** Preenche os campos com o que o bônus conhecido faz. */
+function preencherBonus(x) {
+  if (!x) { $('#bn-auto').hidden = true; return; }
+  const s = x.magia;
+  const cat = x.efeito || {};
   const pvTemp = typeof cat.pvTemp === 'function' ? '' : cat.pvTemp || '';
   const campos = { ca: cat.ca || '', desloc: cat.desloc || '', ataque: cat.ataque || '', dano: cat.dano || '', resist: cat.resist || '', teste: cat.teste || '', temp: pvTemp };
   for (const [k, v] of Object.entries(campos)) $(`#bn-${k}`).value = v;
   const v = cat.vant || {};
   for (const b of $$('[data-acao="bn-van"]')) b.setAttribute('aria-pressed', String(Boolean(v[b.dataset.id])));
   $('#bn-umavez').checked = Boolean(cat.umaVez);
-  let rodadas = comum ? comum[1].rodadas : rodadasDe(s.duracao);
+  const rodadas = s ? rodadasDe(s.duracao) : x.rodadas;
   const sel = $('#bn-duracao');
   if (![...sel.options].some((o) => Number(o.value) === rodadas)) sel.insertAdjacentHTML('beforeend', `<option value="${rodadas}">${esc(s?.duracao || tempoRestante(rodadas))}</option>`);
   sel.value = String(rodadas);
   const extra = s ? resumoEfeito(cat).filter((x) => /CA mínima|13 \+ DES|PV máximo|invisível/.test(x)) : [];
-  const dica = comum ? comum[1].dica : [s.duracao, extra.join(', '), cat.nota].filter(Boolean).join('. ');
-  $('#bn-auto').textContent = dica;
-  $('#bn-auto').hidden = !dica;
-}
-
-/** As resistências que o bônus conhecido cobre (Velocidade: só Destreza); digitado à mão vale para todas. */
-function resistDoCatalogo(nome) {
-  const igual = (n) => n.toLowerCase() === nome.toLowerCase();
-  const comum = Object.entries(BONUS_COMUNS).find(([n]) => igual(n))?.[1].custom;
-  const magia = MAGIAS.find((x) => igual(x.nome) && EFEITOS_MAGIA[x.id]);
-  return (comum || (magia && EFEITOS_MAGIA[magia.id]))?.vant?.resist || 'todas';
+  const dica = s ? [s.duracao, extra.join(', '), cat.nota].filter(Boolean).join('. ') : x.dica;
+  $('#bn-auto').innerHTML = `
+    <p class="dica">${esc(dica)}</p>
+    ${x.efeito ? '' : '<p class="dica">O app não tem os números desta magia. Preencha o que ela muda.</p>'}
+    ${s ? `<button type="button" class="link" data-acao="info-srd" data-id="${esc(s.id)}">Ver descrição</button>` : ''}`;
+  $('#bn-auto').hidden = false;
 }
 
 function receberBonus() {
   const nome = $('#bn-nome').value.trim();
   if (!nome) return toast('Dê um nome ao bônus', 'aviso');
+  const conhecido = acharBonus(nome);
+  const link = urlSegura($('#bn-link').value, true);
+  if (!link && $('#bn-link').value.trim()) return toast('Confira o link: ele precisa ser um endereço, como https://site.com', 'aviso');
   const val = (id) => $(`#bn-${id}`).value.trim().replace(/^\+/, '');
-  const vant = {};
-  for (const b of $$('[data-acao="bn-van"][aria-pressed="true"]')) vant[b.dataset.id] = b.dataset.id === 'resist' ? resistDoCatalogo(nome) : true;
+  const vant = {}; // a vantagem em resistências do bônus conhecido pode ser só de um atributo (Velocidade: Destreza)
+  for (const b of $$('[data-acao="bn-van"][aria-pressed="true"]')) vant[b.dataset.id] = b.dataset.id === 'resist' ? conhecido?.efeito?.vant?.resist || 'todas' : true;
   const custom = {
     ca: Number(val('ca')) || 0, desloc: Number(val('desloc')) || 0,
     ataque: val('ataque'), dano: val('dano'), resist: val('resist'), teste: val('teste'),
     vant, umaVez: $('#bn-umavez').checked, pvTemp: Number(val('temp')) || 0,
+    texto: $('#bn-texto').value.trim(), link,
   };
   const alvos = $$('[data-acao="bn-alvo"][aria-pressed="true"]').map((b) => (b.dataset.id === 'eu' ? { tipo: 'eu' } : { tipo: 'comp', uid: b.dataset.id }));
   if (!alvos.length) return toast('Escolha quem recebe o bônus', 'aviso');
-  const s = MAGIAS.find((x) => x.nome.toLowerCase() === nome.toLowerCase());
-  const ef = criarEfeito({ nome: s?.nome || nome, srd: s && EFEITOS_MAGIA[s.id] ? s.id : '', alvos, nivel: s?.nivel || 0, proprio: false, rodadas: Number($('#bn-duracao').value) || 0, custom });
+  const s = conhecido?.magia;
+  const ef = criarEfeito({ nome: conhecido?.nome || nome, srd: s?.id || '', alvos, nivel: s?.nivel || 0, proprio: false, rodadas: Number($('#bn-duracao').value) || 0, custom });
   $('#bonus').close();
   salvarAgora(ficha);
   desenhar();
@@ -108,4 +136,5 @@ const alternar = (alvo) => alvo.setAttribute('aria-pressed', String(alvo.getAttr
 registrar('bn-van', alternar);
 registrar('bn-alvo', alternar);
 
+registrar('bn-escolher', (alvo) => escolherBonus(achados[Number(alvo.dataset.k)]));
 registrar('bn-receber', () => receberBonus());
