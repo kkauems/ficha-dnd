@@ -438,4 +438,5 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Bônus recebido: busca, texto e link (28/12/2026)
 - A janela "Receber bônus" procura em todas as magias (js/combate/busca-bonus.js) por pedaço do nome, inclusive as de livros desligados, porque a magia vem da ficha de outra pessoa. Magia sem números prontos preenche só o nome e a duração.
 - O texto e o link ficam em `efeito.custom.texto` e `custom.link`; o link só entra se for http ou https (`urlSegura`).
+- Na Mesa, o bônus recebido em você aparece em etiqueta com X junto da concentração (`etiquetasRecebidas`) e com contorno no destaque em Efeitos ativos.
 - Testes: testes/bonus-recebido.test.js.

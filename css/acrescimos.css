@@ -19,6 +19,7 @@
 /* Efeitos ativos de magias. */
 .lista-efeitos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--e-2); }
 .efeito { padding: var(--e-3) var(--e-3); border-radius: var(--r-l); border: 1px solid var(--borda); background: var(--cartao-2); }
+.efeito.recebido { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 7%, var(--cartao-2)); }
 .ef-topo { display: flex; align-items: center; gap: var(--e-2); }
 .ef-topo b { flex: 1; min-width: 0; }
 .ef-tempo { font-size: var(--t-apoio); color: var(--suave); white-space: nowrap; }

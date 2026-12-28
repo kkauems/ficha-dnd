@@ -9,7 +9,7 @@ import { normalizar } from '../js/armazenamento.js';
 import { definirFicha, ficha } from '../js/nucleo/estado.js';
 import { MAGIAS } from '../js/nucleo/catalogo.js';
 import { bonusSeguro, urlSegura } from '../js/nucleo/ids.js';
-import { criarEfeito, cartaoEfeitos } from '../js/combate/efeitos-ativos.js';
+import { criarEfeito, cartaoEfeitos, etiquetasRecebidas } from '../js/combate/efeitos-ativos.js';
 import { procurarBonus, acharBonus } from '../js/combate/busca-bonus.js';
 
 const nomes = (busca) => procurarBonus(busca).map((x) => x.nome);
@@ -77,4 +77,20 @@ test('cartão mostra o texto, o link e a descrição da magia, sem deixar passar
   assert.match(html, /href="https:\/\/a\.com\/\?a=1&amp;b=&quot;"/);
   assert.match(html, /data-acao="info-srd" data-id="bless"/);
   assert.doesNotMatch(html, /<img/);
+});
+
+test('destaque na Mesa: só o que veio de outro jogador para você, com o que muda ou o texto escrito', () => {
+  definirFicha(fichaNova());
+  const eu = [{ tipo: 'eu' }];
+  assert.equal(etiquetasRecebidas(), '');
+  criarEfeito({ nome: 'Escudo Arcano', srd: 'shield', alvos: eu, proprio: true });
+  criarEfeito({ nome: 'No lobo', alvos: [{ tipo: 'comp', uid: 'c1' }], proprio: false, custom: { ca: 1 } });
+  assert.equal(etiquetasRecebidas(), '', 'magia sua e bônus do companheiro ficam fora');
+  criarEfeito({ nome: 'Escudo da Fé', srd: 'shield-of-faith', alvos: eu, proprio: false, custom: { ca: 2, texto: 'do clérigo' } });
+  criarEfeito({ nome: 'Sorte <b>', alvos: eu, proprio: false, custom: { texto: 'Rolar de novo '.repeat(10) } });
+  const html = etiquetasRecebidas();
+  assert.match(html, /Escudo da Fé<\/b> <small>\+2 CA<\/small>/);
+  assert.match(html, /Sorte &lt;b&gt;<\/b> <small data-sem-traducao>Rolar de novo .*…<\/small>/);
+  assert.equal(html.match(/data-acao="encerrar-efeito"/g).length, 2);
+  assert.equal(cartaoEfeitos().match(/class="efeito recebido"/g).length, 2);
 });

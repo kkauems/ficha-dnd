@@ -172,6 +172,21 @@ function escritoNoEfeito(ef) {
   return `${texto ? `<p class="leitura ef-texto" data-sem-traducao>${esc(texto)}</p>` : ''}${acoes ? `<div class="ef-links">${acoes}</div>` : ''}`;
 }
 
+/** O bônus veio de outro jogador e está em você: ganha destaque na Mesa, como a concentração. */
+const recebidoEmMim = (ef) => !ef.proprio && ef.alvos.some((a) => a.tipo === 'eu');
+const encurtar = (t, max = 60) => (t.length > max ? `${t.slice(0, max).trimEnd()}…` : t);
+
+/** Etiquetas dos bônus recebidos, junto da concentração e das condições: nome, o que muda (ou o texto escrito) e X. */
+export function etiquetasRecebidas() {
+  return (ficha.efeitos || []).filter(recebidoEmMim).map((ef) => {
+    const cat = catEfeito(ef);
+    const partes = resumoEfeito(cat, ef.aplicado?.pvMax || 0).join(', ');
+    const texto = partes ? '' : (ef.custom?.texto || '').replace(/\s+/g, ' ');
+    const apoio = texto ? `<small data-sem-traducao>${esc(encurtar(texto))}</small>` : partes || cat?.nota ? `<small>${esc(partes || cat.nota)}</small>` : '';
+    return `<span class="tag todas com-x mesa-recebido"><span>Bônus: <b>${esc(ef.nome)}</b> ${apoio}</span><button type="button" data-acao="encerrar-efeito" data-uid="${ef.uid}" aria-label="Encerrar ${esc(ef.nome)}">${ic('fechar')}</button></span>`;
+  }).join('');
+}
+
 export function cartaoEfeitos(mesa = false) {
   const efs = ficha.efeitos || [];
   const linhas = efs.map((ef) => {
@@ -180,7 +195,7 @@ export function cartaoEfeitos(mesa = false) {
     const aplica = valeParaMim(ef) || ef.alvos.some((a) => a.tipo === 'comp');
     const soOutro = !aplica;
     return `
-      <li class="efeito">
+      <li class="efeito${recebidoEmMim(ef) ? ' recebido' : ''}">
         <div class="ef-topo">
           <b>${esc(ef.nome)}</b>${ef.conc ? '<span class="selo destaque" title="Concentração">C</span>' : ''}
           <span class="ef-tempo">${esc(tempoRestante(ef.restam))}</span>
