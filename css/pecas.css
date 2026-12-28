@@ -110,7 +110,9 @@ button.tag { cursor: pointer; }
   border: 0; border-radius: inherit; background: none; color: inherit; font: inherit; cursor: pointer;
 }
 .tag.com-x .ic { width: 16px; height: 16px; stroke-width: 2.4; }
-.mesa-conc { border-color: var(--destaque); }
+.mesa-conc, .mesa-recebido { border-color: var(--destaque); }
+.mesa-recebido { white-space: normal; overflow-wrap: anywhere; }
+.mesa-recebido > span { min-width: 0; padding-block: var(--e-1); }
 
 /* ---------- selo: só informa, por isso não tem borda nem altura de botão ---------- */
 .selo {
