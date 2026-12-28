@@ -25,6 +25,9 @@
 .ef-alvos { display: block; color: var(--suave); margin-top: var(--e-0); }
 .ef-partes { display: flex; flex-wrap: wrap; gap: var(--e-2); margin-top: var(--e-2); }
 .efeito .dica { margin: var(--e-2) 0 0; }
+.efeito .ef-texto { margin: var(--e-2) 0 0; }
+.ef-links { display: flex; flex-wrap: wrap; gap: 0 var(--e-4); }
+.ef-links .link { display: inline-flex; align-items: center; min-height: var(--h-toque); text-decoration: none; }
 .ef-recebido { display: flex; gap: var(--e-2); margin-top: var(--e-3); }
 .ef-recebido input { flex: 1; min-width: 0; }
 .ef-mod { color: var(--destaque); }
@@ -77,6 +80,8 @@ textarea::placeholder { color: var(--suave); opacity: 0.7; }
 .bn-corpo .dica { margin: 0; }
 .bn-grade { gap: var(--e-2) var(--e-2); }
 .bn-auto { padding: var(--e-2) var(--e-3); border-radius: var(--r-m); background: color-mix(in srgb, var(--destaque) 12%, transparent); }
+.bn-lista { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--e-2); }
+#bn-achados .dica { margin-top: var(--e-2); }
 .bn-corpo input, .bn-corpo select { text-align: left; font-size: var(--t-corpo); }
 
 /* CA alternativa */

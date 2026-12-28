@@ -10,15 +10,24 @@ const limpar = (v) => (typeof v === 'string' ? v.replace(PROIBIDOS, '') : Array.
 /** Foto guardada na ficha ou na campanha: só imagem embutida em base64; qualquer outra coisa vira ''. */
 export const fotoSegura = (v) => (typeof v === 'string' && /^data:image\/[a-z+.-]+;base64,[A-Za-z0-9+/=]*$/.test(v) ? v : '');
 
+/** Endereço da web: só http e https; qualquer outra coisa vira ''. `completar`: "site.com/x" ganha https://. */
+export function urlSegura(v, completar = false) {
+  const u = String(v ?? '').trim();
+  if (/^https?:\/\/\S+$/i.test(u)) return u;
+  return completar && /^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(u) ? `https://${u}` : '';
+}
+
 const NUMEROS = new Set(['ca', 'caMin', 'desloc', 'deslocX', 'pvMax', 'pvTemp', 'temp']);
-/** Bônus escritos à mão num efeito ativo (js/combate/bonus-recebido.js): números, dados e vantagens. */
+/** Bônus escritos à mão num efeito ativo (js/combate/bonus-recebido.js): números, dados, vantagens, texto e link. */
 export function bonusSeguro(c) {
   const saida = {};
   for (const [k, v] of Object.entries(c)) {
     if (k === 'vant') {
       const r = v?.resist;
       saida.vant = { ataque: Boolean(v?.ataque), teste: Boolean(v?.teste), resist: r === 'todas' ? r : Array.isArray(r) ? limpar(r) : '' };
-    } else if (NUMEROS.has(k)) saida[k] = Number(v) || 0;
+    } else if (k === 'texto') saida.texto = String(v ?? ''); // texto livre: quem mostra passa por esc()
+    else if (k === 'link') saida.link = urlSegura(v);
+    else if (NUMEROS.has(k)) saida[k] = Number(v) || 0;
     else if (typeof v === 'string') saida[k] = limpar(v);
     else if (typeof v === 'number' || typeof v === 'boolean') saida[k] = v;
   }

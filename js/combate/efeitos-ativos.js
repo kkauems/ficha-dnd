@@ -7,6 +7,8 @@ import { ic } from '../icones.js';
 import { ficha, salvarAgora, desenhar } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
 import { esc } from '../nucleo/utilidades.js';
+import { magiaPorId } from '../nucleo/catalogo.js';
+import { urlSegura } from '../nucleo/ids.js';
 import { get, efeitosItens, defesaAtiva, companheiroPorUid } from '../nucleo/calculos.js';
 import { comDado } from '../dados-rolagem/manual.js';
 import { ajustarQueda, estadoVida } from './vida.js';
@@ -159,6 +161,17 @@ export function avancarTempo(rodadas) {
   return fim;
 }
 
+/** O que a pessoa escreveu ao receber o bônus, o link que guardou e a descrição da magia. */
+function escritoNoEfeito(ef) {
+  const { texto = '', link = '' } = ef.custom || {};
+  const url = urlSegura(link);
+  const acoes = [
+    !ef.proprio && magiaPorId.has(ef.srd) ? `<button type="button" class="link" data-acao="info-srd" data-id="${esc(ef.srd)}">Ver descrição</button>` : '',
+    url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Abrir link ↗</a>` : '',
+  ].join('');
+  return `${texto ? `<p class="leitura ef-texto" data-sem-traducao>${esc(texto)}</p>` : ''}${acoes ? `<div class="ef-links">${acoes}</div>` : ''}`;
+}
+
 export function cartaoEfeitos(mesa = false) {
   const efs = ficha.efeitos || [];
   const linhas = efs.map((ef) => {
@@ -176,6 +189,7 @@ export function cartaoEfeitos(mesa = false) {
         <small class="ef-alvos">${ef.proprio ? 'Em' : 'Recebido, em'} ${esc(ef.alvos.map(nomeAlvo).join(', '))}${soOutro ? ' · só a duração' : ''}</small>
         ${partes.length && aplica ? `<div class="ef-partes">${partes.map((x) => `<span class="selo">${esc(x)}</span>`).join('')}</div>` : ''}
         ${cat?.nota && aplica ? `<p class="dica">${esc(cat.nota)}</p>` : ''}
+        ${escritoNoEfeito(ef)}
       </li>`;
   }).join('');
   const itensAtivos = efeitosItens();

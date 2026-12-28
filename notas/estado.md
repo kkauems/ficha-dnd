@@ -434,3 +434,8 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Título que o app não conhece vira uma característica com aquele nome, para nada se perder.
 - Fora: PDF escaneado ou foto. O D&D Beyond foi testado só com os nomes de campo, sem um PDF exportado de verdade.
 - Testes: testes/importar-modelos.test.js e testes/importar-conferencia.test.js.
+
+## Bônus recebido: busca, texto e link (28/12/2026)
+- A janela "Receber bônus" procura em todas as magias (js/combate/busca-bonus.js) por pedaço do nome, inclusive as de livros desligados, porque a magia vem da ficha de outra pessoa. Magia sem números prontos preenche só o nome e a duração.
+- O texto e o link ficam em `efeito.custom.texto` e `custom.link`; o link só entra se for http ou https (`urlSegura`).
+- Testes: testes/bonus-recebido.test.js.
