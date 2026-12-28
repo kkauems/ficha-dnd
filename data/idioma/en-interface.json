@@ -3026,5 +3026,7 @@
 "até # minuto": "up to # minute",
 "até # minutos": "up to # minutes",
 "até # hora": "up to # hour",
-"até # horas": "up to # hours"
+"até # horas": "up to # hours",
+"Cartão com algo ativo sobe sozinho. Quando acaba, volta para o lugar desta lista.": "A card with something active moves up on its own. When it ends, it goes back to its place in this list.",
+"sem limite": "no limit"
 }

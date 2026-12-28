@@ -9,7 +9,7 @@ import { normalizar } from '../js/armazenamento.js';
 import { definirFicha, ficha } from '../js/nucleo/estado.js';
 import { MAGIAS } from '../js/nucleo/catalogo.js';
 import { bonusSeguro, urlSegura } from '../js/nucleo/ids.js';
-import { criarEfeito, cartaoEfeitos, etiquetasRecebidas } from '../js/combate/efeitos-ativos.js';
+import { criarEfeito, cartaoEfeitos } from '../js/combate/efeitos-ativos.js';
 import { procurarBonus, acharBonus } from '../js/combate/busca-bonus.js';
 
 const nomes = (busca) => procurarBonus(busca).map((x) => x.nome);
@@ -79,18 +79,12 @@ test('cartão mostra o texto, o link e a descrição da magia, sem deixar passar
   assert.doesNotMatch(html, /<img/);
 });
 
-test('destaque na Mesa: só o que veio de outro jogador para você, com o que muda ou o texto escrito', () => {
+test('Efeitos ativos ganha o destaque da Concentração só enquanto houver efeito', () => {
   definirFicha(fichaNova());
-  const eu = [{ tipo: 'eu' }];
-  assert.equal(etiquetasRecebidas(), '');
-  criarEfeito({ nome: 'Escudo Arcano', srd: 'shield', alvos: eu, proprio: true });
-  criarEfeito({ nome: 'No lobo', alvos: [{ tipo: 'comp', uid: 'c1' }], proprio: false, custom: { ca: 1 } });
-  assert.equal(etiquetasRecebidas(), '', 'magia sua e bônus do companheiro ficam fora');
-  criarEfeito({ nome: 'Escudo da Fé', srd: 'shield-of-faith', alvos: eu, proprio: false, custom: { ca: 2, texto: 'do clérigo' } });
-  criarEfeito({ nome: 'Sorte <b>', alvos: eu, proprio: false, custom: { texto: 'Rolar de novo '.repeat(10) } });
-  const html = etiquetasRecebidas();
-  assert.match(html, /Escudo da Fé<\/b> <small>\+2 CA<\/small>/);
-  assert.match(html, /Sorte &lt;b&gt;<\/b> <small data-sem-traducao>Rolar de novo .*…<\/small>/);
-  assert.equal(html.match(/data-acao="encerrar-efeito"/g).length, 2);
-  assert.equal(cartaoEfeitos().match(/class="efeito recebido"/g).length, 2);
+  assert.doesNotMatch(cartaoEfeitos(), /data-destaque|conc-cartao/);
+  criarEfeito({ nome: 'Escudo da Fé', srd: 'shield-of-faith', alvos: [{ tipo: 'eu' }], proprio: false, rodadas: 100, custom: { ca: 2 } });
+  const html = cartaoEfeitos();
+  assert.match(html, /<section class="cartao efeitos-cartao conc-cartao ativa" data-destaque>/);
+  assert.match(html, /data-acao="encerrar-efeito" data-uid="[^"]+" aria-label="Encerrar Escudo da Fé">Encerrar</);
+  assert.match(html, /10 min/);
 });

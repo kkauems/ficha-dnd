@@ -438,5 +438,11 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 ## Bônus recebido: busca, texto e link (28/12/2026)
 - A janela "Receber bônus" procura em todas as magias (js/combate/busca-bonus.js) por pedaço do nome, inclusive as de livros desligados, porque a magia vem da ficha de outra pessoa. Magia sem números prontos preenche só o nome e a duração.
 - O texto e o link ficam em `efeito.custom.texto` e `custom.link`; o link só entra se for http ou https (`urlSegura`).
-- Na Mesa, o bônus recebido em você aparece em etiqueta com X junto da concentração (`etiquetasRecebidas`) e com contorno no destaque em Efeitos ativos.
 - Testes: testes/bonus-recebido.test.js.
+
+## O que está ativo sobe na Mesa (28/12/2026)
+- Cartão com `data-destaque` (Concentração, Condições com algo marcado ou exaustão, Efeitos ativos) sobe sozinho na Mesa: abaixo de Números da mesa se a página começa por PV e números, senão no topo (`subirDestaque`, js/ui/ordem.js). A ordem salva não muda: `data-repouso` guarda o lugar de sempre para "Organizar esta página".
+- Recolher um cartão com algo ativo é lembrado à parte (`mesa:Título:ativo`).
+- Forma Selvagem já fica acima dos PV e não entra na regra.
+- Efeitos ativos usa as peças do cartão de Concentração; a etiqueta "Bônus" em Números da mesa saiu.
+- Testes: testes/ordem-destaque.test.js.

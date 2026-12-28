@@ -13,9 +13,14 @@ export function botaoOrganizar(painel, grupo) {
   }
 }
 
-/** Na ordem escolhida (data-pos), que no computador não é a do HTML: lá os cartões ficam divididos em colunas. */
+/**
+ * Na ordem escolhida (data-pos), que no computador não é a do HTML: lá os cartões ficam divididos em colunas.
+ * Com algum cartão no alto por ter algo ativo, vale o lugar de sempre de cada um (data-repouso).
+ */
 function cartoesDaPagina() {
-  return $$('#painel section.cartao[data-pos]').sort((a, b) => a.dataset.pos - b.dataset.pos).map((sec) => ({ id: sec.dataset.ordem, nome: sec.dataset.nomeOrdem }));
+  const lugar = (sec) => Number(sec.dataset.repouso ?? sec.dataset.pos);
+  return $$('#painel section.cartao[data-pos]').sort((a, b) => lugar(a) - lugar(b))
+    .map((sec) => ({ id: sec.dataset.ordem, nome: sec.dataset.nomeOrdem, subiu: 'destaque' in sec.dataset && 'repouso' in sec.dataset }));
 }
 
 function desenharOrdem() {
@@ -32,7 +37,8 @@ function desenharOrdem() {
   const mexido = (ordemSalva.cartoes[abaAtual]?.length) || (ordemSalva.subs[g]?.length);
   $('#or-corpo').innerHTML = `
     ${cartoes.length > 1 ? `<h3>Cartões de ${esc(nomeAba)}</h3>
-    <ul class="lista-ordem">${cartoes.map((c, i) => linha('cartao', c.nome, i, cartoes.length)).join('')}</ul>` : ''}
+    <ul class="lista-ordem">${cartoes.map((c, i) => linha('cartao', c.nome, i, cartoes.length)).join('')}</ul>
+    ${cartoes.some((c) => c.subiu) ? '<p class="dica">Cartão com algo ativo sobe sozinho. Quando acaba, volta para o lugar desta lista.</p>' : ''}` : ''}
     ${subs.length > 1 ? `<h3>Sub-abas</h3>
     <ul class="lista-ordem">${subs.map(([, nome], i) => linha('sub', nome, i, subs.length)).join('')}</ul>` : ''}
     ${mexido ? '<button type="button" class="link" data-acao="or-padrao">Voltar à ordem original desta página</button>' : ''}`;

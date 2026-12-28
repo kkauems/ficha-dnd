@@ -110,6 +110,7 @@ dialog.folha.fechando::backdrop { animation: sumir 0.2s ease-in forwards; }
 
 /* ---------- concentração e aviso de caído ---------- */
 .conc-cartao.ativa { border-color: var(--destaque); background: color-mix(in srgb, var(--destaque) 7%, var(--cartao)); }
+.cond-ativas { border-color: var(--aviso); background: color-mix(in srgb, var(--aviso) 7%, var(--cartao)); }
 .conc-ativa { display: flex; align-items: center; gap: var(--e-3); margin: var(--e-1) 0 var(--e-3); }
 .conc-icone {
   width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-numero-p);
