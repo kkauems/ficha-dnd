@@ -63,9 +63,14 @@ button.topo-nome {
   display: grid; place-items: center; background: var(--cartao); border: 1px solid var(--borda);
   font-weight: 700; font-size: var(--t-titulo); color: var(--destaque);
 }
+.pers-acoes { display: flex; flex: none; }
+.pers-acoes .icone { border-color: transparent; }
+.pers-arquivo { margin-top: var(--e-3); }
+.pers-arquivo summary small { color: var(--suave); font-size: var(--t-apoio); }
 .pers-texto { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .pers-texto strong, .pers-texto small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pers-texto small { color: var(--suave); font-size: var(--t-legenda); }
+@media (max-width: 599px) { .personagem .pers-texto :is(strong, strong + small) { white-space: normal; overflow-wrap: anywhere; } } /* três botões ao lado: o nome quebra em vez de sumir */
 
 /* ---------- combate: morte, condições, recursos ---------- */
 

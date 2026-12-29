@@ -446,3 +446,8 @@ Conferir com o livro: nomes em português; se há outros itens mágicos além do
 - Forma Selvagem já fica acima dos PV e não entra na regra.
 - Efeitos ativos usa as peças do cartão de Concentração; a etiqueta "Bônus" em Números da mesa saiu.
 - Testes: testes/ordem-destaque.test.js.
+
+## Arquivo de fichas (29/12/2026)
+- Na janela de trocar de personagem, cada ficha pode ir para o Arquivo (seção recolhida no fim) e voltar. A marca é `ficha.arquivada`, dentro da própria ficha: segue pela sincronização e pelo backup de tudo; não vai no link de leitura e não entra com ficha importada.
+- Arquivar não fecha a ficha aberta nem muda a ordem. "Copiar de uma ficha", no modo mestre, não mostra as arquivadas.
+- Testes: testes/arquivo.test.js.

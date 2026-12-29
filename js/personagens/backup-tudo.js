@@ -30,7 +30,9 @@ export async function importarSeTudo(arquivo) {
   let fichas = 0;
   for (const f of Array.isArray(dados.fichas) ? dados.fichas : []) {
     try {
-      adicionarPersonagem(await importarJSON(new Blob([JSON.stringify(f)])));
+      const nova = await importarJSON(new Blob([JSON.stringify(f)]));
+      if (f.arquivada === true) nova.arquivada = true;
+      adicionarPersonagem(nova);
       fichas++;
     } catch (e) { falhas.push(e); }
   }
