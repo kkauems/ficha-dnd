@@ -1,4 +1,8 @@
 [
+["Arquivar (.*)", "Archive $1"],
+["Tirar (.*) do arquivo", "Take $1 out of the archive"],
+["(.*) foi para o arquivo", "$1 moved to the archive"],
+["(.*) saiu do arquivo", "$1 is out of the archive"],
 ["Somam enquanto o item (.*?)\\. Ataque, dano e resistências aceitam dado \\(1d4\\)\\.", "They add up while the item $1. Attack, damage and saves accept a die (1d4)."],
 ["sempre em dia, sem a foto e o diário\\. Ele só muda algo nela durante a sessão ao vivo\\.(.*?)", "always up to date, without the photo and diary. They can only change something in it during a live session.$1"],
 ["Publicada em (.*?)\\. As mudanças chegam cerca de um minuto depois\\.", "Published $1. Changes arrive about a minute later."],

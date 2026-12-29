@@ -3,7 +3,7 @@
 
 export const GERAL = [
   ['Menu', 'Personagem, Ações, Mesa e Mais. Quando a área tem várias páginas, elas aparecem no alto; dá também para deslizar o dedo de lado.'],
-  ['Barra do alto', 'O retrato ou o nome troca e cria personagens. O coração leva aos pontos de vida; o escudo, à classe de armadura.'],
+  ['Barra do alto', 'O retrato ou o nome troca, cria e arquiva personagens. O coração leva aos pontos de vida; o escudo, à classe de armadura.'],
   ['Botões flutuantes', 'O “?” explica a página, o dado rola qualquer combinação, a lupa procura na ficha e nas regras e o lápis guarda uma nota no Diário. Eles somem ao rolar para baixo e voltam ao rolar para cima.'],
   ['Cartões', 'Toque no título para recolher ou abrir. No fim da página, “Organizar esta página” muda a ordem.'],
   ['Listas', 'Toque numa linha para ver e editar; no computador o detalhe abre ao lado. “+ Adicionar”, no título do cartão, põe um item novo.'],

@@ -196,6 +196,7 @@ export function normalizar(dadosBrutos) {
   }));
   ficha.proprio = normalizarLista(ficha.proprio);
   ficha.forma = normalizarForma(ficha.forma);
+  if (ficha.arquivada !== true) delete ficha.arquivada; // só existe nas que estão no arquivo
   ficha.condicoes = ficha.condicoes.filter((c) => typeof c === 'string');
   ficha.exaustao = Math.min(6, Math.max(0, Math.floor(ficha.exaustao) || 0));
   ficha.morte.sucessos = Math.min(3, Math.max(0, ficha.morte.sucessos || 0));
@@ -269,15 +270,23 @@ export function listarPersonagens() {
   return idsSalvos().map(lerPersonagem).filter(Boolean);
 }
 
+/** A ficha que abre quando a atual some: de preferência uma que não está no arquivo. */
+export function primeiraDaLista() {
+  const lista = listarPersonagens();
+  return lista.find((f) => !f.arquivada) || lista[0] || null;
+}
+
+/** Põe a ficha no arquivo ou a tira de lá. Ela continua salva e sincronizada. Devolve false se não deu para gravar. */
+export function marcarArquivada(ficha, sim) {
+  if (sim) ficha.arquivada = true; else delete ficha.arquivada;
+  return salvarAgora(ficha);
+}
+
 /** Abre o último personagem usado (ou cria o primeiro). */
 export function carregar() {
-  const ids = idsSalvos();
   const atual = localStorage.getItem(CHAVE_ATUAL);
-  for (const id of [atual, ...ids]) {
-    if (!id || !ids.includes(id)) continue;
-    const ficha = lerPersonagem(id);
-    if (ficha) return ficha;
-  }
+  const salva = (idsSalvos().includes(atual) && lerPersonagem(atual)) || primeiraDaLista();
+  if (salva) return salva;
   const ficha = fichaNova();
   ficha.id = novoId();
   salvarAgora(ficha);
@@ -454,5 +463,6 @@ export async function importarJSON(arquivo) {
   exigirVersao(dados);
   const ficha = normalizar(dados);
   ficha.id = novoId(); // entra como personagem novo, sem sobrescrever nenhum
+  delete ficha.arquivada; // e à vista, na lista
   return ficha;
 }

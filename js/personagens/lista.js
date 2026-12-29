@@ -1,11 +1,11 @@
-// Vários personagens: janela de fichas, abrir, criar, duplicar, excluir (com desfazer) e importar.
+// Vários personagens: janela de fichas, abrir, criar, duplicar, arquivar, excluir (com desfazer) e importar.
 import { ic } from '../icones.js';
 import { fichaNova, classePorId } from '../regras.js';
 import { toast, confirmar, destacar } from '../interface.js';
 import * as Mestre from '../mestre.js';
 import {
   importarJSON, listarPersonagens, lerPersonagem, definirAtual, adicionarPersonagem, excluirPersonagem,
-  restaurarPersonagem, lerBackup,
+  restaurarPersonagem, lerBackup, marcarArquivada, primeiraDaLista,
 } from '../armazenamento.js';
 import { ficha, definirFicha, salvarAgora, desenhar, irPara, avisarTrocaDeFicha } from '../nucleo/estado.js';
 import { registrar } from '../nucleo/acoes.js';
@@ -15,7 +15,7 @@ import { organizando } from '../nucleo/campos.js';
 import { caEfetiva } from '../combate/efeitos-ativos.js';
 import { limparFiltroEtiqueta } from '../magias/etiquetas.js';
 import { esquecerRolagemDaJanela } from '../ui/folhas.js';
-import { prepararAbas } from '../ui/foco.js';
+import { lembrarFoco, prepararAbas } from '../ui/foco.js';
 import { diasDesdeBackup } from './backup.js';
 import { abrirGuiaCriacao } from './guia-criacao.js';
 import { importarSePacote } from '../proprio/trocas.js';
@@ -49,14 +49,13 @@ function resumoPersonagem(f) {
   return [f.raca, classes].filter(Boolean).join(' · ');
 }
 
-function desenharPersonagens() {
-  const lista = listarPersonagens();
-  $('#pers-lista').innerHTML = lista.map((f) => {
-    const foto = /^data:image\//.test(f.historia.foto) ? f.historia.foto : '';
-    const inicial = esc((f.nome || '?').trim().charAt(0).toUpperCase() || '?');
-    const atual = f.id === ficha.id && !Mestre.ativo();
-    const d = diasDesdeBackup(f.id);
-    return `
+function linhaPersonagem(f) {
+  const foto = /^data:image\//.test(f.historia.foto) ? f.historia.foto : '';
+  const inicial = esc((f.nome || '?').trim().charAt(0).toUpperCase() || '?');
+  const nome = esc(f.nome || 'personagem');
+  const atual = f.id === ficha.id && !Mestre.ativo();
+  const d = diasDesdeBackup(f.id);
+  return `
       <li class="personagem ${atual ? 'atual' : ''}">
         <button type="button" class="pers-abrir" data-acao="abrir-personagem" data-id="${f.id}" ${atual ? 'aria-current="true"' : ''}>
           ${foto ? `<img src="${foto}" alt="">` : `<span class="pers-inicial">${inicial}</span>`}
@@ -66,15 +65,48 @@ function desenharPersonagens() {
             <small>${atual ? '<span>Aberto agora</span> · ' : ''}<span>PV ${f.pv.atual}/${f.pv.max}</span> · backup ${d === null ? 'nunca' : d === 0 ? 'hoje' : `há ${d} d`}</small>
           </span>
         </button>
-        <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${esc(f.nome || 'personagem')}">${ic('copiar')}</button>
-        <button type="button" class="icone perigo" data-acao="excluir-personagem" data-id="${f.id}" aria-label="Excluir ${esc(f.nome || 'personagem')}">${ic('lixeira')}</button>
+        <div class="pers-acoes">
+          ${f.arquivada
+    ? `<button type="button" class="icone" data-acao="desarquivar-personagem" data-id="${f.id}" aria-label="Tirar ${nome} do arquivo" title="Tirar do arquivo">${ic('desarquivar')}</button>`
+    : `<button type="button" class="icone" data-acao="arquivar-personagem" data-id="${f.id}" aria-label="Arquivar ${nome}" title="Arquivar">${ic('arquivo')}</button>
+          <button type="button" class="icone" data-acao="duplicar-personagem" data-id="${f.id}" aria-label="Duplicar ${nome}" title="Duplicar">${ic('copiar')}</button>`}
+          <button type="button" class="icone perigo" data-acao="excluir-personagem" data-id="${f.id}" aria-label="Excluir ${nome}" title="Excluir">${ic('lixeira')}</button>
+        </div>
       </li>`;
-  }).join('');
+}
+
+function desenharPersonagens() {
+  const todas = listarPersonagens();
+  const arquivo = todas.filter((f) => f.arquivada);
+  const lista = todas.filter((f) => !f.arquivada);
+  const devolverFoco = lembrarFoco();
+  $('#pers-lista').innerHTML = lista.map(linhaPersonagem).join('') || '<li class="dica">Todas as fichas estão no arquivo.</li>';
+  $('#pers-arquivadas').innerHTML = arquivo.map(linhaPersonagem).join('') || '<li class="dica">Nenhuma ficha no arquivo ainda.</li>';
+  $('#pers-arquivo-total').textContent = arquivo.length || '';
+  devolverFoco();
+}
+
+/** Põe no arquivo ou tira de lá. A ficha aberta continua aberta: o arquivo só arruma a lista. */
+function mudarArquivo(id, sim) {
+  salvarAgora(ficha);
+  const f = id === ficha.id ? ficha : lerPersonagem(id);
+  const deu = Boolean(f) && marcarArquivada(f, sim);
+  if ($('#personagens').open) desenharPersonagens();
+  return deu ? f.nome || 'Sem nome' : '';
+}
+
+function arquivar(id, sim) {
+  const nome = mudarArquivo(id, sim);
+  if (!nome) return;
+  toast(sim ? `${nome} foi para o arquivo` : `${nome} saiu do arquivo`, 'sucesso', {
+    acao: { texto: 'Desfazer', aoClicar: () => mudarArquivo(id, !sim) },
+  });
 }
 
 export function abrirPersonagens() {
   salvarAgora(ficha);
   desenharPersonagens();
+  $('#pers-arquivo').open = Boolean(ficha.arquivada) && !Mestre.ativo(); // a aberta sempre à vista
   $('#pers-campanhas').innerHTML = Mestre.htmlCampanhas();
   mostrarSecaoPers(Mestre.ativo() ? 'campanhas' : 'fichas');
   $('#personagens').showModal();
@@ -117,7 +149,7 @@ async function excluirDaLista(id) {
   const pos = excluirPersonagem(id);
   let criada = '';
   if (id === ficha.id) {
-    const outro = listarPersonagens()[0];
+    const outro = primeiraDaLista();
     if (outro) definirFicha(outro);
     else {
       definirFicha(adicionarPersonagem({ ...fichaNova(), cor: corDeNova() }));
@@ -206,6 +238,8 @@ registrar('duplicar-personagem', (alvo) => {
   destacar($$('#pers-lista li').at(-1));
   toast(`${f.nome} criado`, 'sucesso');
 });
+registrar('arquivar-personagem', (alvo) => arquivar(alvo.dataset.id, true));
+registrar('desarquivar-personagem', (alvo) => arquivar(alvo.dataset.id, false));
 registrar('excluir-personagem', (alvo) => excluirDaLista(alvo.dataset.id));
 registrar('importar', () => $('#arquivo-importar').click());
 

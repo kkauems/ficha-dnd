@@ -18,6 +18,7 @@ export function fichaPublica(ficha) {
   const c = structuredClone(ficha);
   delete c.id;
   delete c.diario;
+  delete c.arquivada;
   if (c.historia) c.historia.foto = '';
   return JSON.stringify(c);
 }

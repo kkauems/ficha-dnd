@@ -2,7 +2,7 @@
 
 export const GERAL = [
   ['Menu', 'Character, Actions, Table and More. When an area has several pages they show at the top; you can also swipe sideways.'],
-  ['Top bar', 'The portrait or name switches and creates characters. The heart goes to hit points; the shield, to armor class.'],
+  ['Top bar', 'The portrait or name switches, creates and archives characters. The heart goes to hit points; the shield, to armor class.'],
   ['Floating buttons', 'The “?” explains the page, the die rolls any combination, the magnifier searches the sheet and the rules, and the pencil saves a note in the Diary. They hide when you scroll down and return when you scroll up.'],
   ['Cards', 'Tap a title to collapse or open it. At the bottom of the page, “Organize this page” changes the order.'],
   ['Lists', 'Tap a row to read and edit it; on a computer the details open beside it. “+ Add”, in the card title, adds a new entry.'],

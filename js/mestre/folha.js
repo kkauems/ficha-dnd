@@ -133,7 +133,7 @@ export function desenharFolha() {
     corpo.innerHTML = f.html;
   } else if (f.tipo === 'pj-local') {
     titulo.textContent = 'Copiar de uma ficha';
-    const fichas = M.ctx.listarFichas();
+    const fichas = M.ctx.listarFichas().filter((x) => !x.arquivada);
     corpo.innerHTML = `
       <p class="dica">Fichas salvas neste aparelho. O cartão do grupo pega CA, PV, passivas e CD; dá para mudar tudo depois.</p>
       <ul class="lista-magias">${fichas.map((x) => `
